@@ -6,6 +6,7 @@ struct SettingsView: View {
     @AppStorage(WheelScroll.multiplierKey) private var wheelMultiplier = WheelScroll.defaultMultiplier
     @AppStorage(HDRPhotos.enabledKey) private var showHDR = true
     @AppStorage(VersoMenuBar.colourKey) private var menuBarIconInColour = false
+    @AppStorage(GridSpaceKey.opensPhotoKey) private var spaceOpensPhoto = true
 
     var body: some View {
         Form {
@@ -27,6 +28,13 @@ struct SettingsView: View {
                     Toggle("Show Photos in High Dynamic Range", isOn: $showHDR)
                 } footer: {
                     Text("On an HDR display, photos with HDR highlights are shown at their full brightness. To find them, the viewer downloads the original of each photo you open.")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+                Section {
+                    Toggle("Space Opens the Photo", isOn: $spaceOpensPhoto)
+                } footer: {
+                    Text("Space opens the selected photo and closes it again, as in Photos. Turned off, Space shows it in Quick Look, as in Finder. ⌘Y shows Quick Look either way.")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }

@@ -2786,11 +2786,12 @@ of square tiles two points apart, each month starting a row of its own, which is
 the core ("The date scroller"). A row is laid out by `GridTileMetrics`, which both apps compile; the months' headers
 are the Mac's own, the iPhone's months flowing on in shared rows (`TimelineLayout`). The content's height is known, so
 a scroll to any photo lands on it in a library of any size.
-- **On every page of photos** (`AssetGridView`): headers that stay at the top until the next month's pushes them
-  away, the tiles' marks, selection and the Aspect Ratio grid, the clicks (with Shift and Command, and a rubber band
-  from the space between photos) and keys (Return or a double click opens, Space is Quick Look, ⌫ and ⌘⌫, the arrows
-  with and without Shift, Esc, and "." for a favorite), SwiftUI's own menus (through
-  `NSHostingMenu`), and the photos running on under the toolbar, kept clear of it at rest by the scroll view's insets.
+- **On every page of photos** (`AssetGridView`): headers that stay at the top until the next month's pushes them away,
+  the tiles' marks, selection and the Aspect Ratio grid, the clicks (with Shift and Command, and a rubber band from the
+  space between photos) and keys (Return, a double click or Space opens, as in Photos, or Space is Quick Look where
+  Settings says so, as in Finder, with ⌘Y Quick Look either way; ⌫ and ⌘⌫, the arrows with and without Shift, Esc, and
+  "." for a favorite), SwiftUI's own menus (through `NSHostingMenu`), and the photos running on under the toolbar, kept
+  clear of it at rest by the scroll view's insets.
 - **Exact to the point:** the date scroller lands on the point it points at, from the grid's own rows
   (`PhotoGridScroller`), and its mark is the grid's own offset; the arrow keys and Back from the viewer land exactly;
   the grid follows the viewer's photo behind it, so a photo closes into its tile from anywhere; the place holds as Info

@@ -4,9 +4,10 @@
 // and Back from the viewer land exactly in a library of any size, the grid follows the viewer's photo behind it, and
 // the place holds as Info opens or the window resizes. The tiles are drawn in layers (PhotoGridTileView) and show the
 // picture already in memory from their first frame. The grid works out itself what a click, a drag or a key is on:
-// selecting (a click, Shift and Command, a rubber band from the space between photos), opening with a double click or
-// Return, Quick Look with Space, menus, and dragging originals out as promised files (OriginalFilePromise). Every page
-// of photos has it (AssetGridView). ARCHITECTURE.md, "The photo grid on the Mac".
+// selecting (a click, Shift and Command, a rubber band from the space between photos), opening with a double click,
+// Return or Space (or Quick Look with Space, in Settings; ⌘Y either way), menus, and dragging originals out as promised
+// files (OriginalFilePromise). Every page of photos has it (AssetGridView). ARCHITECTURE.md, "The photo grid on the
+// Mac".
 
 import AppKit
 import SwiftUI
@@ -94,6 +95,13 @@ struct PhotoGridCollection: NSViewRepresentable {
     static func dismantleNSView(_ view: PhotoGridContainerView, coordinator: PhotoGridController) {
         coordinator.dismantle()
     }
+}
+
+/// What Space does in the grid: opens the photo selected, as in Photos (the default), or shows it in Quick Look, as
+/// in Finder; ⌘Y is Quick Look either way. Settings has the switch.
+enum GridSpaceKey {
+    static let opensPhotoKey = "grid.spaceOpensPhoto"
+    static var opensPhoto: Bool { UserDefaults.standard.object(forKey: opensPhotoKey) as? Bool ?? true }
 }
 
 /// The grid's view on the page: its scroll view, and over it, while a pinch is under way, the picture of the size
@@ -788,14 +796,21 @@ final class PhotoGridScrollView: NSScrollView {
     /// The grid is hidden behind an open photo, whose keys they are.
     fileprivate var isCovered: Bool { model?.viewerID != nil }
 
-    /// The grid's keys: Space, Return, ⌫ and ⌘⌫, the arrows (with Shift), Esc and ".".
+    /// The grid's keys: Space, ⌘Y, Return, ⌫ and ⌘⌫, the arrows (with Shift), Esc and ".".
     fileprivate func keyDown(_ event: NSEvent) -> Bool {
         guard let model, let parent, model.viewerID == nil, !pinch.isActive else { return false }
         let flags = event.modifierFlags.intersection(.deviceIndependentFlagsMask)
         let ids = Array(model.selection)
         switch event.keyCode {
-        case 49: // Space
+        case 49: // Space: the photo opens, as in Photos, or Quick Look, as in Finder (Settings)
             guard !ids.isEmpty, flags.isDisjoint(with: [.command, .control, .option]) else { return false }
+            if GridSpaceKey.opensPhoto, let first = model.selectedItems.first {
+                model.open(first.id)
+            } else {
+                parent.actions.quickLook()
+            }
+        case 16 where flags.intersection([.command, .control, .option, .shift]) == .command: // ⌘Y, Quick Look as in Finder
+            guard !ids.isEmpty else { return false }
             parent.actions.quickLook()
         case 36, 76: // Return, Enter
             guard let first = model.selectedItems.first else { return false }
