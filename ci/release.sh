@@ -328,7 +328,7 @@ tag_head() {
     refuse "HEAD ($(git rev-parse --short HEAD)) is not on origin/$branch; $tag is tagged on what $branch holds"
   head=$(git rev-parse HEAD)
   [ -f "$checked_dir/$head" ] ||
-    refuse "HEAD ($(git rev-parse --short HEAD)) has not passed the release's checks: ci/release.sh check
+    refuse "HEAD ($(git rev-parse --short HEAD)) has not passed the release's checks: ci/release.sh check"
   ! git rev-parse --quiet --verify "refs/tags/$tag" >/dev/null || refuse "$tag is there already"
   ! git ls-remote --exit-code --tags origin "refs/tags/$tag" >/dev/null || refuse "$tag is on origin already"
   released=$(git tag --points-at HEAD --list 'v[0-9]*' | grep -v -- - || true)
