@@ -1,1 +1,2 @@
-- The Apple TV's Manage Photos also asks to add photos to albums: a TV that had it on turns it off and on again, and Allow with Face ID.
+- Search with a "To" date under Filters, Date Taken: it finds the photos taken up to that day, rather than failing with "Validation failed".
+- Signing in with an address that can't be reached: the note under the address says so in one sentence, without the system's error after it, and stays clear of Continue.

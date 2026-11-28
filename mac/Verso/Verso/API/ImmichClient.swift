@@ -16,7 +16,10 @@ enum Credential: Codable, Sendable, Equatable {
 
 enum ImmichError: LocalizedError {
     case invalidServerURL
-    case serverUnreachable(String)
+    /// The server could not be reached as Immich, with Verso's own word on why where it has one (the certificate, a
+    /// server that is not Immich, the address to type); never the system's error, which says again what the sentence
+    /// before it says ("A server with the specified hostname could not be found").
+    case serverUnreachable(String?)
     case unauthorized(String?)
     case http(Int, String?)
 
@@ -24,8 +27,10 @@ enum ImmichError: LocalizedError {
         switch self {
         case .invalidServerURL:
             String(localized: "That doesn't look like a valid server address.")
-        case .serverUnreachable(let detail):
+        case .serverUnreachable(let detail?):
             String(localized: "Couldn't reach an Immich server at that address. \(detail)")
+        case .serverUnreachable(nil):
+            String(localized: "Couldn't reach an Immich server at that address.")
         case .unauthorized(let message):
             message ?? String(localized: "Your session has expired or the credentials are wrong.")
         case .http(let code, let message):
@@ -445,8 +450,11 @@ extension ImmichClient {
                     break
                 }
                 guard ServerAddress.isLocalNetwork(host) else {
-                    let reason = lastError.localizedDescription
-                    lastError = ImmichError.serverUnreachable(String(localized: "\(reason) To connect to a server on the internet without encryption, type the address with http://."))
+                    // The https attempt's own word, if it had one, then the way to try without encryption.
+                    var reason: String?
+                    if case ImmichError.serverUnreachable(let detail) = lastError { reason = detail }
+                    let hint = String(localized: "To connect to a server on the internet without encryption, type the address with http://.")
+                    lastError = ImmichError.serverUnreachable(reason.map { "\($0) \(hint)" } ?? hint)
                     break
                 }
             }
@@ -461,7 +469,7 @@ extension ImmichClient {
             } catch {
                 if let refused = ServerTrust.refused(in: error) { throw refused }
                 certificateFailed = certificateFailed || ServerAddress.isCertificateError(error)
-                lastError = ImmichError.serverUnreachable(error.localizedDescription)
+                lastError = ImmichError.serverUnreachable(nil)
             }
         }
         throw lastError

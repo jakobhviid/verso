@@ -186,8 +186,11 @@ struct AdvancedSearchRequest: Encodable {
         // Match the web's inclusive calendar-day range in local wall-clock time.
         let calendar = Calendar.current
         takenAfter = search.takenAfter.map { calendar.startOfDay(for: $0).ISO8601Format() }
+        // The day's last millisecond, with its time zone: `.iso8601(timeZone:includingFractionalSeconds:)` writes no "Z"
+        // with Xcode 27's Foundation ("2024-12-31T23:59:59.997"), which Immich turns down as no date-time.
         takenBefore = search.takenBefore.map {
-            (calendar.date(byAdding: .day, value: 1, to: calendar.startOfDay(for: $0))!.addingTimeInterval(-0.001)).ISO8601Format(.iso8601(timeZone: .gmt, includingFractionalSeconds: true))
+            (calendar.date(byAdding: .day, value: 1, to: calendar.startOfDay(for: $0))!.addingTimeInterval(-0.001))
+                .formatted(Date.ISO8601FormatStyle(includingFractionalSeconds: true))
         }
         type = value(search.mediaType)
         visibility = search.archived ? "archive" : nil
