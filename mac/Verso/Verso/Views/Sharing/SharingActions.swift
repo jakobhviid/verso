@@ -213,24 +213,31 @@ private final class ShareDownloads: Sendable {
         return provider
     }
 
-    /// Runs a download for the service that asked; the share's end stops it.
+    /// Runs a download for the service that asked; the share's end stops it. The service is answered outside the
+    /// lock: it may ask for the next photo from within the answer, on the same thread, which would then wait forever
+    /// for the lock that thread holds, and the service with it for the rest of the photos.
     private func load(_ id: String, _ completion: @escaping @Sendable (URL?, (any Error)?) -> Void) {
         let key = UUID()
         Self.log.info("share picker: an original asked for")
-        state.withLock { current in
-            guard !current.closed else {
-                completion(nil, CancellationError())
-                return
-            }
+        let started = state.withLock { current -> Bool in
+            guard !current.closed else { return false }
             current.tasks[key] = Task { [self] in
                 do {
-                    completion(try await download(id), nil)
+                    let file = try await download(id)
+                    Self.log.info("share picker: an original handed over")
+                    completion(file, nil)
                 } catch {
+                    Self.log.error("share picker: an original not handed over: \(error.localizedDescription, privacy: .public)")
                     completion(nil, error)
                     if !error.isCancellation { await report(error) }
                 }
                 state.withLock { _ = $0.tasks.removeValue(forKey: key) }
             }
+            return true
+        }
+        if !started {
+            Self.log.info("share picker: an original asked for after the share was over")
+            completion(nil, CancellationError())
         }
     }
 
@@ -264,6 +271,8 @@ private final class ShareDownloads: Sendable {
     /// The share is over: downloads still going stop, and the folder goes.
     func close() {
         state.withLock { current in
+            let going = current.tasks.count
+            Self.log.info("share picker: the share is over, \(going) downloads still going stop")
             current.closed = true
             for task in current.tasks.values { task.cancel() }
             if let folder = current.folder { try? FileManager.default.removeItem(at: folder) }
