@@ -177,6 +177,11 @@ fn start() -> Result<Server, String> {
     let service = gio::SocketService::new();
     let address = gio::UnixSocketAddress::new(&path);
     service.add_address(&address, gio::SocketType::Stream, gio::SocketProtocol::Default, None::<&glib::Object>).map_err(|error| error.to_string())?;
+    {
+        // The user's alone, as its folder is: GIO binds it with the umask's mode.
+        use std::os::unix::fs::PermissionsExt;
+        std::fs::set_permissions(&path, std::fs::Permissions::from_mode(0o600)).map_err(|error| error.to_string())?;
+    }
     let connections: Rc<RefCell<Vec<glib::WeakRef<gio::SocketConnection>>>> = Rc::default();
     let kept = connections.clone();
     service.connect_incoming(move |_, connection, _| {
@@ -207,11 +212,32 @@ pub fn shut_down() {
     stop();
 }
 
+/// A line longer than this ends the connection: no request of the protocol's comes near it.
+const LONGEST_LINE: usize = 1 << 20;
+
+/// The next line the agent sends, without its end; none once it closes its end or sends a line too long.
+async fn next_line(input: &gio::InputStream, pending: &mut Vec<u8>) -> Option<String> {
+    loop {
+        if let Some(end) = pending.iter().position(|byte| *byte == b'\n') {
+            let line: Vec<u8> = pending.drain(..=end).collect();
+            return Some(String::from_utf8_lossy(&line[..end]).into_owned());
+        }
+        if pending.len() > LONGEST_LINE {
+            return None;
+        }
+        match input.read_bytes_future(65_536, glib::Priority::DEFAULT).await {
+            Ok(bytes) if !bytes.is_empty() => pending.extend_from_slice(&bytes),
+            _ => return None,
+        }
+    }
+}
+
 /// One agent: each line it sends answered in turn, a tool's once it is done.
 async fn serve(connection: gio::SocketConnection) {
-    let input = gio::DataInputStream::new(&connection.input_stream());
+    let input = connection.input_stream();
     let output = connection.output_stream();
-    while let Ok(Some(line)) = input.read_line_utf8_future(glib::Priority::DEFAULT).await {
+    let mut pending = Vec::new();
+    while let Some(line) = next_line(&input, &mut pending).await {
         let line = line.trim();
         if line.is_empty() {
             continue;
@@ -565,6 +591,11 @@ pub fn pump() -> glib::ExitCode {
             eprintln!(
                 "Verso's MCP server is off. Turn on Let AI Agents Use Verso in Verso's Preferences, AI, or run: verso-service configure set ai.mcp true"
             );
+            return glib::ExitCode::FAILURE;
+        }
+        // In the Flatpak a window started here would run in this command's sandbox, and end with it.
+        Err(_) if verso_core::product::current().sandboxed => {
+            eprintln!("Verso is not running: open Verso first, then start this command again.");
             return glib::ExitCode::FAILURE;
         }
         Err(_) => match start_window_and_wait(&path) {

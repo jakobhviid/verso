@@ -58,14 +58,14 @@ pub const TOOLS: &[Tool] = &[
     Tool {
         name: "list_items",
         title: "What the Page Lists",
-        description: "The items the page shown lists, in its order: photos with their id, file name and date; albums and people with their id and name. At most `limit` (50 unless said), from `offset`.",
+        description: "The items the page shown lists, in its order: photos with their id and date, and whether each is a video and a favorite; albums with their id, name and how many items they hold; on Linux people with their id and name. At most `limit` (50 unless said), from `offset`.",
         arguments: r#"{"type":"object","properties":{"limit":{"type":"integer","minimum":1,"maximum":500},"offset":{"type":"integer","minimum":0}},"additionalProperties":false}"#,
         needs: Needs::Nothing,
     },
     Tool {
         name: "open_photo",
         title: "Open a Photo",
-        description: "Opens a photo of the page shown in the viewer, as a double click on it does, with the same motion: by its id, or by its place in list_items (`index`, from 0). Answers where its square was in the window and where the photo shows once open, in the window's points from its top left.",
+        description: "Opens a photo of the page shown in the viewer, as a double click on it does, with the same motion: by its id, or by its place in list_items (`index`, from 0). Answers where its square was (`squareFrame`: on Linux in the window's points from its top left, on the Mac in the page's content), and on Linux where the photo shows once open (`photoFrame`).",
         arguments: r#"{"type":"object","properties":{"id":{"type":"string"},"index":{"type":"integer","minimum":0}},"additionalProperties":false}"#,
         needs: Needs::Nothing,
     },
@@ -157,6 +157,9 @@ pub fn handle(line: &str, allowed: Allowed, version: &str) -> Handled {
     let Ok(message) = serde_json::from_str::<Value>(line) else {
         return Handled::Reply(error(&Value::Null, -32700, "The line is not JSON."));
     };
+    if message.is_array() {
+        return Handled::Reply(error(&Value::Null, -32600, "Verso takes one request a line, not a batch."));
+    }
     let Some(method) = message.get("method").and_then(Value::as_str) else {
         // An answer to a request of ours: Verso sends none.
         return Handled::Nothing;
@@ -313,6 +316,7 @@ mod tests {
         assert_eq!(unknown["result"]["isError"], true);
         assert_eq!(reply(handle(r#"{"jsonrpc":"2.0","id":9,"method":"resources/list"}"#, Allowed::default(), "0"))["error"]["code"], -32601);
         assert_eq!(reply(handle("not json", Allowed::default(), "0"))["error"]["code"], -32700);
+        assert_eq!(reply(handle(r#"[{"jsonrpc":"2.0","id":1,"method":"ping"}]"#, Allowed::default(), "0"))["error"]["code"], -32600);
         assert_eq!(handle(r#"{"jsonrpc":"2.0","id":1,"result":{}}"#, Allowed::default(), "0"), Handled::Nothing);
     }
 }

@@ -1516,7 +1516,7 @@ ROADMAP, M8, has its status and what is still to come; DESIGN.md, "The apps' int
     apps (Loupe, Snapshot) use.
 - **Preferences** are a window of their own with a sidebar of pages, named and ordered as the Mac's Settings, the
   iPhone's and the iPad's: the account, General, Appearance, Immich Features (the account's Immich preferences), Other
-  Apps, the drive's pages while the drive is on (drawn by `drive_preferences.rs` from the groups every edition shares:
+  Apps, AI, the drive's pages while the drive is on (drawn by `drive_preferences.rs` from the groups every edition shares:
   "One layout for every settings window"), and Administration for the server's admins. A page opens a level of its own
   in the same window (the account's devices), which another page chosen in the sidebar closes.
   The daemon restarts when a drive page where something changed is left, or the window closes. The drive's pages show
@@ -3746,7 +3746,7 @@ permission nobody gives SSH).
     Verso's window has none, and driving it from a command line needs the same channel into the running app.
 - **Off until switched on, and switched on knowingly:** Settings, AI, on the Mac, and Preferences, AI, on Linux
   (`ai.mcp`, which `verso-service configure set ai.mcp true` sets too; on the Mac `open -a Verso --args -ai.mcp YES`
-  for one run). An agent may then look and move about; nothing it does deletes or changes the library, as no tool
+  for one run, which the switch cannot turn off until Verso quits). An agent may then look and move about; nothing it does deletes or changes the library, as no tool
   does. Two switches more, shown once it is on, each refusing its tools to an agent that asks (and leaving them out
   of the list it is offered): **Allow Pictures of Verso's Windows** (`ai.pictures`, on), as a picture shows the
   person's photos, and **Allow Changing Verso's Settings** (`ai.settings`, off), which never reaches the AI page's
@@ -3759,7 +3759,8 @@ permission nobody gives SSH).
   arrived. `open_photo` answers the square the photo came from, and on Linux where it shows once open, for checking
   the motion's geometry.
 - **Flatpak impact:** none beyond the socket's place: the app's own runtime folder, which `flatpak run
-  dev.hviid.Verso --mcp` reaches from its own sandbox. A window the bridge starts there runs in the bridge's sandbox.
+  dev.hviid.Verso --mcp` reaches from its own sandbox. There the bridge starts no window: one it started would run in
+  the bridge's own sandbox and end with it, so it asks for Verso to be opened first.
 
 ### Translations
 

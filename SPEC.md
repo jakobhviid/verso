@@ -1088,7 +1088,7 @@ An AI agent the person runs on the same computer (Claude Code, or any client of 
 Verso's window as the person does (ARCHITECTURE.md, "Verso for AI agents"). Linux and the Mac alike:
 - **Off by default.** Let AI Agents Use Verso, in Preferences, AI, on Linux and Settings, AI, on the Mac, switches it
   on (`ai.mcp`; on Linux also `verso-service configure set ai.mcp true`; on the Mac `open -a Verso --args -ai.mcp YES`
-  for one run). While it is on, the page shows the command that adds Verso to an agent, with Copy, how many agents are
+  for one run, which the switch cannot turn off until it quits). While it is on, the page shows the command that adds Verso to an agent, with Copy, how many agents are
   connected, and two switches: **Allow Pictures of Verso's Windows** (`ai.pictures`, on) and **Allow Changing Verso's
   Settings** (`ai.settings`, off).
 - **The command an agent starts:** `verso --mcp` on Linux (in the tarball, the `verso` beside `libexec`; in the
@@ -1097,7 +1097,8 @@ Verso's window as the person does (ARCHITECTURE.md, "Verso for AI agents"). Linu
   verso -- <the command>`. It speaks MCP on its standard input and output, a line of JSON each way, and passes each
   line to the running window's socket and back: on Linux `$XDG_RUNTIME_DIR/verso/mcp.sock` (in the Flatpak,
   `$XDG_RUNTIME_DIR/app/dev.hviid.Verso/mcp.sock`), on the Mac `mcp.sock` in the App Group container. Where Verso is
-  not running it starts it and waits for it (15 seconds on Linux, 20 on the Mac). Where `ai.mcp` is off it says so on
+  not running it starts it and waits for it (15 seconds on Linux, 20 on the Mac), but for the Flatpak, where it asks
+  for Verso to be opened first. Where `ai.mcp` is off it says so on
   standard error, with how to switch it on, and exits 1.
 - **The tools,** the same names on both: `get_state` (Verso's version, the platform, the account's server and name,
   the page shown, the photo open, how many are selected, the grid's zoom, the windows), `navigate` (a page: library,

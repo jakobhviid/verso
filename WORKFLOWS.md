@@ -327,9 +327,9 @@ its sidebar: **Account** (with **Devices**, a row that opens the devices signed 
 name among the albums; in the rpm and the deb, Check for Updates), **Appearance** (the app icon in the light style and
 in the dark style, each a picture, Day or Night paper and a lens in colour or graphite; the top bar icon's double click
 and colour), **Immich Features** (your account's Immich preferences), **Other Apps** (Immich Crosslink; Open in Immich
-and Copy Immich Link), then under **Verso Drive**: **Status** (the switch, Mount, Unmount and Open in Files), **Drive**
-(location, name, bookmark instead of drive, cache size, sharp thumbnails) and **Folders** (each section with its date
-folders, Upload, album and file names); **AI** (Let AI Agents Use Verso, below); and for a server's admins,
+and Copy Immich Link), **AI** (Let AI Agents Use Verso, below), then under **Verso Drive**: **Status** (the switch,
+Mount, Unmount and Open in Files), **Drive** (location, name, bookmark instead of drive, cache size, sharp thumbnails)
+and **Folders** (each section with its date folders, Upload, album and file names); and for a server's admins,
 **Administration**. A change to the drive's settings
 reaches it when you leave the page or close Preferences. The keys are listed in SPEC.md; `thumbnails.safety_net` is set
 here only. On the Mac, Settings has a Verso Drive pane with the drive's switch, its sections and its names.

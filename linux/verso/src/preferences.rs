@@ -72,7 +72,7 @@ const APPEARANCE: Page = Page {
 };
 
 /// Other Apps: Immich Crosslink, with the two participants Verso announces and the other apps found, and the links to
-/// Immich's web app. Its id stays `crosslink`, the page's from before it held both.
+/// Immich's web app. Its id is `crosslink`, which the links that open Preferences on it name.
 const CROSSLINK: Page = Page {
     pane: Pane::OtherApps,
     id: "crosslink",

@@ -136,7 +136,7 @@ struct AccountSettingsTabs: View {
         // The window changes height with the tab, as the system's settings windows do.
         .animation(.smooth(duration: 0.25), value: tab)
         .onChange(of: app.services == nil, initial: true) { _, signedOut in
-            // Security was a tab of its own: it is in Account.
+            // `security`, kept by a build with a tab of that name, is Account's.
             if tab == "security" { tab = "account" }
             if signedOut, !["general", "appearance", "crosslink", "drive", "ai"].contains(tab) { tab = "general" }
         }

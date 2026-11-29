@@ -186,8 +186,8 @@ extension LibrarySession {
         return layout.links(in: sectionID).filter { $0.inCollections && collectionsHas($0) && !inTabBar.contains($0) }
     }
 
-    /// The albums the Albums block shows: the account's own, then those shared with it, each in its sidebar section's order (the newest photo first unless changed), as the Albums page puts
-    /// the account's own first.
+    /// The albums the Albums block shows: the account's own, then those shared with it, each in its sidebar section's
+    /// order (the newest photo first unless changed), as the Albums page puts the account's own first.
     func collectionsAlbums(layout: SidebarLayout) -> [Album] {
         [SidebarGroup.myAlbums, .sharedAlbums].flatMap { group in
             let shared = group == .sharedAlbums

@@ -5,7 +5,8 @@
 // Unlock with Face ID, the API keys and the devices signed in, a page of their own), Administration for an admin,
 // backing this iPhone up (BackupSettingsSection), Verso Settings (AccountVersoSettingsPage: what Verso itself does on
 // this device, as the Mac's General and Appearance), About Verso, and Sign Out. A list of iOS's own, as Settings has
-// the Apple Account; what each page does is the Mac's Settings'. The server's notifications and the account are read again as it opens and on a pull.
+// the Apple Account; what each page does is the Mac's Settings'. The server's notifications and the account are read
+// again as it opens and on a pull.
 
 import ImageIO
 import PhotosUI

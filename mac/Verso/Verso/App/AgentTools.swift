@@ -49,6 +49,8 @@ private struct AgentSetting {
     let kind: Kind
     let standard: Any
     var changeable = true
+    /// What a number may be, as its control in Settings allows; a value outside it is refused.
+    var range: ClosedRange<Double>? = nil
 }
 
 @MainActor enum AgentTools {
@@ -57,10 +59,12 @@ private struct AgentSetting {
             AgentSetting(key: TaggedPhotos.shownKey, title: "Show Tags on Photos", kind: .bool, standard: false),
             AgentSetting(key: HDRPhotos.enabledKey, title: "Show Photos in High Dynamic Range", kind: .bool, standard: true),
             AgentSetting(key: GridSpaceKey.opensPhotoKey, title: "Space Opens the Photo", kind: .bool, standard: true),
-            AgentSetting(key: WheelScroll.multiplierKey, title: "Mouse Wheel Speed", kind: .number, standard: WheelScroll.defaultMultiplier),
+            AgentSetting(key: WheelScroll.multiplierKey, title: "Mouse Wheel Speed", kind: .number, standard: WheelScroll.defaultMultiplier,
+                         range: 1...8),
             AgentSetting(key: SmartAlbums.enabledKey, title: "Smart Albums", kind: .bool, standard: false),
             AgentSetting(key: VersoMenuBar.colourKey, title: "Show the Menu Bar Icon in Color", kind: .bool, standard: false),
-            AgentSetting(key: gridSizeKey, title: "Grid Square Size", kind: .number, standard: GridMetrics.defaultSize),
+            AgentSetting(key: gridSizeKey, title: "Grid Square Size", kind: .number, standard: GridMetrics.defaultSize,
+                         range: GridMetrics.steps.first!...GridMetrics.steps.last!),
             AgentSetting(key: AgentServer.enabledKey, title: "Let AI Agents Use Verso", kind: .bool, standard: false, changeable: false),
             AgentSetting(key: AgentServer.picturesKey, title: "Allow Pictures of Verso's Windows", kind: .bool, standard: true, changeable: false),
             AgentSetting(key: AgentServer.settingsKey, title: "Allow Changing Verso's Settings", kind: .bool, standard: false, changeable: false),
@@ -112,7 +116,7 @@ private struct AgentSetting {
              "key": window.isKeyWindow, "fullScreen": window.styleMask.contains(.fullScreen)]
         }
         var state: [String: Any] = [
-            "verso": AgentServer.version,
+            "version": AgentServer.version,
             "platform": "macOS " + ProcessInfo.processInfo.operatingSystemVersionString,
             "signedIn": session != nil,
             "windows": windows,
@@ -222,8 +226,8 @@ private struct AgentSetting {
         try await Task.sleep(for: .milliseconds(900))
         var answer: [String: Any] = ["opened": photo.id, "viewer": grid.viewerID ?? NSNull()]
         if let square {
-            answer["square"] = ["x": square.minX, "y": square.minY, "width": square.width, "height": square.height,
-                                "space": "the page's content, from its top left"]
+            answer["squareFrame"] = ["x": square.minX, "y": square.minY, "width": square.width, "height": square.height,
+                                "space": "the page's content, from its top left, in points"]
         }
         return json(answer)
     }
@@ -273,7 +277,14 @@ private struct AgentSetting {
             }
             UserDefaults.standard.set(on, forKey: key)
         case .number:
-            guard let number = Double(value) else { throw AgentRefusal("\(key) is a number.") }
+            // A number the grid or the wheel cannot take (not finite, or out of the control's range) is refused, as a
+            // kept one would break them at every launch.
+            guard var number = Double(value), number.isFinite, setting.range.map({ $0.contains(number) }) ?? true else {
+                let range = setting.range.map { " from \($0.lowerBound.formatted()) to \($0.upperBound.formatted())" } ?? ""
+                throw AgentRefusal("\(key) is a number\(range).")
+            }
+            // The grid's size is one of its zoom levels.
+            if key == gridSizeKey { number = GridMetrics.steps.min { abs($0 - number) < abs($1 - number) } ?? number }
             UserDefaults.standard.set(number, forKey: key)
         }
         return json(describe(setting))

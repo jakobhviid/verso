@@ -107,6 +107,9 @@ final class AgentServer {
             // Blocking, unlike the listener it came from: its reads come when it is readable, and a long write (a
             // picture) waits for the other end rather than failing.
             _ = fcntl(client, F_SETFL, fcntl(client, F_GETFL) & ~O_NONBLOCK)
+            // An agent gone in the middle of an answer fails the write; it never signals the app.
+            var on: Int32 = 1
+            setsockopt(client, SOL_SOCKET, SO_NOSIGPIPE, &on, socklen_t(MemoryLayout<Int32>.size))
             Task { @MainActor in AgentServer.shared.connect(client) }
         }
         source.setCancelHandler { @Sendable in Darwin.close(socket) }
@@ -119,7 +122,7 @@ final class AgentServer {
         accepting = nil
         listener = -1
         unlink(Self.socketPath)
-        for client in clients.values { client.close() }
+        for client in clients.values { client.abandon() }
         clients = [:]
         connections = 0
     }
@@ -145,27 +148,43 @@ final class AgentServer {
         if let reply = handled.reply { connection.write(reply) }
         guard let id = handled.id, let tool = handled.tool else { return }
         let arguments = handled.arguments ?? "{}"
-        Task { @MainActor in
-            let result = await AgentTools.run(tool, arguments: arguments, id: id)
-            connection.write(result)
-        }
+        connection.call { await AgentTools.run(tool, arguments: arguments, id: id) }
     }
 }
 
-/// An agent's connection: lines read as they come, and lines written whole, one at a time.
+/// An agent's connection: lines read as they come on the agents' queue; its tools run one after another on the main
+/// actor, in the order they came; and lines written whole on a queue of its own, so an agent that stops reading holds
+/// up neither the window nor another agent. The agent closing its end stops the reading, and the connection closes once
+/// every call it made has been answered; the server stopping closes it without waiting.
 final class AgentConnection: @unchecked Sendable {
+    /// A line longer than this ends the connection: no request of the protocol's comes near it.
+    static let longestLine = 1 << 20
+
     private let descriptor: Int32
     private let queue: DispatchQueue
-    private let writing = NSLock()
+    private let writes = DispatchQueue(label: "dev.hviid.Verso.agent")
+    private let lock = NSLock()
     private var reading: DispatchSourceRead?
     private var pending = Data()
+    /// Set once reading has stopped (the agent's end closed, or the server stopping): the descriptor closes once no
+    /// call is left.
+    private var readingDone = false
+    private var abandoned = false
+    private var closed = false
+    private var calls = 0
+    private var lastCall: Task<Void, Never>?
+    private var ended: (@Sendable () -> Void)?
 
     init(descriptor: Int32, queue: DispatchQueue) {
         self.descriptor = descriptor
         self.queue = queue
+        // A write the agent does not take within half a minute fails, and the connection with it.
+        var timeout = timeval(tv_sec: 30, tv_usec: 0)
+        setsockopt(descriptor, SOL_SOCKET, SO_SNDTIMEO, &timeout, socklen_t(MemoryLayout<timeval>.size))
     }
 
     func start(line: @escaping @Sendable (String) -> Void, ended: @escaping @Sendable () -> Void) {
+        self.ended = ended
         let source = DispatchSource.makeReadSource(fileDescriptor: descriptor, queue: queue)
         source.setEventHandler { [self] in
             var buffer = [UInt8](repeating: 0, count: 65_536)
@@ -178,22 +197,73 @@ final class AgentConnection: @unchecked Sendable {
                 pending.removeSubrange(pending.startIndex...end)
                 if !text.trimmingCharacters(in: .whitespaces).isEmpty { line(text) }
             }
+            if pending.count > Self.longestLine { abandon() }
         }
-        source.setCancelHandler { [descriptor] in
-            Darwin.close(descriptor)
-            ended()
+        // The descriptor closes only after the source is cancelled, and once no call waits to be answered.
+        source.setCancelHandler { [self] in
+            lock.lock()
+            readingDone = true
+            let finished = calls == 0 || abandoned
+            lock.unlock()
+            if finished { closeAfterWrites() }
         }
         reading = source
         source.resume()
     }
 
-    func write(_ line: String) {
-        writing.lock()
-        defer { writing.unlock() }
-        AgentSocket.writeAll(descriptor, Data((line + "\n").utf8))
+    /// A tool's call: run after the calls before it, its result written back.
+    func call(_ run: @escaping @MainActor @Sendable () async -> String) {
+        lock.lock()
+        calls += 1
+        let before = lastCall
+        let call = Task { @MainActor in
+            await before?.value
+            let result = await run()
+            self.write(result)
+            self.answered()
+        }
+        lastCall = call
+        lock.unlock()
     }
 
-    func close() { queue.async { [self] in reading?.cancel() } }
+    private func answered() {
+        lock.lock()
+        calls -= 1
+        let finished = readingDone && calls == 0
+        lock.unlock()
+        if finished { closeAfterWrites() }
+    }
+
+    func write(_ line: String) {
+        writes.async { [self] in
+            lock.lock()
+            let gone = closed
+            lock.unlock()
+            guard !gone else { return }
+            if !AgentSocket.writeAll(descriptor, Data((line + "\n").utf8)) { abandon() }
+        }
+    }
+
+    /// Closes it without waiting for the calls in flight: the server stopping, a line too long, an agent gone.
+    func abandon() {
+        lock.lock()
+        abandoned = true
+        lock.unlock()
+        queue.async { [self] in reading?.cancel() }
+    }
+
+    /// The descriptor closed after what was written before, once.
+    private func closeAfterWrites() {
+        writes.async { [self] in
+            lock.lock()
+            let already = closed
+            closed = true
+            lock.unlock()
+            guard !already else { return }
+            Darwin.close(descriptor)
+            ended?()
+        }
+    }
 }
 
 /// The socket's plumbing, for the server and the bridge.
@@ -275,8 +345,9 @@ enum AgentBridge {
             if count < 0, errno == EINTR { continue }
             guard count > 0, AgentSocket.writeAll(socket, Data(buffer[0..<count])) else { break }
         }
+        // The app answers the calls in flight, then closes, which ends the thread above.
         shutdown(socket, SHUT_WR)
-        Thread.sleep(forTimeInterval: 5)
+        Thread.sleep(forTimeInterval: 60)
         exit(0)
     }
 
