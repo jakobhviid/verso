@@ -1,2 +1,4 @@
-- Search with a "To" date under Filters, Date Taken: it finds the photos taken up to that day, rather than failing with "Validation failed".
-- Signing in with an address that can't be reached: the note under the address says so in one sentence, without the system's error after it, and stays clear of Continue.
+- Smart albums sync through iCloud: turn on Smart Albums in the account's sheet on this iPhone and on the Mac version from the website, signed in to the same iCloud account, make one on each, and check that both show on both. Delete one and check it goes from the other.
+- Folders (Collections, Folders) are cards with their newest photos and what they hold.
+- Show Tags on Photos in the account's sheet puts a small tag on photos that have tags.
+- Search's Sort Results sits beside Filters from the start.
