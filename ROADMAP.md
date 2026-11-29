@@ -230,12 +230,30 @@ app, its location added with the gallery's account. Next:
 
 **Building and releasing:** on the Mac (`mac/release.sh`, signed with Developer ID and notarized), or by GitHub's Mac
 runner once the release pipeline builds Verso; never on the Linux workstation, which cannot. Built: the disk image and
-its update file put on the tag's release by hand, its title naming macOS, and the tap's `verso` cask with a part and
-a version per system, which Homebrew's audit takes. Left (ARCHITECTURE, "Verso's releases"):
-- a `ci/release.sh` step that attaches a checked Mac build and writes the macOS section of the notes
+its update file put on the tag's release (`ci/release.sh mac`, which writes the macOS section of the notes), its title
+naming macOS, and the tap's `verso` cask with a part and a version per system, which Homebrew's audit takes. Left
+(ARCHITECTURE, "Verso's releases"):
 - Linux's notes without the Apple editions' commits
 - the release workflow's Mac job, with the Developer ID certificate, the two profiles, the notary key and Sparkle's
   key as secrets
+
+**The Mac App Store,** a third way to the Mac beside the disk image and Homebrew, which stay. The app is ready for it
+in what matters: sandboxed, its extensions (Verso Drive's File Provider, the widget) and everything else it uses
+allowed in the store, and its category named (Photography). It shares the iPhone's bundle identifier, so it is the same
+App Store record, "Verso for Immich", with macOS added as a platform (a universal purchase): one listing, and TestFlight
+for macOS as its external testing stage (the `release` skill's channels). To do:
+1. **A store build without Sparkle:** a build setting that leaves Sparkle's updater and its menu item out
+   (`Updates.swift`), and entitlements without the sandbox's temporary exception Sparkle's installer needs, which App
+   Review refuses. The disk image keeps Sparkle.
+2. **Signing for the store** (the maintainer's, in the developer account): an Apple Distribution certificate and a Mac
+   Installer Distribution certificate, and App Store profiles for the app, Verso Drive's extension and the widget.
+3. **Building and sending:** a store path in `mac/release.sh` (archive, export for the App Store, upload the
+   package), and macOS in `ios/appstore.py`: the listing's Mac screenshots, TestFlight's What to Test, and review.
+4. **The review's notes:** the demo server to sign in with, as the iPhone's; that Verso Drive waits for Enable in
+   Finder; that the AI agents' server is off by default, a local socket only. Its questions follow the iPhone's review
+   (the name, signing in through the person's own server).
+5. **Both on one Mac:** the store's build and the disk image are the same app, so switching keeps the sign-in and the
+   settings; the store's replaces the other in Applications, and never runs Sparkle.
 
 ## M9. The repository becomes Verso's alone
 
