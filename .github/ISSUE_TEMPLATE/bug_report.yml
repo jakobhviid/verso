@@ -1,0 +1,117 @@
+name: Bug report
+description: Something in Verso does not work as it should.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for taking the time. The more of this you fill in, the sooner it can be fixed: most of what holds a
+        fix back is not knowing the setup it happens on.
+
+        Never post your server's address, a password, an API key or photos you would not share. A security problem
+        goes privately, through **Report a vulnerability** on the Security tab, not here.
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Where it happens
+      description: Pick each one you have seen it on.
+      multiple: true
+      options:
+        - Linux
+        - Mac
+        - iPhone
+        - iPad
+        - Apple TV
+    validations:
+      required: true
+  - type: dropdown
+    id: install
+    attributes:
+      label: How you got Verso
+      options:
+        - Linux, the rpm
+        - Linux, the deb
+        - Linux, the AppImage
+        - Linux, the Flatpak
+        - Linux or Mac, Homebrew
+        - Mac, the disk image from GitHub or Verso's page
+        - App Store
+        - TestFlight
+        - Built from source
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: Verso's version
+      description: |
+        About Verso on Linux and the Mac; Account, About Verso on the iPhone and the iPad; Settings on
+        the Apple TV. On Apple devices, the build number in brackets too.
+      placeholder: 0.80.0 (20261129.1509)
+    validations:
+      required: true
+  - type: input
+    id: system
+    attributes:
+      label: System and device
+      description: The system's version and the device, and on Linux the distribution and desktop.
+      placeholder: macOS 27.2.1 on a MacBook Air M2 / Fedora 44, GNOME 50 / iOS 27.1 on an iPhone 16 / Apple TV 4K (1st generation)
+    validations:
+      required: true
+  - type: input
+    id: immich
+    attributes:
+      label: Immich server version
+      description: Immich's web app shows it at the foot of its sidebar.
+      placeholder: "3.3.6"
+  - type: textarea
+    id: what
+    attributes:
+      label: What happens
+      description: What you see, and what you expected to see instead.
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: How to make it happen
+      description: The steps from a place anyone can reach, one per line, as far as you know them.
+      placeholder: |
+        1. Open Albums
+        2. Pinch the grid smaller
+        3. ...
+    validations:
+      required: true
+  - type: dropdown
+    id: how-often
+    attributes:
+      label: How often
+      options:
+        - Every time
+        - Sometimes
+        - Once so far
+  - type: dropdown
+    id: demo
+    attributes:
+      label: On Immich's demo server too?
+      description: |
+        Verso signs in to https://demo.immich.app with demo@immich.app and the password demo. Whether it happens there
+        tells a problem with Verso from one with a particular library or server.
+      options:
+        - "Yes, it happens there too"
+        - "No, only on my server"
+        - "I have not tried"
+  - type: textarea
+    id: setup
+    attributes:
+      label: Anything particular about the setup
+      description: |
+        What might matter: a window or full screen, a mouse or a trackpad, several displays, a scaled display, the
+        system's language, a server behind a proxy or a self-signed certificate, Verso Drive on or off, a large library.
+  - type: textarea
+    id: pictures
+    attributes:
+      label: Screenshots or a screen recording
+      description: |
+        A recording helps most with anything that moves; drag the file in here. On Linux, `verso-service doctor` shows
+        Verso's health, and its output can go here too.

@@ -1,0 +1,39 @@
+name: Feature request
+description: Something Verso could do, or do better.
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Verso is a native gallery for an Immich library. What Immich's server itself should do belongs with Immich, in
+        its own repository; what Verso shows of it, and how, belongs here.
+  - type: dropdown
+    id: platform
+    attributes:
+      label: Where you want it
+      multiple: true
+      options:
+        - Linux
+        - Mac
+        - iPhone
+        - iPad
+        - Apple TV
+    validations:
+      required: true
+  - type: textarea
+    id: need
+    attributes:
+      label: What you want to do
+      description: What you are trying to do, and what stands in the way now.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: How it could work
+      description: How you picture it, if you do. A sketch or a screenshot of another app that does it is welcome.
+  - type: textarea
+    id: elsewhere
+    attributes:
+      label: Where you have seen it
+      description: Another app that does it (Apple's Photos, Immich's own apps, another gallery), and how it does it there.
