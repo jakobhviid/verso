@@ -638,8 +638,9 @@ part in Immich Crosslink, which shows it there: from Verso Drive's menu in Files
 read, and writes preserve comments. One settings table in the Core drives validation, `verso-service configure`,
 Verso's Preferences and the Mac's Settings, where each setting has one place (ARCHITECTURE.md, "One layout for every
 settings window"). Verso's Preferences show them on these pages:
-- **General:** the app icon in the light style and in the dark style, Open in Immich and Copy Immich Link, Show Tags on
-  Photos, the top bar icon's double click and colour, and, in the rpm and the deb, Check for Updates.
+- **General:** the app icon in the light style and in the dark style, Open in Immich and Copy Immich Link, Smart
+  Albums, Show Tags on Photos, the top bar icon's double click and colour, and, in the rpm and the deb, Check for
+  Updates.
 - **Crosslink:** Immich Crosslink, Verso Gallery and Verso Drive, and the other apps (Show in other apps).
 - Under **Verso Drive:** **Status** (the drive's switch), **Drive** (its location and name, a bookmark instead of a
   drive, the cache's size, sharp thumbnails) and **Folders** (each section with its date folders, Upload, album and
@@ -1096,14 +1097,15 @@ and user) has its own.
   finds, under a line saying what it looks for, with Edit Smart Album… and Delete Smart Album… (after asking) in its
   menu.
 - **The Mac, the iPhone and the iPad** keep them in iCloud's key-value store, which brings them to the person's other
-  Apple devices signed in to the same iCloud account, by the account's user id (`smartAlbums.<user id>`), with a copy
-  in the app's defaults that shows and changes them without iCloud and goes up to iCloud once it is there. Verso Dev
-  keeps its own. The Albums page shows them first, as cards under Smart Albums (the first three photos the search
-  finds, the name, what it looks for, and a gear in the corner; Open, Edit Smart Album… and Delete Smart Album… in
-  their menu), and on the Mac in the List view as a row of buttons above the list. New Smart Album (a toolbar button on
-  the Mac, and in New Album's menu on the iPhone and the iPad) opens the search filters' sheet with the name, the words
-  and the order, and Save; a new one opens once saved. Search's results offer Save as Smart Album, the same sheet with
-  the search's rules. A smart album's page has Edit Smart Album and Delete Smart Album (after asking).
+  Apple devices signed in to the same iCloud account, each album a key of its own by the account's user id, with a copy
+  in the app's defaults (`smartAlbums.<user id>`) that shows and changes them without iCloud and goes up to iCloud once
+  it is there. Verso Dev keeps them in its defaults alone. The Albums page shows them first, as cards under Smart Albums
+  (the first three photos the search finds, the name, what it looks for, and a gear in the corner; Open, Edit Smart
+  Album… and Delete Smart Album… in their menu), and on the Mac in the List view as a row of buttons above the list. New
+  Smart Album (a toolbar button on the Mac, and in New Album's menu on the iPhone and the iPad) opens the search
+  filters' sheet with the name, the words and the order, and Save; a new one opens once saved. Search's results offer
+  Save as Smart Album, the same sheet with the search's rules. A smart album's page has Edit Smart Album and Delete
+  Smart Album (after asking).
 - **No sync between Linux and the Apple devices:** each keeps its own.
 
 ## In Finder (Verso Drive on the Mac)

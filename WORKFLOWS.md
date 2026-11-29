@@ -323,14 +323,14 @@ verso-service configure unset thumbnails.sharp      # back to the default
 
 Verso's Preferences (Ctrl+, in Verso, or **Preferences…** in the top bar menu) edit the same settings, on the pages in
 its sidebar: **Account**, **General** (the app icon in the light style and in the dark style, each a picture, Day or
-Night paper and a lens in colour or graphite; Open in Immich and Copy Immich Link; Show Tags on Photos, a tag on the
-photos in the grids that have tags; the top bar icon's double click and colour; in the rpm and the deb, Check for
-Updates), **Crosslink**, **Features** (your account's Immich preferences), then under **Verso Drive**: **Status** (the
-switch, Mount, Unmount and Open in Files), **Drive** (location, name, bookmark instead of drive, cache size, sharp
-thumbnails) and **Folders** (each section with its date folders, Upload, album and file names); and for a server's
-admins, **Administration**. A change to the drive's settings reaches it when you leave the page or close Preferences.
-The keys are listed in SPEC.md; `thumbnails.safety_net` is set here only. On the Mac, Settings has a Verso Drive pane
-with the drive's switch, its sections and its names.
+Night paper and a lens in colour or graphite; Open in Immich and Copy Immich Link; Smart Albums, searches kept under a
+name among the albums; Show Tags on Photos, a tag on the photos in the grids that have tags; the top bar icon's double
+click and colour; in the rpm and the deb, Check for Updates), **Crosslink**, **Features** (your account's Immich
+preferences), then under **Verso Drive**: **Status** (the switch, Mount, Unmount and Open in Files), **Drive**
+(location, name, bookmark instead of drive, cache size, sharp thumbnails) and **Folders** (each section with its date
+folders, Upload, album and file names); and for a server's admins, **Administration**. A change to the drive's settings
+reaches it when you leave the page or close Preferences. The keys are listed in SPEC.md; `thumbnails.safety_net` is set
+here only. On the Mac, Settings has a Verso Drive pane with the drive's switch, its sections and its names.
 
 **Updates.** Homebrew updates Verso with `brew upgrade verso`, Flatpak updates the Flatpak, and the AppImage is
 replaced by a newer file. Verso's rpm and deb,

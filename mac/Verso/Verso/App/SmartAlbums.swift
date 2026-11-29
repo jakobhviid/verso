@@ -1,3 +1,4 @@
+import CryptoKit
 import Foundation
 import Observation
 import VersoCore
@@ -41,6 +42,9 @@ struct SmartAlbumDraft: Identifiable {
 @MainActor protocol SmartAlbumsCloud: AnyObject {
     func string(_ key: String) -> String?
     func set(_ value: String, _ key: String)
+    func remove(_ key: String)
+    /// The keys kept that start with `prefix`.
+    func keys(withPrefix prefix: String) -> [String]
     /// Calls `changed` when another device changed what is kept.
     func watch(_ changed: @escaping @MainActor @Sendable () -> Void)
 }
@@ -53,6 +57,12 @@ struct SmartAlbumDraft: Identifiable {
     func string(_ key: String) -> String? { NSUbiquitousKeyValueStore.default.string(forKey: key) }
 
     func set(_ value: String, _ key: String) { NSUbiquitousKeyValueStore.default.set(value, forKey: key) }
+
+    func remove(_ key: String) { NSUbiquitousKeyValueStore.default.removeObject(forKey: key) }
+
+    func keys(withPrefix prefix: String) -> [String] {
+        NSUbiquitousKeyValueStore.default.dictionaryRepresentation.keys.filter { $0.hasPrefix(prefix) }
+    }
 
     func watch(_ changed: @escaping @MainActor @Sendable () -> Void) {
         observer = NotificationCenter.default.addObserver(forName: NSUbiquitousKeyValueStore.didChangeExternallyNotification,
@@ -69,6 +79,8 @@ struct SmartAlbumDraft: Identifiable {
 @MainActor final class NoCloud: SmartAlbumsCloud {
     func string(_ key: String) -> String? { nil }
     func set(_ value: String, _ key: String) {}
+    func remove(_ key: String) {}
+    func keys(withPrefix prefix: String) -> [String] { [] }
     func watch(_ changed: @escaping @MainActor @Sendable () -> Void) {}
 }
 
@@ -77,6 +89,13 @@ struct SmartAlbumDraft: Identifiable {
 /// app's defaults that works without iCloud; both by the account's user id, the server's own UUID for it, so two
 /// accounts never mix. The shared core reads and changes the list (`smartAlbumsSaved` and the rest), as Linux's window
 /// keeps its own.
+///
+/// In iCloud each album is a key of its own (`sa.<account>.<album id>`, the account a part of the SHA-256 of the defaults'
+/// key, as iCloud takes keys of at most 64 bytes), its value the album as the core's list holds it, and a marker
+/// (`sa.<account>.kept`) says the account's albums have been kept there. iCloud keeps the last write of a key: with the
+/// list under one key, an album saved on one device before another device's arrived wrote the other's away; with a key
+/// for each, a save writes its own album alone and a delete removes its own key, so only two devices changing the same
+/// album meet, and the later change wins. The defaults keep the whole list, which is this device's alone.
 @MainActor @Observable
 final class SmartAlbums {
     /// Settings: whether the albums show smart albums and Search saves them. Off by default.
@@ -87,8 +106,11 @@ final class SmartAlbums {
     private(set) var albums: [SmartAlbum] = []
     /// The first photos each album's search finds, by album id, for its card.
     private(set) var covers: [String: [String]] = [:]
+    /// The defaults' key, the whole list's.
     @ObservationIgnored private let key: String
-    /// The albums shown, in the form iCloud and the defaults keep them.
+    /// The start of every key of the account's in iCloud: its albums' and its marker's.
+    @ObservationIgnored private let cloudPrefix: String
+    /// The albums shown, in the form the core and the defaults keep them.
     @ObservationIgnored private var stored = ""
     @ObservationIgnored private let cloud: SmartAlbumsCloud
     @ObservationIgnored private let defaults: UserDefaults
@@ -105,15 +127,18 @@ final class SmartAlbums {
 
     init(userID: String, cloud: SmartAlbumsCloud? = nil, defaults: UserDefaults = .standard) {
         key = userID.isEmpty ? "" : smartAlbumsKey(userId: userID)
+        cloudPrefix = "sa." + SHA256.hash(data: Data(key.utf8)).prefix(8).map { String(format: "%02x", $0) }.joined() + "."
         self.cloud = cloud ?? Self.deviceCloud
         self.defaults = defaults
         guard !key.isEmpty else { return }
         self.cloud.watch { [weak self] in self?.cloudChanged() }
-        if let shared = self.cloud.string(key) {
-            keep(smartAlbumsRead(stored: shared), toCloud: false)
+        if let shared = cloudList() {
+            keep(smartAlbumsRead(stored: shared))
         } else if let local = defaults.string(forKey: key) {
-            // Kept here without iCloud: they go up once it is there.
-            keep(smartAlbumsRead(stored: local), toCloud: true)
+            // Kept here without iCloud: they go up once it is there, each album to its own key.
+            let kept = smartAlbumsRead(stored: local)
+            keep(kept)
+            for album in kept.albums { upload(album) }
         }
     }
 
@@ -126,13 +151,16 @@ final class SmartAlbums {
         guard !key.isEmpty, let search = try? JSONEncoder().encode(query) else { return nil }
         let saved = smartAlbumsSaved(stored: stored, id: id, name: name, search: String(decoding: search, as: UTF8.self))
         guard let savedID = saved.id else { return nil }
-        keep(saved.albums, toCloud: true)
+        keep(saved.albums)
+        if let album = saved.albums.albums.first(where: { $0.id == savedID }) { upload(album) }
         return album(savedID)
     }
 
     func delete(_ id: String) {
         guard !key.isEmpty else { return }
-        keep(smartAlbumsDeleted(stored: stored, id: id), toCloud: true)
+        keep(smartAlbumsDeleted(stored: stored, id: id))
+        cloud.remove(cloudPrefix + id)
+        cloud.set("1", marker)
     }
 
     /// Whether a rule can be saved: a name, and words or a filter to look for.
@@ -155,23 +183,46 @@ final class SmartAlbums {
         coverQueries[album.id] = album.query
         let smart = album.query.mode == .context && smartSearch && !album.query.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
         var body = AdvancedSearchRequest(album.query, smart: smart, page: .init(page: 1))
-        body.size = 3
+        // A few more than three, as the album's page leaves out the Locked Folder's photos and Live Photos' hidden
+        // video parts, which a search finds too (AssetGridModel).
+        body.size = 12
         guard let found = try? await client.searchPage(body, smart: smart) else { coverQueries[album.id] = nil; return }
-        covers[album.id] = found.items.map(\.id)
+        covers[album.id] = Array(found.items.filter { $0.visibility != "locked" && $0.visibility != "hidden" }.prefix(3).map(\.id))
     }
 
     /// Another device changed them.
     private func cloudChanged() {
-        guard !key.isEmpty, let shared = cloud.string(key), shared != stored else { return }
-        keep(smartAlbumsRead(stored: shared), toCloud: false)
+        guard !key.isEmpty, let shared = cloudList() else { return }
+        let kept = smartAlbumsRead(stored: shared)
+        if kept.stored != stored { keep(kept) }
     }
 
-    private func keep(_ kept: KeptSmartAlbums, toCloud: Bool) {
+    /// The marker that the account's albums have been kept in iCloud: with it, no album there means all were deleted,
+    /// not that none were kept yet.
+    private var marker: String { cloudPrefix + "kept" }
+
+    /// The account's albums as iCloud has them, as the core's list; nil where they have never been kept there.
+    private func cloudList() -> String? {
+        let keys = cloud.keys(withPrefix: cloudPrefix)
+        guard !keys.isEmpty else { return nil }
+        let entries = keys.filter { $0 != marker }.sorted().compactMap { cloud.string($0) }
+        return "[" + entries.joined(separator: ",") + "]"
+    }
+
+    /// One album to its own key in iCloud, as the core's list holds it, and the marker.
+    private func upload(_ album: KeptSmartAlbum) {
+        guard let search = try? JSONSerialization.jsonObject(with: Data(album.search.utf8)),
+              let entry = try? JSONSerialization.data(withJSONObject: ["id": album.id, "name": album.name, "search": search],
+                                                      options: [.sortedKeys]) else { return }
+        cloud.set(String(decoding: entry, as: UTF8.self), cloudPrefix + album.id)
+        cloud.set("1", marker)
+    }
+
+    private func keep(_ kept: KeptSmartAlbums) {
         stored = kept.stored
         albums = kept.albums.compactMap { album in
             (try? JSONDecoder().decode(SearchQuery.self, from: Data(album.search.utf8))).map { SmartAlbum(id: album.id, name: album.name, query: $0) }
         }
         defaults.set(kept.stored, forKey: key)
-        if toCloud { cloud.set(kept.stored, key) }
     }
 }

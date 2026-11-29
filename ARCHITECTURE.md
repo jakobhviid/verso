@@ -2420,7 +2420,8 @@ to come.
   (`verso_core::grid_options`, the bridge's `grid_query`); the date scroller (`rail`; "The date scroller"); the
   sidebar's layout as Edit Sidebar arranges it, the Mac's sidebar and the iPhone's Collections, each platform naming its
   own built-in sections and pages (`verso_core::sidebar`, through the bridge's `sidebar`); and what the apps keep on the
-  device for each account, the recent searches, the smart albums and Verso's own notifications
+  device for each account (the smart albums also in iCloud on the Apple devices), the recent searches, the smart albums
+  and Verso's own notifications
   (`verso_core::recent_searches`, `verso_core::smart_albums`, `verso_core::notifications`, through the bridge's
   `kept`). The views hand over plain records (buckets with their
   counts, photos with their dates, ids and coordinates, choices by the codes the settings keep them by, which are
@@ -3680,19 +3681,28 @@ keys. So Verso keeps the rules itself, on the person's side, and says so where o
   bundle identifier, so one store: `com.apple.developer.ubiquity-kvstore-identifier` is the team's prefix and
   `$(VERSO_IDENTITY)`, `dev.hviid.Verso` for both. Verso Dev is signed without it (`Config/VersoDev.entitlements`), so
   any team's development profile signs it, and keeps its rules in its defaults alone (`NoCloud`); syncing is checked
-  with TestFlight's builds, which carry the release's entitlements. A copy in the app's defaults shows and changes them
-  without iCloud (signed out of it, or a build without the entitlement), and goes up to iCloud once it is there and has
-  none; a change arriving from another device (`didChangeExternallyNotification`) replaces the copy. No sync between
-  Linux and the Apple devices: nobody asked for it, and it would need a server.
-- **Keyed by the account's user id on the Apple devices** (`smartAlbums.<user id>`), not by the server's address and the
-  user as the recent searches are: the id is the server's own UUID for the account, so two accounts never mix, and it is
-  the same whatever address a device reaches the server by, where the Mac on the home network and the iPhone away
-  from it often use two. iCloud takes keys of at most 64 bytes; an id longer than a UUID goes by its SHA-256, in part.
+  with TestFlight's builds, which carry the release's entitlements. A copy in the app's defaults, the whole list,
+  shows and changes them without iCloud (signed out of it, or a build without the entitlement), and goes up to iCloud
+  once it is there and has none; a change arriving from another device (`didChangeExternallyNotification`) replaces the
+  copy. No sync between Linux and the Apple devices: nobody asked for it, and it would need a server.
+- **Each album a key of its own in iCloud** (`sa.<account>.<album id>`, the album as the core's list holds it), with a
+  marker (`sa.<account>.kept`) that the account's albums have been kept there, so none left there reads as all
+  deleted, not as none kept yet. iCloud keeps the last write of each key, so a save writes its own album and a delete
+  removes its own key: only two devices changing the same album meet, and the later change wins.
+  - **Not chosen: the whole list under one key,** as the defaults keep it: an album saved on one device before
+    another's change arrives would write that one away, and a new device's first album, saved before iCloud has
+    brought the rest, all of them.
+- **Keyed by the account's user id on the Apple devices** (`smartAlbums.<user id>` in the defaults, and the first 16
+  hexadecimal digits of its SHA-256 as the `<account>` of the iCloud keys), not by the server's address and the user as
+  the recent searches are: the id is the server's own UUID for the account, so two accounts never mix, and it is the
+  same whatever address a device reaches the server by, where the Mac on the home network and the iPhone away from it
+  often use two. iCloud takes keys of at most 64 bytes, which an album's key (56) keeps within.
 - **Off until switched on** (`smart_albums.enabled` on Linux, an app setting on the Mac and the iPhone): a feature of
   Verso's own that Immich's apps do not show is a choice to make knowingly.
 - **A smart album's page is a search page:** its photos are the search's (`filteredSearch` on the Mac and the iPhone,
   the search's source on Linux), read anew each time the page opens; a kept grid of the same search reads again. Its
-  card's photos are the first three the search finds, one small request each.
+  card's photos are the first three of those its page shows (on the Apple devices from a request of twelve, as the page
+  leaves out the Locked Folder's photos and Live Photos' hidden video parts, which a search finds too).
 - **Flatpak impact:** none. `gallery.json` follows `XDG_CONFIG_HOME`, which a Flatpak maps into its own config
   directory, and the window reads nothing outside it.
 
