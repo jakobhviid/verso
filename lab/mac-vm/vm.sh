@@ -14,7 +14,10 @@
 #   lab/mac-vm/vm.sh window [APP] [NAME]          the same, of the app's front window alone
 #   lab/mac-vm/vm.sh ui [APP]                     the app's accessibility tree: role "label" @x,y
 #   lab/mac-vm/vm.sh press LABEL [APP]            press the first element whose label contains LABEL
+#   lab/mac-vm/vm.sh mcp TOOL [JSON] [APP]        call a tool of Verso's MCP server (`mcp tools` lists them); a picture
+#                                                 it answers is fetched into $VM_SHOTS and its path printed
 #   lab/mac-vm/vm.sh click X Y | dclick X Y | rclick X Y | move X Y | drag X1 Y1 X2 Y2
+#   lab/mac-vm/vm.sh scroll X Y [STEPS]           scroll at a point, STEPS of 30 pixels (default 10; negative: up)
 #   lab/mac-vm/vm.sh type TEXT                    type it into whatever has focus
 #   lab/mac-vm/vm.sh key KEY...                   press keys: return, tab, esc, space, delete, arrow-down, ...
 #   lab/mac-vm/vm.sh combo MODS KEY               a shortcut: `combo cmd ,`, `combo cmd,shift n`
@@ -51,6 +54,8 @@ app_path() {
 # input ACTION...: cliclick's actions, then a short wait; a cliclick that exits at once loses its last events (a
 # Return typed so never arrives).
 input() { remote "cliclick $* w:300"; }
+# limited SECONDS COMMAND: a remote command line that is stopped after SECONDS (macOS has no timeout(1)).
+limited() { printf "perl -e 'alarm shift; exec @ARGV' %s %s" "$1" "$2"; }
 # points X Y: a picture's coordinates as the screen's points.
 points() { printf '%d,%d' $(( $1 * 2 )) $(( $2 * 2 )); }
 # picture REMOTE_PNG NAME: shrink it to the screen's points halved, fetch it, print where it is.
@@ -144,13 +149,33 @@ case $command in
     picture /tmp/verso-shot.png "${2:-}" ;;
   ui)
     scp -q "${ssh_options[@]}" "$here/ui.js" "$MAC_VM_HOST:/tmp/verso-ui.js"
-    remote "osascript -l JavaScript /tmp/verso-ui.js dump $(quote "${1:-Verso}")" ;;
+    # The walk takes about 30 s, and minutes with a sheet open: give up after 90.
+    remote "$(limited 90 "osascript -l JavaScript /tmp/verso-ui.js dump $(quote "${1:-Verso}")")" ;;
   press)
     scp -q "${ssh_options[@]}" "$here/ui.js" "$MAC_VM_HOST:/tmp/verso-ui.js"
-    result=$(remote "osascript -l JavaScript /tmp/verso-ui.js press $(quote "${2:-Verso}" "${1:?press LABEL [APP]}")")
+    result=$(remote "$(limited 90 "osascript -l JavaScript /tmp/verso-ui.js press $(quote "${2:-Verso}" "${1:?press LABEL [APP]}")")")
     printf '%s\n' "$result"
     # An element without AXPress is clicked at its centre.
     if [[ $result == click\ * ]]; then read -r _ x y <<<"$result"; input "c:$(points "$x" "$y")"; fi ;;
+  mcp)
+    tool=${1:?mcp TOOL [JSON] [APP]}
+    scp -q "${ssh_options[@]}" "$here/mcp.py" "$MAC_VM_HOST:/tmp/verso-mcp.py"
+    output=$(remote "rm -f /tmp/verso-mcp-*.png(N); $(limited 120 "") python3 -I /tmp/verso-mcp.py $(quote "$(app_path "${3:-Verso}")" "$tool" "${2:-{\}}")")
+    while IFS= read -r line; do
+      if [[ $line == image\ /tmp/* ]]; then
+        remote "sips -s format jpeg $(quote "${line#image }") --out /tmp/verso-shot.jpg >/dev/null"
+        mkdir -p "$shots"; name="mcp-$(date +%H%M%S)"
+        scp -q "${ssh_options[@]}" "$MAC_VM_HOST:/tmp/verso-shot.jpg" "$shots/$name.jpg"
+        printf '%s\n' "$shots/$name.jpg"
+      else
+        printf '%s\n' "$line"
+      fi
+    done <<<"$output" ;;
+  scroll)
+    steps=${3:-10}
+    direction=-30; [ "$steps" -lt 0 ] && { direction=30; steps=$(( -steps )); }
+    input "m:$(points "$1" "$2")"
+    remote "osascript -l JavaScript -e 'ObjC.import(\"CoreGraphics\"); for (var i = 0; i < $steps; i++) { \$.CGEventPost(0, \$.CGEventCreateScrollWheelEvent(null, 0, 1, $direction)); delay(0.03); }'" ;;
   click) input "c:$(points "$1" "$2")" ;;
   dclick) input "dc:$(points "$1" "$2")" ;;
   rclick) input "rc:$(points "$1" "$2")" ;;

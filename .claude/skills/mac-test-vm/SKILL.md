@@ -65,6 +65,8 @@ $V shot [name]                             # prints the picture's path (~/.cache
 $V ui                                      # role "label" @x,y for each element of Verso's windows (about 30 s)
 $V press "My Albums"                       # AXPress on a control whose label contains it; other elements are clicked
 $V click 596 440; $V dclick X Y; $V rclick X Y; $V drag X1 Y1 X2 Y2
+$V scroll 600 450 8                        # 8 steps of 30 pixels down at that point (negative: up)
+$V mcp get_state                           # a tool of Verso's MCP server, with JSON arguments: mcp navigate '{"page":"albums"}'
 $V type demo@immich.app; $V key tab return; $V combo cmd ,; $V combo cmd,shift n
 $V log 5                                   # 5 minutes of Verso's log, info level
 $V sh 'any command'                        # in a login shell there
@@ -79,16 +81,29 @@ $V type demo@immich.app && $V key tab && $V type demo && $V key return && sleep 
 $V press Albums && $V shot albums
 ```
 
+## Verso's MCP server
+
+A build with Verso for AI agents (SPEC.md, "Verso for AI agents"; releases after 0.80.0) is easier to drive and
+picture through its own MCP server than through the accessibility tree: it names pages, photos and albums by id and
+draws its windows itself. It is off by default: start the app with `$V start Verso -- -ai.mcp YES` for one run, or
+switch it on in Settings, AI. Then `$V mcp tools` lists the tools, and `$V mcp TOOL '{json}'` calls one through
+`lab/mac-vm/mcp.py`, a small stdio client copied to the VM, which starts the app's binary with `--mcp`. A picture a
+tool answers (`screenshot`) is fetched into `~/.cache/verso-vmshot/` and its path printed. Verified with a 0.81.0 test
+build: `navigate`, `get_state` and `screenshot`. What the tools cannot do (a pinch, a scroll, a dialog), input does.
+
 ## Getting a build onto it
 
 - **A release:** `install-release`, from GitHub on the VM. A release is signed with Developer ID and notarized, so it
   runs on any Mac.
 - **A build from the Mac that builds:** `install-mac` copies it through Linux with `ditto`, which keeps the bundle's
-  signature and links whole. A copy carries no quarantine, so Gatekeeper does not stop it. A development build
-  (Verso Dev) is signed for the Macs in its provisioning profile, though, and the VM is not one of them yet: if it is
-  killed at launch, the VM's Provisioning UDID (`system_profiler SPHardwareDataType | grep "Provisioning UDID"`)
-  has to be registered in the maintainer's developer account, and the next build provisions it. A build made with
-  `mac/release.sh`, signed with Developer ID, runs without that.
+  signature and links whole. A copy carries no quarantine, so Gatekeeper does not stop it.
+- **A Debug Verso Dev does not run there:** it is killed at launch ("Launchd job spawn failed", POSIX 163), as the
+  VM is not among the Macs of its development provisioning profile. Registering the VM's Provisioning UDID
+  (`system_profiler SPHardwareDataType | grep "Provisioning UDID"`) in the maintainer's developer account would
+  change that; it is the maintainer's call.
+- **A build of the checkout, then:** `mac/release.sh --not-notarized` on the laptop, run in a Terminal window there
+  with `TEAM_ID`, `APP_PROFILE` and `EXTENSION_PROFILE` (as the `mac-dev` skill says of signed builds), signs a disk
+  image with Developer ID without the notary service; copied here and installed with `$V install <dmg>`, it runs.
 - **The lab server:** the VM is on the LAN, so a LAN-mode server answers it directly; a NAT-mode one is forwarded to
   its loopback as the `mac-dev` skill shows for the laptop, with `MAC_HOST` and `MAC_SSH_OPTIONS` naming the VM.
   Immich's demo (`https://demo.immich.app`) needs neither.
@@ -101,10 +116,15 @@ $V press Albums && $V shot albums
   input with a short wait (`w:300`); a `cliclick` called by hand needs one too.
 - **SwiftUI's prominent buttons have no label System Events can read** (theirs is in `AXAttributedDescription`):
   `ui` lists them as `Button "(no label)"` with their centre, to be clicked by coordinates, and `press` cannot find
-  them by name. Verso Dev's MCP server, where a build has it, names more.
+  them by name. Verso's MCP server, in a build that has it, names more.
 - **The account outlives the app's folders:** Verso keeps it in the data-protection keychain (`keychain-2.db`),
   which `security` cannot reach, so deleting the containers leaves the app signed in. `reset` deletes that keychain
   file, which holds nothing else on the VM, and restarts `secd`.
+- **`ui` and `press` walk the whole tree,** about 30 s, and minutes with a sheet open: `vm.sh` gives up after 90 s.
+  With a sheet up, click by coordinates from a `shot`, or use the MCP server.
+- **A motion's frames:** a capture in the same command as the key that starts the motion catches it mid-way:
+  `$V sh 'cliclick kd:cmd t:= ku:cmd; screencapture -x /tmp/verso-shot.png'` caught the grid's zoom crossfade at the
+  first try (copy the picture with `scp` from there).
 - **A permission prompt on the VM's screen waits for an answer,** and the command that raised it waits with it
   (System Events timed out after two minutes, "AppleEvent timed out"). `shot` shows it, and `click` on its button
   answers it: a synthetic click on Allow was taken.
