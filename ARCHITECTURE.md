@@ -2967,9 +2967,13 @@ page's scroll view (`scrollEdgeEffectStyle(.soft, for: .top)`, `PageTitle`), but
   them keep the usual top, and the dark one fades in (a quarter of a second) as the photos scroll under, which the grid
   tells the page (`GridViewport.photosUnderBars`). It is a dark blur and a light shade from the top of the screen to a
   little below the title, as light as iOS's own effect
-  is in the dark appearance, with the title and its line white and iOS's own effect hidden there. The bar's glass and the
-  status bar are left to iOS, which fits them to what is under them on a device (the Simulator draws the glass the
-  same over light and dark); forcing the bar's dark appearance overrode that. Its own effect fades
+  is in the dark appearance, with the title and its line white, iOS's own effect hidden there, and the top bar in its dark
+  appearance (dark glass, and a white status bar, which takes a visible background, a clear one), as Photos sets its
+  own. The rest of the glass (the tab bar, the controls above it, the Back Up card) fits itself to what is under it on a
+  device, which the Simulator does not draw: it reads the scroll view the controllers name as their content, and the
+  page's grid and cards, UIKit's collection views inside SwiftUI, name themselves to each controller up to the tab bar
+  (`BarContent`), as SwiftUI's own between them (its navigation controller, the tab's hosting controller) named none,
+  so the tab bar read the page's white background and stayed light over photos. Its own effect fades
   toward the page's background, white in the light appearance, whichever style is asked for (soft or automatic), which
   washed the top row of photos out. Card pages, lists and settings keep iOS's own.
 

@@ -74,6 +74,11 @@ private struct PageTitle: ViewModifier {
         content
             .scrollEdgeEffectStyle(.soft, for: .top)
             .scrollEdgeEffectHidden(onPhotos, for: .top)
+            // Over photos the bar is dark, as Photos sets its own: its glass dark and the status bar white, which takes
+            // a background shown, a clear one, over the shade. The tab bar and the glass below fit themselves.
+            .toolbarColorScheme(onPhotos ? .dark : nil, for: .navigationBar)
+            .toolbarBackground(Color.clear, for: .navigationBar)
+            .toolbarBackgroundVisibility(onPhotos ? .visible : .automatic, for: .navigationBar)
             .toolbarTitleDisplayMode(.inline)
             .toolbar(removing: systemTitle ? nil : .title)
             .safeAreaBar(edge: .top, alignment: .leading) {
@@ -136,9 +141,8 @@ private struct PageTitle: ViewModifier {
 }
 
 /// The dark top of a page of photos, as light as iOS's own edge effect is in the dark appearance: a dark blur and a
-/// little shade from the top of the screen, fading out a little below the title, under the bar's glass. Only what is not
-/// glass is Verso's: the bar's buttons and the status bar are left to iOS, which fits them to what is under them. It
-/// takes no touches.
+/// little shade from the top of the screen, fading out a little below the title, under the bar's glass. It takes no
+/// touches.
 struct PhotoTopShade: View {
     var body: some View {
         ZStack {

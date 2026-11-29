@@ -389,18 +389,12 @@ private final class TimelineCollectionView: UICollectionView {
     @objc private func deleteSelection() { keys?.delete?.perform() }
     @objc private func cancelSelecting() { keys?.cancel() }
 
+    /// The bars read this grid, up to the tab bar (BarContent).
+    private let barContent = BarContent()
+
     override func didMoveToWindow() {
         super.didMoveToWindow()
-        guard window != nil else { return }
-        var responder: UIResponder? = self
-        while let next = responder?.next {
-            if let controller = next as? UIViewController {
-                controller.setContentScrollView(self, for: .top)
-                controller.setContentScrollView(self, for: .bottom)
-                break
-            }
-            responder = next
-        }
+        barContent.moved(self)
     }
 
     override func layoutSubviews() {

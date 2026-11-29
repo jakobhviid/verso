@@ -427,21 +427,15 @@ private struct CardCollection: UIViewRepresentable {
     }
 }
 
-/// The collection view, which tells its window's view controller it is the page's scroll view, so the bars follow its
-/// scrolling.
+/// The collection view, which names itself the page's scroll view to the controllers up to the tab bar, so the bars
+/// follow its scrolling and fit their glass to it (BarContent).
 private final class CardCollectionView: UICollectionView {
+    private let barContent = BarContent()
+
     override func didMoveToWindow() {
         super.didMoveToWindow()
+        barContent.moved(self)
         guard window != nil else { return }
-        var responder: UIResponder? = self
-        while let next = responder?.next {
-            if let controller = next as? UIViewController {
-                controller.setContentScrollView(self, for: .top)
-                controller.setContentScrollView(self, for: .bottom)
-                break
-            }
-            responder = next
-        }
         (delegate as? CardCollection.Coordinator)?.update()
     }
 
