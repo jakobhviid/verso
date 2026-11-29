@@ -48,6 +48,9 @@ version_pattern='^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?$'
 contract_versions=(v3.2.0 v3.3.6)
 # Commits that passed `check`, one file each, named by the commit.
 checked_dir=$root/target/release-checks
+# What does not ship: no program, package, app or embedded doc (`verso-service --llm` carries SPEC, ARCHITECTURE,
+# WORKFLOWS, README, ROADMAP and PRINCIPLES) holds it. Only these may change between a beta and its release.
+unshipped='^(AGENTS\.md|CLAUDE\.md|DESIGN\.md|CREDITS\.md|SECURITY\.md|\.claude/|\.github/|ci/|lab/|site/|docs/screenshots/|ios/AppStore/|ios/tools/|ios/VersoUITests/|ios/TVUITests/|mac/Verso/Tests/|mac/Verso/check\.py)'
 
 usage() {
   echo "usage: ci/release.sh [check [REF] | tag [VERSION] | build TAG | mac TAG DMG BUILD | publish TAG] [--dry-run]" >&2
@@ -143,6 +146,19 @@ previous_tag() {
     published "$tag" && { echo "$tag"; return; }
     exclude+=(--exclude "$tag")
   done
+}
+
+# A release ships its last published beta's program (AGENTS.md, "Versioning"): since that beta, only what does not ship
+# (`unshipped`) may have changed. A fix that cannot wait, from main, has no beta of its version and is not held to one.
+ships_its_beta() {
+  local version=$1 beta candidate changed
+  for candidate in $(git tag --list "v$version-*" --sort=-v:refname); do
+    published "$candidate" && { beta=$candidate; break; }
+  done
+  [ -n "${beta:-}" ] || { echo "No published beta of $version: a release straight from main"; return; }
+  changed=$(git diff --name-only "$beta" HEAD | grep -v -E "$unshipped" || true)
+  [ -z "$changed" ] || refuse "what ships has changed since $beta, which needs another beta first: $(echo $changed)"
+  echo "Ships $beta's program: since it, only what does not ship has changed"
 }
 
 # Whether the tag's release is published; where GitHub cannot be asked, it is taken as published.
@@ -376,6 +392,7 @@ tag_head() {
   ! git ls-remote --exit-code --tags origin "refs/tags/$tag" >/dev/null || refuse "$tag is on origin already"
   released=$(git tag --points-at HEAD --list 'v[0-9]*' | grep -v -- - || true)
   [ -z "$released" ] || refuse "HEAD is released already, as $released"
+  is_prerelease "$version" || ships_its_beta "$version"
   if last=$(git describe --tags --abbrev=0 --match 'v[0-9]*' HEAD 2>/dev/null); then
     above "$version" "${last#v}" || refuse "$version does not come after ${last#v}, the last release's"
   fi
