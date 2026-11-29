@@ -116,10 +116,11 @@ struct SearchTabView: View {
             } label: {
                 Label("Sort Results", systemImage: "arrow.up.arrow.down")
             }
-            if smartAlbumsOn {
-                ToolbarItem(placement: .topBarTrailing) {
-                    Button("Save as Smart Album", systemImage: "gearshape") { savingSmart = SmartAlbumDraft(newFrom: submitted) }
-                }
+        }
+        // A search's results saved under a name, among the albums, while smart albums are on.
+        if let submitted, smartAlbumsOn {
+            ToolbarItem(placement: .topBarTrailing) {
+                Button("Save as Smart Album", systemImage: "gearshape") { savingSmart = SmartAlbumDraft(newFrom: submitted) }
             }
         }
         ToolbarItem(placement: .topBarTrailing) {
