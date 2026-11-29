@@ -56,6 +56,9 @@ struct AssetGridPage: View {
     var showsPhoneTiles = false
     @AppStorage(GridNewestEnd.storageKey) private var newestEnd = GridNewestEnd.bottom
     @State private var state = GridPageState()
+    /// Photos are under the bars at the top, which turns the top dark (PageTitle); the header or the page's background
+    /// until the grid says so.
+    @State private var photosUnderBars = false
     /// This page, among the window's pages selecting and those that open at their bottom (LibraryChrome).
     @State private var pageID = UUID()
     @Environment(LibraryChrome.self) private var chrome: LibraryChrome?
@@ -81,13 +84,14 @@ struct AssetGridPage: View {
                      opensAtBottom: opensAtBottom,
                      landingRequests: landingTab.map { chrome?.landings[$0] ?? 0 } ?? 0,
                      phone: phone, phoneByDate: model.arrangement?.sortsByDateAdded != true,
-                     standIns: showsPhoneTiles ? standIns : [:], phoneZoom: phoneZoom)
+                     standIns: showsPhoneTiles ? standIns : [:], phoneZoom: phoneZoom,
+                     onPhotosUnderBars: { photosUnderBars = $0 })
             // A grid of its own for each end, which opens at its newest photos.
             .id(newestAtTop)
             .navigationTitle(state.isSelecting ? actions.selectionTitle : title)
             .pageTitle(title, line: pageSubtitle(model, opensAtNewest: opensAtNewest),
                        lineView: titleLine ?? countLine(model, opensAtNewest: opensAtNewest),
-                       systemTitle: state.isSelecting, onPhotos: true)
+                       systemTitle: state.isSelecting, onPhotos: photosUnderBars)
             .toolbar { toolbar(actions, opensAtNewest: opensAtNewest, phone: phone) }
             // The selection's actions take the bottom of the window, where the tab bar was, as in Photos.
             .toolbarVisibility(state.isSelecting ? .hidden : .automatic, for: .tabBar)

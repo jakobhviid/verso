@@ -2962,8 +2962,11 @@ zooms the photo grid ("Pinching between sizes").
 
 Every page's top bar lies over its content with the soft scroll edge effect, a light blur with no edge, asked of each
 page's scroll view (`scrollEdgeEffectStyle(.soft, for: .top)`, `PageTitle`), but for pages of photos.
-- **Over photos the top is dark in either appearance,** as Photos has it (`PageTitle`'s `onPhotos`, `PhotoTopShade`):
-  a dark blur and a light shade from the top of the screen to a little below the title, as light as iOS's own effect
+- **Over photos the top is dark in either appearance,** as Photos has it (`PageTitle`'s `onPhotos`, `PhotoTopShade`),
+  following what is under the bars, not the kind of page: an album's details, a person's or the page's background under
+  them keep the usual top, and the dark one fades in (a quarter of a second) as the photos scroll under, which the grid
+  tells the page (`GridViewport.photosUnderBars`). It is a dark blur and a light shade from the top of the screen to a
+  little below the title, as light as iOS's own effect
   is in the dark appearance, with the title and its line white, the bar in its dark appearance (dark glass, and a white
   status bar, which takes a visible background, a clear one) and iOS's own effect hidden there. Its own effect fades
   toward the page's background, white in the light appearance, whichever style is asked for (soft or automatic), which

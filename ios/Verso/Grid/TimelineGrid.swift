@@ -49,6 +49,8 @@ struct TimelineGrid: View {
     /// Where the phone's own tiles zoom from as they open PhoneViewer (SwiftUI's zoom); Immich's photos fly out of
     /// their tile (ViewerHost), found through each tile's anchor.
     var phoneZoom: Namespace.ID?
+    /// Told whether photos are under the bars at the top, as that changes.
+    var onPhotosUnderBars: ((Bool) -> Void)? = nil
 
     @AppStorage(GridZoom.storageKey) private var zoomLevel = GridZoom.defaultLevel
     @AppStorage(GridTile.aspectRatioKey) private var fitsWhole = false
@@ -211,6 +213,10 @@ struct TimelineGrid: View {
             isScrollEnabled: dragSelection?.start == nil,
             scroller: scroller,
             onScroll: { viewport in
+                if viewport.photosUnderBars != scroll.photosUnderBars {
+                    scroll.photosUnderBars = viewport.photosUnderBars
+                    onPhotosUnderBars?(viewport.photosUnderBars)
+                }
                 scroll.viewport = viewport
                 reportOpeningEnd(viewport)
                 reportVisibleMonths(layout: layout, metrics: metrics, rowCount: rowCount)
@@ -669,6 +675,12 @@ struct GridViewport: Equatable {
     /// The height of the view between the bars.
     var containerHeight: CGFloat = 0
     var contentHeight: CGFloat = 0
+    /// Where the photos start, under the page's header (an album's details), if it has one.
+    var headerHeight: CGFloat = 0
+
+    /// Photos are under the bars at the top, not the header or the page's background: the top is then dark, as
+    /// Photos' is (PageTitle's `onPhotos`).
+    var photosUnderBars: Bool { offset + insetTop > headerHeight + 1 }
 
     /// The content at the top of the view, below the bars.
     var visibleTop: CGFloat { offset + insetTop }
@@ -682,6 +694,8 @@ struct GridViewport: Equatable {
 /// The scroll position, apart from the grid, so scrolling redraws only what follows it (the date scroller).
 @MainActor @Observable final class GridScrollState {
     var viewport = GridViewport()
+    /// What the page was last told of the photos under the bars; none before the first scroll.
+    var photosUnderBars: Bool?
     var isScrolling = false
     /// Where the person's scroll began, while their finger is on the grid.
     @ObservationIgnored var awayStart: CGFloat?

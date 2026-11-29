@@ -5,10 +5,11 @@
 // pushed onto the tab, under the back button's row, as iOS sets a large title below a back button. A card page
 // (Albums, People, Memories) has the title alone (`cardPageTitle`).
 //
-// Over photos the top is always dark, as Photos has it in either appearance (`onPhotos`): a dark shade with a blur
-// from the top of the screen to below the title, the title and its line white, the bar's buttons on dark glass. iOS's
-// own edge effect fades toward the page's background, white in the light appearance, which washed the top row of
-// photos out; it is left to the card pages and the rest.
+// Over photos the top is dark, as Photos has it in either appearance (`onPhotos`): a dark shade with a blur from the
+// top of the screen to below the title, the title and its line white, the bar's buttons on dark glass. It follows what
+// is under the bars, not the kind of page: an album's details or the page's background under them take the usual top,
+// and the dark one fades in as the photos scroll under (the grid tells the page, `photosUnderBars`). iOS's own edge
+// effect fades toward the page's background, white in the light appearance, which washed the top row of photos out.
 //
 // They are the page's own view in a bar over the content (`safeAreaBar`), not the system's large title, which shrinks
 // to a small one once the content is scrolled from its top, and a timeline opens scrolled to its bottom. The navigation
@@ -98,8 +99,13 @@ private struct PageTitle: ViewModifier {
                     .opacity(placed && !systemTitle ? 1 : 0)
                     .allowsHitTesting(!systemTitle)
                     .accessibilityHidden(systemTitle)
-                    // The shade stays while selecting, under the system's title and the bar's buttons.
-                    .background(alignment: .top) { if onPhotos { PhotoTopShade() } }
+                    // The shade stays while selecting, under the system's title and the bar's buttons; it fades in and out
+                    // as the photos come under the bars and go.
+                    .background(alignment: .top) {
+                        PhotoTopShade()
+                            .opacity(onPhotos ? 1 : 0)
+                            .animation(.easeInOut(duration: 0.25), value: onPhotos)
+                    }
             }
     }
 

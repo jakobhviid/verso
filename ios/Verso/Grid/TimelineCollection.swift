@@ -97,8 +97,9 @@ struct TimelineCollection: UIViewRepresentable {
         view.showsHorizontalScrollIndicator = false
         // Photos' grid has none; the date scroller says where the grid is.
         view.showsVerticalScrollIndicator = false
-        // The page's dark top stands in for iOS's edge effect, which fades to white in the light appearance (PageTitle).
-        view.topEdgeEffect.isHidden = true
+        // iOS's soft edge effect over the header and the page's background; over photos the page's dark top stands in
+        // for it, as it fades to white in the light appearance (PageTitle, `scrollViewDidScroll`).
+        view.topEdgeEffect.style = .soft
         view.register(TimelineTileCell.self, forCellWithReuseIdentifier: TimelineTileCell.identifier)
         view.register(TimelineHeaderCell.self, forCellWithReuseIdentifier: TimelineHeaderCell.identifier)
         let coordinator = context.coordinator
@@ -257,10 +258,13 @@ struct TimelineCollection: UIViewRepresentable {
         func scrollViewDidScroll(_ scrollView: UIScrollView) {
             guard let parent else { return }
             let insets = scrollView.adjustedContentInset
-            parent.onScroll(GridViewport(offset: scrollView.contentOffset.y, insetTop: insets.top,
-                                         insetBottom: insets.bottom,
-                                         containerHeight: scrollView.bounds.height - insets.top - insets.bottom,
-                                         contentHeight: scrollView.contentSize.height))
+            let viewport = GridViewport(offset: scrollView.contentOffset.y, insetTop: insets.top,
+                                        insetBottom: insets.bottom,
+                                        containerHeight: scrollView.bounds.height - insets.top - insets.bottom,
+                                        contentHeight: scrollView.contentSize.height,
+                                        headerHeight: ((scrollView as? UICollectionView)?.collectionViewLayout as? TimelineCollectionLayout)?.headerHeight ?? 0)
+            scrollView.topEdgeEffect.isHidden = viewport.photosUnderBars
+            parent.onScroll(viewport)
         }
 
         func scrollViewWillBeginDragging(_ scrollView: UIScrollView) {
