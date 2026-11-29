@@ -101,20 +101,77 @@ release notes (`ci/release-notes.sh`: `feat` under New, `fix` under Fixed). A ch
 version: `ci/version.sh` stops and asks for them. A version number says nothing about maturity: 1.0 is a version like
 any other.
 
-**Two channels** (PRINCIPLES.md, 15), stable and beta, each on every platform:
+**Four stages** take a change to the people who use Verso, the same on every platform and every channel; two channels
+come out of them (PRINCIPLES.md, 15): the beta, from `develop`, and the stable release, from `main`.
+1. **Development:** any commit, on any branch, built from the checkout. Nothing is published.
+2. **Internal testing:** a beta tag on `develop` (`v1.0.0-beta.1`), built and checked, not public: Linux's files and
+   the Mac's disk image on a draft release, TestFlight's internal group. The tree after the tag numbers itself as the
+   release it leads to.
+3. **External testing:** the same beta, published: everything that takes betas has it.
+4. **Release:** `main` moved forward to the commit of the last beta tested, tagged (`v1.0.0`), published to every
+   channel.
 
-| | Beta, from `develop` | Stable, from `main` |
-|---|---|---|
-| Tag | a pre-release, `v0.78.0-beta.1`; the tree after it numbers itself as the release it leads to | `v0.78.0` |
-| GitHub | a pre-release, never Latest | Latest |
-| Homebrew (Linux and the Mac) | `jakobhviid/tap/verso@beta`, which a stable release reaches too | `jakobhviid/tap/verso`, until Homebrew's own `homebrew/cask` takes it (then `tap_migrations.json` moves it) |
-| The Mac's updates | Sparkle's beta channel: a beta's build takes betas and releases (`VERSO_CHANNEL`) | Sparkle's default channel |
-| iPhone, iPad, Apple TV | TestFlight: the internal group (`ios/appstore.py beta`), and the external one with the public link once the maintainer says so (`--external`) | App Store: the TestFlight build of the version, sent to review (`ios/appstore.py submit`) |
-| Linux's own update check, Verso's page | `beta.json`, which a beta's rpm and deb read, and the page's beta channel | `latest.json` and the page follow it |
+How a build gets onto a machine that checks it:
+
+| Machine | 1. Development | 2. Internal testing | 3. External testing | 4. Release |
+|---|---|---|---|---|
+| The Mac that builds (Verso Dev) | built there | built there | | |
+| The macOS test VM (`mac-test-vm` skill) | copied: a Developer ID build, not notarized (`mac/release.sh --not-notarized`) | copied: the draft's disk image | from the channel (Sparkle's beta) | from the channel |
+| iPhone and iPad Simulators, the walks | built there | built there | | |
+| A real iPhone or iPad | installed from the Mac (`ios/dev-iphone.sh`) | TestFlight, internal | TestFlight, external | App Store |
+| The GNOME and Bazzite VMs | copied: a local build | copied: the draft's files | from the channel (`verso@beta`) | from the channel (`verso`) |
+| The packaging matrix | copied: a local build | copied: the draft's files | | |
+
+What each channel gets:
+
+| Channel | 2. Internal testing | 3. External testing | 4. Release |
+|---|---|---|---|
+| GitHub release (tarball, rpm, deb, AppImage, Flatpak, the Mac's disk image) | a draft | a pre-release, never Latest | Latest |
+| The rpm's and the deb's update check | | `beta.json`: the beta | `latest.json`, and `beta.json` too: the release |
+| The AppImage's update (AppImageUpdate) | | a beta's AppImage follows `latest-all`, the newest of either kind | a release's follows `latest` |
+| The Flatpak file | the draft | the pre-release, taken by hand | Latest, taken by hand |
+| Homebrew `jakobhviid/tap/verso@beta` (Linux and the Mac) | | the beta | the release |
+| Homebrew `jakobhviid/tap/verso` | | | the release, until Homebrew's own `homebrew/cask` takes it (then `tap_migrations.json` moves it) |
+| The Mac's updates (Sparkle) | | the beta channel: a beta's build takes betas and releases (`VERSO_CHANNEL`) | the default channel, and the beta channel too |
+| iPhone, iPad, Apple TV: TestFlight | the internal group (`ios/appstore.py beta`), also from `develop` without a tag | the external groups, after Apple's beta review (`--external`) | |
+| App Store | | | the TestFlight build of the version, sent to review (`ios/appstore.py submit`); releasing it is the maintainer's |
+| Verso's page | | the beta channel | the release |
+
+The rules of the stages:
+- **Every change goes through 1; every tag through 2, without exception;** a stable release with new features (a
+  minor or major version) through 3 before 4. The one shortcut is a fix to a release that cannot wait (Branches,
+  above): 1, 2, then 4, from `main`.
+- **What passes before the next stage.** Into 2: the green gate, and on the Mac `check.py` and the walks a change
+  touches. Into 3: `ci/release.sh check` on the tagged commit, the packaging matrix on the draft's packages, the Mac's
+  disk image on the test VM, TestFlight's internal group, and before a milestone or a stable release the independent
+  review (The green gate); then the maintainer's yes. Into 4: the maintainer's yes, the stable tag on the same commit as
+  the last beta, nothing new in between.
+- **Who decides:** 1 and 2 are the agent's; 3 and 4 wait for the maintainer's yes; releasing a version on the App Store
+  stays the maintainer's.
+- **A stage is done when every channel in its column is,** on every platform built: every release carries Linux, and
+  the Apple editions join once they are built and checked on the Mac (below).
+- **No stage is skipped on the way up:** no TestFlight external without a beta tag, no App Store version that was not
+  in TestFlight, no stable tag on a commit no beta was cut from, but for the fix that cannot wait.
 
 Apple's version strings are numbers alone, so a beta's Apple builds carry `0.78.0` with their rising build number;
-TestFlight and Sparkle's beta channel, not the number, make them betas. Development builds (Verso Dev on the Mac,
-the iPhone and the iPad) come straight from the checkout, on any branch, and belong to no channel.
+TestFlight and Sparkle's beta channel, not the number, make them betas.
+
+**Time and machines cost; nothing is built twice to the same bits.**
+- The Linux builds keep their compiled programs between releases (`target/release-cache`), so a release compiles only
+  what changed since the last; a tag whose commits change only packaging compiles nothing.
+- TestFlight builds already uploaded for the version serve a later beta whose app code is the same (only Linux's
+  packaging changed, say): App Store Connect takes the version, not the tag. The Mac's disk image is built again for
+  each tag, as the version is built into it and it goes on its own tag's release.
+- Walks run only for what a change touches, the full batch once per milestone, and in parallel on Simulators of their
+  own, built once (`xcodebuild build-for-testing`, then `test-without-building` for each); a walk's narrow window or
+  Photos beside it changes the Simulator for the tests after it, so a walk that needs a plain window runs on one of
+  its own.
+- A short probe (a test of a few lines that takes a picture and the element tree) finds why a walk fails faster than
+  running the walk again.
+- `ci/release.sh` keeps its temporary files in `target/release-tmp` (`TMPDIR`), and `check` and `build` first make
+  sure there is room: the workstation's `/tmp` is a tmpfs in memory with a quota for each user, cleared of what is older
+  than three days (`/etc/tmpfiles.d/tmp.conf`), and tools that write there whatever `TMPDIR` says (zsyncmake) are given
+  a `/tmp` of their own.
 
 The maintainer's three requests, and what each runs:
 - **"Release to TestFlight"** (from `develop`): `ios/release.sh` and `ios/release.sh --tvos` on the Mac, then
@@ -122,10 +179,11 @@ The maintainer's three requests, and what each runs:
   testers. Then ask the maintainer whether it goes to the external testers too; only on their yes, `ios/appstore.py beta
   --external` puts it in the external groups and sends it to beta review. That is the maintainer's call, usually at the
   end of a day's work: a build in beta review holds the next of its version back until Apple is done with it.
-- **"Make a beta"** (from `develop`): `ci/release.sh check`, `ci/release.sh tag VERSION-beta.N`, then `build`, the Mac's disk image and
-  `ci/release.sh mac`, and `publish`, which bumps `verso@beta` and rebuilds the page's feed; with the TestFlight
-  release above.
-- **"Make a stable release"**: `main` moves forward to the tested commit (Branches, above), then `ci/release.sh check`,
+- **"Make a beta"** (from `develop`), stages 2 and 3: `ci/release.sh check`, `ci/release.sh tag VERSION-beta.N`, then
+  `build`, the Mac's disk image and `ci/release.sh mac`, the packaging matrix on the draft and the disk image on the test
+  VM, with the TestFlight release above; then, on the maintainer's yes, `publish`, which bumps `verso@beta` and rebuilds
+  the page's feed, and `ios/appstore.py beta --external`.
+- **"Make a stable release"**, stage 4: `main` moves forward to the tested commit (Branches, above), then `ci/release.sh check`,
   `ci/release.sh tag`,
   `build`, the Mac's disk image and `mac`, and `publish`, which bumps both casks and rebuilds the page; then
   `ios/appstore.py push --version VERSION` and `ios/appstore.py submit`, which sends the tested TestFlight builds to App
@@ -151,8 +209,9 @@ on any step shows what it would do and changes nothing outside the checkout:
    **Releases are built on the maintainer's machines;** the release workflow (`.github/workflows/release.yml`) is the
    backup, started by hand with the tag when the workstation or the Mac is away (`gh workflow run release.yml -f
    tag=TAG`): it does this step, the Mac's disk image and the TestFlight uploads on GitHub's runners.
-4. The maintainer checks the draft, installed in the lab's desktop VMs, and `ci/release.sh publish TAG` publishes both
-   drafts and bumps the cask in `jakobhviid/homebrew-tap`.
+5. The draft is checked (stage 2: the packaging matrix, the lab's desktop VMs, the Mac's disk image on the test VM), and
+   on the maintainer's yes `ci/release.sh publish TAG` publishes both drafts and bumps the cask in
+   `jakobhviid/homebrew-tap`.
 
 The builds take the version from `ci/version.sh` and build it in (`VERSO_VERSION`, read as
 `verso_core::product::VERSION`; the Flatpak's source carries it in `VERSION`, as it has no history), so the About
