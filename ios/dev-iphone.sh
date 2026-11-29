@@ -9,7 +9,11 @@
 #                                             with (-signInServer ..., as in the Simulator)
 #   ios/dev-iphone.sh --remove                delete it from the device
 #
-# The device is the first connected physical one, or VERSO_DEVICE (its identifier, `xcrun devicectl list devices`).
+# The device is the first paired physical one, or VERSO_DEVICE (its identifier, `xcrun devicectl list devices`). It need
+# not be connected or unlocked: the build is for any iOS device, and devicectl installs over the network on a locked
+# device too; only starting it waits for the device to be unlocked. (A build for the device itself, `-destination
+# id=...`, needs it connected to xcodebuild, which a device on Wi-Fi often is not.) The device is registered with the
+# team by the first build made for it, connected.
 # Signing needs the login keychain, which an SSH session cannot reach: from SSH, run ios/dev-iphone.command in the
 # developer's session (`open -g -a Terminal ios/dev-iphone.command`, the mac-dev skill), and read
 # ios/build/dev-iphone.log.
@@ -47,8 +51,11 @@ if [ "${1:-}" = "--remove" ]; then
 fi
 ../mac/build-rust.sh debug --ios
 xcodegen -q
-xcodebuild -project Verso.xcodeproj -scheme Verso -configuration Debug -destination "id=$device" \
+xcodebuild -project Verso.xcodeproj -scheme Verso -configuration Debug -destination "generic/platform=iOS" \
   -derivedDataPath build/DeviceData -allowProvisioningUpdates -allowProvisioningDeviceRegistration build -quiet
 xcrun devicectl device install app --device "$device" "$built"
-xcrun devicectl device process launch --device "$device" --terminate-existing "$bundle" "$@"
-echo "installed and started Verso Dev on the device"
+if xcrun devicectl device process launch --device "$device" --terminate-existing "$bundle" "$@"; then
+    echo "installed and started Verso Dev on the device"
+else
+    echo "installed Verso Dev on the device; it starts once the device is unlocked (open it there)"
+fi
