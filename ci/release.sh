@@ -135,9 +135,24 @@ above() {
 # The tag a release's notes count from: before a pre-release the tag before it of any kind; before a release the
 # release before it, so its notes cover its pre-releases too.
 previous_tag() {
-  local commit=$1 version=$2 exclude=(--exclude 'v*-*')
+  local commit=$1 version=$2 exclude=(--exclude 'v*-*') tag
   is_prerelease "$version" && exclude=()
-  git describe --tags --abbrev=0 --match 'v[0-9]*' ${exclude[@]+"${exclude[@]}"} "$commit^" 2>/dev/null || true
+  # A tag whose release was never published (a draft, or none) is passed over: what it held reached nobody, so the
+  # notes start from the release before it.
+  while tag=$(git describe --tags --abbrev=0 --match 'v[0-9]*' ${exclude[@]+"${exclude[@]}"} "$commit^" 2>/dev/null); do
+    published "$tag" && { echo "$tag"; return; }
+    exclude+=(--exclude "$tag")
+  done
+}
+
+# Whether the tag's release is published; where GitHub cannot be asked, it is taken as published.
+published() {
+  local answer
+  answer=$(gh release view "$1" --repo "$repository" --json isDraft --jq .isDraft 2>&1) || {
+    [[ $answer == *"not found"* ]] && return 1
+    return 0
+  }
+  [ "$answer" = false ]
 }
 
 # The release's text: what it holds and needs, what changed for users since the previous release, and the Flatpak
