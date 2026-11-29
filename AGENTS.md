@@ -253,16 +253,15 @@ Build on Fedora 44, or in a Fedora 44 toolbox (the easy way on an immutable host
   targets. It runs with `--no-default-features`, which leaves out TLS: ring's C code does not cross-compile for
   macOS on Linux.
 - **Anything that needs a desktop session** is tested in a VM (below).
-- **Verso on the Mac** (`mac/`; ARCHITECTURE.md, "Verso on the Mac") builds only on a Mac with Xcode. `mac/Verso/`
-  is the Xcode project (the app, its widget and the checks), `mac/FileProvider/` Verso Drive's extension and
-  `mac/Shared/` what both use. There: `brew install xcodegen`, `rustup target add aarch64-apple-darwin
-  x86_64-apple-darwin`, then `mac/build-rust.sh` (the bridge, `shared/verso-bridge`, into `mac/build/`) and
-  `xcodegen` in `mac/Verso` (`Verso.xcodeproj`, git-ignored). A development build is signed with the developer's own
-  team, set in the git-ignored `mac/Config/Local.xcconfig` (`DEVELOPMENT_TEAM = ...`), one in the Apple Developer
-  Program: the app's iCloud key-value store (smart albums) is not open to a free Personal Team. An unsigned build
-  needs no team. Its checks run there too: `mac/Verso/check.py` (Immich Gallery's offline checks) and
-  `mac/Verso/check-core.sh` (the endpoint calls through the core, live; Immich's demo server unless `IMMICH_URL` says
-  otherwise).
+- **Verso on the Mac** (`mac/`; ARCHITECTURE.md, "Verso on the Mac") builds only on a Mac with Xcode. `mac/Verso/` is
+  the Xcode project (the app, its widget and the checks), `mac/FileProvider/` Verso Drive's extension and `mac/Shared/`
+  what both use. There: `brew install xcodegen`, `rustup target add aarch64-apple-darwin x86_64-apple-darwin`, then
+  `mac/build-rust.sh` (the bridge, `shared/verso-bridge`, into `mac/build/`) and `xcodegen` in `mac/Verso`
+  (`Verso.xcodeproj`, git-ignored). A development build is signed with the developer's own team, set in the git-ignored
+  `mac/Config/Local.xcconfig` (`DEVELOPMENT_TEAM = ...`); a free Personal Team is enough, as a development build leaves
+  out the iCloud key-value store (smart albums), which needs the Apple Developer Program and is signed into releases
+  alone. Its checks run there too: `mac/Verso/check.py` (Immich Gallery's offline checks) and `mac/Verso/check-core.sh`
+  (the endpoint calls through the core, live; Immich's demo server unless `IMMICH_URL` says otherwise).
   - A Debug build is **Verso Dev** (`dev.hviid.Verso.Dev`): an identity of its own (bundle identifier, App Group,
     Keychain group, URL schemes, settings, Finder location), and its app icon is the release's but for its turned
     corner, blue with DEV on it, so it runs beside an installed release. The small icons (Finder's sidebar symbol,

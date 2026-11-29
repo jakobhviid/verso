@@ -14,7 +14,7 @@
 		<string>$(AppIdentifierPrefix)$(VERSO_IDENTITY)</string>
 	</array>
 	<!-- Smart albums, in iCloud's key-value store: the same store as the iPhone's and the iPad's, the team's prefix and
-	     the release's identity; Verso Dev's its own (SmartAlbums.swift). -->
+	     the release's identity; Verso Dev has none (VersoDev.entitlements, SmartAlbums.swift). -->
 	<key>com.apple.developer.ubiquity-kvstore-identifier</key>
 	<string>$(TeamIdentifierPrefix)$(VERSO_IDENTITY)</string>
 	<key>com.apple.security.network.client</key>

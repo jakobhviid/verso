@@ -95,8 +95,9 @@ to `build/app-icon-design/`: look at them after changing one.
 signing cannot happen over SSH: there the login keychain is locked ("User interaction is not allowed"), so codesign
 cannot reach the key. `open -g -a Terminal mac/Verso/dev-app.command` from SSH runs `mac/Verso/dev-app.sh` in a
 Terminal window of the maintainer's session (`-g` leaves it behind whatever the maintainer has in front): it builds
-the bridge and the project, signed with `-allowProvisioningUpdates` (the team then provisions the App IDs, the App
-Group, the Keychain group and the iCloud key-value store; a free Personal Team cannot have the last), installs Verso Dev as `/Applications/Verso Dev.app` and starts it.
+the bridge and the project, signed with `-allowProvisioningUpdates` (the free Personal Team then provisions the App
+IDs, the App Group and the Keychain group; Verso Dev leaves out the iCloud key-value store, which releases alone
+carry), installs Verso Dev as `/Applications/Verso Dev.app` and starts it.
 `mac/Verso/build/dev-app.log` has its output, ending in `exit <status>`, read over SSH. The team comes from the git-ignored `mac/Config/Local.xcconfig`
 (`DEVELOPMENT_TEAM = <team>`); the team ID is the OU of the signing certificate: `security find-certificate -c "Apple
 Development" -p | openssl x509 -noout -subject`. Another signed build goes the same way: a script of its own in

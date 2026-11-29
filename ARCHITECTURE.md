@@ -2673,9 +2673,9 @@ when opened, eviction under storage pressure, the Finder sidebar and every file 
 - **Shared through the App Group container:** `config.toml` (the settings table of Linux), the store and the
   extension's own files. **Shared through a Keychain access group:** the credential. The App Group is team-prefixed
   (`<team>.dev.hviid.Verso`), which needs no provisioning entry; `group.` names do. Both targets read the groups from
-  their Info.plists (`VersoAppGroup`, `VersoKeychainGroup`). The developer's team provisions the App IDs, the App Group
-  and the Keychain group, and the app's iCloud key-value store (smart albums), which needs a team in the Apple
-  Developer Program rather than a free Personal Team.
+  their Info.plists (`VersoAppGroup`, `VersoKeychainGroup`). A free Personal Team provisions the App IDs, the App Group
+  and the Keychain group; the app's iCloud key-value store (smart albums), which needs the Apple Developer Program, is
+  in the release's entitlements alone (`Config/VersoDev.entitlements` is Verso Dev's).
 
 **The app's side** (`VersoDrive.swift`, and `VersoCore/DriveCore.swift` over the bridge): off until switched on
 (`mount.enabled`, false by Verso's default; the bridge's `drive_switched_on`); switched on and signed in, it keeps the
@@ -2800,8 +2800,9 @@ skill).
 **The development build** is Verso Dev (`mac/Verso/dev-app.sh`; AGENTS.md, "Development environment"), with an
 identity of its own from the Debug configuration (`dev.hviid.Verso.Dev`, with its App Group, Keychain group, URL
 schemes, settings and Finder location) and blue icons, so it runs beside an installed release, testing never signs the
-maintainer out, and a release never replaces it. It runs under the developer's team in the Apple Developer Program: a
-free Personal Team cannot have iCloud's key-value store, which smart albums are kept in. The location's folder is in
+maintainer out, and a release never replaces it. It runs under a free Personal Team: it leaves out iCloud's key-value
+store (`Config/VersoDev.entitlements`), which needs the Apple Developer Program, and keeps its smart albums on the
+device. The location's folder is in
 `~/Library/CloudStorage`, named after the app and the drive (`VersoDev-Verso`); renaming the location moves the folder,
 and keeps its items and downloads.
 
@@ -3674,14 +3675,15 @@ keys. So Verso keeps the rules itself, on the person's side, and says so where o
   writes `SearchQuery`'s JSON, so the Swift views still edit a `SearchQuery` and hand its JSON over.
 - **Where they live:** on Linux in `gallery.json` beside the recent searches (`smartAlbums.<account key>`), so they
   follow the window's own data and nothing else. On the Mac, the iPhone and the iPad in iCloud's key-value store
-  (`NSUbiquitousKeyValueStore`), which brings them to the person's other Apple devices with no server of Verso's and
-  no CloudKit container, and holds far more than a person's rules (1 MB, 1,024 keys). The Mac and the iPhone share one
+  (`NSUbiquitousKeyValueStore`), which brings them to the person's other Apple devices with no server of Verso's and no
+  CloudKit container, and holds far more than a person's rules (1 MB, 1,024 keys). The Mac and the iPhone share one
   bundle identifier, so one store: `com.apple.developer.ubiquity-kvstore-identifier` is the team's prefix and
-  `$(VERSO_IDENTITY)`, `dev.hviid.Verso` for both, and Verso Dev's `dev.hviid.Verso.Dev`, so a development build never
-  touches the release's rules. A copy in the app's defaults shows and changes them without iCloud (signed out of it, or
-  a build without the entitlement), and goes up to iCloud once it is there and has none; a change arriving from another
-  device (`didChangeExternallyNotification`) replaces the copy. No sync between Linux and the Apple devices: nobody
-  asked for it, and it would need a server.
+  `$(VERSO_IDENTITY)`, `dev.hviid.Verso` for both. Verso Dev is signed without it (`Config/VersoDev.entitlements`), so
+  any team's development profile signs it, and keeps its rules in its defaults alone (`NoCloud`); syncing is checked
+  with TestFlight's builds, which carry the release's entitlements. A copy in the app's defaults shows and changes them
+  without iCloud (signed out of it, or a build without the entitlement), and goes up to iCloud once it is there and has
+  none; a change arriving from another device (`didChangeExternallyNotification`) replaces the copy. No sync between
+  Linux and the Apple devices: nobody asked for it, and it would need a server.
 - **Keyed by the account's user id on the Apple devices** (`smartAlbums.<user id>`), not by the server's address and the
   user as the recent searches are: the id is the server's own UUID for the account, so two accounts never mix, and it is
   the same whatever address a device reaches the server by, where the Mac on the home network and the iPhone away

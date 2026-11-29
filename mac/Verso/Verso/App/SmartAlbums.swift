@@ -46,8 +46,7 @@ struct SmartAlbumDraft: Identifiable {
 }
 
 /// iCloud's key-value store, one for the Mac, the iPhone and the iPad (`com.apple.developer.ubiquity-kvstore-identifier`,
-/// the team's prefix and `dev.hviid.Verso`; Verso Dev's its own). Without iCloud it keeps nothing, and the defaults'
-/// copy is what shows.
+/// the team's prefix and `dev.hviid.Verso`). Without iCloud it keeps nothing, and the defaults' copy is what shows.
 @MainActor final class ICloudKeyValues: SmartAlbumsCloud {
     private var observer: NSObjectProtocol?
 
@@ -63,6 +62,14 @@ struct SmartAlbumDraft: Identifiable {
         // Asks iCloud for what changed while the app was not running.
         NSUbiquitousKeyValueStore.default.synchronize()
     }
+}
+
+/// No iCloud: Verso Dev, a Debug build, is signed without the entitlement (Config/VersoDev.entitlements), so any team's
+/// profile signs it, and keeps its smart albums in the defaults alone; syncing is checked with TestFlight's builds.
+@MainActor final class NoCloud: SmartAlbumsCloud {
+    func string(_ key: String) -> String? { nil }
+    func set(_ value: String, _ key: String) {}
+    func watch(_ changed: @escaping @MainActor @Sendable () -> Void) {}
 }
 
 /// The account's smart albums (ARCHITECTURE.md, "Smart albums"), in name order. Immich has no place for such a rule, so
@@ -87,9 +94,18 @@ final class SmartAlbums {
     @ObservationIgnored private let defaults: UserDefaults
     @ObservationIgnored private var coverQueries: [String: SearchQuery] = [:]
 
+    /// iCloud in a release, none in Verso Dev (NoCloud).
+    private static var deviceCloud: SmartAlbumsCloud {
+        #if DEBUG
+        NoCloud()
+        #else
+        ICloudKeyValues()
+        #endif
+    }
+
     init(userID: String, cloud: SmartAlbumsCloud? = nil, defaults: UserDefaults = .standard) {
         key = userID.isEmpty ? "" : smartAlbumsKey(userId: userID)
-        self.cloud = cloud ?? ICloudKeyValues()
+        self.cloud = cloud ?? Self.deviceCloud
         self.defaults = defaults
         guard !key.isEmpty else { return }
         self.cloud.watch { [weak self] in self?.cloudChanged() }

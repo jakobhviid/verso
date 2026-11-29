@@ -31,6 +31,8 @@ settings:
     # installs, signs in and keeps its settings beside a release. An App Group on iOS is `group.` and a name
     # registered with the team, where the Mac's is the team's prefix and the bundle identifier.
     VERSO_IDENTITY: dev.hviid.Verso
+    # The app's entitlements: Verso Dev's leave out iCloud (Config/VersoDev.entitlements).
+    VERSO_ENTITLEMENTS: Config/Verso.entitlements
     IMMICH_APP_NAME: Verso
     VERSO_APP_GROUP: group.dev.hviid.Verso
     IMMICH_URL_SCHEME: verso
@@ -39,6 +41,7 @@ settings:
   configs:
     Debug:
       VERSO_IDENTITY: dev.hviid.Verso.Dev
+      VERSO_ENTITLEMENTS: Config/VersoDev.entitlements
       IMMICH_APP_NAME: Verso Dev
       VERSO_APP_GROUP: group.dev.hviid.Verso.Dev
       IMMICH_URL_SCHEME: verso-dev
@@ -151,7 +154,7 @@ targets:
         PRODUCT_MODULE_NAME: Verso
         INFOPLIST_FILE: Config/Info.plist
         GENERATE_INFOPLIST_FILE: YES
-        CODE_SIGN_ENTITLEMENTS: Config/Verso.entitlements
+        CODE_SIGN_ENTITLEMENTS: $(VERSO_ENTITLEMENTS)
         ASSETCATALOG_COMPILER_APPICON_NAME: $(APP_ICON)
         # The app icon's 13 other designs and lenses as alternate icons, each its Day look with its Night look as the
         # dark appearance (Verso/Assets.xcassets, AppIcon-Sand and AppIcon-SandGraphite, or AppIconDev-Sand in Verso
