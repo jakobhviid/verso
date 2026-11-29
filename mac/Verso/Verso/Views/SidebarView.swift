@@ -116,15 +116,10 @@ struct SidebarView: View {
                 }
             }
         }
+        // An album section is chosen by how many it lists and in which order (its pickers, above, while editing), not
+        // album by album, as Linux's sidebar has it: editing shows the pickers alone.
         if section.listsAlbums {
-            if editing {
-                let albums = session.albums.filter { $0.shared == (section.id == SidebarGroup.sharedAlbums.rawValue) }
-                ForEach(layout.albumSortBy(in: section.id).sidebar(albums, limit: nil)) { album in
-                    SidebarEditRow(isOn: dynamicVisibility(session.sidebarItemKey("album:" + album.id), layout: layout)) {
-                        Label(album.albumName, systemImage: album.shared ? "person.2.crop.square.stack" : "rectangle.stack")
-                    }
-                }
-            } else {
+            if !editing {
                 AlbumSidebarRows(shared: section.id == SidebarGroup.sharedAlbums.rawValue, storedLayout: $storedLayout)
                 if session.sidebarAlbumsTruncated(in: section.id, layout: layout) {
                     // Like Finder's All Tags… row: a shortened list says where the rest are.
@@ -194,13 +189,6 @@ struct SidebarView: View {
                 return item(key, Text(verbatim: partner.name), "person.2") { $0.setDynamicItemHidden(false, key: key) }
             }
         }
-        items += AlbumsSortBy.title.sidebar(session.albums, limit: nil).compactMap { album in
-            let key = session.sidebarItemKey("album:" + album.id)
-            guard layout.isDynamicItemHidden(key) else { return nil }
-            return item(key, Text(verbatim: album.albumName), album.shared ? "person.2.crop.square.stack" : "rectangle.stack") {
-                $0.setDynamicItemHidden(false, key: key)
-            }
-        }
         return items
     }
 
@@ -261,19 +249,15 @@ extension LibrarySession {
         client.serverURL.absoluteString + "|" + (user?.id ?? "") + "|" + item
     }
 
-    /// Hidden albums are skipped before the limit applies, so the next album takes their place.
+    /// A section's albums: as many as it lists, in its order. No album is hidden one by one.
     func sidebarAlbums(in sectionID: String, layout: SidebarLayout) -> [Album] {
-        let shown = albums.filter {
-            $0.shared == (sectionID == SidebarGroup.sharedAlbums.rawValue) && !layout.isDynamicItemHidden(sidebarItemKey("album:" + $0.id))
-        }
+        let shown = albums.filter { $0.shared == (sectionID == SidebarGroup.sharedAlbums.rawValue) }
         return layout.albumSortBy(in: sectionID).sidebar(shown, limit: layout.albumLimit(in: sectionID))
     }
 
     func sidebarAlbumsTruncated(in sectionID: String, layout: SidebarLayout) -> Bool {
         guard let limit = layout.albumLimit(in: sectionID) else { return false }
-        return albums.count(where: {
-            $0.shared == (sectionID == SidebarGroup.sharedAlbums.rawValue) && !layout.isDynamicItemHidden(sidebarItemKey("album:" + $0.id))
-        }) > limit
+        return albums.count(where: { $0.shared == (sectionID == SidebarGroup.sharedAlbums.rawValue) }) > limit
     }
 
     func sidebarLinkAvailable(_ link: SidebarLink) -> Bool {

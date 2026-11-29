@@ -125,12 +125,6 @@ struct AlbumSidebarRows: View {
                 .contextMenu {
                     MacAlbumWindowMenu(albumID: album.id)
                     CrosslinkMenuItems(item: .album(album.id)) // Crosslink
-                    Divider()
-                    Button("Hide from Sidebar") {
-                        var layout = SidebarLayout(stored: storedLayout)
-                        layout.setDynamicItemHidden(true, key: session.sidebarItemKey("album:" + album.id))
-                        withAnimation(.easeInOut(duration: 0.2)) { storedLayout = layout.stored }
-                    }
                 }
                 .modifier(AlbumRowAssetDrop { add($0, to: album) })
         }

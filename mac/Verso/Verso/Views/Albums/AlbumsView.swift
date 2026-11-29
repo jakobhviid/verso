@@ -80,15 +80,20 @@ struct AlbumsView: View {
             }
             if viewMode == .cover { CardSizeToolbarItems(size: $cardSize, zoom: cardZoom) }
             ToolbarItem(id: "viewOptions") { viewOptions }
-            // An icon of its own, apart from the zoom's +.
+            // An icon of its own, apart from the zoom's +: New Album straight away, or, while smart albums are on, a menu
+            // of the two kinds, as the iPhone's.
             ToolbarItem(id: "newAlbum") {
-                Button { session.albumActions.newAlbum() } label: { Label("New Album", systemImage: "rectangle.stack.badge.plus") }
+                if smartAlbumsOn {
+                    Menu {
+                        Button("New Album…") { session.albumActions.newAlbum() }
+                        Button("New Smart Album…") { smartDraft = SmartAlbumDraft() }
+                    } label: {
+                        Label("New Album", systemImage: "rectangle.stack.badge.plus")
+                    }
                     .help("New Album")
-            }
-            if smartAlbumsOn {
-                ToolbarItem(id: "newSmartAlbum") {
-                    Button { smartDraft = SmartAlbumDraft() } label: { Label("New Smart Album", systemImage: "gearshape") }
-                        .help("New Smart Album")
+                } else {
+                    Button { session.albumActions.newAlbum() } label: { Label("New Album", systemImage: "rectangle.stack.badge.plus") }
+                        .help("New Album")
                 }
             }
         }

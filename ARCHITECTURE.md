@@ -2431,12 +2431,13 @@ to come.
   (`{"Year":["year-2024"]}`, as Immich's web app keeps them), and a value for each grouping, a group a line, on Linux.
   - **The sidebar's layout is kept in each platform's form,** read and written as it is, as a whole layout in another
     form would be lost to an earlier version: one value on the Mac and the iPhone (`sidebarLayout`: the sections with
-    whether each is hidden or collapsed, each link with its section, the links, albums and partners hidden, each album
+    whether each is hidden or collapsed, each link with its section, the links and partners hidden, each album
     section's count and order), and on Linux the arrangement (`sidebar.layout`) with what is hidden beside it
     (`sidebar.hidden`, ids by commas). Two rules differ with the form, on purpose: the person's own sections are
     `custom-N` on Linux and UUIDs on the Mac and the iPhone, and an album section takes no pages on Linux and takes
-    them above its albums on the Mac. Collapsed sections, hidden albums and partners, and an album section's count and
-    order are the Mac's and the iPhone's alone in the layout; Linux keeps its album sections' count and order beside
+    them above its albums on the Mac. Collapsed sections, hidden partners, and an album section's count and
+    order are the Mac's and the iPhone's alone in the layout; an album section is chosen by its count and order
+    alone, never album by album, on every platform; Linux keeps its album sections' count and order beside
     it, ten and by date modified at first, where the Mac lists five by the newest photo.
   - **The recent searches and Verso's notifications are kept in each platform's form too,** under the same rules (the
     newest first; 20 searches, and 20 notifications none older than a week). What a recent search is differs on

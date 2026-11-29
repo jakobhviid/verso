@@ -1,7 +1,7 @@
 //! The sidebar as Edit Sidebar arranges it, after Immich Gallery's `SidebarLayout`: on Linux, on the Mac and in the
 //! iPhone's Collections, which keeps the Mac's. Its sections in order, the built-in ones and the person's own, which
-//! page sits in which and in what order, what is hidden (pages and whole sections, and on the Mac and the iPhone an
-//! album or a partner of an account), which sections are collapsed, and how many albums an album section lists and by
+//! page sits in which and in what order, what is hidden (pages and whole sections, and on the Mac and the iPhone a
+//! partner of an account), which sections are collapsed, and how many albums an album section lists and by
 //! what. The built-in sections and their pages are each platform's own (the Mac's sidebar has Search, Linux's has
 //! not), handed in as `Defaults`; the rules are the core's. Linux's window, the Mac and the iPhone (through
 //! `verso-bridge`) all arrange here.
@@ -65,7 +65,9 @@ pub struct Layout {
     pages: Vec<(String, String)>,
     /// The pages hidden, in the order they were hidden.
     hidden: Vec<String>,
-    /// An album or a partner hidden, by a key the app makes for its account (the Mac and the iPhone).
+    /// A partner hidden, by a key the app makes for its account (the Mac and the iPhone). An album section is chosen
+    /// by how many albums it lists and their order, never album by album: an album's key kept by an older app is
+    /// dropped as the layout is read.
     hidden_items: BTreeSet<String>,
     /// How many albums a section lists, 0 for all of them (the Mac and the iPhone).
     album_limits: BTreeMap<String, i64>,
@@ -184,7 +186,7 @@ impl Layout {
         for link in saved.hidden_links.unwrap_or_default() {
             layout.set_hidden(&link, true);
         }
-        layout.hidden_items = saved.hidden_dynamic_items.unwrap_or_default().into_iter().collect();
+        layout.hidden_items = saved.hidden_dynamic_items.unwrap_or_default().into_iter().filter(|key| !key.contains("|album:")).collect();
         layout.album_limits = saved.album_limits.unwrap_or_default().into_iter().filter(|(_, limit)| *limit >= 0).collect();
         layout.album_sorting = saved.album_sorting.unwrap_or_default();
         layout
@@ -456,7 +458,7 @@ impl Layout {
         }
     }
 
-    /// The albums and partners hidden, by the keys the app makes for them.
+    /// The partners hidden, by the keys the app makes for them.
     pub fn hidden_items(&self) -> impl Iterator<Item = &str> {
         self.hidden_items.iter().map(String::as_str)
     }
@@ -465,7 +467,7 @@ impl Layout {
         self.hidden_items.contains(key)
     }
 
-    /// Hide an album or a partner of an account, or show it again, by the key the app makes for it.
+    /// Hide a partner of an account, or show it again, by the key the app makes for it.
     pub fn set_item_hidden(&mut self, key: &str, hidden: bool) {
         if hidden {
             self.hidden_items.insert(key.to_owned());
@@ -649,17 +651,21 @@ mod tests {
         assert_eq!(layout.pages_in(&travel), ["places", "map"]);
         layout.set_hidden("map", true);
         layout.set_section_hidden(&travel, true);
-        layout.set_item_hidden("account-a|album:123", true);
-        assert!(!layout.is_item_hidden("account-b|album:123"));
+        layout.set_item_hidden("account-a|partner:123", true);
+        assert!(!layout.is_item_hidden("account-b|partner:123"));
         let mut layout = Layout::apple(&layout.apple_json(), APPLE);
-        assert!(layout.is_hidden("map") && layout.is_item_hidden("account-a|album:123"));
+        assert!(layout.is_hidden("map") && layout.is_item_hidden("account-a|partner:123"));
+        // An album hidden by an older app is forgotten: an album section is chosen by its count and order alone.
+        let mut older: serde_json::Value = serde_json::from_str(&layout.apple_json()).unwrap();
+        older["hiddenDynamicItems"].as_array_mut().unwrap().push("account-a|album:123".into());
+        assert!(!Layout::apple(&older.to_string(), APPLE).is_item_hidden("account-a|album:123"));
         assert!(layout.section(&travel).is_some_and(|section| section.hidden));
         assert_eq!(layout.pages_in(&travel), ["places", "map"]);
         layout.set_section_hidden(&travel, false);
         assert!(layout.is_hidden("map"), "showing a section again keeps its pages hidden");
         layout.set_hidden("map", false);
-        layout.set_item_hidden("account-a|album:123", false);
-        assert!(!layout.is_hidden("map") && !layout.is_item_hidden("account-a|album:123"));
+        layout.set_item_hidden("account-a|partner:123", false);
+        assert!(!layout.is_hidden("map") && !layout.is_item_hidden("account-a|partner:123"));
         assert!(layout.rename_section(&travel, "  Trips  "));
         assert!(!layout.rename_section(&travel, "   "));
         assert_eq!(layout.sections().last().and_then(|section| section.name.as_deref()), Some("Trips"));
@@ -700,7 +706,7 @@ mod tests {
         layout.move_page("videos", &kept, None);
         layout.set_hidden("map", true);
         layout.set_section_hidden("utilities", true);
-        layout.set_item_hidden("account-a|album:123", true);
+        layout.set_item_hidden("account-a|partner:123", true);
         let built_in: Vec<Section> = layout.sections().iter().filter(|section| !section.is_custom()).cloned().collect();
         assert!(!layout.remove_section("photos") && !layout.remove_section("missing-section"));
         assert_eq!(layout.sections().iter().filter(|section| !section.is_custom()).cloned().collect::<Vec<_>>(), built_in);
@@ -709,7 +715,7 @@ mod tests {
         assert_eq!(layout.pages_in("explore").last(), Some(&"map"));
         assert_eq!(layout.pages_in("photos").last(), Some(&"favorites"));
         assert_eq!(layout.pages_in(&kept), ["videos"]);
-        assert!(layout.is_hidden("map") && layout.is_item_hidden("account-a|album:123"));
+        assert!(layout.is_hidden("map") && layout.is_item_hidden("account-a|partner:123"));
         assert!(layout.section("utilities").is_some_and(|section| section.hidden));
         assert_eq!(Layout::apple(&layout.apple_json(), APPLE).apple_json(), layout.apple_json());
         // A layout kept before a key existed keeps its sections and order.

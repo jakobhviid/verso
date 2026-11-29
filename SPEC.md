@@ -1091,7 +1091,8 @@ and user) has its own.
 - **Linux** keeps them in `gallery.json`, under `smartAlbums.<account>` ("Files on disk"). The Albums page shows them
   first, as cards under Smart Albums (the first three photos the search finds, the name, what it looks for, and
   `emblem-system-symbolic`, a gear, in the corner; a right click offers Open, Edit Smart Album… and Delete Smart
-  Album…), and in the List view as a row of buttons above the list; New Smart Album… in the header opens the search
+  Album…), and in the List view as a row of buttons above the list; the header's New Album (+) is then a menu, New Album… and
+  New Smart Album…, where it opens New Album's dialog straight away while smart albums are off. New Smart Album… opens the search
   filters' dialog with the album's name, words, where they are looked for and order above the filters, and Save; once
   saved it opens. Search's Save as Smart Album… asks for a name. A smart album's page is a photo page of what its search
   finds, under a line saying what it looks for, with Edit Smart Album… and Delete Smart Album… (after asking) in its
@@ -1102,7 +1103,8 @@ and user) has its own.
   it is there. Verso Dev keeps them in its defaults alone. The Albums page shows them first, as cards under Smart Albums
   (the first three photos the search finds, the name, what it looks for, and a gear in the corner; Open, Edit Smart
   Album… and Delete Smart Album… in their menu), and on the Mac in the List view as a row of buttons above the list. New
-  Smart Album (a toolbar button on the Mac, and in New Album's menu on the iPhone and the iPad) opens the search
+  Album's button is then a menu of New Album and New Smart Album, on the Mac, the iPhone and the iPad alike, where it
+  opens New Album straight away while smart albums are off; New Smart Album opens the search
   filters' sheet with the name, the words and the order, and Save; a new one opens once saved. Search's results offer
   Save as Smart Album, the same sheet with the search's rules. A smart album's page has Edit Smart Album and Delete
   Smart Album (after asking).

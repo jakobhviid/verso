@@ -38,7 +38,7 @@ pub struct SidebarArrangement {
     pub sections: Vec<SidebarSection>,
     /// The pages hidden.
     pub hidden_pages: Vec<String>,
-    /// The albums and partners hidden, by the keys the app makes for them.
+    /// The partners hidden, by the keys the app makes for them.
     pub hidden_items: Vec<String>,
 }
 
@@ -52,7 +52,7 @@ pub enum SidebarEdit {
     /// A page one place up (-1) or down (1), into the section above or below from its first or last place.
     StepPage { page: String, by: i32 },
     HidePage { page: String, hidden: bool },
-    /// An album or a partner of an account, by the key the app makes for it.
+    /// A partner of an account, by the key the app makes for it.
     HideItem { key: String, hidden: bool },
     HideSection { id: String, hidden: bool },
     CollapseSection { id: String, collapsed: bool },
@@ -225,7 +225,7 @@ mod tests {
         let hidden = edited(&shifted.arrangement.stored, SidebarEdit::HideSection { id: "sharing".into(), hidden: true });
         let collapsed = edited(&hidden.arrangement.stored, SidebarEdit::CollapseSection { id: "utilities".into(), collapsed: true });
         let page = edited(&collapsed.arrangement.stored, SidebarEdit::HidePage { page: "tags".into(), hidden: true });
-        let item = edited(&page.arrangement.stored, SidebarEdit::HideItem { key: "https://demo.immich.app/api|me|album:1".into(), hidden: true });
+        let item = edited(&page.arrangement.stored, SidebarEdit::HideItem { key: "https://demo.immich.app/api|me|partner:1".into(), hidden: true });
         let limit = edited(&item.arrangement.stored, SidebarEdit::AlbumLimit { section: "myAlbums".into(), limit: None });
         let sorted = edited(&limit.arrangement.stored, SidebarEdit::AlbumSortBy { section: "myAlbums".into(), sort_by: Some("Title".into()) });
         let read = sidebar_arrangement(sorted.arrangement.stored.clone(), defaults());
@@ -233,7 +233,7 @@ mod tests {
         let section = |id: &str| read.sections.iter().find(|section| section.id == id).unwrap();
         assert!(section("sharing").hidden && section("utilities").is_collapsed);
         assert_eq!((section("myAlbums").album_limit, section("myAlbums").album_sort_by.as_deref()), (None, Some("Title")));
-        assert_eq!((read.hidden_pages.as_slice(), read.hidden_items.as_slice()), (&["tags".to_owned()][..], &["https://demo.immich.app/api|me|album:1".to_owned()][..]));
+        assert_eq!((read.hidden_pages.as_slice(), read.hidden_items.as_slice()), (&["tags".to_owned()][..], &["https://demo.immich.app/api|me|partner:1".to_owned()][..]));
         let renamed = edited(&read.stored, SidebarEdit::RenameSection { id: trips.clone(), name: "Travel".into() });
         assert_eq!(renamed.arrangement.sections[1].name.as_deref(), Some("Travel"));
         let removed = edited(&renamed.arrangement.stored, SidebarEdit::RemoveSection { id: trips.clone() });

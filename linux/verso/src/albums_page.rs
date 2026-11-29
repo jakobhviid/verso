@@ -44,7 +44,9 @@ struct AlbumsPage {
     account: String,
     /// The smart albums shown; none while they are off.
     smart: RefCell<Vec<SmartAlbum>>,
-    new_smart: gtk::Button,
+    /// New Album: a button straight to its dialog, or, while smart albums are on, a menu of the two kinds.
+    new_button: gtk::Button,
+    new_menu: gtk::MenuButton,
     /// The list view's smart albums, above the list: their names, each opening its album.
     strip: gtk::Box,
     strip_names: gtk::FlowBox,
@@ -54,8 +56,11 @@ pub fn albums_page(window: &Window) -> adw::NavigationPage {
     let header = adw::HeaderBar::new();
     let new_button = gtk::Button::builder().icon_name("list-add-symbolic").tooltip_text(tr("New Album")).action_name("win.new-album").build();
     header.pack_start(&new_button);
-    let new_smart = gtk::Button::builder().icon_name(SMART_ICON).tooltip_text(tr("New Smart Album…")).visible(false).build();
-    header.pack_start(&new_smart);
+    let new_kinds = gio::Menu::new();
+    new_kinds.append(Some(tr("New Album…")), Some("win.new-album"));
+    new_kinds.append(Some(tr("New Smart Album…")), Some("albums.new-smart"));
+    let new_menu = gtk::MenuButton::builder().icon_name("list-add-symbolic").tooltip_text(tr("New Album")).menu_model(&new_kinds).visible(false).build();
+    header.pack_start(&new_menu);
     header.pack_start(&crate::cards::zoom_buttons());
     let filters = adw::ToggleGroup::new();
     for (filter, label) in [(Filter::All, tr("All Albums")), (Filter::Owned, tr("My Albums")), (Filter::Shared, tr("Shared Albums"))] {
@@ -100,18 +105,13 @@ pub fn albums_page(window: &Window) -> adw::NavigationPage {
         showing_sort: Cell::new(false),
         account: window.session().map(|session| account_key(&session)).unwrap_or_default(),
         smart: RefCell::default(),
-        new_smart: new_smart.clone(),
+        new_button,
+        new_menu,
         strip,
         strip_names,
     });
     state.build_columns();
     state.install_actions(&page);
-    let weak_window = window.downgrade();
-    new_smart.connect_clicked(move |_| {
-        if let Some(window) = weak_window.upgrade() {
-            edit_smart_album(&window, None, false);
-        }
-    });
     // Back in the window (from Preferences, or another window that changed them): the smart albums as they are now.
     let weak = Rc::downgrade(&state);
     let watching = window.connect_is_active_notify(move |window| {
@@ -227,7 +227,7 @@ impl AlbumsPage {
 
     /// Show the smart albums again where they changed, or were switched on or off.
     fn refresh_smart(self: &Rc<Self>) {
-        if self.read_smart() != *self.smart.borrow() || self.new_smart.is_visible() != verso_desktop::preferences::smart_albums_on() {
+        if self.read_smart() != *self.smart.borrow() || self.new_menu.is_visible() != verso_desktop::preferences::smart_albums_on() {
             self.render_in_place();
         }
     }
@@ -235,7 +235,9 @@ impl AlbumsPage {
     fn render(self: &Rc<Self>) {
         let arrangement = self.arrangement.get();
         self.options.set_menu_model(Some(&options_menu(&arrangement)));
-        self.new_smart.set_visible(verso_desktop::preferences::smart_albums_on());
+        let smart_on = verso_desktop::preferences::smart_albums_on();
+        self.new_button.set_visible(!smart_on);
+        self.new_menu.set_visible(smart_on);
         self.smart.replace(self.read_smart());
         let groups = albums::groups(&arrangement, &self.albums.borrow(), self.user_id().as_deref());
         // Smart albums alone show as covers, whatever the view.
@@ -469,6 +471,14 @@ impl AlbumsPage {
             });
             group.add_action(&action);
         }
+        let new_smart = gio::SimpleAction::new("new-smart", None);
+        let weak = Rc::downgrade(self);
+        new_smart.connect_activate(move |_, _| {
+            if let Some(window) = weak.upgrade().and_then(|state| state.window.upgrade()) {
+                edit_smart_album(&window, None, false);
+            }
+        });
+        group.add_action(&new_smart);
         // An album card's menu (`card_menu`): open it, share it, and its link.
         for name in ["open", "share", "copy-link", "open-link"] {
             let action = gio::SimpleAction::new(name, Some(glib::VariantTy::STRING));
