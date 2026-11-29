@@ -6,7 +6,8 @@
 // segmented control for all of them, the account's own or those shared with it sit hidden at rest, above the top of
 // the page, and come into view as the page is pulled down, as Mail's and Settings' search does (CardGrid's `finder`);
 // a pull further reads the albums again. New Album in the toolbar. A card pushes its album as a `Route`, into the
-// stack of the tab it is in.
+// stack of the tab it is in. With Smart Albums on (the account's sheet), the smart albums come first, in a section of
+// their own, and New Album's button is a menu that offers New Smart Album too (SmartAlbumViews).
 
 import SwiftUI
 import VersoCore
@@ -37,20 +38,37 @@ struct AlbumsView: View {
     @State private var deletingAlbum: Album?
     @State private var leavingAlbum: Album?
     @State private var error: String?
+    @AppStorage(SmartAlbums.enabledKey) private var smartAlbumsOn = false
+    /// New Smart Album's sheet, or a smart album's to edit.
+    @State private var smartDraft: SmartAlbumDraft?
+    @State private var deletingSmart: SmartAlbum?
+
+    /// The smart albums shown, first: while they are on, among the account's own, their names narrowed by the search.
+    private var smart: [SmartAlbum] {
+        guard smartAlbumsOn, ownership != .sharedWithMe else { return [] }
+        return session.services.smartAlbums.albums.filter { query.isEmpty || $0.name.localizedStandardContains(query) }
+    }
 
     var body: some View {
         let shown = sections(of: session.albums)
+        let smart = self.smart
+        // The smart albums' section, when there is one, comes before the albums'.
+        let first = smart.isEmpty ? 0 : 1
+        let smartSection = smart.isEmpty ? [] : [CardGridSection(id: "smart-albums", count: smart.count,
+                                                                  header: AnyView(smartHeader(count: smart.count)))]
         CardGrid(
-            sections: shown.map { section in
+            sections: smartSection + shown.map { section in
                 CardGridSection(id: section.id, count: section.albums.count,
                                 header: section.title.map { AnyView(sectionHeader(section, title: $0)) })
             },
-            card: { section, item, _ in AnyView(card(shown[section].albums[item])) },
+            card: { section, item, _ in
+                section < first ? AnyView(smartCard(smart[item])) : AnyView(card(shown[section - first].albums[item]))
+            },
             finder: AnyView(finder),
             searching: searching || !query.isEmpty,
-            footer: shown.isEmpty ? AnyView(emptyState.frame(maxWidth: .infinity).padding(.top, 48)) : nil,
+            footer: shown.isEmpty && smart.isEmpty ? AnyView(emptyState.frame(maxWidth: .infinity).padding(.top, 48)) : nil,
             ladder: Self.ladder, size: $cardSize, regular: horizontalSizeClass == .regular,
-            contentKey: shown.flatMap(\.albums),
+            contentKey: [AnyHashable(shown.flatMap(\.albums)), AnyHashable(smart)],
             refresh: {
                 await session.reloadAlbums()
                 await session.sharing.reload()
@@ -61,12 +79,35 @@ struct AlbumsView: View {
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) { viewOptions }
             ToolbarItem(placement: .topBarTrailing) {
-                Button("New Album", systemImage: "rectangle.stack.badge.plus") {
-                    newName = ""
-                    naming = true
+                if smartAlbumsOn {
+                    Menu {
+                        Button("New Album", systemImage: "rectangle.stack") {
+                            newName = ""
+                            naming = true
+                        }
+                        Button("New Smart Album", systemImage: "gearshape") { smartDraft = SmartAlbumDraft() }
+                    } label: {
+                        Label("New Album", systemImage: "rectangle.stack.badge.plus")
+                    }
+                } else {
+                    Button("New Album", systemImage: "rectangle.stack.badge.plus") {
+                        newName = ""
+                        naming = true
+                    }
                 }
             }
             AccountToolbarItems(session: session, chrome: accountChrome, shown: accountInTopBar)
+        }
+        .sheet(item: $smartDraft) { draft in
+            SmartAlbumSheet(session: session, draft: draft) { saved in
+                if draft.albumID == nil { pushRoute(.smartAlbum(saved.id)) }
+            }
+        }
+        .confirmationDialog("Delete “\(deletingSmart?.name ?? "")”?", isPresented: deletingSmartShown, titleVisibility: .visible,
+                            presenting: deletingSmart) { album in
+            Button("Delete Smart Album", role: .destructive) { session.services.smartAlbums.delete(album.id) }
+        } message: { _ in
+            Text("The smart album goes from your Apple devices. The photos it shows stay in your library.")
         }
         .task {
             await session.reloadAlbums()
@@ -224,6 +265,36 @@ struct AlbumsView: View {
     }
 
     // MARK: Cards
+
+    /// The smart albums' section's title and how many there are, as an album section's.
+    private func smartHeader(count: Int) -> some View {
+        HStack(alignment: .firstTextBaseline, spacing: 8) {
+            Text("Smart Albums")
+                .font(.title3.weight(.semibold))
+                .foregroundStyle(.primary)
+            Text(count.formatted())
+                .font(.subheadline)
+                .foregroundStyle(.secondary)
+            Spacer(minLength: 0)
+        }
+        .padding(.top, 8)
+        .accessibilityElement(children: .combine)
+        .accessibilityAddTraits(.isHeader)
+    }
+
+    private func smartCard(_ album: SmartAlbum) -> some View {
+        SmartAlbumCard(session: session, album: album)
+            .cardOpens { pushRoute(.smartAlbum(album.id)) }
+            .contextMenu {
+                Button("Edit Smart Album", systemImage: "slider.horizontal.3") { smartDraft = SmartAlbumDraft(editing: album) }
+                Divider()
+                Button("Delete Smart Album", systemImage: "trash", role: .destructive) { deletingSmart = album }
+            }
+    }
+
+    private var deletingSmartShown: Binding<Bool> {
+        Binding(get: { deletingSmart != nil }, set: { shown in if !shown { deletingSmart = nil } })
+    }
 
     private func card(_ album: Album) -> some View {
         let isOwner = album.albumOwner.map { $0.id == session.user?.id } ?? true

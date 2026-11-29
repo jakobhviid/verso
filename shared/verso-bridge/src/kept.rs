@@ -1,12 +1,12 @@
 //! What the Mac and the iPhone keep for each account on the device, worked out in the core as for Linux's window: the
-//! recent searches (`verso_core::recent_searches`) and Verso's own notifications (`verso_core::notifications`), each
-//! in the form the apps have always kept it in. Swift hands over what its settings keep and gets back what to keep,
-//! with what it shows.
+//! recent searches (`verso_core::recent_searches`), the smart albums (`verso_core::smart_albums`) and Verso's own
+//! notifications (`verso_core::notifications`), each in the form the apps keep it in. Swift hands over what its
+//! settings keep and gets back what to keep, with what it shows.
 
 use std::time::SystemTime;
 
 use chrono::{DateTime, Utc};
-use verso_core::{notifications, recent_searches};
+use verso_core::{notifications, recent_searches, smart_albums};
 
 /// Where the settings keep an account's recent searches, by its server's API address and its user.
 #[uniffi::export]
@@ -46,6 +46,72 @@ pub fn recent_searches_remembered(stored: String, search: String) -> RecentSearc
         Ok(search) => recent(&recent_searches::remember_search(kept, search)),
         Err(_) => recent(&kept),
     }
+}
+
+/// Where iCloud's key-value store and the defaults keep an account's smart albums, by its user id.
+#[uniffi::export]
+pub fn smart_albums_key(user_id: String) -> String {
+    smart_albums::apple_key(&user_id)
+}
+
+/// A smart album: its id, its name, and its rule as JSON the app's `SearchQuery` decodes.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct KeptSmartAlbum {
+    pub id: String,
+    pub name: String,
+    pub search: String,
+}
+
+/// The smart albums, in name order, as they are kept.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct KeptSmartAlbums {
+    /// What iCloud and the defaults keep.
+    pub stored: String,
+    pub albums: Vec<KeptSmartAlbum>,
+}
+
+/// A smart album saved: the albums with it, and its id; none, with the albums as they were, when it was not saved (no
+/// name, nothing to look for, or an album another device deleted meanwhile).
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct SmartAlbumSaved {
+    pub albums: KeptSmartAlbums,
+    pub id: Option<String>,
+}
+
+fn smart(albums: &[smart_albums::SmartAlbum]) -> KeptSmartAlbums {
+    KeptSmartAlbums {
+        stored: smart_albums::json(albums),
+        albums: albums
+            .iter()
+            .map(|album| KeptSmartAlbum { id: album.id.clone(), name: album.name.clone(), search: serde_json::to_string(&album.search).unwrap_or_default() })
+            .collect(),
+    }
+}
+
+/// The smart albums kept; none from what is not a JSON array of them.
+#[uniffi::export]
+pub fn smart_albums_read(stored: String) -> KeptSmartAlbums {
+    smart(&smart_albums::read(&stored))
+}
+
+/// The smart albums once one is saved: a new one (`id` none) or the one of `id`, named `name`, its rule `search` (as
+/// the app's `SearchQuery` encodes it).
+#[uniffi::export]
+pub fn smart_albums_saved(stored: String, id: Option<String>, name: String, search: String) -> SmartAlbumSaved {
+    let kept = smart_albums::read(&stored);
+    let Ok(search) = serde_json::from_str::<recent_searches::Search>(&search) else {
+        return SmartAlbumSaved { albums: smart(&kept), id: None };
+    };
+    match smart_albums::save(kept.clone(), id.as_deref(), &name, search) {
+        Ok((albums, id)) => SmartAlbumSaved { albums: smart(&albums), id: Some(id) },
+        Err(_) => SmartAlbumSaved { albums: smart(&kept), id: None },
+    }
+}
+
+/// The smart albums once the one of `id` is deleted.
+#[uniffi::export]
+pub fn smart_albums_deleted(stored: String, id: String) -> KeptSmartAlbums {
+    smart(&smart_albums::delete(smart_albums::read(&stored), &id))
 }
 
 /// A file an import did not bring in, and why.
@@ -171,6 +237,28 @@ mod tests {
         assert_eq!(nothing, again, "nothing to look for");
         assert_eq!(recent_searches_remembered(again.stored.clone(), "not a search".into()), again);
         assert!(recent_searches_read("garbage".into()).searches.is_empty());
+    }
+
+    #[test]
+    fn smart_albums_are_saved_renamed_and_deleted_with_their_rules_as_the_app_encodes_them() {
+        assert_eq!(smart_albums_key("me".into()), "smartAlbums.me");
+        let loved = r#"{"text":"","mode":"Context","sort":"newest","personIDs":[],"personNames":{},"country":"","state":"","city":"","make":"","model":"","lensModel":"","mediaType":"VIDEO","archived":false,"favorites":true,"notInAlbum":false,"rating":4}"#;
+        let made = smart_albums_saved(String::new(), None, " Loved videos ".into(), loved.into());
+        let id = made.id.clone().expect("saved");
+        assert_eq!(made.albums.albums.len(), 1);
+        assert_eq!(made.albums.albums[0].name, "Loved videos");
+        assert!(made.albums.albums[0].search.contains(r#""rating":4"#) && made.albums.albums[0].search.contains(r#""mediaType":"VIDEO""#));
+        let renamed = smart_albums_saved(made.albums.stored.clone(), Some(id.clone()), "Best videos".into(), loved.into());
+        assert_eq!((renamed.id.as_deref(), renamed.albums.albums[0].name.as_str()), (Some(id.as_str()), "Best videos"));
+        assert_eq!(smart_albums_read(renamed.albums.stored.clone()), renamed.albums);
+        // Refused: no name, nothing to look for, what is no search; the albums stay as they were.
+        for (name, search) in [(" ", loved), ("All", r#"{"sort":"newest"}"#), ("Broken", "not a search")] {
+            let refused = smart_albums_saved(renamed.albums.stored.clone(), None, name.into(), search.into());
+            assert_eq!((refused.id, refused.albums), (None, renamed.albums.clone()));
+        }
+        let gone = smart_albums_deleted(renamed.albums.stored, id);
+        assert!(gone.albums.is_empty() && gone.stored == "[]");
+        assert!(smart_albums_read("garbage".into()).albums.is_empty());
     }
 
     #[test]

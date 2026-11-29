@@ -91,6 +91,7 @@ targets:
       - ../mac/Verso/Verso/App/PeopleShow.swift
       - ../mac/Verso/Verso/App/PlacesOptions.swift
       - ../mac/Verso/Verso/App/SearchHistory.swift
+      - ../mac/Verso/Verso/App/SmartAlbums.swift
       - ../mac/Verso/Verso/App/SharedLinksFilter.swift
       - ../mac/Verso/Verso/App/SharingReach.swift
       - ../mac/Verso/Verso/App/SidebarLayout.swift

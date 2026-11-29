@@ -2,7 +2,7 @@
 """Compile/run offline integration regressions without starting Verso, on a Mac: `mac/Verso/check.py`.
 All clients use URLProtocol fixtures; credential access uses in-memory stubs. The endpoint calls go through the
 client's session here, as no check installs the shared core (`CoreTransport`). A check of Swift that asks the core how
-to arrange what it shows or what to keep (a page's view options, Verso's own notifications) links the core (VersoCore)
+to arrange what it shows or what to keep (a page's view options, Verso's own notifications, the smart albums) links the core (VersoCore)
 from what `mac/build-rust.sh` built.
 """
 from pathlib import Path
@@ -22,13 +22,14 @@ cases = {
     'password-banner': api + ['Tests/PasswordBannerChecks.swift'],
     'metadata-state': models + ['Verso/API/Models+Metadata.swift', app('MetadataState'), 'Tests/verify-metadata-state.swift'],
     'admin-refresh': models + ['Verso/API/Models+Admin.swift', 'Verso/API/ImmichClient+Admin.swift', 'Verso/API/ServerTrust.swift', 'Verso/API/ServerAddress.swift', app('AdminModel'), 'Tests/check-admin-refresh.swift'],
-    'paging-and-services': api + [app(s) for s in ['AppModel', 'AlbumPreviews', 'ExploreFolders', 'PlaceVisits', 'AssetGridModel', 'GridArrangement', 'CoreTimeline', 'AlbumsActions', 'LockedFolderMedia', 'LockedFolderTouchID', 'MetadataState', 'SharingModel', 'TaggedPhotos', 'UploadQueue', 'VersoNotifications']] + [support('ImagePipeline'), support('LiveMotions'), support('Formatters'), 'Verso/Core/CertificateQuestion.swift', 'Tests/VersoDriveStub.swift', 'Tests/check-search-paging.swift'],
+    'paging-and-services': api + [app(s) for s in ['AppModel', 'AlbumPreviews', 'ExploreFolders', 'PlaceVisits', 'AssetGridModel', 'GridArrangement', 'CoreTimeline', 'AlbumsActions', 'LockedFolderMedia', 'LockedFolderTouchID', 'MetadataState', 'SharingModel', 'SmartAlbums', 'TaggedPhotos', 'UploadQueue', 'VersoNotifications']] + [support('ImagePipeline'), support('LiveMotions'), support('Formatters'), 'Verso/Core/CertificateQuestion.swift', 'Tests/VersoDriveStub.swift', 'Tests/check-search-paging.swift'],
     'sharing': api + [app('SharingModel'), 'Tests/SharingModelCheck.swift'],
     'upload': api + [app('UploadQueue'), app('VersoNotifications'), 'Tests/verify-upload.swift'],
     'map-annotation': api + [support('ImagePipeline'), 'Verso/Views/Albums/RemoteThumbnail.swift', 'Verso/Views/Explore/ExploreMapAnnotation.swift', 'Tests/MapAnnotationChecks.swift'],
     'explore': api + [support('ImagePipeline'), support('Formatters'), app('ExploreMapFit'), app('ExploreFolders'), 'Tests/ExploreChecks.swift'],
     'people-cache': api + [support('ImagePipeline'), 'Tests/people-network.swift'],
     'search': api + ['Tests/check-search.swift'],
+    'smart-albums': api + [app('SmartAlbums'), 'Tests/SmartAlbumsChecks.swift'],
     'oauth': api + ['Tests/OAuthChecks.swift'],
     'locked-folder-touch-id': api + [app('LockedFolderTouchID'), 'Tests/LockedFolderTouchIDChecks.swift'],
     'tag-picker': api + ['Verso/Views/Explore/ExploreTagPicker.swift', 'Tests/ExploreTagPickerChecks.swift'],
@@ -57,7 +58,7 @@ cases = {
 
 # The checks that link the shared core, and the core as the app links it: the bridge's bindings with Verso's wrapper and
 # mac/Shared, in a module of their own (VersoCore), and the bridge's library.
-with_core = {'paging-and-services', 'upload', 'explore'}
+with_core = {'paging-and-services', 'upload', 'explore', 'smart-albums'}
 bridge = repo.parent / 'build'
 core = out / 'core'
 linking_core = ['-I', str(core), '-I', str(bridge / 'headers'), str(core / 'libVersoCore.a'),

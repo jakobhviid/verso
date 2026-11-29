@@ -679,6 +679,7 @@ a newer release and the app icon's two looks, and read none of them.
 | `tray.colour` | bool | `false` | The top bar icon in colour, the lens in its five colours, grey while the server cannot be reached; off, in the desktop's one colour. Linux only |
 | `app.icon` | A look: a design (`mist`, `sand`, `dark`, `paper`, `frame`, `slate`, `sky`), with `-night` after it for Night paper and `-graphite` after that for a graphite lens (`sand`, `sand-night`, `sand-graphite`, `sand-night-graphite`): 28 | `mist` | The app icon while the desktop's style is light: the picture on its print, its paper and its lens (DESIGN.md, "The picture's designs"). "Light Style" under App Icon in Preferences, General: a row showing the look's icon and name ("Sand, Night, Graphite"), which opens to Picture (each design by its icon in the row's paper and lens), Paper (Day or Night) and Lens (Colour or Graphite); the group's description says the app grid shows a new icon from the next login. Verso's launcher entry names the look of the desktop's style at once, so the app grid, the dash and the window's place in them show it (Files on disk): on GNOME every icon drawn from then on, the app grid's from the next login. Verso's windows, About and the sign-in page show the look of libadwaita's style, and turn with it while open (set with `configure`, from the window's next start); the picture beside a notification's text is the look of the desktop's style. Verso Drive's icon, the top bar icon and Verso Gallery's Crosslink entry keep theirs. Not in the Flatpak, whose window shows Mist, or Mist Night in the dark style. Linux only: the Mac and the iPhone keep their own choice ("The app icon on the Mac, the iPhone and the iPad") |
 | `app.icon_dark` | A look, as `app.icon` | `mist-night` | The app icon while the desktop's style is dark, as `app.icon` is in the light style: "Dark Style" under App Icon in Preferences, General. The service names it in the launcher entry when the desktop's colour scheme turns dark (the portal's `org.freedesktop.appearance` `color-scheme`), and the light style's look when it turns back. Not in the Flatpak. Linux only |
+| `smart_albums.enabled` | bool | `false` | Smart albums in Verso's window ("Smart albums"): "Smart Albums" under Albums in Preferences, General. Off, the window shows none and offers none, and those kept stay. Linux only: the Mac, the iPhone and the iPad keep their own switch |
 | `crosslink.enabled` | bool | `true` | Immich Crosslink: show what another app links to, and offer Show in *app* (Links from other apps). Off, a link from another app to Verso Drive only gets a notification saying so. Labelled "Immich Crosslink", in English in every language, with a link to the protocol |
 | `crosslink.gallery` | bool | `true` | Take part as Verso Gallery, so other apps show items in Verso's window |
 | `crosslink.drive` | bool | `true` | Take part as Verso Drive while the drive is on, so other apps show items in Files |
@@ -787,7 +788,7 @@ systemd scope of its own, so a window it opened outlives the service.
 | What | Where |
 |---|---|
 | Settings | `~/.config/verso/config.toml` |
-| The window's remembered choices (view options, the albums' order, the sidebar's sections) | `~/.config/verso/gallery.json` |
+| The window's remembered choices (view options, the albums' order, the sidebar's sections), its recent searches and its smart albums (`smartAlbums.<account>`) | `~/.config/verso/gallery.json` |
 | Credential (headless fallback) | `~/.config/verso/credential`, mode 0600 |
 | Metadata store | `~/.cache/verso/<account>/metadata.redb` |
 | Content cache | `~/.cache/verso/<account>/content/`: `<id>.bin` (sparse) and its block map `<id>.blocks`, and `<id>.edges`, the original's first 64 KiB and last 16 KiB |
@@ -966,7 +967,7 @@ first.
   owner first when it is another's, never oneself; four, then +N), and in its corner how far its working links reach
   (the globe, or the globe with a padlock when each has a password), the address on hover, copied with a click. A right
   click offers Open, Share…, and Copy Link and Open Link when it has a link. The list is a table whose headings sort.
-  Files dropped on a card are imported into its album.
+  Files dropped on a card are imported into its album. With smart albums on, they come first ("Smart albums").
 - **An album's page:** a header with, on the left, its name and description, which its owner edits in place (Enter or
   leaving the field saves, Escape cancels; "Add a description" while it has none), how many photos and the days they
   span; on the right, whom it is shared with, its owner first, each with their picture and their role on hover, and +
@@ -1039,6 +1040,7 @@ first.
   theirs away, with Clear Filters, and filters alone search too. Default Order, Newest First or Oldest First (a date
   order sorts smart search's best 250). Recent searches, twenty per account, with Clear History. With nothing to search
   for, a landing page: quick filters (Favorites, Photos, Videos), the recent searches and the places in the library.
+  With smart albums on, Save as Smart Album… in the header keeps the search under a name ("Smart albums").
 - **Notifications** (the bell, with the count of unread beside it): Verso's own, headed Verso, on this computer (what
   each import came to), and Immich's, headed Immich with the server's address (album invitations, failed jobs, the
   admin's messages); a section with nothing is left out. A row has a sign by its level, its title in bold while unread,
@@ -1065,6 +1067,44 @@ first.
   - **Administration:** the server (its Immich version, storage and library), the use by user (with quotas), the job
     queues (Run, and Pause or Resume; read again every five seconds while shown), external libraries (Scan) and the
     users; Open Administration in Immich, where users and the server's settings are changed.
+
+## Smart albums
+
+A smart album is a search kept under a name, shown among the albums and run again each time it opens, so it shows what
+the search finds then. Its rule is the whole search: words and where they are looked for (what photos show, file name,
+description, the text in photos), every filter Search has (people, country, state and city, camera make, model and
+lens, taken after and before, photos or videos, not in an album, archived, favorites, rating) and the order. A new one
+is newest first, unless the search it came from chose an order. It needs a name, and words or a filter: a rule with
+neither would be the whole library. Two may have the same name, as two albums may.
+
+They are off until switched on: on Linux "Smart Albums" under Albums in Preferences, General
+(`smart_albums.enabled`); on the Mac "Smart Albums" in Settings, General; on the iPhone and the iPad "Smart Albums" in
+the account's sheet. Off, nothing of them shows, and those kept stay for when they are switched on again. Not on the
+Apple TV.
+
+Immich has no place for such a rule, so a smart album is never on the server, and Immich's web app and its own apps do
+not show it. Where one is made, a line says so: "Smart albums are kept on this computer, not on your Immich server, so
+Immich's own apps don't show them." on Linux, and "Smart albums are kept in your iCloud, on your Apple devices, not on
+your Immich server, so Immich's own apps don't show them." on the Mac, the iPhone and the iPad. Each account (server
+and user) has its own.
+- **Linux** keeps them in `gallery.json`, under `smartAlbums.<account>` ("Files on disk"). The Albums page shows them
+  first, as cards under Smart Albums (the first three photos the search finds, the name, what it looks for, and
+  `folder-saved-search-symbolic` in the corner; a right click offers Open, Edit Smart Album… and Delete Smart
+  Album…), and in the List view as a row of buttons above the list; New Smart Album… in the header opens the search
+  filters' dialog with the album's name, words, where they are looked for and order above the filters, and Save; once
+  saved it opens. Search's Save as Smart Album… asks for a name. A smart album's page is a photo page of what its search
+  finds, under a line saying what it looks for, with Edit Smart Album… and Delete Smart Album… (after asking) in its
+  menu.
+- **The Mac, the iPhone and the iPad** keep them in iCloud's key-value store, which brings them to the person's other
+  Apple devices signed in to the same iCloud account, by the account's user id (`smartAlbums.<user id>`), with a copy
+  in the app's defaults that shows and changes them without iCloud and goes up to iCloud once it is there. Verso Dev
+  keeps its own. The Albums page shows them first, as cards under Smart Albums (the first three photos the search
+  finds, the name, what it looks for, and a gear in the corner; Open, Edit Smart Album… and Delete Smart Album… in
+  their menu), and on the Mac in the List view as a row of buttons above the list. New Smart Album (a toolbar button on
+  the Mac, and in New Album's menu on the iPhone and the iPad) opens the search filters' sheet with the name, the words
+  and the order, and Save; a new one opens once saved. Search's results offer Save as Smart Album, the same sheet with
+  the search's rules. A smart album's page has Edit Smart Album and Delete Smart Album (after asking).
+- **No sync between Linux and the Apple devices:** each keeps its own.
 
 ## In Finder (Verso Drive on the Mac)
 

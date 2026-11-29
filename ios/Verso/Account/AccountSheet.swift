@@ -4,7 +4,8 @@
 // trusted for it, and Forget), the account's Immich features, its password, API keys and sessions, Administration for
 // an admin, backing this iPhone up (BackupSettingsSection), what Verso keeps on this device (Verso Drive in the Files
 // app, the app icon, and Look Up Place Names with Apple Maps, Verso Drive and Look Up off until switched on, and the
-// image cache), the Locked Folder's Unlock with Face ID (LockedFolderFaceID), on until turned off, About Verso, and
+// image cache), the Locked Folder's Unlock with Face ID (LockedFolderFaceID), on until turned off, Smart Albums
+// (SmartAlbums), off until switched on, About Verso, and
 // Sign Out. A list of iOS's own, as Settings has the Apple Account; what each page does
 // is the Mac's Settings'. The server's notifications and the account are read again as it opens and on a pull.
 
@@ -27,6 +28,7 @@ struct AccountSheet: View {
     @AppStorage(ViewerPlaceNames.appleMapsKey) private var looksUpPlaceNames = false
     @AppStorage(LockedFolderFaceID.enabledKey) private var lockedFolderFaceID = true
     @AppStorage(TaggedPhotos.shownKey) private var showsTags = false
+    @AppStorage(SmartAlbums.enabledKey) private var smartAlbumsOn = false
 
     var body: some View {
         NavigationStack {
@@ -138,6 +140,11 @@ struct AccountSheet: View {
                     } footer: {
                         Text("The PIN you type for the Locked Folder is kept on this \(UIDevice.current.model), behind \(faceID), which opens it from then on. Turned off, or once \(faceID) changes, it is forgotten.")
                     }
+                }
+                Section {
+                    Toggle("Smart Albums", isOn: $smartAlbumsOn)
+                } footer: {
+                    Text("Searches saved under a name, shown among the albums and filled again each time one opens. They are kept in your iCloud, on your Apple devices, not on your Immich server, so Immich's own apps don't show them.")
                 }
                 Section {
                     LabeledContent("Image Cache", value: cacheSize.formatted(.byteCount(style: .file)))

@@ -8,6 +8,7 @@ struct SettingsView: View {
     @AppStorage(VersoMenuBar.colourKey) private var menuBarIconInColour = false
     @AppStorage(GridSpaceKey.opensPhotoKey) private var spaceOpensPhoto = true
     @AppStorage(TaggedPhotos.shownKey) private var showsTags = false
+    @AppStorage(SmartAlbums.enabledKey) private var smartAlbumsOn = false
 
     var body: some View {
         Form {
@@ -43,6 +44,13 @@ struct SettingsView: View {
                     Toggle("Show Tags on Photos", isOn: $showsTags)
                 } footer: {
                     Text("A tag at the foot of each photo in the grids that has one or more tags, after a favorite's heart. Verso finds them with a search as a grid opens, and again as you refresh.")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+                Section {
+                    Toggle("Smart Albums", isOn: $smartAlbumsOn)
+                } footer: {
+                    Text("Searches saved under a name, shown among the albums and filled again each time one opens. They are kept in your iCloud, on your Apple devices, not on your Immich server, so Immich's own apps don't show them.")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }

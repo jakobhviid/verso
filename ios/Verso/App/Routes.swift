@@ -7,6 +7,8 @@ import SwiftUI
 enum Route: Hashable {
     case albums
     case album(Album)
+    /// A smart album, by its id, so an edit shows on its page at once.
+    case smartAlbum(String)
     case sharedLinks
     case people
     case person(Person)
@@ -42,6 +44,7 @@ struct RouteDestination: View {
         switch route {
         case .albums: AlbumsView(session: session)
         case .album(let album): AlbumPage(session: session, album: album)
+        case .smartAlbum(let id): SmartAlbumPage(session: session, id: id)
         case .sharedLinks: SharedLinksView(session: session)
         case .people: PeopleView(session: session)
         case .person(let person): PersonPage(session: session, person: person)

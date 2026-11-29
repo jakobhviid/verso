@@ -139,6 +139,7 @@ pub const SETTINGS: &[Setting] = &[
     Setting { key: "tray.colour", kind: Kind::Bool, description: "Verso's top bar icon in colour: the lens's five colours, grey while the server cannot be reached", default: "false" },
     Setting { key: "app.icon", kind: Kind::Choice(APP_ICONS), description: "Verso's app icon in the light style: the picture on its print, its paper and its lens", default: DEFAULT_APP_ICON },
     Setting { key: "app.icon_dark", kind: Kind::Choice(APP_ICONS), description: "Verso's app icon in the dark style: the picture on its print, its paper and its lens", default: DEFAULT_APP_ICON_DARK },
+    Setting { key: "smart_albums.enabled", kind: Kind::Bool, description: "Verso: smart albums, searches saved under a name and kept on this computer, among the albums", default: "false" },
     Setting { key: "crosslink.enabled", kind: Kind::Bool, description: "Show what other apps link to (Immich Crosslink)", default: "true" },
     Setting { key: "crosslink.gallery", kind: Kind::Bool, description: "Verso: take part as Verso Gallery, so other apps show items in it", default: "true" },
     Setting { key: "crosslink.drive", kind: Kind::Bool, description: "Verso: take part as Verso Drive, so other apps show items in Files while the drive is on", default: "true" },
@@ -204,6 +205,7 @@ pub const PANES: &[(&str, Pane)] = &[
     ("tray.colour", Pane::CommandLine),
     ("app.icon", Pane::CommandLine),
     ("app.icon_dark", Pane::CommandLine),
+    ("smart_albums.enabled", Pane::CommandLine),
     ("crosslink.enabled", Pane::OtherApps),
     // Verso's own Crosslink page.
     ("crosslink.gallery", Pane::CommandLine),

@@ -2420,8 +2420,9 @@ to come.
   (`verso_core::grid_options`, the bridge's `grid_query`); the date scroller (`rail`; "The date scroller"); the
   sidebar's layout as Edit Sidebar arranges it, the Mac's sidebar and the iPhone's Collections, each platform naming its
   own built-in sections and pages (`verso_core::sidebar`, through the bridge's `sidebar`); and what the apps keep on the
-  device for each account, the recent searches and Verso's own notifications (`verso_core::recent_searches`,
-  `verso_core::notifications`, through the bridge's `kept`). The views hand over plain records (buckets with their
+  device for each account, the recent searches, the smart albums and Verso's own notifications
+  (`verso_core::recent_searches`, `verso_core::smart_albums`, `verso_core::notifications`, through the bridge's
+  `kept`). The views hand over plain records (buckets with their
   counts, photos with their dates, ids and coordinates, choices by the codes the settings keep them by, which are
   Linux's) and get places back by index; the records are `Identifiable` for SwiftUI's lists
   (`VersoCore/CoreConnection.swift`). What a platform keeps in a form of its own, the core reads and writes in that
@@ -2672,8 +2673,9 @@ when opened, eviction under storage pressure, the Finder sidebar and every file 
 - **Shared through the App Group container:** `config.toml` (the settings table of Linux), the store and the
   extension's own files. **Shared through a Keychain access group:** the credential. The App Group is team-prefixed
   (`<team>.dev.hviid.Verso`), which needs no provisioning entry; `group.` names do. Both targets read the groups from
-  their Info.plists (`VersoAppGroup`, `VersoKeychainGroup`). A free Personal Team provisions the App IDs, the App Group
-  and the Keychain group.
+  their Info.plists (`VersoAppGroup`, `VersoKeychainGroup`). The developer's team provisions the App IDs, the App Group
+  and the Keychain group, and the app's iCloud key-value store (smart albums), which needs a team in the Apple
+  Developer Program rather than a free Personal Team.
 
 **The app's side** (`VersoDrive.swift`, and `VersoCore/DriveCore.swift` over the bridge): off until switched on
 (`mount.enabled`, false by Verso's default; the bridge's `drive_switched_on`); switched on and signed in, it keeps the
@@ -2798,7 +2800,8 @@ skill).
 **The development build** is Verso Dev (`mac/Verso/dev-app.sh`; AGENTS.md, "Development environment"), with an
 identity of its own from the Debug configuration (`dev.hviid.Verso.Dev`, with its App Group, Keychain group, URL
 schemes, settings and Finder location) and blue icons, so it runs beside an installed release, testing never signs the
-maintainer out, and a release never replaces it. It runs under a free Personal Team. The location's folder is in
+maintainer out, and a release never replaces it. It runs under the developer's team in the Apple Developer Program: a
+free Personal Team cannot have iCloud's key-value store, which smart albums are kept in. The location's folder is in
 `~/Library/CloudStorage`, named after the app and the drive (`VersoDev-Verso`); renaming the location moves the folder,
 and keeps its items and downloads.
 
@@ -2812,7 +2815,9 @@ Gatekeeper offline too.
   share is an entitlement only a profile grants (Apple's TN3125). Xcode does not make them for an individual
   membership, whose role it shows as Admin: its export stops at "No Accounts". The widget shares no Keychain group
   and is signed with the certificate alone. The App IDs carry App Groups for the iPhone's `group.dev.hviid.Verso`;
-  the profiles also allow every team-prefixed group, which the Mac uses.
+  the profiles also allow every team-prefixed group, which the Mac uses. The app's App ID, the iPhone's too, carries
+  iCloud with its key-value storage, which the app's profile grants (`com.apple.developer.ubiquity-kvstore-identifier`,
+  "Smart albums"); a profile made before the App ID had it does not, and the build stops at signing.
 - **Only the Account Holder can make the Developer ID certificate.** Xcode shows an individual membership's role as
   Admin and does not offer it, so the certificate is made in the developer portal, from a signing request made in
   Keychain Access.
@@ -3651,6 +3656,43 @@ this project as SVG by a script of our own, and is MIT like the rest. DESIGN.md,
     the lens, which shows on either bar. PNGs at menu bar icons' size, 18 points with a 16-point lens: a symbol takes
     the text's size and comes out smaller than its neighbours, and the asset catalog's renderer is not sure to draw an
     SVG's masks and filters.
+
+### Smart albums
+
+A smart album is a search kept under a name and run again each time it opens (SPEC.md, "Smart albums"). Immich has no
+place for such a rule: an album holds photos, not a query, and the user's preferences and metadata are Immich's own
+keys. So Verso keeps the rules itself, on the person's side, and says so where one is made.
+- **The rule is the core's, in one shape for every platform:** the search the Mac and the iPhone already keep among
+  their recent searches, as their `SearchQuery` encodes it (`verso_core::recent_searches::Search`), with an id and a
+  name (`verso_core::smart_albums`). The core keeps the list (name order, a new album's UUID, a save refused without a
+  name or without words or a filter, the JSON, the keys), as it keeps the recent searches, and the Mac and the iPhone
+  reach it through the bridge (`smartAlbumsSaved` and the rest, in `kept`). Linux's window turns its own search (where
+  the words are looked for, the words, its `Filters`, its order) into that shape and back
+  (`verso_desktop::search::rule`), its dates the day's midnight in UTC in Foundation's seconds since 2001. **Not
+  chosen:** the Apple side's Codable `SearchQuery` alone as the model there, with Linux a form of its own: the list's
+  rules would then be written twice, and Linux's recent searches show how two forms drift; the core already reads and
+  writes `SearchQuery`'s JSON, so the Swift views still edit a `SearchQuery` and hand its JSON over.
+- **Where they live:** on Linux in `gallery.json` beside the recent searches (`smartAlbums.<account key>`), so they
+  follow the window's own data and nothing else. On the Mac, the iPhone and the iPad in iCloud's key-value store
+  (`NSUbiquitousKeyValueStore`), which brings them to the person's other Apple devices with no server of Verso's and
+  no CloudKit container, and holds far more than a person's rules (1 MB, 1,024 keys). The Mac and the iPhone share one
+  bundle identifier, so one store: `com.apple.developer.ubiquity-kvstore-identifier` is the team's prefix and
+  `$(VERSO_IDENTITY)`, `dev.hviid.Verso` for both, and Verso Dev's `dev.hviid.Verso.Dev`, so a development build never
+  touches the release's rules. A copy in the app's defaults shows and changes them without iCloud (signed out of it, or
+  a build without the entitlement), and goes up to iCloud once it is there and has none; a change arriving from another
+  device (`didChangeExternallyNotification`) replaces the copy. No sync between Linux and the Apple devices: nobody
+  asked for it, and it would need a server.
+- **Keyed by the account's user id on the Apple devices** (`smartAlbums.<user id>`), not by the server's address and the
+  user as the recent searches are: the id is the server's own UUID for the account, so two accounts never mix, and it is
+  the same whatever address a device reaches the server by, where the Mac on the home network and the iPhone away
+  from it often use two. iCloud takes keys of at most 64 bytes; an id longer than a UUID goes by its SHA-256, in part.
+- **Off until switched on** (`smart_albums.enabled` on Linux, an app setting on the Mac and the iPhone): a feature of
+  Verso's own that Immich's apps do not show is a choice to make knowingly.
+- **A smart album's page is a search page:** its photos are the search's (`filteredSearch` on the Mac and the iPhone,
+  the search's source on Linux), read anew each time the page opens; a kept grid of the same search reads again. Its
+  card's photos are the first three the search finds, one small request each.
+- **Flatpak impact:** none. `gallery.json` follows `XDG_CONFIG_HOME`, which a Flatpak maps into its own config
+  directory, and the window reads nothing outside it.
 
 ### Translations
 

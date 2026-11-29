@@ -1,10 +1,13 @@
 import SwiftUI
 
+/// Search's filters in a sheet; for a smart album (`albumName` set), its name, words, where they are looked for and its
+/// order above them, where smart albums are kept under them, and Save.
 struct SearchFiltersView: View {
     @Environment(LibrarySession.self) private var session
     @Environment(\.dismiss) private var dismiss
     @Binding var query: SearchQuery
     let ratingsEnabled: Bool
+    var albumName: Binding<String>? = nil
     let apply: () -> Void
     @State private var peopleName = ""
     /// The people read so far, in Immich's order: favorites, then those in the most photos.
@@ -33,7 +36,7 @@ struct SearchFiltersView: View {
     var body: some View {
         VStack(spacing: 0) {
             HStack {
-                Text("Search Filters").font(.title2.bold())
+                Text(albumName == nil ? "Search Filters" : "Smart Album").font(.title2.bold())
                 Spacer()
                 Button("Reset") {
                     let text = query.text; let mode = query.mode; let sort = query.sort
@@ -41,6 +44,20 @@ struct SearchFiltersView: View {
                 }
             }.padding()
             Form {
+                if let albumName {
+                    Section {
+                        TextField("Name", text: albumName, prompt: Text("Smart Album"))
+                        TextField("Words", text: $query.text, prompt: Text("Any"))
+                        Picker("Search By", selection: $query.mode) {
+                            ForEach(SearchMode.allCases.filter { ($0 != .context || session.features.smartSearch) && ($0 != .ocr || session.features.ocr) }) { mode in
+                                Text(String(localized: mode.title)).tag(mode)
+                            }
+                        }
+                        Picker("Order", selection: $query.sort) {
+                            ForEach(SearchSort.allCases) { sort in Text(String(localized: sort.title)).tag(sort) }
+                        }
+                    }
+                }
                 if session.features.facialRecognition {
                     Section("People") {
                         TextField("Find a Person", text: $peopleName, prompt: Text("Name"))
@@ -82,7 +99,7 @@ struct SearchFiltersView: View {
                     SearchDateFilter(title: "Before", date: $query.takenBefore)
                     if !query.validDates { Text("The start date must precede the end date.").foregroundStyle(.red) }
                 }
-                Section("Display") {
+                Section {
                     Picker("Media Type", selection: $query.mediaType) {
                         Text("All").tag(""); Text("Photos").tag("IMAGE"); Text("Videos").tag("VIDEO")
                     }
@@ -95,13 +112,24 @@ struct SearchFiltersView: View {
                             ForEach(1...5, id: \.self) { Text("\($0) stars").tag(Optional($0)) }
                         }
                     }
+                } header: {
+                    Text("Display")
+                } footer: {
+                    if albumName != nil {
+                        Text(SmartAlbums.keptNote).font(.caption).foregroundStyle(.secondary)
+                    }
                 }
             }
             .formStyle(.grouped)
             HStack {
                 Spacer()
                 Button("Cancel") { dismiss() }.keyboardShortcut(.cancelAction)
-                Button("Search", action: apply).keyboardShortcut(.defaultAction).disabled(!query.validDates)
+                if let albumName {
+                    Button("Save", action: apply).keyboardShortcut(.defaultAction)
+                        .disabled(!query.validDates || !SmartAlbums.canSave(name: albumName.wrappedValue, query: query))
+                } else {
+                    Button("Search", action: apply).keyboardShortcut(.defaultAction).disabled(!query.validDates)
+                }
             }.padding()
         }
         .frame(width: 560, height: 680)

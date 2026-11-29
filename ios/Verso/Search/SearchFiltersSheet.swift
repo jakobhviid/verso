@@ -1,6 +1,8 @@
 // Search's filters in a sheet (ROADMAP.md, M10), as the Mac's search filters: what the words search (smart search,
 // file name, description, text in the photos, as the server offers them), people, a place, the dates taken, the media
-// type, and favorites, the archive, photos in no album and a rating. Search runs the search with them.
+// type, and favorites, the archive, photos in no album and a rating. Search runs the search with them. For a smart album
+// (`albumName` set) the sheet has its name, its words and its order too, says under them where smart albums are kept,
+// and Save keeps it (SmartAlbums).
 
 import SwiftUI
 
@@ -8,12 +10,24 @@ struct SearchFiltersSheet: View {
     let session: LibrarySession
     @State var query: SearchQuery
     let ratingsEnabled: Bool
+    /// A smart album's name to start from, which makes the sheet a smart album's.
+    var albumName: String? = nil
+    /// Keeps the smart album, its rule and its name; true once it is kept.
+    var saveAlbum: ((SearchQuery, String) -> Bool)? = nil
     let apply: (SearchQuery) -> Void
     @Environment(\.dismiss) private var dismiss
+    @State private var name = ""
 
     var body: some View {
         NavigationStack {
             Form {
+                if albumName != nil {
+                    Section("Smart Album") {
+                        TextField("Name", text: $name)
+                            .textInputAutocapitalization(.words)
+                        TextField("Words to Look For", text: $query.text)
+                    }
+                }
                 Section("Search By") {
                     Picker("Search By", selection: $query.mode) {
                         ForEach(modes) { mode in
@@ -63,6 +77,17 @@ struct SearchFiltersSheet: View {
                         }
                     }
                 }
+                if albumName != nil {
+                    Section("Order") {
+                        Picker("Order", selection: $query.sort) {
+                            ForEach(SearchSort.allCases) { sort in
+                                Text(sort.title).tag(sort)
+                            }
+                        }
+                        .pickerStyle(.inline)
+                        .labelsHidden()
+                    }
+                }
                 Section {
                     Button("Reset Filters", role: .destructive) {
                         var cleared = SearchQuery()
@@ -72,22 +97,34 @@ struct SearchFiltersSheet: View {
                         query = cleared
                     }
                     .disabled(query.chips.isEmpty)
+                } footer: {
+                    if albumName != nil {
+                        Text(SmartAlbums.keptNote)
+                    }
                 }
             }
-            .navigationTitle("Filters")
+            .navigationTitle(albumName == nil ? "Filters" : "Smart Album")
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
                     Button("Cancel") { dismiss() }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Search") {
-                        apply(query)
-                        dismiss()
+                    if let saveAlbum {
+                        Button("Save") {
+                            if saveAlbum(query, name) { dismiss() }
+                        }
+                        .disabled(!query.validDates || !SmartAlbums.canSave(name: name, query: query))
+                    } else {
+                        Button("Search") {
+                            apply(query)
+                            dismiss()
+                        }
+                        .disabled(!query.validDates || (query.text.trimmingCharacters(in: .whitespaces).isEmpty && query.chips.isEmpty))
                     }
-                    .disabled(!query.validDates || (query.text.trimmingCharacters(in: .whitespaces).isEmpty && query.chips.isEmpty))
                 }
             }
+            .onAppear { if name.isEmpty, let albumName { name = albumName } }
             // A place or camera within another: choosing the wider one again clears the narrower, as on the Mac.
             .onChange(of: query.country) { query.state = ""; query.city = "" }
             .onChange(of: query.state) { query.city = "" }

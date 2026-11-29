@@ -120,12 +120,12 @@ msgid "Files not uploaded: {count}"
 msgstr "未上传的文件：{count}"
 
 #: linux/verso-linux/src/folders.rs:213
-#: shared/verso-core/src/settings.rs:234
+#: shared/verso-core/src/settings.rs:236
 msgid "Make Albums"
 msgstr "创建相册"
 
 #: linux/verso-linux/src/folders.rs:213
-#: shared/verso-core/src/settings.rs:233
+#: shared/verso-core/src/settings.rs:235
 msgid "Timeline Only"
 msgstr "仅时间线"
 
@@ -206,7 +206,7 @@ msgid "{drive} cannot open “{name}”"
 msgstr "{drive} 无法打开“{name}”"
 
 #: linux/verso-linux/src/notify.rs:73
-#: shared/verso-core/src/settings.rs:255
+#: shared/verso-core/src/settings.rs:257
 msgid "Verso Drive"
 msgstr "Verso Drive"
 
@@ -314,43 +314,51 @@ msgid "Open photos, albums, people and places in Immich's web app in your browse
 msgstr "在浏览器中用 Immich 网页应用打开照片、相册、人物和地点，或复制它们的地址。"
 
 #: linux/verso-desktop/src/preferences.rs:209
+msgid "Searches saved under a name, shown among the albums and filled again each time one opens. They are kept on this computer, not on your Immich server, so Immich's own apps don't show them."
+msgstr ""
+
+#: linux/verso-desktop/src/preferences.rs:210
 msgid "Show photos, albums, people and places in other apps that take part, and show what they send in Verso."
 msgstr "在参与的其他应用中显示照片、相册、人物和地点，并在 Verso 中显示它们发送的项目。"
 
-#: linux/verso-desktop/src/preferences.rs:211
+#: linux/verso-desktop/src/preferences.rs:212
 msgid "Other apps can show photos, albums, people and places in the gallery."
 msgstr "其他应用可以在图库中显示照片、相册、人物和地点。"
 
-#: linux/verso-desktop/src/preferences.rs:212
+#: linux/verso-desktop/src/preferences.rs:213
 msgid "Other apps can show them in Files, while the drive is on."
 msgstr "驱动器开启时，其他应用可以在“文件”中显示它们。"
 
-#: linux/verso-desktop/src/preferences.rs:248
+#: linux/verso-desktop/src/preferences.rs:249
 msgid "Show Tags on Photos"
 msgstr ""
 
-#: linux/verso-desktop/src/preferences.rs:250
+#: linux/verso-desktop/src/preferences.rs:251
 msgid "Double-Click Opens"
 msgstr "双击打开"
 
-#: linux/verso-desktop/src/preferences.rs:251
+#: linux/verso-desktop/src/preferences.rs:252
 #: linux/verso/src/drive_preferences.rs:194
 #: linux/verso/src/drive_preferences.rs:223
 msgid "Colour"
 msgstr "彩色"
 
-#: linux/verso-desktop/src/preferences.rs:253
+#: linux/verso-desktop/src/preferences.rs:254
 #: linux/verso-desktop/src/preferences.rs:50
 #: linux/verso-desktop/src/preferences.rs:50
 #: linux/verso-desktop/src/preferences.rs:50
 msgid "Light Style"
 msgstr "浅色样式"
 
-#: linux/verso-desktop/src/preferences.rs:254
+#: linux/verso-desktop/src/preferences.rs:255
 #: linux/verso-desktop/src/preferences.rs:50
 #: linux/verso-desktop/src/preferences.rs:50
 msgid "Dark Style"
 msgstr "深色样式"
+
+#: linux/verso-desktop/src/preferences.rs:257
+msgid "Smart Albums"
+msgstr ""
 
 #: linux/verso-desktop/src/preferences.rs:67
 #: linux/verso-desktop/src/preferences.rs:67
@@ -690,7 +698,7 @@ msgid "Picture"
 msgstr "画面"
 
 #: linux/verso/src/drive_preferences.rs:221
-#: shared/verso-core/src/settings.rs:242
+#: shared/verso-core/src/settings.rs:244
 msgid "Paper"
 msgstr "纸色"
 
@@ -873,99 +881,103 @@ msgid "Verso's app icon in the dark style: the picture on its print, its paper a
 msgstr "深色样式下 Verso 的应用图标：相片上的画面、纸张和镜头"
 
 #: shared/verso-core/src/settings.rs:142
+msgid "Verso: smart albums, searches saved under a name and kept on this computer, among the albums"
+msgstr ""
+
+#: shared/verso-core/src/settings.rs:143
 msgid "Show what other apps link to (Immich Crosslink)"
 msgstr "显示其他应用链接到的内容（Immich Crosslink）"
 
-#: shared/verso-core/src/settings.rs:143
+#: shared/verso-core/src/settings.rs:144
 msgid "Verso: take part as Verso Gallery, so other apps show items in it"
 msgstr "Verso：作为 Verso Gallery 参与，让其他应用在其中显示项目"
 
-#: shared/verso-core/src/settings.rs:144
+#: shared/verso-core/src/settings.rs:145
 msgid "Verso: take part as Verso Drive, so other apps show items in Files while the drive is on"
 msgstr "Verso：作为 Verso Drive 参与，在驱动器开启时让其他应用在“文件”中显示项目"
 
-#: shared/verso-core/src/settings.rs:145
+#: shared/verso-core/src/settings.rs:146
 msgid "Apps left out of Show in, by their desktop entry or bundle id, separated by ;"
 msgstr "从“在…中显示”中排除的应用，按桌面条目或软件包 ID，以 ; 分隔"
 
-#: shared/verso-core/src/settings.rs:146
+#: shared/verso-core/src/settings.rs:147
 msgid "Tell me when a new version is out"
 msgstr "有新版本时通知我"
 
-#: shared/verso-core/src/settings.rs:147
+#: shared/verso-core/src/settings.rs:148
 msgid "Headless only: a 0600 file holding the credential"
 msgstr "仅限无图形界面：保存凭据的 0600 权限文件"
 
-#: shared/verso-core/src/settings.rs:224
+#: shared/verso-core/src/settings.rs:226
 msgid "Never"
 msgstr "从不"
 
-#: shared/verso-core/src/settings.rs:225
+#: shared/verso-core/src/settings.rs:227
 msgid "From 500 Items"
 msgstr "500 项起"
 
-#: shared/verso-core/src/settings.rs:226
+#: shared/verso-core/src/settings.rs:228
 msgid "Always"
 msgstr "总是"
 
-#: shared/verso-core/src/settings.rs:227
+#: shared/verso-core/src/settings.rs:229
 msgid "Year in the Name (2023 - Trip)"
 msgstr "名称中带年份（2023 - 旅行）"
 
-#: shared/verso-core/src/settings.rs:228
+#: shared/verso-core/src/settings.rs:230
 msgid "Year Folders (2023/Trip)"
 msgstr "年份文件夹（2023/旅行）"
 
-#: shared/verso-core/src/settings.rs:229
+#: shared/verso-core/src/settings.rs:231
 msgid "Name Only (Trip)"
 msgstr "仅名称（旅行）"
 
-#: shared/verso-core/src/settings.rs:230
+#: shared/verso-core/src/settings.rs:232
 msgid "Date and Time Taken"
 msgstr "拍摄日期和时间"
 
-#: shared/verso-core/src/settings.rs:231
+#: shared/verso-core/src/settings.rs:233
 msgid "Original File Names"
 msgstr "原始文件名"
 
-#: shared/verso-core/src/settings.rs:232
+#: shared/verso-core/src/settings.rs:234
 msgid "Ask Each Time"
 msgstr "每次询问"
 
-#: shared/verso-core/src/settings.rs:236
-#: shared/verso-core/src/settings.rs:256
+#: shared/verso-core/src/settings.rs:238
+#: shared/verso-core/src/settings.rs:258
 msgid "Verso"
 msgstr "Verso"
 
-#: shared/verso-core/src/settings.rs:237
+#: shared/verso-core/src/settings.rs:239
 msgid "Verso Drive in Files"
 msgstr "“文件”中的 Verso Drive"
 
-#: shared/verso-core/src/settings.rs:238
+#: shared/verso-core/src/settings.rs:240
 msgid "Preferences"
 msgstr "首选项"
 
-#: shared/verso-core/src/settings.rs:239
+#: shared/verso-core/src/settings.rs:241
 msgid "Mist"
 msgstr "薄雾"
 
-#: shared/verso-core/src/settings.rs:240
+#: shared/verso-core/src/settings.rs:242
 msgid "Sand"
 msgstr "沙色"
 
-#: shared/verso-core/src/settings.rs:241
+#: shared/verso-core/src/settings.rs:243
 msgid "Dark"
 msgstr "深色"
 
-#: shared/verso-core/src/settings.rs:243
+#: shared/verso-core/src/settings.rs:245
 msgid "Frame"
 msgstr "相框"
 
-#: shared/verso-core/src/settings.rs:244
+#: shared/verso-core/src/settings.rs:246
 msgid "Slate"
 msgstr "石板"
 
-#: shared/verso-core/src/settings.rs:245
+#: shared/verso-core/src/settings.rs:247
 msgid "Sky"
 msgstr "天空"
 

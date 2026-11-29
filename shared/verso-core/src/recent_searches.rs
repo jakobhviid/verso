@@ -45,6 +45,20 @@ impl Mode {
     pub fn from_code(code: &str) -> Option<Mode> {
         Mode::ALL.into_iter().find(|mode| mode.code() == code)
     }
+
+    /// The name the Mac and the iPhone keep it by in a `Search`, which a smart album's rule is on Linux too.
+    pub fn apple_name(self) -> &'static str {
+        match self {
+            Mode::Context => "Context",
+            Mode::FileName => "File Name",
+            Mode::Description => "Description",
+            Mode::Text => "Text in Images",
+        }
+    }
+
+    pub fn from_apple_name(name: &str) -> Option<Mode> {
+        Mode::ALL.into_iter().find(|mode| mode.apple_name() == name)
+    }
 }
 
 /// A search as Linux keeps it: its words, and where they were looked for.

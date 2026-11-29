@@ -120,12 +120,12 @@ msgid "Files not uploaded: {count}"
 msgstr "アップロードされなかったファイル：{count}"
 
 #: linux/verso-linux/src/folders.rs:213
-#: shared/verso-core/src/settings.rs:234
+#: shared/verso-core/src/settings.rs:236
 msgid "Make Albums"
 msgstr "アルバムを作成"
 
 #: linux/verso-linux/src/folders.rs:213
-#: shared/verso-core/src/settings.rs:233
+#: shared/verso-core/src/settings.rs:235
 msgid "Timeline Only"
 msgstr "タイムラインのみ"
 
@@ -206,7 +206,7 @@ msgid "{drive} cannot open “{name}”"
 msgstr "{drive}の「{name}」を開けません"
 
 #: linux/verso-linux/src/notify.rs:73
-#: shared/verso-core/src/settings.rs:255
+#: shared/verso-core/src/settings.rs:257
 msgid "Verso Drive"
 msgstr "Verso Drive"
 
@@ -314,43 +314,51 @@ msgid "Open photos, albums, people and places in Immich's web app in your browse
 msgstr "写真、アルバム、人物、場所をブラウザで Immich のウェブアプリで開くか、そのアドレスをコピーします。"
 
 #: linux/verso-desktop/src/preferences.rs:209
+msgid "Searches saved under a name, shown among the albums and filled again each time one opens. They are kept on this computer, not on your Immich server, so Immich's own apps don't show them."
+msgstr ""
+
+#: linux/verso-desktop/src/preferences.rs:210
 msgid "Show photos, albums, people and places in other apps that take part, and show what they send in Verso."
 msgstr "写真、アルバム、人物、場所を参加しているほかのアプリで表示し、それらのアプリから送られた項目をVersoで表示します。"
 
-#: linux/verso-desktop/src/preferences.rs:211
+#: linux/verso-desktop/src/preferences.rs:212
 msgid "Other apps can show photos, albums, people and places in the gallery."
 msgstr "ほかのアプリが、写真、アルバム、人物、場所をギャラリーで表示できます。"
 
-#: linux/verso-desktop/src/preferences.rs:212
+#: linux/verso-desktop/src/preferences.rs:213
 msgid "Other apps can show them in Files, while the drive is on."
 msgstr "ドライブがオンの間は、ほかのアプリがそれらを「ファイル」で表示できます。"
 
-#: linux/verso-desktop/src/preferences.rs:248
+#: linux/verso-desktop/src/preferences.rs:249
 msgid "Show Tags on Photos"
 msgstr ""
 
-#: linux/verso-desktop/src/preferences.rs:250
+#: linux/verso-desktop/src/preferences.rs:251
 msgid "Double-Click Opens"
 msgstr "ダブルクリックで開く"
 
-#: linux/verso-desktop/src/preferences.rs:251
+#: linux/verso-desktop/src/preferences.rs:252
 #: linux/verso/src/drive_preferences.rs:194
 #: linux/verso/src/drive_preferences.rs:223
 msgid "Colour"
 msgstr "カラー"
 
-#: linux/verso-desktop/src/preferences.rs:253
+#: linux/verso-desktop/src/preferences.rs:254
 #: linux/verso-desktop/src/preferences.rs:50
 #: linux/verso-desktop/src/preferences.rs:50
 #: linux/verso-desktop/src/preferences.rs:50
 msgid "Light Style"
 msgstr "ライトスタイル"
 
-#: linux/verso-desktop/src/preferences.rs:254
+#: linux/verso-desktop/src/preferences.rs:255
 #: linux/verso-desktop/src/preferences.rs:50
 #: linux/verso-desktop/src/preferences.rs:50
 msgid "Dark Style"
 msgstr "ダークスタイル"
+
+#: linux/verso-desktop/src/preferences.rs:257
+msgid "Smart Albums"
+msgstr ""
 
 #: linux/verso-desktop/src/preferences.rs:67
 #: linux/verso-desktop/src/preferences.rs:67
@@ -690,7 +698,7 @@ msgid "Picture"
 msgstr "絵柄"
 
 #: linux/verso/src/drive_preferences.rs:221
-#: shared/verso-core/src/settings.rs:242
+#: shared/verso-core/src/settings.rs:244
 msgid "Paper"
 msgstr "ペーパー"
 
@@ -873,99 +881,103 @@ msgid "Verso's app icon in the dark style: the picture on its print, its paper a
 msgstr "ダークスタイルでのVersoのアプリアイコン：プリントの絵柄、ペーパー、レンズ"
 
 #: shared/verso-core/src/settings.rs:142
+msgid "Verso: smart albums, searches saved under a name and kept on this computer, among the albums"
+msgstr ""
+
+#: shared/verso-core/src/settings.rs:143
 msgid "Show what other apps link to (Immich Crosslink)"
 msgstr "ほかのアプリがリンクする項目を表示（Immich Crosslink）"
 
-#: shared/verso-core/src/settings.rs:143
+#: shared/verso-core/src/settings.rs:144
 msgid "Verso: take part as Verso Gallery, so other apps show items in it"
 msgstr "Verso：Verso Galleryとして参加し、ほかのアプリがそこに項目を表示できるようにする"
 
-#: shared/verso-core/src/settings.rs:144
+#: shared/verso-core/src/settings.rs:145
 msgid "Verso: take part as Verso Drive, so other apps show items in Files while the drive is on"
 msgstr "Verso：Verso Driveとして参加し、ドライブがオンの間、ほかのアプリが「ファイル」に項目を表示できるようにする"
 
-#: shared/verso-core/src/settings.rs:145
+#: shared/verso-core/src/settings.rs:146
 msgid "Apps left out of Show in, by their desktop entry or bundle id, separated by ;"
 msgstr "「表示」から除くアプリ（デスクトップエントリまたはバンドルの ID、; で区切る）"
 
-#: shared/verso-core/src/settings.rs:146
+#: shared/verso-core/src/settings.rs:147
 msgid "Tell me when a new version is out"
 msgstr "新しいバージョンが出たら知らせる"
 
-#: shared/verso-core/src/settings.rs:147
+#: shared/verso-core/src/settings.rs:148
 msgid "Headless only: a 0600 file holding the credential"
 msgstr "ヘッドレス専用：認証情報を保存する0600ファイル"
 
-#: shared/verso-core/src/settings.rs:224
+#: shared/verso-core/src/settings.rs:226
 msgid "Never"
 msgstr "しない"
 
-#: shared/verso-core/src/settings.rs:225
+#: shared/verso-core/src/settings.rs:227
 msgid "From 500 Items"
 msgstr "500項目以上"
 
-#: shared/verso-core/src/settings.rs:226
+#: shared/verso-core/src/settings.rs:228
 msgid "Always"
 msgstr "常に"
 
-#: shared/verso-core/src/settings.rs:227
+#: shared/verso-core/src/settings.rs:229
 msgid "Year in the Name (2023 - Trip)"
 msgstr "名前に年を含める（2023 - 旅行）"
 
-#: shared/verso-core/src/settings.rs:228
+#: shared/verso-core/src/settings.rs:230
 msgid "Year Folders (2023/Trip)"
 msgstr "年フォルダー（2023/旅行）"
 
-#: shared/verso-core/src/settings.rs:229
+#: shared/verso-core/src/settings.rs:231
 msgid "Name Only (Trip)"
 msgstr "名前のみ（旅行）"
 
-#: shared/verso-core/src/settings.rs:230
+#: shared/verso-core/src/settings.rs:232
 msgid "Date and Time Taken"
 msgstr "撮影日時"
 
-#: shared/verso-core/src/settings.rs:231
+#: shared/verso-core/src/settings.rs:233
 msgid "Original File Names"
 msgstr "元のファイル名"
 
-#: shared/verso-core/src/settings.rs:232
+#: shared/verso-core/src/settings.rs:234
 msgid "Ask Each Time"
 msgstr "毎回確認"
 
-#: shared/verso-core/src/settings.rs:236
-#: shared/verso-core/src/settings.rs:256
+#: shared/verso-core/src/settings.rs:238
+#: shared/verso-core/src/settings.rs:258
 msgid "Verso"
 msgstr "Verso"
 
-#: shared/verso-core/src/settings.rs:237
+#: shared/verso-core/src/settings.rs:239
 msgid "Verso Drive in Files"
 msgstr "「ファイル」のVerso Drive"
 
-#: shared/verso-core/src/settings.rs:238
+#: shared/verso-core/src/settings.rs:240
 msgid "Preferences"
 msgstr "設定"
 
-#: shared/verso-core/src/settings.rs:239
+#: shared/verso-core/src/settings.rs:241
 msgid "Mist"
 msgstr "ミスト"
 
-#: shared/verso-core/src/settings.rs:240
+#: shared/verso-core/src/settings.rs:242
 msgid "Sand"
 msgstr "サンド"
 
-#: shared/verso-core/src/settings.rs:241
+#: shared/verso-core/src/settings.rs:243
 msgid "Dark"
 msgstr "ダーク"
 
-#: shared/verso-core/src/settings.rs:243
+#: shared/verso-core/src/settings.rs:245
 msgid "Frame"
 msgstr "フレーム"
 
-#: shared/verso-core/src/settings.rs:244
+#: shared/verso-core/src/settings.rs:246
 msgid "Slate"
 msgstr "スレート"
 
-#: shared/verso-core/src/settings.rs:245
+#: shared/verso-core/src/settings.rs:247
 msgid "Sky"
 msgstr "スカイ"
 
