@@ -36,6 +36,8 @@ pub struct Session {
     pub maps: Rc<crate::map_style::Styles>,
     /// What the server's folders hold, for their cards (`folders_page`).
     pub folders: Rc<crate::folders_page::FolderContents>,
+    /// The photos with tags, for the grids' tag mark (`grid.tags`).
+    pub tag_marks: Rc<crate::tag_marks::TagMarks>,
 }
 
 /// A sidebar page: its id, title and icon.
@@ -851,8 +853,16 @@ impl Window {
         let bell = crate::notifications::Bell::new(self, connection.client.clone(), connection.account_key(), host);
         self.imp().bell.replace(Some(bell));
         let maps = crate::map_style::Styles::new(connection.client.clone());
-        let session = Rc::new(Session { textures: Textures::new(cache), connection, maps, folders: crate::folders_page::FolderContents::new() });
+        let tag_marks = crate::tag_marks::TagMarks::new(connection.client.clone());
+        let session = Rc::new(Session {
+            textures: Textures::new(cache),
+            connection,
+            maps,
+            folders: crate::folders_page::FolderContents::new(),
+            tag_marks,
+        });
         self.imp().session.replace(Some(session));
+        self.gather_tag_marks();
         self.imp().grids.borrow_mut().clear();
         self.sidebar_foot();
         self.fill_sidebar();
@@ -1546,6 +1556,26 @@ impl Window {
         }
     }
 
+    /// Draw the tiles of every grid of the window again as they are: the tag mark changed.
+    pub fn redraw_grids(&self) {
+        let grids: Vec<Grid> = self.imp().grids.borrow().iter().filter(|(page, _)| page.upgrade().is_some()).map(|(_, grid)| grid.clone()).collect();
+        for grid in grids {
+            grid.redraw();
+        }
+    }
+
+    /// Gather the photos with tags again for the tag mark (`grid.tags`; nothing is asked while it is off), and draw the
+    /// grids with it once they are here.
+    pub fn gather_tag_marks(&self) {
+        let Some(session) = self.session() else { return };
+        let weak = self.downgrade();
+        session.tag_marks.gather(move || {
+            if let Some(window) = weak.upgrade() {
+                window.redraw_grids();
+            }
+        });
+    }
+
     /// Lay every grid of the window out again: the Date Scroller was shown or hidden.
     pub fn relayout_grids(&self) {
         let grids: Vec<Grid> = self.imp().grids.borrow().iter().filter(|(page, _)| page.upgrade().is_some()).map(|(_, grid)| grid.clone()).collect();
@@ -1585,6 +1615,7 @@ impl Window {
             let _ = page.activate_action("page.reread", None);
         }
         self.refresh_albums();
+        self.gather_tag_marks();
     }
 
     /// Bigger or smaller thumbnails, on every grid, as the Mac gallery's one size; on a page of cards or faces, bigger

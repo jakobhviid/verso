@@ -50,6 +50,8 @@ pub struct AssetQuery {
     pub state: Option<String>,
     /// Tagged with any of these tags.
     pub tag_ids: Option<Vec<String>>,
+    /// Carrying one or more tags (`Some(true)`), or none (`Some(false)`).
+    pub has_tags: Option<bool>,
     /// Only images, or only videos.
     pub kind: Option<AssetKind>,
     /// Taken with a camera of this make (as [`Client::suggestions`] lists them, exact).
@@ -124,6 +126,9 @@ impl AssetQuery {
         if let Some(tag_ids) = &self.tag_ids {
             filter.insert("tagIds".to_owned(), json!({ "any": tag_ids }));
         }
+        if let Some(has_tags) = self.has_tags {
+            filter.insert("hasTags".to_owned(), json!({ "eq": has_tags }));
+        }
         if let Some(kind) = &self.kind {
             filter.insert("type".to_owned(), json!({ "eq": kind.as_str() }));
         }
@@ -176,6 +181,25 @@ struct SearchAssetsWire {
     next_cursor: Option<String>,
 }
 
+/// A page of search results read for their ids alone: serde passes over the rest of each Asset.
+#[derive(Deserialize, Default)]
+#[serde(default)]
+struct IdsAnswerWire {
+    assets: IdsWire,
+}
+
+#[derive(Deserialize, Default)]
+#[serde(default, rename_all = "camelCase")]
+struct IdsWire {
+    items: Vec<IdWire>,
+    next_cursor: Option<String>,
+}
+
+#[derive(Deserialize)]
+struct IdWire {
+    id: String,
+}
+
 fn into_page(wire: SearchAnswerWire) -> Result<AssetPage, ApiError> {
     let assets = wire
         .assets
@@ -224,6 +248,30 @@ impl Client {
             }
             match page.next_cursor {
                 None => return Ok(assets),
+                Some(next) => {
+                    if !seen_cursors.insert(next.clone()) {
+                        return Err(ApiError::Protocol(format!("search returned the cursor `{next}` twice")));
+                    }
+                    cursor = Some(next);
+                }
+            }
+        }
+    }
+
+    /// The ids of every Asset matching `query`, paging through to the end, for a set too large to read whole: asked
+    /// without EXIF and read for their ids alone. A cursor that repeats is a protocol error rather than a loop.
+    /// Needs `asset.read`.
+    pub async fn search_all_ids(&self, query: &AssetQuery, page_size: u32) -> Result<HashSet<String>, ApiError> {
+        let mut ids = HashSet::new();
+        let mut seen_cursors = HashSet::new();
+        let mut cursor: Option<String> = None;
+        loop {
+            let mut body = query.to_body(page_size, cursor.as_deref());
+            body["withExif"] = Value::Bool(false);
+            let wire: IdsAnswerWire = self.post_json(&["search", "metadata"], &body).await?;
+            ids.extend(wire.assets.items.into_iter().map(|item| item.id));
+            match wire.assets.next_cursor.filter(|next| !next.is_empty()) {
+                None => return Ok(ids),
                 Some(next) => {
                     if !seen_cursors.insert(next.clone()) {
                         return Err(ApiError::Protocol(format!("search returned the cursor `{next}` twice")));
@@ -290,6 +338,7 @@ mod tests {
             favorites_only: true,
             state: Some("Auvergne-Rhône-Alpes".into()),
             tag_ids: Some(vec!["tag-1".into()]),
+            has_tags: Some(true),
             kind: Some(AssetKind::Video),
             camera_make: Some("Apple".into()),
             camera_model: Some("iPhone 6".into()),
@@ -312,6 +361,7 @@ mod tests {
                 "isFavorite": { "eq": true },
                 "state": { "eq": "Auvergne-Rhône-Alpes" },
                 "tagIds": { "any": ["tag-1"] },
+                "hasTags": { "eq": true },
                 "type": { "eq": "VIDEO" },
                 "make": { "eq": "Apple" },
                 "model": { "eq": "iPhone 6" },
@@ -376,6 +426,26 @@ mod tests {
         assert_eq!(ids, ["12ecb329-c96f-41b1-8406-e5b8fe134454", "second-id"]);
         let requests = server.requests();
         assert_eq!(requests[0].target, "/api/search/metadata");
+        assert!(requests[1].body_text().contains(r#""cursor":"c1""#));
+    }
+
+    #[tokio::test]
+    async fn ids_alone_are_read_page_after_page_without_exif() {
+        let other_item = SEARCH_ITEM.replace("12ecb329-c96f-41b1-8406-e5b8fe134454", "second-id");
+        let server = FakeServer::start(vec![
+            CannedResponse::json(200, &search_answer(&[SEARCH_ITEM], Some("c1"))),
+            CannedResponse::json(200, &search_answer(&[SEARCH_ITEM, &other_item], None)),
+        ])
+        .await;
+        let client = Client::new(&server.url, None, "test").unwrap();
+        let query = AssetQuery { has_tags: Some(true), ..AssetQuery::default() };
+        let ids = client.search_all_ids(&query, MAX_PAGE_SIZE).await.unwrap();
+        assert_eq!(ids, HashSet::from(["12ecb329-c96f-41b1-8406-e5b8fe134454".to_owned(), "second-id".to_owned()]));
+        let requests = server.requests();
+        let first: Value = serde_json::from_slice(&requests[0].body).unwrap();
+        assert_eq!(first["withExif"], json!(false));
+        assert_eq!(first["size"], json!(1000));
+        assert_eq!(first["filter"]["hasTags"], json!({ "eq": true }));
         assert!(requests[1].body_text().contains(r#""cursor":"c1""#));
     }
 

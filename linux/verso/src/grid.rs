@@ -20,6 +20,7 @@ use verso_desktop::library::{self, Section, Source, Tile};
 use verso_desktop::text;
 use verso_linux::i18n::tr;
 
+use crate::tag_marks::TagMarks;
 use crate::textures::{Textures, Wanted};
 
 const HEADER_HEIGHT: i32 = 52;
@@ -81,6 +82,8 @@ struct Handlers {
 pub struct State {
     client: Client,
     textures: Rc<Textures>,
+    /// The session's photos with tags, which the tiles wear the tag mark by.
+    tag_marks: Rc<TagMarks>,
     source: RefCell<Source>,
     sections: RefCell<Vec<Section>>,
     section_rows: RefCell<Vec<Range<usize>>>,
@@ -147,7 +150,7 @@ impl Grid {
         WeakGrid { host: self.host.downgrade(), state: Rc::downgrade(&self.state) }
     }
 
-    pub fn new(client: Client, textures: Rc<Textures>, source: Source, empty_title: &str, empty_icon: &str) -> Grid {
+    pub fn new(client: Client, textures: Rc<Textures>, tag_marks: Rc<TagMarks>, source: Source, empty_title: &str, empty_icon: &str) -> Grid {
         let store = gio::ListStore::new::<glib::BoxedAnyObject>();
         let factory = gtk::SignalListItemFactory::new();
         let list = gtk::ListView::new(Some(gtk::NoSelection::new(Some(store.clone()))), Some(factory.clone()));
@@ -171,6 +174,7 @@ impl Grid {
         let state = Rc::new(State {
             client,
             textures,
+            tag_marks,
             source: RefCell::new(source),
             sections: RefCell::default(),
             section_rows: RefCell::default(),
@@ -549,6 +553,11 @@ impl Grid {
     /// Tell the selection's handler again, after the photos selected changed (a favorite, say).
     pub fn refresh_selection(&self) {
         self.state.selection_changed();
+    }
+
+    /// Draw the tiles shown again as they are (the tag mark changed).
+    pub fn redraw(&self) {
+        self.state.redraw_rows();
     }
 
     /// Change photos in place (a favorite, say) and draw them again.
@@ -1244,6 +1253,8 @@ pub struct TileWidgets {
     picture: gtk::Picture,
     duration: gtk::Label,
     favorite: gtk::Image,
+    /// The tag mark, after the favorite: the photo has tags (`grid.tags`).
+    tag: gtk::Image,
     /// A stack's cover: the stack's badge, with how many photos it holds.
     stack: gtk::Box,
     stack_count: gtk::Label,
@@ -1260,9 +1271,13 @@ impl TileWidgets {
         let picture = gtk::Picture::builder().content_fit(gtk::ContentFit::Cover).can_shrink(true).build();
         let root = gtk::Overlay::builder().child(&picture).overflow(gtk::Overflow::Hidden).build();
         root.add_css_class("gallery-tile");
-        // Along the bottom, as the Mac gallery's: a favorite at the start; at the end a stack with its count, a Live
-        // Photo, and a video's length.
-        let favorite = gtk::Image::builder().icon_name("verso-heart-symbolic").halign(gtk::Align::Start).valign(gtk::Align::End).css_classes(["gallery-badge"]).visible(false).build();
+        // Along the bottom, as the Mac gallery's: a favorite and the tag mark at the start; at the end a stack with its
+        // count, a Live Photo, and a video's length.
+        let favorite = gtk::Image::builder().icon_name("verso-heart-symbolic").visible(false).build();
+        let tag = gtk::Image::builder().icon_name("verso-tag-symbolic").visible(false).build();
+        let start = gtk::Box::builder().spacing(6).halign(gtk::Align::Start).valign(gtk::Align::End).css_classes(["gallery-badge"]).build();
+        start.append(&favorite);
+        start.append(&tag);
         let stack_count = gtk::Label::new(None);
         let stack = gtk::Box::builder().spacing(2).visible(false).build();
         stack.append(&gtk::Image::from_icon_name("verso-stack-symbolic"));
@@ -1275,12 +1290,12 @@ impl TileWidgets {
         corner.append(&duration);
         let check = gtk::Image::builder().halign(gtk::Align::Start).valign(gtk::Align::Start).css_classes(["gallery-check"]).visible(false).build();
         let place = gtk::Label::builder().halign(gtk::Align::Center).valign(gtk::Align::End).ellipsize(gtk::pango::EllipsizeMode::End).css_classes(["gallery-badge", "gallery-place"]).visible(false).build();
-        for overlay in [corner.upcast_ref::<gtk::Widget>(), favorite.upcast_ref(), check.upcast_ref(), place.upcast_ref()] {
+        for overlay in [corner.upcast_ref::<gtk::Widget>(), start.upcast_ref(), check.upcast_ref(), place.upcast_ref()] {
             overlay.set_can_target(false);
             root.add_overlay(overlay);
         }
         root.set_parent(parent);
-        TileWidgets { root, picture, duration, favorite, stack, stack_count, live, check, place, shows: Rc::default() }
+        TileWidgets { root, picture, duration, favorite, tag, stack, stack_count, live, check, place, shows: Rc::default() }
     }
 
     fn show(&self, state: &State, tile: &Tile) {
@@ -1323,6 +1338,7 @@ impl TileWidgets {
             self.duration.set_label("");
         }
         self.favorite.set_visible(tile.is_favorite);
+        self.tag.set_visible(state.tag_marks.marks(&tile.id));
         // On Assign Location: the city, "GPS" for coordinates without one, or "No GPS".
         self.place.set_visible(state.place_badges.get());
         if state.place_badges.get() {
@@ -1360,7 +1376,7 @@ impl TileWidgets {
         self.picture.set_paintable(gdk::Paintable::NONE);
         self.root.add_css_class("gallery-placeholder");
         self.root.remove_css_class("selected");
-        for badge in [self.duration.upcast_ref::<gtk::Widget>(), self.favorite.upcast_ref(), self.stack.upcast_ref(), self.live.upcast_ref(), self.check.upcast_ref()] {
+        for badge in [self.duration.upcast_ref::<gtk::Widget>(), self.favorite.upcast_ref(), self.tag.upcast_ref(), self.stack.upcast_ref(), self.live.upcast_ref(), self.check.upcast_ref()] {
             badge.set_visible(false);
         }
     }

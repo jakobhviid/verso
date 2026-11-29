@@ -15,11 +15,13 @@ use verso_desktop::preferences::{
 };
 use verso_linux::i18n::tr;
 
-/// Whether a change is waiting for the daemon to restart, and where a refusal is told.
+/// Whether a change is waiting for the daemon to restart, where a refusal is told, and who is told of a switch stored,
+/// for what the window shows of it at once (the tag mark, `grid.tags`).
 #[derive(Clone)]
 pub struct Context {
     pub changed: Rc<Cell<bool>>,
     pub report: Rc<dyn Fn(&str)>,
+    pub applied: Rc<dyn Fn(&str)>,
 }
 
 impl Context {
@@ -78,7 +80,14 @@ fn widget(row: &'static Row, context: &Context, window: &gtk::Window) -> gtk::Wi
                 switch_row.set_subtitle(line);
             }
             let (key, context) = (row.key, context.clone());
-            switch_row.connect_active_notify(move |switch_row| context.outcome(change(key, switch_value(key, switch_row.is_active()))));
+            switch_row.connect_active_notify(move |switch_row| {
+                let outcome = change(key, switch_value(key, switch_row.is_active()));
+                let stored = outcome.is_ok();
+                context.outcome(outcome);
+                if stored {
+                    (context.applied)(key);
+                }
+            });
             switch_row.upcast()
         }
         // The product's own choices: the drive's names are each product's.

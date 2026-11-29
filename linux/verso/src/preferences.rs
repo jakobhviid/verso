@@ -25,7 +25,7 @@ struct Entry {
 }
 
 /// Verso's own pages, for all of it, Verso Gallery and Verso Drive alike: General (the app icon, Immich's web app, the
-/// top bar icon) and Crosslink (Immich Crosslink, with the two participants Verso announces and the other apps found),
+/// photo grid's tag mark, the top bar icon) and Crosslink (Immich Crosslink, with the two participants Verso announces and the other apps found),
 /// built as the drive's pages are, from the settings they show.
 const GENERAL: Page = Page {
     pane: Pane::OtherApps,
@@ -39,6 +39,12 @@ const GENERAL: Page = Page {
             title: Some("Immich Web App"),
             description: None,
             rows: &[Row { key: "web.links", title: "Open in Immich and Copy Immich Link", subtitle: None, inner: None }],
+            apps: false,
+        },
+        Group {
+            title: Some("Photo Grid"),
+            description: None,
+            rows: &[Row { key: "grid.tags", title: "Show Tags on Photos", subtitle: Some("A tag on each photo that has one or more tags."), inner: None }],
             apps: false,
         },
         Group {
@@ -191,12 +197,18 @@ pub fn show(window: &Window, page: Option<&str>) {
     preferences.add_breakpoint(narrow);
     let changed = Rc::new(Cell::new(false));
     let shown: Rc<std::cell::RefCell<String>> = Rc::default();
-    let weak_window = window.downgrade();
+    let (weak_window, applied_window) = (window.downgrade(), window.downgrade());
     let context = crate::drive_preferences::Context {
         changed: changed.clone(),
         report: Rc::new(move |message: &str| {
             if let Some(window) = weak_window.upgrade() {
                 window.toast(message);
+            }
+        }),
+        // The tag mark shows or goes on the grids as its switch is turned.
+        applied: Rc::new(move |key: &str| {
+            if let Some(window) = applied_window.upgrade().filter(|_| key == "grid.tags") {
+                window.gather_tag_marks();
             }
         }),
     };

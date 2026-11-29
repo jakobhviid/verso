@@ -26,6 +26,7 @@ struct AccountSheet: View {
     /// The viewer's place names from Apple's maps (ViewerPlaceNames), a choice of this device's alone.
     @AppStorage(ViewerPlaceNames.appleMapsKey) private var looksUpPlaceNames = false
     @AppStorage(LockedFolderFaceID.enabledKey) private var lockedFolderFaceID = true
+    @AppStorage(TaggedPhotos.shownKey) private var showsTags = false
 
     var body: some View {
         NavigationStack {
@@ -121,6 +122,11 @@ struct AccountSheet: View {
                     Text("On This \(UIDevice.current.model)")
                 } footer: {
                     Text("A photo's title names the landmark or park where it was taken, as Photos does. Verso sends the photo's location to Apple to look it up. Off, places are named from your Immich server alone.")
+                }
+                Section {
+                    Toggle("Show Tags on Photos", isOn: $showsTags)
+                } footer: {
+                    Text("A tag at the foot of each photo in the grids that has one or more tags, after a favorite's heart. Verso finds them with a search as a grid opens, and again as you pull to refresh.")
                 }
                 if let faceID = LockedFolderFaceID.biometryName, services.client.exploreSupportsLockedFolder {
                     Section {

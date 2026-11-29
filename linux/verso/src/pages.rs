@@ -274,7 +274,7 @@ pub fn grid_page(window: &Window, spec: Spec) -> (adw::NavigationPage, Option<Gr
     // Date Added is always there).
     let arrangement = Rc::new(Cell::new(spec.page.map(|page| page_options::load(page, settings::shared())).unwrap_or_default()));
     let shown_source = if spec.page.is_some() { page_options::source(&arrangement.get(), &spec.source, true) } else { spec.source.clone() };
-    let grid = Grid::new(session.connection.client.clone(), session.textures.clone(), shown_source, &spec.empty_title, spec.empty_icon);
+    let grid = Grid::new(session.connection.client.clone(), session.textures.clone(), session.tag_marks.clone(), shown_source, &spec.empty_title, spec.empty_icon);
     if arrangement.get().is_filtered() {
         grid.set_empty_title(tr("No Matching Photos"));
     }

@@ -250,6 +250,8 @@ struct PhotoTagPicker: View {
     private func give(_ tag: ExploreTag) async {
         do {
             try await session.client.exploreTagAssets(ids, tag: tag.id, remove: false)
+            // The tag mark: photos tagged wear it at once.
+            session.services.taggedPhotos.add(ids)
             session.invalidateGrids()
             onTagged(tag.value)
             dismiss()

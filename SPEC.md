@@ -638,8 +638,8 @@ part in Immich Crosslink, which shows it there: from Verso Drive's menu in Files
 read, and writes preserve comments. One settings table in the Core drives validation, `verso-service configure`,
 Verso's Preferences and the Mac's Settings, where each setting has one place (ARCHITECTURE.md, "One layout for every
 settings window"). Verso's Preferences show them on these pages:
-- **General:** the app icon in the light style and in the dark style, Open in Immich and Copy Immich Link, the top
-  bar icon's double click and colour, and, in the rpm and the deb, Check for Updates.
+- **General:** the app icon in the light style and in the dark style, Open in Immich and Copy Immich Link, Show Tags on
+  Photos, the top bar icon's double click and colour, and, in the rpm and the deb, Check for Updates.
 - **Crosslink:** Immich Crosslink, Verso Gallery and Verso Drive, and the other apps (Show in other apps).
 - Under **Verso Drive:** **Status** (the drive's switch), **Drive** (its location and name, a bookmark instead of a
   drive, the cache's size, sharp thumbnails) and **Folders** (each section with its date folders, Upload, album and
@@ -674,6 +674,7 @@ a newer release and the app icon's two looks, and read none of them.
 | `thumbnails.sharp` | bool | `true` | Also seed 1024 px thumbnails from `preview`. Linux only |
 | `thumbnails.safety_net` | bool | `true` | Refuse thumbnailer reads of originals. In `config.toml` and `configure` only: off, a thumbnailer may download every original it is shown. Linux only |
 | `web.links` | bool | `true` | Open in Immich and Copy Immich Link in Verso's menus, Files' and Finder's (Links to Immich); off, the service gives no web address and the menus offer Show in *app* alone |
+| `grid.tags` | bool | `false` | Show Tags on Photos (Preferences, General, under Photo Grid): a tag on each grid tile whose photo has one or more tags, after a favorite's heart (ARCHITECTURE.md, "The tag mark"). Off, nothing about tags is asked of the server. Shown at once, without restarting the service. Linux only: the Mac and the iPhone keep a switch of their own, Show Tags on Photos in Settings, General, and in the account's sheet |
 | `tray.double_click` | `gallery`, `drive`, `preferences` | `gallery` | What a double click on the top bar icon opens: Verso, Verso Drive in Files (while it is mounted; else Verso), or Preferences ("Double-Click Opens" in Preferences, General). The Flatpak offers `gallery` and `preferences`. Linux only |
 | `tray.colour` | bool | `false` | The top bar icon in colour, the lens in its five colours, grey while the server cannot be reached; off, in the desktop's one colour. Linux only |
 | `app.icon` | A look: a design (`mist`, `sand`, `dark`, `paper`, `frame`, `slate`, `sky`), with `-night` after it for Night paper and `-graphite` after that for a graphite lens (`sand`, `sand-night`, `sand-graphite`, `sand-night-graphite`): 28 | `mist` | The app icon while the desktop's style is light: the picture on its print, its paper and its lens (DESIGN.md, "The picture's designs"). "Light Style" under App Icon in Preferences, General: a row showing the look's icon and name ("Sand, Night, Graphite"), which opens to Picture (each design by its icon in the row's paper and lens), Paper (Day or Night) and Lens (Colour or Graphite); the group's description says the app grid shows a new icon from the next login. Verso's launcher entry names the look of the desktop's style at once, so the app grid, the dash and the window's place in them show it (Files on disk): on GNOME every icon drawn from then on, the app grid's from the next login. Verso's windows, About and the sign-in page show the look of libadwaita's style, and turn with it while open (set with `configure`, from the window's next start); the picture beside a notification's text is the look of the desktop's style. Verso Drive's icon, the top bar icon and Verso Gallery's Crosslink entry keep theirs. Not in the Flatpak, whose window shows Mist, or Mist Night in the dark style. Linux only: the Mac and the iPhone keep their own choice ("The app icon on the Mac, the iPhone and the iPad") |
@@ -867,7 +868,9 @@ first.
 - **A page of photos:** justified rows at the photos' own shapes, or squares, under a heading per month on a timeline.
   Its toolbar: smaller and bigger thumbnails at its start; Info, Square Photos, the Date Scroller (on a grid of months),
   Select, View Options where the page has them, the page's own buttons and More (Select All, Refresh, the page's own
-  items) at its end. The size, the squares and the date scroller are one setting for every grid. The date scroller runs
+  items) at its end. The size, the squares and the date scroller are one setting for every grid. A tile shows a
+  favorite's heart at its foot's left, and after it, with Show Tags on Photos (`grid.tags`), a tag where the photo has
+  one or more; a stack's count, a Live Photo and a video's length at its right. The date scroller runs
   down the grid's right edge: the years, a dot for each month and a mark where the grid is; pointing at it names the
   month, and a click or a drag goes to the place pointed at.
 - **Selecting:** a click selects a photo, Ctrl adds or takes one away, Shift a range, and a click beside the photos

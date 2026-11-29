@@ -113,6 +113,7 @@ targets:
       - ../mac/Verso/Verso/App/NotificationCount.swift
       - ../mac/Verso/Verso/App/PlaceVisits.swift
       - ../mac/Verso/Verso/App/SharingModel.swift
+      - ../mac/Verso/Verso/App/TaggedPhotos.swift
       - ../mac/Verso/Verso/App/UploadQueue.swift
       - ../mac/Verso/Verso/App/VersoNotifications.swift
       - ../mac/Verso/Verso/App/VersoDrive.swift

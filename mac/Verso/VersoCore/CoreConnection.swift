@@ -301,6 +301,11 @@ extension CoreConnection {
         try await typed { try await connection.tags() }
     }
 
+    /// The ids of the account's photos that have one or more tags, for the grids' tag mark.
+    public func galleryTaggedAssetIds() async throws -> [String] {
+        try await typed { try await connection.taggedAssetIds() }
+    }
+
     public func galleryMapMarkers(_ query: GalleryMapQuery) async throws -> [GalleryMarker] {
         try await typed { try await connection.mapMarkers(query: query) }
     }

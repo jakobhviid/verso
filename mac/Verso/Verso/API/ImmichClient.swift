@@ -88,6 +88,7 @@ protocol ImmichTransport: Sendable {
     func currentUser() async throws -> User?
     func exploreAuth() async throws -> ExploreAuthStatus?
     func exploreTags() async throws -> [ExploreTag]?
+    func taggedAssetIDs() async throws -> [String]?
     func exploreMarkers(favorites: Bool, archived: Bool, partners: Bool, after: Date?, before: Date?) async throws -> [ExploreMarker]?
     func explorePaths() async throws -> [String]?
     func folderAssets(_ path: String) async throws -> [AssetResponse]?
@@ -206,6 +207,7 @@ extension ImmichTransport {
     func currentUser() async throws -> User? { nil }
     func exploreAuth() async throws -> ExploreAuthStatus? { nil }
     func exploreTags() async throws -> [ExploreTag]? { nil }
+    func taggedAssetIDs() async throws -> [String]? { nil }
     func exploreMarkers(favorites: Bool, archived: Bool, partners: Bool, after: Date?, before: Date?) async throws -> [ExploreMarker]? { nil }
     func explorePaths() async throws -> [String]? { nil }
     func folderAssets(_ path: String) async throws -> [AssetResponse]? { nil }

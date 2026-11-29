@@ -7,6 +7,7 @@ struct SettingsView: View {
     @AppStorage(HDRPhotos.enabledKey) private var showHDR = true
     @AppStorage(VersoMenuBar.colourKey) private var menuBarIconInColour = false
     @AppStorage(GridSpaceKey.opensPhotoKey) private var spaceOpensPhoto = true
+    @AppStorage(TaggedPhotos.shownKey) private var showsTags = false
 
     var body: some View {
         Form {
@@ -35,6 +36,13 @@ struct SettingsView: View {
                     Toggle("Space Opens the Photo", isOn: $spaceOpensPhoto)
                 } footer: {
                     Text("Space opens the selected photo and closes it again, as in Photos. Turned off, Space shows it in Quick Look, as in Finder. ⌘Y shows Quick Look either way.")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+                Section {
+                    Toggle("Show Tags on Photos", isOn: $showsTags)
+                } footer: {
+                    Text("A tag at the foot of each photo in the grids that has one or more tags, after a favorite's heart. Verso finds them with a search as a grid opens, and again as you refresh.")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }

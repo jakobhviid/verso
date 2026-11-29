@@ -372,6 +372,10 @@ async fn tags_nest_and_go_on_assets() {
     let tagged = client.tag_assets(&nested.id, std::slice::from_ref(&id)).await.unwrap();
     assert!(tagged[0].success, "{tagged:?}");
     assert!(client.asset_details(&id).await.unwrap().tags.iter().any(|tag| tag.id == nested.id));
+    // The tag mark's search finds the photo by `hasTags`, with the read-only key too (`asset.read` alone).
+    let has_tags = AssetQuery { has_tags: Some(true), ..AssetQuery::default() };
+    assert!(client.search_all_ids(&has_tags, 1000).await.unwrap().contains(&id));
+    assert!(readonly().search_all_ids(&has_tags, 1000).await.unwrap().contains(&id));
     assert_eq!(client.tag_assets_with(std::slice::from_ref(&sibling.id), std::slice::from_ref(&id)).await.unwrap(), 1);
     // Tagging queues a sidecar job that undoes changes made before it runs (tag.rs).
     common::wait_for_idle_queues(&client).await;
@@ -381,6 +385,7 @@ async fn tags_nest_and_go_on_assets() {
     client.untag_assets(&sibling.id, std::slice::from_ref(&id)).await.unwrap();
     let untagged_everywhere = wait_until(|| async { client.asset_details(&id).await.unwrap().tags.is_empty() }).await;
     assert!(untagged_everywhere, "the tags came off the Asset");
+    assert!(!client.search_all_ids(&has_tags, 1000).await.unwrap().contains(&id), "no tag left: the search leaves it out");
 
     client.delete_tag(&parent.id).await.unwrap();
     let contract_tags = || async {

@@ -54,6 +54,7 @@ struct AssetGridHost<Header: View>: View {
     @AppStorage(GridMetrics.aspectRatioKey) private var aspectRatio = false
     @AppStorage(TimelineRail.shownKey) private var showsDateScroller = true
     @AppStorage(HDRPhotos.enabledKey) private var showHDR = true
+    @AppStorage(TaggedPhotos.shownKey) private var showsTags = false
     @State private var pendingDelete: [String]?
     @State private var pendingRemoval: [String]?
     @State private var photoZoom: PhotoZoomRequest?
@@ -176,14 +177,18 @@ struct AssetGridHost<Header: View>: View {
         .toolbar(id: "assetGrid") { toolbar }
         .sheet(item: $tagRequest) { request in
             ExploreTagPicker(tags: session.exploreTags, removing: request.removing) { tag in
+                // The tag mark: photos tagged wear it at once; one tag off may leave others, which the server knows.
+                let tagged = session.services.taggedPhotos
                 do {
                     try await session.client.exploreTagAssets(request.ids, tag: tag.id, remove: request.removing)
                 } catch {
                     session.handle(error)
                     session.invalidateGrids()
                     await model.reload()
+                    Task { await tagged.refresh() }
                     throw error
                 }
+                if request.removing { Task { await tagged.refresh() } } else { tagged.add(request.ids) }
                 session.invalidateGrids()
                 await model.reload()
             }
@@ -196,6 +201,8 @@ struct AssetGridHost<Header: View>: View {
                 .inspectorColumnWidth(min: 260, ideal: 300, max: 420)
         }
         .task(id: session.macGridRevision) { await model.loadIfNeeded() }
+        // Show Tags on Photos: the photos with tags, gathered once for the account, or let go as it is switched off.
+        .task(id: showsTags) { await session.services.taggedPhotos.loadIfNeeded() }
         .gridViewOptionsReloader(model)
         .onChange(of: session.upload.revision) { Task { await model.reload(keepingUnchanged: true) } } // Upload
         .focusedSceneValue(\.gridModel, model)
@@ -745,6 +752,7 @@ struct AssetGridView: View {
     @AppStorage(GridMetrics.aspectRatioKey) private var aspectRatio = false
     @State private var emptyHeaderHeight: CGFloat = 0
     @AppStorage(TimelineRail.shownKey) private var showsDateScroller = true
+    @AppStorage(TaggedPhotos.shownKey) private var showsTags = false
     @State private var railPosition = TimelineRailPosition()
     @State private var gridScroller = PhotoGridScroller()
     /// The bars over the grid.
@@ -878,7 +886,8 @@ struct AssetGridView: View {
         PhotoGridCollection(
             model: model, pipeline: session.pipeline, client: session.client, size: thumbnailSize,
             look: PhotoGridTileLook(size: thumbnailRequestSize, fit: aspectRatio, revision: session.metadata.imageRevision,
-                                    showsFileSize: model.source == .largeFiles, showsLocation: model.source == .geolocation),
+                                    showsFileSize: model.source == .largeFiles, showsLocation: model.source == .geolocation,
+                                    tagged: showsTags ? session.services.taggedPhotos.snapshot : nil),
             selection: model.selection, header: scrollHeader, insets: gridInsets, scroller: gridScroller,
             railPosition: railPosition, cellFrames: cellFrames,
             actions: PhotoGridActions(

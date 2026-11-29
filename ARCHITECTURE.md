@@ -66,7 +66,7 @@ model of the library (the tree, its names, its store, content and uploads), link
 | Crate | Runs on | Kind | Holds |
 |---|---|---|---|
 | `immich-api` | every platform | lib | The Immich REST client and models ("The Immich API layer") |
-| `verso-core` | every platform | lib | The library model, naming, membership, metadata store and its change journal, content cache, upload logic, links, the sign-in flow, the settings table and config, the product's names (`product`), and what the gallery arranges alike on every platform: the Library's Years and Months (`overview`), the map's clusters (`map`), the Duplicates page's order (`duplicates`), which shared links show (`shared_links`), People's filter (`people`), Places' groups and order (`places`), the server's folders and their cards' photos (`folders`) and the date scroller (`rail`) |
+| `verso-core` | every platform | lib | The library model, naming, membership, metadata store and its change journal, content cache, upload logic, links, the sign-in flow, the settings table and config, the product's names (`product`), and what the gallery arranges alike on every platform: the Library's Years and Months (`overview`), the map's clusters (`map`), the Duplicates page's order (`duplicates`), which shared links show (`shared_links`), People's filter (`people`), Places' groups and order (`places`), the server's folders and their cards' photos (`folders`), the date scroller (`rail`) and the photos the grids mark as tagged (`tagged`) |
 | `verso-bridge` | the Mac | lib | The bridge the Mac's Swift code calls through uniffi: Verso Drive's items by identifier, listings, whole originals, thumbnails, changes and uploads, the drive's settings, the gallery's calls (`ApiConnection`) and the core's arrangements (`arrangements`, with the server's folders, and the date scroller's `rail`) |
 | `verso-linux` | Linux | lib | FUSE adapter (inode table, kernel invalidation, staging), freedesktop thumbnail seeding, Secret Service, notifications, translations, the D-Bus service and the tray: what the service and the window share, without GTK |
 | `verso-service` | Linux | bin | The service: the drive's daemon, the tray and the command line (`verso-service`), each command resolving its inputs, calling one core function and rendering the result |
@@ -995,6 +995,42 @@ the iPad (the Apple TV has no Folders), from one tree and one rule for a card's 
   reads every folder underneath, for a card that may never be opened. An outline of folder rows, as Finder's list
   view: it shows no photo, and the folder view is for finding photos.
 - **Flatpak impact:** none; the folder pages make the requests they made, and nothing new is kept on disk.
+
+### The tag mark
+
+A photo that has one or more tags can wear a small tag on its grid tile, after the favorite's heart (DESIGN.md, "The
+apps' interfaces"), so photos still waiting for their tags stand out, on Linux, the Mac, the iPhone and the iPad. It
+is behind a switch, Show Tags on Photos, off by default (the maintainer's choice), as it costs a search and most
+libraries carry no tags: on Linux in Preferences, General (`grid.tags`), on the Mac in Settings, General, and on the
+iPhone and the iPad in the account's sheet, each kept on its device. Not on the Apple TV, which changes no tags.
+- **Where it comes from:** a timeline month carries each photo's favorite but nothing of its tags, and a photo's tags
+  come with its details, one photo at a time. So the apps gather the account's tagged photos once, as a set of ids,
+  and look each tile up in it. The core gathers them for every platform (`verso_core::tagged`): Linux's window calls
+  it, the Mac and the iPhone through the bridge (`ApiConnection::tagged_asset_ids`). Each app keeps the set for the
+  account's session (`TagMarks` on Linux, `TaggedPhotos` on the Mac and the iPhone), and a grid draws its tiles again
+  when it changes.
+- **One search finds them:** `POST /search/metadata` with `filter.hasTags: {eq: true}`, which v3.2 and v3.3 both have,
+  paged by its cursor at the server's largest page, 1000, asked without EXIF and read for the ids alone
+  (`Client::search_all_ids`). It needs `asset.read` alone, so a read-only API key shows the mark too; the tags
+  themselves (`GET /tags`, `tag.read`) are never asked for. It finds what every search finds: the account's own photos
+  in the timeline and the archive. Photos in the trash, the Locked Folder and a partner's photos (whose tags are the
+  partner's) never wear the mark.
+- **What it costs:** one request for each thousand tagged photos, each photo about 0.9 kB of the answer before
+  compression, so 10,000 tagged photos are ten requests and about 9 MB, once a session; the set holds an id of 36
+  characters for each, under a megabyte for 10,000. The number of tags does not count, nor the photos without one.
+  With the switch off nothing is asked, and a set gathered before is let go.
+- **Kept fresh:** gathered again as the library is refreshed (Refresh on Linux, View, Refresh on the Mac, pull to
+  refresh on the iPhone), as Verso takes a tag off photos and as it deletes a tag, as another tag may stay on a photo
+  and only the server knows; photos Verso tags wear the mark at once, without asking. Tags given elsewhere (Immich's
+  web app, a file's own keywords read as it is uploaded) show from the next refresh. A gathering that fails keeps the
+  set gathered before.
+- **Not chosen:** the tags, then a search for each (`tagIds`): a request or more for every tag, thousands for a library
+  of thousands of tags, and a photo with several tags read once for each. Each photo's details as its tile shows: a
+  request for every tile, hundreds on a fast scroll. The sync stream's tag records, lean, but refused to API keys
+  (`sync.rs`). The photos without tags where they are fewer, chosen by a count: the set must then cover all a grid
+  shows, and a partner's, trashed or locked photos would read as tagged.
+- **Flatpak impact:** none; one more search over the connection the window has, and a setting in its own
+  `config.toml`.
 
 ## Linux
 

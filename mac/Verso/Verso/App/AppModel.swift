@@ -245,6 +245,8 @@ final class AccountServices {
     /// Verso's own notifications (the imports that ended), beside the server's in the bell.
     let versoNotifications: VersoNotifications
     let pipeline: ImagePipeline
+    /// The photos with tags, for the grids' tag mark (Show Tags on Photos).
+    let taggedPhotos: TaggedPhotos
     private(set) var user: User?
     private(set) var features = ServerFeatures()
     private(set) var version: ServerVersion?
@@ -284,6 +286,7 @@ final class AccountServices {
         self.versoNotifications = VersoNotifications(account: client.apiURL.absoluteString + "|" + cacheUserID)
         self.sharing = SharingModel(client: client)
         self.pipeline = ImagePipeline(client: client)
+        self.taggedPhotos = TaggedPhotos(client: client)
         self.upload = UploadQueue(client: client)
         self.upload.onFinished = { [weak self] albums in // Upload
             self?.invalidateGrids()

@@ -120,12 +120,12 @@ msgid "Files not uploaded: {count}"
 msgstr "Nicht hochgeladene Dateien: {count}"
 
 #: linux/verso-linux/src/folders.rs:213
-#: shared/verso-core/src/settings.rs:232
+#: shared/verso-core/src/settings.rs:234
 msgid "Make Albums"
 msgstr "Alben erstellen"
 
 #: linux/verso-linux/src/folders.rs:213
-#: shared/verso-core/src/settings.rs:231
+#: shared/verso-core/src/settings.rs:233
 msgid "Timeline Only"
 msgstr "Nur Zeitleiste"
 
@@ -206,7 +206,7 @@ msgid "{drive} cannot open “{name}”"
 msgstr "{drive} kann „{name}“ nicht öffnen"
 
 #: linux/verso-linux/src/notify.rs:73
-#: shared/verso-core/src/settings.rs:253
+#: shared/verso-core/src/settings.rs:255
 msgid "Verso Drive"
 msgstr "Verso Drive"
 
@@ -281,19 +281,19 @@ msgstr "Abmelden …"
 msgid "Quit {app}"
 msgstr "{app} beenden"
 
-#: linux/verso-linux/src/updates.rs:63
+#: linux/verso-linux/src/updates.rs:116
 msgid "{app} is up to date"
 msgstr ""
 
-#: linux/verso-linux/src/updates.rs:64
+#: linux/verso-linux/src/updates.rs:117
 msgid "{version} is the newest version."
 msgstr ""
 
-#: linux/verso-linux/src/updates.rs:75
+#: linux/verso-linux/src/updates.rs:128
 msgid "{app} {version} is available"
 msgstr "{app} {version} ist verfügbar"
 
-#: linux/verso-linux/src/updates.rs:76
+#: linux/verso-linux/src/updates.rs:129
 msgid "Get it from jakob.hviid.phd/verso."
 msgstr "Laden Sie sie von jakob.hviid.phd/verso herunter."
 
@@ -326,23 +326,27 @@ msgid "Other apps can show them in Files, while the drive is on."
 msgstr "Andere Apps können sie in Dateien zeigen, solange das Laufwerk eingeschaltet ist."
 
 #: linux/verso-desktop/src/preferences.rs:248
+msgid "Show Tags on Photos"
+msgstr ""
+
+#: linux/verso-desktop/src/preferences.rs:250
 msgid "Double-Click Opens"
 msgstr "Doppelklick öffnet"
 
-#: linux/verso-desktop/src/preferences.rs:249
-#: linux/verso/src/drive_preferences.rs:185
-#: linux/verso/src/drive_preferences.rs:214
+#: linux/verso-desktop/src/preferences.rs:251
+#: linux/verso/src/drive_preferences.rs:194
+#: linux/verso/src/drive_preferences.rs:223
 msgid "Colour"
 msgstr "Farbe"
 
-#: linux/verso-desktop/src/preferences.rs:251
+#: linux/verso-desktop/src/preferences.rs:253
 #: linux/verso-desktop/src/preferences.rs:50
 #: linux/verso-desktop/src/preferences.rs:50
 #: linux/verso-desktop/src/preferences.rs:50
 msgid "Light Style"
 msgstr "Heller Stil"
 
-#: linux/verso-desktop/src/preferences.rs:252
+#: linux/verso-desktop/src/preferences.rs:254
 #: linux/verso-desktop/src/preferences.rs:50
 #: linux/verso-desktop/src/preferences.rs:50
 msgid "Dark Style"
@@ -662,60 +666,60 @@ msgstr "Bei der Anmeldung einhängen"
 msgid "Bookmark Instead of Drive"
 msgstr "Lesezeichen statt Laufwerk"
 
-#: linux/verso/src/drive_preferences.rs:182
+#: linux/verso/src/drive_preferences.rs:191
 msgid "{picture}, {paper}, {lens}"
 msgstr "{picture}, {paper}, {lens}"
 
-#: linux/verso/src/drive_preferences.rs:184
-#: linux/verso/src/drive_preferences.rs:211
+#: linux/verso/src/drive_preferences.rs:193
+#: linux/verso/src/drive_preferences.rs:220
 msgid "Night"
 msgstr "Nacht"
 
-#: linux/verso/src/drive_preferences.rs:184
-#: linux/verso/src/drive_preferences.rs:211
+#: linux/verso/src/drive_preferences.rs:193
+#: linux/verso/src/drive_preferences.rs:220
 msgid "Day"
 msgstr "Tag"
 
-#: linux/verso/src/drive_preferences.rs:185
-#: linux/verso/src/drive_preferences.rs:214
+#: linux/verso/src/drive_preferences.rs:194
+#: linux/verso/src/drive_preferences.rs:223
 msgid "Graphite"
 msgstr "Graphit"
 
-#: linux/verso/src/drive_preferences.rs:206
+#: linux/verso/src/drive_preferences.rs:215
 msgid "Picture"
 msgstr "Bild"
 
-#: linux/verso/src/drive_preferences.rs:212
-#: shared/verso-core/src/settings.rs:240
+#: linux/verso/src/drive_preferences.rs:221
+#: shared/verso-core/src/settings.rs:242
 msgid "Paper"
 msgstr "Papier"
 
-#: linux/verso/src/drive_preferences.rs:215
+#: linux/verso/src/drive_preferences.rs:224
 msgid "Lens"
 msgstr "Linse"
 
-#: linux/verso/src/drive_preferences.rs:330
-#: linux/verso/src/drive_preferences.rs:334
+#: linux/verso/src/drive_preferences.rs:339
+#: linux/verso/src/drive_preferences.rs:343
 msgid "Choose a Folder"
 msgstr "Ordner wählen"
 
-#: linux/verso/src/drive_preferences.rs:365
+#: linux/verso/src/drive_preferences.rs:374
 msgid "Learn More"
 msgstr "Mehr erfahren"
 
-#: linux/verso/src/drive_preferences.rs:400
+#: linux/verso/src/drive_preferences.rs:409
 msgid "Not found"
 msgstr "Nicht gefunden"
 
-#: linux/verso/src/drive_preferences.rs:401
+#: linux/verso/src/drive_preferences.rs:410
 msgid "Forget"
 msgstr "Vergessen"
 
-#: linux/verso/src/drive_preferences.rs:428
+#: linux/verso/src/drive_preferences.rs:437
 msgid "No other app that takes part is installed."
 msgstr "Keine andere teilnehmende App ist installiert."
 
-#: linux/verso/src/drive_preferences.rs:429
+#: linux/verso/src/drive_preferences.rs:438
 msgid "Find Apps That Take Part"
 msgstr "Teilnehmende Apps finden"
 
@@ -849,115 +853,119 @@ msgid "Refuse thumbnailer reads of originals"
 msgstr "Lesen von Originalen durch Vorschaubild-Erzeuger verweigern"
 
 #: shared/verso-core/src/settings.rs:137
+msgid "Verso's photo grids: a tag mark on each photo that carries one or more tags"
+msgstr ""
+
+#: shared/verso-core/src/settings.rs:138
 msgid "What a double click on Verso's top bar icon opens"
 msgstr "Was ein Doppelklick auf das Symbol von Verso in der oberen Leiste öffnet"
 
-#: shared/verso-core/src/settings.rs:138
+#: shared/verso-core/src/settings.rs:139
 msgid "Verso's top bar icon in colour: the lens's five colours, grey while the server cannot be reached"
 msgstr "Das Symbol von Verso in der oberen Leiste in Farbe: die fünf Farben des Objektivs, grau, solange der Server nicht erreichbar ist"
 
-#: shared/verso-core/src/settings.rs:139
+#: shared/verso-core/src/settings.rs:140
 msgid "Verso's app icon in the light style: the picture on its print, its paper and its lens"
 msgstr "Das App-Symbol von Verso im hellen Stil: das Bild auf seinem Abzug, sein Papier und seine Linse"
 
-#: shared/verso-core/src/settings.rs:140
+#: shared/verso-core/src/settings.rs:141
 msgid "Verso's app icon in the dark style: the picture on its print, its paper and its lens"
 msgstr "Das App-Symbol von Verso im dunklen Stil: das Bild auf seinem Abzug, sein Papier und seine Linse"
 
-#: shared/verso-core/src/settings.rs:141
+#: shared/verso-core/src/settings.rs:142
 msgid "Show what other apps link to (Immich Crosslink)"
 msgstr "Zeigen, worauf andere Apps verlinken (Immich Crosslink)"
 
-#: shared/verso-core/src/settings.rs:142
+#: shared/verso-core/src/settings.rs:143
 msgid "Verso: take part as Verso Gallery, so other apps show items in it"
 msgstr "Verso: als Verso Gallery teilnehmen, damit andere Apps darin Elemente zeigen"
 
-#: shared/verso-core/src/settings.rs:143
+#: shared/verso-core/src/settings.rs:144
 msgid "Verso: take part as Verso Drive, so other apps show items in Files while the drive is on"
 msgstr "Verso: als Verso Drive teilnehmen, damit andere Apps Elemente in Dateien zeigen, solange das Laufwerk eingeschaltet ist"
 
-#: shared/verso-core/src/settings.rs:144
+#: shared/verso-core/src/settings.rs:145
 msgid "Apps left out of Show in, by their desktop entry or bundle id, separated by ;"
 msgstr "Apps, die in „Zeigen in“ fehlen, nach Desktop-Eintrag oder Bundle-ID, getrennt durch ;"
 
-#: shared/verso-core/src/settings.rs:145
+#: shared/verso-core/src/settings.rs:146
 msgid "Tell me when a new version is out"
 msgstr "Benachrichtigen, wenn eine neue Version erscheint"
 
-#: shared/verso-core/src/settings.rs:146
+#: shared/verso-core/src/settings.rs:147
 msgid "Headless only: a 0600 file holding the credential"
 msgstr "Nur ohne Desktop: eine 0600-Datei mit den Zugangsdaten"
 
-#: shared/verso-core/src/settings.rs:222
+#: shared/verso-core/src/settings.rs:224
 msgid "Never"
 msgstr "Nie"
 
-#: shared/verso-core/src/settings.rs:223
+#: shared/verso-core/src/settings.rs:225
 msgid "From 500 Items"
 msgstr "Ab 500 Elementen"
 
-#: shared/verso-core/src/settings.rs:224
+#: shared/verso-core/src/settings.rs:226
 msgid "Always"
 msgstr "Immer"
 
-#: shared/verso-core/src/settings.rs:225
+#: shared/verso-core/src/settings.rs:227
 msgid "Year in the Name (2023 - Trip)"
 msgstr "Jahr im Namen (2023 - Reise)"
 
-#: shared/verso-core/src/settings.rs:226
+#: shared/verso-core/src/settings.rs:228
 msgid "Year Folders (2023/Trip)"
 msgstr "Jahresordner (2023/Reise)"
 
-#: shared/verso-core/src/settings.rs:227
+#: shared/verso-core/src/settings.rs:229
 msgid "Name Only (Trip)"
 msgstr "Nur Name (Reise)"
 
-#: shared/verso-core/src/settings.rs:228
+#: shared/verso-core/src/settings.rs:230
 msgid "Date and Time Taken"
 msgstr "Aufnahmedatum und -uhrzeit"
 
-#: shared/verso-core/src/settings.rs:229
+#: shared/verso-core/src/settings.rs:231
 msgid "Original File Names"
 msgstr "Ursprüngliche Dateinamen"
 
-#: shared/verso-core/src/settings.rs:230
+#: shared/verso-core/src/settings.rs:232
 msgid "Ask Each Time"
 msgstr "Jedes Mal fragen"
 
-#: shared/verso-core/src/settings.rs:234
-#: shared/verso-core/src/settings.rs:254
+#: shared/verso-core/src/settings.rs:236
+#: shared/verso-core/src/settings.rs:256
 msgid "Verso"
 msgstr "Verso"
 
-#: shared/verso-core/src/settings.rs:235
+#: shared/verso-core/src/settings.rs:237
 msgid "Verso Drive in Files"
 msgstr "Verso Drive in Dateien"
 
-#: shared/verso-core/src/settings.rs:236
+#: shared/verso-core/src/settings.rs:238
 msgid "Preferences"
 msgstr "Einstellungen"
 
-#: shared/verso-core/src/settings.rs:237
+#: shared/verso-core/src/settings.rs:239
 msgid "Mist"
 msgstr "Nebel"
 
-#: shared/verso-core/src/settings.rs:238
+#: shared/verso-core/src/settings.rs:240
 msgid "Sand"
 msgstr "Sand"
 
-#: shared/verso-core/src/settings.rs:239
+#: shared/verso-core/src/settings.rs:241
 msgid "Dark"
 msgstr "Dunkel"
 
-#: shared/verso-core/src/settings.rs:241
+#: shared/verso-core/src/settings.rs:243
 msgid "Frame"
 msgstr "Rahmen"
 
-#: shared/verso-core/src/settings.rs:242
+#: shared/verso-core/src/settings.rs:244
 msgid "Slate"
 msgstr "Schiefer"
 
-#: shared/verso-core/src/settings.rs:243
+#: shared/verso-core/src/settings.rs:245
 msgid "Sky"
 msgstr "Himmel"
 

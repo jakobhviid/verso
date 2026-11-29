@@ -70,7 +70,7 @@ pub fn search_page(window: &Window) -> adw::NavigationPage {
     let chips_bar = gtk::Revealer::builder().child(&bar).reveal_child(false).transition_type(gtk::RevealerTransitionType::None).build();
     let note = gtk::Label::builder().css_classes(["dim-label", "caption"]).margin_top(6).margin_start(12).xalign(0.0).visible(false).build();
 
-    let grid = Grid::new(session.connection.client.clone(), session.textures.clone(), Source::Tiles { tiles: Vec::new(), by_month: false }, tr("No Results"), "system-search-symbolic");
+    let grid = Grid::new(session.connection.client.clone(), session.textures.clone(), session.tag_marks.clone(), Source::Tiles { tiles: Vec::new(), by_month: false }, tr("No Results"), "system-search-symbolic");
     let (landing, recent_box, recent_group, places_flow, quick) = landing_page();
     let stack = gtk::Stack::new();
     stack.add_named(&landing, Some("landing"));

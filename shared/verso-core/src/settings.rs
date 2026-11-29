@@ -134,6 +134,7 @@ pub const SETTINGS: &[Setting] = &[
     Setting { key: "thumbnails.sharp", kind: Kind::Bool, description: "Also seed 1024 px thumbnails from the preview", default: "true" },
     Setting { key: "thumbnails.safety_net", kind: Kind::Bool, description: "Refuse thumbnailer reads of originals", default: "true" },
     Setting { key: "web.links", kind: Kind::Bool, description: "Open in Immich and Copy Immich Link", default: "true" },
+    Setting { key: "grid.tags", kind: Kind::Bool, description: "Verso's photo grids: a tag mark on each photo that carries one or more tags", default: "false" },
     Setting { key: "tray.double_click", kind: Kind::Choice(&["gallery", "drive", "preferences"]), description: "What a double click on Verso's top bar icon opens", default: "gallery" },
     Setting { key: "tray.colour", kind: Kind::Bool, description: "Verso's top bar icon in colour: the lens's five colours, grey while the server cannot be reached", default: "false" },
     Setting { key: "app.icon", kind: Kind::Choice(APP_ICONS), description: "Verso's app icon in the light style: the picture on its print, its paper and its lens", default: DEFAULT_APP_ICON },
@@ -198,6 +199,7 @@ pub const PANES: &[(&str, Pane)] = &[
     ("thumbnails.safety_net", Pane::CommandLine),
     ("web.links", Pane::OtherApps),
     // Verso's, on its General page.
+    ("grid.tags", Pane::CommandLine),
     ("tray.double_click", Pane::CommandLine),
     ("tray.colour", Pane::CommandLine),
     ("app.icon", Pane::CommandLine),
@@ -377,6 +379,8 @@ pub struct Config {
     pub crosslink_enabled: bool,
     /// Open in Immich and Copy Immich Link in the file managers' menus (Immich Crosslink, "Copying links").
     pub web_links: bool,
+    /// The tag mark on the photo grids' tiles (`grid.tags`; ARCHITECTURE.md, "The tag mark").
+    pub grid_tags: bool,
     /// What a double click on Verso's top bar icon opens: `gallery`, `drive` (in Files) or `preferences`.
     pub tray_double_click: String,
     /// Verso's top bar icon in colour rather than in the desktop's one colour.
@@ -450,6 +454,7 @@ impl Config {
             update_check: flag("updates.check")?,
             crosslink_enabled: flag("crosslink.enabled")?,
             web_links: flag("web.links")?,
+            grid_tags: flag("grid.tags")?,
             tray_double_click: effective("tray.double_click")?,
             tray_colour: flag("tray.colour")?,
             app_icon: {

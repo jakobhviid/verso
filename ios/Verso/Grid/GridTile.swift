@@ -1,6 +1,6 @@
 // One square of a photo grid on iOS, as Photos draws it: the thumbnail filling the square edge to edge, or whole inside
-// it in the aspect ratio grid (View Options), its ThumbHash until the thumbnail comes, a favorite's heart at the bottom
-// left and a video's length at the bottom right on a soft shade, and the selection's check mark. A photo that just
+// it in the aspect ratio grid (View Options), its ThumbHash until the thumbnail comes, a favorite's heart and a tag (Show
+// Tags on Photos) at the bottom left and a video's length at the bottom right on a soft shade, and the selection's check mark. A photo that just
 // arrived from the phone's backup shows the phone's picture until Immich's thumbnail comes (`standIn`), as Immich may
 // not have made it yet. Nothing fades in as it loads.
 
@@ -18,6 +18,8 @@ struct GridTile: View {
     var revision = 0
     /// The phone's photo this one arrived from, whose picture shows until the thumbnail comes.
     var standIn: String? = nil
+    /// Show Tags on Photos, for a photo that has one or more tags: a tag after the favorite's heart.
+    var isTagged = false
     @State private var image: CGImage?
     @State private var placeholder: CGImage?
     /// The photo `image` and `placeholder` belong to: a tile given another photo starts empty.
@@ -99,15 +101,18 @@ struct GridTile: View {
         let revision: Int
     }
 
-    /// A favorite's heart at the foot's left and a video's length at its right, white over a shade that keeps them
+    /// A favorite's heart and a tag at the foot's left and a video's length at its right, white over a shade that keeps them
     /// readable on snow and sky. A selected tile's check mark takes the corner a video's length would have.
     @ViewBuilder
     private func badges(_ asset: AssetItem) -> some View {
         let showsVideo = asset.isVideo && !(isSelecting && isSelected)
-        if asset.isFavorite || showsVideo {
+        if asset.isFavorite || isTagged || showsVideo {
             HStack(spacing: 3) {
                 if asset.isFavorite {
                     Image(systemName: "heart.fill")
+                }
+                if isTagged {
+                    Image(systemName: "tag.fill")
                 }
                 Spacer(minLength: 0)
                 if showsVideo {
