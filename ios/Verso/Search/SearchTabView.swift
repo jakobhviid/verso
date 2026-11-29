@@ -93,23 +93,23 @@ struct SearchTabView: View {
 
     @ToolbarContentBuilder
     private var toolbar: some ToolbarContent {
-        if let submitted {
-            ToolbarItem(placement: .topBarTrailing) {
-                Menu {
-                    Picker("Sort Results", selection: Binding(get: { submitted.sort }, set: { sort in
-                        filters.sort = sort
-                        var sorted = submitted
-                        sorted.sort = sort
-                        run(sorted)
-                    })) {
-                        ForEach(SearchSort.allCases) { sort in
-                            Text(sort.title).tag(sort)
-                        }
+        // Beside Filters from the start, as a search's order is chosen with its filters: before a search it sets the
+        // order the next one takes, after it sorts the results shown again.
+        ToolbarItem(placement: .topBarTrailing) {
+            Menu {
+                Picker("Sort Results", selection: Binding(get: { submitted?.sort ?? filters.sort }, set: { sort in
+                    filters.sort = sort
+                    guard var sorted = submitted else { return }
+                    sorted.sort = sort
+                    run(sorted)
+                })) {
+                    ForEach(SearchSort.allCases) { sort in
+                        Text(sort.title).tag(sort)
                     }
-                    .pickerStyle(.inline)
-                } label: {
-                    Label("Sort Results", systemImage: "arrow.up.arrow.down")
                 }
+                .pickerStyle(.inline)
+            } label: {
+                Label("Sort Results", systemImage: "arrow.up.arrow.down")
             }
         }
         ToolbarItem(placement: .topBarTrailing) {
