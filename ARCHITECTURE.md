@@ -3121,6 +3121,9 @@ the iPhone's layout.
   the title and its line go where the buttons are, so the line never stands a row away from its title. Where the tab
   bar shares that row and leaves the title too little room (an iPad mini in portrait), the title stands under the
   row, as on a pushed page.
+- **Search's field stands under the bar, always shown** (`.navigationBarDrawer(displayMode: .always)` at a regular
+  width), with the bar kept while a search is typed (`.avoidHidingContent`): in the bar iPadOS folds it into a button
+  of its own, which a tap unfolds but Find (⌘F) cannot, as presenting the search leaves it folded.
 - **A resized window's controls** (Stage Manager, windowed apps) sit at its top leading corner: the system's bars keep
   clear of them on their own, and what Verso draws in the bars' place (a page's title, the viewer's top bar) keeps
   clear of them by UIKit's corner-adapted safe area (`WindowControls`).

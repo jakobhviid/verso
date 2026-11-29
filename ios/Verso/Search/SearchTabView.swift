@@ -22,6 +22,7 @@ struct SearchTabView: View {
     @State private var showingFilters = false
     /// Find's askings (⌘F) answered, so each opens the field once.
     @State private var findsAnswered = 0
+    @Environment(\.horizontalSizeClass) private var widthClass
     @Environment(LibraryChrome.self) private var chrome: LibraryChrome?
     @Environment(\.accountInTopBar) private var accountInTopBar
     @AppStorage(SmartAlbums.enabledKey) private var smartAlbumsOn = false
@@ -32,7 +33,12 @@ struct SearchTabView: View {
         content
             .navigationTitle("Search")
             .toolbar { toolbar }
-            .searchable(text: $text, isPresented: $searchActive, prompt: prompt)
+            // On the iPad the field shows under the bar, as Photos' Search has it there: in the bar it is folded into a
+            // button of its own, which Find (⌘F) cannot unfold.
+            .searchable(text: $text, isPresented: $searchActive,
+                        placement: widthClass == .regular ? .navigationBarDrawer(displayMode: .always) : .automatic, prompt: prompt)
+            // There the bar, with the tabs, stays while a search is typed.
+            .searchPresentationToolbarBehavior(widthClass == .regular ? .avoidHidingContent : .automatic)
             .searchFocused($fieldFocused)
             .onSubmit(of: .search) { submit() }
             // Editing the text after a search goes back to the suggestions, until Search again.
@@ -56,6 +62,11 @@ struct SearchTabView: View {
                 findsAnswered = requests
                 searchActive = true
                 fieldFocused = true
+                // The tab's first frame may not have its field yet: asked again once it has.
+                Task {
+                    try? await Task.sleep(for: .milliseconds(400))
+                    if !fieldFocused { fieldFocused = true }
+                }
             }
             .task(id: session.user?.id) { history.load(session: session) }
             .task(id: session.services.reconnections) { await suggestions.load(session) }
