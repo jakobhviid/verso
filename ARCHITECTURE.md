@@ -66,8 +66,8 @@ model of the library (the tree, its names, its store, content and uploads), link
 | Crate | Runs on | Kind | Holds |
 |---|---|---|---|
 | `immich-api` | every platform | lib | The Immich REST client and models ("The Immich API layer") |
-| `verso-core` | every platform | lib | The library model, naming, membership, metadata store and its change journal, content cache, upload logic, links, the sign-in flow, the settings table and config, the product's names (`product`), and what the gallery arranges alike on every platform: the Library's Years and Months (`overview`), the map's clusters (`map`), the Duplicates page's order (`duplicates`), which shared links show (`shared_links`), People's filter (`people`), Places' groups and order (`places`) and the date scroller (`rail`) |
-| `verso-bridge` | the Mac | lib | The bridge the Mac's Swift code calls through uniffi: Verso Drive's items by identifier, listings, whole originals, thumbnails, changes and uploads, the drive's settings, the gallery's calls (`ApiConnection`) and the core's arrangements (`arrangements`, and the date scroller's `rail`) |
+| `verso-core` | every platform | lib | The library model, naming, membership, metadata store and its change journal, content cache, upload logic, links, the sign-in flow, the settings table and config, the product's names (`product`), and what the gallery arranges alike on every platform: the Library's Years and Months (`overview`), the map's clusters (`map`), the Duplicates page's order (`duplicates`), which shared links show (`shared_links`), People's filter (`people`), Places' groups and order (`places`), the server's folders and their cards' photos (`folders`) and the date scroller (`rail`) |
+| `verso-bridge` | the Mac | lib | The bridge the Mac's Swift code calls through uniffi: Verso Drive's items by identifier, listings, whole originals, thumbnails, changes and uploads, the drive's settings, the gallery's calls (`ApiConnection`) and the core's arrangements (`arrangements`, with the server's folders, and the date scroller's `rail`) |
 | `verso-linux` | Linux | lib | FUSE adapter (inode table, kernel invalidation, staging), freedesktop thumbnail seeding, Secret Service, notifications, translations, the D-Bus service and the tray: what the service and the window share, without GTK |
 | `verso-service` | Linux | bin | The service: the drive's daemon, the tray and the command line (`verso-service`), each command resolving its inputs, calling one core function and rendering the result |
 | `verso-desktop` | Linux | lib | What the window does, without a toolkit: sign-in and the credential, the service and the drive's switch, the account, the library as sections of tiles, the grid's justified layout, ThumbHash placeholders, the picture cache, imports, notifications, the changes made in Immich, the settings pages' layout |
@@ -955,6 +955,46 @@ the months, the layout or the part in view change, as the scroller draws again o
   so such a scroller drifts from the grid, most where months are many and small. Nor landing at a month's start, from
   which a long month can never be entered partway.
 - **Flatpak impact:** none; the window's scrubber reads nothing new.
+
+### The server's folders
+
+**The Folders pages show the server's folders as cards, as Albums shows albums,** on Linux, the Mac, the iPhone and
+the iPad (the Apple TV has no Folders), from one tree and one rule for a card's photos in the core
+(`verso_core::folders`). The Mac and the iPhone reach it through the bridge (`gallery_folders`,
+`gallery_folder_contents`, `gallery_folder_card_photos`) from the Swift they share (`ExploreFolders.swift`).
+- **The tree comes from one request:** Immich lists the folders that hold photos (`GET /view/folder/unique-paths`),
+  not their parents; the core adds those, and orders each folder's subfolders by name in the platform's order
+  (`names`).
+- **The page starts past the folders that hold one folder alone** (`/mnt/photos` above `2024` and `2025`), and names the
+  path it starts in under its title. A server's paths begin with the container's own folders (`/data`, an external
+  library's mount), and as cards each of those would be a page of one card to click through.
+- **A card counts what costs nothing or what its page shows:** the folders directly in it, which opening it shows and
+  the path list gives, and the photos and videos directly in it, which are its page's ("3 folders · 120 items"). A
+  folder without photos of its own says its folders alone; one with them adds its items once read.
+- **The cover is the folder's newest photo,** as its page shows the newest first. A folder with photos of its own
+  shows its newest three; a card takes its photos from at most three folders (`cover_from`): the folder itself where it
+  holds photos, then, for each of its first subfolders, the folder that subfolder's cover comes from, its own photos or
+  else its first subfolder's, down to the first that holds any (every folder at the end of a branch does). The newest
+  of each of them, then each one's next, three in all, as an album's card shows three. Which folders those are is known
+  from the path list, so a card reads only them, none in between, and they are folders the cards inside it read anyway:
+  the parent's cover is the cover of its first card inside, so a card shows what opening it shows.
+- **Read as cards come into view, kept for the session, never waited for.** A folder's photos come in one answer,
+  without paging, and may be thousands. A card shows its name and its folders at once, a folder's symbol where its
+  photos go, and asks for its folders once it is in view; the session keeps what each holds (its count and newest
+  three) by path, so a folder is read once however many cards show it, and a card shown again has its photos at once.
+  On Linux a card asks once it is in view or within 400 pixels below it (a flow box maps every card, so being mapped
+  says nothing), four folders read at a time (`folders_page`'s `FolderContents`); on the Mac and the iPhone the lazy
+  grids make a card only as it comes into view, and its task reads (`FolderPreviews`). A failed read leaves the symbol,
+  and the next card that shows the folder asks again.
+- **A photo in the trash or the Locked Folder is left out** of a card and of a folder's page alike, so the count is the
+  page's.
+- **Opening a card:** on the Mac a folder's page is its photos under its name, its path and its subfolders' cards,
+  which scroll away with it, as an album's header does. On Linux and the iPhone a folder with folders in it opens their
+  cards, its own photos first as a card of their own (Photos in This Folder), and one without opens its photos.
+- **Not chosen:** counting everything below a folder, or covering it with the newest photo anywhere below it: either
+  reads every folder underneath, for a card that may never be opened. An outline of folder rows, as Finder's list
+  view: it shows no photo, and the folder view is for finding photos.
+- **Flatpak impact:** none; the folder pages make the requests they made, and nothing new is kept on disk.
 
 ## Linux
 
@@ -2842,9 +2882,9 @@ through `GridScroller`.
 
 ### The card pages on the iPhone
 
-Albums, People, Memories, Places, a country's places and Shared Links are the same collection view with the pages'
-SwiftUI cards in its cells (`ios/Verso/Cards/CardCollection.swift`, `CardGrid`), so a pinch zooms them as it zooms the
-photo grid ("Pinching between sizes").
+Albums, People, Memories, Places, a country's places, Shared Links and Folders are the same collection view with the
+pages' SwiftUI cards in its cells (`ios/Verso/Cards/CardCollection.swift`, `CardGrid`), so a pinch zooms them as it
+zooms the photo grid ("Pinching between sizes").
 - **Every card on a page is one height at a size,** set by its picture's shape and its lines of text, measured off the
   screen from the tallest of each section's cards, so the layout knows where every card is at every size.
 - **Each card is drawn at its cell's size, in a hosting controller of its own without a safe area**

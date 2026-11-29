@@ -1,6 +1,6 @@
-// The size of the cards on the card pages (Albums, People, Memories, Places and a country's places), as the Mac and
-// Linux size them (mac/Verso/Verso/Views/Albums/CardSize.swift): five sizes, one for every such page, kept under the
-// Mac's key, the smallest the default. On iOS a pinch goes through them, as the photo grid's pinch goes through its
+// The size of the cards on the card pages (Albums, People, Memories, Places, a country's places and Folders), as the
+// Mac and Linux size them (mac/Verso/Verso/Views/Albums/CardSize.swift): five sizes, one for every such page, kept
+// under the Mac's key, the smallest the default. On iOS a pinch goes through them, as the photo grid's pinch goes through its
 // zoom levels, and each page's View Options has Zoom Out and Zoom In side by side at its top; both zoom the cards as
 // one grid (CardGrid, GridPinch).
 //

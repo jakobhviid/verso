@@ -1,6 +1,6 @@
-// A card page's grid on iOS (Albums, People, Memories, Places, a country's places, Shared Links): UIKit's collection
-// view, as the photo grid is (TimelineCollection), with the page's SwiftUI cards in its cells, in rows of so many to a
-// row at the page's card size (CardLadder), in sections with their headers. Every card on a page is one height at a
+// A card page's grid on iOS (Albums, People, Memories, Places, a country's places, Shared Links, Folders): UIKit's
+// collection view, as the photo grid is (TimelineCollection), with the page's SwiftUI cards in its cells, in rows of so
+// many to a row at the page's card size (CardLadder), in sections with their headers. Every card on a page is one height at a
 // size (its picture's shape and its lines of text), measured off the screen from a few of the page's own cards, so the
 // layout knows where every card is at every size: a pinch zooms the cards as one grid through the sizes, as the photo
 // grid's does (GridPinch), and View Options' Zoom Out and Zoom In make the same motion about the middle of the view. On

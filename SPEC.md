@@ -1019,8 +1019,12 @@ first.
 - **Assign Location:** the photos without a place, or every photo (Location in More; remembered), each with its place on
   it (the city, "GPS" for coordinates without a city, or "No GPS"); Assign Location… in the header sets the place of
   those selected.
-- **Folders** lists the server's folders that hold the originals, as Immich's folder view shows them, each opening the
-  folders and photos in it (the first 400 of a level). **Large Files** shows the largest first. **Recently Deleted** has
+- **Folders** shows the server's folders that hold the originals, as Immich's folder view has them, as cards (the
+  first 400 of a level), starting past the folders that hold one folder alone, whose path is under its title. A card
+  shows the folder's newest photos, or its first subfolders' (ARCHITECTURE.md, "The server's folders"), its name and
+  how many folders and items it holds ("3 folders · 120 items"; the items are those directly in it, its page's photos).
+  A folder with folders in it opens their cards, its own photos first as a card of their own (Photos in This Folder);
+  one without opens its photos. **Large Files** shows the largest first. **Recently Deleted** has
   Restore All, and Empty Trash… after asking, in its menu. **The Locked Folder** opens with the account's PIN (Unlock…),
   and an account without one sets its first, six digits typed twice (Set Up…); it needs a sign-in with a password or
   single sign-on. Lock in its menu, or choosing another page, locks it again.

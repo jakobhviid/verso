@@ -1,4 +1,4 @@
-//! Cards for what has photos and a few facts to tell (Shared Links, Countries, Memories, Albums): the photos are the
+//! Cards for what has photos and a few facts to tell (Shared Links, Countries, Memories, Albums, Folders): the photos are the
 //! card, edge to edge, one to three of them, labelled where a label says something (a country's cities); its title
 //! and a line or two sit on a dark fade at their foot, small chips in their top corners say what else there is (New,
 //! a memory's Keep, a public link's globe, a link's expiry), and the people it is shared with sit at their foot on the
@@ -302,6 +302,11 @@ pub fn chip_button(icon: &str, meaning: &str) -> gtk::Button {
 
 /// Fill a card's photos (`Card::set_photos`), also from a late answer through the grid alone.
 pub fn fill(photos: &gtk::Grid, textures: &Rc<Textures>, shown: &[Shown]) {
+    fill_or(photos, textures, shown, "image-x-generic-symbolic");
+}
+
+/// Fill a card's photos, with `empty_icon` where there are none (a folder's, until its photos are read).
+pub fn fill_or(photos: &gtk::Grid, textures: &Rc<Textures>, shown: &[Shown], empty_icon: &str) {
     while let Some(child) = photos.first_child() {
         photos.remove(&child);
     }
@@ -314,7 +319,7 @@ pub fn fill(photos: &gtk::Grid, textures: &Rc<Textures>, shown: &[Shown]) {
         tile
     };
     match shown {
-        [] => photos.attach(&gtk::Image::builder().icon_name("image-x-generic-symbolic").pixel_size(48).css_classes(["dim-label"]).build(), 0, 0, 3, 2),
+        [] => photos.attach(&gtk::Image::builder().icon_name(empty_icon).pixel_size(48).css_classes(["dim-label"]).build(), 0, 0, 3, 2),
         [one] => photos.attach(&tile(one), 0, 0, 3, 2),
         [first, second] => {
             photos.attach(&tile(first), 0, 0, 2, 2);
