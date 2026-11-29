@@ -1089,7 +1089,7 @@ your Immich server, so Immich's own apps don't show them." on the Mac, the iPhon
 and user) has its own.
 - **Linux** keeps them in `gallery.json`, under `smartAlbums.<account>` ("Files on disk"). The Albums page shows them
   first, as cards under Smart Albums (the first three photos the search finds, the name, what it looks for, and
-  `folder-saved-search-symbolic` in the corner; a right click offers Open, Edit Smart Album… and Delete Smart
+  `emblem-system-symbolic`, a gear, in the corner; a right click offers Open, Edit Smart Album… and Delete Smart
   Album…), and in the List view as a row of buttons above the list; New Smart Album… in the header opens the search
   filters' dialog with the album's name, words, where they are looked for and order above the filters, and Save; once
   saved it opens. Search's Save as Smart Album… asks for a name. A smart album's page is a photo page of what its search

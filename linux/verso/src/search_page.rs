@@ -146,7 +146,7 @@ pub fn search_page(window: &Window) -> adw::NavigationPage {
     header.pack_end(&recent_button);
     header.pack_end(&order_button);
     header.pack_end(&filters_button);
-    let save = gtk::Button::builder().icon_name("folder-saved-search-symbolic").tooltip_text(tr("Save as Smart Album…")).visible(false).build();
+    let save = gtk::Button::builder().icon_name(crate::albums_page::SMART_ICON).tooltip_text(tr("Save as Smart Album…")).visible(false).build();
     header.pack_end(&save);
 
     let chips = gtk::FlowBox::builder().selection_mode(gtk::SelectionMode::None).column_spacing(6).row_spacing(6).max_children_per_line(30).halign(gtk::Align::Start).hexpand(true).build();

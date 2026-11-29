@@ -24,8 +24,10 @@ use crate::search_page::{account_key, filters_dialog, refused, Apply, SmartRule}
 use crate::sharing::{Audience, AudienceLook, SharePage};
 use crate::window::{sort_labels, Session, Window};
 
-/// A smart album's symbol: a saved search.
-const SMART_ICON: &str = "folder-saved-search-symbolic";
+/// A smart album's symbol: a gear, as the Apple apps and Photos mark smart albums (`gearshape`). Adwaita's gear is among
+/// its legacy symbols, which GNOME 50 ships; its saved search is a magnifier that reads as Search in the header, and
+/// `preferences-system-symbolic` crossed tools.
+pub const SMART_ICON: &str = "emblem-system-symbolic";
 
 struct AlbumsPage {
     window: glib::WeakRef<Window>,
