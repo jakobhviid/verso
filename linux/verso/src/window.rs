@@ -1504,6 +1504,28 @@ impl Window {
         }
     }
 
+    /// A smart album's page: its search, run as it opens (`albums_page::smart_album_page`).
+    pub fn open_smart_album(&self, album: &verso_core::smart_albums::SmartAlbum) {
+        let page = crate::albums_page::smart_album_page(self, album);
+        self.push_page(&page);
+    }
+
+    /// Show `page` in place of the page shown (a smart album's, after its rules changed).
+    pub fn replace_shown_page(&self, page: &adw::NavigationPage) {
+        let shown = self.imp().content_view.visible_page();
+        let pages = self.imp().content_view.navigation_stack();
+        let stack: Vec<adw::NavigationPage> = (0..pages.n_items())
+            .filter_map(|position| pages.item(position).and_downcast::<adw::NavigationPage>())
+            .map(|known| if Some(&known) == shown.as_ref() { page.clone() } else { known })
+            .collect();
+        self.imp().content_view.replace(&stack);
+    }
+
+    /// Back from the page shown (a smart album's, once deleted).
+    pub fn pop_page(&self) {
+        self.imp().content_view.pop();
+    }
+
     pub fn open_person(&self, id: &str, name: &str) {
         let page = crate::people_page::person_page(self, id, name);
         self.push_page(&page);

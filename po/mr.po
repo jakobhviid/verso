@@ -120,12 +120,12 @@ msgid "Files not uploaded: {count}"
 msgstr "अपलोड न झालेल्या फाइल्स: {count}"
 
 #: linux/verso-linux/src/folders.rs:213
-#: shared/verso-core/src/settings.rs:232
+#: shared/verso-core/src/settings.rs:234
 msgid "Make Albums"
 msgstr "अल्बम बनवा"
 
 #: linux/verso-linux/src/folders.rs:213
-#: shared/verso-core/src/settings.rs:231
+#: shared/verso-core/src/settings.rs:233
 msgid "Timeline Only"
 msgstr "फक्त टाइमलाइन"
 
@@ -206,7 +206,7 @@ msgid "{drive} cannot open “{name}”"
 msgstr "{drive} “{name}” उघडू शकत नाही"
 
 #: linux/verso-linux/src/notify.rs:73
-#: shared/verso-core/src/settings.rs:253
+#: shared/verso-core/src/settings.rs:255
 msgid "Verso Drive"
 msgstr "Verso Drive"
 
@@ -281,19 +281,19 @@ msgstr "साइन आउट करा…"
 msgid "Quit {app}"
 msgstr "{app} मधून बाहेर पडा"
 
-#: linux/verso-linux/src/updates.rs:63
+#: linux/verso-linux/src/updates.rs:116
 msgid "{app} is up to date"
 msgstr ""
 
-#: linux/verso-linux/src/updates.rs:64
+#: linux/verso-linux/src/updates.rs:117
 msgid "{version} is the newest version."
 msgstr ""
 
-#: linux/verso-linux/src/updates.rs:75
+#: linux/verso-linux/src/updates.rs:128
 msgid "{app} {version} is available"
 msgstr "{app} {version} उपलब्ध आहे"
 
-#: linux/verso-linux/src/updates.rs:76
+#: linux/verso-linux/src/updates.rs:129
 msgid "Get it from jakob.hviid.phd/verso."
 msgstr "jakob.hviid.phd/verso वरून डाउनलोड करा."
 
@@ -314,39 +314,47 @@ msgid "Open photos, albums, people and places in Immich's web app in your browse
 msgstr "फोटो, अल्बम, व्यक्ती आणि ठिकाणे तुमच्या ब्राउझरमध्ये Immich च्या वेब ॲपमध्ये उघडा, किंवा त्यांचा पत्ता कॉपी करा."
 
 #: linux/verso-desktop/src/preferences.rs:209
+msgid "Searches saved under a name, shown among the albums and filled again each time one opens. They are kept on this computer, not on your Immich server, so Immich's own apps don't show them."
+msgstr ""
+
+#: linux/verso-desktop/src/preferences.rs:210
 msgid "Show photos, albums, people and places in other apps that take part, and show what they send in Verso."
 msgstr "फोटो, अल्बम, व्यक्ती आणि ठिकाणे इतर सहभागी ॲप्समध्ये दाखवा, आणि त्या ॲप्सनी पाठवलेले Verso मध्ये दाखवा."
 
-#: linux/verso-desktop/src/preferences.rs:211
+#: linux/verso-desktop/src/preferences.rs:212
 msgid "Other apps can show photos, albums, people and places in the gallery."
 msgstr "इतर ॲप्स गॅलरीमध्ये फोटो, अल्बम, व्यक्ती आणि ठिकाणे दाखवू शकतात."
 
-#: linux/verso-desktop/src/preferences.rs:212
+#: linux/verso-desktop/src/preferences.rs:213
 msgid "Other apps can show them in Files, while the drive is on."
 msgstr "ड्राइव्ह चालू असताना, इतर ॲप्स ती फाइल्स् मध्ये दाखवू शकतात."
 
-#: linux/verso-desktop/src/preferences.rs:248
+#: linux/verso-desktop/src/preferences.rs:249
 msgid "Double-Click Opens"
 msgstr "डबल-क्लिकवर उघडा"
 
-#: linux/verso-desktop/src/preferences.rs:249
+#: linux/verso-desktop/src/preferences.rs:250
 #: linux/verso/src/drive_preferences.rs:185
 #: linux/verso/src/drive_preferences.rs:214
 msgid "Colour"
 msgstr "रंगीत"
 
-#: linux/verso-desktop/src/preferences.rs:251
+#: linux/verso-desktop/src/preferences.rs:252
 #: linux/verso-desktop/src/preferences.rs:50
 #: linux/verso-desktop/src/preferences.rs:50
 #: linux/verso-desktop/src/preferences.rs:50
 msgid "Light Style"
 msgstr "फिकी शैली"
 
-#: linux/verso-desktop/src/preferences.rs:252
+#: linux/verso-desktop/src/preferences.rs:253
 #: linux/verso-desktop/src/preferences.rs:50
 #: linux/verso-desktop/src/preferences.rs:50
 msgid "Dark Style"
 msgstr "गडद शैली"
+
+#: linux/verso-desktop/src/preferences.rs:255
+msgid "Smart Albums"
+msgstr ""
 
 #: linux/verso-desktop/src/preferences.rs:67
 #: linux/verso-desktop/src/preferences.rs:67
@@ -686,7 +694,7 @@ msgid "Picture"
 msgstr "चित्र"
 
 #: linux/verso/src/drive_preferences.rs:212
-#: shared/verso-core/src/settings.rs:240
+#: shared/verso-core/src/settings.rs:242
 msgid "Paper"
 msgstr "कागद"
 
@@ -865,99 +873,103 @@ msgid "Verso's app icon in the dark style: the picture on its print, its paper a
 msgstr "गडद शैलीतील Verso चा अ‍ॅप आयकॉन: त्याच्या प्रिंटवरील चित्र, त्याचा कागद आणि त्याची लेन्स"
 
 #: shared/verso-core/src/settings.rs:141
+msgid "Verso: smart albums, searches saved under a name and kept on this computer, among the albums"
+msgstr ""
+
+#: shared/verso-core/src/settings.rs:142
 msgid "Show what other apps link to (Immich Crosslink)"
 msgstr "इतर ॲप्स ज्याकडे दुवा देतात ते दाखवा (Immich Crosslink)"
 
-#: shared/verso-core/src/settings.rs:142
+#: shared/verso-core/src/settings.rs:143
 msgid "Verso: take part as Verso Gallery, so other apps show items in it"
 msgstr "Verso: Verso Gallery म्हणून सहभागी व्हा, जेणेकरून इतर ॲप्स त्यात आयटम दाखवतील"
 
-#: shared/verso-core/src/settings.rs:143
+#: shared/verso-core/src/settings.rs:144
 msgid "Verso: take part as Verso Drive, so other apps show items in Files while the drive is on"
 msgstr "Verso: Verso Drive म्हणून सहभागी व्हा, जेणेकरून ड्राइव्ह चालू असताना इतर ॲप्स फाइल्स् मध्ये आयटम दाखवतील"
 
-#: shared/verso-core/src/settings.rs:144
+#: shared/verso-core/src/settings.rs:145
 msgid "Apps left out of Show in, by their desktop entry or bundle id, separated by ;"
 msgstr "\"दाखवा\" मधून वगळलेली ॲप्स, डेस्कटॉप एंट्री किंवा बंडल आयडीनुसार, ; ने वेगळी"
 
-#: shared/verso-core/src/settings.rs:145
+#: shared/verso-core/src/settings.rs:146
 msgid "Tell me when a new version is out"
 msgstr "नवीन आवृत्ती आल्यावर मला कळवा"
 
-#: shared/verso-core/src/settings.rs:146
+#: shared/verso-core/src/settings.rs:147
 msgid "Headless only: a 0600 file holding the credential"
 msgstr "फक्त हेडलेस: क्रेडेन्शियल ठेवणारी 0600 फाइल"
 
-#: shared/verso-core/src/settings.rs:222
+#: shared/verso-core/src/settings.rs:224
 msgid "Never"
 msgstr "कधीही नाही"
 
-#: shared/verso-core/src/settings.rs:223
+#: shared/verso-core/src/settings.rs:225
 msgid "From 500 Items"
 msgstr "500 आयटमपासून"
 
-#: shared/verso-core/src/settings.rs:224
+#: shared/verso-core/src/settings.rs:226
 msgid "Always"
 msgstr "नेहमी"
 
-#: shared/verso-core/src/settings.rs:225
+#: shared/verso-core/src/settings.rs:227
 msgid "Year in the Name (2023 - Trip)"
 msgstr "नावात वर्ष (2023 - सहल)"
 
-#: shared/verso-core/src/settings.rs:226
+#: shared/verso-core/src/settings.rs:228
 msgid "Year Folders (2023/Trip)"
 msgstr "वर्षाचे फोल्डर (2023/सहल)"
 
-#: shared/verso-core/src/settings.rs:227
+#: shared/verso-core/src/settings.rs:229
 msgid "Name Only (Trip)"
 msgstr "फक्त नाव (सहल)"
 
-#: shared/verso-core/src/settings.rs:228
+#: shared/verso-core/src/settings.rs:230
 msgid "Date and Time Taken"
 msgstr "फोटो काढल्याची तारीख आणि वेळ"
 
-#: shared/verso-core/src/settings.rs:229
+#: shared/verso-core/src/settings.rs:231
 msgid "Original File Names"
 msgstr "मूळ फाइल नावे"
 
-#: shared/verso-core/src/settings.rs:230
+#: shared/verso-core/src/settings.rs:232
 msgid "Ask Each Time"
 msgstr "प्रत्येक वेळी विचारा"
 
-#: shared/verso-core/src/settings.rs:234
-#: shared/verso-core/src/settings.rs:254
+#: shared/verso-core/src/settings.rs:236
+#: shared/verso-core/src/settings.rs:256
 msgid "Verso"
 msgstr "Verso"
 
-#: shared/verso-core/src/settings.rs:235
+#: shared/verso-core/src/settings.rs:237
 msgid "Verso Drive in Files"
 msgstr "फाइल्स् मध्ये Verso Drive"
 
-#: shared/verso-core/src/settings.rs:236
+#: shared/verso-core/src/settings.rs:238
 msgid "Preferences"
 msgstr "प्राधान्ये"
 
-#: shared/verso-core/src/settings.rs:237
+#: shared/verso-core/src/settings.rs:239
 msgid "Mist"
 msgstr "धुके"
 
-#: shared/verso-core/src/settings.rs:238
+#: shared/verso-core/src/settings.rs:240
 msgid "Sand"
 msgstr "वाळू"
 
-#: shared/verso-core/src/settings.rs:239
+#: shared/verso-core/src/settings.rs:241
 msgid "Dark"
 msgstr "गडद"
 
-#: shared/verso-core/src/settings.rs:241
+#: shared/verso-core/src/settings.rs:243
 msgid "Frame"
 msgstr "फ्रेम"
 
-#: shared/verso-core/src/settings.rs:242
+#: shared/verso-core/src/settings.rs:244
 msgid "Slate"
 msgstr "स्लेट"
 
-#: shared/verso-core/src/settings.rs:243
+#: shared/verso-core/src/settings.rs:245
 msgid "Sky"
 msgstr "आकाश"
 

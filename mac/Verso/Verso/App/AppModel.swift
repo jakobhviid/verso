@@ -243,6 +243,8 @@ final class AccountServices {
     let placeVisits: PlaceVisits
     /// Verso's own notifications (the imports that ended), beside the server's in the bell.
     let versoNotifications: VersoNotifications
+    /// The account's smart albums, kept in iCloud and on the device rather than on the server.
+    let smartAlbums: SmartAlbums
     let pipeline: ImagePipeline
     private(set) var user: User?
     private(set) var features = ServerFeatures()
@@ -281,6 +283,7 @@ final class AccountServices {
         self.client = client
         self.placeVisits = PlaceVisits(account: client.apiURL.absoluteString + "|" + cacheUserID)
         self.versoNotifications = VersoNotifications(account: client.apiURL.absoluteString + "|" + cacheUserID)
+        self.smartAlbums = SmartAlbums(userID: cacheUserID)
         self.sharing = SharingModel(client: client)
         self.pipeline = ImagePipeline(client: client)
         self.upload = UploadQueue(client: client)

@@ -67,6 +67,12 @@ Problems in the Immich server itself belong to the Immich project:
   the next share; on the Mac the same, from its share picker, removed once the service chosen says it is done, and any
   left an hour later at the next share or launch. Create Link… and Add to Link… download nothing. A link makes its
   photos visible to anyone who has its address (and its password, where it has one) until it expires or is deleted.
+- **Smart albums,** once switched on and made: each one's name and rule (the words searched for, the people by their
+  Immich ids and names, the place, camera and dates, and the other filters), never photos. On Linux in
+  `~/.config/verso/gallery.json`; on the Mac, the iPhone and the iPad in the app's defaults and in iCloud's key-value
+  store, which Apple keeps with your iCloud account and brings to your other Apple devices signed in to it. They stay
+  after signing out, as recent searches do, and deleting a smart album deletes it from both. They are never sent to
+  your Immich server.
 - **Its network use:** it talks to the Immich server you sign in to, over https unless you choose otherwise: an
   address typed without `https://` or `http://` is tried with https, and with plain http after that only for a server
   on your local network and never after a certificate's error (on Linux, never), so nobody on the way can turn a
@@ -90,7 +96,9 @@ Problems in the Immich server itself belong to the Immich project:
   location also sends the words you type to Apple's maps (Linux searches through your Immich server). On the
   iPhone and the iPad, **Look Up Place Names with Apple Maps** (Account, On This iPhone; off until you switch it on)
   sends the location of each photo you open to Apple, to name the landmark or street in its title; off, places are named
-  from your Immich server alone, and photos in the Locked Folder are never looked up. Verso's rpm and deb look for a
+  from your Immich server alone, and photos in the Locked Folder are never looked up. With smart albums on, the Mac,
+  the iPhone and the iPad keep their rules in iCloud (above), through Apple's own syncing, which needs no connection of
+  Verso's. Verso's rpm and deb look for a
   newer release once a day (`updates.check`, Check for Updates in Preferences, on until you switch it off): the
   service reads `https://jakob.hviid.phd/verso/latest.json` (a beta's, `beta.json` beside it), sending nothing but the request and Verso's name and
   version as its User-Agent. An install by Homebrew, the tarball, the Flatpak or the AppImage never looks.

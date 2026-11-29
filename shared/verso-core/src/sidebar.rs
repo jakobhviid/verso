@@ -513,7 +513,7 @@ fn is_uuid(id: &str) -> bool {
 }
 
 /// A random UUID, as Foundation's `UUID().uuidString` writes one: version 4, upper-case.
-fn new_uuid() -> Option<String> {
+pub(crate) fn new_uuid() -> Option<String> {
     let mut bytes = [0u8; 16];
     getrandom::fill(&mut bytes).ok()?;
     bytes[6] = (bytes[6] & 0x0f) | 0x40;

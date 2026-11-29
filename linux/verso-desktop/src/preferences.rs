@@ -206,6 +206,7 @@ pub fn caption(setting: &Setting) -> Option<&'static str> {
     }
     match setting.key {
         "web.links" => Some(tr("Open photos, albums, people and places in Immich's web app in your browser, or copy their address.")),
+        "smart_albums.enabled" => Some(tr("Searches saved under a name, shown among the albums and filled again each time one opens. They are kept on this computer, not on your Immich server, so Immich's own apps don't show them.")),
         "crosslink.enabled" => Some(tr("Show photos, albums, people and places in other apps that take part, and show what they send in Verso.")),
         // Verso's own participants (`participants`), on its Crosslink page.
         "crosslink.gallery" => Some(tr("Other apps can show photos, albums, people and places in the gallery.")),
@@ -250,6 +251,8 @@ pub fn title(setting: &Setting) -> &'static str {
         // Verso's General, under App Icon (`APP_ICON_GROUP`).
         "app.icon" => return tr("Light Style"),
         "app.icon_dark" => return tr("Dark Style"),
+        // Verso's General, under Albums.
+        "smart_albums.enabled" => return tr("Smart Albums"),
         _ => {}
     }
     let rows = || PAGES.iter().flat_map(|page| page.groups).flat_map(|group| group.rows);
@@ -329,6 +332,11 @@ pub fn drive_name() -> &'static str {
     })
 }
 
+/// Whether the window shows smart albums (`smart_albums.enabled`), read from `config.toml` as it is now.
+pub fn smart_albums_on() -> bool {
+    current_value(setting("smart_albums.enabled")) == "true"
+}
+
 /// Store one value, comments in `config.toml` kept. The message says why when it is refused.
 pub fn store(key: &str, value: &str) -> Result<(), String> {
     let paths = Paths::from_environment();
@@ -362,6 +370,10 @@ pub fn change(key: &str, value: &str) -> Result<bool, String> {
         return Ok(false);
     }
     // The top bar icon's settings are read as they are needed, without a restart; its colour is drawn again at once.
+    // Smart albums are the window's alone: it shows them or not as its albums page next shows.
+    if key == "smart_albums.enabled" {
+        return Ok(false);
+    }
     if key.starts_with("tray.") {
         if key == "tray.colour" {
             refresh_tray_icon();

@@ -1,7 +1,9 @@
 //! Search, as the Mac gallery has it: words looked for in what photos show, file names, descriptions or the text in
 //! photos; filters (people, place, camera, dates, media type, not in an album, archived, favorites, rating) set in a
 //! sheet and shown as chips; the results' order; recent searches; and, with nothing to search for, a landing page
-//! with quick filters, the recent searches and the places in the library (`verso_desktop::search`).
+//! with quick filters, the recent searches and the places in the library (`verso_desktop::search`). With smart albums
+//! on (Preferences, General), Save as Smart Album keeps the search under a name; the same filters dialog edits a smart
+//! album's rules (`filters_dialog`).
 
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
@@ -11,6 +13,7 @@ use chrono::{Datelike, NaiveDate};
 use gtk::{gio, glib};
 use immich_api::{SuggestionKind, SuggestionQuery};
 use verso_core::grid_options::MediaType;
+use verso_core::smart_albums::Refused;
 use verso_desktop::images::Kind as ImageKind;
 use verso_desktop::library::{Source, Tile};
 use verso_desktop::search::{self, Filters, Mode, Order, Words};
@@ -23,6 +26,86 @@ use crate::pages::{self, Kind};
 use crate::window::Window;
 
 const MODES: [(Mode, &str); 4] = [(Mode::Context, "What Photos Show"), (Mode::FileName, "File Name"), (Mode::Description, "Description"), (Mode::Text, "Text in Photos")];
+
+/// A smart album's orders: newest first unless its rule says otherwise.
+const ORDERS: [(Order, &str); 3] = [(Order::NewestFirst, "Newest First"), (Order::OldestFirst, "Oldest First"), (Order::Default, "Default Order")];
+
+/// Where smart albums are kept, said where one is made.
+pub const KEPT_HERE: &str = "Smart albums are kept on this computer, not on your Immich server, so Immich's own apps don't show them.";
+
+/// What `filters_dialog` does with the filters chosen, and with a smart album's rule; true closes the dialog.
+pub type Apply = Rc<dyn Fn(Filters, Option<SmartRule>) -> bool>;
+
+/// A smart album's rule beyond its filters, as the filters dialog edits it: the album's id (none for a new one), its
+/// name, its words with where they are looked for, and its order.
+#[derive(Debug, Clone)]
+pub struct SmartRule {
+    pub id: Option<String>,
+    pub name: String,
+    pub mode: Mode,
+    pub text: String,
+    pub order: Order,
+}
+
+/// The rows above a smart album's filters.
+#[derive(Clone)]
+struct SmartRows {
+    name: adw::EntryRow,
+    text: adw::EntryRow,
+    mode: gtk::DropDown,
+    order: gtk::DropDown,
+}
+
+impl SmartRows {
+    /// The rule as the rows have it now, for the album of `rule`.
+    fn read(&self, rule: &SmartRule) -> SmartRule {
+        SmartRule {
+            id: rule.id.clone(),
+            name: self.name.text().trim().to_owned(),
+            mode: MODES.get(self.mode.selected() as usize).map_or(Mode::Context, |(mode, _)| *mode),
+            text: self.text.text().trim().to_owned(),
+            order: ORDERS.get(self.order.selected() as usize).map_or(Order::NewestFirst, |(order, _)| *order),
+        }
+    }
+}
+
+/// A smart album's name, words, where they are looked for and order, first on the filters dialog's page.
+fn smart_rule_rows(page: &adw::PreferencesPage, rule: &SmartRule) -> SmartRows {
+    let group = adw::PreferencesGroup::builder().title(tr("Smart Album")).build();
+    let name = adw::EntryRow::builder().title(tr("Name")).text(&rule.name).build();
+    let text = adw::EntryRow::builder().title(tr("Words to Look For")).text(&rule.text).build();
+    let mode = gtk::DropDown::from_strings(&MODES.iter().map(|(_, title)| tr(title)).collect::<Vec<_>>());
+    mode.set_selected(MODES.iter().position(|(known, _)| *known == rule.mode).unwrap_or(0) as u32);
+    mode.set_valign(gtk::Align::Center);
+    let mode_row = adw::ActionRow::builder().title(tr("Look In")).build();
+    mode_row.add_suffix(&mode);
+    let order = gtk::DropDown::from_strings(&ORDERS.iter().map(|(_, title)| tr(title)).collect::<Vec<_>>());
+    order.set_selected(ORDERS.iter().position(|(known, _)| *known == rule.order).unwrap_or(0) as u32);
+    order.set_valign(gtk::Align::Center);
+    let order_row = adw::ActionRow::builder().title(tr("Order")).build();
+    order_row.add_suffix(&order);
+    group.add(&name);
+    group.add(&text);
+    group.add(&mode_row);
+    group.add(&order_row);
+    page.add(&group);
+    SmartRows { name, text, mode, order }
+}
+
+/// Why a smart album was not saved, as a toast says it.
+pub fn refused(why: Refused) -> &'static str {
+    match why {
+        Refused::NoName => tr("Give the smart album a name"),
+        Refused::NothingToLookFor => tr("A smart album needs words or a filter to look for"),
+        Refused::Unknown => tr("The smart album is gone"),
+    }
+}
+
+/// The key the window keeps an account's searches and smart albums under: its folder's name in the cache, one per
+/// server and account (`Connection::account_key`).
+pub fn account_key(session: &crate::window::Session) -> String {
+    session.connection.cache_directory().file_name().map(|name| name.to_string_lossy().into_owned()).unwrap_or_default()
+}
 
 struct SearchPage {
     window: glib::WeakRef<Window>,
@@ -39,11 +122,13 @@ struct SearchPage {
     recent_group: gtk::Box,
     recent_menu: gio::Menu,
     note: gtk::Label,
+    /// Save as Smart Album, shown while there is a search and smart albums are on.
+    save: gtk::Button,
 }
 
 pub fn search_page(window: &Window) -> adw::NavigationPage {
     let Some(session) = window.session() else { return pages::message_page(tr("Search"), tr("Search"), "", "system-search-symbolic") };
-    let account = session.connection.cache_directory().file_name().map(|name| name.to_string_lossy().into_owned()).unwrap_or_default();
+    let account = account_key(&session);
     let entry = gtk::SearchEntry::builder().placeholder_text(tr("Search your library")).hexpand(true).build();
     let modes = gtk::DropDown::from_strings(&MODES.iter().map(|(_, title)| tr(title)).collect::<Vec<_>>());
     modes.set_tooltip_text(Some(tr("Search In")));
@@ -61,6 +146,8 @@ pub fn search_page(window: &Window) -> adw::NavigationPage {
     header.pack_end(&recent_button);
     header.pack_end(&order_button);
     header.pack_end(&filters_button);
+    let save = gtk::Button::builder().icon_name("folder-saved-search-symbolic").tooltip_text(tr("Save as Smart Album…")).visible(false).build();
+    header.pack_end(&save);
 
     let chips = gtk::FlowBox::builder().selection_mode(gtk::SelectionMode::None).column_spacing(6).row_spacing(6).max_children_per_line(30).halign(gtk::Align::Start).hexpand(true).build();
     let clear = gtk::Button::builder().label(tr("Clear Filters")).css_classes(["flat"]).valign(gtk::Align::Center).build();
@@ -100,6 +187,7 @@ pub fn search_page(window: &Window) -> adw::NavigationPage {
         recent_group,
         recent_menu,
         note,
+        save: save.clone(),
     });
 
     let weak_window = window.downgrade();
@@ -160,6 +248,12 @@ pub fn search_page(window: &Window) -> adw::NavigationPage {
     modes.connect_selected_notify(move |_| {
         if let Some(state) = weak.upgrade() {
             state.run(false);
+        }
+    });
+    let weak = Rc::downgrade(&state);
+    save.connect_clicked(move |_| {
+        if let Some(state) = weak.upgrade() {
+            state.save_as_smart_album();
         }
     });
     let weak = Rc::downgrade(&state);
@@ -250,7 +344,9 @@ impl SearchPage {
         let order = self.order.get();
         self.note.set_visible(order != Order::Default && self.mode() == Mode::Context && !text.is_empty());
         self.note.set_label(tr("Sorted by date: the best 250 matches."));
-        match search::source(self.mode(), &text, &filters, order) {
+        let source = search::source(self.mode(), &text, &filters, order);
+        self.save.set_visible(source.is_some() && verso_desktop::preferences::smart_albums_on());
+        match source {
             Some(source) => {
                 if remember && !text.is_empty() {
                     search::remember(settings::shared(), &self.account, Words { mode: self.mode(), text });
@@ -261,6 +357,24 @@ impl SearchPage {
             }
             None => self.stack.set_visible_child_name("landing"),
         }
+    }
+
+    /// Keep the search shown as a smart album, under a name asked for: newest first, unless an order was chosen.
+    fn save_as_smart_album(self: &Rc<Self>) {
+        let Some(window) = self.window.upgrade() else { return };
+        let order = match self.order.get() {
+            Order::Default => Order::NewestFirst,
+            chosen => chosen,
+        };
+        let rule = search::rule(self.mode(), &self.entry.text(), &self.filters.borrow(), order);
+        let (account, weak_window) = (self.account.clone(), window.downgrade());
+        crate::dialogs::ask_text_explained(&window, tr("Save as Smart Album"), Some(tr(KEPT_HERE)), tr("Name"), "", tr("Save"), move |name| {
+            let Some(window) = weak_window.upgrade() else { return };
+            match search::save_smart_album(settings::shared(), &account, None, &name, rule.clone()) {
+                Ok(_) => window.toast(&tr("“{name}” is among your albums").replace("{name}", name.trim())),
+                Err(why) => window.toast(refused(why)),
+            }
+        });
     }
 
     fn search_again(self: &Rc<Self>, mode: Mode, text: &str) {
@@ -351,231 +465,256 @@ impl SearchPage {
         });
     }
 
-    /// The filter sheet: changes apply when Search is pressed.
+    /// The filters dialog for this search: Search applies its filters.
     fn edit_filters(self: &Rc<Self>) {
         let Some(window) = self.window.upgrade() else { return };
-        let Some(session) = window.session() else { return };
-        let draft = Rc::new(RefCell::new(self.filters.borrow().clone()));
-        let page = adw::PreferencesPage::new();
-
-        // People: faces to pick, narrowed by name. A library can name hundreds: the first twelve show, in Immich's
-        // order (favorites, then those in the most photos), with any already picked, and Show All unfolds the rest;
-        // a name typed finds anyone. Only the faces shown are made, so their pictures are read as they show.
-        let people_group = adw::PreferencesGroup::builder().title(tr("People")).build();
-        let people_filter = gtk::SearchEntry::builder().placeholder_text(tr("Filter people by name")).build();
-        let people = gtk::FlowBox::builder().selection_mode(gtk::SelectionMode::None).max_children_per_line(8).column_spacing(6).row_spacing(6).build();
-        let more = gtk::Button::builder().css_classes(["flat"]).halign(gtk::Align::Center).margin_top(6).visible(false).build();
-        people_group.add(&people_filter);
-        people_group.add(&people);
-        people_group.add(&more);
-        page.add(&people_group);
-        let everyone: Rc<RefCell<Vec<immich_api::Person>>> = Rc::default();
-        let unfolded = Rc::new(Cell::new(false));
-        let show_people: Rc<dyn Fn()> = {
-            let (weak_people, weak_more, weak_filter) = (people.downgrade(), more.downgrade(), people_filter.downgrade());
-            let (everyone, unfolded, chosen, textures) = (everyone.clone(), unfolded.clone(), draft.clone(), session.textures.clone());
-            Rc::new(move || {
-                let (Some(people), Some(more), Some(filter)) = (weak_people.upgrade(), weak_more.upgrade(), weak_filter.upgrade()) else { return };
-                people.remove_all();
-                let everyone = everyone.borrow();
-                let wanted = filter.text().to_lowercase();
-                let picked = |id: &str| chosen.borrow().people.iter().any(|(known, _)| known == id);
-                for person in people_shown(&everyone, &wanted, unfolded.get(), picked) {
-                    people.append(&person_toggle(person, &chosen, &textures));
-                }
-                more.set_visible(wanted.is_empty() && everyone.len() > FIRST_PEOPLE);
-                more.set_label(&if unfolded.get() { tr("Show Fewer").to_owned() } else { tr("Show All {count} People").replace("{count}", &everyone.len().to_string()) });
-            })
-        };
-        let again = show_people.clone();
-        people_filter.connect_search_changed(move |_| again());
-        let (again, flip) = (show_people.clone(), unfolded.clone());
-        more.connect_clicked(move |_| {
-            flip.set(!flip.get());
-            again();
+        let weak = Rc::downgrade(self);
+        let apply: Apply = Rc::new(move |filters, _| {
+            if let Some(state) = weak.upgrade() {
+                state.filters.replace(filters);
+                state.run(false);
+            }
+            true
         });
-        let client = session.connection.client.clone();
-        crate::tasks::run(async move { client.people().await.map_err(|error| verso_desktop::errors::said(&error)) }, move |outcome| {
-            let Ok(found) = outcome else { return };
-            everyone.replace(found.into_iter().filter(|person| !person.name.is_empty() && !person.is_hidden).collect());
-            show_people();
-        });
+        filters_dialog(&window, self.filters.borrow().clone(), None, apply);
+    }
+}
 
-        // Place and camera: each list narrowed by the one above it.
-        let place = adw::PreferencesGroup::builder().title(tr("Location")).build();
-        let camera = adw::PreferencesGroup::builder().title(tr("Camera")).build();
-        let rows: Vec<(adw::ComboRow, SuggestionKind)> = vec![
-            (combo(tr("Country")), SuggestionKind::Country),
-            (combo(tr("State")), SuggestionKind::State),
-            (combo(tr("City")), SuggestionKind::City),
-            (combo(tr("Make")), SuggestionKind::CameraMake),
-            (combo(tr("Model")), SuggestionKind::CameraModel),
-            (combo(tr("Lens")), SuggestionKind::LensModel),
-        ];
-        for (index, (row, _)) in rows.iter().enumerate() {
-            if index < 3 { place.add(row) } else { camera.add(row) }
-        }
-        page.add(&place);
-        page.add(&camera);
-        let rows = Rc::new(rows);
-        let filling = Rc::new(Cell::new(false));
-        for index in 0..rows.len() {
-            self.fill_suggestions(&rows, index, &draft, &filling);
-            let (all, chosen, filling, weak) = (rows.clone(), draft.clone(), filling.clone(), Rc::downgrade(self));
-            rows[index].0.connect_selected_notify(move |row| {
-                if filling.get() {
-                    return;
-                }
-                let value = combo_value(row);
-                {
-                    let mut draft = chosen.borrow_mut();
-                    match all[index].1 {
-                        SuggestionKind::Country => {
-                            draft.country = value;
-                            draft.state = None;
-                            draft.city = None;
-                        }
-                        SuggestionKind::State => {
-                            draft.state = value;
-                            draft.city = None;
-                        }
-                        SuggestionKind::City => draft.city = value,
-                        SuggestionKind::CameraMake => {
-                            draft.make = value;
-                            draft.model = None;
-                            draft.lens = None;
-                        }
-                        SuggestionKind::CameraModel => {
-                            draft.model = value;
-                            draft.lens = None;
-                        }
-                        _ => draft.lens = value,
+/// The filters dialog: changes apply when Search (or, for a smart album, Save) is pressed, and `apply` says whether
+/// the dialog closes. For a smart album (`smart`) it has the album's name, its words with where they are looked for,
+/// and its order above the filters, and says under them where smart albums are kept.
+pub fn filters_dialog(window: &Window, filters: Filters, smart: Option<SmartRule>, apply: Apply) {
+    let Some(session) = window.session() else { return };
+    let draft = Rc::new(RefCell::new(filters));
+    let page = adw::PreferencesPage::new();
+    let smart_rows = smart.as_ref().map(|rule| smart_rule_rows(&page, rule));
+
+    // People: faces to pick, narrowed by name. A library can name hundreds: the first twelve show, in Immich's
+    // order (favorites, then those in the most photos), with any already picked, and Show All unfolds the rest;
+    // a name typed finds anyone. Only the faces shown are made, so their pictures are read as they show.
+    let people_group = adw::PreferencesGroup::builder().title(tr("People")).build();
+    let people_filter = gtk::SearchEntry::builder().placeholder_text(tr("Filter people by name")).build();
+    let people = gtk::FlowBox::builder().selection_mode(gtk::SelectionMode::None).max_children_per_line(8).column_spacing(6).row_spacing(6).build();
+    let more = gtk::Button::builder().css_classes(["flat"]).halign(gtk::Align::Center).margin_top(6).visible(false).build();
+    people_group.add(&people_filter);
+    people_group.add(&people);
+    people_group.add(&more);
+    page.add(&people_group);
+    let everyone: Rc<RefCell<Vec<immich_api::Person>>> = Rc::default();
+    let unfolded = Rc::new(Cell::new(false));
+    let show_people: Rc<dyn Fn()> = {
+        let (weak_people, weak_more, weak_filter) = (people.downgrade(), more.downgrade(), people_filter.downgrade());
+        let (everyone, unfolded, chosen, textures) = (everyone.clone(), unfolded.clone(), draft.clone(), session.textures.clone());
+        Rc::new(move || {
+            let (Some(people), Some(more), Some(filter)) = (weak_people.upgrade(), weak_more.upgrade(), weak_filter.upgrade()) else { return };
+            people.remove_all();
+            let everyone = everyone.borrow();
+            let wanted = filter.text().to_lowercase();
+            let picked = |id: &str| chosen.borrow().people.iter().any(|(known, _)| known == id);
+            for person in people_shown(&everyone, &wanted, unfolded.get(), picked) {
+                people.append(&person_toggle(person, &chosen, &textures));
+            }
+            more.set_visible(wanted.is_empty() && everyone.len() > FIRST_PEOPLE);
+            more.set_label(&if unfolded.get() { tr("Show Fewer").to_owned() } else { tr("Show All {count} People").replace("{count}", &everyone.len().to_string()) });
+        })
+    };
+    let again = show_people.clone();
+    people_filter.connect_search_changed(move |_| again());
+    let (again, flip) = (show_people.clone(), unfolded.clone());
+    more.connect_clicked(move |_| {
+        flip.set(!flip.get());
+        again();
+    });
+    let client = session.connection.client.clone();
+    crate::tasks::run(async move { client.people().await.map_err(|error| verso_desktop::errors::said(&error)) }, move |outcome| {
+        let Ok(found) = outcome else { return };
+        everyone.replace(found.into_iter().filter(|person| !person.name.is_empty() && !person.is_hidden).collect());
+        show_people();
+    });
+
+    // Place and camera: each list narrowed by the one above it.
+    let place = adw::PreferencesGroup::builder().title(tr("Location")).build();
+    let camera = adw::PreferencesGroup::builder().title(tr("Camera")).build();
+    let rows: Vec<(adw::ComboRow, SuggestionKind)> = vec![
+        (combo(tr("Country")), SuggestionKind::Country),
+        (combo(tr("State")), SuggestionKind::State),
+        (combo(tr("City")), SuggestionKind::City),
+        (combo(tr("Make")), SuggestionKind::CameraMake),
+        (combo(tr("Model")), SuggestionKind::CameraModel),
+        (combo(tr("Lens")), SuggestionKind::LensModel),
+    ];
+    for (index, (row, _)) in rows.iter().enumerate() {
+        if index < 3 { place.add(row) } else { camera.add(row) }
+    }
+    page.add(&place);
+    page.add(&camera);
+    let rows = Rc::new(rows);
+    let filling = Rc::new(Cell::new(false));
+    for index in 0..rows.len() {
+        fill_suggestions(window, &rows, index, &draft, &filling);
+        let (all, chosen, filling, weak_window) = (rows.clone(), draft.clone(), filling.clone(), window.downgrade());
+        rows[index].0.connect_selected_notify(move |row| {
+            if filling.get() {
+                return;
+            }
+            let value = combo_value(row);
+            {
+                let mut draft = chosen.borrow_mut();
+                match all[index].1 {
+                    SuggestionKind::Country => {
+                        draft.country = value;
+                        draft.state = None;
+                        draft.city = None;
                     }
-                }
-                // Those below it list again, within the new choice.
-                let Some(state) = weak.upgrade() else { return };
-                let below: &[usize] = match index {
-                    0 => &[1, 2],
-                    1 => &[2],
-                    3 => &[4, 5],
-                    4 => &[5],
-                    _ => &[],
-                };
-                for lower in below {
-                    state.fill_suggestions(&all, *lower, &chosen, &filling);
-                }
-            });
-        }
-
-        // Dates.
-        let dates = adw::PreferencesGroup::builder().title(tr("Date Taken")).build();
-        dates.add(&date_row(tr("After"), draft.clone(), |filters| &mut filters.taken_after));
-        dates.add(&date_row(tr("Before"), draft.clone(), |filters| &mut filters.taken_before));
-        page.add(&dates);
-
-        // What to show.
-        let display = adw::PreferencesGroup::builder().title(tr("Display")).build();
-        let media = adw::ComboRow::builder().title(tr("Media Type")).model(&gtk::StringList::new(&[tr("All"), tr("Photos"), tr("Videos")])).build();
-        media.set_selected(MediaType::ALL.iter().position(|kind| *kind == draft.borrow().media_type).unwrap_or(0) as u32);
-        let chosen = draft.clone();
-        media.connect_selected_notify(move |row| chosen.borrow_mut().media_type = MediaType::ALL.get(row.selected() as usize).copied().unwrap_or_default());
-        display.add(&media);
-        let switch = |title: &str, value: bool, set: fn(&mut Filters, bool)| {
-            let row = adw::SwitchRow::builder().title(title).active(value).build();
-            let chosen = draft.clone();
-            row.connect_active_notify(move |row| set(&mut chosen.borrow_mut(), row.is_active()));
-            row
-        };
-        let current = draft.borrow().clone();
-        display.add(&switch(tr("Not in an Album"), current.not_in_album, |filters, on| filters.not_in_album = on));
-        display.add(&switch(tr("Archived"), current.archived, |filters, on| filters.archived = on));
-        display.add(&switch(tr("Favorites"), current.favorites, |filters, on| filters.favorites = on));
-        let stars: Vec<String> = std::iter::once(tr("Any").to_owned()).chain((1..=5).map(|count| tr("{count} Stars").replace("{count}", &count.to_string()))).collect();
-        let rating = adw::ComboRow::builder().title(tr("Rating")).model(&gtk::StringList::new(&stars.iter().map(String::as_str).collect::<Vec<_>>())).build();
-        rating.set_selected(u32::from(current.rating.unwrap_or(0)));
-        let chosen = draft.clone();
-        rating.connect_selected_notify(move |row| chosen.borrow_mut().rating = Some(row.selected() as u8).filter(|stars| *stars > 0));
-        display.add(&rating);
-        page.add(&display);
-
-        let reset = adw::ButtonRow::builder().title(tr("Reset Filters")).build();
-        let reset_group = adw::PreferencesGroup::new();
-        reset_group.add(&reset);
-        page.add(&reset_group);
-
-        let cancel = gtk::Button::with_label(tr("Cancel"));
-        let apply = gtk::Button::builder().label(tr("Search")).css_classes(["suggested-action"]).build();
-        let header = adw::HeaderBar::builder().show_start_title_buttons(false).show_end_title_buttons(false).build();
-        header.pack_start(&cancel);
-        header.pack_end(&apply);
-        let toolbar = adw::ToolbarView::new();
-        toolbar.add_top_bar(&header);
-        toolbar.set_content(Some(&page));
-        let dialog = adw::Dialog::builder().title(tr("Search Filters")).content_width(560).content_height(720).child(&toolbar).build();
-        let weak_dialog = dialog.downgrade();
-        cancel.connect_clicked(move |_| {
-            if let Some(dialog) = weak_dialog.upgrade() {
-                dialog.close();
-            }
-        });
-        let (weak_dialog, weak, chosen) = (dialog.downgrade(), Rc::downgrade(self), draft.clone());
-        reset.connect_activated(move |_| {
-            chosen.replace(Filters::default());
-            if let (Some(dialog), Some(state)) = (weak_dialog.upgrade(), weak.upgrade()) {
-                dialog.close();
-                state.filters.replace(Filters::default());
-                state.edit_filters();
-            }
-        });
-        let (weak_dialog, weak) = (dialog.downgrade(), Rc::downgrade(self));
-        apply.connect_clicked(move |_| {
-            let (Some(dialog), Some(state)) = (weak_dialog.upgrade(), weak.upgrade()) else { return };
-            let chosen = draft.borrow().clone();
-            if let (Some(after), Some(before)) = (chosen.taken_after, chosen.taken_before) {
-                if after > before {
-                    if let Some(window) = state.window.upgrade() {
-                        window.toast(tr("“After” is later than “Before”"));
+                    SuggestionKind::State => {
+                        draft.state = value;
+                        draft.city = None;
                     }
-                    return;
+                    SuggestionKind::City => draft.city = value,
+                    SuggestionKind::CameraMake => {
+                        draft.make = value;
+                        draft.model = None;
+                        draft.lens = None;
+                    }
+                    SuggestionKind::CameraModel => {
+                        draft.model = value;
+                        draft.lens = None;
+                    }
+                    _ => draft.lens = value,
                 }
             }
-            state.filters.replace(chosen);
+            // Those below it list again, within the new choice.
+            let Some(window) = weak_window.upgrade() else { return };
+            let below: &[usize] = match index {
+                0 => &[1, 2],
+                1 => &[2],
+                3 => &[4, 5],
+                4 => &[5],
+                _ => &[],
+            };
+            for lower in below {
+                fill_suggestions(&window, &all, *lower, &chosen, &filling);
+            }
+        });
+    }
+
+    // Dates.
+    let dates = adw::PreferencesGroup::builder().title(tr("Date Taken")).build();
+    dates.add(&date_row(tr("After"), draft.clone(), |filters| &mut filters.taken_after));
+    dates.add(&date_row(tr("Before"), draft.clone(), |filters| &mut filters.taken_before));
+    page.add(&dates);
+
+    // What to show.
+    let display = adw::PreferencesGroup::builder().title(tr("Display")).build();
+    let media = adw::ComboRow::builder().title(tr("Media Type")).model(&gtk::StringList::new(&[tr("All"), tr("Photos"), tr("Videos")])).build();
+    media.set_selected(MediaType::ALL.iter().position(|kind| *kind == draft.borrow().media_type).unwrap_or(0) as u32);
+    let chosen = draft.clone();
+    media.connect_selected_notify(move |row| chosen.borrow_mut().media_type = MediaType::ALL.get(row.selected() as usize).copied().unwrap_or_default());
+    display.add(&media);
+    let switch = |title: &str, value: bool, set: fn(&mut Filters, bool)| {
+        let row = adw::SwitchRow::builder().title(title).active(value).build();
+        let chosen = draft.clone();
+        row.connect_active_notify(move |row| set(&mut chosen.borrow_mut(), row.is_active()));
+        row
+    };
+    let current = draft.borrow().clone();
+    display.add(&switch(tr("Not in an Album"), current.not_in_album, |filters, on| filters.not_in_album = on));
+    display.add(&switch(tr("Archived"), current.archived, |filters, on| filters.archived = on));
+    display.add(&switch(tr("Favorites"), current.favorites, |filters, on| filters.favorites = on));
+    let stars: Vec<String> = std::iter::once(tr("Any").to_owned()).chain((1..=5).map(|count| tr("{count} Stars").replace("{count}", &count.to_string()))).collect();
+    let rating = adw::ComboRow::builder().title(tr("Rating")).model(&gtk::StringList::new(&stars.iter().map(String::as_str).collect::<Vec<_>>())).build();
+    rating.set_selected(u32::from(current.rating.unwrap_or(0)));
+    let chosen = draft.clone();
+    rating.connect_selected_notify(move |row| chosen.borrow_mut().rating = Some(row.selected() as u8).filter(|stars| *stars > 0));
+    display.add(&rating);
+    page.add(&display);
+
+    let reset = adw::ButtonRow::builder().title(tr("Reset Filters")).build();
+    let reset_group = adw::PreferencesGroup::new();
+    reset_group.add(&reset);
+    page.add(&reset_group);
+    // Where they are kept, under the rules where a smart album is made.
+    if smart.is_some() {
+        page.add(&adw::PreferencesGroup::builder().description(tr(KEPT_HERE)).build());
+    }
+
+    let cancel = gtk::Button::with_label(tr("Cancel"));
+    let done = gtk::Button::builder().label(if smart.is_some() { tr("Save") } else { tr("Search") }).css_classes(["suggested-action"]).build();
+    let header = adw::HeaderBar::builder().show_start_title_buttons(false).show_end_title_buttons(false).build();
+    header.pack_start(&cancel);
+    header.pack_end(&done);
+    let toolbar = adw::ToolbarView::new();
+    toolbar.add_top_bar(&header);
+    toolbar.set_content(Some(&page));
+    let title = match &smart {
+        None => tr("Search Filters"),
+        Some(rule) if rule.id.is_none() => tr("New Smart Album"),
+        Some(_) => tr("Edit Smart Album"),
+    };
+    let dialog = adw::Dialog::builder().title(title).content_width(560).content_height(720).child(&toolbar).build();
+    let weak_dialog = dialog.downgrade();
+    cancel.connect_clicked(move |_| {
+        if let Some(dialog) = weak_dialog.upgrade() {
             dialog.close();
-            state.run(false);
-        });
-        dialog.present(Some(&window));
-    }
-
-    /// List the values a row offers, within those chosen above it, and show its own choice.
-    fn fill_suggestions(&self, rows: &Rc<Vec<(adw::ComboRow, SuggestionKind)>>, index: usize, draft: &Rc<RefCell<Filters>>, filling: &Rc<Cell<bool>>) {
-        let Some(session) = self.window.upgrade().and_then(|window| window.session()) else { return };
-        let filters = draft.borrow().clone();
-        let kind = rows[index].1.clone();
-        let query = SuggestionQuery { kind: kind.clone(), country: filters.country.clone(), state: filters.state.clone(), camera_make: filters.make.clone(), camera_model: filters.model.clone() };
-        let chosen = match kind {
-            SuggestionKind::Country => filters.country,
-            SuggestionKind::State => filters.state,
-            SuggestionKind::City => filters.city,
-            SuggestionKind::CameraMake => filters.make,
-            SuggestionKind::CameraModel => filters.model,
-            _ => filters.lens,
-        };
-        let (client, weak_row, filling) = (session.connection.client.clone(), rows[index].0.downgrade(), filling.clone());
-        crate::tasks::run(async move { client.suggestions(&query).await.unwrap_or_default() }, move |mut values| {
-            let Some(row) = weak_row.upgrade() else { return };
-            values.retain(|value| !value.is_empty());
-            values.sort_by_key(|value| value.to_lowercase());
-            let mut shown: Vec<String> = vec![tr("Any").to_owned()];
-            shown.extend(values);
-            if let Some(chosen) = chosen.as_ref().filter(|chosen| !shown.contains(chosen)) {
-                shown.push(chosen.clone());
+        }
+    });
+    // The dialog again, its filters cleared and its smart album's rows as they are now.
+    let (weak_dialog, weak_window, again, smart_again) = (dialog.downgrade(), window.downgrade(), apply.clone(), smart_rows.clone());
+    let kept_smart = smart.clone();
+    reset.connect_activated(move |_| {
+        if let (Some(dialog), Some(window)) = (weak_dialog.upgrade(), weak_window.upgrade()) {
+            dialog.close();
+            let smart = smart_again.as_ref().zip(kept_smart.as_ref()).map(|(rows, rule)| rows.read(rule));
+            filters_dialog(&window, Filters::default(), smart, again.clone());
+        }
+    });
+    let (weak_dialog, weak_window) = (dialog.downgrade(), window.downgrade());
+    done.connect_clicked(move |_| {
+        let (Some(dialog), Some(window)) = (weak_dialog.upgrade(), weak_window.upgrade()) else { return };
+        let chosen = draft.borrow().clone();
+        if let (Some(after), Some(before)) = (chosen.taken_after, chosen.taken_before) {
+            if after > before {
+                window.toast(tr("“After” is later than “Before”"));
+                return;
             }
-            filling.set(true);
-            row.set_model(Some(&gtk::StringList::new(&shown.iter().map(String::as_str).collect::<Vec<_>>())));
-            row.set_selected(chosen.and_then(|chosen| shown.iter().position(|value| *value == chosen)).unwrap_or(0) as u32);
-            filling.set(false);
-        });
-    }
+        }
+        let rule = smart_rows.as_ref().zip(smart.as_ref()).map(|(rows, rule)| rows.read(rule));
+        if apply(chosen, rule) {
+            dialog.close();
+        }
+    });
+    dialog.present(Some(window));
+}
+
+/// List the values a row offers, within those chosen above it, and show its own choice.
+fn fill_suggestions(window: &Window, rows: &Rc<Vec<(adw::ComboRow, SuggestionKind)>>, index: usize, draft: &Rc<RefCell<Filters>>, filling: &Rc<Cell<bool>>) {
+    let Some(session) = window.session() else { return };
+    let filters = draft.borrow().clone();
+    let kind = rows[index].1.clone();
+    let query = SuggestionQuery { kind: kind.clone(), country: filters.country.clone(), state: filters.state.clone(), camera_make: filters.make.clone(), camera_model: filters.model.clone() };
+    let chosen = match kind {
+        SuggestionKind::Country => filters.country,
+        SuggestionKind::State => filters.state,
+        SuggestionKind::City => filters.city,
+        SuggestionKind::CameraMake => filters.make,
+        SuggestionKind::CameraModel => filters.model,
+        _ => filters.lens,
+    };
+    let (client, weak_row, filling) = (session.connection.client.clone(), rows[index].0.downgrade(), filling.clone());
+    crate::tasks::run(async move { client.suggestions(&query).await.unwrap_or_default() }, move |mut values| {
+        let Some(row) = weak_row.upgrade() else { return };
+        values.retain(|value| !value.is_empty());
+        values.sort_by_key(|value| value.to_lowercase());
+        let mut shown: Vec<String> = vec![tr("Any").to_owned()];
+        shown.extend(values);
+        if let Some(chosen) = chosen.as_ref().filter(|chosen| !shown.contains(chosen)) {
+            shown.push(chosen.clone());
+        }
+        filling.set(true);
+        row.set_model(Some(&gtk::StringList::new(&shown.iter().map(String::as_str).collect::<Vec<_>>())));
+        row.set_selected(chosen.and_then(|chosen| shown.iter().position(|value| *value == chosen)).unwrap_or(0) as u32);
+        filling.set(false);
+    });
 }
 
 fn combo(title: &str) -> adw::ComboRow {

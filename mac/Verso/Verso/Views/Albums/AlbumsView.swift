@@ -15,6 +15,13 @@ struct AlbumsView: View {
     @State private var cardZoom = CardZoom()
     @State private var listSelection: Set<Album.ID> = []
     @Environment(PageNavigation.self) private var navigation
+    @AppStorage(SmartAlbums.enabledKey) private var smartAlbumsOn = false
+    /// New Smart Album's sheet, or a smart album's to edit.
+    @State private var smartDraft: SmartAlbumDraft?
+    @State private var deletingSmart: SmartAlbum?
+
+    /// The smart albums, first on the page, while Settings shows them.
+    private var smart: [SmartAlbum] { smartAlbumsOn ? session.services.smartAlbums.albums : [] }
 
     /// The album cards at each size.
     private static let cards = CardLayout(widths: [200, 240, 300, 370, 450])
@@ -25,8 +32,11 @@ struct AlbumsView: View {
 
     var body: some View {
         let groups = arrangement.groups(session.albums, userID: session.user?.id)
+        let smart = self.smart
         Group {
-            if groups.isEmpty && !session.albums.isEmpty {
+            if groups.isEmpty && !smart.isEmpty {
+                covers(groups, smart: smart)
+            } else if groups.isEmpty && !session.albums.isEmpty {
                 ContentUnavailableView {
                     Label("No Matching Albums", systemImage: "line.3.horizontal.decrease.circle")
                 } description: {
@@ -38,14 +48,30 @@ struct AlbumsView: View {
                 ContentUnavailableView("No Albums", systemImage: "rectangle.stack",
                                        description: Text("Albums you create or that are shared with you appear here."))
             } else if viewMode == .list {
-                list(groups)
+                VStack(spacing: 0) {
+                    smartStrip(smart)
+                    list(groups)
+                }
             } else {
-                covers(groups)
+                covers(groups, smart: smart)
             }
         }
         .navigationTitle("Albums")
         .navigationDestination(for: Album.self) { album in
             AlbumDetailView(id: album.id)
+        }
+        .navigationDestination(for: SmartAlbumLink.self) { link in
+            SmartAlbumView(id: link.id)
+        }
+        .sheet(item: $smartDraft) { draft in
+            SmartAlbumEditor(draft: draft) { saved in
+                if draft.albumID == nil { navigation.open(SmartAlbumLink(id: saved.id)) }
+            }
+        }
+        .confirmationDialog("Delete “\(deletingSmart?.name ?? "")”?", isPresented: deletingSmartShown, titleVisibility: .visible, presenting: deletingSmart) { album in
+            Button("Delete Smart Album", role: .destructive) { session.services.smartAlbums.delete(album.id) }
+        } message: { _ in
+            Text("The smart album goes from your Apple devices. The photos it shows stay in your library.")
         }
         .pageToolbar("albums") {
             ToolbarItem(id: "show", placement: .principal) {
@@ -59,18 +85,69 @@ struct AlbumsView: View {
                 Button { session.albumActions.newAlbum() } label: { Label("New Album", systemImage: "rectangle.stack.badge.plus") }
                     .help("New Album")
             }
+            if smartAlbumsOn {
+                ToolbarItem(id: "newSmartAlbum") {
+                    Button { smartDraft = SmartAlbumDraft() } label: { Label("New Smart Album", systemImage: "gearshape") }
+                        .help("New Smart Album")
+                }
+            }
         }
         .cardSizeCommands(viewMode == .cover ? $cardSize : nil, zoom: cardZoom)
         .task { await session.reloadAlbums() }
     }
 
-    private func covers(_ groups: [AlbumsGroup]) -> some View {
+    private var deletingSmartShown: Binding<Bool> {
+        Binding(get: { deletingSmart != nil }, set: { shown in if !shown { deletingSmart = nil } })
+    }
+
+    /// A smart album's menu, on its card and its button: open it, edit its name and rules, or delete it.
+    @ViewBuilder private func smartMenu(_ album: SmartAlbum) -> some View {
+        Button("Open") { navigation.open(SmartAlbumLink(id: album.id)) }
+        Button("Edit Smart Album…") { smartDraft = SmartAlbumDraft(editing: album) }
+        Divider()
+        Button("Delete Smart Album…", role: .destructive) { deletingSmart = album }
+    }
+
+    /// The list's smart albums, above it: a button each, as the list has no cards.
+    @ViewBuilder private func smartStrip(_ smart: [SmartAlbum]) -> some View {
+        if !smart.isEmpty {
+            ScrollView(.horizontal) {
+                HStack(spacing: 8) {
+                    Text("Smart Albums").font(.headline)
+                    ForEach(smart) { album in
+                        Button { navigation.open(SmartAlbumLink(id: album.id)) } label: { Label(album.name, systemImage: "gearshape") }
+                            .buttonStyle(.bordered)
+                            .help(album.summary)
+                            .contextMenu { smartMenu(album) }
+                    }
+                }
+                .padding(.horizontal, 16).padding(.vertical, 8)
+            }
+            Divider()
+        }
+    }
+
+    private func covers(_ groups: [AlbumsGroup], smart: [SmartAlbum]) -> some View {
         // Which groups are collapsed, kept for each grouping as Immich keeps them ({"Year": ["year-2024"]}).
         let grouping = arrangement.effectiveGroupBy.rawValue
         let collapsed = Set(albumsCollapsed(stored: collapsedGroups, groupBy: grouping))
         return ScrollView {
             // Cards at every size, as on the iPhone.
             LazyVGrid(columns: Self.cards.columns(cardSize), spacing: 24, pinnedViews: [.sectionHeaders]) {
+                if !smart.isEmpty {
+                    Section {
+                        ForEach(smart) { album in
+                            SmartAlbumCard(album: album)
+                                .onTapGesture { navigation.open(SmartAlbumLink(id: album.id)) }
+                                .accessibilityAddTraits(.isButton)
+                                .accessibilityAction { navigation.open(SmartAlbumLink(id: album.id)) }
+                                .contextMenu { smartMenu(album) }
+                        }
+                    } header: {
+                        SectionHeader(title: String(localized: "Smart Albums"), count: smart.count)
+                            .padding(.horizontal, -10)
+                    }
+                }
                 ForEach(groups) { group in
                     let isCollapsed = collapsed.contains(group.id)
                     Section {

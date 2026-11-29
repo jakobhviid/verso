@@ -1,7 +1,9 @@
 //! The Albums page, as Immich's web app and the Mac gallery have it: all albums, your own or the shared ones (a switch
 //! in the header); as cards (`cards`: some of its photos, how many and the years they span, its description over
 //! them on hover, whom it is shared with, a globe for a public link) or a list; cards grouped by year or owner, each group
-//! folding away; sorted by one of six keys. The choices are remembered (`verso_desktop::albums`).
+//! folding away; sorted by one of six keys. The choices are remembered (`verso_desktop::albums`). With smart albums on
+//! (Preferences, General), the smart albums come first, each a search kept on this computer under a name and run as
+//! it opens (`smart_album_page`), with New Smart Album in the header.
 
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
@@ -10,13 +12,20 @@ use adw::prelude::*;
 use gtk::{gio, glib};
 use immich_api::{Album, AlbumRole, AssetQuery};
 use verso_core::albums::{is_ascending, order_code, Arrangement, Filter, GroupBy, Header, SortBy, View};
+use verso_core::smart_albums::SmartAlbum;
+use verso_desktop::library::Source;
+use verso_desktop::search::{self as searching, Filters, Mode, Order};
 use verso_desktop::{albums, settings, text};
 use verso_linux::i18n::tr;
 
 use crate::cards::{and_list, Card, Shown};
+use crate::pages::{self, Kind, Spec};
+use crate::search_page::{account_key, filters_dialog, refused, Apply, SmartRule};
 use crate::sharing::{Audience, AudienceLook, SharePage};
 use crate::window::{sort_labels, Session, Window};
 
+/// A smart album's symbol: a saved search.
+const SMART_ICON: &str = "folder-saved-search-symbolic";
 
 struct AlbumsPage {
     window: glib::WeakRef<Window>,
@@ -29,12 +38,22 @@ struct AlbumsPage {
     empty: adw::StatusPage,
     /// Set while the list's own sorting is shown, so it is not taken for a click on a column.
     showing_sort: Cell<bool>,
+    /// The account's key, which its smart albums are kept by.
+    account: String,
+    /// The smart albums shown; none while they are off.
+    smart: RefCell<Vec<SmartAlbum>>,
+    new_smart: gtk::Button,
+    /// The list view's smart albums, above the list: their names, each opening its album.
+    strip: gtk::Box,
+    strip_names: gtk::FlowBox,
 }
 
 pub fn albums_page(window: &Window) -> adw::NavigationPage {
     let header = adw::HeaderBar::new();
     let new_button = gtk::Button::builder().icon_name("list-add-symbolic").tooltip_text(tr("New Album")).action_name("win.new-album").build();
     header.pack_start(&new_button);
+    let new_smart = gtk::Button::builder().icon_name(SMART_ICON).tooltip_text(tr("New Smart Album…")).visible(false).build();
+    header.pack_start(&new_smart);
     header.pack_start(&crate::cards::zoom_buttons());
     let filters = adw::ToggleGroup::new();
     for (filter, label) in [(Filter::All, tr("All Albums")), (Filter::Owned, tr("My Albums")), (Filter::Shared, tr("Shared Albums"))] {
@@ -51,7 +70,14 @@ pub fn albums_page(window: &Window) -> adw::NavigationPage {
     let stack = gtk::Stack::new();
     stack.add_named(&spinner, Some("loading"));
     stack.add_named(&gtk::ScrolledWindow::builder().child(&covers).hscrollbar_policy(gtk::PolicyType::Never).vexpand(true).build(), Some("covers"));
-    stack.add_named(&gtk::ScrolledWindow::builder().child(&list).vexpand(true).build(), Some("list"));
+    let strip_names = gtk::FlowBox::builder().selection_mode(gtk::SelectionMode::None).column_spacing(6).row_spacing(6).max_children_per_line(12).hexpand(true).build();
+    let strip = gtk::Box::builder().spacing(12).margin_top(8).margin_bottom(8).margin_start(12).margin_end(12).visible(false).build();
+    strip.append(&gtk::Label::builder().label(tr("Smart Albums")).css_classes(["heading"]).valign(gtk::Align::Center).build());
+    strip.append(&strip_names);
+    let listed = gtk::Box::builder().orientation(gtk::Orientation::Vertical).build();
+    listed.append(&strip);
+    listed.append(&gtk::ScrolledWindow::builder().child(&list).vexpand(true).build());
+    stack.add_named(&listed, Some("list"));
     stack.add_named(&empty, Some("empty"));
     let toolbar = adw::ToolbarView::new();
     toolbar.add_top_bar(&header);
@@ -70,9 +96,34 @@ pub fn albums_page(window: &Window) -> adw::NavigationPage {
         options,
         empty,
         showing_sort: Cell::new(false),
+        account: window.session().map(|session| account_key(&session)).unwrap_or_default(),
+        smart: RefCell::default(),
+        new_smart: new_smart.clone(),
+        strip,
+        strip_names,
     });
     state.build_columns();
     state.install_actions(&page);
+    let weak_window = window.downgrade();
+    new_smart.connect_clicked(move |_| {
+        if let Some(window) = weak_window.upgrade() {
+            edit_smart_album(&window, None, false);
+        }
+    });
+    // Back in the window (from Preferences, or another window that changed them): the smart albums as they are now.
+    let weak = Rc::downgrade(&state);
+    let watching = window.connect_is_active_notify(move |window| {
+        if let (true, Some(state)) = (window.is_active(), weak.upgrade()) {
+            state.refresh_smart();
+        }
+    });
+    let weak_window = window.downgrade();
+    let watching = RefCell::new(Some(watching));
+    page.connect_destroy(move |_| {
+        if let (Some(window), Some(watching)) = (weak_window.upgrade(), watching.take()) {
+            window.disconnect(watching);
+        }
+    });
 
     let weak = Rc::downgrade(&state);
     filters.connect_active_name_notify(move |filters| {
@@ -115,11 +166,13 @@ pub fn albums_page(window: &Window) -> adw::NavigationPage {
         }
     });
     // Shown again, back from an album whose name, description or photos may have changed there (or in Immich
-    // meanwhile): read them again, and show them again only if they changed, where the page was.
+    // meanwhile): read them again, and show them again only if they changed, where the page was. The smart albums too,
+    // made, edited or deleted on a smart album's page.
     let (weak, first) = (Rc::downgrade(&state), Cell::new(true));
     page.connect_shown(move |_| {
         if !first.replace(false) {
             if let Some(state) = weak.upgrade() {
+                state.refresh_smart();
                 state.reload();
             }
         }
@@ -165,10 +218,30 @@ impl AlbumsPage {
         }
     }
 
+    /// The account's smart albums, while they are on.
+    fn read_smart(&self) -> Vec<SmartAlbum> {
+        if verso_desktop::preferences::smart_albums_on() { searching::smart_albums(settings::shared(), &self.account) } else { Vec::new() }
+    }
+
+    /// Show the smart albums again where they changed, or were switched on or off.
+    fn refresh_smart(self: &Rc<Self>) {
+        if self.read_smart() != *self.smart.borrow() || self.new_smart.is_visible() != verso_desktop::preferences::smart_albums_on() {
+            self.render_in_place();
+        }
+    }
+
     fn render(self: &Rc<Self>) {
         let arrangement = self.arrangement.get();
         self.options.set_menu_model(Some(&options_menu(&arrangement)));
+        self.new_smart.set_visible(verso_desktop::preferences::smart_albums_on());
+        self.smart.replace(self.read_smart());
         let groups = albums::groups(&arrangement, &self.albums.borrow(), self.user_id().as_deref());
+        // Smart albums alone show as covers, whatever the view.
+        if groups.is_empty() && !self.smart.borrow().is_empty() {
+            self.fill_covers(&arrangement, groups);
+            self.stack.set_visible_child_name("covers");
+            return;
+        }
         if groups.is_empty() {
             let filtered = arrangement.filter != Filter::All && !self.albums.borrow().is_empty();
             self.empty.set_title(if filtered { tr("No Matching Albums") } else { tr("No Albums") });
@@ -193,6 +266,7 @@ impl AlbumsPage {
             }
             View::List => {
                 let albums: Vec<Album> = groups.into_iter().flat_map(|group| group.albums).collect();
+                self.fill_strip();
                 self.fill_list(&arrangement, albums);
                 self.stack.set_visible_child_name("list");
             }
@@ -207,6 +281,30 @@ impl AlbumsPage {
         let Some(session) = window.session() else { return };
         let group_by = arrangement.effective_group_by();
         let folded = albums::collapsed(group_by, settings::shared());
+        let smart = self.smart.borrow().clone();
+        if !smart.is_empty() {
+            let content = gtk::Box::builder().spacing(8).build();
+            content.append(&gtk::Label::builder().label(tr("Smart Albums")).xalign(0.0).css_classes(["gallery-month"]).build());
+            content.append(&gtk::Label::builder().label(if smart.len() == 1 { tr("1 album").to_owned() } else { tr("{count} albums").replace("{count}", &smart.len().to_string()) }).css_classes(["dim-label"]).build());
+            self.covers.append(&content);
+            let flow = crate::cards::flow();
+            flow.set_margin_bottom(12);
+            for album in &smart {
+                let card = smart_card(&session, album);
+                card.set_widget_name(&album.id);
+                flow.append(&card);
+            }
+            let weak = Rc::downgrade(self);
+            flow.connect_child_activated(move |_, child| {
+                let Some(state) = weak.upgrade() else { return };
+                let Some(id) = child.child().map(|card| card.widget_name().to_string()) else { return };
+                let album = state.smart.borrow().iter().find(|album| album.id == id).cloned();
+                if let (Some(window), Some(album)) = (state.window.upgrade(), album) {
+                    window.open_smart_album(&album);
+                }
+            });
+            self.covers.append(&flow);
+        }
         for group in groups {
             let flow = crate::cards::flow();
             flow.set_margin_bottom(12);
@@ -254,6 +352,24 @@ impl AlbumsPage {
             }
             self.covers.append(&flow);
         }
+    }
+
+    /// The list view's smart albums, above the list: a button each.
+    fn fill_strip(self: &Rc<Self>) {
+        self.strip_names.remove_all();
+        let smart = self.smart.borrow().clone();
+        for album in &smart {
+            let content = adw::ButtonContent::builder().icon_name(SMART_ICON).label(&album.name).build();
+            let button = gtk::Button::builder().child(&content).css_classes(["pill", "small"]).tooltip_text(rule_summary(album)).build();
+            let (weak_window, album) = (self.window.clone(), album.clone());
+            button.connect_clicked(move |_| {
+                if let Some(window) = weak_window.upgrade() {
+                    window.open_smart_album(&album);
+                }
+            });
+            self.strip_names.append(&button);
+        }
+        self.strip.set_visible(!smart.is_empty());
     }
 
     fn build_columns(self: &Rc<Self>) {
@@ -375,6 +491,29 @@ impl AlbumsPage {
             });
             group.add_action(&action);
         }
+        // A smart album card's menu (`smart_card_menu`): open it, edit its rules and name, or delete it.
+        for name in ["smart-open", "smart-edit", "smart-delete"] {
+            let action = gio::SimpleAction::new(name, Some(glib::VariantTy::STRING));
+            let weak = Rc::downgrade(self);
+            action.connect_activate(move |action, value| {
+                let (Some(state), Some(id)) = (weak.upgrade(), value.and_then(|value| value.get::<String>())) else { return };
+                let Some(window) = state.window.upgrade() else { return };
+                let Some(album) = state.smart.borrow().iter().find(|album| album.id == id).cloned() else { return };
+                match action.name().as_str() {
+                    "smart-open" => window.open_smart_album(&album),
+                    "smart-edit" => edit_smart_album(&window, Some(&album), false),
+                    _ => {
+                        let again = Rc::downgrade(&state);
+                        delete_smart_album(&window, &album, false, move || {
+                            if let Some(state) = again.upgrade() {
+                                state.refresh_smart();
+                            }
+                        });
+                    }
+                }
+            });
+            group.add_action(&action);
+        }
         for (name, folding) in [("expand-all", false), ("collapse-all", true)] {
             let action = gio::SimpleAction::new(name, None);
             let weak = Rc::downgrade(self);
@@ -477,6 +616,151 @@ fn album_card(window: &Window, session: &Session, album: &Album) -> gtk::Box {
     }
     window.take_imports_into(&card.root, &album.id);
     card.root.clone()
+}
+
+/// What a smart album's rule looks for, in a line: its words, then each filter as its chip says it.
+fn rule_summary(album: &SmartAlbum) -> String {
+    let (_, words, filters, _) = searching::from_rule(&album.search);
+    let mut facts = vec![if words.is_empty() { String::new() } else { format!("“{words}”") }];
+    facts.extend(filters.chips(|text| tr(text).to_owned()).into_iter().map(|(_, label)| label));
+    crate::cards::joined(&facts)
+}
+
+/// A smart album as a card: the first photos its search finds (read as the card first shows), its name, what it
+/// looks for, and its symbol in the corner.
+fn smart_card(session: &Session, album: &SmartAlbum) -> gtk::Box {
+    let card = Card::new(&album.name, true);
+    card.set_photos(&session.textures, &[]);
+    card.line(&rule_summary(album));
+    card.chip_end(&crate::cards::chip(Some(SMART_ICON), None, tr("Smart Album")));
+    smart_card_menu(&card.root, album);
+    if let Some(source) = searching::smart_album_source(album) {
+        let (client, textures, asked, weak) = (session.connection.client.clone(), session.textures.clone(), Cell::new(false), card.photos.downgrade());
+        card.root.connect_map(move |_| {
+            if asked.replace(true) {
+                return;
+            }
+            let (client, source, textures, weak) = (client.clone(), source.clone(), textures.clone(), weak.clone());
+            let read = async move {
+                match source {
+                    Source::Search(query) => client.search_assets(&query, 3, None).await.map(|page| page.assets.into_iter().map(|asset| asset.id).collect()).unwrap_or_default(),
+                    Source::Smart(query, _) => client.smart_search(&query, 3).await.map(|found| found.into_iter().map(|asset| asset.id).collect()).unwrap_or_default(),
+                    _ => Vec::<String>::new(),
+                }
+            };
+            crate::tasks::run(read, move |found| {
+                if let Some(photos) = weak.upgrade() {
+                    crate::cards::fill(&photos, &textures, &found.iter().map(|id| Shown::photo(id)).collect::<Vec<_>>());
+                }
+            });
+        });
+    }
+    card.root.clone()
+}
+
+/// A smart album card's menu, on a right click: Open, Edit Smart Album… and Delete Smart Album….
+fn smart_card_menu(card: &gtk::Box, album: &SmartAlbum) {
+    let menu = gio::Menu::new();
+    for (label, action) in [(tr("Open"), "smart-open"), (tr("Edit Smart Album…"), "smart-edit"), (tr("Delete Smart Album…"), "smart-delete")] {
+        let entry = gio::MenuItem::new(Some(label), None);
+        entry.set_action_and_target_value(Some(&format!("albums.{action}")), Some(&album.id.to_variant()));
+        menu.append_item(&entry);
+    }
+    let popover = gtk::PopoverMenu::from_model(Some(&menu));
+    popover.set_parent(card);
+    popover.set_has_arrow(false);
+    let click = gtk::GestureClick::builder().button(gtk::gdk::BUTTON_SECONDARY).build();
+    let weak = popover.downgrade();
+    click.connect_pressed(move |_, _, x, y| {
+        if let Some(popover) = weak.upgrade() {
+            popover.set_pointing_to(Some(&gtk::gdk::Rectangle::new(x as i32, y as i32, 1, 1)));
+            popover.popup();
+        }
+    });
+    card.add_controller(click);
+}
+
+/// The filters dialog for a smart album, with its name, words and order: a new one (`album` none), which opens once
+/// saved, or one to edit, which opens again (in place of the page shown, from its own page: `in_place`).
+fn edit_smart_album(window: &Window, album: Option<&SmartAlbum>, in_place: bool) {
+    let Some(session) = window.session() else { return };
+    let account = account_key(&session);
+    let (filters, rule) = match album {
+        Some(album) => {
+            let (mode, text, filters, order) = searching::from_rule(&album.search);
+            (filters, SmartRule { id: Some(album.id.clone()), name: album.name.clone(), mode, text, order })
+        }
+        None => (Filters::default(), SmartRule { id: None, name: String::new(), mode: Mode::Context, text: String::new(), order: Order::NewestFirst }),
+    };
+    let weak_window = window.downgrade();
+    let apply: Apply = Rc::new(move |filters, rule| {
+        let (Some(window), Some(rule)) = (weak_window.upgrade(), rule) else { return true };
+        let kept = searching::rule(rule.mode, &rule.text, &filters, rule.order);
+        match searching::save_smart_album(settings::shared(), &account, rule.id.as_deref(), &rule.name, kept) {
+            Ok(id) => {
+                if let Some(saved) = searching::smart_albums(settings::shared(), &account).into_iter().find(|album| album.id == id) {
+                    if in_place {
+                        window.replace_shown_page(&smart_album_page(&window, &saved));
+                    } else {
+                        window.open_smart_album(&saved);
+                    }
+                }
+                true
+            }
+            Err(why) => {
+                window.toast(refused(why));
+                false
+            }
+        }
+    });
+    filters_dialog(window, filters, Some(rule), apply);
+}
+
+/// Delete a smart album after asking; its photos stay where they are. From its own page (`leave`), back from it.
+fn delete_smart_album(window: &Window, album: &SmartAlbum, leave: bool, then: impl Fn() + 'static) {
+    let Some(session) = window.session() else { return };
+    let (account, id, weak_window) = (account_key(&session), album.id.clone(), window.downgrade());
+    let heading = tr("Delete “{name}”?").replace("{name}", &album.name);
+    crate::dialogs::confirm(window, &heading, tr("The smart album goes from this computer. The photos it shows stay in your library."), tr("Delete"), true, move || {
+        searching::delete_smart_album(settings::shared(), &account, &id);
+        if let (true, Some(window)) = (leave, weak_window.upgrade()) {
+            window.pop_page();
+        }
+        then();
+    });
+}
+
+/// A smart album's page: what its search finds, read anew each time it opens, under what it looks for; Edit Smart
+/// Album… and Delete Smart Album… in its menu.
+pub fn smart_album_page(window: &Window, album: &SmartAlbum) -> adw::NavigationPage {
+    let source = searching::smart_album_source(album).unwrap_or(Source::Tiles { tiles: Vec::new(), by_month: false });
+    let mut spec = Spec::new(&album.name, source, Kind::Plain).empty(tr("No Photos Match"), SMART_ICON);
+    let menu = gio::Menu::new();
+    menu.append(Some(tr("Edit Smart Album…")), Some("page.edit-smart"));
+    menu.append(Some(tr("Delete Smart Album…")), Some("page.delete-smart"));
+    spec.menu = Some(menu);
+    let edit = gio::SimpleAction::new("edit-smart", None);
+    let (weak_window, kept) = (window.downgrade(), album.clone());
+    edit.connect_activate(move |_, _| {
+        if let Some(window) = weak_window.upgrade() {
+            edit_smart_album(&window, Some(&kept), true);
+        }
+    });
+    let delete = gio::SimpleAction::new("delete-smart", None);
+    let (weak_window, kept) = (window.downgrade(), album.clone());
+    delete.connect_activate(move |_, _| {
+        if let Some(window) = weak_window.upgrade() {
+            delete_smart_album(&window, &kept, true, || {});
+        }
+    });
+    spec.actions = vec![edit, delete];
+    let looks_for = gtk::Box::builder().spacing(6).css_classes(["dim-label"]).margin_top(6).margin_bottom(6).margin_start(12).margin_end(12).build();
+    looks_for.append(&gtk::Image::from_icon_name(SMART_ICON));
+    looks_for.append(&gtk::Label::builder().label(rule_summary(album)).xalign(0.0).wrap(true).build());
+    spec.above = Some(looks_for.upcast());
+    let (page, _) = pages::grid_page(window, spec);
+    page.set_tag(Some(&format!("smart-album:{}", album.id)));
+    page
 }
 
 /// An album card's menu, on a right click: Open, Share…, and Copy Link and Open Link when it has a link.

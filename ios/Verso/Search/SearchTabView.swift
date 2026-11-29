@@ -3,7 +3,8 @@
 // (SearchHistory, as on the Mac); while typing, the suggestions that match; on Search, the results in place under the
 // field: Immich's smart search, as the Mac's, or a search by its filters and mode once those are set
 // (SearchFiltersSheet). A person, a place or a tag opens its page as a `Route` on the tab's stack. On a server without
-// smart search, a search is by file name, as on the Mac (SearchQuery.clampMode).
+// smart search, a search is by file name, as on the Mac (SearchQuery.clampMode). With Smart Albums on, Save as Smart
+// Album keeps the results' search under a name (SmartAlbums).
 
 import SwiftUI
 
@@ -23,6 +24,9 @@ struct SearchTabView: View {
     @State private var findsAnswered = 0
     @Environment(LibraryChrome.self) private var chrome: LibraryChrome?
     @Environment(\.accountInTopBar) private var accountInTopBar
+    @AppStorage(SmartAlbums.enabledKey) private var smartAlbumsOn = false
+    /// Save as Smart Album's sheet: the search's rules, with a name to give them.
+    @State private var savingSmart: SmartAlbumDraft?
 
     var body: some View {
         content
@@ -45,6 +49,7 @@ struct SearchTabView: View {
                     run(chosen)
                 }
             }
+            .sheet(item: $savingSmart) { draft in SmartAlbumSheet(session: session, draft: draft) }
             // Find (⌘F): the field, ready to type in.
             .onChange(of: chrome?.searchRequests ?? 0, initial: true) { _, requests in
                 guard requests > findsAnswered else { return }
@@ -109,6 +114,11 @@ struct SearchTabView: View {
                     .pickerStyle(.inline)
                 } label: {
                     Label("Sort Results", systemImage: "arrow.up.arrow.down")
+                }
+            }
+            if smartAlbumsOn {
+                ToolbarItem(placement: .topBarTrailing) {
+                    Button("Save as Smart Album", systemImage: "gearshape") { savingSmart = SmartAlbumDraft(newFrom: submitted) }
                 }
             }
         }

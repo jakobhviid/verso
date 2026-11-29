@@ -7,6 +7,7 @@ struct SettingsView: View {
     @AppStorage(HDRPhotos.enabledKey) private var showHDR = true
     @AppStorage(VersoMenuBar.colourKey) private var menuBarIconInColour = false
     @AppStorage(GridSpaceKey.opensPhotoKey) private var spaceOpensPhoto = true
+    @AppStorage(SmartAlbums.enabledKey) private var smartAlbumsOn = false
 
     var body: some View {
         Form {
@@ -35,6 +36,13 @@ struct SettingsView: View {
                     Toggle("Space Opens the Photo", isOn: $spaceOpensPhoto)
                 } footer: {
                     Text("Space opens the selected photo and closes it again, as in Photos. Turned off, Space shows it in Quick Look, as in Finder. ⌘Y shows Quick Look either way.")
+                        .font(.caption)
+                        .foregroundStyle(.secondary)
+                }
+                Section {
+                    Toggle("Smart Albums", isOn: $smartAlbumsOn)
+                } footer: {
+                    Text("Searches saved under a name, shown among the albums and filled again each time one opens. They are kept in your iCloud, on your Apple devices, not on your Immich server, so Immich's own apps don't show them.")
                         .font(.caption)
                         .foregroundStyle(.secondary)
                 }

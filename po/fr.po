@@ -120,12 +120,12 @@ msgid "Files not uploaded: {count}"
 msgstr "Fichiers non envoyés : {count}"
 
 #: linux/verso-linux/src/folders.rs:213
-#: shared/verso-core/src/settings.rs:232
+#: shared/verso-core/src/settings.rs:234
 msgid "Make Albums"
 msgstr "Créer des albums"
 
 #: linux/verso-linux/src/folders.rs:213
-#: shared/verso-core/src/settings.rs:231
+#: shared/verso-core/src/settings.rs:233
 msgid "Timeline Only"
 msgstr "Chronologie seulement"
 
@@ -206,7 +206,7 @@ msgid "{drive} cannot open “{name}”"
 msgstr "{drive} ne peut pas ouvrir « {name} »"
 
 #: linux/verso-linux/src/notify.rs:73
-#: shared/verso-core/src/settings.rs:253
+#: shared/verso-core/src/settings.rs:255
 msgid "Verso Drive"
 msgstr "Verso Drive"
 
@@ -281,19 +281,19 @@ msgstr "Se déconnecter…"
 msgid "Quit {app}"
 msgstr "Quitter {app}"
 
-#: linux/verso-linux/src/updates.rs:63
+#: linux/verso-linux/src/updates.rs:116
 msgid "{app} is up to date"
 msgstr ""
 
-#: linux/verso-linux/src/updates.rs:64
+#: linux/verso-linux/src/updates.rs:117
 msgid "{version} is the newest version."
 msgstr ""
 
-#: linux/verso-linux/src/updates.rs:75
+#: linux/verso-linux/src/updates.rs:128
 msgid "{app} {version} is available"
 msgstr "{app} {version} est disponible"
 
-#: linux/verso-linux/src/updates.rs:76
+#: linux/verso-linux/src/updates.rs:129
 msgid "Get it from jakob.hviid.phd/verso."
 msgstr "Téléchargez-la sur jakob.hviid.phd/verso."
 
@@ -314,39 +314,47 @@ msgid "Open photos, albums, people and places in Immich's web app in your browse
 msgstr "Ouvrez photos, albums, personnes et lieux dans l’app web d’Immich dans votre navigateur, ou copiez leur adresse."
 
 #: linux/verso-desktop/src/preferences.rs:209
+msgid "Searches saved under a name, shown among the albums and filled again each time one opens. They are kept on this computer, not on your Immich server, so Immich's own apps don't show them."
+msgstr ""
+
+#: linux/verso-desktop/src/preferences.rs:210
 msgid "Show photos, albums, people and places in other apps that take part, and show what they send in Verso."
 msgstr "Affichez photos, albums, personnes et lieux dans d’autres apps participantes, et affichez dans Verso ce qu’elles envoient."
 
-#: linux/verso-desktop/src/preferences.rs:211
+#: linux/verso-desktop/src/preferences.rs:212
 msgid "Other apps can show photos, albums, people and places in the gallery."
 msgstr "D’autres apps peuvent afficher photos, albums, personnes et lieux dans la galerie."
 
-#: linux/verso-desktop/src/preferences.rs:212
+#: linux/verso-desktop/src/preferences.rs:213
 msgid "Other apps can show them in Files, while the drive is on."
 msgstr "D’autres apps peuvent les afficher dans Fichiers, tant que le lecteur est activé."
 
-#: linux/verso-desktop/src/preferences.rs:248
+#: linux/verso-desktop/src/preferences.rs:249
 msgid "Double-Click Opens"
 msgstr "Le double-clic ouvre"
 
-#: linux/verso-desktop/src/preferences.rs:249
+#: linux/verso-desktop/src/preferences.rs:250
 #: linux/verso/src/drive_preferences.rs:185
 #: linux/verso/src/drive_preferences.rs:214
 msgid "Colour"
 msgstr "Couleur"
 
-#: linux/verso-desktop/src/preferences.rs:251
+#: linux/verso-desktop/src/preferences.rs:252
 #: linux/verso-desktop/src/preferences.rs:50
 #: linux/verso-desktop/src/preferences.rs:50
 #: linux/verso-desktop/src/preferences.rs:50
 msgid "Light Style"
 msgstr "Style clair"
 
-#: linux/verso-desktop/src/preferences.rs:252
+#: linux/verso-desktop/src/preferences.rs:253
 #: linux/verso-desktop/src/preferences.rs:50
 #: linux/verso-desktop/src/preferences.rs:50
 msgid "Dark Style"
 msgstr "Style sombre"
+
+#: linux/verso-desktop/src/preferences.rs:255
+msgid "Smart Albums"
+msgstr ""
 
 #: linux/verso-desktop/src/preferences.rs:67
 #: linux/verso-desktop/src/preferences.rs:67
@@ -686,7 +694,7 @@ msgid "Picture"
 msgstr "Image"
 
 #: linux/verso/src/drive_preferences.rs:212
-#: shared/verso-core/src/settings.rs:240
+#: shared/verso-core/src/settings.rs:242
 msgid "Paper"
 msgstr "Papier"
 
@@ -865,99 +873,103 @@ msgid "Verso's app icon in the dark style: the picture on its print, its paper a
 msgstr "L’icône de l’application Verso en style sombre : l’image de son tirage, son papier et son objectif"
 
 #: shared/verso-core/src/settings.rs:141
+msgid "Verso: smart albums, searches saved under a name and kept on this computer, among the albums"
+msgstr ""
+
+#: shared/verso-core/src/settings.rs:142
 msgid "Show what other apps link to (Immich Crosslink)"
 msgstr "Afficher ce que d’autres apps désignent (Immich Crosslink)"
 
-#: shared/verso-core/src/settings.rs:142
+#: shared/verso-core/src/settings.rs:143
 msgid "Verso: take part as Verso Gallery, so other apps show items in it"
 msgstr "Verso : participer en tant que Verso Gallery, pour que d’autres apps y affichent des éléments"
 
-#: shared/verso-core/src/settings.rs:143
+#: shared/verso-core/src/settings.rs:144
 msgid "Verso: take part as Verso Drive, so other apps show items in Files while the drive is on"
 msgstr "Verso : participer en tant que Verso Drive, pour que d’autres apps affichent des éléments dans Fichiers tant que le lecteur est activé"
 
-#: shared/verso-core/src/settings.rs:144
+#: shared/verso-core/src/settings.rs:145
 msgid "Apps left out of Show in, by their desktop entry or bundle id, separated by ;"
 msgstr "Applications exclues de Afficher dans, par leur identifiant d’entrée de bureau ou de paquet, séparées par ;"
 
-#: shared/verso-core/src/settings.rs:145
+#: shared/verso-core/src/settings.rs:146
 msgid "Tell me when a new version is out"
 msgstr "Me prévenir de la sortie d’une nouvelle version"
 
-#: shared/verso-core/src/settings.rs:146
+#: shared/verso-core/src/settings.rs:147
 msgid "Headless only: a 0600 file holding the credential"
 msgstr "Sans bureau uniquement : un fichier 0600 contenant les identifiants"
 
-#: shared/verso-core/src/settings.rs:222
+#: shared/verso-core/src/settings.rs:224
 msgid "Never"
 msgstr "Jamais"
 
-#: shared/verso-core/src/settings.rs:223
+#: shared/verso-core/src/settings.rs:225
 msgid "From 500 Items"
 msgstr "À partir de 500 éléments"
 
-#: shared/verso-core/src/settings.rs:224
+#: shared/verso-core/src/settings.rs:226
 msgid "Always"
 msgstr "Toujours"
 
-#: shared/verso-core/src/settings.rs:225
+#: shared/verso-core/src/settings.rs:227
 msgid "Year in the Name (2023 - Trip)"
 msgstr "Année dans le nom (2023 - Voyage)"
 
-#: shared/verso-core/src/settings.rs:226
+#: shared/verso-core/src/settings.rs:228
 msgid "Year Folders (2023/Trip)"
 msgstr "Dossiers par année (2023/Voyage)"
 
-#: shared/verso-core/src/settings.rs:227
+#: shared/verso-core/src/settings.rs:229
 msgid "Name Only (Trip)"
 msgstr "Nom seul (Voyage)"
 
-#: shared/verso-core/src/settings.rs:228
+#: shared/verso-core/src/settings.rs:230
 msgid "Date and Time Taken"
 msgstr "Date et heure de prise de vue"
 
-#: shared/verso-core/src/settings.rs:229
+#: shared/verso-core/src/settings.rs:231
 msgid "Original File Names"
 msgstr "Noms de fichier d’origine"
 
-#: shared/verso-core/src/settings.rs:230
+#: shared/verso-core/src/settings.rs:232
 msgid "Ask Each Time"
 msgstr "Demander à chaque fois"
 
-#: shared/verso-core/src/settings.rs:234
-#: shared/verso-core/src/settings.rs:254
+#: shared/verso-core/src/settings.rs:236
+#: shared/verso-core/src/settings.rs:256
 msgid "Verso"
 msgstr "Verso"
 
-#: shared/verso-core/src/settings.rs:235
+#: shared/verso-core/src/settings.rs:237
 msgid "Verso Drive in Files"
 msgstr "Verso Drive dans Fichiers"
 
-#: shared/verso-core/src/settings.rs:236
+#: shared/verso-core/src/settings.rs:238
 msgid "Preferences"
 msgstr "Préférences"
 
-#: shared/verso-core/src/settings.rs:237
+#: shared/verso-core/src/settings.rs:239
 msgid "Mist"
 msgstr "Brume"
 
-#: shared/verso-core/src/settings.rs:238
+#: shared/verso-core/src/settings.rs:240
 msgid "Sand"
 msgstr "Sable"
 
-#: shared/verso-core/src/settings.rs:239
+#: shared/verso-core/src/settings.rs:241
 msgid "Dark"
 msgstr "Sombre"
 
-#: shared/verso-core/src/settings.rs:241
+#: shared/verso-core/src/settings.rs:243
 msgid "Frame"
 msgstr "Cadre"
 
-#: shared/verso-core/src/settings.rs:242
+#: shared/verso-core/src/settings.rs:244
 msgid "Slate"
 msgstr "Ardoise"
 
-#: shared/verso-core/src/settings.rs:243
+#: shared/verso-core/src/settings.rs:245
 msgid "Sky"
 msgstr "Ciel"
 

@@ -10,6 +10,9 @@ struct SearchView: View {
     @State private var ratingsEnabled = false
     @State private var history = SearchHistory()
     @State private var explore: [SearchExploreGroup] = []
+    @AppStorage(SmartAlbums.enabledKey) private var smartAlbumsOn = false
+    /// Save as Smart Album's sheet: the search's rules, with a name to give them.
+    @State private var savingSmart: SmartAlbumDraft?
 
     var body: some View {
         VStack(spacing: 0) {
@@ -33,6 +36,7 @@ struct SearchView: View {
                 query = draft; showFilters = false
             }
         }
+        .sheet(item: $savingSmart) { draft in SmartAlbumEditor(draft: draft) }
         .task {
             query.text = text
             query.clampMode(smartEnabled: session.features.smartSearch, ocrEnabled: session.features.ocr)
@@ -86,6 +90,12 @@ struct SearchView: View {
             .fixedSize()
             .accessibilityLabel("Sort Results")
             .help("Default order uses relevance for smart search and newest first for other searches. Date sorting uses up to the 500 most relevant smart search results.")
+            if smartAlbumsOn {
+                Button { savingSmart = SmartAlbumDraft(newFrom: query) } label: {
+                    Label("Save as Smart Album", systemImage: "gearshape").labelStyle(.iconOnly)
+                }
+                .help("Save as Smart Album")
+            }
             Menu {
                 ForEach(Array(history.entries.enumerated()), id: \.offset) { _, entry in
                     Button(([entry.text] + entry.chips).filter { !$0.isEmpty }.joined(separator: ", ")) { selectQuery(entry) }

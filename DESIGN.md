@@ -468,6 +468,14 @@ sections, the pages, the viewer's info), drawn with each platform's own toolkit:
   as the iPhone's has: the same one switch for every Live Photo, LIVE on glass tinted yellow with dark text or OFF on
   plain glass (on macOS 15, yellow or the window's material), and a moment's LIVE or LIVE OFF at the top's middle as
   it switches.
+- **A smart album is an album's card with a sign of its own** (SPEC.md, "Smart albums"), first on the Albums page under
+  Smart Albums: the first photo its search finds large beside the next two (or the first alone, or the sign while
+  there is none), on the fade at their foot its name and what it looks for in a line ("“dog” · Denmark · Favorites"),
+  and in the corner, where an album shows how far it reaches, its sign on dark glass: a gear on the Mac, the iPhone
+  and the iPad (`gearshape`, as Photos marks smart albums), GNOME's saved search on Linux
+  (`folder-saved-search-symbolic`). The same sign names New Smart Album and Save as Smart Album, and leads the line under
+  a smart album's title on its page. Its rules are made in the search filters' own sheet, its name, words, where they
+  are looked for and order above the filters, and under them, in the footer's small grey text, where it is kept.
 - **The sidebar's foot** is the account (its picture, name and server, with a chevron pointing up that says it opens
   a menu, upward from the sidebar's foot: the account's settings, Settings, Administration, Sign Out), its
   notifications, and a pencil that edits the sidebar (its pages and sections, a new section, a reset). An import

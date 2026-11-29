@@ -24,8 +24,8 @@ struct Entry {
     heading: Option<&'static str>,
 }
 
-/// Verso's own pages, for all of it, Verso Gallery and Verso Drive alike: General (the app icon, Immich's web app, the
-/// top bar icon) and Crosslink (Immich Crosslink, with the two participants Verso announces and the other apps found),
+/// Verso's own pages, for all of it, Verso Gallery and Verso Drive alike: General (the app icon, Immich's web app, smart
+/// albums, the top bar icon) and Crosslink (Immich Crosslink, with the two participants Verso announces and the other apps found),
 /// built as the drive's pages are, from the settings they show.
 const GENERAL: Page = Page {
     pane: Pane::OtherApps,
@@ -39,6 +39,13 @@ const GENERAL: Page = Page {
             title: Some("Immich Web App"),
             description: None,
             rows: &[Row { key: "web.links", title: "Open in Immich and Copy Immich Link", subtitle: None, inner: None }],
+            apps: false,
+        },
+        // Off by default; on, the albums page shows them and Search saves them.
+        Group {
+            title: Some("Albums"),
+            description: None,
+            rows: &[Row { key: "smart_albums.enabled", title: "Smart Albums", subtitle: None, inner: None }],
             apps: false,
         },
         Group {

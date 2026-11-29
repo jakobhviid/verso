@@ -651,6 +651,7 @@ none, not there; *by design*, with the reason, where a group goes without it for
 | Sharing (with people, links, comments and likes) | ✓ | *by design* | ✓ | ✓ |
 | Map | ✓ | none | ✓ | ✓ |
 | Search: smart, filters, text in photos and names | ✓ | smart, with quick chips | ✓ | ✓ |
+| Smart albums, kept by Verso (in iCloud on the Apple devices) | ✓, off until switched on | none | ✓, off until switched on | ✓, off until switched on |
 | Favorites, Archive | ✓ | ✓, to look at | ✓ | ✓ |
 | Trash | ✓ | *by design* | ✓ | ✓ |
 | Locked Folder | ✓ | from the iPhone, each time | ✓ | ✓ |
@@ -695,6 +696,10 @@ Agreed with the maintainer; each item's detail is where it points.
 4. Verso's page, with its design (M9, step 7).
 5. Verso in the system's places, and the smaller gaps on the iPhone (M10).
 6. The walkthrough video (M10).
+7. Smart albums' iCloud (ARCHITECTURE.md, "Smart albums"): the App ID `dev.hviid.Verso` (and `dev.hviid.Verso.Dev`)
+   given iCloud with key-value storage in the developer portal, and the Mac's Developer ID and the iPhone's App Store
+   profiles made again with it, before the next Apple build signs; then a smart album made on the Mac seen on an iPhone
+   of the same iCloud account.
 
 ## The full Immich API
 
