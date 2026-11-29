@@ -6,8 +6,9 @@ description: Use to build, run, test or debug Verso on the Mac (mac/ - the app, 
 # The Mac: building and testing Verso
 
 ARCHITECTURE.md, "Verso on the Mac" and "Verso Drive on the Mac", has the design; ROADMAP.md, M8, "Verso on the
-Mac", the steps. There are no macOS VMs (AGENTS.md, "Development environment"): the Mac is the maintainer's laptop,
-available in sessions.
+Mac", the steps. This skill is the maintainer's laptop, available in sessions: Verso's Mac builds are made here. To
+check that a build runs as intended, copy it to the throwaway macOS test VM (the `mac-test-vm` skill), where it may
+be started, clicked through and screenshotted without these rules.
 
 ## Rules
 
@@ -139,6 +140,18 @@ open -n "$app" --args -signOut YES                # its account, its cache and V
 open -a "$app" 'immich-crosslink-dev:///albums/<id>?server=http%3A%2F%2F127.0.0.1%3A2283'   # a link, to Verso Dev alone
 /usr/bin/log show --last 2m --info --predicate 'subsystem == "dev.hviid.Verso" && category == "app"'
 xcrun swift lab/mac/windows.swift Verso           # its windows, without Screen Recording
+```
+
+**Driving the window and looking at it: Verso's MCP server** (SPEC.md, "Verso for AI agents"). Start Verso Dev with
+`-ai.mcp YES` (its AI switch for that run, nothing kept), then talk to it through its own binary over SSH: `get_state`,
+`navigate`, `list_items`, `open_photo`, `zoom_grid`, `open_settings`, and `screenshot`, a PNG of the main window or
+Settings that needs no Screen Recording permission. A small client that sends one tool call after another and saves
+the pictures is enough (`python3` is on the Mac): it starts `"$app/Contents/MacOS/Verso Dev" --mcp`, writes
+`initialize`, `notifications/initialized`, then each `tools/call`, a line of JSON each, and reads a line back for
+each. The app logs its server's start and each agent (`category == "ai"`, at info level).
+
+```sh
+pkill -f "Verso Dev.app/Contents/MacOS"; open -g "$app" --args -ai.mcp YES
 ```
 
 `open` from SSH starts the app in the maintainer's session, where the Keychain and File Provider work (verified:

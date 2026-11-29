@@ -29,6 +29,7 @@ mod links_page;
 mod map;
 mod map_style;
 mod memories;
+mod mcp;
 mod menu_actions;
 mod motion;
 mod notifications;
@@ -75,8 +76,17 @@ fn main() -> glib::ExitCode {
     // installed: a Flatpak, without what its sandbox cannot reach; an AppImage; the rpm or the deb, with the look for a
     // newer release in Preferences; or the tarball (verso_linux::installed).
     verso_core::product::set(verso_linux::installed::product());
+    // The stdio server an AI agent starts, between it and the window's MCP socket (`mcp`); no window of its own.
+    if std::env::args().nth(1).as_deref() == Some("--mcp") {
+        return mcp::pump();
+    }
     let application = adw::Application::builder().application_id(APP_ID).flags(gio::ApplicationFlags::HANDLES_OPEN).build();
-    application.connect_startup(|_| load_style());
+    application.connect_startup(|application| {
+        load_style();
+        // Verso's MCP server, while Preferences, AI, has it on (`ai.mcp`).
+        mcp::follow(application);
+    });
+    application.connect_shutdown(|_| mcp::shut_down());
     application.connect_activate(|application| window_of(application).present());
     application.connect_open(|application, files, _hint| {
         let window = window_of(application);

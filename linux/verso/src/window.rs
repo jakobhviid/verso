@@ -1612,8 +1612,13 @@ impl Window {
         grids.push((page.downgrade(), grid.clone()));
     }
 
+    /// The page shown over the section, the viewer's included.
+    pub(crate) fn shown_page(&self) -> Option<adw::NavigationPage> {
+        self.imp().content_view.visible_page()
+    }
+
     /// The grid of the page shown, if it has one.
-    fn current_grid(&self) -> Option<Grid> {
+    pub(crate) fn current_grid(&self) -> Option<Grid> {
         let page = self.imp().content_view.visible_page()?;
         self.imp().grids.borrow().iter().find(|(shown, _)| shown.upgrade().as_ref() == Some(&page)).map(|(_, grid)| grid.clone())
     }

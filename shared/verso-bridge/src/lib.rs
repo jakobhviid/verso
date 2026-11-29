@@ -35,6 +35,7 @@ uniffi::setup_scaffolding!();
 mod arrangements;
 mod gallery;
 mod kept;
+mod mcp;
 mod rail;
 mod sidebar;
 

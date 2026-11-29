@@ -1,6 +1,15 @@
 import SwiftUI
 
+/// Verso's start: the app, or with `--mcp` the stdio server an AI agent starts, which passes its lines to the app
+/// (AgentBridge) and shows no window.
 @main
+enum VersoLaunch {
+    static func main() {
+        if CommandLine.arguments.contains("--mcp") { AgentBridge.run() }
+        VersoApp.main()
+    }
+}
+
 struct VersoApp: App {
     @NSApplicationDelegateAdaptor(MacIntegrationLifecycle.self) private var lifecycle
     @State private var app = AppModel()
@@ -13,6 +22,7 @@ struct VersoApp: App {
         Task.detached { UploadMultipart.sweepStale() } // Upload
         ViewerState.pruneClipboard() // Viewer
         LockedFolderMedia.sweep() // Explore
+        AgentServer.shared.watch() // AI
     }
 
     var body: some Scene {

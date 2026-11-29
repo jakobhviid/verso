@@ -120,12 +120,12 @@ msgid "Files not uploaded: {count}"
 msgstr "Nicht hochgeladene Dateien: {count}"
 
 #: linux/verso-linux/src/folders.rs:213
-#: shared/verso-core/src/settings.rs:236
+#: shared/verso-core/src/settings.rs:243
 msgid "Make Albums"
 msgstr "Alben erstellen"
 
 #: linux/verso-linux/src/folders.rs:213
-#: shared/verso-core/src/settings.rs:235
+#: shared/verso-core/src/settings.rs:242
 msgid "Timeline Only"
 msgstr "Nur Zeitleiste"
 
@@ -206,7 +206,7 @@ msgid "{drive} cannot open “{name}”"
 msgstr "{drive} kann „{name}“ nicht öffnen"
 
 #: linux/verso-linux/src/notify.rs:73
-#: shared/verso-core/src/settings.rs:257
+#: shared/verso-core/src/settings.rs:264
 msgid "Verso Drive"
 msgstr "Verso Drive"
 
@@ -698,7 +698,7 @@ msgid "Picture"
 msgstr "Bild"
 
 #: linux/verso/src/drive_preferences.rs:221
-#: shared/verso-core/src/settings.rs:244
+#: shared/verso-core/src/settings.rs:251
 msgid "Paper"
 msgstr "Papier"
 
@@ -901,83 +901,95 @@ msgid "Apps left out of Show in, by their desktop entry or bundle id, separated 
 msgstr "Apps, die in „Zeigen in“ fehlen, nach Desktop-Eintrag oder Bundle-ID, getrennt durch ;"
 
 #: shared/verso-core/src/settings.rs:147
+msgid "Verso: let AI agents you run use its window, through its MCP server (verso --mcp), on this computer only"
+msgstr ""
+
+#: shared/verso-core/src/settings.rs:148
+msgid "Verso's MCP server: agents may take pictures of Verso's windows, your photos in them"
+msgstr ""
+
+#: shared/verso-core/src/settings.rs:149
+msgid "Verso's MCP server: agents may change Verso's own settings, never these"
+msgstr ""
+
+#: shared/verso-core/src/settings.rs:150
 msgid "Tell me when a new version is out"
 msgstr "Benachrichtigen, wenn eine neue Version erscheint"
 
-#: shared/verso-core/src/settings.rs:148
+#: shared/verso-core/src/settings.rs:151
 msgid "Headless only: a 0600 file holding the credential"
 msgstr "Nur ohne Desktop: eine 0600-Datei mit den Zugangsdaten"
 
-#: shared/verso-core/src/settings.rs:226
+#: shared/verso-core/src/settings.rs:233
 msgid "Never"
 msgstr "Nie"
 
-#: shared/verso-core/src/settings.rs:227
+#: shared/verso-core/src/settings.rs:234
 msgid "From 500 Items"
 msgstr "Ab 500 Elementen"
 
-#: shared/verso-core/src/settings.rs:228
+#: shared/verso-core/src/settings.rs:235
 msgid "Always"
 msgstr "Immer"
 
-#: shared/verso-core/src/settings.rs:229
+#: shared/verso-core/src/settings.rs:236
 msgid "Year in the Name (2023 - Trip)"
 msgstr "Jahr im Namen (2023 - Reise)"
 
-#: shared/verso-core/src/settings.rs:230
+#: shared/verso-core/src/settings.rs:237
 msgid "Year Folders (2023/Trip)"
 msgstr "Jahresordner (2023/Reise)"
 
-#: shared/verso-core/src/settings.rs:231
+#: shared/verso-core/src/settings.rs:238
 msgid "Name Only (Trip)"
 msgstr "Nur Name (Reise)"
 
-#: shared/verso-core/src/settings.rs:232
+#: shared/verso-core/src/settings.rs:239
 msgid "Date and Time Taken"
 msgstr "Aufnahmedatum und -uhrzeit"
 
-#: shared/verso-core/src/settings.rs:233
+#: shared/verso-core/src/settings.rs:240
 msgid "Original File Names"
 msgstr "Ursprüngliche Dateinamen"
 
-#: shared/verso-core/src/settings.rs:234
+#: shared/verso-core/src/settings.rs:241
 msgid "Ask Each Time"
 msgstr "Jedes Mal fragen"
 
-#: shared/verso-core/src/settings.rs:238
-#: shared/verso-core/src/settings.rs:258
+#: shared/verso-core/src/settings.rs:245
+#: shared/verso-core/src/settings.rs:265
 msgid "Verso"
 msgstr "Verso"
 
-#: shared/verso-core/src/settings.rs:239
+#: shared/verso-core/src/settings.rs:246
 msgid "Verso Drive in Files"
 msgstr "Verso Drive in Dateien"
 
-#: shared/verso-core/src/settings.rs:240
+#: shared/verso-core/src/settings.rs:247
 msgid "Preferences"
 msgstr "Einstellungen"
 
-#: shared/verso-core/src/settings.rs:241
+#: shared/verso-core/src/settings.rs:248
 msgid "Mist"
 msgstr "Nebel"
 
-#: shared/verso-core/src/settings.rs:242
+#: shared/verso-core/src/settings.rs:249
 msgid "Sand"
 msgstr "Sand"
 
-#: shared/verso-core/src/settings.rs:243
+#: shared/verso-core/src/settings.rs:250
 msgid "Dark"
 msgstr "Dunkel"
 
-#: shared/verso-core/src/settings.rs:245
+#: shared/verso-core/src/settings.rs:252
 msgid "Frame"
 msgstr "Rahmen"
 
-#: shared/verso-core/src/settings.rs:246
+#: shared/verso-core/src/settings.rs:253
 msgid "Slate"
 msgstr "Schiefer"
 
-#: shared/verso-core/src/settings.rs:247
+#: shared/verso-core/src/settings.rs:254
 msgid "Sky"
 msgstr "Himmel"
 

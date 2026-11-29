@@ -33,6 +33,11 @@ included. Helpers (`exp/` at `/opt/exp`, `in-session`) are pushed on every start
 `run-in-session.sh` runs as `tester` with the session's bus and Wayland display; single-quote `~` and `$HOME` so they
 expand inside the VM.
 
+**Driving Verso's window:** its MCP server (SPEC.md, "Verso for AI agents") goes to a page, opens a photo, zooms and
+draws a window into a PNG, more surely than clicks at coordinates: `verso-service configure set ai.mcp true` as
+`tester`, then `verso --mcp` inside the VM through `run-in-session.sh`, a line of JSON per request
+(`initialize`, `notifications/initialized`, then each `tools/call`).
+
 ## Putting Verso in
 
 **The tarball, the usual way:** build it in the toolbox from the repository's root, push it, and unpack it to

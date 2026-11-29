@@ -303,7 +303,8 @@ sections, the pages, the viewer's info), drawn with each platform's own toolkit:
   a box: Photos, Albums, and on the Mac Notifications and Storage), Appearance (the app icon, the menu bar or top bar
   icon), Account (the profile, the server, the password and security, API keys, and the devices signed in as a count
   that opens their list, a level of its own, as an account may have hundreds), Immich Features (the account's
-  settings in Immich), Verso Drive and Other Apps. On Linux, Preferences is a sidebar of these pages, as GNOME
+  settings in Immich), Verso Drive, Other Apps and AI (whether AI agents may use Verso, off by default, and once on,
+  how to connect one and what it may do). On Linux, Preferences is a sidebar of these pages, as GNOME
   Settings has them, Verso Drive's Status, Drive and Folders under its heading, then Administration for an admin. On
   the Mac, they are the Settings window's tabs (a sidebar as on Linux is planned: ROADMAP.md, "Verso on the Mac"). On
   the iPhone and the iPad, the account sheet holds the account, and Verso Settings in it the app's own. Each page

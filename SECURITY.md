@@ -41,7 +41,7 @@ Problems in the Immich server itself belong to the Immich project:
   before it gives the PIN back, and the device's passcode never does. Beside it, without Face ID, a note says that a PIN
   is kept and which faces were enrolled then, and nothing more. Enrolling another face or finger, a PIN the
   server turns down, signing out and turning the setting off forget it (Unlock with Touch ID in the Mac's Settings,
-  Security; Unlock with Face ID in the account's sheet on the iPhone and the iPad). On Linux it is typed each time and
+  Account; Unlock with Face ID in Password and Security, in the account's sheet, on the iPhone and the iPad). On Linux it is typed each time and
   kept nowhere.
 - **Copies of your photos:** server thumbnails, the gallery's pictures and the parts of originals that were read, in
   your cache directory (`~/.cache/verso`), and thumbnails in the desktop's thumbnail cache. Signing out (**Sign Out…**
@@ -73,6 +73,15 @@ Problems in the Immich server itself belong to the Immich project:
   store, which Apple keeps with your iCloud account and brings to your other Apple devices signed in to it. They stay
   after signing out, as recent searches do, and deleting a smart album deletes it from both. They are never sent to
   your Immich server.
+- **AI agents' access,** off until you switch it on (Let AI Agents Use Verso, in Preferences, AI, on Linux and
+  Settings, AI, on the Mac): while it is on, a program you run on the same computer may use Verso's window as you do,
+  through `verso --mcp` (SPEC.md, "Verso for AI agents"), on a socket only your own processes can open (on Linux in
+  your runtime folder, mode 0600 in a 0700 folder; on the Mac in Verso's App Group container, which only Verso's own
+  signed programs open). It may then see the account's server and name and what the pages list, open photos and go
+  to pages; with Allow Pictures of Verso's Windows (on while AI is on) take pictures of Verso's windows, your photos
+  in them; and with Allow Changing Verso's Settings (off) change Verso's own settings on this computer, never the AI
+  page's or the account's. No tool shows the credential or changes anything on your server. What an agent does with
+  what it sees is up to the agent and whoever runs it: a cloud model's agent sends it to its provider.
 - **Its network use:** it talks to the Immich server you sign in to, over https unless you choose otherwise: an
   address typed without `https://` or `http://` is tried with https, and with plain http after that only for a server
   on your local network and never after a certificate's error (on Linux, never), so nobody on the way can turn a
@@ -94,7 +103,7 @@ Problems in the Immich server itself belong to the Immich project:
   names in your computer's fonts), and the tiles are kept in `~/.cache/shumate` (up to 100 MB), which signing out
   leaves. On the Mac, the iPhone and the iPad the map is Apple's, where a place search when you adjust a photo's
   location also sends the words you type to Apple's maps (Linux searches through your Immich server). On the
-  iPhone and the iPad, **Look Up Place Names with Apple Maps** (Account, On This iPhone; off until you switch it on)
+  iPhone and the iPad, **Look Up Place Names with Apple Maps** (Account, Verso Settings; off until you switch it on)
   sends the location of each photo you open to Apple, to name the landmark or street in its title; off, places are named
   from your Immich server alone, and photos in the Locked Folder are never looked up. With smart albums on, the Mac,
   the iPhone and the iPad keep their rules in iCloud (above), through Apple's own syncing, which needs no connection of

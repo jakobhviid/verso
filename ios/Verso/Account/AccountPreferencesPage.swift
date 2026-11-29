@@ -1,4 +1,4 @@
-// The account's Immich features on iOS, the Mac's Preferences tab (mac/Verso/Verso/Views/Account/
+// The account's Immich features on iOS, the Mac's Immich Features tab (mac/Verso/Verso/Views/Account/
 // AccountPreferencesView.swift) as a form of iOS's own: memories, people, ratings, tags, folders and shared links,
 // their settings, downloads, email notifications, and what Immich's web app shows. They are the account's, kept on the
 // server for every app; a change is saved as it is made, as Settings saves on iOS.

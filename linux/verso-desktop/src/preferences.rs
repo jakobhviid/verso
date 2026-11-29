@@ -214,7 +214,7 @@ pub fn caption(setting: &Setting) -> Option<&'static str> {
         "web.links" => Some(tr("Open photos, albums, people and places in Immich's web app in your browser, or copy their address.")),
         "smart_albums.enabled" => Some(tr("Searches saved under a name, shown among the albums and filled again each time one opens. They are kept on this computer, not on your Immich server, so Immich's own apps don't show them.")),
         "crosslink.enabled" => Some(tr("Show photos, albums, people and places in other apps that take part, and show what they send in Verso.")),
-        // Verso's own participants (`participants`), on its Crosslink page.
+        // Verso's own participants (`participants`), on its Other Apps page.
         "crosslink.gallery" => Some(tr("Other apps can show photos, albums, people and places in the gallery.")),
         "crosslink.drive" => Some(tr("Other apps can show them in Files, while the drive is on.")),
         _ => None,

@@ -120,12 +120,12 @@ msgid "Files not uploaded: {count}"
 msgstr "ملفات لم تُرفع: {count}"
 
 #: linux/verso-linux/src/folders.rs:213
-#: shared/verso-core/src/settings.rs:236
+#: shared/verso-core/src/settings.rs:243
 msgid "Make Albums"
 msgstr "إنشاء ألبومات"
 
 #: linux/verso-linux/src/folders.rs:213
-#: shared/verso-core/src/settings.rs:235
+#: shared/verso-core/src/settings.rs:242
 msgid "Timeline Only"
 msgstr "الخط الزمني فقط"
 
@@ -206,7 +206,7 @@ msgid "{drive} cannot open “{name}”"
 msgstr "يتعذّر على {drive} فتح «{name}»"
 
 #: linux/verso-linux/src/notify.rs:73
-#: shared/verso-core/src/settings.rs:257
+#: shared/verso-core/src/settings.rs:264
 msgid "Verso Drive"
 msgstr "Verso Drive"
 
@@ -698,7 +698,7 @@ msgid "Picture"
 msgstr "الصورة"
 
 #: linux/verso/src/drive_preferences.rs:221
-#: shared/verso-core/src/settings.rs:244
+#: shared/verso-core/src/settings.rs:251
 msgid "Paper"
 msgstr "ورق"
 
@@ -901,83 +901,95 @@ msgid "Apps left out of Show in, by their desktop entry or bundle id, separated 
 msgstr "التطبيقات المستبعدة من «عرض في»، حسب معرّف ملف سطح المكتب أو الحزمة، مفصولة بـ ;"
 
 #: shared/verso-core/src/settings.rs:147
+msgid "Verso: let AI agents you run use its window, through its MCP server (verso --mcp), on this computer only"
+msgstr ""
+
+#: shared/verso-core/src/settings.rs:148
+msgid "Verso's MCP server: agents may take pictures of Verso's windows, your photos in them"
+msgstr ""
+
+#: shared/verso-core/src/settings.rs:149
+msgid "Verso's MCP server: agents may change Verso's own settings, never these"
+msgstr ""
+
+#: shared/verso-core/src/settings.rs:150
 msgid "Tell me when a new version is out"
 msgstr "أعلمني عند صدور إصدار جديد"
 
-#: shared/verso-core/src/settings.rs:148
+#: shared/verso-core/src/settings.rs:151
 msgid "Headless only: a 0600 file holding the credential"
 msgstr "لبيئات بلا واجهة رسومية فقط: ملف بصلاحيات 0600 يحوي بيانات الاعتماد"
 
-#: shared/verso-core/src/settings.rs:226
+#: shared/verso-core/src/settings.rs:233
 msgid "Never"
 msgstr "أبدًا"
 
-#: shared/verso-core/src/settings.rs:227
+#: shared/verso-core/src/settings.rs:234
 msgid "From 500 Items"
 msgstr "من 500 عنصر فأكثر"
 
-#: shared/verso-core/src/settings.rs:228
+#: shared/verso-core/src/settings.rs:235
 msgid "Always"
 msgstr "دائمًا"
 
-#: shared/verso-core/src/settings.rs:229
+#: shared/verso-core/src/settings.rs:236
 msgid "Year in the Name (2023 - Trip)"
 msgstr "السنة في الاسم (2023 - رحلة)"
 
-#: shared/verso-core/src/settings.rs:230
+#: shared/verso-core/src/settings.rs:237
 msgid "Year Folders (2023/Trip)"
 msgstr "مجلدات السنوات (2023/رحلة)"
 
-#: shared/verso-core/src/settings.rs:231
+#: shared/verso-core/src/settings.rs:238
 msgid "Name Only (Trip)"
 msgstr "الاسم فقط (رحلة)"
 
-#: shared/verso-core/src/settings.rs:232
+#: shared/verso-core/src/settings.rs:239
 msgid "Date and Time Taken"
 msgstr "تاريخ الالتقاط ووقته"
 
-#: shared/verso-core/src/settings.rs:233
+#: shared/verso-core/src/settings.rs:240
 msgid "Original File Names"
 msgstr "أسماء الملفات الأصلية"
 
-#: shared/verso-core/src/settings.rs:234
+#: shared/verso-core/src/settings.rs:241
 msgid "Ask Each Time"
 msgstr "السؤال في كل مرة"
 
-#: shared/verso-core/src/settings.rs:238
-#: shared/verso-core/src/settings.rs:258
+#: shared/verso-core/src/settings.rs:245
+#: shared/verso-core/src/settings.rs:265
 msgid "Verso"
 msgstr "Verso"
 
-#: shared/verso-core/src/settings.rs:239
+#: shared/verso-core/src/settings.rs:246
 msgid "Verso Drive in Files"
 msgstr "Verso Drive في «الملفات»"
 
-#: shared/verso-core/src/settings.rs:240
+#: shared/verso-core/src/settings.rs:247
 msgid "Preferences"
 msgstr "التفضيلات"
 
-#: shared/verso-core/src/settings.rs:241
+#: shared/verso-core/src/settings.rs:248
 msgid "Mist"
 msgstr "ضباب"
 
-#: shared/verso-core/src/settings.rs:242
+#: shared/verso-core/src/settings.rs:249
 msgid "Sand"
 msgstr "رمل"
 
-#: shared/verso-core/src/settings.rs:243
+#: shared/verso-core/src/settings.rs:250
 msgid "Dark"
 msgstr "داكن"
 
-#: shared/verso-core/src/settings.rs:245
+#: shared/verso-core/src/settings.rs:252
 msgid "Frame"
 msgstr "إطار"
 
-#: shared/verso-core/src/settings.rs:246
+#: shared/verso-core/src/settings.rs:253
 msgid "Slate"
 msgstr "أردواز"
 
-#: shared/verso-core/src/settings.rs:247
+#: shared/verso-core/src/settings.rs:254
 msgid "Sky"
 msgstr "سماء"
 

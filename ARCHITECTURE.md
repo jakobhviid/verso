@@ -3716,6 +3716,51 @@ keys. So Verso keeps the rules itself, on the person's side, and says so where o
 - **Flatpak impact:** none. `gallery.json` follows `XDG_CONFIG_HOME`, which a Flatpak maps into its own config
   directory, and the window reads nothing outside it.
 
+### Verso for AI agents
+
+An AI agent the person runs (Claude Code, or any client of the Model Context Protocol) can use Verso as the person
+does: see what it shows, go to a page, list what the page lists, open and close a photo, zoom the grid, open the
+settings, read Verso's log, and, where allowed, take a picture of a window or change one of Verso's own settings
+(SPEC.md, "Verso for AI agents"). It is for checking Verso itself: an agent working on Verso runs the checks a person
+would run at the screen, on the maintainer's Mac and in the lab's desktop VMs, where it could otherwise reach neither
+the window nor a picture of it (the Mac's laptop rules forbid Apple events from SSH, and `screencapture` needs a
+permission nobody gives SSH).
+- **One protocol, the core's:** `verso_core::mcp` answers each line from the agent (JSON-RPC 2.0, the protocol's
+  versions from 2024-11-05 to 2025-06-18, `initialize`, `ping`, `tools/list`) and hands a tool's call to the app, whose
+  result it writes back; the tools' names, descriptions and arguments are its table, so Linux and the Mac offer the
+  same tools under the same names, and each platform only runs them (`linux/verso/src/mcp.rs`, the Mac's
+  `AgentTools`, through the bridge's `mcpHandle`).
+- **The app serves, and `--mcp` passes lines:** while its switch is on, Verso's window (on Linux the application's
+  primary instance; on the Mac the app) listens on a Unix socket of its own, and `verso --mcp` (on the Mac the app's
+  own binary with `--mcp`) is the stdio server an agent starts: it passes the agent's lines to the socket and the
+  app's back, starting Verso first where it is not running, and says how to switch it on where it is off. The tools
+  act in the running window, which is the point; the agent's process holds no account and no state.
+  - **Where the socket is:** on Linux `$XDG_RUNTIME_DIR/verso/mcp.sock`, the folder 0700; in the Flatpak
+    `$XDG_RUNTIME_DIR/app/dev.hviid.Verso/mcp.sock`, which every instance of the app's sandbox shares. On the Mac,
+    `mcp.sock` in the App Group container: the app is sandboxed, and the group container is the one place both the
+    app and its own binary run from a shell reach, with no entitlement added and no other process able to open it;
+    the socket is 0600 and the app accepts this user's processes alone.
+  - **Not chosen: a port on the loopback,** which any local process and every user of the machine reach, so it
+    would need a token handed to the agent, and on the Mac the sandbox's network server entitlement. **Not chosen: a
+    text for agents alone,** as `verso-service --llm` is for the command line: it teaches an agent the commands, but
+    Verso's window has none, and driving it from a command line needs the same channel into the running app.
+- **Off until switched on, and switched on knowingly:** Settings, AI, on the Mac, and Preferences, AI, on Linux
+  (`ai.mcp`, which `verso-service configure set ai.mcp true` sets too; on the Mac `open -a Verso --args -ai.mcp YES`
+  for one run). An agent may then look and move about; nothing it does deletes or changes the library, as no tool
+  does. Two switches more, shown once it is on, each refusing its tools to an agent that asks (and leaving them out
+  of the list it is offered): **Allow Pictures of Verso's Windows** (`ai.pictures`, on), as a picture shows the
+  person's photos, and **Allow Changing Verso's Settings** (`ai.settings`, off), which never reaches the AI page's
+  own. The page shows the command to add Verso to an agent, with Copy, and how many agents are connected.
+- **A picture is Verso's own drawing of its window:** on Linux GTK draws the window into a PNG at its size in
+  points; on the Mac ScreenCaptureKit's content of the current process (`SCShareableContent.currentProcess`), which
+  needs no screen recording permission, the window alone at its size in points. Nothing else on the screen is in it.
+- **A tool answers once its motion is done:** opening a photo, closing it, zooming and going to a page each wait for
+  the window's motion (and a page's first photos) before answering, so the agent's next picture shows where it
+  arrived. `open_photo` answers the square the photo came from, and on Linux where it shows once open, for checking
+  the motion's geometry.
+- **Flatpak impact:** none beyond the socket's place: the app's own runtime folder, which `flatpak run
+  dev.hviid.Verso --mcp` reaches from its own sandbox. A window the bridge starts there runs in the bridge's sandbox.
+
 ### Translations
 
 Verso's texts on Linux (the service's notifications and tray, the sign-in, Verso Drive's pages and the settings they

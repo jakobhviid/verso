@@ -18,6 +18,7 @@ pub mod immich;
 pub mod layout;
 pub mod links;
 pub mod map;
+pub mod mcp;
 pub mod model;
 pub mod names;
 pub mod naming;

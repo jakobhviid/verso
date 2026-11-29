@@ -120,12 +120,12 @@ msgid "Files not uploaded: {count}"
 msgstr "未上传的文件：{count}"
 
 #: linux/verso-linux/src/folders.rs:213
-#: shared/verso-core/src/settings.rs:236
+#: shared/verso-core/src/settings.rs:243
 msgid "Make Albums"
 msgstr "创建相册"
 
 #: linux/verso-linux/src/folders.rs:213
-#: shared/verso-core/src/settings.rs:235
+#: shared/verso-core/src/settings.rs:242
 msgid "Timeline Only"
 msgstr "仅时间线"
 
@@ -206,7 +206,7 @@ msgid "{drive} cannot open “{name}”"
 msgstr "{drive} 无法打开“{name}”"
 
 #: linux/verso-linux/src/notify.rs:73
-#: shared/verso-core/src/settings.rs:257
+#: shared/verso-core/src/settings.rs:264
 msgid "Verso Drive"
 msgstr "Verso Drive"
 
@@ -698,7 +698,7 @@ msgid "Picture"
 msgstr "画面"
 
 #: linux/verso/src/drive_preferences.rs:221
-#: shared/verso-core/src/settings.rs:244
+#: shared/verso-core/src/settings.rs:251
 msgid "Paper"
 msgstr "纸色"
 
@@ -901,83 +901,95 @@ msgid "Apps left out of Show in, by their desktop entry or bundle id, separated 
 msgstr "从“在…中显示”中排除的应用，按桌面条目或软件包 ID，以 ; 分隔"
 
 #: shared/verso-core/src/settings.rs:147
+msgid "Verso: let AI agents you run use its window, through its MCP server (verso --mcp), on this computer only"
+msgstr ""
+
+#: shared/verso-core/src/settings.rs:148
+msgid "Verso's MCP server: agents may take pictures of Verso's windows, your photos in them"
+msgstr ""
+
+#: shared/verso-core/src/settings.rs:149
+msgid "Verso's MCP server: agents may change Verso's own settings, never these"
+msgstr ""
+
+#: shared/verso-core/src/settings.rs:150
 msgid "Tell me when a new version is out"
 msgstr "有新版本时通知我"
 
-#: shared/verso-core/src/settings.rs:148
+#: shared/verso-core/src/settings.rs:151
 msgid "Headless only: a 0600 file holding the credential"
 msgstr "仅限无图形界面：保存凭据的 0600 权限文件"
 
-#: shared/verso-core/src/settings.rs:226
+#: shared/verso-core/src/settings.rs:233
 msgid "Never"
 msgstr "从不"
 
-#: shared/verso-core/src/settings.rs:227
+#: shared/verso-core/src/settings.rs:234
 msgid "From 500 Items"
 msgstr "500 项起"
 
-#: shared/verso-core/src/settings.rs:228
+#: shared/verso-core/src/settings.rs:235
 msgid "Always"
 msgstr "总是"
 
-#: shared/verso-core/src/settings.rs:229
+#: shared/verso-core/src/settings.rs:236
 msgid "Year in the Name (2023 - Trip)"
 msgstr "名称中带年份（2023 - 旅行）"
 
-#: shared/verso-core/src/settings.rs:230
+#: shared/verso-core/src/settings.rs:237
 msgid "Year Folders (2023/Trip)"
 msgstr "年份文件夹（2023/旅行）"
 
-#: shared/verso-core/src/settings.rs:231
+#: shared/verso-core/src/settings.rs:238
 msgid "Name Only (Trip)"
 msgstr "仅名称（旅行）"
 
-#: shared/verso-core/src/settings.rs:232
+#: shared/verso-core/src/settings.rs:239
 msgid "Date and Time Taken"
 msgstr "拍摄日期和时间"
 
-#: shared/verso-core/src/settings.rs:233
+#: shared/verso-core/src/settings.rs:240
 msgid "Original File Names"
 msgstr "原始文件名"
 
-#: shared/verso-core/src/settings.rs:234
+#: shared/verso-core/src/settings.rs:241
 msgid "Ask Each Time"
 msgstr "每次询问"
 
-#: shared/verso-core/src/settings.rs:238
-#: shared/verso-core/src/settings.rs:258
+#: shared/verso-core/src/settings.rs:245
+#: shared/verso-core/src/settings.rs:265
 msgid "Verso"
 msgstr "Verso"
 
-#: shared/verso-core/src/settings.rs:239
+#: shared/verso-core/src/settings.rs:246
 msgid "Verso Drive in Files"
 msgstr "“文件”中的 Verso Drive"
 
-#: shared/verso-core/src/settings.rs:240
+#: shared/verso-core/src/settings.rs:247
 msgid "Preferences"
 msgstr "首选项"
 
-#: shared/verso-core/src/settings.rs:241
+#: shared/verso-core/src/settings.rs:248
 msgid "Mist"
 msgstr "薄雾"
 
-#: shared/verso-core/src/settings.rs:242
+#: shared/verso-core/src/settings.rs:249
 msgid "Sand"
 msgstr "沙色"
 
-#: shared/verso-core/src/settings.rs:243
+#: shared/verso-core/src/settings.rs:250
 msgid "Dark"
 msgstr "深色"
 
-#: shared/verso-core/src/settings.rs:245
+#: shared/verso-core/src/settings.rs:252
 msgid "Frame"
 msgstr "相框"
 
-#: shared/verso-core/src/settings.rs:246
+#: shared/verso-core/src/settings.rs:253
 msgid "Slate"
 msgstr "石板"
 
-#: shared/verso-core/src/settings.rs:247
+#: shared/verso-core/src/settings.rs:254
 msgid "Sky"
 msgstr "天空"
 

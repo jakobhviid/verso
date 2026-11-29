@@ -146,6 +146,9 @@ struct AssetGridHost<Header: View>: View {
             }
         }
         .coordinateSpace(.named(ViewerCellFrames.space))
+        // AI: the grid an agent's tools reach, the one shown last.
+        .onAppear { AgentControl.shared.shown(grid: model, cellFrames: cellFrames) }
+        .onDisappear { AgentControl.shared.hidden(grid: model) }
         .background(ViewerPointerTracking { pointerOverViewer = $0 })
         .onGeometryChange(for: CGSize.self) { $0.size } action: { hostSize = $0 }
         // Without a motion (Reduce Motion, or a square off screen), the photo cross-fades. Stepping swaps it under the

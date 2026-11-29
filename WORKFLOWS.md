@@ -329,9 +329,23 @@ in the dark style, each a picture, Day or Night paper and a lens in colour or gr
 and colour), **Immich Features** (your account's Immich preferences), **Other Apps** (Immich Crosslink; Open in Immich
 and Copy Immich Link), then under **Verso Drive**: **Status** (the switch, Mount, Unmount and Open in Files), **Drive**
 (location, name, bookmark instead of drive, cache size, sharp thumbnails) and **Folders** (each section with its date
-folders, Upload, album and file names); and for a server's admins, **Administration**. A change to the drive's settings
+folders, Upload, album and file names); **AI** (Let AI Agents Use Verso, below); and for a server's admins,
+**Administration**. A change to the drive's settings
 reaches it when you leave the page or close Preferences. The keys are listed in SPEC.md; `thumbnails.safety_net` is set
 here only. On the Mac, Settings has a Verso Drive pane with the drive's switch, its sections and its names.
+
+**AI agents.** An AI agent you run (Claude Code, or any client of the Model Context Protocol) can use Verso's window as
+you do, once **Let AI Agents Use Verso** is on (Preferences, AI; on the Mac, Settings, AI). The page shows the
+command to add, with Copy:
+
+```sh
+verso-service configure set ai.mcp true            # or the switch in Preferences, AI
+claude mcp add verso -- verso --mcp                # the Flatpak: -- flatpak run dev.hviid.Verso --mcp
+claude mcp add verso -- /Applications/Verso.app/Contents/MacOS/Verso --mcp   # on the Mac
+```
+
+`verso --mcp` starts Verso if it is not running. Pictures of Verso's windows are allowed while AI is on, and changing
+Verso's settings is not, each with its own switch on the page; SPEC.md, "Verso for AI agents", lists the tools.
 
 **Updates.** Homebrew updates Verso with `brew upgrade verso`, Flatpak updates the Flatpak, and the AppImage is
 replaced by a newer file. Verso's rpm and deb,

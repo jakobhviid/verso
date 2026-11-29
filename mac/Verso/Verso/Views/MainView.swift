@@ -23,6 +23,7 @@ struct MainView: View {
     @State private var editingSidebar = false
     @State private var columnVisibility = NavigationSplitViewVisibility.automatic
     @Environment(\.openWindow) private var openWindow
+    @Environment(\.openSettings) private var openSettings
 
     init(initialAlbumID: String? = nil, initialSearch: String? = nil) {
         _selection = State(initialValue: initialAlbumID.map(SidebarItem.album) ?? (initialSearch == nil ? .library : .search))
@@ -85,6 +86,8 @@ struct MainView: View {
             submittedSearch = query
             selection = .search
         }
+        // AI: the window an agent's tools reach, the one shown last.
+        .onAppear { AgentControl.shared.shown(selection: $selection, session: session, openSettings: openSettings) }
         .onChange(of: selection, initial: true) { _, newValue in
             navigation.selectionChanged(to: newValue)
             if newValue != .search { search.text = ""; submittedSearch = ""; showSearchFilters = false }

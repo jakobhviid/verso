@@ -144,6 +144,9 @@ pub const SETTINGS: &[Setting] = &[
     Setting { key: "crosslink.gallery", kind: Kind::Bool, description: "Verso: take part as Verso Gallery, so other apps show items in it", default: "true" },
     Setting { key: "crosslink.drive", kind: Kind::Bool, description: "Verso: take part as Verso Drive, so other apps show items in Files while the drive is on", default: "true" },
     Setting { key: "crosslink.hidden", kind: Kind::Text, description: "Apps left out of Show in, by their desktop entry or bundle id, separated by ;", default: "" },
+    Setting { key: "ai.mcp", kind: Kind::Bool, description: "Verso: let AI agents you run use its window, through its MCP server (verso --mcp), on this computer only", default: "false" },
+    Setting { key: "ai.pictures", kind: Kind::Bool, description: "Verso's MCP server: agents may take pictures of Verso's windows, your photos in them", default: "true" },
+    Setting { key: "ai.settings", kind: Kind::Bool, description: "Verso's MCP server: agents may change Verso's own settings, never these", default: "false" },
     Setting { key: "updates.check", kind: Kind::Bool, description: "Tell me when a new version is out", default: "false" },
     Setting { key: "credential.file", kind: Kind::Path, description: "Headless only: a 0600 file holding the credential", default: "" },
 ];
@@ -211,6 +214,10 @@ pub const PANES: &[(&str, Pane)] = &[
     ("crosslink.gallery", Pane::CommandLine),
     ("crosslink.drive", Pane::CommandLine),
     ("crosslink.hidden", Pane::CommandLine),
+    // Verso's, on its AI page.
+    ("ai.mcp", Pane::CommandLine),
+    ("ai.pictures", Pane::CommandLine),
+    ("ai.settings", Pane::CommandLine),
     ("updates.check", Pane::General),
     ("credential.file", Pane::CommandLine),
 ];

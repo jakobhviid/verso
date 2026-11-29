@@ -39,6 +39,22 @@ pub struct Closing {
     pub backdrop: Option<gdk::Paintable>,
 }
 
+thread_local! {
+    /// The viewer pages made, each with its state, for what Verso's MCP server says of them (`photo_shown`).
+    static SHOWN: RefCell<Vec<(glib::WeakRef<adw::NavigationPage>, std::rc::Weak<State>)>> = RefCell::default();
+}
+
+/// The photo the viewer page `page` shows, and where it shows in `within`'s points, for Verso's MCP server (`mcp`).
+pub(crate) fn photo_shown(page: &adw::NavigationPage, within: &impl IsA<gtk::Widget>) -> Option<(String, Option<gtk::graphene::Rect>)> {
+    let state = SHOWN.with(|shown| shown.borrow().iter().find(|(shown, _)| shown.upgrade().as_ref() == Some(page)).and_then(|(_, state)| state.upgrade()))?;
+    let tile = state.tile()?;
+    let place = state.scrolled.compute_bounds(within).map(|area| {
+        let ratio = state.picture.paintable().as_ref().and_then(crate::motion::ratio_of).unwrap_or(tile.ratio);
+        crate::motion::contain(ratio, &area)
+    });
+    Some((tile.id, place))
+}
+
 pub(crate) struct State {
     pub(crate) window: glib::WeakRef<Window>,
     pub(crate) grid: Option<Grid>,
@@ -255,6 +271,11 @@ pub fn viewer_page(window: &Window, tiles: Vec<Tile>, index: usize, kind: Kind, 
         presentation: RefCell::default(),
         slide,
         swipe: RefCell::default(),
+    });
+    SHOWN.with(|shown| {
+        let mut shown = shown.borrow_mut();
+        shown.retain(|(page, state)| page.upgrade().is_some() && state.strong_count() > 0);
+        shown.push((page.downgrade(), Rc::downgrade(&state)));
     });
     // The details' hint goes once the page scrolls to them, and comes back at the photo; a click scrolls there.
     let weak = Rc::downgrade(&state);

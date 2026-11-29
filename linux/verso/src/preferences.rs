@@ -169,6 +169,7 @@ fn entries(admin: bool) -> Vec<Entry> {
         Entry { id: APPEARANCE.id, title: tr(APPEARANCE.title), icon: APPEARANCE.icon, heading: None },
         Entry { id: "features", title: tr("Immich Features"), icon: "application-x-addon-symbolic", heading: None },
         Entry { id: CROSSLINK.id, title: tr(CROSSLINK.title), icon: CROSSLINK.icon, heading: None },
+        Entry { id: "ai", title: tr("AI"), icon: AI_ICON, heading: None },
         // Without a drive, one page saying it is not there, under its own name.
         if !verso_core::product::current().drive {
             Entry { id: "drive", title: tr("Verso Drive"), icon: DRIVE_MARK, heading: None }
@@ -268,6 +269,7 @@ pub fn show(window: &Window, page: Option<&str>) {
         let drawn: gtk::Widget = match id.as_str() {
             "account" => account_page(&window).upcast(),
             "features" => crate::account_settings::features_page(&window).upcast(),
+            "ai" => ai_page(&window).upcast(),
             "drive" if !verso_core::product::current().drive => drive_unavailable_page().upcast(),
             "drive" => drive_page(&window).upcast(),
             "admin" => crate::admin::admin_preferences(&window).upcast(),
@@ -342,6 +344,87 @@ fn show_drive_pages(preferences: &gtk::Widget, on: bool) {
 /// Verso Drive: its switch, then, while it is on, where it is, whether it is mounted, and the buttons to mount,
 /// unmount and open it.
 /// Verso Drive in Verso's Flatpak and AppImage: not there, why, and where to have it.
+/// AI's page in the sidebar: Adwaita's flask, as no AI symbol of its own is in the icon theme.
+const AI_ICON: &str = "applications-science-symbolic";
+
+/// AI: the switch of Verso's MCP server (`mcp`), off by default; once on, how an agent connects to it, whether one is,
+/// and what it may do beyond looking and moving about: take pictures of Verso's windows, and change Verso's settings.
+fn ai_page(window: &Window) -> adw::PreferencesPage {
+    let page = adw::PreferencesPage::new();
+    let on = crate::mcp::enabled();
+    let switch_group = adw::PreferencesGroup::new();
+    let switch = adw::SwitchRow::builder()
+        .title(tr("Let AI Agents Use Verso"))
+        .subtitle(tr("An AI agent you run, Claude Code for one, can use Verso's window as you do: see what it shows, go to a page, open a photo. On this computer only, and nothing it does deletes or changes your photos."))
+        .active(on)
+        .build();
+    switch_group.add(&switch);
+    page.add(&switch_group);
+
+    let connect = adw::PreferencesGroup::builder().title(tr("Connect an Agent")).description(tr("Verso's MCP server: an agent starts the command, which reaches Verso while this switch is on.")).visible(on).build();
+    let command = crate::mcp::command();
+    for (title, text) in [(tr("Claude Code"), format!("claude mcp add verso -- {command}")), (tr("Any MCP Client"), command)] {
+        let row = adw::ActionRow::builder().title(title).subtitle(glib::markup_escape_text(&text)).subtitle_selectable(true).css_classes(["property"]).build();
+        let copy = gtk::Button::builder().icon_name("edit-copy-symbolic").tooltip_text(tr("Copy")).valign(gtk::Align::Center).css_classes(["flat"]).build();
+        let weak = window.downgrade();
+        copy.connect_clicked(move |button| {
+            button.clipboard().set_text(&text);
+            if let Some(window) = weak.upgrade() {
+                window.toast(tr("Command copied"));
+            }
+        });
+        row.add_suffix(&copy);
+        connect.add(&row);
+    }
+    let status = adw::ActionRow::builder().title(tr("Agents")).css_classes(["property"]).build();
+    let said = |count: usize| match count {
+        0 => tr("None connected").to_owned(),
+        1 => tr("One connected").to_owned(),
+        count => tr("{count} connected").replace("{count}", &count.to_string()),
+    };
+    status.set_subtitle(&said(crate::mcp::connected()));
+    let weak_status = status.downgrade();
+    crate::mcp::watch(move |count| {
+        if let Some(status) = weak_status.upgrade() {
+            status.set_subtitle(&said(count));
+        }
+    });
+    connect.add(&status);
+    page.add(&connect);
+
+    let allow = adw::PreferencesGroup::builder().title(tr("Allow")).visible(on).build();
+    for (key, title, subtitle) in [
+        ("ai.pictures", tr("Allow Pictures of Verso's Windows"), tr("An agent may see what Verso's windows show, your photos too.")),
+        ("ai.settings", tr("Allow Changing Verso's Settings"), tr("An agent may change Verso's own settings on this computer, never this page's.")),
+    ] {
+        let setting = verso_desktop::preferences::setting(key);
+        let row = adw::SwitchRow::builder().title(title).subtitle(subtitle).active(verso_desktop::preferences::current_value(setting) == "true").build();
+        let weak = window.downgrade();
+        row.connect_active_notify(move |row| {
+            if let (Err(message), Some(window)) = (verso_desktop::preferences::store(key, if row.is_active() { "true" } else { "false" }), weak.upgrade()) {
+                window.toast(&message);
+            }
+        });
+        allow.add(&row);
+    }
+    page.add(&allow);
+
+    let (weak_connect, weak_allow, weak_window) = (connect.downgrade(), allow.downgrade(), window.downgrade());
+    switch.connect_active_notify(move |switch| {
+        let on = switch.is_active();
+        if let Err(message) = verso_desktop::preferences::store("ai.mcp", if on { "true" } else { "false" }) {
+            if let Some(window) = weak_window.upgrade() {
+                window.toast(&message);
+            }
+        }
+        crate::mcp::sync();
+        for group in [weak_connect.upgrade(), weak_allow.upgrade()].into_iter().flatten() {
+            group.set_visible(on);
+        }
+    });
+    page
+}
+
 fn drive_unavailable_page() -> adw::PreferencesPage {
     let why = if verso_core::product::current().appimage {
         "Your library as a drive in Files needs Verso installed on the system, not run from an AppImage, so it is not part of this version of Verso. Verso installed with Homebrew has it."

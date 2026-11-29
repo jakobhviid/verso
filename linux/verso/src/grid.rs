@@ -326,6 +326,15 @@ impl Grid {
         }
     }
 
+    /// Open the photo `id` as a double click on it would; false where the grid has not read it.
+    pub fn open_tile(&self, id: &str) -> bool {
+        let tiles = self.state.loaded_tiles();
+        let Some(position) = tiles.iter().position(|tile| tile.id == id) else { return false };
+        let Some(open) = self.state.handlers.borrow().open.clone() else { return false };
+        open(tiles, position);
+        true
+    }
+
     pub fn set_source(&self, source: Source) {
         self.state.source.replace(source);
         self.reload();

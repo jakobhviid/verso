@@ -638,10 +638,13 @@ part in Immich Crosslink, which shows it there: from Verso Drive's menu in Files
 read, and writes preserve comments. One settings table in the Core drives validation, `verso-service configure`,
 Verso's Preferences and the Mac's Settings, where each setting has one place (ARCHITECTURE.md, "One layout for every
 settings window"). Verso's Preferences show them on these pages:
-- **General:** the app icon in the light style and in the dark style, Open in Immich and Copy Immich Link, Smart
-  Albums, Show Tags on Photos, the top bar icon's double click and colour, and, in the rpm and the deb, Check for
-  Updates.
-- **Crosslink:** Immich Crosslink, Verso Gallery and Verso Drive, and the other apps (Show in other apps).
+- **General:** Show Tags on Photos, Smart Albums, and, in the rpm and the deb, Check for Updates.
+- **Appearance:** the app icon in the light style and in the dark style, and the top bar icon's double click and
+  colour.
+- **Other Apps:** Immich Crosslink, Verso Gallery and Verso Drive, the other apps (Show in other apps), and Open in
+  Immich and Copy Immich Link.
+- **AI:** Let AI Agents Use Verso, and while it is on, Allow Pictures of Verso's Windows and Allow Changing Verso's
+  Settings ("Verso for AI agents").
 - Under **Verso Drive:** **Status** (the drive's switch), **Drive** (its location and name, a bookmark instead of a
   drive, the cache's size, sharp thumbnails) and **Folders** (each section with its date folders, Upload, album and
   file names).
@@ -686,6 +689,9 @@ a newer release and the app icon's two looks, and read none of them.
 | `crosslink.drive` | bool | `true` | Take part as Verso Drive while the drive is on, so other apps show items in Files |
 | `crosslink.hidden` | ids separated by `;` | none | The apps left out of Show in *app*, by desktop entry id (`org.example.Photos.desktop`) or bundle id; Preferences show a switch per app found instead |
 | `updates.check` | bool | `true` in the rpm and the deb, else `false` | Whether the service looks for a newer release on Verso's page and tells of it, once in a notification and on the top bar menu (ARCHITECTURE.md, "Updates on Linux"). "Check for Updates" in Preferences, General, in the rpm and the deb alone; elsewhere hidden and read as off, whatever is stored, and never under Homebrew or in a Flatpak, which update their own. Linux only |
+| `ai.mcp` | bool | `false` | Let AI Agents Use Verso (Preferences, AI): Verso's window serves AI agents ("Verso for AI agents"). Off, `verso --mcp` says how to switch it on. On the Mac an app setting of the same name |
+| `ai.pictures` | bool | `true` | Allow Pictures of Verso's Windows: while `ai.mcp` is on, an agent may take a picture of Verso's windows, the person's photos in them |
+| `ai.settings` | bool | `false` | Allow Changing Verso's Settings: while `ai.mcp` is on, an agent may change Verso's own settings, never these three |
 | `credential.file` | path | none | Headless only: a 0600 file holding the credential |
 
 The config file carries a format version; older files are migrated once on load.
@@ -791,6 +797,7 @@ systemd scope of its own, so a window it opened outlives the service.
 | Settings | `~/.config/verso/config.toml` |
 | The window's remembered choices (view options, the albums' order, the sidebar's sections), its recent searches and its smart albums (`smartAlbums.<account>`) | `~/.config/verso/gallery.json` |
 | Credential (headless fallback) | `~/.config/verso/credential`, mode 0600 |
+| AI agents' socket, while `ai.mcp` is on and the window runs | `$XDG_RUNTIME_DIR/verso/mcp.sock`, in a 0700 folder |
 | Metadata store | `~/.cache/verso/<account>/metadata.redb` |
 | Content cache | `~/.cache/verso/<account>/content/`: `<id>.bin` (sparse) and its block map `<id>.blocks`, and `<id>.edges`, the original's first 64 KiB and last 16 KiB |
 | Upload staging | `~/.cache/verso/<account>/staging/` |
@@ -1050,7 +1057,8 @@ first.
   "No Notifications". ARCHITECTURE.md, "Verso's window", says where they are kept and when Immich's are read.
 - **Preferences** (the main menu, Ctrl+comma, the account's menu): a window with a sidebar of pages, each with its icon:
   Account (a person), General (`preferences-system-symbolic`), Appearance (`preferences-desktop-appearance-symbolic`),
-  Immich Features (a puzzle piece) and Other Apps (Immich Crosslink's two linked rings, `verso-crosslink-symbolic`);
+  Immich Features (a puzzle piece), Other Apps (Immich Crosslink's two linked rings, `verso-crosslink-symbolic`) and
+  AI (`applications-science-symbolic`; "Verso for AI agents");
   under Verso Drive, Status (Verso's mark, `dev.hviid.Verso-symbolic`, as Files and the top bar show the drive), and
   while the drive is on Drive (a disk) and Folders (a folder); under Server, for an admin, Administration (a server,
   `verso-server-symbolic`), the same pages as the Mac's Settings, the iPhone's and the iPad's. General (Photos: Show
@@ -1073,6 +1081,36 @@ first.
   - **Administration:** the server (its Immich version, storage and library), the use by user (with quotas), the job
     queues (Run, and Pause or Resume; read again every five seconds while shown), external libraries (Scan) and the
     users; Open Administration in Immich, where users and the server's settings are changed.
+
+## Verso for AI agents
+
+An AI agent the person runs on the same computer (Claude Code, or any client of the Model Context Protocol) can use
+Verso's window as the person does (ARCHITECTURE.md, "Verso for AI agents"). Linux and the Mac alike:
+- **Off by default.** Let AI Agents Use Verso, in Preferences, AI, on Linux and Settings, AI, on the Mac, switches it
+  on (`ai.mcp`; on Linux also `verso-service configure set ai.mcp true`; on the Mac `open -a Verso --args -ai.mcp YES`
+  for one run). While it is on, the page shows the command that adds Verso to an agent, with Copy, how many agents are
+  connected, and two switches: **Allow Pictures of Verso's Windows** (`ai.pictures`, on) and **Allow Changing Verso's
+  Settings** (`ai.settings`, off).
+- **The command an agent starts:** `verso --mcp` on Linux (in the tarball, the `verso` beside `libexec`; in the
+  AppImage, the AppImage with `--mcp`; in the Flatpak, `flatpak run dev.hviid.Verso --mcp`), and the app's own binary
+  with `--mcp` on the Mac (`/Applications/Verso.app/Contents/MacOS/Verso --mcp`). For Claude Code: `claude mcp add
+  verso -- <the command>`. It speaks MCP on its standard input and output, a line of JSON each way, and passes each
+  line to the running window's socket and back: on Linux `$XDG_RUNTIME_DIR/verso/mcp.sock` (in the Flatpak,
+  `$XDG_RUNTIME_DIR/app/dev.hviid.Verso/mcp.sock`), on the Mac `mcp.sock` in the App Group container. Where Verso is
+  not running it starts it and waits for it (15 seconds on Linux, 20 on the Mac). Where `ai.mcp` is off it says so on
+  standard error, with how to switch it on, and exits 1.
+- **The tools,** the same names on both: `get_state` (Verso's version, the platform, the account's server and name,
+  the page shown, the photo open, how many are selected, the grid's zoom, the windows), `navigate` (a page: library,
+  favorites, videos, albums, people, places, map, memories, tags, folders, archive, trash, shared-links, partners,
+  search, or an album or a person by id), `list_items` (what the page lists, with ids: photos, albums, and on Linux
+  people), `open_photo` (by id or place, as a double click opens it; it answers the square it came from, and on Linux
+  where the photo shows once open), `close_photo`, `zoom_grid` (one level in or out, as the zoom keys), `open_settings`
+  (general, appearance, account, immich-features, verso-drive, other-apps, ai), `get_settings`, `get_log` (this run's
+  lines: on the Mac Verso's own, on Linux GLib's and GTK's), `screenshot` (the main window or the settings, drawn by
+  Verso, at its size in points; with Allow Pictures) and `set_setting` (one of Verso's own settings, never the AI
+  page's or the account's; with Allow Changing Verso's Settings). Each answers once the motion it starts is done. A
+  tool its switch keeps from the agent is left out of the list it is offered, and refused, with which switch allows
+  it. No tool deletes or changes photos, albums or anything else on the server.
 
 ## Smart albums
 

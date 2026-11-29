@@ -130,14 +130,15 @@ struct AccountSettingsTabs: View {
             }
             VersoDriveSettingsView().tabItem { Label("Verso Drive", image: "SidebarSymbol") }.tag("drive") // Verso Drive
             CrosslinkSettingsView().tabItem { Label("Other Apps", systemImage: "link") }.tag("crosslink") // Crosslink
+            AISettingsView().tabItem { Label("AI", systemImage: "sparkles") }.tag("ai") // AI
         }
-        .frame(width: 640, height: ["general", "appearance"].contains(tab) ? 560 : tab == "crosslink" ? 420 : 650)
+        .frame(width: 640, height: tab == "general" ? 640 : tab == "crosslink" ? 420 : tab == "appearance" ? 520 : tab == "ai" ? 560 : 650)
         // The window changes height with the tab, as the system's settings windows do.
         .animation(.smooth(duration: 0.25), value: tab)
         .onChange(of: app.services == nil, initial: true) { _, signedOut in
             // Security was a tab of its own: it is in Account.
             if tab == "security" { tab = "account" }
-            if signedOut, !["general", "appearance", "crosslink", "drive"].contains(tab) { tab = "general" }
+            if signedOut, !["general", "appearance", "crosslink", "drive", "ai"].contains(tab) { tab = "general" }
         }
     }
 }
