@@ -501,13 +501,25 @@ beta_cask_of() {
 cask_channels() {
   local file=$1 other=verso@beta
   [ "$file" = "$beta_cask" ] && other=verso
+  # After the livecheck block, where Homebrew's stanza order has it (after name, desc, homepage and livecheck;
+  # `brew style` turns it down before them), moved there from wherever it stood: the line is dropped, the blank lines
+  # fold to one between stanzas and none before the cask's end (the beta's, made from the stable one's, kept the blank
+  # after the line it drops), and the line goes in once, so a second run changes nothing.
   awk -v line="  conflicts_with cask: \"$other\"" '
-    $0 == line { have = 1 }
-    { lines[NR] = $0 }
+    $0 == line { next }
+    { if ($0 == "" && blank) next; blank = ($0 == ""); kept[++count] = $0 }
     END {
-      for (n = 1; n <= NR; n++) {
-        if (!have && lines[n] ~ /^  name "/) { print line; print ""; have = 1 }
-        print lines[n]
+      for (n = 1; n < count; n++) if (kept[n] == "" && kept[n + 1] == "end") dropped[n] = 1
+      place = 0
+      for (n = 1; n <= count; n++) if (kept[n] == "  livecheck do") {
+        for (m = n; m <= count; m++) if (kept[m] == "  end") { place = m; break }
+        break
+      }
+      if (!place) { place = count; while (place > 1 && kept[place] != "end") place--; place-- }
+      for (n = 1; n <= count; n++) {
+        if (dropped[n]) continue
+        print kept[n]
+        if (n == place) { print ""; print line }
       }
     }' | sed 's/^      An evaluation build\. /      /'
 }
