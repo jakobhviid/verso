@@ -32,11 +32,12 @@ import VersoCore
         self.cellFrames = cellFrames
     }
 
-    /// A page without a grid of photos shows now, unless another grid showed meanwhile.
-    func hidden(grid: AssetGridModel) {
-        guard self.grid === grid else { return }
+    /// A page without a grid of photos shows now, unless another grid showed meanwhile. By the view's own cell frames,
+    /// not its model: a grid shown again has the same model, and its view before goes after the next one came.
+    func hidden(cellFrames: ViewerCellFrames) {
+        guard self.cellFrames === cellFrames else { return }
         self.grid = nil
-        cellFrames = nil
+        self.cellFrames = nil
     }
 }
 
