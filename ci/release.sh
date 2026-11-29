@@ -20,6 +20,9 @@
 #                                  and attached to the draft, whose title and notes then name macOS
 #   ci/release.sh publish TAG      publish the draft, then bump the tap's `verso` cask (not for a pre-release)
 #
+# Temporary files go into target/release-tmp unless TMPDIR says otherwise, and `check` and `build` first make sure there
+# is room (10 and 20 GB there and in target/) and that /tmp takes a small file, before they start.
+#
 # --dry-run, anywhere on the line, changes nothing outside this checkout: every tag, push, release and cask change is
 # printed in place of being made. `build` still builds, and where the tag is not there yet it builds HEAD as tagging it
 # would number it, so a release can be rehearsed whole.
@@ -86,6 +89,30 @@ change() {
 }
 
 is_prerelease() { [[ $1 == *-* ]]; }
+
+# Temporary files go into the checkout's own folder unless TMPDIR says otherwise: the workstation's /tmp is small and
+# shared (a tmpfs with a quota for each user, which other sessions fill too).
+export TMPDIR=${TMPDIR:-$root/target/release-tmp}
+mkdir -p "$TMPDIR"
+
+# Room for a step that builds, before it starts rather than halfway through: GIGABYTES free where TMPDIR is and where
+# the files go, and /tmp taking a small file, as some tools write there whatever TMPDIR says (glibc's tmpfile). df does
+# not show a quota, so /tmp is tried with a write.
+need_space() {
+  local gigabytes=$1 folder free probe
+  for folder in "$TMPDIR" "$root/target"; do
+    free=$(df -Pk "$folder" | awk 'NR == 2 { print int($4 / 1048576) }')
+    [ "$free" -ge "$gigabytes" ] || die "$free GB free in $folder; this step needs $gigabytes GB"
+  done
+  probe=$(mktemp -p /tmp verso-space.XXXXXX 2>/dev/null) || die "/tmp takes no file: it is full, or this user's quota there is"
+  if ! dd if=/dev/zero of="$probe" bs=1M count=64 status=none 2>/dev/null || [ "$(stat -c %s "$probe")" -lt $((64 << 20)) ]; then
+    rm -f "$probe"
+    echo "ci/release.sh: /tmp takes less than 64 MB (full, or this user's quota there); the AppImage packs with a" \
+      "/tmp of its own, but other tools may fail: free it or raise the quota" >&2
+    return
+  fi
+  rm -f "$probe"
+}
 
 # A tag's version, or stop: v, then MAJOR.MINOR.PATCH, perhaps with -PRERELEASE.
 version_of() {
@@ -278,6 +305,7 @@ check() {
   [ $# -le 1 ] || usage
   local commit worktree=${XDG_CACHE_HOME:-$HOME/.cache}/verso-check/verso
   commit=$(git rev-parse --verify --quiet "${1:-HEAD}^{commit}") || die "no commit ${1:-HEAD} here"
+  need_space 10
   echo "Checking $(git log -1 --format='%h %s' "$commit")"
   git -C "$root" worktree remove --force "$worktree" 2>/dev/null || true
   git -C "$root" worktree prune
@@ -349,6 +377,7 @@ build() {
   local tag=$1 version commit previous out built title repositories files release prerelease=()
   version=$(version_of "$tag")
   signed_in_to_github
+  need_space 20
   if commit=$(git rev-parse --quiet --verify "refs/tags/$tag^{commit}"); then
     echo "Building $tag ($(git log -1 --format='%h %s' "$commit"))"
   elif [ "$dry_run" = yes ]; then

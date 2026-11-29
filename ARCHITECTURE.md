@@ -2254,8 +2254,13 @@ Preferences says so on Crosslink's page.
 **Tools, pinned:** appimagetool 1.9.1 and the type 2 runtime (20251108), each by URL and SHA-256 in
 `verso-appimage.sh`, downloaded into `~/.cache/verso-appimage` (`VERSO_TOOLS`) once; a changed file fails the build.
 The runtime mounts the image through FUSE 3 (`fusermount3`, on Ubuntu 24.04 by default); without FUSE, `--appimage-extract-and-run`
-runs it unpacked, which is how the matrix runs it. The update information, `gh-releases-zsync|jakobhviid|verso|latest|
-verso-x86_64.AppImage.zsync`, names the latest release's zsync file.
+runs it unpacked, which is how the matrix runs it. The update information names a release's zsync file
+(`gh-releases-zsync|jakobhviid|verso|latest|verso-x86_64.AppImage.zsync`): a release's AppImage follows GitHub's latest
+release, and a beta's (a version with a pre-release part) `latest-all`, the newest release of either kind, as the beta
+channel does, so a beta's AppImage takes the next beta or the release that follows, never an older release, which
+`latest` would give it, a beta never being GitHub's latest. appimagetool unpacks itself into `/tmp` and zsyncmake writes
+its temporary file there whatever `TMPDIR` says (glibc's `tmpfile`), so where `TMPDIR` is elsewhere the packing sees it
+at `/tmp`, in a mount namespace of its own (`unshare`): a full `/tmp` fails nothing.
 
 **Not chosen:**
 - **go-appimage's `deploy` mode** (the brief's first thought: it bundles the C library too). On Fedora 44 it stops for

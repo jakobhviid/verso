@@ -20,8 +20,6 @@ tool_version=1.9.1
 tool_sha256=ed4ce84f0d9caff66f50bcca6ff6f35aae54ce8135408b3fa33abfc3cb384eb0
 runtime_version=20251108
 runtime_sha256=2fca8b443c92510f1483a883f60061ad09b46b978b2631c807cd873a47ec260d
-# Where an updater finds the next one: the latest release's zsync file.
-update_information='gh-releases-zsync|jakobhviid|verso|latest|verso-x86_64.AppImage.zsync'
 
 # The libraries the system provides, which a bundled copy would only get in the way of: the graphics stack, whose
 # drivers (Mesa's, NVIDIA's) are the system's and are loaded through these.
@@ -60,6 +58,14 @@ fetch "https://github.com/AppImage/type2-runtime/releases/download/$runtime_vers
 # The version it is released as, built in (`verso_core::product::VERSION`).
 VERSO_VERSION=$(ci/version.sh)
 export VERSO_VERSION
+# Where an updater finds the next one, by its zsync file: a release follows GitHub's latest release, and a beta (a
+# version with a pre-release part, 1.0.0-beta.1) the newest of either kind (AppImageUpdate's `latest-all`), as the beta
+# channel does, so it takes the next beta or the release that follows, never an older release.
+case $VERSO_VERSION in
+    *-*) update_channel=latest-all ;;
+    *) update_channel=latest ;;
+esac
+update_information="gh-releases-zsync|jakobhviid|verso|$update_channel|verso-x86_64.AppImage.zsync"
 # The programs a release built once for Fedora's files (VERSO_BINARIES, a folder with verso and verso-service;
 # ARCHITECTURE.md, "One build for Fedora's files"), which tell they are the AppImage's from where they run; else built here.
 if [ -n "${VERSO_BINARIES:-}" ]; then
@@ -153,7 +159,15 @@ if command -v zsyncmake >/dev/null; then
 else
     echo "No zsyncmake here (Fedora's zsync): the AppImage is made without update information"
 fi
-(cd "$out" && ARCH=x86_64 APPIMAGE_EXTRACT_AND_RUN=1 "$tools/appimagetool-$tool_version-x86_64.AppImage" "${packing[@]}" "$stage" "$image")
+packer=(env ARCH=x86_64 APPIMAGE_EXTRACT_AND_RUN=1 "$tools/appimagetool-$tool_version-x86_64.AppImage" "${packing[@]}" "$stage" "$image")
+# appimagetool unpacks itself into /tmp, and zsyncmake writes its temporary file there, whatever TMPDIR says (glibc's
+# tmpfile): where TMPDIR is elsewhere, the packing sees it at /tmp, in a mount namespace of its own, so a /tmp that is
+# full (a quota other sessions share) fails nothing.
+if [ -n "${TMPDIR:-}" ] && [ "$TMPDIR" != /tmp ] && unshare -rm true 2>/dev/null; then
+    (cd "$out" && unshare -rm --propagation private bash -c 'mount --bind "$1" /tmp && shift && exec "$@"' _ "$TMPDIR" "${packer[@]}")
+else
+    (cd "$out" && "${packer[@]}")
+fi
 test -x "$image"
 echo "Verso $VERSO_VERSION"
 (cd "$out" && sha256sum verso-x86_64.AppImage*)
