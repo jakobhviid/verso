@@ -281,9 +281,13 @@ Build on Fedora 44, or in a Fedora 44 toolbox (the easy way on an immutable host
     Security). Once per Mac: Xcode signed in to the team's Apple account (Settings, Accounts), or the build stops at
     "No Accounts"; Xcode then registers the device and makes its profiles itself.
 - **No macOS virtual machines on Erebus:** Apple's license allows macOS VMs only on Apple hardware. The
-  maintainer's Mac is a laptop in daily use, so Mac work comes in sessions; between them, CI's macOS job is the Mac,
-  once Actions is on. The `mac-dev` skill covers building, running and debugging on it over SSH, and the rules that
-  keep it a laptop.
+  maintainer's Mac is a laptop in daily use, so Mac work there comes in sessions; the `mac-dev` skill covers building,
+  running and debugging on it over SSH, and the rules that keep it a laptop.
+- **The macOS test VM** runs on the maintainer's Apple hardware and is where a Mac build is checked to run as
+  intended: built on the laptop (or a release's disk image), copied over, started, clicked through and screenshotted.
+  It never builds (no Apple ID is on it), it is throwaway, agents may do anything there, and it is off most of the
+  time. The `mac-test-vm` skill covers it; its address and account are in the git-ignored `lab/mac-vm/.env.local`.
+  Between sessions with the laptop, CI's macOS job is the Mac.
 
 ## Testing on Erebus
 

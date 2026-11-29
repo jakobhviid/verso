@@ -22,7 +22,11 @@ repository's `hosts/network/ip-allocation.md`, which reserves its static address
 the key logs in with the password once and adds its own key to `~/.ssh/authorized_keys` there.
 
 If SSH times out, the VM is off: ask the maintainer to start it. It needs nothing at its screen after starting.
-Homebrew's tools are on the PATH in a login shell, so commands that use them go through `zsh -lc "..."`.
+Homebrew's tools are on the PATH in a login shell, so commands that use them go through `zsh -lc "..."`;
+`lab/mac-vm/vm.sh sh` does that.
+
+**One agent at a time:** the VM has one screen and one session. Start with `lab/mac-vm/vm.sh status`; if a Verso
+app runs there that you did not start, another agent may be checking: ask before taking it over.
 
 ## What is set up
 
@@ -31,68 +35,81 @@ Homebrew's tools are on the PATH in a login shell, so commands that use them go 
   (`/etc/kcpassword`), so after a reboot the session runs and `open` from SSH starts apps in it.
 - **Never sleeps or locks:** `pmset` sleep, display sleep and Power Nap off, the screen saver and screen lock off,
   and it restarts after a power failure. The login keychain is set never to lock by itself.
-- **Screen Recording for SSH:** `sshd-keygen-wrapper`, the program that starts SSH sessions, is allowed in Privacy &
-  Security, so `screencapture` works from SSH.
+- **SSH may see and drive the screen:** `sshd-keygen-wrapper`, the program that starts SSH sessions, is allowed
+  Screen & System Audio Recording, Accessibility and Full Disk Access in Privacy & Security, and to control System
+  Events (Automation). So `screencapture`, `cliclick` and System Events' accessibility tree work from SSH.
 - **Developer mode** (`DevToolsSecurity -enable`), so `sample` and `lldb` attach without asking.
 - **Remote Login and Screen Sharing** on (port 5900, with the account's password).
 - **A static address** set in the guest (`networksetup -setmanual`), and the name `verso-mac-vm`.
-- **Tools:** the Command Line Tools (`swift` for `lab/mac/*.swift`, `python3`, `git`), Homebrew, `cliclick`
-  (synthetic clicks and keys), `jq`, `rsync`.
+- **Tools:** the Command Line Tools (`python3`, `git`, `swift`), Homebrew, `cliclick`, `jq`, `rsync`.
+
+## The helper: `lab/mac-vm/vm.sh`
+
+Everything below goes through it from Linux; `lab/mac-vm/vm.sh help` lists its commands. It reads
+`lab/mac-vm/.env.local` and keeps one SSH connection open for ten minutes, so each step is quick.
+
+**One set of coordinates:** `shot` makes pictures at half the screen's points (the screen is 2385 by 1550 points at
+2x, so a picture is 1192 pixels wide), `ui` prints elements' centres in the same coordinates, and `click` and its
+kin take them. A point read off a picture or the tree is what `click` takes. `window`'s pictures show one window
+for looking at, in their own coordinates: click from `shot` or `ui`.
+
+```sh
+V=lab/mac-vm/vm.sh
+$V status                                  # reachable, Verso apps installed and running
+$V reset                                   # quit and delete every Verso app and everything it keeps, the account too
+$V install-release [v0.80.0]               # a release's disk image (default: the latest)
+$V install-mac ["/Applications/Verso Dev.app"]   # an app from the Mac that builds (MAC_HOST, MAC_SSH_OPTIONS)
+$V install target/Verso.dmg                # a local .dmg, .zip of an app, or .app
+$V start [Verso | "Verso Dev"] [-- -signInServer ... -signInAPIKey ...]   # quits a running one first
+$V shot [name]                             # prints the picture's path (~/.cache/verso-vmshot/<name>.jpg); read it
+$V ui                                      # role "label" @x,y for each element of Verso's windows (about 30 s)
+$V press "My Albums"                       # AXPress on a control whose label contains it; other elements are clicked
+$V click 596 440; $V dclick X Y; $V rclick X Y; $V drag X1 Y1 X2 Y2
+$V type demo@immich.app; $V key tab return; $V combo cmd ,; $V combo cmd,shift n
+$V log 5                                   # 5 minutes of Verso's log, info level
+$V sh 'any command'                        # in a login shell there
+```
+
+A check from scratch, the way a new user meets the app (verified with 0.80.0 and Immich's demo):
+
+```sh
+$V reset && $V install-release && $V start && sleep 5
+$V type https://demo.immich.app && $V key return && sleep 3
+$V type demo@immich.app && $V key tab && $V type demo && $V key return && sleep 6
+$V press Albums && $V shot albums
+```
 
 ## Getting a build onto it
 
-- **A release:** its disk image, straight from GitHub on the VM. It is signed with Developer ID and notarized, so it
-  runs on any Mac:
+- **A release:** `install-release`, from GitHub on the VM. A release is signed with Developer ID and notarized, so it
+  runs on any Mac.
+- **A build from the Mac that builds:** `install-mac` copies it through Linux with `ditto`, which keeps the bundle's
+  signature and links whole. A copy carries no quarantine, so Gatekeeper does not stop it. A development build
+  (Verso Dev) is signed for the Macs in its provisioning profile, though, and the VM is not one of them yet: if it is
+  killed at launch, the VM's Provisioning UDID (`system_profiler SPHardwareDataType | grep "Provisioning UDID"`)
+  has to be registered in the maintainer's developer account, and the next build provisions it. A build made with
+  `mac/release.sh`, signed with Developer ID, runs without that.
+- **The lab server:** the VM is on the LAN, so a LAN-mode server answers it directly; a NAT-mode one is forwarded to
+  its loopback as the `mac-dev` skill shows for the laptop, with `MAC_HOST` and `MAC_SSH_OPTIONS` naming the VM.
+  Immich's demo (`https://demo.immich.app`) needs neither.
 
-  ```sh
-  ssh verso-mac-vm 'cd /tmp && curl -fsSL -o verso.dmg https://github.com/jakobhviid/verso/releases/download/<tag>/verso-<version>.dmg \
-    && mnt=$(hdiutil attach -nobrowse -readonly verso.dmg | awk -F"\t" "/Volumes/{print \$NF}") \
-    && rm -rf /Applications/Verso.app && ditto "$mnt/Verso.app" /Applications/Verso.app \
-    && hdiutil detach -quiet "$mnt" && rm verso.dmg'
-  ```
-
-- **A build from the maintainer's Mac:** copied through the workstation, which reaches both (`scp -3` copies from
-  one remote to the other; `ditto -c -k --keepParent` keeps the bundle's signature and links whole):
-
-  ```sh
-  ssh "$MAC_HOST" 'ditto -c -k --keepParent "/Applications/Verso Dev.app" /tmp/verso-dev.zip'
-  scp -3 "$MAC_HOST:/tmp/verso-dev.zip" verso-mac-vm:/tmp/
-  ssh verso-mac-vm 'rm -rf "/Applications/Verso Dev.app" && ditto -x -k /tmp/verso-dev.zip /Applications && rm /tmp/verso-dev.zip'
-  ```
-
-  A copy made with `scp` or `ditto` carries no quarantine, so Gatekeeper does not stop it. A development build
-  (Verso Dev) is signed for the Macs in its provisioning profile, though: if it is killed at launch, the VM's
-  Provisioning UDID (`system_profiler SPHardwareDataType | grep "Provisioning UDID"`) has to be registered in the
-  maintainer's developer account, and the next build provisions it. A build made with `mac/release.sh`, signed with
-  Developer ID, runs without that.
-
-## Driving and looking
-
-- **Start and quit** as on the laptop (the `mac-dev` skill, "Run and drive"): `open` from SSH starts the app in the
-  VM's session, Verso Dev's launch arguments sign it in and out, and `pkill -f "<App>.app/Contents/MacOS"` quits it.
-- **Screenshots:** `screencapture -x /tmp/s.png`, made smaller on the VM before copying (a full screen is about 20
-  MB): `sips -Z 1400 -s format jpeg /tmp/s.png --out /tmp/s.jpg`, then `scp verso-mac-vm:/tmp/s.jpg <dir>`, and read
-  the picture. `screencapture -l <window id>` takes one window, and `xcrun swift lab/mac/windows.swift Verso` lists
-  the window ids.
-- **Clicks and keys:** `cliclick` (`c:<x>,<y>` clicks, `t:<text>` types, `kp:return` presses a key, `w:<ms>` waits),
-  through `zsh -lc`. Its coordinates are the screen's points, half a full screenshot's pixels on a Retina display.
-- **`osascript`** may be used here (the laptop's rule against it does not apply).
-- **The log, File Provider's state and the traps** are the `mac-dev` skill's ("Look", "Traps").
-- **The lab server:** through a tunnel as the `mac-dev` skill shows, with `verso-mac-vm` as the host; Immich's demo
-  (`https://demo.immich.app`) needs none.
-
-**Leave it clean:** sign the app out after a check, quit it, and delete what was installed for it, so the next
-check starts from a fresh Mac. A check that needs one from scratch removes the app's containers too
-(`~/Library/Containers/<bundle id>`, `~/Library/Group Containers/<group>`).
+**Leave it clean:** `reset` after a check, so the next one starts from a fresh Mac.
 
 ## Traps
 
-- **Accessibility for SSH:** clicks and keys from `cliclick` (and `osascript`'s System Events) do nothing until
-  `sshd-keygen-wrapper` (`/usr/libexec/sshd-keygen-wrapper`) is allowed in Privacy & Security, Accessibility;
-  `cliclick` warns "Accessibility privileges not enabled". The maintainer adds it once, at the VM's screen or through
-  Screen Sharing.
-- **The workstation's `/tmp` may be full** (a quota shared with other sessions): copy screenshots elsewhere, such as
-  `~/.cache/verso-vmshot/`, and delete them once read.
+- **`cliclick` loses its last events when it exits at once:** a Return typed alone never arrived. `vm.sh` ends each
+  input with a short wait (`w:300`); a `cliclick` called by hand needs one too.
+- **SwiftUI's prominent buttons have no label System Events can read** (theirs is in `AXAttributedDescription`):
+  `ui` lists them as `Button "(no label)"` with their centre, to be clicked by coordinates, and `press` cannot find
+  them by name. Verso Dev's MCP server, where a build has it, names more.
+- **The account outlives the app's folders:** Verso keeps it in the data-protection keychain (`keychain-2.db`),
+  which `security` cannot reach, so deleting the containers leaves the app signed in. `reset` deletes that keychain
+  file, which holds nothing else on the VM, and restarts `secd`.
+- **A permission prompt on the VM's screen waits for an answer,** and the command that raised it waits with it
+  (System Events timed out after two minutes, "AppleEvent timed out"). `shot` shows it, and `click` on its button
+  answers it: a synthetic click on Allow was taken.
+- **The workstation's `/tmp` may be full** (a quota shared with other sessions): `vm.sh` keeps its pictures in
+  `~/.cache/verso-vmshot/`. Delete them once read.
 
 ## Record
 
