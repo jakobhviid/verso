@@ -264,23 +264,39 @@ private struct ExplorePlaceCell: View {
     }
 }
 
+/// The server's folders as cards, as Albums shows albums (ARCHITECTURE.md, "The server's folders"): the page opens past
+/// the folders that hold one folder alone, whose path it names under its title; each card opens its folder's page.
 struct ExploreFoldersView: View {
     @Environment(LibrarySession.self) private var session
-    @State private var roots: [ExploreFolderNode] = []
+    @State private var tree = ExploreFolderTree(start: "", roots: [])
     @State private var error: String?
+    @AppStorage(CardSize.key) private var cardSize = 0
+    @State private var cardZoom = CardZoom()
+
     var body: some View {
-        List(roots, children: \.children) { node in
-            NavigationLink(value: node) {
-                Label(node.name, systemImage: "folder")
-            }.help(node.id)
+        ScrollView {
+            LazyVGrid(columns: ExploreFolderCard.cards.columns(cardSize), spacing: 20) {
+                ForEach(tree.roots) { node in
+                    NavigationLink(value: node) { ExploreFolderCard(node: node) }
+                        .buttonStyle(.plain)
+                        .cardZoomItem(node.id)
+                }
+            }
+            .cardGrid(ExploreFolderCard.cards)
+            .padding(20)
         }
+        .cardZoom($cardSize, cardZoom)
         .navigationDestination(for: ExploreFolderNode.self) { node in
             ExploreFolderView(node: node)
         }
+        .navigationSubtitle(tree.start)
+        .cardSizeCommands($cardSize, zoom: cardZoom)
+        .pageToolbar("folders") {
+            CardSizeToolbarItems(size: $cardSize, zoom: cardZoom)
+        }
         .overlay { if let error { ContentUnavailableView("Folders Unavailable", systemImage: "folder", description: Text(error)) } }
-        .pageToolbar("folders")
         .task(id: session.services.reconnections) {
-            do { roots = ExploreFolderNode.tree(try await session.client.explorePaths()); error = nil }
+            do { tree = ExploreFolderNode.tree(try await session.client.explorePaths()); error = nil }
             catch { self.error = error.localizedDescription }
         }
     }
@@ -288,6 +304,7 @@ struct ExploreFoldersView: View {
 
 private struct ExploreFolderView: View {
     let node: ExploreFolderNode
+    @AppStorage(CardSize.key) private var cardSize = 0
 
     var body: some View {
         // Like an album's or a person's page: the folder's name, its path and its subfolders head the page and scroll
@@ -307,8 +324,12 @@ private struct ExploreFolderView: View {
             Text(verbatim: node.id).font(.callout).foregroundStyle(.secondary).lineLimit(1).truncationMode(.head)
                 .textSelection(.enabled)
             if let children = node.children {
-                LazyVGrid(columns: [GridItem(.adaptive(minimum: 104, maximum: 140), spacing: 8)], spacing: 8) {
-                    ForEach(children) { ExploreSubfolderTile(node: $0) }
+                // The subfolders as the Folders page's cards, at the cards' size; the page's − and + are its photos'.
+                LazyVGrid(columns: ExploreFolderCard.cards.columns(cardSize), spacing: 20) {
+                    ForEach(children) { child in
+                        NavigationLink(value: child) { ExploreFolderCard(node: child) }
+                            .buttonStyle(.plain)
+                    }
                 }
                 .padding(.top, 12)
             }
@@ -318,29 +339,63 @@ private struct ExploreFolderView: View {
     }
 }
 
-/// A subfolder, as Finder's icon view shows one: opening it shows its photos and its own subfolders.
-private struct ExploreSubfolderTile: View {
+/// A folder as a card, as an album's (`AlbumCard`): its newest photo large beside two more, from its own photos or its
+/// first subfolders' (`ExploreFolderNode.coverFrom`), a folder's symbol until they are read; on a fade at their foot its
+/// name and how many folders and items it holds. Its folders are read as it comes into view and kept for the session
+/// (`FolderPreviews`).
+struct ExploreFolderCard: View {
+    @Environment(LibrarySession.self) private var session
     let node: ExploreFolderNode
-    @State private var hovering = false
+
+    /// The cards at each size, as Albums'.
+    static let cards = CardLayout(widths: [200, 240, 300, 370, 450])
 
     var body: some View {
-        NavigationLink(value: node) {
-            VStack(spacing: 6) {
-                Image(systemName: "folder.fill")
-                    .symbolRenderingMode(.hierarchical)
-                    .font(.system(size: 40))
-                    .foregroundStyle(.tint)
-                    .frame(height: 44)
-                    .accessibilityHidden(true)
-                Text(verbatim: node.name).font(.callout).lineLimit(2).multilineTextAlignment(.center)
+        let previews = session.services.folderPreviews
+        let photos = previews.photos(from: node.coverFrom)
+        let items = node.hasPhotos ? previews.contents(of: node.id).map { Int($0.count) } : nil
+        self.photos(photos)
+            .aspectRatio(1.3, contentMode: .fit)
+            .overlay(alignment: .bottom) { foot(ExploreFolderNode.facts(subfolders: node.children?.count ?? 0, items: items)) }
+            .clipShape(.rect(cornerRadius: 12))
+            .contentShape(Rectangle())
+            .help(node.id)
+            .task(id: node.id) {
+                await previews.read(node.coverFrom, client: session.client)
             }
-            .frame(maxWidth: .infinity)
-            .padding(.vertical, 10).padding(.horizontal, 6)
-            .background(.quaternary.opacity(hovering ? 1 : 0), in: .rect(cornerRadius: 8))
-            .contentShape(.rect(cornerRadius: 8))
+    }
+
+    /// The cover large beside two more, or the cover alone.
+    @ViewBuilder private func photos(_ photos: [String]) -> some View {
+        if photos.count >= 3 {
+            GeometryReader { geometry in
+                HStack(spacing: 2) {
+                    RemoteThumbnail(pipeline: session.pipeline, assetID: photos[0], size: .preview)
+                        .frame(width: geometry.size.width * 0.64)
+                    VStack(spacing: 2) {
+                        RemoteThumbnail(pipeline: session.pipeline, assetID: photos[1])
+                        RemoteThumbnail(pipeline: session.pipeline, assetID: photos[2])
+                    }
+                }
+            }
+        } else if let cover = photos.first {
+            RemoteThumbnail(pipeline: session.pipeline, assetID: cover, size: .preview)
+        } else {
+            Rectangle().fill(.quaternary)
+                .overlay { Image(systemName: "folder").font(.largeTitle).foregroundStyle(.tertiary) }
         }
-        .buttonStyle(.plain)
-        .onHover { hovering = $0 }
-        .help(node.id)
+    }
+
+    private func foot(_ facts: String) -> some View {
+        VStack(alignment: .leading, spacing: 2) {
+            Text(verbatim: node.name).font(.headline).lineLimit(1)
+            if !facts.isEmpty {
+                Text(verbatim: facts).font(.caption).opacity(0.85).lineLimit(1)
+            }
+        }
+        .foregroundStyle(.white)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .padding(.horizontal, 12).padding(.top, 28).padding(.bottom, 10)
+        .background(LinearGradient(colors: [.clear, .black.opacity(0.62)], startPoint: .top, endPoint: .bottom))
     }
 }

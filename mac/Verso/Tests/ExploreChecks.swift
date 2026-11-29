@@ -28,17 +28,25 @@ import MapKit
         precondition(mapQuery.includesMonth(start: Date(timeIntervalSince1970: 0)))
         precondition(!mapQuery.includesMonth(start: Date(timeIntervalSince1970: 31 * 86400)))
         try await checkRequestsAndCache()
+        // The folders come from the shared core (verso-core's `folders`, tested there): the page opens in `/data`, past
+        // the top's one folder, on the two folders in it.
         let tree = ExploreFolderNode.tree(["/data/photos/2024", "/data/photos/2025", "/data/photos/2024", "/data/videos"])
-        precondition(tree.count == 1 && tree[0].id == "/data")
-        precondition(tree[0].children?.count == 2)
-        precondition(tree[0].children?.first?.children?.map(\.name) == ["2024", "2025"])
+        precondition(tree.start == "/data" && tree.roots.map(\.id) == ["/data/photos", "/data/videos"])
+        precondition(ExploreFolderNode.tree(["/mnt/library/Rome", "/mnt/library/Oslo"]).start == "/mnt/library")
         // Folder navigation carries the subtree even when a parent contains no photos of its own.
-        let folderRoute = tree[0]
-        precondition(Set([folderRoute, ExploreFolderNode(id: folderRoute.id, children: nil)]).count == 1)
-        precondition(folderRoute != ExploreFolderNode(id: "/other", children: folderRoute.children))
-        let photos = folderRoute.children!.first { $0.name == "photos" }!
-        precondition(photos.id == "/data/photos" && photos.children!.map(\.id) == ["/data/photos/2024", "/data/photos/2025"])
-        precondition(photos.children!.allSatisfy { $0.children == nil })
+        let photos = tree.roots[0]
+        precondition(Set([photos, ExploreFolderNode(id: photos.id, children: nil)]).count == 1)
+        precondition(photos != ExploreFolderNode(id: "/other", children: photos.children))
+        precondition(!photos.hasPhotos && photos.children!.map(\.id) == ["/data/photos/2024", "/data/photos/2025"])
+        precondition(photos.children!.allSatisfy { $0.children == nil && $0.hasPhotos })
+        precondition(photos.children!.map(\.name) == ["2024", "2025"])
+        // Its card shows its subfolders' covers, in Finder's order of their names.
+        precondition(photos.coverFrom == ["/data/photos/2024", "/data/photos/2025"])
+        precondition(ExploreFolderNode.tree(["/p/Folder 10", "/p/Folder 9", "/p/a"]).roots.map(\.name) == ["a", "Folder 9", "Folder 10"])
+        precondition(ExploreFolderNode.facts(subfolders: 3, items: 120) == "3 folders · 120 items")
+        precondition(ExploreFolderNode.facts(subfolders: 1, items: nil) == "1 folder")
+        precondition(ExploreFolderNode.facts(subfolders: 0, items: 1) == "1 item")
+        precondition(ExploreFolderNode.facts(subfolders: 0, items: 0).isEmpty)
         // The clusters are the shared core's (verso-core's `map`, tested there); the map is fitted to the photos with
         // MapKit here.
         let invalidMarkers = [ExploreMarker(id: "nan", lat: .nan, lon: 0), ExploreMarker(id: "infinity", lat: 0, lon: .infinity), ExploreMarker(id: "invalid", lat: 91, lon: 181)]

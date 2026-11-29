@@ -180,7 +180,9 @@ pub async fn sections(client: &Client, source: &Source) -> Result<Vec<Section>, 
         Source::Tiles { tiles, by_month: false } => Ok(one_section(tiles.clone())),
         Source::Folder(path) => {
             let assets = client.folder_assets(path).await.map_err(|error| error.to_string())?;
-            let mut tiles: Vec<Tile> = assets.iter().filter(|details| !details.is_trashed).map(Tile::from).collect();
+            // What the folder's card counts (`verso_core::folders`): not the trash's photos nor the Locked Folder's.
+            let shown = assets.iter().filter(|details| !verso_core::folders::FolderPhoto::from(*details).hidden);
+            let mut tiles: Vec<Tile> = shown.map(Tile::from).collect();
             tiles.sort_by_key(|tile| std::cmp::Reverse(tile.taken));
             Ok(by_month(tiles))
         }
@@ -296,43 +298,6 @@ pub fn by_month(tiles: Vec<Tile>) -> Vec<Section> {
     sections
 }
 
-/// One level of the server's folders: a folder under `parent` (`""` for the top), as Immich's folder view steps
-/// through them.
-#[derive(Debug, Clone, PartialEq, Eq)]
-pub struct Folder {
-    pub name: String,
-    pub path: String,
-    /// It holds photos itself, not only folders.
-    pub has_photos: bool,
-    /// How many folders with photos are in it, at any depth.
-    pub folders_inside: usize,
-}
-
-/// The folders directly under `parent`, from the server's list of folders that hold photos.
-pub fn folders_under(paths: &[String], parent: &str) -> Vec<Folder> {
-    let parent = parent.trim_end_matches('/');
-    let prefix = format!("{parent}/");
-    let mut folders: Vec<Folder> = Vec::new();
-    for path in paths {
-        let Some(rest) = path.strip_prefix(&prefix) else { continue };
-        let name = rest.split('/').next().unwrap_or_default();
-        if name.is_empty() {
-            continue;
-        }
-        let full = format!("{prefix}{name}");
-        let deeper = rest.len() > name.len();
-        match folders.iter_mut().find(|folder| folder.name == name) {
-            Some(folder) => {
-                folder.has_photos |= !deeper;
-                folder.folders_inside += usize::from(deeper);
-            }
-            None => folders.push(Folder { name: name.to_owned(), path: full, has_photos: !deeper, folders_inside: usize::from(deeper) }),
-        }
-    }
-    folders.sort_by_key(|folder| folder.name.to_lowercase());
-    folders
-}
-
 /// A search for one kind of Asset in the timeline (the Videos page), newest first.
 pub fn videos_query() -> AssetQuery {
     AssetQuery { kind: Some(AssetKind::Video), visibility: Some(immich_api::Visibility::Timeline), ..AssetQuery::default() }
@@ -362,22 +327,6 @@ mod tests {
             located: None,
             city: None,
         }
-    }
-
-    #[test]
-    fn folders_step_one_level_at_a_time() {
-        let paths: Vec<String> = ["/data/upload/u1/00/01", "/data/upload/u1/00/02", "/data/upload/u1/01/aa", "/data/library/Trip", "/data/library/Trip/Day 2", "/photos"]
-            .iter()
-            .map(|path| path.to_string())
-            .collect();
-        let top = folders_under(&paths, "");
-        assert_eq!(top.iter().map(|folder| folder.name.as_str()).collect::<Vec<_>>(), ["data", "photos"]);
-        assert_eq!(top[0].folders_inside, 5);
-        assert!(!top[0].has_photos);
-        assert!(top[1].has_photos);
-        let library = folders_under(&paths, "/data/library");
-        assert_eq!(library, vec![Folder { name: "Trip".into(), path: "/data/library/Trip".into(), has_photos: true, folders_inside: 1 }]);
-        assert_eq!(folders_under(&paths, "/data/upload/u1/00/").len(), 2, "a trailing slash is the same folder");
     }
 
     #[test]

@@ -34,6 +34,8 @@ pub struct Session {
     pub textures: Rc<Textures>,
     /// What the session's maps draw from (`map_style`).
     pub maps: Rc<crate::map_style::Styles>,
+    /// What the server's folders hold, for their cards (`folders_page`).
+    pub folders: Rc<crate::folders_page::FolderContents>,
 }
 
 /// A sidebar page: its id, title and icon.
@@ -849,7 +851,7 @@ impl Window {
         let bell = crate::notifications::Bell::new(self, connection.client.clone(), connection.account_key(), host);
         self.imp().bell.replace(Some(bell));
         let maps = crate::map_style::Styles::new(connection.client.clone());
-        let session = Rc::new(Session { textures: Textures::new(cache), connection, maps });
+        let session = Rc::new(Session { textures: Textures::new(cache), connection, maps, folders: crate::folders_page::FolderContents::new() });
         self.imp().session.replace(Some(session));
         self.imp().grids.borrow_mut().clear();
         self.sidebar_foot();
@@ -1404,7 +1406,7 @@ impl Window {
             "search" => crate::search_page::search_page(self),
             "memories" => crate::memories::memories_page(self),
             "tags" => crate::utility_pages::tags_page(self),
-            "folders" => crate::explore::folders_page(self),
+            "folders" => crate::folders_page::folders_page(self),
             "shared-links" => crate::links_page::shared_links_page(self),
             "partners" => crate::utility_pages::partners_page(self),
             "duplicates" => crate::utility_pages::duplicates_page(self),

@@ -170,6 +170,8 @@ pub struct CardPage {
     pub header: adw::HeaderBar,
     pub stack: gtk::Stack,
     pub empty: adw::StatusPage,
+    /// What scrolls the cards, for a page whose cards read what they show as they come into view.
+    pub scrolled: gtk::ScrolledWindow,
 }
 
 pub fn card_page(title: &str, empty_title: &str, empty_icon: &str) -> CardPage {
@@ -216,7 +218,7 @@ pub fn card_page(title: &str, empty_title: &str, empty_icon: &str) -> CardPage {
     let page = adw::NavigationPage::builder().title(title).child(&toolbar).build();
     // Typing starts a search, as in Files.
     search_bar.set_key_capture_widget(Some(&page));
-    CardPage { page, flow, header, stack, empty }
+    CardPage { page, flow, header, stack, empty, scrolled }
 }
 
 /// Add a card that runs `open` when activated; its name is what the search matches.

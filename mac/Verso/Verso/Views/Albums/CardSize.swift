@@ -1,6 +1,6 @@
 import SwiftUI
 
-/// The size of the cards and tiles on Albums, Places, People, Memories and Shared Links, as Linux sizes them
+/// The size of the cards and tiles on Albums, Places, People, Memories, Shared Links and Folders, as Linux sizes them
 /// (ARCHITECTURE.md, "Verso on the Mac"): five sizes, set with a pinch, with − and + in the toolbar, drawn as the photo
 /// grids' pair, or ⌘− and ⌘+; one size for every such page, remembered. The smallest is the default. Albums are cards
 /// at every size, as on the iPhone. A step skips a size that fits as many cards in a line as the one shown, at the

@@ -21,6 +21,7 @@ mod drive_preferences;
 mod edit;
 mod explore;
 mod faces;
+mod folders_page;
 mod grid;
 mod imports;
 mod info;

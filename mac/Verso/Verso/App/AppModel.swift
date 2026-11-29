@@ -236,9 +236,10 @@ final class AccountServices {
     let sharing: SharingModel // Sharing
     let upload: UploadQueue // Upload
     let metadata = MetadataSharedState()
-    /// Albums' other photos, and links' photos, for their cards.
+    /// Albums' other photos, links' photos and what the server's folders hold, for their cards.
     let albumPreviews = AlbumPreviews()
     let linkPreviews = LinkPreviews()
+    let folderPreviews = FolderPreviews()
     /// When each place was last visited, for sorting Places.
     let placeVisits: PlaceVisits
     /// Verso's own notifications (the imports that ended), beside the server's in the bell.

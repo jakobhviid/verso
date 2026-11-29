@@ -468,6 +468,12 @@ sections, the pages, the viewer's info), drawn with each platform's own toolkit:
   as the iPhone's has: the same one switch for every Live Photo, LIVE on glass tinted yellow with dark text or OFF on
   plain glass (on macOS 15, yellow or the window's material), and a moment's LIVE or LIVE OFF at the top's middle as
   it switches.
+- **A folder is a card, as an album is,** on every platform with Folders, in the card pages' sizes: the folder's newest
+  photo large beside two more (its own, or one from each of its first subfolders), or the one alone, and on the fade
+  at their foot its name and what it holds, its folders and then its items ("3 folders · 120 items", either alone). Until
+  its photos come, the card is the quiet ground with a folder's symbol on it, its name and folders already there. The
+  card of a folder's own photos, first among its subfolders' on Linux and the iPhone, is titled Photos in This Folder.
+  On the Mac a folder's subfolders are cards under its name and path, above its photos.
 - **The sidebar's foot** is the account (its picture, name and server, with a chevron pointing up that says it opens
   a menu, upward from the sidebar's foot: the account's settings, Settings, Administration, Sign Out), its
   notifications, and a pencil that edits the sidebar (its pages and sections, a new section, a reset). An import

@@ -1,5 +1,5 @@
-//! The pages for finding photos: search, places, memories, tags and the server's folders; sharing (shared links,
-//! partners); and the utilities (duplicates, large files).
+//! The pages for finding photos: search, places, memories and tags (the server's folders are `folders_page`'s);
+//! sharing (shared links, partners); and the utilities (duplicates, large files).
 
 use std::cell::RefCell;
 use std::rc::Rc;
@@ -225,108 +225,6 @@ pub fn place_page(window: &Window, city: Option<String>, country: Option<String>
 }
 
 // --- Memories ---
-
-// --- Lists: tags, folders, shared links, partners ---
-
-/// A page with a list of rows, filled once its answer comes.
-struct ListPage {
-    page: adw::NavigationPage,
-    group: adw::PreferencesGroup,
-    stack: gtk::Stack,
-    empty: adw::StatusPage,
-}
-
-fn list_page(title: &str, empty_title: &str, empty_icon: &str) -> ListPage {
-    let group = adw::PreferencesGroup::new();
-    let preferences = adw::PreferencesPage::new();
-    preferences.add(&group);
-    let spinner = adw::Spinner::builder().halign(gtk::Align::Center).valign(gtk::Align::Center).width_request(48).height_request(48).build();
-    let empty = adw::StatusPage::builder().title(empty_title).icon_name(empty_icon).build();
-    let stack = gtk::Stack::new();
-    stack.add_named(&spinner, Some("loading"));
-    stack.add_named(&preferences, Some("list"));
-    stack.add_named(&empty, Some("empty"));
-    let toolbar = adw::ToolbarView::new();
-    toolbar.add_top_bar(&adw::HeaderBar::new());
-    toolbar.set_content(Some(&stack));
-    ListPage { page: adw::NavigationPage::builder().title(title).child(&toolbar).build(), group, stack, empty }
-}
-
-fn link_row(title: &str, subtitle: &str) -> adw::ActionRow {
-    let row = adw::ActionRow::builder().title(glib::markup_escape_text(title)).subtitle(glib::markup_escape_text(subtitle)).activatable(true).build();
-    row.add_suffix(&gtk::Image::from_icon_name("go-next-symbolic"));
-    row
-}
-
-pub fn folders_page(window: &Window) -> adw::NavigationPage {
-    let list = list_page(tr("Folders"), tr("No Folders"), "folder-symbolic");
-    list.empty.set_description(Some(tr("The folders on the server that hold your originals, as Immich's folder view shows them.")));
-    let Some(session) = window.session() else { return list.page };
-    let client = session.connection.client.clone();
-    let (weak_window, group, stack) = (window.downgrade(), list.group.clone(), list.stack.clone());
-    crate::tasks::run(async move { client.folder_paths().await.map_err(|error| verso_desktop::errors::said(&error)) }, move |outcome| {
-        let Some(window) = weak_window.upgrade() else { return };
-        match outcome {
-            Ok(paths) => {
-                stack.set_visible_child_name(if paths.is_empty() { "empty" } else { "list" });
-                fill_folders(&window, &group, Rc::new(paths), "");
-            }
-            Err(message) => {
-                stack.set_visible_child_name("empty");
-                window.toast(&message);
-            }
-        }
-    });
-    list.page
-}
-
-/// The most rows a folder level shows; a server can have tens of thousands of folders.
-const FOLDER_ROWS: usize = 400;
-
-/// One level of folders: its photos, when it has any, then the folders in it, each opening the next level.
-fn fill_folders(window: &Window, group: &adw::PreferencesGroup, paths: Rc<Vec<String>>, parent: &str) {
-    if !parent.is_empty() && paths.iter().any(|path| path == parent) {
-        let row = link_row(tr("Photos in This Folder"), parent);
-        row.add_prefix(&gtk::Image::from_icon_name("image-x-generic-symbolic"));
-        let (weak_window, path) = (window.downgrade(), parent.to_owned());
-        row.connect_activated(move |_| {
-            if let Some(window) = weak_window.upgrade() {
-                let name = path.rsplit('/').next().unwrap_or(&path).to_owned();
-                let spec = Spec::new(&name, Source::Folder(path.clone()), Kind::Plain);
-                window.push_page(&pages::grid_page(&window, spec).0);
-            }
-        });
-        group.add(&row);
-    }
-    let folders = verso_desktop::library::folders_under(&paths, parent);
-    if folders.len() > FOLDER_ROWS {
-        group.set_description(Some(&tr("The first {count} of {total} folders").replace("{count}", &FOLDER_ROWS.to_string()).replace("{total}", &folders.len().to_string())));
-    }
-    for folder in folders.into_iter().take(FOLDER_ROWS) {
-        let detail = match folder.folders_inside {
-            0 => String::new(),
-            1 => tr("1 folder").to_owned(),
-            count => tr("{count} folders").replace("{count}", &count.to_string()),
-        };
-        let row = link_row(&folder.name, &detail);
-        row.add_prefix(&gtk::Image::from_icon_name("folder-symbolic"));
-        let (weak_window, paths) = (window.downgrade(), paths.clone());
-        row.connect_activated(move |_| {
-            let Some(window) = weak_window.upgrade() else { return };
-            if folder.folders_inside == 0 {
-                // Only photos inside: open them at once.
-                let spec = Spec::new(&folder.name, Source::Folder(folder.path.clone()), Kind::Plain);
-                window.push_page(&pages::grid_page(&window, spec).0);
-                return;
-            }
-            let list = list_page(&folder.name, tr("No Folders"), "folder-symbolic");
-            list.stack.set_visible_child_name("list");
-            fill_folders(&window, &list.group, paths.clone(), &folder.path);
-            window.push_page(&list.page);
-        });
-        group.add(&row);
-    }
-}
 
 // --- Utilities ---
 

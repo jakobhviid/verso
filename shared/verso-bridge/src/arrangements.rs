@@ -2,8 +2,8 @@
 //! (ARCHITECTURE.md, "Verso on the Mac"): the Library's Years and Months (`verso_core::overview`), the map's clusters
 //! (`verso_core::map`), the Duplicates page's order (`verso_core::duplicates`), which shared links show
 //! (`verso_core::shared_links`), how far an album or a link reaches (`verso_core::sharing`), People's filter
-//! (`verso_core::people`), Places' groups and order (`verso_core::places`) and the albums' view settings
-//! (`verso_core::albums`). The Swift side names a timeline's months by their bucket (`2025-03-01`), as its grid does,
+//! (`verso_core::people`), Places' groups and order (`verso_core::places`), the albums' view settings
+//! (`verso_core::albums`) and the server's folders with their cards' photos (`verso_core::folders`). The Swift side names a timeline's months by their bucket (`2025-03-01`), as its grid does,
 //! and gets them back the same way; a choice kept in its settings goes by its code, the same on Linux, and a list it
 //! sorts or filters comes back as the places of its items.
 
@@ -20,7 +20,7 @@ use verso_core::shared_links::{self, Arrangement, Filter};
 use verso_core::sharing::Audience;
 use verso_core::names::caseless;
 use verso_core::grid_options::Query;
-use verso_core::{albums, grid_options, map, overview, people, places};
+use verso_core::{albums, folders, grid_options, map, overview, people, places};
 
 use crate::gallery::{GalleryVersion, TimelineSettings, TimelineSource};
 
@@ -784,6 +784,94 @@ pub fn grid_query(source: TimelineSource, settings: TimelineSettings, options: O
     }
 }
 
+/// A server folder, as the Folders pages show it (`verso_core::folders`).
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct GalleryFolder {
+    /// Its path on the server, which names it to Immich.
+    pub path: String,
+    pub name: String,
+    /// It holds photos itself, not only folders.
+    pub has_photos: bool,
+    /// The folders directly in it, by path, in the order of their names.
+    pub subfolders: Vec<String>,
+    /// The folders whose photos its card shows, by path, in that order.
+    pub cover_from: Vec<String>,
+}
+
+/// The server's folders, each before the folders in it, and where the Folders page starts.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct GalleryFolders {
+    /// The folder the Folders page starts in, `""` for the top.
+    pub start: String,
+    /// The folders the Folders page shows first, by path: those in `start`.
+    pub first: Vec<String>,
+    pub folders: Vec<GalleryFolder>,
+}
+
+/// The tree of the folders that hold photos, as the server lists them, with the parents it leaves out
+/// (`verso_core::folders`). `names` holds each folder's name by its place in the order of the person's language, names
+/// alike there sharing one.
+#[uniffi::export]
+pub fn gallery_folders(paths: Vec<String>, names: HashMap<String, u32>) -> GalleryFolders {
+    let tree = folders::FolderTree::new(&paths, named(&names));
+    let listed = tree
+        .all()
+        .into_iter()
+        .map(|folder| GalleryFolder {
+            path: folder.path.clone(),
+            name: folder.name.clone(),
+            has_photos: folder.has_photos,
+            subfolders: folder.subfolders.clone(),
+            cover_from: folder.cover_from.clone(),
+        })
+        .collect();
+    let first = tree.folders_in(tree.start()).into_iter().map(|folder| folder.path.clone()).collect();
+    GalleryFolders { start: tree.start().to_owned(), first, folders: listed }
+}
+
+/// A photo directly in a folder, as its card weighs it.
+#[derive(Debug, Clone, PartialEq, uniffi::Record)]
+pub struct GalleryFolderPhoto {
+    pub id: String,
+    /// When it was taken: the wall clock where it was taken, written as UTC, as the timeline's dates are.
+    pub taken: Option<SystemTime>,
+    /// In the trash or the Locked Folder, which a folder's page leaves out.
+    pub hidden: bool,
+}
+
+/// What a folder's card needs of the photos directly in it: how many its page shows, and its newest three, its cover
+/// first.
+#[derive(Debug, Clone, PartialEq, Eq, uniffi::Record)]
+pub struct GalleryFolderContents {
+    pub count: u64,
+    pub newest: Vec<String>,
+}
+
+impl From<&GalleryFolderContents> for folders::FolderSummary {
+    fn from(contents: &GalleryFolderContents) -> folders::FolderSummary {
+        folders::FolderSummary { count: contents.count as usize, newest: contents.newest.clone() }
+    }
+}
+
+/// A folder's photos, summed up for its card (`verso_core::folders::summary`).
+#[uniffi::export]
+pub fn gallery_folder_contents(photos: Vec<GalleryFolderPhoto>) -> GalleryFolderContents {
+    let summary = folders::summary(photos.into_iter().map(|photo| folders::FolderPhoto {
+        id: photo.id,
+        taken: photo.taken.map(|taken| DateTime::<Utc>::from(taken).naive_utc()),
+        hidden: photo.hidden,
+    }));
+    GalleryFolderContents { count: summary.count as u64, newest: summary.newest }
+}
+
+/// The photos a folder's card shows, its cover first, from what its `cover_from` folders hold, in that order; none for
+/// a folder not read yet (`verso_core::folders::card_photos`).
+#[uniffi::export]
+pub fn gallery_folder_card_photos(contents: Vec<Option<GalleryFolderContents>>) -> Vec<String> {
+    let summaries: Vec<Option<folders::FolderSummary>> = contents.iter().map(|read| read.as_ref().map(folders::FolderSummary::from)).collect();
+    folders::card_photos(&summaries.iter().map(Option::as_ref).collect::<Vec<_>>())
+}
+
 #[cfg(test)]
 mod tests {
     use std::time::Duration;
@@ -1346,5 +1434,25 @@ mod tests {
         assert_eq!(sent(TimelineSource::Library, TimelineSettings { coordinates: true, ..settings(true, false, false, false) }), pairs(&[("visibility", "timeline"), ("withStacked", "true"), ("withCoordinates", "true")]));
         assert_eq!(sent(TimelineSource::Album { id: "a".to_owned() }, settings(true, false, true, false)), pairs(&[("albumId", "a"), ("withStacked", "true"), ("order", "asc")]));
         assert_eq!(sent(TimelineSource::Trash, settings(true, false, false, false)), pairs(&[("isTrashed", "true"), ("withStacked", "true")]));
+    }
+
+    #[test]
+    fn folders_come_in_the_languages_order_with_their_cards_photos() {
+        let paths = vec!["/data/library/Zebra".to_owned(), "/data/library/Ålesund".to_owned(), "/data/upload/u1".to_owned()];
+        let listed = gallery_folders(paths, ranked(&[&["library"], &["upload"], &["u1"], &["Zebra"], &["Ålesund"]]));
+        assert_eq!(listed.start, "/data");
+        assert_eq!(listed.first, ["/data/library", "/data/upload"]);
+        let order: Vec<&str> = listed.folders.iter().map(|folder| folder.path.as_str()).collect();
+        assert_eq!(order, ["/data", "/data/library", "/data/library/Zebra", "/data/library/Ålesund", "/data/upload", "/data/upload/u1"]);
+        assert_eq!(listed.folders[1].cover_from, ["/data/library/Zebra", "/data/library/Ålesund"]);
+        let photo = |id: &str, seconds: u64, hidden: bool| GalleryFolderPhoto {
+            id: id.to_owned(),
+            taken: Some(SystemTime::UNIX_EPOCH + Duration::from_secs(seconds)),
+            hidden,
+        };
+        let contents = gallery_folder_contents(vec![photo("old", 10, false), photo("new", 20, false), photo("locked", 30, true)]);
+        assert_eq!(contents, GalleryFolderContents { count: 2, newest: vec!["new".into(), "old".into()] });
+        assert_eq!(gallery_folder_card_photos(vec![Some(contents.clone()), None]), ["new", "old"]);
+        assert!(gallery_folder_card_photos(vec![None, Some(contents)]).is_empty());
     }
 }

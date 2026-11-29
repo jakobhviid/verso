@@ -1,6 +1,6 @@
-// The pages Collections opens that no other area of the iOS app has: Tags, Folders and Duplicates, as the Mac's
-// Explore and Utilities have them, and the Locked Folder (CollectionsLockedFolderPage.swift). Each is a `Route`
-// (`.collections`), and their photos open as `Route.photos` in AssetGridPage, which opens the viewer.
+// The pages Collections opens that no other area of the iOS app has: Tags, Folders (CollectionsFolders.swift) and
+// Duplicates, as the Mac's Explore and Utilities have them, and the Locked Folder (CollectionsLockedFolderPage.swift).
+// Each is a `Route` (`.collections`), and their photos open as `Route.photos` in AssetGridPage, which opens the viewer.
 
 import SwiftUI
 
@@ -8,7 +8,7 @@ import SwiftUI
 enum CollectionsRoute: Hashable {
     case tags
     case folders
-    /// A folder with subfolders: its own photos first, then the subfolders.
+    /// A folder with subfolders: its own photos first, where it holds any, then the subfolders, as cards.
     case folder(ExploreFolderNode)
     case duplicates
     case lockedFolder
@@ -24,8 +24,9 @@ struct CollectionsRouteDestination: View {
         case .tags: CollectionsTagsPage(session: session)
         case .folders: CollectionsFoldersPage(session: session)
         case .folder(let folder):
-            CollectionsFolderList(session: session, nodes: folder.children ?? [], folder: folder)
+            CollectionsFolderCards(session: session, nodes: folder.children ?? [], folder: folder)
                 .navigationTitle(folder.name)
+                .navigationSubtitle(folder.id)
         case .duplicates: CollectionsDuplicatesPage(session: session)
         case .lockedFolder: CollectionsLockedFolderPage(session: session)
         }
@@ -54,65 +55,6 @@ struct CollectionsTagsPage: View {
         .searchable(text: $filter, prompt: "Find a Tag")
         .navigationTitle("Tags")
         .refreshable { await session.loadExploreTags(refresh: true) }
-    }
-}
-
-/// The folders the library's originals sit in, as Immich's Folders view has them.
-struct CollectionsFoldersPage: View {
-    let session: LibrarySession
-    @State private var roots: [ExploreFolderNode]?
-    @State private var error: String?
-
-    var body: some View {
-        Group {
-            if let roots {
-                CollectionsFolderList(session: session, nodes: roots, folder: nil)
-            } else if let error {
-                ContentUnavailableView("Folders Unavailable", systemImage: "folder", description: Text(error))
-            } else {
-                ProgressView()
-            }
-        }
-        .navigationTitle("Folders")
-        .task(id: session.services.reconnections) { await load() }
-    }
-
-    private func load() async {
-        do {
-            roots = ExploreFolderNode.tree(try await session.client.explorePaths())
-            error = nil
-        } catch {
-            session.handle(error)
-            if roots == nil { self.error = error.localizedDescription }
-        }
-    }
-}
-
-/// A folder's subfolders, and its own photos first when it has subfolders.
-private struct CollectionsFolderList: View {
-    let session: LibrarySession
-    let nodes: [ExploreFolderNode]
-    let folder: ExploreFolderNode?
-
-    var body: some View {
-        List {
-            if let folder {
-                NavigationLink(value: Route.photos(.explore(.folder(folder.id)), title: folder.name)) {
-                    Label("Photos in This Folder", systemImage: "photo.on.rectangle")
-                }
-            }
-            ForEach(nodes) { node in
-                NavigationLink(value: node.children == nil ? Route.photos(.explore(.folder(node.id)), title: node.name)
-                               : Route.collections(.folder(node))) {
-                    Label { Text(verbatim: node.name) } icon: { Image(systemName: "folder") }
-                }
-            }
-        }
-        .overlay {
-            if nodes.isEmpty && folder == nil {
-                ContentUnavailableView("No Folders", systemImage: "folder")
-            }
-        }
     }
 }
 
