@@ -1,6 +1,7 @@
 // A walk through Verso Drive in the Files app, keeping a screenshot of each place: the drive's page in the account's
-// Verso Settings, Files' Browse with the drive's location and its Turn On, its top folders, a month of photos, a photo in Files'
-// preview (its original read through the extension, mac/FileProvider), the page again once the location is on, and
+// Verso Settings, Files' Browse with the drive's location (switched on in Files' Edit first where Files keeps it off)
+// and its Turn On, its top folders, a month of photos, a photo in Files' preview (its original read through the
+// extension, mac/FileProvider), the page again once the location is on, and
 // Show in Files. It signs Verso Dev in to Immich's demo and switches the drive on with the launch arguments
 // (AppModel.followLaunchArguments), and only reads there: nothing is uploaded, renamed or deleted. It starts and ends
 // with the drive switched off, so nothing an earlier run left counts, and the library's location is gone afterwards.
@@ -49,6 +50,9 @@ final class DriveWalkTests: XCTestCase {
         }
         settle()
         keep("03 Files Browse", files)
+        // A location Files keeps switched off (by an earlier run, or by hand) shows under Browse only once Edit
+        // switches it on, as a person enables it.
+        if !location.waitForExistence(timeout: 10) { enableInEdit(files) }
         if tap(location, "Files lists Verso Drive's location under Browse") {
             let turnOn = files.buttons["Turn On"].firstMatch
             if turnOn.waitForExistence(timeout: 5) {
@@ -177,6 +181,27 @@ final class DriveWalkTests: XCTestCase {
     }
 
     /// From the account's sheet, its Verso Drive row (scrolled to) and the drive's page.
+    /// Files' More, Edit: the drive's location switched on, then Done.
+    @MainActor
+    private func enableInEdit(_ files: XCUIApplication) {
+        let more = files.buttons["More"].firstMatch
+        guard more.waitForExistence(timeout: 5) else { return }
+        more.tap()
+        let edit = files.buttons["Edit"].exists ? files.buttons["Edit"].firstMatch : files.menuItems["Edit"].firstMatch
+        guard edit.waitForExistence(timeout: 5) else { return }
+        edit.tap()
+        // The location's row is named by its identifier; its switch has no label of its own.
+        let row = files.cells.matching(NSPredicate(format: "identifier CONTAINS %@", "Verso")).firstMatch
+        let toggle = row.switches.firstMatch
+        if toggle.waitForExistence(timeout: 5) {
+            keep("03 Files Browse, Edit", files)
+            if (toggle.value as? String) == "0" { toggle.tap() }
+        }
+        let done = files.buttons["Done"].firstMatch
+        if done.waitForExistence(timeout: 5) { done.tap() }
+        settle()
+    }
+
     @MainActor
     private func openDrivePage(_ verso: XCUIApplication, keeping name: String?) {
         let driveRow = verso.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Verso Drive")).firstMatch
