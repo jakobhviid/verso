@@ -1,4 +1,4 @@
-// App Icon in the account's sheet on the iPhone and the iPad (ARCHITECTURE.md, "The app icon's designs on the Mac, the
+// App Icon in the account's Verso Settings on the iPhone and the iPad (ARCHITECTURE.md, "The app icon's designs on the Mac, the
 // iPhone and the iPad"): the app icon's seven designs, each by its picture and name, with the lens in color or in
 // graphite, as Linux offers them in Preferences (`app.icon`). Each design and lens is one icon set, its Day look as
 // its light appearance and its Night look as its dark one, which the Home Screen shows where its icons are dark (its
@@ -10,7 +10,7 @@
 import SwiftUI
 import UIKit
 
-/// The row in the sheet's On This iPhone, with the design and lens shown now; none where iOS offers no alternate icons.
+/// The row in Verso Settings' Appearance, with the design and lens shown now; none where iOS offers no alternate icons.
 struct AccountAppIconRow: View {
     @State private var look = AppIconLook.current
 

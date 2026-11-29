@@ -259,9 +259,9 @@ msgid "Preferences…"
 msgstr "விருப்பங்கள்…"
 
 #: linux/verso-linux/src/tray.rs:181
-#: linux/verso-desktop/src/preferences.rs:85
-#: linux/verso-desktop/src/preferences.rs:85
-#: linux/verso-desktop/src/preferences.rs:85
+#: linux/verso-desktop/src/preferences.rs:79
+#: linux/verso-desktop/src/preferences.rs:79
+#: linux/verso-desktop/src/preferences.rs:79
 msgid "Check for Updates"
 msgstr "புதுப்பிப்புகளைச் சரிபார்"
 
@@ -297,134 +297,134 @@ msgstr "{app} {version} கிடைக்கிறது"
 msgid "Get it from jakob.hviid.phd/verso."
 msgstr "jakob.hviid.phd/verso இலிருந்து பதிவிறக்கவும்."
 
-#: linux/verso-desktop/src/preferences.rs:180
+#: linux/verso-desktop/src/preferences.rs:186
 msgid "Custom ({size})"
 msgstr "தனிப்பயன் ({size})"
 
-#: linux/verso-desktop/src/preferences.rs:193
+#: linux/verso-desktop/src/preferences.rs:199
 msgid "Apps that take part are found by themselves. Turn one off to leave it out of Show in. One not found stays listed for 30 days, so it stays off if it comes back; Forget removes it now."
 msgstr "பங்கேற்கும் பயன்பாடுகள் தானாகவே கண்டறியப்படும். ஒரு பயன்பாட்டை \"…-இல் காட்டு\" என்பதிலிருந்து விலக்க அதை அணைக்கவும். கண்டறியப்படாத பயன்பாடு 30 நாட்கள் பட்டியலில் இருக்கும், எனவே திரும்ப வந்தாலும் அணைந்தே இருக்கும்; \"மறந்துவிடு\" அதை இப்போதே நீக்கும்."
 
-#: linux/verso-desktop/src/preferences.rs:198
+#: linux/verso-desktop/src/preferences.rs:204
 msgid "Apps That Take Part"
 msgstr "பங்கேற்கும் பயன்பாடுகள்"
 
-#: linux/verso-desktop/src/preferences.rs:208
+#: linux/verso-desktop/src/preferences.rs:214
 msgid "Open photos, albums, people and places in Immich's web app in your browser, or copy their address."
 msgstr "புகைப்படங்கள், ஆல்பங்கள், நபர்கள், இடங்களை உலாவியில் Immich வலைப் பயன்பாட்டில் திறக்கவும், அல்லது அவற்றின் முகவரியை நகலெடுக்கவும்."
 
-#: linux/verso-desktop/src/preferences.rs:209
+#: linux/verso-desktop/src/preferences.rs:215
 msgid "Searches saved under a name, shown among the albums and filled again each time one opens. They are kept on this computer, not on your Immich server, so Immich's own apps don't show them."
 msgstr ""
 
-#: linux/verso-desktop/src/preferences.rs:210
+#: linux/verso-desktop/src/preferences.rs:216
 msgid "Show photos, albums, people and places in other apps that take part, and show what they send in Verso."
 msgstr "புகைப்படங்கள், ஆல்பங்கள், நபர்கள், இடங்களைப் பங்கேற்கும் பிற பயன்பாடுகளில் காட்டவும், அவை அனுப்புவதை Verso-இல் காட்டவும்."
 
-#: linux/verso-desktop/src/preferences.rs:212
+#: linux/verso-desktop/src/preferences.rs:218
 msgid "Other apps can show photos, albums, people and places in the gallery."
 msgstr "பிற பயன்பாடுகள் புகைப்படங்கள், ஆல்பங்கள், நபர்கள், இடங்களைக் கேலரியில் காட்டலாம்."
 
-#: linux/verso-desktop/src/preferences.rs:213
+#: linux/verso-desktop/src/preferences.rs:219
 msgid "Other apps can show them in Files, while the drive is on."
 msgstr "டிரைவ் இயக்கத்தில் இருக்கும்போது, பிற பயன்பாடுகள் அவற்றைக் கோப்புகள் பயன்பாட்டில் காட்டலாம்."
 
-#: linux/verso-desktop/src/preferences.rs:249
+#: linux/verso-desktop/src/preferences.rs:255
 msgid "Show Tags on Photos"
 msgstr ""
 
-#: linux/verso-desktop/src/preferences.rs:251
+#: linux/verso-desktop/src/preferences.rs:257
 msgid "Double-Click Opens"
 msgstr "இருமுறை கிளிக் செய்தால் திறப்பது"
 
-#: linux/verso-desktop/src/preferences.rs:252
+#: linux/verso-desktop/src/preferences.rs:258
 #: linux/verso/src/drive_preferences.rs:194
 #: linux/verso/src/drive_preferences.rs:223
 msgid "Colour"
 msgstr "வண்ணம்"
 
-#: linux/verso-desktop/src/preferences.rs:254
+#: linux/verso-desktop/src/preferences.rs:260
 #: linux/verso-desktop/src/preferences.rs:50
 #: linux/verso-desktop/src/preferences.rs:50
 #: linux/verso-desktop/src/preferences.rs:50
 msgid "Light Style"
 msgstr "வெளிர் பாணி"
 
-#: linux/verso-desktop/src/preferences.rs:255
+#: linux/verso-desktop/src/preferences.rs:261
 #: linux/verso-desktop/src/preferences.rs:50
 #: linux/verso-desktop/src/preferences.rs:50
 msgid "Dark Style"
 msgstr "அடர் பாணி"
 
-#: linux/verso-desktop/src/preferences.rs:257
+#: linux/verso-desktop/src/preferences.rs:263
 msgid "Smart Albums"
 msgstr ""
 
-#: linux/verso-desktop/src/preferences.rs:67
-#: linux/verso-desktop/src/preferences.rs:67
-#: linux/verso-desktop/src/preferences.rs:67
+#: linux/verso-desktop/src/preferences.rs:61
+#: linux/verso-desktop/src/preferences.rs:61
+#: linux/verso-desktop/src/preferences.rs:61
 msgid "Location"
 msgstr "இருப்பிடம்"
 
-#: linux/verso-desktop/src/preferences.rs:68
-#: linux/verso-desktop/src/preferences.rs:68
-#: linux/verso-desktop/src/preferences.rs:68
+#: linux/verso-desktop/src/preferences.rs:62
+#: linux/verso-desktop/src/preferences.rs:62
+#: linux/verso-desktop/src/preferences.rs:62
 msgid "Name in the Sidebar"
 msgstr "பக்கப்பட்டியில் பெயர்"
 
-#: linux/verso-desktop/src/preferences.rs:77
-#: linux/verso-desktop/src/preferences.rs:77
-#: linux/verso-desktop/src/preferences.rs:77
+#: linux/verso-desktop/src/preferences.rs:71
+#: linux/verso-desktop/src/preferences.rs:71
+#: linux/verso-desktop/src/preferences.rs:71
 msgid "Cache Size"
 msgstr "தற்காலிகச் சேமிப்பின் அளவு"
 
-#: linux/verso-desktop/src/preferences.rs:78
-#: linux/verso-desktop/src/preferences.rs:78
-#: linux/verso-desktop/src/preferences.rs:78
+#: linux/verso-desktop/src/preferences.rs:72
+#: linux/verso-desktop/src/preferences.rs:72
+#: linux/verso-desktop/src/preferences.rs:72
 msgid "Sharp Thumbnails"
 msgstr "தெளிவான சிறுபடங்கள்"
 
-#: linux/verso-desktop/src/preferences.rs:100
-#: linux/verso-desktop/src/preferences.rs:100
-msgid "Day Folders"
-msgstr "நாள் கோப்புறைகள்"
-
-#: linux/verso-desktop/src/preferences.rs:101
-#: linux/verso-desktop/src/preferences.rs:102
-#: linux/verso-desktop/src/preferences.rs:103
-#: linux/verso-desktop/src/preferences.rs:104
-#: linux/verso-desktop/src/preferences.rs:105
-#: linux/verso-desktop/src/preferences.rs:101
-#: linux/verso-desktop/src/preferences.rs:102
-#: linux/verso-desktop/src/preferences.rs:103
-#: linux/verso-desktop/src/preferences.rs:104
-#: linux/verso-desktop/src/preferences.rs:105
-msgid "Year and Month Folders"
-msgstr "ஆண்டு, மாதக் கோப்புறைகள்"
-
-#: linux/verso-desktop/src/preferences.rs:106
-#: linux/verso-desktop/src/preferences.rs:106
-msgid "Folders Copied Into Upload"
-msgstr "Upload-இல் நகலெடுக்கப்பட்ட கோப்புறைகள்"
-
-#: linux/verso-desktop/src/preferences.rs:113
-#: linux/verso-desktop/src/preferences.rs:113
-#: linux/verso-desktop/src/preferences.rs:113
-msgid "Album Folders"
-msgstr "ஆல்பம் கோப்புறைகள்"
-
-#: linux/verso-desktop/src/preferences.rs:113
-#: linux/verso-desktop/src/preferences.rs:113
-#: linux/verso-desktop/src/preferences.rs:113
-msgid "File Names"
-msgstr "கோப்புப் பெயர்கள்"
-
-#: linux/verso-desktop/src/preferences.rs:128
-#: linux/verso-desktop/src/preferences.rs:128
-#: linux/verso-desktop/src/preferences.rs:128
+#: linux/verso-desktop/src/preferences.rs:86
+#: linux/verso-desktop/src/preferences.rs:86
+#: linux/verso-desktop/src/preferences.rs:86
 #: shared/verso-core/src/settings.rs:136
 msgid "Open in Immich and Copy Immich Link"
 msgstr "Immich-இல் திற மற்றும் Immich இணைப்பை நகலெடு"
+
+#: linux/verso-desktop/src/preferences.rs:111
+#: linux/verso-desktop/src/preferences.rs:111
+msgid "Day Folders"
+msgstr "நாள் கோப்புறைகள்"
+
+#: linux/verso-desktop/src/preferences.rs:112
+#: linux/verso-desktop/src/preferences.rs:113
+#: linux/verso-desktop/src/preferences.rs:114
+#: linux/verso-desktop/src/preferences.rs:115
+#: linux/verso-desktop/src/preferences.rs:116
+#: linux/verso-desktop/src/preferences.rs:112
+#: linux/verso-desktop/src/preferences.rs:113
+#: linux/verso-desktop/src/preferences.rs:114
+#: linux/verso-desktop/src/preferences.rs:115
+#: linux/verso-desktop/src/preferences.rs:116
+msgid "Year and Month Folders"
+msgstr "ஆண்டு, மாதக் கோப்புறைகள்"
+
+#: linux/verso-desktop/src/preferences.rs:117
+#: linux/verso-desktop/src/preferences.rs:117
+msgid "Folders Copied Into Upload"
+msgstr "Upload-இல் நகலெடுக்கப்பட்ட கோப்புறைகள்"
+
+#: linux/verso-desktop/src/preferences.rs:124
+#: linux/verso-desktop/src/preferences.rs:124
+#: linux/verso-desktop/src/preferences.rs:124
+msgid "Album Folders"
+msgstr "ஆல்பம் கோப்புறைகள்"
+
+#: linux/verso-desktop/src/preferences.rs:124
+#: linux/verso-desktop/src/preferences.rs:124
+#: linux/verso-desktop/src/preferences.rs:124
+msgid "File Names"
+msgstr "கோப்புப் பெயர்கள்"
 
 #: linux/verso-desktop/src/session.rs:61
 msgid "Online"
@@ -592,15 +592,15 @@ msgstr "உள்நுழைந்துவிட்டீர்கள், ஆ�
 msgid "Signed in, but the mount did not start: {error}"
 msgstr "உள்நுழைந்துவிட்டீர்கள், ஆனால் மவுண்ட் தொடங்கவில்லை: {error}"
 
-#: linux/verso-desktop/src/preferences.rs:59
+#: linux/verso-desktop/src/preferences.rs:97
 msgid "General"
 msgstr "பொது"
 
-#: linux/verso-desktop/src/preferences.rs:93
+#: linux/verso-desktop/src/preferences.rs:104
 msgid "Folders"
 msgstr "கோப்புறைகள்"
 
-#: linux/verso-desktop/src/preferences.rs:121
+#: linux/verso-desktop/src/preferences.rs:132
 msgid "Other Apps"
 msgstr "பிற பயன்பாடுகள்"
 
@@ -612,65 +612,65 @@ msgstr "பயன்பாட்டு ஐகான்"
 msgid "Verso's icon in the app grid, the dash and its windows, one for the desktop's light style and one for its dark style. The app grid shows a new one from the next login."
 msgstr "பயன்பாட்டுக் கட்டம், டேஷ், Verso சாளரங்கள் ஆகியவற்றில் Verso-இன் ஐகான், டெஸ்க்டாப்பின் வெளிர் பாணிக்கு ஒன்றும் அடர் பாணிக்கு ஒன்றும். பயன்பாட்டுக் கட்டத்தில் புதியது அடுத்த உள்நுழைவிலிருந்து தெரியும்."
 
-#: linux/verso-desktop/src/preferences.rs:63
+#: linux/verso-desktop/src/preferences.rs:57
 msgid "Drive"
 msgstr "டிரைவ்"
 
-#: linux/verso-desktop/src/preferences.rs:69
+#: linux/verso-desktop/src/preferences.rs:63
 msgid "GVfs leaves the drive out of Files' sidebar, and a bookmark takes its place: no unmount button, but a plain folder icon."
 msgstr "GVfs டிரைவைக் கோப்புகள் பயன்பாட்டின் பக்கப்பட்டியிலிருந்து விலக்கி, அதன் இடத்தில் ஒரு புக்மார்க்கை வைக்கும்: அன்மவுண்ட் பொத்தான் இருக்காது, ஆனால் எளிய கோப்புறை ஐகான் இருக்கும்."
 
-#: linux/verso-desktop/src/preferences.rs:74
+#: linux/verso-desktop/src/preferences.rs:68
 msgid "Storage"
 msgstr "சேமிப்பகம்"
 
-#: linux/verso-desktop/src/preferences.rs:77
+#: linux/verso-desktop/src/preferences.rs:71
 msgid "Opened originals are kept on this computer up to this size."
 msgstr "திறந்த அசல் கோப்புகள் இந்தக் கணினியில் இந்த அளவு வரை வைக்கப்படும்."
 
-#: linux/verso-desktop/src/preferences.rs:78
+#: linux/verso-desktop/src/preferences.rs:72
 msgid "Also download larger previews, for big icon sizes. Uses more data."
 msgstr "பெரிய ஐகான்களுக்காகப் பெரிய முன்னோட்டங்களையும் பதிவிறக்கு. அதிகத் தரவைப் பயன்படுத்தும்."
 
-#: linux/verso-desktop/src/preferences.rs:83
+#: linux/verso-desktop/src/preferences.rs:77
 msgid "Updates"
 msgstr "புதுப்பிப்புகள்"
 
-#: linux/verso-desktop/src/preferences.rs:85
+#: linux/verso-desktop/src/preferences.rs:79
 msgid "Tell me when a new version is out."
 msgstr "புதிய பதிப்பு வெளியானால் எனக்குத் தெரிவி."
 
-#: linux/verso-desktop/src/preferences.rs:97
-msgid "Sections"
-msgstr "பிரிவுகள்"
-
-#: linux/verso-desktop/src/preferences.rs:98
-msgid "The folders the drive shows, and how each splits its photos by date."
-msgstr "இயக்ககம் காட்டும் கோப்புறைகள், ஒவ்வொன்றும் தன் படங்களைத் தேதிப்படி எப்படிப் பிரிக்கிறது என்பது."
-
-#: linux/verso-desktop/src/preferences.rs:100
-msgid "The timeline, by year and month"
-msgstr "காலவரிசை, ஆண்டு மற்றும் மாதவாரியாக"
-
-#: linux/verso-desktop/src/preferences.rs:106
-msgid "What is copied into it is uploaded"
-msgstr "இதில் நகலெடுக்கப்படுவது பதிவேற்றப்படும்"
-
-#: linux/verso-desktop/src/preferences.rs:111
-msgid "Names"
-msgstr "பெயர்கள்"
-
-#: linux/verso-desktop/src/preferences.rs:126
+#: linux/verso-desktop/src/preferences.rs:84
 msgid "Immich Web App"
 msgstr "Immich வலைப் பயன்பாடு"
 
-#: linux/verso-desktop/src/preferences.rs:66
-#: linux/verso-desktop/src/preferences.rs:66
+#: linux/verso-desktop/src/preferences.rs:108
+msgid "Sections"
+msgstr "பிரிவுகள்"
+
+#: linux/verso-desktop/src/preferences.rs:109
+msgid "The folders the drive shows, and how each splits its photos by date."
+msgstr "இயக்ககம் காட்டும் கோப்புறைகள், ஒவ்வொன்றும் தன் படங்களைத் தேதிப்படி எப்படிப் பிரிக்கிறது என்பது."
+
+#: linux/verso-desktop/src/preferences.rs:111
+msgid "The timeline, by year and month"
+msgstr "காலவரிசை, ஆண்டு மற்றும் மாதவாரியாக"
+
+#: linux/verso-desktop/src/preferences.rs:117
+msgid "What is copied into it is uploaded"
+msgstr "இதில் நகலெடுக்கப்படுவது பதிவேற்றப்படும்"
+
+#: linux/verso-desktop/src/preferences.rs:122
+msgid "Names"
+msgstr "பெயர்கள்"
+
+#: linux/verso-desktop/src/preferences.rs:60
+#: linux/verso-desktop/src/preferences.rs:60
 msgid "Mount at Login"
 msgstr "உள்நுழையும்போது மவுண்ட் செய்"
 
-#: linux/verso-desktop/src/preferences.rs:69
-#: linux/verso-desktop/src/preferences.rs:69
+#: linux/verso-desktop/src/preferences.rs:63
+#: linux/verso-desktop/src/preferences.rs:63
 msgid "Bookmark Instead of Drive"
 msgstr "டிரைவுக்குப் பதிலாகப் புக்மார்க்"
 

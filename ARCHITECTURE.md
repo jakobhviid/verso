@@ -893,8 +893,10 @@ Open in Immich and Copy Immich Link take an item from the file manager to its pa
 - **The places:** the core's `settings::PANES` gives each setting its pane: General, Folders, Other Apps, or the
   command line only, and a test fails when a setting has no place. `verso-desktop`'s `PAGES` says how the Linux pages
   read (groups, rows, which setting a section shows with its switch), and a test fails when a page shows a setting
-  its pane does not place there, or leaves one out. The Mac's Settings window is tested against the same places, less
-  what means nothing on a Mac.
+  its pane does not place there, or leaves one out. Verso's window takes `PAGES`' groups and sets them where its own
+  pages are: the drive's Drive and Storage on its Drive page, Updates (all of Verso's) on Verso's General, and the
+  Immich Web App on Other Apps. The Mac's Settings window is tested against the same places, less what means nothing
+  on a Mac.
 - **On Linux the drive's pages are pages of Verso's Preferences,** in its sidebar under Verso Drive (Status, Drive,
   Folders), shown while the drive is on, beside Verso's own (Verso's window, "Preferences"): a sidebar, as GNOME
   Settings has, has room for many pages, where a view switcher fits two to five. On the Mac, Settings has a Verso
@@ -1002,7 +1004,7 @@ A photo that has one or more tags can wear a small tag on its grid tile, after t
 apps' interfaces"), so photos still waiting for their tags stand out, on Linux, the Mac, the iPhone and the iPad. It
 is behind a switch, Show Tags on Photos, off by default (the maintainer's choice), as it costs a search and most
 libraries carry no tags: on Linux in Preferences, General (`grid.tags`), on the Mac in Settings, General, and on the
-iPhone and the iPad in the account's sheet, each kept on its device. Not on the Apple TV, which changes no tags.
+iPhone and the iPad in the account's sheet, Verso Settings, each kept on its device. Not on the Apple TV, which changes no tags.
 - **Where it comes from:** a timeline month carries each photo's favorite but nothing of its tags, and a photo's tags
   come with its details, one photo at a time. So the apps gather the account's tagged photos once, as a set of ids,
   and look each tile up in it. The core gathers them for every platform (`verso_core::tagged`): Linux's window calls
@@ -1512,9 +1514,11 @@ ROADMAP, M8, has its status and what is still to come; DESIGN.md, "The apps' int
   holds one file, so a migration would be cheap.
   - **Not chosen: Relm4:** less boilerplate, but an extra layer, and not what GNOME's documentation or its own Rust
     apps (Loupe, Snapshot) use.
-- **Preferences** are a window of their own with a sidebar of pages: the account, General, Crosslink, Features (the
-  account's Immich preferences), the drive's pages while the drive is on (drawn by `drive_preferences.rs` from the
-  layout every edition shares: "One layout for every settings window"), and Administration for the server's admins.
+- **Preferences** are a window of their own with a sidebar of pages, named and ordered as the Mac's Settings, the
+  iPhone's and the iPad's: the account, General, Appearance, Immich Features (the account's Immich preferences), Other
+  Apps, the drive's pages while the drive is on (drawn by `drive_preferences.rs` from the groups every edition shares:
+  "One layout for every settings window"), and Administration for the server's admins. A page opens a level of its own
+  in the same window (the account's devices), which another page chosen in the sidebar closes.
   The daemon restarts when a drive page where something changed is left, or the window closes. The drive's pages show
   Verso's defaults and leave out what Verso has no use for (`Product::hidden_settings`).
 - **Each thing in one place,** as GNOME arranges an app: the main menu holds what is app-wide (New Window, New Album,
@@ -1792,8 +1796,9 @@ ROADMAP, M8, has its status and what is still to come; DESIGN.md, "The apps' int
   - **Flatpak impact:** none: the settings file and the icons Verso already ships, no new permission.
 - **Administration,** a page of Preferences for the server's admins only: the server, its storage, the job queues,
   external libraries and the users; changing users and the server's settings stays in Immich's web app, a button away.
-  **The account,** in Preferences: the profile, the password, the devices signed in and API keys. **Features**
-  (`account_preferences`, `account_settings`): the account's preferences in Immich, read from the server's whole answer
+  **The account,** in Preferences: the profile, the password, API keys, and the devices signed in, one row that opens
+  them on a level of their own (an account may be signed in on hundreds, which would bury the page). **Immich
+  Features** (`account_preferences`, `account_settings`): the account's preferences in Immich, read from the server's whole answer
   so a row shows only where the server has its value; each change goes as a patch of that value alone, a moment after
   the last change.
 - **Not yet:** translations of the gallery's texts (they use `tr` and stay out of `po/` until the texts settle), and
@@ -1881,7 +1886,7 @@ notification (the version told of is kept in `~/.local/state/verso/update-told`)
 
 ### The app icon's designs on Linux
 
-Preferences, General, offers the app icon's 28 looks (DESIGN.md, "The picture's designs"), freely, one for the
+Preferences, Appearance, offers the app icon's 28 looks (DESIGN.md, "The picture's designs"), freely, one for the
 desktop's light style (`app.icon`, Mist by default) and one for its dark style (`app.icon_dark`, Mist Night): each a
 row that opens to the picture's seven designs, Day or Night paper, and a lens in colour or graphite. GNOME shows an
 app's icon from its launcher entry: in the app grid, in the dash, and for its window, which GNOME Shell knows by the
@@ -3295,7 +3300,7 @@ The same extension in the Files app: iOS has the replicated File Provider API th
 the iOS project's `VersoDrive` target compiles `mac/FileProvider/` (without `Actions.swift`), `mac/Shared/` and the
 bridge's bindings, and the app compiles the Mac's `VersoDrive.swift`, which brings the location up and takes it down.
 SPEC.md, "In the Files app", has what the person sees. Flatpak impact: none, as it is iOS's alone.
-- **The switch is the device's** (the account's sheet, On This iPhone), as the location is in this device's Files app
+- **The switch is the device's** (the account's sheet, Verso Settings), as the location is in this device's Files app
   and its settings in this device's App Group, not on the server.
 - **Identity:** the extension is `<identity>.Drive`; the App Group is `group.` and the identity (an iOS App Group is a
   name registered with the team, where the Mac's is the team's prefix); the Keychain group is the team-prefixed

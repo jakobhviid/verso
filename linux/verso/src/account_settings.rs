@@ -209,7 +209,7 @@ fn change_password(window: &Window) {
 
 /// Features: the account's preferences in Immich, saved as each changes.
 pub fn features_page(window: &Window) -> adw::PreferencesPage {
-    let page = adw::PreferencesPage::builder().title(tr("Features")).icon_name("application-x-addon-symbolic").name("features").build();
+    let page = adw::PreferencesPage::builder().title(tr("Immich Features")).icon_name("application-x-addon-symbolic").name("features").build();
     let note = adw::PreferencesGroup::builder().description(tr("Your account's settings in Immich, for every app that uses it.")).build();
     page.add(&note);
     let Some(session) = window.session() else { return page };

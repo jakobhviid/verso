@@ -2,7 +2,7 @@
 // Immich's demo: the newest photos there include a stack of three at Monterosso al Mare, whose cover the walk opens.
 // The photo's title names Immich's place; its stack's sheet opens and closes; the editor opens, turns and crops the
 // picture on screen alone, and is cancelled, so nothing is written; the details show the rating where the demo
-// account has ratings on, and the map; the account's sheet shows Look Up Place Names with Apple Maps. A second walk
+// account has ratings on, and the map; the account's Verso Settings show Look Up Place Names with Apple Maps. A second walk
 // switches that on for its launch alone (a launch argument, which no setting keeps) and keeps the title Apple names.
 //   xcodebuild test -only-testing:VersoUITests/ViewerWalkTests -resultBundlePath build/walk.xcresult ...
 
@@ -80,12 +80,16 @@ final class ViewerWalkTests: XCTestCase {
             if account.waitForExistence(timeout: 5) {
                 account.tap()
                 settle()
+                let settings = application.buttons["Verso Settings"].firstMatch
+                for _ in 0..<6 where !(settings.exists && settings.isHittable) { application.swipeUp() }
+                settings.tap()
+                settle()
                 let setting = application.switches["Look Up Place Names with Apple Maps"].firstMatch
                 for _ in 0..<6 where !(setting.exists && setting.isHittable) {
                     application.swipeUp()
                 }
                 settle()
-                XCTAssertTrue(setting.exists, "the account's sheet has the setting")
+                XCTAssertTrue(setting.exists, "Verso Settings has the setting")
                 XCTAssertEqual(setting.value as? String, "0", "the setting is off by default")
                 keep("09 Account with the setting", application)
             }

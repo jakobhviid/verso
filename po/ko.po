@@ -259,9 +259,9 @@ msgid "Preferences…"
 msgstr "기본 설정…"
 
 #: linux/verso-linux/src/tray.rs:181
-#: linux/verso-desktop/src/preferences.rs:85
-#: linux/verso-desktop/src/preferences.rs:85
-#: linux/verso-desktop/src/preferences.rs:85
+#: linux/verso-desktop/src/preferences.rs:79
+#: linux/verso-desktop/src/preferences.rs:79
+#: linux/verso-desktop/src/preferences.rs:79
 msgid "Check for Updates"
 msgstr "업데이트 확인"
 
@@ -297,134 +297,134 @@ msgstr "{app} {version}을(를) 사용할 수 있습니다"
 msgid "Get it from jakob.hviid.phd/verso."
 msgstr "jakob.hviid.phd/verso에서 받으십시오."
 
-#: linux/verso-desktop/src/preferences.rs:180
+#: linux/verso-desktop/src/preferences.rs:186
 msgid "Custom ({size})"
 msgstr "사용자 지정 ({size})"
 
-#: linux/verso-desktop/src/preferences.rs:193
+#: linux/verso-desktop/src/preferences.rs:199
 msgid "Apps that take part are found by themselves. Turn one off to leave it out of Show in. One not found stays listed for 30 days, so it stays off if it comes back; Forget removes it now."
 msgstr "참여하는 앱은 자동으로 발견됩니다. ‘…에서 보기’에서 빼려면 앱을 끄십시오. 찾을 수 없는 앱은 30일 동안 목록에 남아 다시 나타나도 꺼진 상태로 유지됩니다. ‘잊기’를 누르면 바로 제거됩니다."
 
-#: linux/verso-desktop/src/preferences.rs:198
+#: linux/verso-desktop/src/preferences.rs:204
 msgid "Apps That Take Part"
 msgstr "참여하는 앱"
 
-#: linux/verso-desktop/src/preferences.rs:208
+#: linux/verso-desktop/src/preferences.rs:214
 msgid "Open photos, albums, people and places in Immich's web app in your browser, or copy their address."
 msgstr "사진, 앨범, 인물, 장소를 브라우저의 Immich 웹 앱에서 열거나 주소를 복사합니다."
 
-#: linux/verso-desktop/src/preferences.rs:209
+#: linux/verso-desktop/src/preferences.rs:215
 msgid "Searches saved under a name, shown among the albums and filled again each time one opens. They are kept on this computer, not on your Immich server, so Immich's own apps don't show them."
 msgstr ""
 
-#: linux/verso-desktop/src/preferences.rs:210
+#: linux/verso-desktop/src/preferences.rs:216
 msgid "Show photos, albums, people and places in other apps that take part, and show what they send in Verso."
 msgstr "사진, 앨범, 인물, 장소를 참여하는 다른 앱에서 보고, 그 앱이 보낸 항목을 Verso에서 봅니다."
 
-#: linux/verso-desktop/src/preferences.rs:212
+#: linux/verso-desktop/src/preferences.rs:218
 msgid "Other apps can show photos, albums, people and places in the gallery."
 msgstr "다른 앱이 사진, 앨범, 인물, 장소를 갤러리에서 보여 줄 수 있습니다."
 
-#: linux/verso-desktop/src/preferences.rs:213
+#: linux/verso-desktop/src/preferences.rs:219
 msgid "Other apps can show them in Files, while the drive is on."
 msgstr "드라이브가 켜져 있는 동안 다른 앱이 이 항목을 ‘파일’에서 보여 줄 수 있습니다."
 
-#: linux/verso-desktop/src/preferences.rs:249
+#: linux/verso-desktop/src/preferences.rs:255
 msgid "Show Tags on Photos"
 msgstr ""
 
-#: linux/verso-desktop/src/preferences.rs:251
+#: linux/verso-desktop/src/preferences.rs:257
 msgid "Double-Click Opens"
 msgstr "두 번 클릭 시 열기"
 
-#: linux/verso-desktop/src/preferences.rs:252
+#: linux/verso-desktop/src/preferences.rs:258
 #: linux/verso/src/drive_preferences.rs:194
 #: linux/verso/src/drive_preferences.rs:223
 msgid "Colour"
 msgstr "컬러"
 
-#: linux/verso-desktop/src/preferences.rs:254
+#: linux/verso-desktop/src/preferences.rs:260
 #: linux/verso-desktop/src/preferences.rs:50
 #: linux/verso-desktop/src/preferences.rs:50
 #: linux/verso-desktop/src/preferences.rs:50
 msgid "Light Style"
 msgstr "밝은 스타일"
 
-#: linux/verso-desktop/src/preferences.rs:255
+#: linux/verso-desktop/src/preferences.rs:261
 #: linux/verso-desktop/src/preferences.rs:50
 #: linux/verso-desktop/src/preferences.rs:50
 msgid "Dark Style"
 msgstr "어두운 스타일"
 
-#: linux/verso-desktop/src/preferences.rs:257
+#: linux/verso-desktop/src/preferences.rs:263
 msgid "Smart Albums"
 msgstr ""
 
-#: linux/verso-desktop/src/preferences.rs:67
-#: linux/verso-desktop/src/preferences.rs:67
-#: linux/verso-desktop/src/preferences.rs:67
+#: linux/verso-desktop/src/preferences.rs:61
+#: linux/verso-desktop/src/preferences.rs:61
+#: linux/verso-desktop/src/preferences.rs:61
 msgid "Location"
 msgstr "위치"
 
-#: linux/verso-desktop/src/preferences.rs:68
-#: linux/verso-desktop/src/preferences.rs:68
-#: linux/verso-desktop/src/preferences.rs:68
+#: linux/verso-desktop/src/preferences.rs:62
+#: linux/verso-desktop/src/preferences.rs:62
+#: linux/verso-desktop/src/preferences.rs:62
 msgid "Name in the Sidebar"
 msgstr "사이드바에 표시할 이름"
 
-#: linux/verso-desktop/src/preferences.rs:77
-#: linux/verso-desktop/src/preferences.rs:77
-#: linux/verso-desktop/src/preferences.rs:77
+#: linux/verso-desktop/src/preferences.rs:71
+#: linux/verso-desktop/src/preferences.rs:71
+#: linux/verso-desktop/src/preferences.rs:71
 msgid "Cache Size"
 msgstr "캐시 크기"
 
-#: linux/verso-desktop/src/preferences.rs:78
-#: linux/verso-desktop/src/preferences.rs:78
-#: linux/verso-desktop/src/preferences.rs:78
+#: linux/verso-desktop/src/preferences.rs:72
+#: linux/verso-desktop/src/preferences.rs:72
+#: linux/verso-desktop/src/preferences.rs:72
 msgid "Sharp Thumbnails"
 msgstr "선명한 미리보기 이미지"
 
-#: linux/verso-desktop/src/preferences.rs:100
-#: linux/verso-desktop/src/preferences.rs:100
-msgid "Day Folders"
-msgstr "일별 폴더"
-
-#: linux/verso-desktop/src/preferences.rs:101
-#: linux/verso-desktop/src/preferences.rs:102
-#: linux/verso-desktop/src/preferences.rs:103
-#: linux/verso-desktop/src/preferences.rs:104
-#: linux/verso-desktop/src/preferences.rs:105
-#: linux/verso-desktop/src/preferences.rs:101
-#: linux/verso-desktop/src/preferences.rs:102
-#: linux/verso-desktop/src/preferences.rs:103
-#: linux/verso-desktop/src/preferences.rs:104
-#: linux/verso-desktop/src/preferences.rs:105
-msgid "Year and Month Folders"
-msgstr "연도 및 월 폴더"
-
-#: linux/verso-desktop/src/preferences.rs:106
-#: linux/verso-desktop/src/preferences.rs:106
-msgid "Folders Copied Into Upload"
-msgstr "Upload에 복사한 폴더"
-
-#: linux/verso-desktop/src/preferences.rs:113
-#: linux/verso-desktop/src/preferences.rs:113
-#: linux/verso-desktop/src/preferences.rs:113
-msgid "Album Folders"
-msgstr "앨범 폴더"
-
-#: linux/verso-desktop/src/preferences.rs:113
-#: linux/verso-desktop/src/preferences.rs:113
-#: linux/verso-desktop/src/preferences.rs:113
-msgid "File Names"
-msgstr "파일 이름"
-
-#: linux/verso-desktop/src/preferences.rs:128
-#: linux/verso-desktop/src/preferences.rs:128
-#: linux/verso-desktop/src/preferences.rs:128
+#: linux/verso-desktop/src/preferences.rs:86
+#: linux/verso-desktop/src/preferences.rs:86
+#: linux/verso-desktop/src/preferences.rs:86
 #: shared/verso-core/src/settings.rs:136
 msgid "Open in Immich and Copy Immich Link"
 msgstr "Immich에서 열기 및 Immich 링크 복사"
+
+#: linux/verso-desktop/src/preferences.rs:111
+#: linux/verso-desktop/src/preferences.rs:111
+msgid "Day Folders"
+msgstr "일별 폴더"
+
+#: linux/verso-desktop/src/preferences.rs:112
+#: linux/verso-desktop/src/preferences.rs:113
+#: linux/verso-desktop/src/preferences.rs:114
+#: linux/verso-desktop/src/preferences.rs:115
+#: linux/verso-desktop/src/preferences.rs:116
+#: linux/verso-desktop/src/preferences.rs:112
+#: linux/verso-desktop/src/preferences.rs:113
+#: linux/verso-desktop/src/preferences.rs:114
+#: linux/verso-desktop/src/preferences.rs:115
+#: linux/verso-desktop/src/preferences.rs:116
+msgid "Year and Month Folders"
+msgstr "연도 및 월 폴더"
+
+#: linux/verso-desktop/src/preferences.rs:117
+#: linux/verso-desktop/src/preferences.rs:117
+msgid "Folders Copied Into Upload"
+msgstr "Upload에 복사한 폴더"
+
+#: linux/verso-desktop/src/preferences.rs:124
+#: linux/verso-desktop/src/preferences.rs:124
+#: linux/verso-desktop/src/preferences.rs:124
+msgid "Album Folders"
+msgstr "앨범 폴더"
+
+#: linux/verso-desktop/src/preferences.rs:124
+#: linux/verso-desktop/src/preferences.rs:124
+#: linux/verso-desktop/src/preferences.rs:124
+msgid "File Names"
+msgstr "파일 이름"
 
 #: linux/verso-desktop/src/session.rs:61
 msgid "Online"
@@ -592,15 +592,15 @@ msgstr "로그인했지만 마운트를 시작할 수 없습니다: {error}."
 msgid "Signed in, but the mount did not start: {error}"
 msgstr "로그인했지만 마운트가 시작되지 않았습니다: {error}"
 
-#: linux/verso-desktop/src/preferences.rs:59
+#: linux/verso-desktop/src/preferences.rs:97
 msgid "General"
 msgstr "일반"
 
-#: linux/verso-desktop/src/preferences.rs:93
+#: linux/verso-desktop/src/preferences.rs:104
 msgid "Folders"
 msgstr "폴더"
 
-#: linux/verso-desktop/src/preferences.rs:121
+#: linux/verso-desktop/src/preferences.rs:132
 msgid "Other Apps"
 msgstr "다른 앱"
 
@@ -612,65 +612,65 @@ msgstr "앱 아이콘"
 msgid "Verso's icon in the app grid, the dash and its windows, one for the desktop's light style and one for its dark style. The app grid shows a new one from the next login."
 msgstr "앱 그리드, 대시, Verso 창에 표시되는 Verso 아이콘으로, 데스크톱의 밝은 스타일용과 어두운 스타일용을 하나씩 고릅니다. 앱 그리드에는 다음 로그인부터 새 아이콘이 표시됩니다."
 
-#: linux/verso-desktop/src/preferences.rs:63
+#: linux/verso-desktop/src/preferences.rs:57
 msgid "Drive"
 msgstr "드라이브"
 
-#: linux/verso-desktop/src/preferences.rs:69
+#: linux/verso-desktop/src/preferences.rs:63
 msgid "GVfs leaves the drive out of Files' sidebar, and a bookmark takes its place: no unmount button, but a plain folder icon."
 msgstr "GVfs는 ‘파일’ 사이드바에서 드라이브를 빼고 대신 책갈피를 넣습니다. 마운트 해제 버튼은 없지만 일반 폴더 아이콘으로 표시됩니다."
 
-#: linux/verso-desktop/src/preferences.rs:74
+#: linux/verso-desktop/src/preferences.rs:68
 msgid "Storage"
 msgstr "저장 공간"
 
-#: linux/verso-desktop/src/preferences.rs:77
+#: linux/verso-desktop/src/preferences.rs:71
 msgid "Opened originals are kept on this computer up to this size."
 msgstr "연 원본은 이 크기까지 이 컴퓨터에 보관됩니다."
 
-#: linux/verso-desktop/src/preferences.rs:78
+#: linux/verso-desktop/src/preferences.rs:72
 msgid "Also download larger previews, for big icon sizes. Uses more data."
 msgstr "큰 아이콘을 위해 더 큰 미리 보기도 내려받습니다. 데이터를 더 사용합니다."
 
-#: linux/verso-desktop/src/preferences.rs:83
+#: linux/verso-desktop/src/preferences.rs:77
 msgid "Updates"
 msgstr "업데이트"
 
-#: linux/verso-desktop/src/preferences.rs:85
+#: linux/verso-desktop/src/preferences.rs:79
 msgid "Tell me when a new version is out."
 msgstr "새 버전이 나오면 알림."
 
-#: linux/verso-desktop/src/preferences.rs:97
-msgid "Sections"
-msgstr "섹션"
-
-#: linux/verso-desktop/src/preferences.rs:98
-msgid "The folders the drive shows, and how each splits its photos by date."
-msgstr "드라이브에 표시할 폴더와 각 폴더가 사진을 날짜별로 나누는 방법."
-
-#: linux/verso-desktop/src/preferences.rs:100
-msgid "The timeline, by year and month"
-msgstr "연도와 월별 타임라인"
-
-#: linux/verso-desktop/src/preferences.rs:106
-msgid "What is copied into it is uploaded"
-msgstr "여기에 복사한 항목은 업로드됩니다"
-
-#: linux/verso-desktop/src/preferences.rs:111
-msgid "Names"
-msgstr "이름"
-
-#: linux/verso-desktop/src/preferences.rs:126
+#: linux/verso-desktop/src/preferences.rs:84
 msgid "Immich Web App"
 msgstr "Immich 웹 앱"
 
-#: linux/verso-desktop/src/preferences.rs:66
-#: linux/verso-desktop/src/preferences.rs:66
+#: linux/verso-desktop/src/preferences.rs:108
+msgid "Sections"
+msgstr "섹션"
+
+#: linux/verso-desktop/src/preferences.rs:109
+msgid "The folders the drive shows, and how each splits its photos by date."
+msgstr "드라이브에 표시할 폴더와 각 폴더가 사진을 날짜별로 나누는 방법."
+
+#: linux/verso-desktop/src/preferences.rs:111
+msgid "The timeline, by year and month"
+msgstr "연도와 월별 타임라인"
+
+#: linux/verso-desktop/src/preferences.rs:117
+msgid "What is copied into it is uploaded"
+msgstr "여기에 복사한 항목은 업로드됩니다"
+
+#: linux/verso-desktop/src/preferences.rs:122
+msgid "Names"
+msgstr "이름"
+
+#: linux/verso-desktop/src/preferences.rs:60
+#: linux/verso-desktop/src/preferences.rs:60
 msgid "Mount at Login"
 msgstr "로그인 시 마운트"
 
-#: linux/verso-desktop/src/preferences.rs:69
-#: linux/verso-desktop/src/preferences.rs:69
+#: linux/verso-desktop/src/preferences.rs:63
+#: linux/verso-desktop/src/preferences.rs:63
 msgid "Bookmark Instead of Drive"
 msgstr "드라이브 대신 책갈피 사용"
 

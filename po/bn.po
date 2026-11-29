@@ -259,9 +259,9 @@ msgid "Preferences…"
 msgstr "পছন্দসমূহ…"
 
 #: linux/verso-linux/src/tray.rs:181
-#: linux/verso-desktop/src/preferences.rs:85
-#: linux/verso-desktop/src/preferences.rs:85
-#: linux/verso-desktop/src/preferences.rs:85
+#: linux/verso-desktop/src/preferences.rs:79
+#: linux/verso-desktop/src/preferences.rs:79
+#: linux/verso-desktop/src/preferences.rs:79
 msgid "Check for Updates"
 msgstr "আপডেট দেখুন"
 
@@ -297,134 +297,134 @@ msgstr "{app} {version} পাওয়া যাচ্ছে"
 msgid "Get it from jakob.hviid.phd/verso."
 msgstr "jakob.hviid.phd/verso থেকে নামিয়ে নিন।"
 
-#: linux/verso-desktop/src/preferences.rs:180
+#: linux/verso-desktop/src/preferences.rs:186
 msgid "Custom ({size})"
 msgstr "কাস্টম ({size})"
 
-#: linux/verso-desktop/src/preferences.rs:193
+#: linux/verso-desktop/src/preferences.rs:199
 msgid "Apps that take part are found by themselves. Turn one off to leave it out of Show in. One not found stays listed for 30 days, so it stays off if it comes back; Forget removes it now."
 msgstr "অংশ নেওয়া অ্যাপ নিজে থেকেই খুঁজে পাওয়া যায়। কোনো অ্যাপকে \"…-এ দেখান\" থেকে বাদ দিতে সেটি বন্ধ করুন। যে অ্যাপ পাওয়া যায় না সেটি ৩০ দিন তালিকায় থাকে, তাই ফিরে এলেও বন্ধ থাকে; \"ভুলে যান\" এখনই সেটি সরিয়ে দেয়।"
 
-#: linux/verso-desktop/src/preferences.rs:198
+#: linux/verso-desktop/src/preferences.rs:204
 msgid "Apps That Take Part"
 msgstr "অংশ নেওয়া অ্যাপ"
 
-#: linux/verso-desktop/src/preferences.rs:208
+#: linux/verso-desktop/src/preferences.rs:214
 msgid "Open photos, albums, people and places in Immich's web app in your browser, or copy their address."
 msgstr "ছবি, অ্যালবাম, মানুষ ও স্থান আপনার ব্রাউজারে Immich-এর ওয়েব অ্যাপে খুলুন, বা তাদের ঠিকানা কপি করুন।"
 
-#: linux/verso-desktop/src/preferences.rs:209
+#: linux/verso-desktop/src/preferences.rs:215
 msgid "Searches saved under a name, shown among the albums and filled again each time one opens. They are kept on this computer, not on your Immich server, so Immich's own apps don't show them."
 msgstr ""
 
-#: linux/verso-desktop/src/preferences.rs:210
+#: linux/verso-desktop/src/preferences.rs:216
 msgid "Show photos, albums, people and places in other apps that take part, and show what they send in Verso."
 msgstr "অংশ নেওয়া অন্য অ্যাপে ছবি, অ্যালবাম, মানুষ ও স্থান দেখান, এবং সেই অ্যাপগুলো যা পাঠায় তা Verso-এ দেখান।"
 
-#: linux/verso-desktop/src/preferences.rs:212
+#: linux/verso-desktop/src/preferences.rs:218
 msgid "Other apps can show photos, albums, people and places in the gallery."
 msgstr "অন্য অ্যাপ গ্যালারিতে ছবি, অ্যালবাম, মানুষ ও স্থান দেখাতে পারে।"
 
-#: linux/verso-desktop/src/preferences.rs:213
+#: linux/verso-desktop/src/preferences.rs:219
 msgid "Other apps can show them in Files, while the drive is on."
 msgstr "ড্রাইভ চালু থাকলে অন্য অ্যাপ সেগুলো ফাইল অ্যাপে দেখাতে পারে।"
 
-#: linux/verso-desktop/src/preferences.rs:249
+#: linux/verso-desktop/src/preferences.rs:255
 msgid "Show Tags on Photos"
 msgstr ""
 
-#: linux/verso-desktop/src/preferences.rs:251
+#: linux/verso-desktop/src/preferences.rs:257
 msgid "Double-Click Opens"
 msgstr "ডাবল-ক্লিকে খুলুন"
 
-#: linux/verso-desktop/src/preferences.rs:252
+#: linux/verso-desktop/src/preferences.rs:258
 #: linux/verso/src/drive_preferences.rs:194
 #: linux/verso/src/drive_preferences.rs:223
 msgid "Colour"
 msgstr "রঙিন"
 
-#: linux/verso-desktop/src/preferences.rs:254
+#: linux/verso-desktop/src/preferences.rs:260
 #: linux/verso-desktop/src/preferences.rs:50
 #: linux/verso-desktop/src/preferences.rs:50
 #: linux/verso-desktop/src/preferences.rs:50
 msgid "Light Style"
 msgstr "হালকা স্টাইল"
 
-#: linux/verso-desktop/src/preferences.rs:255
+#: linux/verso-desktop/src/preferences.rs:261
 #: linux/verso-desktop/src/preferences.rs:50
 #: linux/verso-desktop/src/preferences.rs:50
 msgid "Dark Style"
 msgstr "গাঢ় স্টাইল"
 
-#: linux/verso-desktop/src/preferences.rs:257
+#: linux/verso-desktop/src/preferences.rs:263
 msgid "Smart Albums"
 msgstr ""
 
-#: linux/verso-desktop/src/preferences.rs:67
-#: linux/verso-desktop/src/preferences.rs:67
-#: linux/verso-desktop/src/preferences.rs:67
+#: linux/verso-desktop/src/preferences.rs:61
+#: linux/verso-desktop/src/preferences.rs:61
+#: linux/verso-desktop/src/preferences.rs:61
 msgid "Location"
 msgstr "অবস্থান"
 
-#: linux/verso-desktop/src/preferences.rs:68
-#: linux/verso-desktop/src/preferences.rs:68
-#: linux/verso-desktop/src/preferences.rs:68
+#: linux/verso-desktop/src/preferences.rs:62
+#: linux/verso-desktop/src/preferences.rs:62
+#: linux/verso-desktop/src/preferences.rs:62
 msgid "Name in the Sidebar"
 msgstr "সাইডবারে নাম"
 
-#: linux/verso-desktop/src/preferences.rs:77
-#: linux/verso-desktop/src/preferences.rs:77
-#: linux/verso-desktop/src/preferences.rs:77
+#: linux/verso-desktop/src/preferences.rs:71
+#: linux/verso-desktop/src/preferences.rs:71
+#: linux/verso-desktop/src/preferences.rs:71
 msgid "Cache Size"
 msgstr "ক্যাশের আকার"
 
-#: linux/verso-desktop/src/preferences.rs:78
-#: linux/verso-desktop/src/preferences.rs:78
-#: linux/verso-desktop/src/preferences.rs:78
+#: linux/verso-desktop/src/preferences.rs:72
+#: linux/verso-desktop/src/preferences.rs:72
+#: linux/verso-desktop/src/preferences.rs:72
 msgid "Sharp Thumbnails"
 msgstr "স্পষ্ট থাম্বনেইল"
 
-#: linux/verso-desktop/src/preferences.rs:100
-#: linux/verso-desktop/src/preferences.rs:100
-msgid "Day Folders"
-msgstr "দিনের ফোল্ডার"
-
-#: linux/verso-desktop/src/preferences.rs:101
-#: linux/verso-desktop/src/preferences.rs:102
-#: linux/verso-desktop/src/preferences.rs:103
-#: linux/verso-desktop/src/preferences.rs:104
-#: linux/verso-desktop/src/preferences.rs:105
-#: linux/verso-desktop/src/preferences.rs:101
-#: linux/verso-desktop/src/preferences.rs:102
-#: linux/verso-desktop/src/preferences.rs:103
-#: linux/verso-desktop/src/preferences.rs:104
-#: linux/verso-desktop/src/preferences.rs:105
-msgid "Year and Month Folders"
-msgstr "বছর ও মাসের ফোল্ডার"
-
-#: linux/verso-desktop/src/preferences.rs:106
-#: linux/verso-desktop/src/preferences.rs:106
-msgid "Folders Copied Into Upload"
-msgstr "Upload-এ কপি করা ফোল্ডার"
-
-#: linux/verso-desktop/src/preferences.rs:113
-#: linux/verso-desktop/src/preferences.rs:113
-#: linux/verso-desktop/src/preferences.rs:113
-msgid "Album Folders"
-msgstr "অ্যালবাম ফোল্ডার"
-
-#: linux/verso-desktop/src/preferences.rs:113
-#: linux/verso-desktop/src/preferences.rs:113
-#: linux/verso-desktop/src/preferences.rs:113
-msgid "File Names"
-msgstr "ফাইলের নাম"
-
-#: linux/verso-desktop/src/preferences.rs:128
-#: linux/verso-desktop/src/preferences.rs:128
-#: linux/verso-desktop/src/preferences.rs:128
+#: linux/verso-desktop/src/preferences.rs:86
+#: linux/verso-desktop/src/preferences.rs:86
+#: linux/verso-desktop/src/preferences.rs:86
 #: shared/verso-core/src/settings.rs:136
 msgid "Open in Immich and Copy Immich Link"
 msgstr "Immich-এ খুলুন ও Immich লিংক কপি করুন"
+
+#: linux/verso-desktop/src/preferences.rs:111
+#: linux/verso-desktop/src/preferences.rs:111
+msgid "Day Folders"
+msgstr "দিনের ফোল্ডার"
+
+#: linux/verso-desktop/src/preferences.rs:112
+#: linux/verso-desktop/src/preferences.rs:113
+#: linux/verso-desktop/src/preferences.rs:114
+#: linux/verso-desktop/src/preferences.rs:115
+#: linux/verso-desktop/src/preferences.rs:116
+#: linux/verso-desktop/src/preferences.rs:112
+#: linux/verso-desktop/src/preferences.rs:113
+#: linux/verso-desktop/src/preferences.rs:114
+#: linux/verso-desktop/src/preferences.rs:115
+#: linux/verso-desktop/src/preferences.rs:116
+msgid "Year and Month Folders"
+msgstr "বছর ও মাসের ফোল্ডার"
+
+#: linux/verso-desktop/src/preferences.rs:117
+#: linux/verso-desktop/src/preferences.rs:117
+msgid "Folders Copied Into Upload"
+msgstr "Upload-এ কপি করা ফোল্ডার"
+
+#: linux/verso-desktop/src/preferences.rs:124
+#: linux/verso-desktop/src/preferences.rs:124
+#: linux/verso-desktop/src/preferences.rs:124
+msgid "Album Folders"
+msgstr "অ্যালবাম ফোল্ডার"
+
+#: linux/verso-desktop/src/preferences.rs:124
+#: linux/verso-desktop/src/preferences.rs:124
+#: linux/verso-desktop/src/preferences.rs:124
+msgid "File Names"
+msgstr "ফাইলের নাম"
 
 #: linux/verso-desktop/src/session.rs:61
 msgid "Online"
@@ -592,15 +592,15 @@ msgstr "সাইন-ইন হয়েছে, কিন্তু মাউন�
 msgid "Signed in, but the mount did not start: {error}"
 msgstr "সাইন-ইন হয়েছে, কিন্তু মাউন্ট শুরু হয়নি: {error}"
 
-#: linux/verso-desktop/src/preferences.rs:59
+#: linux/verso-desktop/src/preferences.rs:97
 msgid "General"
 msgstr "সাধারণ"
 
-#: linux/verso-desktop/src/preferences.rs:93
+#: linux/verso-desktop/src/preferences.rs:104
 msgid "Folders"
 msgstr "ফোল্ডার"
 
-#: linux/verso-desktop/src/preferences.rs:121
+#: linux/verso-desktop/src/preferences.rs:132
 msgid "Other Apps"
 msgstr "অন্যান্য অ্যাপ"
 
@@ -612,65 +612,65 @@ msgstr "অ্যাপ আইকন"
 msgid "Verso's icon in the app grid, the dash and its windows, one for the desktop's light style and one for its dark style. The app grid shows a new one from the next login."
 msgstr "অ্যাপ গ্রিড, ড্যাশ আর Verso-এর উইন্ডোতে Verso-এর আইকন, একটি ডেস্কটপের হালকা স্টাইলের জন্য আর একটি গাঢ় স্টাইলের জন্য। অ্যাপ গ্রিডে নতুনটি দেখা যাবে পরের লগইন থেকে।"
 
-#: linux/verso-desktop/src/preferences.rs:63
+#: linux/verso-desktop/src/preferences.rs:57
 msgid "Drive"
 msgstr "ড্রাইভ"
 
-#: linux/verso-desktop/src/preferences.rs:69
+#: linux/verso-desktop/src/preferences.rs:63
 msgid "GVfs leaves the drive out of Files' sidebar, and a bookmark takes its place: no unmount button, but a plain folder icon."
 msgstr "GVfs ড্রাইভটিকে ফাইল অ্যাপের সাইডবার থেকে বাদ দেয়, আর তার জায়গায় একটি বুকমার্ক থাকে: আনমাউন্ট বোতাম নেই, তবে একটি সাধারণ ফোল্ডার আইকন থাকে।"
 
-#: linux/verso-desktop/src/preferences.rs:74
+#: linux/verso-desktop/src/preferences.rs:68
 msgid "Storage"
 msgstr "স্টোরেজ"
 
-#: linux/verso-desktop/src/preferences.rs:77
+#: linux/verso-desktop/src/preferences.rs:71
 msgid "Opened originals are kept on this computer up to this size."
 msgstr "খোলা মূল ফাইলগুলি এই কম্পিউটারে এই আকার পর্যন্ত রাখা হয়।"
 
-#: linux/verso-desktop/src/preferences.rs:78
+#: linux/verso-desktop/src/preferences.rs:72
 msgid "Also download larger previews, for big icon sizes. Uses more data."
 msgstr "বড় আইকনের জন্য বড় প্রিভিউও ডাউনলোড করুন। বেশি ডেটা লাগে।"
 
-#: linux/verso-desktop/src/preferences.rs:83
+#: linux/verso-desktop/src/preferences.rs:77
 msgid "Updates"
 msgstr "আপডেট"
 
-#: linux/verso-desktop/src/preferences.rs:85
+#: linux/verso-desktop/src/preferences.rs:79
 msgid "Tell me when a new version is out."
 msgstr "নতুন সংস্করণ এলে আমাকে জানাও।"
 
-#: linux/verso-desktop/src/preferences.rs:97
-msgid "Sections"
-msgstr "বিভাগ"
-
-#: linux/verso-desktop/src/preferences.rs:98
-msgid "The folders the drive shows, and how each splits its photos by date."
-msgstr "ড্রাইভ কোন ফোল্ডারগুলি দেখায়, এবং প্রতিটি তার ছবি তারিখ অনুযায়ী কীভাবে ভাগ করে।"
-
-#: linux/verso-desktop/src/preferences.rs:100
-msgid "The timeline, by year and month"
-msgstr "টাইমলাইন, বছর ও মাস অনুযায়ী"
-
-#: linux/verso-desktop/src/preferences.rs:106
-msgid "What is copied into it is uploaded"
-msgstr "এতে কপি করা জিনিস আপলোড হয়"
-
-#: linux/verso-desktop/src/preferences.rs:111
-msgid "Names"
-msgstr "নাম"
-
-#: linux/verso-desktop/src/preferences.rs:126
+#: linux/verso-desktop/src/preferences.rs:84
 msgid "Immich Web App"
 msgstr "Immich ওয়েব অ্যাপ"
 
-#: linux/verso-desktop/src/preferences.rs:66
-#: linux/verso-desktop/src/preferences.rs:66
+#: linux/verso-desktop/src/preferences.rs:108
+msgid "Sections"
+msgstr "বিভাগ"
+
+#: linux/verso-desktop/src/preferences.rs:109
+msgid "The folders the drive shows, and how each splits its photos by date."
+msgstr "ড্রাইভ কোন ফোল্ডারগুলি দেখায়, এবং প্রতিটি তার ছবি তারিখ অনুযায়ী কীভাবে ভাগ করে।"
+
+#: linux/verso-desktop/src/preferences.rs:111
+msgid "The timeline, by year and month"
+msgstr "টাইমলাইন, বছর ও মাস অনুযায়ী"
+
+#: linux/verso-desktop/src/preferences.rs:117
+msgid "What is copied into it is uploaded"
+msgstr "এতে কপি করা জিনিস আপলোড হয়"
+
+#: linux/verso-desktop/src/preferences.rs:122
+msgid "Names"
+msgstr "নাম"
+
+#: linux/verso-desktop/src/preferences.rs:60
+#: linux/verso-desktop/src/preferences.rs:60
 msgid "Mount at Login"
 msgstr "লগইনে মাউন্ট করুন"
 
-#: linux/verso-desktop/src/preferences.rs:69
-#: linux/verso-desktop/src/preferences.rs:69
+#: linux/verso-desktop/src/preferences.rs:63
+#: linux/verso-desktop/src/preferences.rs:63
 msgid "Bookmark Instead of Drive"
 msgstr "ড্রাইভের বদলে বুকমার্ক"
 

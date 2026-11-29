@@ -1,13 +1,11 @@
 // The account's sheet on iOS, opened from its picture in Collections' toolbar (ROADMAP.md, M10: Preferences live
 // here): first the notifications while there are any (AccountNotifications.swift), where the Mac and Linux have the
 // bell; then the profile with its picture, name and email, the storage used and the server (with the certificate
-// trusted for it, and Forget), the account's Immich features, its password, API keys and sessions, Administration for
-// an admin, backing this iPhone up (BackupSettingsSection), what Verso keeps on this device (Verso Drive in the Files
-// app, the app icon, and Look Up Place Names with Apple Maps, Verso Drive and Look Up off until switched on, and the
-// image cache), the Locked Folder's Unlock with Face ID (LockedFolderFaceID), on until turned off, Smart Albums
-// (SmartAlbums), off until switched on, About Verso, and
-// Sign Out. A list of iOS's own, as Settings has the Apple Account; what each page does
-// is the Mac's Settings'. The server's notifications and the account are read again as it opens and on a pull.
+// trusted for it, and Forget), the account's Immich features, its password and security (with the Locked Folder's
+// Unlock with Face ID, the API keys and the devices signed in, a page of their own), Administration for an admin,
+// backing this iPhone up (BackupSettingsSection), Verso Settings (AccountVersoSettingsPage: what Verso itself does on
+// this device, as the Mac's General and Appearance), About Verso, and Sign Out. A list of iOS's own, as Settings has
+// the Apple Account; what each page does is the Mac's Settings'. The server's notifications and the account are read again as it opens and on a pull.
 
 import ImageIO
 import PhotosUI
@@ -23,12 +21,6 @@ struct AccountSheet: View {
     @State private var forgettingCertificate = false
     /// The files in Verso Drive's Upload that have not reached Immich, which signing out removes with the drive.
     @State private var filesWaitingInUpload = 0
-    @State private var cacheSize: Int64 = 0
-    /// The viewer's place names from Apple's maps (ViewerPlaceNames), a choice of this device's alone.
-    @AppStorage(ViewerPlaceNames.appleMapsKey) private var looksUpPlaceNames = false
-    @AppStorage(LockedFolderFaceID.enabledKey) private var lockedFolderFaceID = true
-    @AppStorage(TaggedPhotos.shownKey) private var showsTags = false
-    @AppStorage(SmartAlbums.enabledKey) private var smartAlbumsOn = false
 
     var body: some View {
         NavigationStack {
@@ -109,49 +101,11 @@ struct AccountSheet: View {
                 }
                 BackupSettingsSection(services: services)
                 Section {
-                    // Verso Drive belongs to this device: its location is in this device's Files app, and its switch
-                    // and settings are kept here, not on the server.
                     NavigationLink {
-                        AccountDrivePage(services: services)
+                        AccountVersoSettingsPage(services: services)
                     } label: {
-                        LabeledContent("Verso Drive",
-                                       value: VersoDrive.shared.isOn ? String(localized: "On") : String(localized: "Off"))
+                        Label("Verso Settings", systemImage: "gearshape")
                     }
-                    // The Home Screen's icon is this device's too (AccountAppIconPage).
-                    AccountAppIconRow()
-                    Toggle("Look Up Place Names with Apple Maps", isOn: $looksUpPlaceNames)
-                } header: {
-                    Text("On This \(UIDevice.current.model)")
-                } footer: {
-                    Text("A photo's title names the landmark or park where it was taken, as Photos does. Verso sends the photo's location to Apple to look it up. Off, places are named from your Immich server alone.")
-                }
-                Section {
-                    Toggle("Show Tags on Photos", isOn: $showsTags)
-                } footer: {
-                    Text("A tag at the foot of each photo in the grids that has one or more tags, after a favorite's heart. Verso finds them with a search as a grid opens, and again as you pull to refresh.")
-                }
-                if let faceID = LockedFolderFaceID.biometryName, services.client.exploreSupportsLockedFolder {
-                    Section {
-                        // Off or on, every kept PIN is forgotten, as on the Mac.
-                        Toggle("Unlock with \(faceID)", isOn: $lockedFolderFaceID)
-                            .onChange(of: lockedFolderFaceID) { LockedFolderFaceID.forgetAll() }
-                    } header: {
-                        Text("Locked Folder")
-                    } footer: {
-                        Text("The PIN you type for the Locked Folder is kept on this \(UIDevice.current.model), behind \(faceID), which opens it from then on. Turned off, or once \(faceID) changes, it is forgotten.")
-                    }
-                }
-                Section {
-                    Toggle("Smart Albums", isOn: $smartAlbumsOn)
-                } footer: {
-                    Text("Searches saved under a name, shown among the albums and filled again each time one opens. They are kept in your iCloud, on your Apple devices, not on your Immich server, so Immich's own apps don't show them.")
-                }
-                Section {
-                    LabeledContent("Image Cache", value: cacheSize.formatted(.byteCount(style: .file)))
-                    Button("Clear Image Cache", action: clearCache)
-                        .disabled(cacheSize == 0)
-                } footer: {
-                    Text("Thumbnails and photos Verso keeps to show them again quickly. Cleared, they are read from your server again as they are shown.")
                 }
                 Section {
                     NavigationLink {
@@ -188,10 +142,7 @@ struct AccountSheet: View {
                 }
             }
         }
-        .task {
-            cacheSize = currentCacheSize
-            await reload()
-        }
+        .task { await reload() }
     }
 
     /// The server's notifications, then the storage used and the picture, as they are now.
@@ -227,18 +178,6 @@ struct AccountSheet: View {
         return forgets + importing + (waiting.isEmpty ? "" : " " + waiting)
     }
 
-    private var currentCacheSize: Int64 {
-        Int64(services.client.session.configuration.urlCache?.currentDiskUsage ?? 0)
-    }
-
-    /// As the Mac's Clear Cache: the images go, and every grid reads its own again.
-    private func clearCache() {
-        services.pipeline.removeAll()
-        services.client.session.configuration.urlCache?.removeAllCachedResponses()
-        services.metadata.imageRevision += 1
-        services.invalidateGrids()
-        cacheSize = currentCacheSize
-    }
 }
 
 /// The top of the account's sheet: the picture large, with Edit under it to choose another or remove it, then the

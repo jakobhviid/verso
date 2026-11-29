@@ -259,9 +259,9 @@ msgid "Preferences…"
 msgstr "Préférences…"
 
 #: linux/verso-linux/src/tray.rs:181
-#: linux/verso-desktop/src/preferences.rs:85
-#: linux/verso-desktop/src/preferences.rs:85
-#: linux/verso-desktop/src/preferences.rs:85
+#: linux/verso-desktop/src/preferences.rs:79
+#: linux/verso-desktop/src/preferences.rs:79
+#: linux/verso-desktop/src/preferences.rs:79
 msgid "Check for Updates"
 msgstr "Rechercher les mises à jour"
 
@@ -297,134 +297,134 @@ msgstr "{app} {version} est disponible"
 msgid "Get it from jakob.hviid.phd/verso."
 msgstr "Téléchargez-la sur jakob.hviid.phd/verso."
 
-#: linux/verso-desktop/src/preferences.rs:180
+#: linux/verso-desktop/src/preferences.rs:186
 msgid "Custom ({size})"
 msgstr "Personnalisée ({size})"
 
-#: linux/verso-desktop/src/preferences.rs:193
+#: linux/verso-desktop/src/preferences.rs:199
 msgid "Apps that take part are found by themselves. Turn one off to leave it out of Show in. One not found stays listed for 30 days, so it stays off if it comes back; Forget removes it now."
 msgstr "Les apps participantes sont trouvées d’elles-mêmes. Désactivez-en une pour l’exclure de « Afficher dans ». Une app introuvable reste listée 30 jours, pour rester désactivée si elle revient ; « Oublier » la retire tout de suite."
 
-#: linux/verso-desktop/src/preferences.rs:198
+#: linux/verso-desktop/src/preferences.rs:204
 msgid "Apps That Take Part"
 msgstr "Apps participantes"
 
-#: linux/verso-desktop/src/preferences.rs:208
+#: linux/verso-desktop/src/preferences.rs:214
 msgid "Open photos, albums, people and places in Immich's web app in your browser, or copy their address."
 msgstr "Ouvrez photos, albums, personnes et lieux dans l’app web d’Immich dans votre navigateur, ou copiez leur adresse."
 
-#: linux/verso-desktop/src/preferences.rs:209
+#: linux/verso-desktop/src/preferences.rs:215
 msgid "Searches saved under a name, shown among the albums and filled again each time one opens. They are kept on this computer, not on your Immich server, so Immich's own apps don't show them."
 msgstr ""
 
-#: linux/verso-desktop/src/preferences.rs:210
+#: linux/verso-desktop/src/preferences.rs:216
 msgid "Show photos, albums, people and places in other apps that take part, and show what they send in Verso."
 msgstr "Affichez photos, albums, personnes et lieux dans d’autres apps participantes, et affichez dans Verso ce qu’elles envoient."
 
-#: linux/verso-desktop/src/preferences.rs:212
+#: linux/verso-desktop/src/preferences.rs:218
 msgid "Other apps can show photos, albums, people and places in the gallery."
 msgstr "D’autres apps peuvent afficher photos, albums, personnes et lieux dans la galerie."
 
-#: linux/verso-desktop/src/preferences.rs:213
+#: linux/verso-desktop/src/preferences.rs:219
 msgid "Other apps can show them in Files, while the drive is on."
 msgstr "D’autres apps peuvent les afficher dans Fichiers, tant que le lecteur est activé."
 
-#: linux/verso-desktop/src/preferences.rs:249
+#: linux/verso-desktop/src/preferences.rs:255
 msgid "Show Tags on Photos"
 msgstr ""
 
-#: linux/verso-desktop/src/preferences.rs:251
+#: linux/verso-desktop/src/preferences.rs:257
 msgid "Double-Click Opens"
 msgstr "Le double-clic ouvre"
 
-#: linux/verso-desktop/src/preferences.rs:252
+#: linux/verso-desktop/src/preferences.rs:258
 #: linux/verso/src/drive_preferences.rs:194
 #: linux/verso/src/drive_preferences.rs:223
 msgid "Colour"
 msgstr "Couleur"
 
-#: linux/verso-desktop/src/preferences.rs:254
+#: linux/verso-desktop/src/preferences.rs:260
 #: linux/verso-desktop/src/preferences.rs:50
 #: linux/verso-desktop/src/preferences.rs:50
 #: linux/verso-desktop/src/preferences.rs:50
 msgid "Light Style"
 msgstr "Style clair"
 
-#: linux/verso-desktop/src/preferences.rs:255
+#: linux/verso-desktop/src/preferences.rs:261
 #: linux/verso-desktop/src/preferences.rs:50
 #: linux/verso-desktop/src/preferences.rs:50
 msgid "Dark Style"
 msgstr "Style sombre"
 
-#: linux/verso-desktop/src/preferences.rs:257
+#: linux/verso-desktop/src/preferences.rs:263
 msgid "Smart Albums"
 msgstr ""
 
-#: linux/verso-desktop/src/preferences.rs:67
-#: linux/verso-desktop/src/preferences.rs:67
-#: linux/verso-desktop/src/preferences.rs:67
+#: linux/verso-desktop/src/preferences.rs:61
+#: linux/verso-desktop/src/preferences.rs:61
+#: linux/verso-desktop/src/preferences.rs:61
 msgid "Location"
 msgstr "Emplacement"
 
-#: linux/verso-desktop/src/preferences.rs:68
-#: linux/verso-desktop/src/preferences.rs:68
-#: linux/verso-desktop/src/preferences.rs:68
+#: linux/verso-desktop/src/preferences.rs:62
+#: linux/verso-desktop/src/preferences.rs:62
+#: linux/verso-desktop/src/preferences.rs:62
 msgid "Name in the Sidebar"
 msgstr "Nom dans la barre latérale"
 
-#: linux/verso-desktop/src/preferences.rs:77
-#: linux/verso-desktop/src/preferences.rs:77
-#: linux/verso-desktop/src/preferences.rs:77
+#: linux/verso-desktop/src/preferences.rs:71
+#: linux/verso-desktop/src/preferences.rs:71
+#: linux/verso-desktop/src/preferences.rs:71
 msgid "Cache Size"
 msgstr "Taille du cache"
 
-#: linux/verso-desktop/src/preferences.rs:78
-#: linux/verso-desktop/src/preferences.rs:78
-#: linux/verso-desktop/src/preferences.rs:78
+#: linux/verso-desktop/src/preferences.rs:72
+#: linux/verso-desktop/src/preferences.rs:72
+#: linux/verso-desktop/src/preferences.rs:72
 msgid "Sharp Thumbnails"
 msgstr "Miniatures nettes"
 
-#: linux/verso-desktop/src/preferences.rs:100
-#: linux/verso-desktop/src/preferences.rs:100
-msgid "Day Folders"
-msgstr "Dossiers par jour"
-
-#: linux/verso-desktop/src/preferences.rs:101
-#: linux/verso-desktop/src/preferences.rs:102
-#: linux/verso-desktop/src/preferences.rs:103
-#: linux/verso-desktop/src/preferences.rs:104
-#: linux/verso-desktop/src/preferences.rs:105
-#: linux/verso-desktop/src/preferences.rs:101
-#: linux/verso-desktop/src/preferences.rs:102
-#: linux/verso-desktop/src/preferences.rs:103
-#: linux/verso-desktop/src/preferences.rs:104
-#: linux/verso-desktop/src/preferences.rs:105
-msgid "Year and Month Folders"
-msgstr "Dossiers par année et par mois"
-
-#: linux/verso-desktop/src/preferences.rs:106
-#: linux/verso-desktop/src/preferences.rs:106
-msgid "Folders Copied Into Upload"
-msgstr "Dossiers copiés dans Upload"
-
-#: linux/verso-desktop/src/preferences.rs:113
-#: linux/verso-desktop/src/preferences.rs:113
-#: linux/verso-desktop/src/preferences.rs:113
-msgid "Album Folders"
-msgstr "Dossiers d’albums"
-
-#: linux/verso-desktop/src/preferences.rs:113
-#: linux/verso-desktop/src/preferences.rs:113
-#: linux/verso-desktop/src/preferences.rs:113
-msgid "File Names"
-msgstr "Noms des fichiers"
-
-#: linux/verso-desktop/src/preferences.rs:128
-#: linux/verso-desktop/src/preferences.rs:128
-#: linux/verso-desktop/src/preferences.rs:128
+#: linux/verso-desktop/src/preferences.rs:86
+#: linux/verso-desktop/src/preferences.rs:86
+#: linux/verso-desktop/src/preferences.rs:86
 #: shared/verso-core/src/settings.rs:136
 msgid "Open in Immich and Copy Immich Link"
 msgstr "Ouvrir dans Immich et Copier le lien Immich"
+
+#: linux/verso-desktop/src/preferences.rs:111
+#: linux/verso-desktop/src/preferences.rs:111
+msgid "Day Folders"
+msgstr "Dossiers par jour"
+
+#: linux/verso-desktop/src/preferences.rs:112
+#: linux/verso-desktop/src/preferences.rs:113
+#: linux/verso-desktop/src/preferences.rs:114
+#: linux/verso-desktop/src/preferences.rs:115
+#: linux/verso-desktop/src/preferences.rs:116
+#: linux/verso-desktop/src/preferences.rs:112
+#: linux/verso-desktop/src/preferences.rs:113
+#: linux/verso-desktop/src/preferences.rs:114
+#: linux/verso-desktop/src/preferences.rs:115
+#: linux/verso-desktop/src/preferences.rs:116
+msgid "Year and Month Folders"
+msgstr "Dossiers par année et par mois"
+
+#: linux/verso-desktop/src/preferences.rs:117
+#: linux/verso-desktop/src/preferences.rs:117
+msgid "Folders Copied Into Upload"
+msgstr "Dossiers copiés dans Upload"
+
+#: linux/verso-desktop/src/preferences.rs:124
+#: linux/verso-desktop/src/preferences.rs:124
+#: linux/verso-desktop/src/preferences.rs:124
+msgid "Album Folders"
+msgstr "Dossiers d’albums"
+
+#: linux/verso-desktop/src/preferences.rs:124
+#: linux/verso-desktop/src/preferences.rs:124
+#: linux/verso-desktop/src/preferences.rs:124
+msgid "File Names"
+msgstr "Noms des fichiers"
 
 #: linux/verso-desktop/src/session.rs:61
 msgid "Online"
@@ -592,15 +592,15 @@ msgstr "Connecté, mais le montage ne peut pas démarrer : {error}."
 msgid "Signed in, but the mount did not start: {error}"
 msgstr "Connecté, mais le montage n’a pas démarré : {error}"
 
-#: linux/verso-desktop/src/preferences.rs:59
+#: linux/verso-desktop/src/preferences.rs:97
 msgid "General"
 msgstr "Général"
 
-#: linux/verso-desktop/src/preferences.rs:93
+#: linux/verso-desktop/src/preferences.rs:104
 msgid "Folders"
 msgstr "Dossiers"
 
-#: linux/verso-desktop/src/preferences.rs:121
+#: linux/verso-desktop/src/preferences.rs:132
 msgid "Other Apps"
 msgstr "Autres applications"
 
@@ -612,65 +612,65 @@ msgstr "Icône de l’application"
 msgid "Verso's icon in the app grid, the dash and its windows, one for the desktop's light style and one for its dark style. The app grid shows a new one from the next login."
 msgstr "L’icône de Verso dans la grille des applications, le dash et ses fenêtres, une pour le style clair du bureau et une pour son style sombre. La grille des applications affiche la nouvelle dès la prochaine connexion."
 
-#: linux/verso-desktop/src/preferences.rs:63
+#: linux/verso-desktop/src/preferences.rs:57
 msgid "Drive"
 msgstr "Lecteur"
 
-#: linux/verso-desktop/src/preferences.rs:69
+#: linux/verso-desktop/src/preferences.rs:63
 msgid "GVfs leaves the drive out of Files' sidebar, and a bookmark takes its place: no unmount button, but a plain folder icon."
 msgstr "GVfs retire le lecteur de la barre latérale de Fichiers et un signet prend sa place : pas de bouton de démontage, mais une simple icône de dossier."
 
-#: linux/verso-desktop/src/preferences.rs:74
+#: linux/verso-desktop/src/preferences.rs:68
 msgid "Storage"
 msgstr "Stockage"
 
-#: linux/verso-desktop/src/preferences.rs:77
+#: linux/verso-desktop/src/preferences.rs:71
 msgid "Opened originals are kept on this computer up to this size."
 msgstr "Les originaux ouverts sont gardés sur cet ordinateur jusqu’à cette taille."
 
-#: linux/verso-desktop/src/preferences.rs:78
+#: linux/verso-desktop/src/preferences.rs:72
 msgid "Also download larger previews, for big icon sizes. Uses more data."
 msgstr "Télécharger aussi des aperçus plus grands, pour les grandes icônes. Utilise plus de données."
 
-#: linux/verso-desktop/src/preferences.rs:83
+#: linux/verso-desktop/src/preferences.rs:77
 msgid "Updates"
 msgstr "Mises à jour"
 
-#: linux/verso-desktop/src/preferences.rs:85
+#: linux/verso-desktop/src/preferences.rs:79
 msgid "Tell me when a new version is out."
 msgstr "Me prévenir de la sortie d’une nouvelle version."
 
-#: linux/verso-desktop/src/preferences.rs:97
-msgid "Sections"
-msgstr "Sections"
-
-#: linux/verso-desktop/src/preferences.rs:98
-msgid "The folders the drive shows, and how each splits its photos by date."
-msgstr "Les dossiers que le lecteur affiche, et comment chacun répartit ses photos par date."
-
-#: linux/verso-desktop/src/preferences.rs:100
-msgid "The timeline, by year and month"
-msgstr "La chronologie, par année et par mois"
-
-#: linux/verso-desktop/src/preferences.rs:106
-msgid "What is copied into it is uploaded"
-msgstr "Ce qui y est copié est envoyé"
-
-#: linux/verso-desktop/src/preferences.rs:111
-msgid "Names"
-msgstr "Noms"
-
-#: linux/verso-desktop/src/preferences.rs:126
+#: linux/verso-desktop/src/preferences.rs:84
 msgid "Immich Web App"
 msgstr "App web d’Immich"
 
-#: linux/verso-desktop/src/preferences.rs:66
-#: linux/verso-desktop/src/preferences.rs:66
+#: linux/verso-desktop/src/preferences.rs:108
+msgid "Sections"
+msgstr "Sections"
+
+#: linux/verso-desktop/src/preferences.rs:109
+msgid "The folders the drive shows, and how each splits its photos by date."
+msgstr "Les dossiers que le lecteur affiche, et comment chacun répartit ses photos par date."
+
+#: linux/verso-desktop/src/preferences.rs:111
+msgid "The timeline, by year and month"
+msgstr "La chronologie, par année et par mois"
+
+#: linux/verso-desktop/src/preferences.rs:117
+msgid "What is copied into it is uploaded"
+msgstr "Ce qui y est copié est envoyé"
+
+#: linux/verso-desktop/src/preferences.rs:122
+msgid "Names"
+msgstr "Noms"
+
+#: linux/verso-desktop/src/preferences.rs:60
+#: linux/verso-desktop/src/preferences.rs:60
 msgid "Mount at Login"
 msgstr "Monter à l’ouverture de session"
 
-#: linux/verso-desktop/src/preferences.rs:69
-#: linux/verso-desktop/src/preferences.rs:69
+#: linux/verso-desktop/src/preferences.rs:63
+#: linux/verso-desktop/src/preferences.rs:63
 msgid "Bookmark Instead of Drive"
 msgstr "Signet au lieu du lecteur"
 

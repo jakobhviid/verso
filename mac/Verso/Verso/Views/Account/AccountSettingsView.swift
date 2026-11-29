@@ -8,6 +8,7 @@ struct AccountSettingsView: View {
     @State private var name = ""
     @State private var importing = false
     @State private var forgettingCertificate = false
+    @State private var devicesRevision = 0
 
     var body: some View {
         Form {
@@ -77,6 +78,11 @@ struct AccountSettingsView: View {
                 }
             }
             AccountOperationStatus(operation: operation)
+            // The account's security, under its profile, as on Linux: one tab for the account.
+            AccountPasswordSection(session: session) { devicesRevision += 1 }
+            LockedFolderUnlockSection(session: session)
+            AccountKeysSection(session: session)
+            AccountDevicesSection(session: session, revision: devicesRevision)
         }
         .formStyle(.grouped)
         .disabled(operation.busy)
@@ -112,23 +118,26 @@ struct AccountSettingsTabs: View {
     @AppStorage(selectionKey) private var tab = "general"
     var body: some View {
         TabView(selection: $tab) {
+            // The same pages, by the same names, as Linux's Preferences and the iPhone's: Verso's own settings, its
+            // looks, the account, the account's settings in Immich, the drive and the other apps.
             SettingsView().tabItem { Label("General", systemImage: "gearshape") }.tag("general")
+            AppearanceSettingsView().tabItem { Label("Appearance", systemImage: "paintpalette") }.tag("appearance")
             if let session = app.services {
                 AccountSettingsView(session: session).id("profile-\(ObjectIdentifier(session))")
                     .tabItem { Label("Account", systemImage: "person.crop.circle") }.tag("account")
-                AccountSecurityView(session: session).id("security-\(ObjectIdentifier(session))")
-                    .tabItem { Label("Security", systemImage: "lock") }.tag("security")
                 AccountPreferencesView(session: session).id("preferences-\(ObjectIdentifier(session))")
-                    .tabItem { Label("Preferences", systemImage: "switch.2") }.tag("preferences")
+                    .tabItem { Label("Immich Features", systemImage: "switch.2") }.tag("preferences")
             }
             VersoDriveSettingsView().tabItem { Label("Verso Drive", image: "SidebarSymbol") }.tag("drive") // Verso Drive
             CrosslinkSettingsView().tabItem { Label("Other Apps", systemImage: "link") }.tag("crosslink") // Crosslink
         }
-        .frame(width: 640, height: tab == "general" ? 640 : tab == "crosslink" ? 420 : 650)
+        .frame(width: 640, height: ["general", "appearance"].contains(tab) ? 560 : tab == "crosslink" ? 420 : 650)
         // The window changes height with the tab, as the system's settings windows do.
         .animation(.smooth(duration: 0.25), value: tab)
         .onChange(of: app.services == nil, initial: true) { _, signedOut in
-            if signedOut, !["general", "crosslink", "drive"].contains(tab) { tab = "general" }
+            // Security was a tab of its own: it is in Account.
+            if tab == "security" { tab = "account" }
+            if signedOut, !["general", "appearance", "crosslink", "drive"].contains(tab) { tab = "general" }
         }
     }
 }

@@ -79,7 +79,7 @@ final class SmartAlbumsWalkTests: XCTestCase {
         setSmartAlbums(false, application)
     }
 
-    /// Smart Albums in the account's sheet, set as a person sets it, the sheet closed again.
+    /// Smart Albums in the account's Verso Settings, set as a person sets it, the sheet closed again.
     @MainActor
     private func setSmartAlbums(_ on: Bool, _ application: XCUIApplication) {
         goToTab("Library", application)
@@ -87,13 +87,20 @@ final class SmartAlbumsWalkTests: XCTestCase {
         XCTAssertTrue(account.waitForExistence(timeout: 10), "the account's button")
         account.tap()
         settle()
+        let settings = application.buttons["Verso Settings"].firstMatch
+        for _ in 0..<6 where !settings.isHittable { application.swipeUp() }
+        XCTAssertTrue(settings.isHittable, "the account's sheet offers Verso Settings")
+        settings.tap()
+        settle()
         let toggle = application.switches["Smart Albums"].firstMatch
         for _ in 0..<6 where !toggle.isHittable { application.swipeUp() }
-        XCTAssertTrue(toggle.isHittable, "the account's sheet offers Smart Albums")
+        XCTAssertTrue(toggle.isHittable, "Verso Settings offers Smart Albums")
         if (toggle.value as? String == "1") != on { toggle.switches.firstMatch.tap() }
         XCTAssertEqual(toggle.value as? String == "1", on, "Smart Albums is \(on ? "on" : "off")")
         settle(1)
         keep(on ? "01 Smart Albums turned on" : "07 Smart Albums turned off", application)
+        application.navigationBars["Verso Settings"].buttons.element(boundBy: 0).tap()
+        settle(1)
         application.navigationBars["Account"].buttons.element(boundBy: 0).tap()
         settle()
     }

@@ -224,7 +224,7 @@ mounted.
 **From other apps:** Verso takes part in [Immich Crosslink](https://jakob.hviid.phd/immich-crosslink/) twice. An Immich
 app that takes part can show a photo, album, person or place in **Verso Gallery**, which opens it in Verso's window,
 or in **Verso Drive**, which opens Files on it, selected, while the drive is on. When Verso Drive cannot show it
-(another server, something the drive does not show), a notification says why. Preferences, Crosslink, has the
+(another server, something the drive does not show), a notification says why. Preferences, Other Apps, has the
 **Immich Crosslink** switch and one each for Verso Gallery and Verso Drive; Verso's menus, and its menu in Files, offer
 **Show in** for the other apps that take part. From a terminal, for a crosslink or an address of Immich's web app:
 
@@ -259,7 +259,7 @@ be reached, while you are signed out, and while the drive is on but unmounted. A
 connected, to which server and as whom, **Try Again Now** while the server cannot be reached, then **Open Verso**,
 **Open in Files** and **Unmount Verso Drive** (or **Mount Verso Drive**), **Preferences…**, then **Sign Out…** and
 **Quit Verso**, which closes Verso and stops its service until the next login or until you open Verso. A double click
-opens Verso, or what Preferences, General, **Double-Click Opens** chooses. On the Mac the menu bar item has its own
+opens Verso, or what Preferences, Appearance, **Double-Click Opens** chooses. On the Mac the menu bar item has its own
 menu. Without a tray, Preferences, Verso Drive, Status says the same.
 
 ```sh
@@ -322,11 +322,12 @@ verso-service configure unset thumbnails.sharp      # back to the default
 ```
 
 Verso's Preferences (Ctrl+, in Verso, or **Preferences…** in the top bar menu) edit the same settings, on the pages in
-its sidebar: **Account**, **General** (the app icon in the light style and in the dark style, each a picture, Day or
-Night paper and a lens in colour or graphite; Open in Immich and Copy Immich Link; Smart Albums, searches kept under a
-name among the albums; Show Tags on Photos, a tag on the photos in the grids that have tags; the top bar icon's double
-click and colour; in the rpm and the deb, Check for Updates), **Crosslink**, **Features** (your account's Immich
-preferences), then under **Verso Drive**: **Status** (the switch, Mount, Unmount and Open in Files), **Drive**
+its sidebar: **Account** (with **Devices**, a row that opens the devices signed in on a level of their own),
+**General** (Show Tags on Photos, a tag on the photos in the grids that have tags; Smart Albums, searches kept under a
+name among the albums; in the rpm and the deb, Check for Updates), **Appearance** (the app icon in the light style and
+in the dark style, each a picture, Day or Night paper and a lens in colour or graphite; the top bar icon's double click
+and colour), **Immich Features** (your account's Immich preferences), **Other Apps** (Immich Crosslink; Open in Immich
+and Copy Immich Link), then under **Verso Drive**: **Status** (the switch, Mount, Unmount and Open in Files), **Drive**
 (location, name, bookmark instead of drive, cache size, sharp thumbnails) and **Folders** (each section with its date
 folders, Upload, album and file names); and for a server's admins, **Administration**. A change to the drive's settings
 reaches it when you leave the page or close Preferences. The keys are listed in SPEC.md; `thumbnails.safety_net` is set
@@ -387,7 +388,7 @@ in another language once: `LANGUAGE=da verso`. The folders in the drive keep the
 | "Signed out of Immich" notification | Open Verso (the top bar menu's **Sign In…**) and sign in again. Caches are kept |
 | "Immich's certificate is not trusted" notification, or **Check Certificate…** in Verso | The server presents another certificate than the one trusted for it. If it was renewed or replaced, compare the new fingerprint with the server's (section 2) and trust it in Verso, or with `verso-service login --trust-certificate`; if not, do not: someone may be pretending to be the server |
 | The top bar icon does not show | Stock GNOME has no tray: turn on the AppIndicator extension. Verso and its drive work without it; Preferences, Verso Drive, Status shows the drive's state |
-| An app under Apps That Take Part is not wanted, or reads Not found | Switch it off in Preferences, Crosslink, to leave it out of Show in; an installed app stays listed while it is installed. One that reads **Not found** (removed, moved, or its program gone) has **Forget**, which removes it now; otherwise it goes by itself after 30 days |
+| An app under Apps That Take Part is not wanted, or reads Not found | Switch it off in Preferences, Other Apps, to leave it out of Show in; an installed app stays listed while it is installed. One that reads **Not found** (removed, moved, or its program gone) has **Forget**, which removes it now; otherwise it goes by itself after 30 days |
 | A change made in Immich does not show in an open folder | The drive has it within about 10 seconds, but Files does not redraw an open folder on its own: press F5, or open the folder again |
 | Files shows generic icons in a folder opened while the server was unreachable | Once it is reachable again, close Files and open it again: Files remembers the failed thumbnails until then, F5 included |
 | Files shows generic icons for some photos | They were search results from folders never opened. Open the folder once |

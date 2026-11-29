@@ -259,9 +259,9 @@ msgid "Preferences…"
 msgstr "Indstillinger…"
 
 #: linux/verso-linux/src/tray.rs:181
-#: linux/verso-desktop/src/preferences.rs:85
-#: linux/verso-desktop/src/preferences.rs:85
-#: linux/verso-desktop/src/preferences.rs:85
+#: linux/verso-desktop/src/preferences.rs:79
+#: linux/verso-desktop/src/preferences.rs:79
+#: linux/verso-desktop/src/preferences.rs:79
 msgid "Check for Updates"
 msgstr "Søg efter opdateringer"
 
@@ -297,134 +297,134 @@ msgstr "{app} {version} er tilgængelig"
 msgid "Get it from jakob.hviid.phd/verso."
 msgstr "Hent den fra jakob.hviid.phd/verso."
 
-#: linux/verso-desktop/src/preferences.rs:180
+#: linux/verso-desktop/src/preferences.rs:186
 msgid "Custom ({size})"
 msgstr "Brugerdefineret ({size})"
 
-#: linux/verso-desktop/src/preferences.rs:193
+#: linux/verso-desktop/src/preferences.rs:199
 msgid "Apps that take part are found by themselves. Turn one off to leave it out of Show in. One not found stays listed for 30 days, so it stays off if it comes back; Forget removes it now."
 msgstr "Apps, der deltager, findes af sig selv. Slå en fra for at udelade den fra Vis i. En, der ikke findes, bliver på listen i 30 dage, så den forbliver slået fra, hvis den kommer tilbage; Glem fjerner den nu."
 
-#: linux/verso-desktop/src/preferences.rs:198
+#: linux/verso-desktop/src/preferences.rs:204
 msgid "Apps That Take Part"
 msgstr "Apps, der deltager"
 
-#: linux/verso-desktop/src/preferences.rs:208
+#: linux/verso-desktop/src/preferences.rs:214
 msgid "Open photos, albums, people and places in Immich's web app in your browser, or copy their address."
 msgstr "Åbn billeder, albummer, personer og steder i Immichs webapp i din browser, eller kopiér deres adresse."
 
-#: linux/verso-desktop/src/preferences.rs:209
+#: linux/verso-desktop/src/preferences.rs:215
 msgid "Searches saved under a name, shown among the albums and filled again each time one opens. They are kept on this computer, not on your Immich server, so Immich's own apps don't show them."
 msgstr ""
 
-#: linux/verso-desktop/src/preferences.rs:210
+#: linux/verso-desktop/src/preferences.rs:216
 msgid "Show photos, albums, people and places in other apps that take part, and show what they send in Verso."
 msgstr "Vis billeder, albummer, personer og steder i andre apps, der deltager, og vis det, de sender, i Verso."
 
-#: linux/verso-desktop/src/preferences.rs:212
+#: linux/verso-desktop/src/preferences.rs:218
 msgid "Other apps can show photos, albums, people and places in the gallery."
 msgstr "Andre apps kan vise billeder, albummer, personer og steder i galleriet."
 
-#: linux/verso-desktop/src/preferences.rs:213
+#: linux/verso-desktop/src/preferences.rs:219
 msgid "Other apps can show them in Files, while the drive is on."
 msgstr "Andre apps kan vise dem i Filer, mens drevet er slået til."
 
-#: linux/verso-desktop/src/preferences.rs:249
+#: linux/verso-desktop/src/preferences.rs:255
 msgid "Show Tags on Photos"
 msgstr ""
 
-#: linux/verso-desktop/src/preferences.rs:251
+#: linux/verso-desktop/src/preferences.rs:257
 msgid "Double-Click Opens"
 msgstr "Dobbeltklik åbner"
 
-#: linux/verso-desktop/src/preferences.rs:252
+#: linux/verso-desktop/src/preferences.rs:258
 #: linux/verso/src/drive_preferences.rs:194
 #: linux/verso/src/drive_preferences.rs:223
 msgid "Colour"
 msgstr "Farve"
 
-#: linux/verso-desktop/src/preferences.rs:254
+#: linux/verso-desktop/src/preferences.rs:260
 #: linux/verso-desktop/src/preferences.rs:50
 #: linux/verso-desktop/src/preferences.rs:50
 #: linux/verso-desktop/src/preferences.rs:50
 msgid "Light Style"
 msgstr "Lys stil"
 
-#: linux/verso-desktop/src/preferences.rs:255
+#: linux/verso-desktop/src/preferences.rs:261
 #: linux/verso-desktop/src/preferences.rs:50
 #: linux/verso-desktop/src/preferences.rs:50
 msgid "Dark Style"
 msgstr "Mørk stil"
 
-#: linux/verso-desktop/src/preferences.rs:257
+#: linux/verso-desktop/src/preferences.rs:263
 msgid "Smart Albums"
 msgstr ""
 
-#: linux/verso-desktop/src/preferences.rs:67
-#: linux/verso-desktop/src/preferences.rs:67
-#: linux/verso-desktop/src/preferences.rs:67
+#: linux/verso-desktop/src/preferences.rs:61
+#: linux/verso-desktop/src/preferences.rs:61
+#: linux/verso-desktop/src/preferences.rs:61
 msgid "Location"
 msgstr "Placering"
 
-#: linux/verso-desktop/src/preferences.rs:68
-#: linux/verso-desktop/src/preferences.rs:68
-#: linux/verso-desktop/src/preferences.rs:68
+#: linux/verso-desktop/src/preferences.rs:62
+#: linux/verso-desktop/src/preferences.rs:62
+#: linux/verso-desktop/src/preferences.rs:62
 msgid "Name in the Sidebar"
 msgstr "Navn i sidepanelet"
 
-#: linux/verso-desktop/src/preferences.rs:77
-#: linux/verso-desktop/src/preferences.rs:77
-#: linux/verso-desktop/src/preferences.rs:77
+#: linux/verso-desktop/src/preferences.rs:71
+#: linux/verso-desktop/src/preferences.rs:71
+#: linux/verso-desktop/src/preferences.rs:71
 msgid "Cache Size"
 msgstr "Cachestørrelse"
 
-#: linux/verso-desktop/src/preferences.rs:78
-#: linux/verso-desktop/src/preferences.rs:78
-#: linux/verso-desktop/src/preferences.rs:78
+#: linux/verso-desktop/src/preferences.rs:72
+#: linux/verso-desktop/src/preferences.rs:72
+#: linux/verso-desktop/src/preferences.rs:72
 msgid "Sharp Thumbnails"
 msgstr "Skarpe miniaturer"
 
-#: linux/verso-desktop/src/preferences.rs:100
-#: linux/verso-desktop/src/preferences.rs:100
-msgid "Day Folders"
-msgstr "Dagsmapper"
-
-#: linux/verso-desktop/src/preferences.rs:101
-#: linux/verso-desktop/src/preferences.rs:102
-#: linux/verso-desktop/src/preferences.rs:103
-#: linux/verso-desktop/src/preferences.rs:104
-#: linux/verso-desktop/src/preferences.rs:105
-#: linux/verso-desktop/src/preferences.rs:101
-#: linux/verso-desktop/src/preferences.rs:102
-#: linux/verso-desktop/src/preferences.rs:103
-#: linux/verso-desktop/src/preferences.rs:104
-#: linux/verso-desktop/src/preferences.rs:105
-msgid "Year and Month Folders"
-msgstr "År- og månedsmapper"
-
-#: linux/verso-desktop/src/preferences.rs:106
-#: linux/verso-desktop/src/preferences.rs:106
-msgid "Folders Copied Into Upload"
-msgstr "Mapper, der kopieres ind i Upload"
-
-#: linux/verso-desktop/src/preferences.rs:113
-#: linux/verso-desktop/src/preferences.rs:113
-#: linux/verso-desktop/src/preferences.rs:113
-msgid "Album Folders"
-msgstr "Albummapper"
-
-#: linux/verso-desktop/src/preferences.rs:113
-#: linux/verso-desktop/src/preferences.rs:113
-#: linux/verso-desktop/src/preferences.rs:113
-msgid "File Names"
-msgstr "Filnavne"
-
-#: linux/verso-desktop/src/preferences.rs:128
-#: linux/verso-desktop/src/preferences.rs:128
-#: linux/verso-desktop/src/preferences.rs:128
+#: linux/verso-desktop/src/preferences.rs:86
+#: linux/verso-desktop/src/preferences.rs:86
+#: linux/verso-desktop/src/preferences.rs:86
 #: shared/verso-core/src/settings.rs:136
 msgid "Open in Immich and Copy Immich Link"
 msgstr "Åbn i Immich og Kopiér Immich-link"
+
+#: linux/verso-desktop/src/preferences.rs:111
+#: linux/verso-desktop/src/preferences.rs:111
+msgid "Day Folders"
+msgstr "Dagsmapper"
+
+#: linux/verso-desktop/src/preferences.rs:112
+#: linux/verso-desktop/src/preferences.rs:113
+#: linux/verso-desktop/src/preferences.rs:114
+#: linux/verso-desktop/src/preferences.rs:115
+#: linux/verso-desktop/src/preferences.rs:116
+#: linux/verso-desktop/src/preferences.rs:112
+#: linux/verso-desktop/src/preferences.rs:113
+#: linux/verso-desktop/src/preferences.rs:114
+#: linux/verso-desktop/src/preferences.rs:115
+#: linux/verso-desktop/src/preferences.rs:116
+msgid "Year and Month Folders"
+msgstr "År- og månedsmapper"
+
+#: linux/verso-desktop/src/preferences.rs:117
+#: linux/verso-desktop/src/preferences.rs:117
+msgid "Folders Copied Into Upload"
+msgstr "Mapper, der kopieres ind i Upload"
+
+#: linux/verso-desktop/src/preferences.rs:124
+#: linux/verso-desktop/src/preferences.rs:124
+#: linux/verso-desktop/src/preferences.rs:124
+msgid "Album Folders"
+msgstr "Albummapper"
+
+#: linux/verso-desktop/src/preferences.rs:124
+#: linux/verso-desktop/src/preferences.rs:124
+#: linux/verso-desktop/src/preferences.rs:124
+msgid "File Names"
+msgstr "Filnavne"
 
 #: linux/verso-desktop/src/session.rs:61
 msgid "Online"
@@ -592,15 +592,15 @@ msgstr "Logget ind, men monteringen kan ikke starte: {error}."
 msgid "Signed in, but the mount did not start: {error}"
 msgstr "Logget ind, men monteringen startede ikke: {error}"
 
-#: linux/verso-desktop/src/preferences.rs:59
+#: linux/verso-desktop/src/preferences.rs:97
 msgid "General"
 msgstr "Generelt"
 
-#: linux/verso-desktop/src/preferences.rs:93
+#: linux/verso-desktop/src/preferences.rs:104
 msgid "Folders"
 msgstr "Mapper"
 
-#: linux/verso-desktop/src/preferences.rs:121
+#: linux/verso-desktop/src/preferences.rs:132
 msgid "Other Apps"
 msgstr "Andre apps"
 
@@ -612,65 +612,65 @@ msgstr "Appikon"
 msgid "Verso's icon in the app grid, the dash and its windows, one for the desktop's light style and one for its dark style. The app grid shows a new one from the next login."
 msgstr "Versos ikon i programoversigten, docken og Versos vinduer, et til skrivebordets lyse stil og et til dets mørke. Programoversigten viser det nye fra næste login."
 
-#: linux/verso-desktop/src/preferences.rs:63
+#: linux/verso-desktop/src/preferences.rs:57
 msgid "Drive"
 msgstr "Drev"
 
-#: linux/verso-desktop/src/preferences.rs:69
+#: linux/verso-desktop/src/preferences.rs:63
 msgid "GVfs leaves the drive out of Files' sidebar, and a bookmark takes its place: no unmount button, but a plain folder icon."
 msgstr "GVfs udelader drevet fra sidepanelet i Filer, og et bogmærke træder i stedet: ingen afmonteringsknap, men et almindeligt mappeikon."
 
-#: linux/verso-desktop/src/preferences.rs:74
+#: linux/verso-desktop/src/preferences.rs:68
 msgid "Storage"
 msgstr "Lager"
 
-#: linux/verso-desktop/src/preferences.rs:77
+#: linux/verso-desktop/src/preferences.rs:71
 msgid "Opened originals are kept on this computer up to this size."
 msgstr "Åbnede originaler gemmes på denne computer op til denne størrelse."
 
-#: linux/verso-desktop/src/preferences.rs:78
+#: linux/verso-desktop/src/preferences.rs:72
 msgid "Also download larger previews, for big icon sizes. Uses more data."
 msgstr "Hent også større forhåndsvisninger til store ikoner. Bruger flere data."
 
-#: linux/verso-desktop/src/preferences.rs:83
+#: linux/verso-desktop/src/preferences.rs:77
 msgid "Updates"
 msgstr "Opdateringer"
 
-#: linux/verso-desktop/src/preferences.rs:85
+#: linux/verso-desktop/src/preferences.rs:79
 msgid "Tell me when a new version is out."
 msgstr "Giv besked, når en ny version udkommer."
 
-#: linux/verso-desktop/src/preferences.rs:97
-msgid "Sections"
-msgstr "Sektioner"
-
-#: linux/verso-desktop/src/preferences.rs:98
-msgid "The folders the drive shows, and how each splits its photos by date."
-msgstr "Mapperne, drevet viser, og hvordan hver deler sine billeder op efter dato."
-
-#: linux/verso-desktop/src/preferences.rs:100
-msgid "The timeline, by year and month"
-msgstr "Tidslinjen, efter år og måned"
-
-#: linux/verso-desktop/src/preferences.rs:106
-msgid "What is copied into it is uploaded"
-msgstr "Det, der kopieres ind, bliver uploadet"
-
-#: linux/verso-desktop/src/preferences.rs:111
-msgid "Names"
-msgstr "Navne"
-
-#: linux/verso-desktop/src/preferences.rs:126
+#: linux/verso-desktop/src/preferences.rs:84
 msgid "Immich Web App"
 msgstr "Immich-webapp"
 
-#: linux/verso-desktop/src/preferences.rs:66
-#: linux/verso-desktop/src/preferences.rs:66
+#: linux/verso-desktop/src/preferences.rs:108
+msgid "Sections"
+msgstr "Sektioner"
+
+#: linux/verso-desktop/src/preferences.rs:109
+msgid "The folders the drive shows, and how each splits its photos by date."
+msgstr "Mapperne, drevet viser, og hvordan hver deler sine billeder op efter dato."
+
+#: linux/verso-desktop/src/preferences.rs:111
+msgid "The timeline, by year and month"
+msgstr "Tidslinjen, efter år og måned"
+
+#: linux/verso-desktop/src/preferences.rs:117
+msgid "What is copied into it is uploaded"
+msgstr "Det, der kopieres ind, bliver uploadet"
+
+#: linux/verso-desktop/src/preferences.rs:122
+msgid "Names"
+msgstr "Navne"
+
+#: linux/verso-desktop/src/preferences.rs:60
+#: linux/verso-desktop/src/preferences.rs:60
 msgid "Mount at Login"
 msgstr "Montér ved login"
 
-#: linux/verso-desktop/src/preferences.rs:69
-#: linux/verso-desktop/src/preferences.rs:69
+#: linux/verso-desktop/src/preferences.rs:63
+#: linux/verso-desktop/src/preferences.rs:63
 msgid "Bookmark Instead of Drive"
 msgstr "Bogmærke i stedet for drev"
 

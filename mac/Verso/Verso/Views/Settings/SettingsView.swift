@@ -1,79 +1,60 @@
 import SwiftUI
 
+/// Settings, General: Verso's own settings on this Mac, a few to a box. Its looks are under Appearance.
 struct SettingsView: View {
     @Environment(AppModel.self) private var app
     @State private var cacheSize: Int64 = 0
     @AppStorage(WheelScroll.multiplierKey) private var wheelMultiplier = WheelScroll.defaultMultiplier
     @AppStorage(HDRPhotos.enabledKey) private var showHDR = true
-    @AppStorage(VersoMenuBar.colourKey) private var menuBarIconInColour = false
     @AppStorage(GridSpaceKey.opensPhotoKey) private var spaceOpensPhoto = true
     @AppStorage(TaggedPhotos.shownKey) private var showsTags = false
     @AppStorage(SmartAlbums.enabledKey) private var smartAlbumsOn = false
 
     var body: some View {
         Form {
-            if let session = app.services {
-                Section {
-                    Slider(value: $wheelMultiplier, in: 1...8, step: 0.5) {
-                        Text("Mouse Wheel Speed")
-                    } minimumValueLabel: {
-                        Image(systemName: "tortoise")
-                    } maximumValueLabel: {
-                        Image(systemName: "hare")
-                    }
-                } footer: {
-                    Text("How far each notch of a mouse wheel scrolls the photo grid. Trackpads are not affected.")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
+            Section("Photos") {
+                Toggle(isOn: $showsTags) {
+                    Text("Show Tags on Photos")
+                    Text("A tag at the foot of each photo that has one or more tags, after a favorite's heart.")
                 }
-                Section {
-                    Toggle("Show Photos in High Dynamic Range", isOn: $showHDR)
-                } footer: {
-                    Text("On an HDR display, photos with HDR highlights are shown at their full brightness. To find them, the viewer downloads the original of each photo you open.")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
+                Toggle(isOn: $showHDR) {
+                    Text("Show Photos in High Dynamic Range")
+                    Text("Full brightness on an HDR display. The viewer downloads the original of each photo you open.")
                 }
-                Section {
-                    Toggle("Space Opens the Photo", isOn: $spaceOpensPhoto)
-                } footer: {
-                    Text("Space opens the selected photo and closes it again, as in Photos. Turned off, Space shows it in Quick Look, as in Finder. ⌘Y shows Quick Look either way.")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
+                Toggle(isOn: $spaceOpensPhoto) {
+                    Text("Space Opens the Photo")
+                    Text("As in Photos. Turned off, Space shows Quick Look, as in Finder; ⌘Y shows it either way.")
                 }
-                Section {
-                    Toggle("Show Tags on Photos", isOn: $showsTags)
-                } footer: {
-                    Text("A tag at the foot of each photo in the grids that has one or more tags, after a favorite's heart. Verso finds them with a search as a grid opens, and again as you refresh.")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
+                Slider(value: $wheelMultiplier, in: 1...8, step: 0.5) {
+                    Text("Mouse Wheel Speed")
+                    Text("How far a notch scrolls the grid. Trackpads are not affected.")
+                } minimumValueLabel: {
+                    Image(systemName: "tortoise")
+                } maximumValueLabel: {
+                    Image(systemName: "hare")
                 }
-                Section {
-                    Toggle("Smart Albums", isOn: $smartAlbumsOn)
-                } footer: {
-                    Text("Searches saved under a name, shown among the albums and filled again each time one opens. They are kept in your iCloud, on your Apple devices, not on your Immich server, so Immich's own apps don't show them.")
-                        .font(.caption)
-                        .foregroundStyle(.secondary)
-                }
-                MacNotificationPreference()
-                Section {
-                    LabeledContent("Image Cache", value: cacheSize.formatted(.byteCount(style: .file)))
-                    Button("Clear Cache") {
-                        session.pipeline.removeAll()
-                        session.metadata.imageRevision += 1
-                        session.invalidateGrids()
-                        cacheSize = 0
-                    }
-                }
-            } else {
-                Text("Not signed in.").foregroundStyle(.secondary)
             }
-            AppIconChoiceSection()
-            Section {
-                Toggle("Show the Menu Bar Icon in Color", isOn: $menuBarIconInColour)
-            } footer: {
-                Text("The lens in its five colors, gray while the server cannot be reached or you are signed out.")
-                    .font(.caption)
-                    .foregroundStyle(.secondary)
+            Section("Albums") {
+                Toggle(isOn: $smartAlbumsOn) {
+                    Text("Smart Albums")
+                    Text("Searches kept under a name among the albums. They are kept in your iCloud, not on your Immich server, so Immich's own apps don't show them.")
+                }
+            }
+            MacNotificationPreference()
+            if let session = app.services {
+                Section("Storage") {
+                    LabeledContent {
+                        Button("Clear Cache") {
+                            session.pipeline.removeAll()
+                            session.metadata.imageRevision += 1
+                            session.invalidateGrids()
+                            cacheSize = 0
+                        }
+                    } label: {
+                        Text("Image Cache")
+                        Text(cacheSize.formatted(.byteCount(style: .file)))
+                    }
+                }
             }
         }
         .formStyle(.grouped)
@@ -81,5 +62,24 @@ struct SettingsView: View {
         .onAppear {
             cacheSize = Int64(app.services?.client.session.configuration.urlCache?.currentDiskUsage ?? 0)
         }
+    }
+}
+
+/// Settings, Appearance: how Verso looks on this Mac, its app icon and its menu bar icon.
+struct AppearanceSettingsView: View {
+    @AppStorage(VersoMenuBar.colourKey) private var menuBarIconInColour = false
+
+    var body: some View {
+        Form {
+            AppIconChoiceSection()
+            Section("Menu Bar Icon") {
+                Toggle(isOn: $menuBarIconInColour) {
+                    Text("Show the Menu Bar Icon in Color")
+                    Text("The lens in its five colors, gray while the server cannot be reached or you are signed out.")
+                }
+            }
+        }
+        .formStyle(.grouped)
+        .frame(maxWidth: .infinity)
     }
 }

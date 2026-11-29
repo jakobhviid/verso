@@ -1,7 +1,7 @@
 import AppKit
 import SwiftUI
 
-/// The app icon's looks on the Mac (Settings, General; ARCHITECTURE.md, "The app icon's designs on the Mac, the
+/// The app icon's looks on the Mac (Settings, Appearance; ARCHITECTURE.md, "The app icon's designs on the Mac, the
 /// iPhone and the iPad"): one for light mode and one for dark mode, each any of the 28. macOS has no alternate app
 /// icons, a sandboxed app cannot change the icon Finder and Launchpad show, and changing the bundle would break its
 /// signature, so the look is the picture the Dock and the app switcher show while Verso runs
@@ -57,7 +57,7 @@ enum AppIconChoice {
     }
 }
 
-/// App Icon in Settings, General: a row for light mode and one for dark mode, each the seven designs side by side in
+/// App Icon in Settings, Appearance: a row for light mode and one for dark mode, each the seven designs side by side in
 /// that row's paper and lens, the chosen one ringed in the accent color as System Settings marks its Appearance, and
 /// under them Day or Night and Color or Graphite; under the rows, that Finder and Launchpad keep Mist.
 struct AppIconChoiceSection: View {

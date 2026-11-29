@@ -85,21 +85,28 @@ final class FoldersAndTagsWalkTests: XCTestCase {
         settle()
     }
 
-    /// Show Tags on Photos in the account's sheet, set as a person sets it, the sheet closed again.
+    /// Show Tags on Photos in the account's Verso Settings, set as a person sets it, the sheet closed again.
     @MainActor
     private func setShowsTags(_ on: Bool, _ application: XCUIApplication) {
         let account = application.buttons["Account"].firstMatch
         XCTAssertTrue(account.waitForExistence(timeout: 10), "the account's button")
         account.tap()
         settle()
+        let settings = application.buttons["Verso Settings"].firstMatch
+        for _ in 0..<6 where !settings.isHittable { application.swipeUp() }
+        XCTAssertTrue(settings.isHittable, "the account's sheet offers Verso Settings")
+        settings.tap()
+        settle()
         let toggle = application.switches["Show Tags on Photos"].firstMatch
         for _ in 0..<6 where !toggle.isHittable { application.swipeUp() }
-        XCTAssertTrue(toggle.isHittable, "the account's sheet offers Show Tags on Photos")
+        XCTAssertTrue(toggle.isHittable, "Verso Settings offers Show Tags on Photos")
         if (toggle.value as? String == "1") != on { toggle.switches.firstMatch.tap() }
         XCTAssertEqual(toggle.value as? String == "1", on, "Show Tags on Photos is \(on ? "on" : "off")")
         settle(1)
         keep(on ? "05 Show Tags on Photos turned on" : "08 Show Tags on Photos turned off", application)
-        // The sheet's ✕ (a close role's button, which iOS names Close).
+        // Back, then the sheet's ✕ (a close role's button, which iOS names Close).
+        application.navigationBars["Verso Settings"].buttons.element(boundBy: 0).tap()
+        settle(1)
         application.navigationBars["Account"].buttons.element(boundBy: 0).tap()
     }
 

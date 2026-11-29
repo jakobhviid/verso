@@ -169,7 +169,7 @@ final class IPadWalkTests: XCTestCase {
         settle()
         keep("\(prefix) 50 Account by Command-comma", application)
         number = 51
-        for page in ["Immich Features", "Password and Security", "Administration", "Verso Drive", "Back Up", "About Verso"] {
+        for page in ["Immich Features", "Password and Security", "Administration", "Back Up", "Verso Settings", "About Verso"] {
             let link = application.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", page)).firstMatch
             for _ in 0..<3 where !(link.exists && link.isHittable) {
                 application.swipeUp()

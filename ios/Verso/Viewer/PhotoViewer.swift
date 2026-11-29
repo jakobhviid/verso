@@ -35,7 +35,7 @@ struct PhotoViewer: View {
     /// The photo in the share sheet.
     @State private var sharing: GridAssetIDs?
     @State private var actionError: String?
-    /// Look Up Place Names with Apple Maps, from the account's sheet: off, places are named from Immich's data alone.
+    /// Look Up Place Names with Apple Maps, from the account's Verso Settings: off, places are named from Immich's data alone.
     @AppStorage(ViewerPlaceNames.appleMapsKey) private var looksUpPlaceNames = false
     @Environment(LibraryChrome.self) private var chrome: LibraryChrome?
     @Environment(\.pushRoute) private var pushRoute

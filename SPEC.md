@@ -407,7 +407,7 @@ person or place.
 
 **Open in Immich** opens the web address in the default browser, and **Copy Immich Link** puts it on the clipboard.
 In the drive they are offered on one item at a time, for items with a web address, and nowhere else, while the switch
-**Open in Immich and Copy Immich Link** (`web.links`, on by default) is on: on Linux in Preferences, General, under
+**Open in Immich and Copy Immich Link** (`web.links`, on by default) is on: on Linux in Preferences, Other Apps, under
 Immich Web App; on the Mac in Settings, Verso Drive. Verso's window offers them in its own menus too, by the same
 switch.
 - **In Files:** Verso's Files extension. Homebrew's cask and the tarball carry it as a nautilus-python extension
@@ -505,7 +505,7 @@ part in Immich Crosslink, which shows it there: from Verso Drive's menu in Files
 - **Off:** with `crosslink.enabled` off, no Show in items; Open in Immich and Copy Immich Link stay.
 - **In the Flatpak,** whose sandbox cannot list the other apps, the window's Show In offers one **Another App…**, which
   has the system ask which app (the OpenURI portal). The AppImage lists the apps as an install does.
-- **The settings** (Preferences, Crosslink): the **Immich Crosslink** switch, with **Learn More**, a link to the
+- **The settings** (Preferences, Other Apps): the **Immich Crosslink** switch, with **Learn More**, a link to the
   protocol whose address is not shown. Then **Verso Takes Part As**, with a switch each for Verso Gallery and Verso
   Drive. Then **Apps That Take Part**, each by its name and icon with a switch, described as "Apps that take part are
   found by themselves. Turn one off to leave it out of Show in. One not found stays listed for 30 days, so it stays
@@ -675,11 +675,11 @@ a newer release and the app icon's two looks, and read none of them.
 | `thumbnails.sharp` | bool | `true` | Also seed 1024 px thumbnails from `preview`. Linux only |
 | `thumbnails.safety_net` | bool | `true` | Refuse thumbnailer reads of originals. In `config.toml` and `configure` only: off, a thumbnailer may download every original it is shown. Linux only |
 | `web.links` | bool | `true` | Open in Immich and Copy Immich Link in Verso's menus, Files' and Finder's (Links to Immich); off, the service gives no web address and the menus offer Show in *app* alone |
-| `grid.tags` | bool | `false` | Show Tags on Photos (Preferences, General, under Photo Grid): a tag on each grid tile whose photo has one or more tags, after a favorite's heart (ARCHITECTURE.md, "The tag mark"). Off, nothing about tags is asked of the server. Shown at once, without restarting the service. Linux only: the Mac and the iPhone keep a switch of their own, Show Tags on Photos in Settings, General, and in the account's sheet |
-| `tray.double_click` | `gallery`, `drive`, `preferences` | `gallery` | What a double click on the top bar icon opens: Verso, Verso Drive in Files (while it is mounted; else Verso), or Preferences ("Double-Click Opens" in Preferences, General). The Flatpak offers `gallery` and `preferences`. Linux only |
+| `grid.tags` | bool | `false` | Show Tags on Photos (Preferences, General, under Photos): a tag on each grid tile whose photo has one or more tags, after a favorite's heart (ARCHITECTURE.md, "The tag mark"). Off, nothing about tags is asked of the server. Shown at once, without restarting the service. Linux only: the Mac and the iPhone keep a switch of their own, Show Tags on Photos in Settings, General, and in the account's sheet |
+| `tray.double_click` | `gallery`, `drive`, `preferences` | `gallery` | What a double click on the top bar icon opens: Verso, Verso Drive in Files (while it is mounted; else Verso), or Preferences ("Double-Click Opens" in Preferences, Appearance, under Top Bar Icon). The Flatpak offers `gallery` and `preferences`. Linux only |
 | `tray.colour` | bool | `false` | The top bar icon in colour, the lens in its five colours, grey while the server cannot be reached; off, in the desktop's one colour. Linux only |
-| `app.icon` | A look: a design (`mist`, `sand`, `dark`, `paper`, `frame`, `slate`, `sky`), with `-night` after it for Night paper and `-graphite` after that for a graphite lens (`sand`, `sand-night`, `sand-graphite`, `sand-night-graphite`): 28 | `mist` | The app icon while the desktop's style is light: the picture on its print, its paper and its lens (DESIGN.md, "The picture's designs"). "Light Style" under App Icon in Preferences, General: a row showing the look's icon and name ("Sand, Night, Graphite"), which opens to Picture (each design by its icon in the row's paper and lens), Paper (Day or Night) and Lens (Colour or Graphite); the group's description says the app grid shows a new icon from the next login. Verso's launcher entry names the look of the desktop's style at once, so the app grid, the dash and the window's place in them show it (Files on disk): on GNOME every icon drawn from then on, the app grid's from the next login. Verso's windows, About and the sign-in page show the look of libadwaita's style, and turn with it while open (set with `configure`, from the window's next start); the picture beside a notification's text is the look of the desktop's style. Verso Drive's icon, the top bar icon and Verso Gallery's Crosslink entry keep theirs. Not in the Flatpak, whose window shows Mist, or Mist Night in the dark style. Linux only: the Mac and the iPhone keep their own choice ("The app icon on the Mac, the iPhone and the iPad") |
-| `app.icon_dark` | A look, as `app.icon` | `mist-night` | The app icon while the desktop's style is dark, as `app.icon` is in the light style: "Dark Style" under App Icon in Preferences, General. The service names it in the launcher entry when the desktop's colour scheme turns dark (the portal's `org.freedesktop.appearance` `color-scheme`), and the light style's look when it turns back. Not in the Flatpak. Linux only |
+| `app.icon` | A look: a design (`mist`, `sand`, `dark`, `paper`, `frame`, `slate`, `sky`), with `-night` after it for Night paper and `-graphite` after that for a graphite lens (`sand`, `sand-night`, `sand-graphite`, `sand-night-graphite`): 28 | `mist` | The app icon while the desktop's style is light: the picture on its print, its paper and its lens (DESIGN.md, "The picture's designs"). "Light Style" under App Icon in Preferences, Appearance: a row showing the look's icon and name ("Sand, Night, Graphite"), which opens to Picture (each design by its icon in the row's paper and lens), Paper (Day or Night) and Lens (Colour or Graphite); the group's description says the app grid shows a new icon from the next login. Verso's launcher entry names the look of the desktop's style at once, so the app grid, the dash and the window's place in them show it (Files on disk): on GNOME every icon drawn from then on, the app grid's from the next login. Verso's windows, About and the sign-in page show the look of libadwaita's style, and turn with it while open (set with `configure`, from the window's next start); the picture beside a notification's text is the look of the desktop's style. Verso Drive's icon, the top bar icon and Verso Gallery's Crosslink entry keep theirs. Not in the Flatpak, whose window shows Mist, or Mist Night in the dark style. Linux only: the Mac and the iPhone keep their own choice ("The app icon on the Mac, the iPhone and the iPad") |
+| `app.icon_dark` | A look, as `app.icon` | `mist-night` | The app icon while the desktop's style is dark, as `app.icon` is in the light style: "Dark Style" under App Icon in Preferences, Appearance. The service names it in the launcher entry when the desktop's colour scheme turns dark (the portal's `org.freedesktop.appearance` `color-scheme`), and the light style's look when it turns back. Not in the Flatpak. Linux only |
 | `smart_albums.enabled` | bool | `false` | Smart albums in Verso's window ("Smart albums"): "Smart Albums" under Albums in Preferences, General. Off, the window shows none and offers none, and those kept stay. Linux only: the Mac, the iPhone and the iPad keep their own switch |
 | `crosslink.enabled` | bool | `true` | Immich Crosslink: show what another app links to, and offer Show in *app* (Links from other apps). Off, a link from another app to Verso Drive only gets a notification saying so. Labelled "Immich Crosslink", in English in every language, with a link to the protocol |
 | `crosslink.gallery` | bool | `true` | Take part as Verso Gallery, so other apps show items in Verso's window |
@@ -1049,20 +1049,25 @@ first.
   (up to 100, then how many more), and its trash button deletes it. Mark All Read covers both sections; with nothing,
   "No Notifications". ARCHITECTURE.md, "Verso's window", says where they are kept and when Immich's are read.
 - **Preferences** (the main menu, Ctrl+comma, the account's menu): a window with a sidebar of pages, each with its icon:
-  Account (a person), General (`preferences-system-symbolic`), Crosslink (Immich Crosslink's two linked rings,
-  `verso-crosslink-symbolic`) and Features (a puzzle piece); under Verso Drive, Status (Verso's mark,
-  `dev.hviid.Verso-symbolic`, as Files and the top bar show the drive), and while the drive is on Drive (a disk) and
-  Folders (a folder); under Server, for an admin, Administration (a server, `verso-server-symbolic`). General, Crosslink
-  and the drive's pages show the settings ("Configuration"). In a Flatpak or an AppImage, one Verso Drive page says the
-  drive is not part of it, and where to get it; the AppImage's Crosslink page lists the apps and takes no part.
+  Account (a person), General (`preferences-system-symbolic`), Appearance (`preferences-desktop-appearance-symbolic`),
+  Immich Features (a puzzle piece) and Other Apps (Immich Crosslink's two linked rings, `verso-crosslink-symbolic`);
+  under Verso Drive, Status (Verso's mark, `dev.hviid.Verso-symbolic`, as Files and the top bar show the drive), and
+  while the drive is on Drive (a disk) and Folders (a folder); under Server, for an admin, Administration (a server,
+  `verso-server-symbolic`), the same pages as the Mac's Settings, the iPhone's and the iPad's. General (Photos: Show
+  Tags on Photos; Albums: Smart Albums; Updates, in the rpm and the deb), Appearance (App Icon, not in the Flatpak; Top
+  Bar Icon), Other Apps (Immich Crosslink and the Immich Web App's links) and the drive's pages show the settings
+  ("Configuration"). In a Flatpak or an AppImage, one Verso Drive page says the drive is not part of it, and where to
+  get it; the AppImage's Other Apps page lists the apps and takes no part.
   - **Account:** the server, whom it is signed in as and with what (a session or an API key), and the certificate
     trusted for the server, with Forget… ("A certificate of the server's own"); the profile: its picture
     (Choose Picture…, Remove), its name and the storage used; for a session, Change Password… (where the account has a
-    password, optionally signing the other devices out), Devices (where the account is signed in, with Sign Out Others…,
-    after asking) and API Keys (New Key…, whose secret shows once, and deleting one, after asking); Sign Out….
+    password, optionally signing the other devices out), API Keys (New Key…, whose secret shows once, and deleting one,
+    after asking) and Devices, one row saying how many are signed in, which opens them on a level of their own, as an
+    account may be signed in on hundreds: each device, the newest first, with Sign Out Others… (after asking); Sign
+    Out….
   - **Status:** Verso Drive's switch and, while it is on, how the drive, the connection, the uploads, the cache and the
     sign-in stand, with Mount, Unmount and Open in Files.
-  - **Features:** the account's preferences in Immich, for every app that uses it (memories, ratings, folders, tags,
+  - **Immich Features:** the account's preferences in Immich, for every app that uses it (memories, ratings, folders, tags,
     people, shared links, the albums' default order, downloads, email notifications and the rest), a row only where the
     server has its value; each change is saved a moment after the last.
   - **Administration:** the server (its Immich version, storage and library), the use by user (with quotas), the job
@@ -1080,7 +1085,7 @@ neither would be the whole library. Two may have the same name, as two albums ma
 
 They are off until switched on: on Linux "Smart Albums" under Albums in Preferences, General
 (`smart_albums.enabled`); on the Mac "Smart Albums" in Settings, General; on the iPhone and the iPad "Smart Albums" in
-the account's sheet. Off, nothing of them shows, and those kept stay for when they are switched on again. Not on the
+the account's sheet, Verso Settings, Albums. Off, nothing of them shows, and those kept stay for when they are switched on again. Not on the
 Apple TV.
 
 Immich has no place for such a rule, so a smart album is never on the server, and Immich's web app and its own apps do
@@ -1146,7 +1151,7 @@ app (ARCHITECTURE.md, "Verso on the Mac"). Where Finder's way differs:
   `config.toml`, and the system lists every item again.
 - **The menu bar item:** its icon shows the state, as the top bar icon's does (signed out, the server out of reach,
   the location waiting to be switched on in Finder), in the menu bar's one colour, or in colour with **Show the Menu
-  Bar Icon in Color** in Settings, General (off by default; an app setting, not `tray.colour`). Its menu: the state
+  Bar Icon in Color** in Settings, Appearance (off by default; an app setting, not `tray.colour`). Its menu: the state
   ("Connected to *host*", "*host* is not reachable", "Signed in to *host*" while the drive is off, "Signed out"),
   **Open Verso**, then, signed in, **Show Verso Drive in Finder** and **Turn Off Verso Drive**, or **Turn On Verso
   Drive**, then **Settings…** and **Quit Verso**.
@@ -1171,7 +1176,7 @@ app (ARCHITECTURE.md, "Verso on the Mac"). Where Finder's way differs:
 The same layout, names, attributes and content as in Finder, through the same File Provider extension
 (ARCHITECTURE.md, "Verso Drive on the iPhone and the iPad"). Where the Files app's way differs from Finder's:
 
-- **Switching it on:** in the account's sheet, On This iPhone, Verso Drive, off until switched on. On and signed in,
+- **Switching it on:** in the account's sheet, Verso Settings, Verso Drive, off until switched on. On and signed in,
   Verso keeps its account for the extension and adds the location `library`, which the Files app names after the app
   ("Verso", or "Verso Dev"), not `mount.name`. A new location waits to be turned on in the Files app (Browse, the
   location, Turn On); the drive's page says so meanwhile.
@@ -1186,7 +1191,7 @@ The same layout, names, attributes and content as in Finder, through the same Fi
 - **Changes reach the Files app** while Verso runs, as in Finder.
 - **Not on iOS:** Open in Immich, Copy Immich Link and Show in. An extension without a view of its own can neither
   open a web address nor say that it copied one.
-- **Settings** (the account's sheet, Verso Drive): the switch; the status (the server and whether it answers,
+- **Settings** (the account's sheet, Verso Settings, Verso Drive): the switch; the status (the server and whether it answers,
   Immich's version, **Show in Files**); **Folders**; and **Names and Uploads**: album folders, file names, folders
   copied into Upload.
 - **Files on disk:**
@@ -1434,7 +1439,7 @@ is Mist in colour, the app icon itself, Day as its light appearance and Night as
 dark mode and the iPhone where the Home Screen's icons are dark. Verso Dev offers the same looks in its own drawings,
 with the blue DEV corner, so it stays told apart from a release whatever is chosen. `app.icon` and `app.icon_dark` are
 Linux's alone: neither app keeps the choice in `config.toml`.
-- **iPhone and iPad:** **App Icon** under On This iPhone (On This iPad) in the account's sheet, showing the design and
+- **iPhone and iPad:** **App Icon** under Appearance in the account's sheet's Verso Settings, showing the design and
   lens in use ("Sand", "Sand, Graphite"), opens Color and Graphite as a segmented control above the seven in a grid,
   four to a row, with a tick under the one in use; each picture is the icon, its Night look while the app is in dark
   mode. A tap on a design, or on the other lens, makes it the app's icon on the Home Screen, in Spotlight and
@@ -1447,7 +1452,7 @@ Linux's alone: neither app keeps the choice in `config.toml`.
   across launches and updates; Verso keeps no setting of its own for it, and the app installed again starts at Mist.
   The picture of the icon on the sign-in page and in About Verso is the design and lens in use. The row is left out
   where iOS offers no alternate icons.
-- **Mac:** **App Icon** in Settings, General: a row for Light Mode and one for Dark Mode, each the seven designs side
+- **Mac:** **App Icon** in Settings, Appearance: a row for Light Mode and one for Dark Mode, each the seven designs side
   by side in that row's paper and lens, the chosen one ringed in the accent colour, and under them two small segmented
   controls, Day or Night and Color or Graphite; any of the 28 looks in either mode. Under the rows: "The Dock and the
   app switcher show them while Verso runs, as the Mac is in light or dark mode. Finder and Launchpad keep Mist." The

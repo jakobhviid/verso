@@ -1,5 +1,5 @@
 // A walk through Verso Drive in the Files app, keeping a screenshot of each place: the drive's page in the account's
-// sheet, Files' Browse with the drive's location and its Turn On, its top folders, a month of photos, a photo in Files'
+// Verso Settings, Files' Browse with the drive's location and its Turn On, its top folders, a month of photos, a photo in Files'
 // preview (its original read through the extension, mac/FileProvider), the page again once the location is on, and
 // Show in Files. It signs Verso Dev in to Immich's demo and switches the drive on with the launch arguments
 // (AppModel.followLaunchArguments), and only reads there: nothing is uploaded, renamed or deleted. It starts and ends
@@ -33,10 +33,10 @@ final class DriveWalkTests: XCTestCase {
         verso.launch()
         XCTAssertTrue(verso.buttons["Select"].waitForExistence(timeout: 45), "the Library shows once signed in")
 
-        // The account's sheet: Verso Drive under On This iPhone, switched on, and its page.
+        // The account's sheet: Verso Drive in Verso Settings, switched on, and its page.
         tap(verso.tabBars.buttons["Collections"].firstMatch, "Collections is in the tab bar")
         tap(verso.buttons["Account"].firstMatch, "the account's picture is in Collections' bar")
-        openDrivePage(verso, keeping: "01 Account sheet, Verso Drive")
+        openDrivePage(verso, keeping: "01 Verso Settings, Verso Drive")
         settle()
         keep("02 Verso Drive page, the location waiting", verso)
 
@@ -107,7 +107,7 @@ final class DriveWalkTests: XCTestCase {
         settle()
         if !verso.switches["Verso Drive"].exists {
             keep("09 back in Verso, the page closed", verso)
-            if !verso.navigationBars["Account"].exists {
+            if !verso.navigationBars["Account"].exists && !verso.navigationBars["Verso Settings"].exists {
                 tap(verso.tabBars.buttons["Collections"].firstMatch, "Collections is in the tab bar")
                 tap(verso.buttons["Account"].firstMatch, "the account's picture is in Collections' bar")
             }
@@ -180,11 +180,17 @@ final class DriveWalkTests: XCTestCase {
     @MainActor
     private func openDrivePage(_ verso: XCUIApplication, keeping name: String?) {
         let driveRow = verso.buttons.matching(NSPredicate(format: "label BEGINSWITH %@", "Verso Drive")).firstMatch
-        _ = verso.navigationBars["Account"].waitForExistence(timeout: 10)
+        if !verso.navigationBars["Verso Settings"].exists {
+            _ = verso.navigationBars["Account"].waitForExistence(timeout: 10)
+            let settings = verso.buttons["Verso Settings"].firstMatch
+            for _ in 0..<6 where !(settings.exists && settings.isHittable) { verso.swipeUp() }
+            tap(settings, "the account's sheet has Verso Settings")
+            settle()
+        }
         for _ in 0..<6 where !(driveRow.exists && driveRow.isHittable) { verso.swipeUp() }
         settle()
         if let name { keep(name, verso) }
-        tap(driveRow, "the account's sheet has Verso Drive")
+        tap(driveRow, "Verso Settings have Verso Drive")
         XCTAssertTrue(verso.switches["Verso Drive"].waitForExistence(timeout: 10), "the drive's page has its switch")
     }
 

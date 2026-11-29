@@ -1,6 +1,6 @@
-// The account's password, API keys and sessions on iOS, the Mac's Security tab (mac/Verso/Verso/Views/Account/
-// AccountSecurityView.swift) as a list of iOS's own: a row for each key and each signed-in device, swiped to delete or
-// log out, each asking first.
+// The account's password, the Locked Folder's Unlock with Face ID, API keys and the devices signed in on iOS, as the
+// Mac's Account tab has them, as a list of iOS's own: a row for each key, swiped to delete, asking first. The devices
+// are one row, their count, opening a page of their own (AccountDevicesPage), as an account may have hundreds.
 
 import SwiftUI
 import UIKit
@@ -18,17 +18,37 @@ struct AccountSecurityPage: View {
     @State private var confirmPassword = ""
     @State private var logOutOthers = false
     @State private var pending: AccountRevocation?
+    @AppStorage(LockedFolderFaceID.enabledKey) private var lockedFolderFaceID = true
 
     var body: some View {
         Form {
             if services.features.passwordLogin {
                 passwordSection
             }
+            if let faceID = LockedFolderFaceID.biometryName, services.client.exploreSupportsLockedFolder {
+                Section {
+                    // Off or on, every kept PIN is forgotten, as on the Mac.
+                    Toggle("Unlock with \(faceID)", isOn: $lockedFolderFaceID)
+                        .onChange(of: lockedFolderFaceID) { LockedFolderFaceID.forgetAll() }
+                } header: {
+                    Text("Locked Folder")
+                } footer: {
+                    Text("The PIN you type for the Locked Folder is kept on this \(UIDevice.current.model), behind \(faceID), which opens it from then on. Turned off, or once \(faceID) changes, it is forgotten.")
+                }
+            }
             if !keysUnavailable {
                 keysSection
             }
             if !devicesUnavailable {
-                devicesSection
+                Section {
+                    NavigationLink {
+                        AccountDevicesPage(services: services, devices: $devices)
+                    } label: {
+                        LabeledContent("Devices", value: String(localized: "\(devices.count) signed in"))
+                    }
+                } footer: {
+                    Text("The devices and apps signed in to your account, with a password or single sign-on.")
+                }
             }
             AccountOperationMessage(operation: operation)
         }
@@ -62,7 +82,7 @@ struct AccountSecurityPage: View {
                 .textContentType(.newPassword)
             SecureField("Confirm New Password", text: $confirmPassword)
                 .textContentType(.newPassword)
-            Toggle("Log Out of Other Devices", isOn: $logOutOthers)
+            Toggle("Sign Out Other Devices", isOn: $logOutOthers)
             Button("Change Password") {
                 let current = password
                 let new = newPassword
@@ -116,53 +136,6 @@ struct AccountSecurityPage: View {
         }
     }
 
-    private var devicesSection: some View {
-        Section {
-            ForEach(devices) { device in
-                HStack {
-                    VStack(alignment: .leading, spacing: 2) {
-                        Text(deviceTitle(device))
-                        Text("Last active \(accountDate(device.updatedAt))")
-                            .font(.footnote)
-                            .foregroundStyle(.secondary)
-                    }
-                    Spacer()
-                    if device.current {
-                        Text("This Device")
-                            .font(.footnote)
-                            .foregroundStyle(.secondary)
-                    }
-                }
-                .swipeActions(edge: .trailing) {
-                    if !device.current {
-                        Button("Log Out", role: .destructive) { confirmLoggingOut(device) }
-                    }
-                }
-                .contextMenu {
-                    if !device.current {
-                        Button("Log Out…", systemImage: "rectangle.portrait.and.arrow.right", role: .destructive) {
-                            confirmLoggingOut(device)
-                        }
-                    }
-                }
-            }
-            if case .accessToken = services.client.credential, devices.contains(where: { !$0.current }) {
-                Button("Log Out All Other Devices", role: .destructive) {
-                    pending = AccountRevocation(
-                        title: "Log out all other devices?", button: "Log Out All",
-                        message: "Every other device signed in to your account is signed out.") {
-                        try await services.client.deleteOtherAccountDevices()
-                        devices = try await services.client.accountDevices()
-                    }
-                }
-            }
-        } header: {
-            Text("Sessions")
-        } footer: {
-            Text("The devices and apps signed in to your account, with a password or single sign-on.")
-        }
-    }
-
     private func load() async {
         do { keys = try await services.client.accountKeys() }
         catch ImmichError.http(404, _) { keysUnavailable = true }
@@ -181,21 +154,96 @@ struct AccountSecurityPage: View {
         }
     }
 
-    private func confirmLoggingOut(_ device: AccountDevice) {
+    private func permissionSummary(_ key: AccountAPIKey) -> String {
+        if key.permissions.contains("all") { return "All permissions" }
+        return key.permissions.joined(separator: ", ")
+    }
+}
+
+/// The devices and apps signed in to the account, in the order the server lists them: each signed out by a swipe
+/// or its menu, and all but this one at once, each asking first.
+struct AccountDevicesPage: View {
+    let services: AccountServices
+    @Binding var devices: [AccountDevice]
+    @State private var operation = AccountOperation()
+    @State private var pending: AccountRevocation?
+
+    var body: some View {
+        Form {
+            Section {
+                ForEach(devices) { device in
+                    HStack {
+                        VStack(alignment: .leading, spacing: 2) {
+                            Text(Self.title(device))
+                            Text("Last active \(accountDate(device.updatedAt))")
+                                .font(.footnote)
+                                .foregroundStyle(.secondary)
+                        }
+                        Spacer()
+                        if device.current {
+                            Text("This Device")
+                                .font(.footnote)
+                                .foregroundStyle(.secondary)
+                        }
+                    }
+                    .swipeActions(edge: .trailing) {
+                        if !device.current {
+                            Button("Sign Out", role: .destructive) { confirmSigningOut(device) }
+                        }
+                    }
+                    .contextMenu {
+                        if !device.current {
+                            Button("Sign Out…", systemImage: "rectangle.portrait.and.arrow.right", role: .destructive) {
+                                confirmSigningOut(device)
+                            }
+                        }
+                    }
+                }
+            } footer: {
+                Text("The devices and apps signed in to your account, with a password or single sign-on.")
+            }
+            if case .accessToken = services.client.credential, devices.contains(where: { !$0.current }) {
+                Section {
+                    Button("Sign Out Other Devices…", role: .destructive) {
+                        pending = AccountRevocation(
+                            title: "Sign out all other devices?", button: "Sign Out All",
+                            message: "Every other device signed in to your account is signed out.") {
+                            try await services.client.deleteOtherAccountDevices()
+                            devices = try await services.client.accountDevices()
+                        }
+                    }
+                }
+            }
+            AccountOperationMessage(operation: operation)
+        }
+        .navigationTitle("Devices")
+        .navigationBarTitleDisplayMode(.inline)
+        .refreshable {
+            if let refreshed = try? await services.client.accountDevices() { devices = refreshed }
+        }
+        .confirmationDialog(pending?.title ?? "", isPresented: Binding(
+            get: { pending != nil }, set: { shown in if !shown { pending = nil } }), titleVisibility: .visible) {
+            if let action = pending {
+                Button(action.button, role: .destructive) {
+                    pending = nil
+                    operation.run(action.work)
+                }
+            }
+        } message: {
+            Text(pending?.message ?? "")
+        }
+    }
+
+    private func confirmSigningOut(_ device: AccountDevice) {
         pending = AccountRevocation(
-            title: "Log out \(deviceTitle(device))?", button: "Log Out",
+            title: "Sign out \(Self.title(device))?", button: "Sign Out",
             message: "This device is signed out of your account.") {
             try await services.client.deleteAccountDevice(device.id)
             devices = try await services.client.accountDevices()
         }
     }
 
-    private func permissionSummary(_ key: AccountAPIKey) -> String {
-        if key.permissions.contains("all") { return "All permissions" }
-        return key.permissions.joined(separator: ", ")
-    }
-
-    private func deviceTitle(_ device: AccountDevice) -> String {
+    static func title(_ device: AccountDevice) -> String {
         let parts = [device.deviceType, device.deviceOS, device.appVersion ?? ""]
             .map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }
             .filter { !$0.isEmpty }

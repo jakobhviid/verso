@@ -51,41 +51,52 @@ pub const APP_ICON_GROUP: Group = Group {
     apps: false,
 };
 
-/// The settings pages, in the sidebar's order after Status (and before Account), as the Mac's Settings window has them.
+/// The drive's General page's groups, each on its own, so Verso's window can place them: the drive's own two on the
+/// drive's page, and Updates, which is all of Verso's, on Verso's General page.
+pub const DRIVE_GROUP: Group = Group {
+    title: Some("Drive"),
+    description: None,
+    rows: &[
+        row("mount.at_login", "Mount at Login", None),
+        row("mount.path", "Location", None),
+        row("mount.name", "Name in the Sidebar", None),
+        row("mount.unmount_button", "Bookmark Instead of Drive", Some("GVfs leaves the drive out of Files' sidebar, and a bookmark takes its place: no unmount button, but a plain folder icon.")),
+    ],
+    apps: false,
+};
+pub const STORAGE_GROUP: Group = Group {
+    title: Some("Storage"),
+    description: None,
+    rows: &[
+        row("cache.limit", "Cache Size", Some("Opened originals are kept on this computer up to this size.")),
+        row("thumbnails.sharp", "Sharp Thumbnails", Some("Also download larger previews, for big icon sizes. Uses more data.")),
+    ],
+    apps: false,
+};
+pub const UPDATES_GROUP: Group = Group {
+    title: Some("Updates"),
+    description: None,
+    rows: &[row("updates.check", "Check for Updates", Some("Tell me when a new version is out."))],
+    apps: false,
+};
+/// The Immich web app's links, on Verso's Other Apps page.
+pub const WEB_APP_GROUP: Group = Group {
+    title: Some("Immich Web App"),
+    description: None,
+    rows: &[row("web.links", "Open in Immich and Copy Immich Link", None)],
+    apps: false,
+};
+
+/// The settings, by the panes they are kept under (`settings::pane`), each setting once: the source of every row's
+/// title, subtitle and choices. Verso's window draws its pages from these groups, placed as its sidebar has them
+/// (`linux/verso/src/preferences.rs`).
 pub const PAGES: &[Page] = &[
     Page {
         pane: Pane::General,
         id: "general",
         title: "General",
         icon: "preferences-system-symbolic",
-        groups: &[
-            Group {
-                title: Some("Drive"),
-                description: None,
-                rows: &[
-                    row("mount.at_login", "Mount at Login", None),
-                    row("mount.path", "Location", None),
-                    row("mount.name", "Name in the Sidebar", None),
-                    row("mount.unmount_button", "Bookmark Instead of Drive", Some("GVfs leaves the drive out of Files' sidebar, and a bookmark takes its place: no unmount button, but a plain folder icon.")),
-                ],
-                apps: false,
-            },
-            Group {
-                title: Some("Storage"),
-                description: None,
-                rows: &[
-                    row("cache.limit", "Cache Size", Some("Opened originals are kept on this computer up to this size.")),
-                    row("thumbnails.sharp", "Sharp Thumbnails", Some("Also download larger previews, for big icon sizes. Uses more data.")),
-                ],
-                apps: false,
-            },
-            Group {
-                title: Some("Updates"),
-                description: None,
-                rows: &[row("updates.check", "Check for Updates", Some("Tell me when a new version is out."))],
-                apps: false,
-            },
-        ],
+        groups: &[DRIVE_GROUP, STORAGE_GROUP, UPDATES_GROUP],
     },
     Page {
         pane: Pane::Folders,
@@ -122,12 +133,7 @@ pub const PAGES: &[Page] = &[
         icon: "send-to-symbolic",
         groups: &[
             Group { title: None, description: None, rows: &[row("crosslink.enabled", "Immich Crosslink", None)], apps: true },
-            Group {
-                title: Some("Immich Web App"),
-                description: None,
-                rows: &[row("web.links", "Open in Immich and Copy Immich Link", None)],
-                apps: false,
-            },
+            WEB_APP_GROUP,
         ],
     },
 ];

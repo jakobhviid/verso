@@ -6,7 +6,7 @@
 // segmented control for all of them, the account's own or those shared with it sit hidden at rest, above the top of
 // the page, and come into view as the page is pulled down, as Mail's and Settings' search does (CardGrid's `finder`);
 // a pull further reads the albums again. New Album in the toolbar. A card pushes its album as a `Route`, into the
-// stack of the tab it is in. With Smart Albums on (the account's sheet), the smart albums come first, in a section of
+// stack of the tab it is in. With Smart Albums on (the account's Verso Settings), the smart albums come first, in a section of
 // their own, and New Album's button is a menu that offers New Smart Album too (SmartAlbumViews).
 
 import SwiftUI

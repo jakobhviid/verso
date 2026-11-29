@@ -6,7 +6,7 @@ import SwiftUI
 /// Messages show Verso, the same in the Dev build: in one colour, as menu bar icons are, or in its five colours where
 /// Settings says so, as Linux offers its top bar icon (`tray.colour`).
 struct VersoMenuBar: Scene {
-    /// The menu bar icon in colour (Settings, General); off, in the menu bar's own black or white.
+    /// The menu bar icon in colour (Settings, Appearance); off, in the menu bar's own black or white.
     static let colourKey = "menuBar.inColour"
     let app: AppModel
 

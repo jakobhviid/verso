@@ -1,129 +1,223 @@
 import SwiftUI
 
+/// The account's security on its own: the server's request to change the password shows it (AccountPasswordBanner).
+/// Settings' Account tab shows the same sections under the profile.
 struct AccountSecurityView: View {
     let session: AccountServices
+    @State private var devicesRevision = 0
+
+    var body: some View {
+        Form {
+            AccountPasswordSection(session: session) { devicesRevision += 1 }
+            LockedFolderUnlockSection(session: session)
+            AccountKeysSection(session: session)
+            AccountDevicesSection(session: session, revision: devicesRevision)
+        }
+        .formStyle(.grouped)
+    }
+}
+
+/// Change Password, where the server signs in with one; `changed` once it is changed, as other devices may be signed
+/// out with it.
+struct AccountPasswordSection: View {
+    let session: AccountServices
+    let changed: () -> Void
     @State private var operation = AccountOperation()
-    @State private var keys: [AccountAPIKey] = []
-    @State private var devices: [AccountDevice] = []
-    @State private var keysUnavailable = false
-    @State private var devicesUnavailable = false
-    @State private var editingKey: AccountAPIKey?
-    @State private var showingKey = false
     @State private var password = ""
     @State private var newPassword = ""
     @State private var confirmPassword = ""
     @State private var invalidateSessions = false
-    @State private var pendingAction: (@MainActor () async throws -> Void)?
-    @State private var confirming = false
+
+    var body: some View {
+        if session.features.passwordLogin {
+            Section("Change Password") {
+                SecureField("Current Password", text: $password)
+                SecureField("New Password", text: $newPassword)
+                SecureField("Confirm New Password", text: $confirmPassword)
+                Toggle("Sign Out Other Devices", isOn: $invalidateSessions)
+                Button("Change Password") {
+                    operation.run {
+                        try await session.client.changeAccountPassword(current: password, new: newPassword, invalidateSessions: invalidateSessions)
+                        password = ""; newPassword = ""; confirmPassword = ""
+                        try? await session.refreshAccountUser()
+                        changed()
+                        operation.message = String(localized: "Password changed.")
+                    }
+                }.disabled(password.isEmpty || newPassword.count < 8 || newPassword != confirmPassword || operation.busy)
+                Text("Use at least 8 characters.").font(.caption).foregroundStyle(.secondary)
+                AccountOperationStatus(operation: operation)
+            }
+        }
+    }
+}
+
+/// The Locked Folder opened with Touch ID once its PIN has been typed.
+struct LockedFolderUnlockSection: View {
+    let session: AccountServices
+    @State private var error: String?
     @AppStorage(LockedFolderTouchID.enabledKey) private var touchIDEnabled = true
 
     var body: some View {
-        Form {
-            if session.features.passwordLogin {
-                Section("Change Password") {
-                    SecureField("Current Password", text: $password)
-                    SecureField("New Password", text: $newPassword)
-                    SecureField("Confirm New Password", text: $confirmPassword)
-                    Toggle("Log out of other devices", isOn: $invalidateSessions)
-                    Button("Change Password") {
-                        operation.run {
-                            try await session.client.changeAccountPassword(current: password, new: newPassword, invalidateSessions: invalidateSessions)
-                            password = ""; newPassword = ""; confirmPassword = ""
-                            if let refreshed = try? await session.client.accountDevices() { devices = refreshed }
-                            try? await session.refreshAccountUser()
-                            operation.message = String(localized: "Password changed.")
-                        }
-                    }.disabled(password.isEmpty || newPassword.count < 8 || newPassword != confirmPassword)
-                    Text("Use at least 8 characters.").font(.caption).foregroundStyle(.secondary)
-                }
-            }
-            if session.client.exploreSupportsLockedFolder {
-                Section("Locked Folder") {
-                    Toggle("Unlock with Touch ID", isOn: $touchIDEnabled)
-                        .disabled(!LockedFolderTouchID.isAvailable && !touchIDEnabled)
-                        .onChange(of: touchIDEnabled) { _, enabled in
-                            // Either way, kept PINs are forgotten: turned on again, the PIN is asked once more.
-                            do { try LockedFolderTouchID.forgetAll() }
-                            catch {
-                                operation.error = error.localizedDescription
-                                // Off until the kept PINs can be forgotten, so none is used.
-                                if enabled { touchIDEnabled = false }
-                            }
-                        }
-                    Text(LockedFolderTouchID.isAvailable
-                         ? "After you unlock the Locked Folder with your PIN once, Touch ID unlocks it. The PIN is kept in your login keychain on this Mac and given back by the app only after Touch ID. It's forgotten when you turn this off, sign out, or add or remove a fingerprint."
-                         : "This Mac doesn't have Touch ID set up.")
-                        .font(.caption).foregroundStyle(.secondary)
-                }
-            }
-            if !keysUnavailable {
-                Section("API Keys") {
-                    ForEach(keys) { key in
-                        HStack {
-                            VStack(alignment: .leading) {
-                                Text(key.name)
-                                Text(key.permissions.joined(separator: ", ")).font(.caption).foregroundStyle(.secondary).lineLimit(2)
-                            }
-                            Spacer()
-                            Button("Rename") { editingKey = key; showingKey = true }
-                            Button("Delete", role: .destructive) {
-                                confirm {
-                                    try await session.client.deleteAccountKey(key.id)
-                                    keys = try await session.client.accountKeys()
-                                }
-                            }
+        if session.client.exploreSupportsLockedFolder {
+            Section("Locked Folder") {
+                Toggle("Unlock with Touch ID", isOn: $touchIDEnabled)
+                    .disabled(!LockedFolderTouchID.isAvailable && !touchIDEnabled)
+                    .onChange(of: touchIDEnabled) { _, enabled in
+                        // Either way, kept PINs are forgotten: turned on again, the PIN is asked once more.
+                        do { try LockedFolderTouchID.forgetAll(); error = nil }
+                        catch {
+                            self.error = error.localizedDescription
+                            // Off until the kept PINs can be forgotten, so none is used.
+                            if enabled { touchIDEnabled = false }
                         }
                     }
-                    Button("Create API Key…") { editingKey = nil; showingKey = true }
+                Text(LockedFolderTouchID.isAvailable
+                     ? "After you unlock the Locked Folder with your PIN once, Touch ID unlocks it. The PIN is kept in your login keychain on this Mac and given back by the app only after Touch ID. It's forgotten when you turn this off, sign out, or add or remove a fingerprint."
+                     : "This Mac doesn't have Touch ID set up.")
+                    .font(.caption).foregroundStyle(.secondary)
+                if let error { Text(error).foregroundStyle(.red).textSelection(.enabled) }
+            }
+        }
+    }
+}
+
+/// The account's API keys: renamed, deleted after asking, and made.
+struct AccountKeysSection: View {
+    let session: AccountServices
+    @State private var operation = AccountOperation()
+    @State private var keys: [AccountAPIKey] = []
+    @State private var unavailable = false
+    @State private var editingKey: AccountAPIKey?
+    @State private var showingKey = false
+    @State private var deleting: AccountAPIKey?
+
+    var body: some View {
+        if !unavailable {
+            Section("API Keys") {
+                ForEach(keys) { key in
+                    HStack {
+                        VStack(alignment: .leading) {
+                            Text(key.name)
+                            Text(key.permissions.joined(separator: ", ")).font(.caption).foregroundStyle(.secondary).lineLimit(2)
+                        }
+                        Spacer()
+                        Button("Rename") { editingKey = key; showingKey = true }
+                        Button("Delete", role: .destructive) { deleting = key }
+                    }
+                }
+                Button("Create API Key…") { editingKey = nil; showingKey = true }
+                AccountOperationStatus(operation: operation)
+            }
+            .disabled(operation.busy)
+            .task {
+                do { keys = try await session.client.accountKeys() }
+                catch ImmichError.http(404, _) { unavailable = true }
+                catch { operation.error = error.localizedDescription }
+            }
+            .sheet(isPresented: $showingKey) {
+                AccountKeyEditor(session: session, key: editingKey) {
+                    keys = try await session.client.accountKeys()
                 }
             }
-            if !devicesUnavailable {
-                Section("Sessions and Devices") {
-                    ForEach(devices) { device in
-                        HStack {
-                            VStack(alignment: .leading) {
-                                let title = [device.deviceType, device.deviceOS, device.appVersion ?? ""].map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }.filter { !$0.isEmpty }.joined(separator: " · ")
-                                Text(title.isEmpty ? "Unknown device" : title)
-                                Text("Last active: \(accountDate(device.updatedAt))").font(.caption).foregroundStyle(.secondary)
-                            }
-                            Spacer()
-                            if device.current { Text("This device").foregroundStyle(.secondary) }
-                            else {
-                                Button("Log Out", role: .destructive) {
-                                    confirm {
-                                        try await session.client.deleteAccountDevice(device.id)
-                                        devices = try await session.client.accountDevices()
-                                    }
-                                }
-                            }
-                        }
+            .confirmationDialog("This will revoke access. Continue?", isPresented: Binding(get: { deleting != nil }, set: { if !$0 { deleting = nil } }),
+                                titleVisibility: .visible, presenting: deleting) { key in
+                Button("Revoke Access", role: .destructive) {
+                    operation.run {
+                        try await session.client.deleteAccountKey(key.id)
+                        keys = try await session.client.accountKeys()
                     }
-                    if case .accessToken = session.client.credential {
-                        Button("Log Out All Other Devices…", role: .destructive) {
+                }
+                Button("Cancel", role: .cancel) {}
+            }
+        }
+    }
+}
+
+/// The devices signed in to the account, as a count: an account may have hundreds, so the list is a level of its own
+/// (AccountDevicesSheet), not rows in the tab. Read again when `revision` changes and when the list closes.
+struct AccountDevicesSection: View {
+    let session: AccountServices
+    let revision: Int
+    @State private var devices: [AccountDevice] = []
+    @State private var unavailable = false
+    @State private var error: String?
+    @State private var showingDevices = false
+
+    var body: some View {
+        if !unavailable {
+            Section("Devices") {
+                LabeledContent {
+                    Button("Show Devices…") { showingDevices = true }
+                } label: {
+                    Text("Signed In")
+                    Text("^[\(devices.count) device](inflect: true)")
+                }
+                if let error { Text(error).foregroundStyle(.red).textSelection(.enabled) }
+            }
+            .task(id: revision) { await read() }
+            .sheet(isPresented: $showingDevices, onDismiss: { Task { await read() } }) {
+                AccountDevicesSheet(session: session, devices: $devices)
+            }
+        }
+    }
+
+    private func read() async {
+        do { devices = try await session.client.accountDevices(); error = nil }
+        catch ImmichError.http(404, _) { unavailable = true }
+        catch { self.error = error.localizedDescription }
+    }
+}
+
+/// Every device signed in to the account, the newest first: each signed out after asking, and the others at once
+/// where Verso signed in with a session of its own.
+private struct AccountDevicesSheet: View {
+    let session: AccountServices
+    @Binding var devices: [AccountDevice]
+    @Environment(\.dismiss) private var dismiss
+    @State private var operation = AccountOperation()
+    @State private var pendingAction: (@MainActor () async throws -> Void)?
+    @State private var confirming = false
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text("Devices").font(.title2)
+            Text("Where your account is signed in.").foregroundStyle(.secondary)
+            List(devices.sorted { ($0.current ? 1 : 0, $0.updatedAt) > ($1.current ? 1 : 0, $1.updatedAt) }) { device in
+                HStack {
+                    VStack(alignment: .leading) {
+                        let title = [device.deviceType, device.deviceOS, device.appVersion ?? ""].map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }.filter { !$0.isEmpty }.joined(separator: " · ")
+                        Text(title.isEmpty ? String(localized: "Unknown device") : title)
+                        Text("Last active: \(accountDate(device.updatedAt))").font(.caption).foregroundStyle(.secondary)
+                    }
+                    Spacer()
+                    if device.current { Text("This device").foregroundStyle(.secondary) }
+                    else {
+                        Button("Sign Out", role: .destructive) {
                             confirm {
-                                try await session.client.deleteOtherAccountDevices()
+                                try await session.client.deleteAccountDevice(device.id)
                                 devices = try await session.client.accountDevices()
                             }
                         }
                     }
                 }
             }
+            .listStyle(.bordered(alternatesRowBackgrounds: true))
             AccountOperationStatus(operation: operation)
-        }
-        .formStyle(.grouped).disabled(operation.busy)
-        .task {
-            do { keys = try await session.client.accountKeys() }
-            catch ImmichError.http(404, _) { keysUnavailable = true }
-            catch { operation.error = error.localizedDescription }
-            do { devices = try await session.client.accountDevices() }
-            catch ImmichError.http(404, _) { devicesUnavailable = true }
-            catch { operation.error = error.localizedDescription }
-        }
-        .sheet(isPresented: $showingKey) {
-            AccountKeyEditor(session: session, key: editingKey) {
-                keys = try await session.client.accountKeys()
+            HStack {
+                if case .accessToken = session.client.credential {
+                    Button("Sign Out Other Devices…", role: .destructive) {
+                        confirm {
+                            try await session.client.deleteOtherAccountDevices()
+                            devices = try await session.client.accountDevices()
+                        }
+                    }.disabled(!devices.contains { !$0.current })
+                }
+                Spacer()
+                Button("Done") { dismiss() }.keyboardShortcut(.defaultAction)
             }
         }
+        .padding(24).frame(width: 520, height: 480)
+        .disabled(operation.busy)
         .confirmationDialog("This will revoke access. Continue?", isPresented: $confirming, titleVisibility: .visible) {
             Button("Revoke Access", role: .destructive) {
                 if let action = pendingAction { operation.run(action) }

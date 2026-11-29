@@ -1,4 +1,4 @@
-// Verso Drive on iOS, a page of the account's sheet under "On This iPhone" (AccountSheet.swift): the library as folders
+// Verso Drive on iOS, a page of the account's Verso Settings (AccountVersoSettingsPage.swift): the library as folders
 // in the Files app, through the Mac's File Provider extension (ARCHITECTURE.md, "Verso Drive on the Mac"). The switch,
 // off until the person switches it on; while on, the status, Show in Files, and the drive's settings from the core's
 // settings table, as the Mac's Settings, Verso Drive (VersoDriveSettingsView.swift), without Open in Immich and Copy

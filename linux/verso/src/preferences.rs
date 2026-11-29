@@ -1,7 +1,8 @@
-//! Preferences: a sidebar of pages beside them. The account first (its profile, password, devices and keys), the
-//! account's Immich features, then the drive (its status, then its settings pages, `drive_preferences`, drawn from the
-//! layout every edition shares), and the server's administration for its admins. The service reads its settings as it
-//! starts, so a change restarts it when its page is left or the window closes.
+//! Preferences: a sidebar of pages beside them, as the Mac's Settings, the iPhone's and the iPad's have them: the
+//! account first (its profile, password, keys, and the devices signed in, on a level of their own), Verso's General
+//! and Appearance, the account's Immich features, Other Apps, then the drive (its status, then its settings pages,
+//! `drive_preferences`, drawn from the groups every edition shares), and the server's administration for its admins.
+//! The service reads its settings as it starts, so a change restarts it when its page is left or the window closes.
 
 use std::cell::Cell;
 use std::rc::Rc;
@@ -24,21 +25,18 @@ struct Entry {
     heading: Option<&'static str>,
 }
 
-/// Verso's own pages, for all of it, Verso Gallery and Verso Drive alike: General (the app icon, Immich's web app, the
-/// photo grid's tag mark, smart albums, the top bar icon) and Crosslink (Immich Crosslink, with the two participants Verso announces and the other apps found),
-/// built as the drive's pages are, from the settings they show.
+/// Verso's own pages, for all of it, Verso Gallery and Verso Drive alike, built as the drive's pages are, from the
+/// settings they show. General: the photos (the grid's tag mark), the albums (smart albums) and updates.
 const GENERAL: Page = Page {
     pane: Pane::OtherApps,
     id: "verso-general",
     title: "General",
     icon: "preferences-system-symbolic",
     groups: &[
-        // The app icon by day and by night; not in a Flatpak, which hides both settings.
-        verso_desktop::preferences::APP_ICON_GROUP,
         Group {
-            title: Some("Immich Web App"),
+            title: Some("Photos"),
             description: None,
-            rows: &[Row { key: "web.links", title: "Open in Immich and Copy Immich Link", subtitle: None, inner: None }],
+            rows: &[Row { key: "grid.tags", title: "Show Tags on Photos", subtitle: Some("A tag on each photo that has one or more tags."), inner: None }],
             apps: false,
         },
         // Off by default; on, the albums page shows them and Search saves them.
@@ -48,12 +46,19 @@ const GENERAL: Page = Page {
             rows: &[Row { key: "smart_albums.enabled", title: "Smart Albums", subtitle: None, inner: None }],
             apps: false,
         },
-        Group {
-            title: Some("Photo Grid"),
-            description: None,
-            rows: &[Row { key: "grid.tags", title: "Show Tags on Photos", subtitle: Some("A tag on each photo that has one or more tags."), inner: None }],
-            apps: false,
-        },
+        // Verso's update check, which the packages that update themselves (Homebrew's, the Flatpak) leave out.
+        verso_desktop::preferences::UPDATES_GROUP,
+    ],
+};
+
+/// Appearance: the app icon by day and by night (not in a Flatpak, which hides both settings) and the top bar icon.
+const APPEARANCE: Page = Page {
+    pane: Pane::OtherApps,
+    id: "appearance",
+    title: "Appearance",
+    icon: "preferences-desktop-appearance-symbolic",
+    groups: &[
+        verso_desktop::preferences::APP_ICON_GROUP,
         Group {
             title: Some("Top Bar Icon"),
             description: Some("A click shows its menu."),
@@ -65,10 +70,13 @@ const GENERAL: Page = Page {
         },
     ],
 };
+
+/// Other Apps: Immich Crosslink, with the two participants Verso announces and the other apps found, and the links to
+/// Immich's web app. Its id stays `crosslink`, the page's from before it held both.
 const CROSSLINK: Page = Page {
     pane: Pane::OtherApps,
     id: "crosslink",
-    title: "Crosslink",
+    title: "Other Apps",
     icon: "verso-crosslink-symbolic",
     groups: &[
         Group { title: None, description: None, rows: &[Row { key: "crosslink.enabled", title: "Immich Crosslink", subtitle: None, inner: None }], apps: false },
@@ -81,40 +89,47 @@ const CROSSLINK: Page = Page {
             ],
             apps: true,
         },
+        verso_desktop::preferences::WEB_APP_GROUP,
     ],
 };
 
-/// Crosslink in Verso's Flatpak: the switch, and what a sandbox offers. It announces Verso Gallery with the entry it
+/// Other Apps in Verso's Flatpak: the switch, and what a sandbox offers. It announces Verso Gallery with the entry it
 /// exports, and cannot list the other apps.
 const CROSSLINK_SANDBOXED: Page = Page {
     pane: Pane::OtherApps,
     id: "crosslink",
-    title: "Crosslink",
+    title: "Other Apps",
     icon: "verso-crosslink-symbolic",
-    groups: &[Group {
-        title: None,
-        description: Some("Verso takes part as Verso Gallery. Show in offers Show in Another App…, where you choose the app, as this version of Verso cannot list the apps that take part."),
-        rows: &[Row { key: "crosslink.enabled", title: "Immich Crosslink", subtitle: None, inner: None }],
-        apps: false,
-    }],
+    groups: &[
+        Group {
+            title: None,
+            description: Some("Verso takes part as Verso Gallery. Show in offers Show in Another App…, where you choose the app, as this version of Verso cannot list the apps that take part."),
+            rows: &[Row { key: "crosslink.enabled", title: "Immich Crosslink", subtitle: None, inner: None }],
+            apps: false,
+        },
+        verso_desktop::preferences::WEB_APP_GROUP,
+    ],
 };
 
-/// Crosslink in Verso's AppImage: the switch, and the other apps that take part. Verso takes no part itself: an entry
+/// Other Apps in Verso's AppImage: the switch, and the other apps that take part. Verso takes no part itself: an entry
 /// announcing it would name a program in a mount that goes.
 const CROSSLINK_APPIMAGE: Page = Page {
     pane: Pane::OtherApps,
     id: "crosslink",
-    title: "Crosslink",
+    title: "Other Apps",
     icon: "verso-crosslink-symbolic",
-    groups: &[Group {
-        title: None,
-        description: Some("Show in offers the apps that take part. This version of Verso takes no part itself: it runs from a file that may move, so it cannot announce itself to them."),
-        rows: &[Row { key: "crosslink.enabled", title: "Immich Crosslink", subtitle: None, inner: None }],
-        apps: true,
-    }],
+    groups: &[
+        Group {
+            title: None,
+            description: Some("Show in offers the apps that take part. This version of Verso takes no part itself: it runs from a file that may move, so it cannot announce itself to them."),
+            rows: &[Row { key: "crosslink.enabled", title: "Immich Crosslink", subtitle: None, inner: None }],
+            apps: true,
+        },
+        verso_desktop::preferences::WEB_APP_GROUP,
+    ],
 };
 
-/// Crosslink's page, as this build of Verso has it.
+/// Other Apps' page, as this build of Verso has it.
 fn crosslink_page() -> &'static Page {
     let product = verso_core::product::current();
     if product.sandboxed {
@@ -126,10 +141,19 @@ fn crosslink_page() -> &'static Page {
     }
 }
 
-/// The drive's own pages, under Verso Drive: its General is Drive here, beside Verso's General; Other Apps is Verso's
-/// Crosslink, above.
+/// The drive's own General page, Drive here, beside Verso's General: the drive and its storage. Updates is Verso's, on
+/// Verso's General page.
+const DRIVE_GENERAL: Page = Page {
+    pane: Pane::General,
+    id: "general",
+    title: "General",
+    icon: "preferences-system-symbolic",
+    groups: &[verso_desktop::preferences::DRIVE_GROUP, verso_desktop::preferences::STORAGE_GROUP],
+};
+
+/// The drive's own pages, under Verso Drive: its General (Drive) and Folders. Its Other Apps is Verso's, above.
 fn drive_pages() -> impl Iterator<Item = &'static Page> {
-    verso_desktop::preferences::PAGES.iter().filter(|page| page.id != "other-apps")
+    std::iter::once(&DRIVE_GENERAL).chain(verso_desktop::preferences::PAGES.iter().filter(|page| page.id == "folders"))
 }
 
 /// Verso Drive's own page (its switch, whether it is mounted, Mount, Unmount and Open) shows the drive as Files and the
@@ -142,8 +166,9 @@ fn entries(admin: bool) -> Vec<Entry> {
     let mut entries = vec![
         Entry { id: "account", title: tr("Account"), icon: "avatar-default-symbolic", heading: None },
         Entry { id: GENERAL.id, title: tr(GENERAL.title), icon: GENERAL.icon, heading: None },
+        Entry { id: APPEARANCE.id, title: tr(APPEARANCE.title), icon: APPEARANCE.icon, heading: None },
+        Entry { id: "features", title: tr("Immich Features"), icon: "application-x-addon-symbolic", heading: None },
         Entry { id: CROSSLINK.id, title: tr(CROSSLINK.title), icon: CROSSLINK.icon, heading: None },
-        Entry { id: "features", title: tr("Features"), icon: "application-x-addon-symbolic", heading: None },
         // Without a drive, one page saying it is not there, under its own name.
         if !verso_core::product::current().drive {
             Entry { id: "drive", title: tr("Verso Drive"), icon: DRIVE_MARK, heading: None }
@@ -196,7 +221,11 @@ pub fn show(window: &Window, page: Option<&str>) {
     let content_toolbar = adw::ToolbarView::new();
     content_toolbar.add_top_bar(&adw::HeaderBar::new());
     content_toolbar.set_content(Some(&pages));
-    let content = adw::NavigationPage::builder().title("").child(&content_toolbar).build();
+    // A page opens a level of its own (the account's devices) by pushing it here; another page chosen goes back.
+    let shown_page = adw::NavigationPage::builder().title("").tag(SHOWN_PAGE).child(&content_toolbar).build();
+    let levels = adw::NavigationView::new();
+    levels.add(&shown_page);
+    let content = adw::NavigationPage::builder().title("").child(&levels).build();
     let split = adw::NavigationSplitView::builder().sidebar(&sidebar).content(&content).min_sidebar_width(200.0).max_sidebar_width(260.0).build();
     let preferences = adw::Window::builder().title(tr("Preferences")).default_width(920).default_height(680).transient_for(window).content(&split).build();
     let narrow = adw::Breakpoint::new(adw::BreakpointCondition::parse("max-width: 560sp").expect("a valid condition"));
@@ -220,8 +249,12 @@ pub fn show(window: &Window, page: Option<&str>) {
         }),
     };
     let (weak_window, weak_pages, weak_content, weak_split, settings_changed) = (window.downgrade(), pages.downgrade(), content.downgrade(), split.downgrade(), changed.clone());
+    let (weak_levels, weak_shown_page) = (levels.downgrade(), shown_page.downgrade());
     list.connect_row_selected(move |_, row| {
         let (Some(row), Some(window), Some(pages), Some(content), Some(split)) = (row, weak_window.upgrade(), weak_pages.upgrade(), weak_content.upgrade(), weak_split.upgrade()) else { return };
+        if let Some(levels) = weak_levels.upgrade() {
+            levels.pop_to_tag(SHOWN_PAGE);
+        }
         let id = row.widget_name().to_string();
         // Leaving a drive page where something changed: the daemon reads its settings again.
         if *shown.borrow() != id && settings_changed.replace(false) {
@@ -238,14 +271,18 @@ pub fn show(window: &Window, page: Option<&str>) {
             "drive" if !verso_core::product::current().drive => drive_unavailable_page().upcast(),
             "drive" => drive_page(&window).upcast(),
             "admin" => crate::admin::admin_preferences(&window).upcast(),
-            other => match drive_pages().chain([&GENERAL, crosslink_page()]).find(|page| page.id == other) {
+            other => match drive_pages().chain([&GENERAL, &APPEARANCE, crosslink_page()]).find(|page| page.id == other) {
                 Some(layout) => crate::drive_preferences::page(layout, &context, window.upcast_ref()).upcast(),
                 None => return,
             },
         };
         pages.add_named(&drawn, Some(&id));
         pages.set_visible_child_name(&id);
-        content.set_title(&entries(true).iter().find(|entry| entry.id == id).map_or(String::new(), |entry| entry.title.to_owned()));
+        let title = entries(true).iter().find(|entry| entry.id == id).map_or(String::new(), |entry| entry.title.to_owned());
+        content.set_title(&title);
+        if let Some(shown_page) = weak_shown_page.upgrade() {
+            shown_page.set_title(&title);
+        }
         split.set_show_content(true);
     });
     preferences.connect_close_request(move |_| {
@@ -258,6 +295,9 @@ pub fn show(window: &Window, page: Option<&str>) {
     select(&preferences, page.unwrap_or("account"));
     preferences.present();
 }
+
+/// The tag of the content side's first level, the page chosen in the sidebar.
+const SHOWN_PAGE: &str = "shown";
 
 /// Open one of the window's pages, by its id.
 fn select(preferences: &adw::Window, id: &str) {
@@ -503,8 +543,8 @@ fn account_page(window: &Window) -> adw::PreferencesPage {
     page.add(&crate::account_settings::profile_group(window));
     if window.session().is_some_and(|session| !session.connection.with_api_key) {
         page.add(&crate::account_settings::password_group(window));
-        page.add(&devices_group(window));
         page.add(&keys_group(window));
+        page.add(&devices_group(window));
     }
     let sign_out_group = adw::PreferencesGroup::new();
     // Without a drive there is none to take away.
@@ -560,40 +600,99 @@ fn trusted_certificate_row(window: &Window, certificate: immich_api::Certificate
     row
 }
 
-/// The devices signed in to the account, and signing the others out.
+/// The devices signed in to the account: one row saying how many, which opens them on a level of their own, as an
+/// account may be signed in on hundreds.
 fn devices_group(window: &Window) -> adw::PreferencesGroup {
-    let group = adw::PreferencesGroup::builder().title(tr("Devices")).description(tr("Where this account is signed in.")).build();
+    let group = adw::PreferencesGroup::new();
+    let row = adw::ActionRow::builder().title(tr("Devices")).subtitle(tr("Where this account is signed in.")).activatable(true).build();
+    row.add_suffix(&gtk::Image::from_icon_name("go-next-symbolic"));
+    group.add(&row);
+    let weak_window = window.downgrade();
+    row.connect_activated(move |row| {
+        let (Some(window), Some(levels)) = (weak_window.upgrade(), row.ancestor(adw::NavigationView::static_type()).and_downcast::<adw::NavigationView>()) else { return };
+        levels.push(&devices_page(&window, row));
+    });
+    let Some(session) = window.session() else { return group };
+    count_devices(&session.connection.client, &row);
+    group
+}
+
+/// How many devices are signed in, as the Devices row's subtitle.
+fn count_devices(client: &immich_api::Client, row: &adw::ActionRow) {
+    let client = client.clone();
+    let weak_row = row.downgrade();
+    crate::tasks::run(async move { client.sessions().await.map_err(|error| verso_desktop::errors::said(&error)) }, move |outcome| {
+        let Some(row) = weak_row.upgrade() else { return };
+        match outcome {
+            Ok(sessions) => row.set_subtitle(&tr("{count} signed in").replace("{count}", &sessions.len().to_string())),
+            // A server without the sessions endpoint has no devices to show.
+            Err(_) => row.set_visible(false),
+        }
+    });
+}
+
+/// The devices' own level: each device signed in, the newest first, and signing the others out.
+fn devices_page(window: &Window, count_row: &adw::ActionRow) -> adw::NavigationPage {
+    let group = adw::PreferencesGroup::builder().description(tr("Where this account is signed in.")).build();
     let others = gtk::Button::builder().label(tr("Sign Out Others…")).valign(gtk::Align::Center).css_classes(["flat"]).build();
     group.set_header_suffix(Some(&others));
-    let weak_window = window.downgrade();
+    let preferences_page = adw::PreferencesPage::new();
+    preferences_page.add(&group);
+    let toolbar = adw::ToolbarView::new();
+    toolbar.add_top_bar(&adw::HeaderBar::new());
+    toolbar.set_content(Some(&preferences_page));
+    let level = adw::NavigationPage::builder().title(tr("Devices")).child(&toolbar).build();
+    let rows: Rc<std::cell::RefCell<Vec<adw::ActionRow>>> = Rc::default();
+    let Some(session) = window.session() else { return level };
+    let client = session.connection.client.clone();
+    let fill = {
+        let (client, weak_group, rows) = (client.clone(), group.downgrade(), rows.clone());
+        Rc::new(move || {
+            let (client, weak_group, rows) = (client.clone(), weak_group.clone(), rows.clone());
+            crate::tasks::run(async move { client.sessions().await.map_err(|error| verso_desktop::errors::said(&error)) }, move |outcome| {
+                let Some(group) = weak_group.upgrade() else { return };
+                for row in rows.borrow_mut().drain(..) {
+                    group.remove(&row);
+                }
+                let mut sessions = match outcome {
+                    Ok(sessions) => sessions,
+                    Err(message) => return group.set_description(Some(&message)),
+                };
+                sessions.sort_by_key(|session| std::cmp::Reverse(session.updated_at));
+                for device in &sessions {
+                    let name = [device.device_os.as_str(), device.device_type.as_str()].into_iter().filter(|part| !part.is_empty()).collect::<Vec<_>>().join(" · ");
+                    let mut line = verso_desktop::text::taken(device.updated_at.naive_utc());
+                    if device.current {
+                        line = format!("{} · {line}", tr("This app"));
+                    }
+                    let row = adw::ActionRow::builder().title(glib::markup_escape_text(if name.is_empty() { tr("A device") } else { &name })).subtitle(line).build();
+                    group.add(&row);
+                    rows.borrow_mut().push(row);
+                }
+            });
+        })
+    };
+    fill();
+    let (weak_window, weak_count_row) = (window.downgrade(), count_row.downgrade());
     others.connect_clicked(move |_| {
         let Some(window) = weak_window.upgrade() else { return };
-        let shown = window.clone();
+        let (shown, fill, weak_count_row) = (window.clone(), fill.clone(), weak_count_row.clone());
         crate::dialogs::confirm(&window, tr("Sign Out the Other Devices?"), tr("Every other app and browser signed in to this account signs out. This one stays signed in."), tr("Sign Out Others"), true, move || {
             let Some(session) = shown.session() else { return };
-            let (client, done) = (session.connection.client.clone(), shown.clone());
+            let (client, done, fill, weak_count_row) = (session.connection.client.clone(), shown.clone(), fill.clone(), weak_count_row.clone());
             crate::tasks::run(async move { client.delete_other_sessions().await.map_err(|error| verso_desktop::errors::said(&error)) }, move |outcome| {
+                let signed_out = outcome.is_ok();
                 done.toast(&outcome.map(|()| tr("The other devices are signed out").to_owned()).unwrap_or_else(|message| message));
+                if signed_out {
+                    fill();
+                    if let (Some(row), Some(session)) = (weak_count_row.upgrade(), done.session()) {
+                        count_devices(&session.connection.client, &row);
+                    }
+                }
             });
         });
     });
-    let Some(session) = window.session() else { return group };
-    let client = session.connection.client.clone();
-    let weak_group = group.downgrade();
-    crate::tasks::run(async move { client.sessions().await.map_err(|error| verso_desktop::errors::said(&error)) }, move |outcome| {
-        let Some(group) = weak_group.upgrade() else { return };
-        let Ok(mut sessions) = outcome else { return group.set_visible(false) };
-        sessions.sort_by_key(|session| std::cmp::Reverse(session.updated_at));
-        for device in sessions.iter().take(20) {
-            let name = [device.device_os.as_str(), device.device_type.as_str()].into_iter().filter(|part| !part.is_empty()).collect::<Vec<_>>().join(" · ");
-            let mut line = verso_desktop::text::taken(device.updated_at.naive_utc());
-            if device.current {
-                line = format!("{} · {line}", tr("This app"));
-            }
-            group.add(&adw::ActionRow::builder().title(glib::markup_escape_text(if name.is_empty() { tr("A device") } else { &name })).subtitle(line).build());
-        }
-    });
-    group
+    level
 }
 
 /// The account's API keys: deleting one, and making one, whose secret shows once.
