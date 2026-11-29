@@ -244,6 +244,8 @@ pub fn title(setting: &Setting) -> &'static str {
         "crosslink.enabled" => return "Immich Crosslink",
         "crosslink.gallery" => return verso_linux::participants::GALLERY.name,
         "crosslink.drive" => return verso_linux::participants::DRIVE.name,
+        // Verso's General, under Photo Grid.
+        "grid.tags" => return tr("Show Tags on Photos"),
         // Verso's General, under Top Bar Icon.
         "tray.double_click" => return tr("Double-Click Opens"),
         "tray.colour" => return tr("Colour"),
@@ -359,6 +361,10 @@ pub fn change(key: &str, value: &str) -> Result<bool, String> {
         std::thread::spawn(move || {
             let _ = std::process::Command::new("systemctl").args(["--user", verb, &verso_linux::service::user_service()]).status();
         });
+        return Ok(false);
+    }
+    // The window's own, read as its grids are drawn: the service needs nothing.
+    if key == "grid.tags" {
         return Ok(false);
     }
     // The top bar icon's settings are read as they are needed, without a restart; its colour is drawn again at once.

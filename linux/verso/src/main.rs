@@ -42,6 +42,7 @@ mod sharing;
 mod similar;
 mod slideshow;
 mod stacks;
+mod tag_marks;
 mod tasks;
 mod upgrade;
 mod textures;

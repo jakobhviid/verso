@@ -120,12 +120,12 @@ msgid "Files not uploaded: {count}"
 msgstr "பதிவேற்றப்படாத கோப்புகள்: {count}"
 
 #: linux/verso-linux/src/folders.rs:213
-#: shared/verso-core/src/settings.rs:232
+#: shared/verso-core/src/settings.rs:234
 msgid "Make Albums"
 msgstr "ஆல்பங்களை உருவாக்கு"
 
 #: linux/verso-linux/src/folders.rs:213
-#: shared/verso-core/src/settings.rs:231
+#: shared/verso-core/src/settings.rs:233
 msgid "Timeline Only"
 msgstr "காலவரிசை மட்டும்"
 
@@ -206,7 +206,7 @@ msgid "{drive} cannot open “{name}”"
 msgstr "{drive} ஆல் “{name}”-ஐத் திறக்க முடியவில்லை"
 
 #: linux/verso-linux/src/notify.rs:73
-#: shared/verso-core/src/settings.rs:253
+#: shared/verso-core/src/settings.rs:255
 msgid "Verso Drive"
 msgstr "Verso Drive"
 
@@ -281,19 +281,19 @@ msgstr "வெளியேறு…"
 msgid "Quit {app}"
 msgstr "{app}-ஐ மூடு"
 
-#: linux/verso-linux/src/updates.rs:63
+#: linux/verso-linux/src/updates.rs:116
 msgid "{app} is up to date"
 msgstr ""
 
-#: linux/verso-linux/src/updates.rs:64
+#: linux/verso-linux/src/updates.rs:117
 msgid "{version} is the newest version."
 msgstr ""
 
-#: linux/verso-linux/src/updates.rs:75
+#: linux/verso-linux/src/updates.rs:128
 msgid "{app} {version} is available"
 msgstr "{app} {version} கிடைக்கிறது"
 
-#: linux/verso-linux/src/updates.rs:76
+#: linux/verso-linux/src/updates.rs:129
 msgid "Get it from jakob.hviid.phd/verso."
 msgstr "jakob.hviid.phd/verso இலிருந்து பதிவிறக்கவும்."
 
@@ -326,23 +326,27 @@ msgid "Other apps can show them in Files, while the drive is on."
 msgstr "டிரைவ் இயக்கத்தில் இருக்கும்போது, பிற பயன்பாடுகள் அவற்றைக் கோப்புகள் பயன்பாட்டில் காட்டலாம்."
 
 #: linux/verso-desktop/src/preferences.rs:248
+msgid "Show Tags on Photos"
+msgstr ""
+
+#: linux/verso-desktop/src/preferences.rs:250
 msgid "Double-Click Opens"
 msgstr "இருமுறை கிளிக் செய்தால் திறப்பது"
 
-#: linux/verso-desktop/src/preferences.rs:249
-#: linux/verso/src/drive_preferences.rs:185
-#: linux/verso/src/drive_preferences.rs:214
+#: linux/verso-desktop/src/preferences.rs:251
+#: linux/verso/src/drive_preferences.rs:194
+#: linux/verso/src/drive_preferences.rs:223
 msgid "Colour"
 msgstr "வண்ணம்"
 
-#: linux/verso-desktop/src/preferences.rs:251
+#: linux/verso-desktop/src/preferences.rs:253
 #: linux/verso-desktop/src/preferences.rs:50
 #: linux/verso-desktop/src/preferences.rs:50
 #: linux/verso-desktop/src/preferences.rs:50
 msgid "Light Style"
 msgstr "வெளிர் பாணி"
 
-#: linux/verso-desktop/src/preferences.rs:252
+#: linux/verso-desktop/src/preferences.rs:254
 #: linux/verso-desktop/src/preferences.rs:50
 #: linux/verso-desktop/src/preferences.rs:50
 msgid "Dark Style"
@@ -662,60 +666,60 @@ msgstr "உள்நுழையும்போது மவுண்ட் ச�
 msgid "Bookmark Instead of Drive"
 msgstr "டிரைவுக்குப் பதிலாகப் புக்மார்க்"
 
-#: linux/verso/src/drive_preferences.rs:182
+#: linux/verso/src/drive_preferences.rs:191
 msgid "{picture}, {paper}, {lens}"
 msgstr "{picture}, {paper}, {lens}"
 
-#: linux/verso/src/drive_preferences.rs:184
-#: linux/verso/src/drive_preferences.rs:211
+#: linux/verso/src/drive_preferences.rs:193
+#: linux/verso/src/drive_preferences.rs:220
 msgid "Night"
 msgstr "இரவு"
 
-#: linux/verso/src/drive_preferences.rs:184
-#: linux/verso/src/drive_preferences.rs:211
+#: linux/verso/src/drive_preferences.rs:193
+#: linux/verso/src/drive_preferences.rs:220
 msgid "Day"
 msgstr "பகல்"
 
-#: linux/verso/src/drive_preferences.rs:185
-#: linux/verso/src/drive_preferences.rs:214
+#: linux/verso/src/drive_preferences.rs:194
+#: linux/verso/src/drive_preferences.rs:223
 msgid "Graphite"
 msgstr "கிராஃபைட்"
 
-#: linux/verso/src/drive_preferences.rs:206
+#: linux/verso/src/drive_preferences.rs:215
 msgid "Picture"
 msgstr "படம்"
 
-#: linux/verso/src/drive_preferences.rs:212
-#: shared/verso-core/src/settings.rs:240
+#: linux/verso/src/drive_preferences.rs:221
+#: shared/verso-core/src/settings.rs:242
 msgid "Paper"
 msgstr "காகிதம்"
 
-#: linux/verso/src/drive_preferences.rs:215
+#: linux/verso/src/drive_preferences.rs:224
 msgid "Lens"
 msgstr "லென்ஸ்"
 
-#: linux/verso/src/drive_preferences.rs:330
-#: linux/verso/src/drive_preferences.rs:334
+#: linux/verso/src/drive_preferences.rs:339
+#: linux/verso/src/drive_preferences.rs:343
 msgid "Choose a Folder"
 msgstr "கோப்புறையைத் தேர்ந்தெடு"
 
-#: linux/verso/src/drive_preferences.rs:365
+#: linux/verso/src/drive_preferences.rs:374
 msgid "Learn More"
 msgstr "மேலும் அறிக"
 
-#: linux/verso/src/drive_preferences.rs:400
+#: linux/verso/src/drive_preferences.rs:409
 msgid "Not found"
 msgstr "கிடைக்கவில்லை"
 
-#: linux/verso/src/drive_preferences.rs:401
+#: linux/verso/src/drive_preferences.rs:410
 msgid "Forget"
 msgstr "மறந்துவிடு"
 
-#: linux/verso/src/drive_preferences.rs:428
+#: linux/verso/src/drive_preferences.rs:437
 msgid "No other app that takes part is installed."
 msgstr "பங்கேற்கும் வேறு பயன்பாடு எதுவும் நிறுவப்படவில்லை."
 
-#: linux/verso/src/drive_preferences.rs:429
+#: linux/verso/src/drive_preferences.rs:438
 msgid "Find Apps That Take Part"
 msgstr "பங்கேற்கும் பயன்பாடுகளைக் கண்டறி"
 
@@ -849,115 +853,119 @@ msgid "Refuse thumbnailer reads of originals"
 msgstr "அசல் கோப்புகளைச் சிறுபட உருவாக்கிகள் படிப்பதை மறு"
 
 #: shared/verso-core/src/settings.rs:137
+msgid "Verso's photo grids: a tag mark on each photo that carries one or more tags"
+msgstr ""
+
+#: shared/verso-core/src/settings.rs:138
 msgid "What a double click on Verso's top bar icon opens"
 msgstr "Verso-இன் மேல் பட்டி ஐகானை இருமுறை கிளிக் செய்தால் திறப்பது"
 
-#: shared/verso-core/src/settings.rs:138
+#: shared/verso-core/src/settings.rs:139
 msgid "Verso's top bar icon in colour: the lens's five colours, grey while the server cannot be reached"
 msgstr "Verso-இன் மேல் பட்டி ஐகான் வண்ணத்தில்: லென்ஸின் ஐந்து வண்ணங்கள், சேவையகத்தை அணுக முடியாதபோது சாம்பல் நிறம்"
 
-#: shared/verso-core/src/settings.rs:139
+#: shared/verso-core/src/settings.rs:140
 msgid "Verso's app icon in the light style: the picture on its print, its paper and its lens"
 msgstr "வெளிர் பாணியில் Verso-இன் பயன்பாட்டு ஐகான்: அதன் அச்சுப் படம், காகிதம், லென்ஸ்"
 
-#: shared/verso-core/src/settings.rs:140
+#: shared/verso-core/src/settings.rs:141
 msgid "Verso's app icon in the dark style: the picture on its print, its paper and its lens"
 msgstr "அடர் பாணியில் Verso-இன் பயன்பாட்டு ஐகான்: அதன் அச்சுப் படம், காகிதம், லென்ஸ்"
 
-#: shared/verso-core/src/settings.rs:141
+#: shared/verso-core/src/settings.rs:142
 msgid "Show what other apps link to (Immich Crosslink)"
 msgstr "பிற பயன்பாடுகள் இணைப்பதைக் காட்டு (Immich Crosslink)"
 
-#: shared/verso-core/src/settings.rs:142
+#: shared/verso-core/src/settings.rs:143
 msgid "Verso: take part as Verso Gallery, so other apps show items in it"
 msgstr "Verso: Verso Gallery-ஆகப் பங்கேற்று, பிற பயன்பாடுகள் அதில் உருப்படிகளைக் காட்ட அனுமதி"
 
-#: shared/verso-core/src/settings.rs:143
+#: shared/verso-core/src/settings.rs:144
 msgid "Verso: take part as Verso Drive, so other apps show items in Files while the drive is on"
 msgstr "Verso: Verso Drive-ஆகப் பங்கேற்று, டிரைவ் இயக்கத்தில் இருக்கும்போது பிற பயன்பாடுகள் கோப்புகள் பயன்பாட்டில் உருப்படிகளைக் காட்ட அனுமதி"
 
-#: shared/verso-core/src/settings.rs:144
+#: shared/verso-core/src/settings.rs:145
 msgid "Apps left out of Show in, by their desktop entry or bundle id, separated by ;"
 msgstr "\"காட்டு\" இலிருந்து விலக்கிய பயன்பாடுகள், டெஸ்க்டாப் உள்ளீடு அல்லது தொகுப்பு அடையாளத்தால், ; ஆல் பிரித்து"
 
-#: shared/verso-core/src/settings.rs:145
+#: shared/verso-core/src/settings.rs:146
 msgid "Tell me when a new version is out"
 msgstr "புதிய பதிப்பு வெளியானால் எனக்குத் தெரிவி"
 
-#: shared/verso-core/src/settings.rs:146
+#: shared/verso-core/src/settings.rs:147
 msgid "Headless only: a 0600 file holding the credential"
 msgstr "ஹெட்லெஸ் மட்டும்: அனுமதிச் சான்றைக் கொண்ட 0600 கோப்பு"
 
-#: shared/verso-core/src/settings.rs:222
+#: shared/verso-core/src/settings.rs:224
 msgid "Never"
 msgstr "ஒருபோதும் இல்லை"
 
-#: shared/verso-core/src/settings.rs:223
+#: shared/verso-core/src/settings.rs:225
 msgid "From 500 Items"
 msgstr "500 உருப்படிகளிலிருந்து"
 
-#: shared/verso-core/src/settings.rs:224
+#: shared/verso-core/src/settings.rs:226
 msgid "Always"
 msgstr "எப்போதும்"
 
-#: shared/verso-core/src/settings.rs:225
+#: shared/verso-core/src/settings.rs:227
 msgid "Year in the Name (2023 - Trip)"
 msgstr "பெயரில் ஆண்டு (2023 - பயணம்)"
 
-#: shared/verso-core/src/settings.rs:226
+#: shared/verso-core/src/settings.rs:228
 msgid "Year Folders (2023/Trip)"
 msgstr "ஆண்டுக் கோப்புறைகள் (2023/பயணம்)"
 
-#: shared/verso-core/src/settings.rs:227
+#: shared/verso-core/src/settings.rs:229
 msgid "Name Only (Trip)"
 msgstr "பெயர் மட்டும் (பயணம்)"
 
-#: shared/verso-core/src/settings.rs:228
+#: shared/verso-core/src/settings.rs:230
 msgid "Date and Time Taken"
 msgstr "எடுத்த தேதியும் நேரமும்"
 
-#: shared/verso-core/src/settings.rs:229
+#: shared/verso-core/src/settings.rs:231
 msgid "Original File Names"
 msgstr "அசல் கோப்புப் பெயர்கள்"
 
-#: shared/verso-core/src/settings.rs:230
+#: shared/verso-core/src/settings.rs:232
 msgid "Ask Each Time"
 msgstr "ஒவ்வொரு முறையும் கேள்"
 
-#: shared/verso-core/src/settings.rs:234
-#: shared/verso-core/src/settings.rs:254
+#: shared/verso-core/src/settings.rs:236
+#: shared/verso-core/src/settings.rs:256
 msgid "Verso"
 msgstr "Verso"
 
-#: shared/verso-core/src/settings.rs:235
+#: shared/verso-core/src/settings.rs:237
 msgid "Verso Drive in Files"
 msgstr "கோப்புகள் பயன்பாட்டில் Verso Drive"
 
-#: shared/verso-core/src/settings.rs:236
+#: shared/verso-core/src/settings.rs:238
 msgid "Preferences"
 msgstr "விருப்பங்கள்"
 
-#: shared/verso-core/src/settings.rs:237
+#: shared/verso-core/src/settings.rs:239
 msgid "Mist"
 msgstr "மூடுபனி"
 
-#: shared/verso-core/src/settings.rs:238
+#: shared/verso-core/src/settings.rs:240
 msgid "Sand"
 msgstr "மணல்"
 
-#: shared/verso-core/src/settings.rs:239
+#: shared/verso-core/src/settings.rs:241
 msgid "Dark"
 msgstr "அடர்"
 
-#: shared/verso-core/src/settings.rs:241
+#: shared/verso-core/src/settings.rs:243
 msgid "Frame"
 msgstr "சட்டகம்"
 
-#: shared/verso-core/src/settings.rs:242
+#: shared/verso-core/src/settings.rs:244
 msgid "Slate"
 msgstr "சிலேட்"
 
-#: shared/verso-core/src/settings.rs:243
+#: shared/verso-core/src/settings.rs:245
 msgid "Sky"
 msgstr "வானம்"
 

@@ -139,13 +139,24 @@ fn tag(window: &Window, ids: Vec<String>, adding: bool) {
         crate::dialogs::choose_item(&shown, title, tr("Search tags"), choices, move |tag_id, tag_name| {
             let Some(window) = weak.upgrade() else { return };
             let Some(session) = window.session() else { return };
-            let (client, ids, shown) = (session.connection.client.clone(), ids.clone(), window.clone());
+            let (client, ids, changed, shown) = (session.connection.client.clone(), ids.clone(), ids.clone(), window.clone());
             let count = ids.len() as u64;
             crate::tasks::run(
                 async move {
                     if adding { client.tag_assets(&tag_id, &ids).await } else { client.untag_assets(&tag_id, &ids).await }.map(|_| ()).map_err(|error| verso_desktop::errors::said(&error))
                 },
                 move |outcome| {
+                    // The tag mark: photos tagged wear it at once; one tag off may leave others, which the server knows.
+                    if outcome.is_ok() {
+                        if adding {
+                            if let Some(session) = shown.session() {
+                                session.tag_marks.add(&changed);
+                            }
+                            shown.redraw_grids();
+                        } else {
+                            shown.gather_tag_marks();
+                        }
+                    }
                     shown.toast(&match outcome {
                         Ok(()) if adding => tr("Tagged {items} “{tag}”").replace("{items}", &text::items(count)).replace("{tag}", &tag_name),
                         Ok(()) => tr("Took “{tag}” off {items}").replace("{items}", &text::items(count)).replace("{tag}", &tag_name),

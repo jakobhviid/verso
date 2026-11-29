@@ -179,7 +179,11 @@ pub fn tags_page(window: &Window) -> adw::NavigationPage {
             let Some(session) = window.session() else { return };
             let (client, id, shown, again) = (session.connection.client.clone(), tag.id.clone(), window.clone(), again.clone());
             crate::tasks::run(async move { client.delete_tag(&id).await.map_err(|error| verso_desktop::errors::said(&error)) }, move |outcome| match outcome {
-                Ok(()) => again(),
+                Ok(()) => {
+                    again();
+                    // Its photos may have no tag left: the tag mark is gathered again.
+                    shown.gather_tag_marks();
+                }
                 Err(message) => shown.toast(&message),
             });
         });

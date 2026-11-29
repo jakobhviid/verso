@@ -53,6 +53,7 @@ struct TimelineGrid: View {
     @AppStorage(GridZoom.storageKey) private var zoomLevel = GridZoom.defaultLevel
     @AppStorage(GridTile.aspectRatioKey) private var fitsWhole = false
     @AppStorage(DateScroller.shownKey) private var showsDateScroller = true
+    @AppStorage(TaggedPhotos.shownKey) private var showsTags = false
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @State private var layoutCache = TimelineLayoutCache()
     @State private var scroll = GridScrollState()
@@ -183,9 +184,13 @@ struct TimelineGrid: View {
         let isTimeline = model.showsSectionHeaders && layout.months.count >= 3
         // Changes as months and pages of photos load, so the days in view are said once their photos are known.
         let loadedPhotos = model.sections.reduce(0) { $0 + ($1.assets?.count ?? 0) }
+        // Show Tags on Photos: the account's photos with tags, which the tiles wear a tag by.
+        let taggedPhotos = actions.session.services.taggedPhotos
+        let tagged = showsTags ? taggedPhotos.snapshot : nil
         // What the tiles show beyond what they read from the model as they draw: a change draws the tiles in view again.
         var look = Hasher()
         look.combine(fitsWhole)
+        look.combine(tagged?.revision)
         look.combine(standIns)
         look.combine(phone.map(\.photo.gridID))
         look.combine(phone.map { $0.arrivedAsset != nil })
@@ -197,7 +202,7 @@ struct TimelineGrid: View {
             header: header,
             tile: { index in
                 AnyView(TimelineTile(model: model, layout: layout, index: index, metrics: metrics, actions: actions,
-                                     pipeline: pipeline, fitsWhole: fitsWhole, phone: phone, standIns: standIns,
+                                     pipeline: pipeline, fitsWhole: fitsWhole, tagged: tagged, phone: phone, standIns: standIns,
                                      phoneZoom: phoneZoom))
             },
             insets: safeArea,
@@ -217,12 +222,17 @@ struct TimelineGrid: View {
             sidewaysEnabled: isSelecting,
             onSidewaysDrag: { event in sidewaysDrag(event, layout: layout, metrics: metrics, rowCount: rowCount) },
             zoom: zoom(width: width),
-            refresh: { [model] in await model.reload() },
+            refresh: { [model] in
+                Task { await taggedPhotos.refresh() }
+                await model.reload()
+            },
             keys: isSelecting ? selectionKeys : nil
         )
         // The photos run on under the bars, which the collection view's insets keep them clear of at rest.
         .ignoresSafeArea(.container, edges: .vertical)
         .onGeometryChange(for: EdgeInsets.self) { $0.safeAreaInsets } action: { safeArea = $0 }
+        // Gathered once for the account as a grid shows with the mark on, or let go as it is switched off.
+        .task(id: showsTags) { await taggedPhotos.loadIfNeeded() }
         .onChange(of: loadedPhotos) {
             reportVisibleDates(layout: layout, metrics: metrics, rowCount: rowCount)
         }
@@ -548,6 +558,8 @@ struct TimelineTile: View {
     let actions: GridActions
     let pipeline: ImagePipeline
     let fitsWhole: Bool
+    /// Show Tags on Photos: the photos with tags; none while it is off.
+    let tagged: TaggedPhotos.Snapshot?
     let phone: [BackupLibraryTile]
     /// Immich's photos that just arrived from the phone, by asset, with their local identifiers: they show the phone's
     /// picture until their thumbnail comes.
@@ -602,7 +614,7 @@ struct TimelineTile: View {
         let square = GridTile(asset: asset, pipeline: pipeline, side: metrics.side,
                               isSelected: asset.map { model.selection.contains($0.id) } ?? false, isSelecting: isSelecting,
                               fitsWhole: fitsWhole, revision: actions.session.metadata.imageRevision,
-                              standIn: asset.flatMap { standIns[$0.id] })
+                              standIn: asset.flatMap { standIns[$0.id] }, isTagged: asset.map { tagged?.marks($0.id) == true } ?? false)
             .onAppear { model.cellAppeared(section: place.section, item: place.item) }
         if let asset {
             square

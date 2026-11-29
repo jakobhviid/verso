@@ -14,6 +14,8 @@ struct PhotoGridTileLook: Equatable {
     /// Assign Location: each photo's place at its foot, as on Linux: its city, "GPS" for coordinates without one, or
     /// "No GPS".
     var showsLocation = false
+    /// Show Tags on Photos: the photos with tags, whose tiles wear a tag after the favorite's heart; none while it is off.
+    var tagged: TaggedPhotos.Snapshot?
 }
 
 /// A tile's item in the collection view.
@@ -33,8 +35,8 @@ final class PhotoGridTileItem: NSCollectionViewItem {
 }
 
 /// One square of the Mac's photo grid: the thumbnail filling the square edge to edge, or whole inside it with rounded
-/// corners in the Aspect Ratio grid, its ThumbHash until the thumbnail comes, a favorite's heart, a stack's count, LIVE
-/// and a video's length at its foot on a soft shade, and the selection's frame and tint (a ring just outside a whole
+/// corners in the Aspect Ratio grid, its ThumbHash until the thumbnail comes, a favorite's heart, a tag, a stack's count,
+/// LIVE and a video's length at its foot on a soft shade, and the selection's frame and tint (a ring just outside a whole
 /// photo). Drawn in layers, so a tile shows the picture already in memory
 /// for its photo from its first frame, as the iPhone's tiles do (`GridTile.thumbnailAtHand`): no grey square flashes
 /// on a fast scroll or a zoom. Nothing fades in as it loads.
@@ -267,7 +269,7 @@ final class PhotoGridTileView: NSView {
     // MARK: Badges
 
     private func updateBadges() {
-        let content = asset.map(PhotoGridBadges.Content.init)
+        let content = asset.map { PhotoGridBadges.Content($0, tagged: look.tagged?.marks($0.id) == true) }
         if let content, content.isShown {
             let badges = self.badges ?? {
                 let view = PhotoGridBadges()
@@ -307,32 +309,36 @@ final class PhotoGridTileView: NSView {
     }
 }
 
-/// A tile's marks at its foot, as `ThumbnailCell`'s: a favorite's heart on a dark plate at the left; a stack's count,
-/// LIVE and a video's length and symbol at the right; white with a shadow over a shade that keeps them readable on snow
-/// and sky.
+/// A tile's marks at its foot, as `ThumbnailCell`'s: a favorite's heart, then a tag (Show Tags on Photos), each on a dark
+/// plate, at the left; a stack's count, LIVE and a video's length and symbol at the right; white with a shadow over a
+/// shade that keeps them readable on snow and sky.
 final class PhotoGridBadges: NSView {
     struct Content: Equatable {
         let favorite: Bool
+        let tagged: Bool
         let stack: Int?
         let live: Bool
         let duration: String?
         let video: Bool
 
-        init(_ asset: AssetItem) {
+        init(_ asset: AssetItem, tagged: Bool) {
             favorite = asset.isFavorite
+            self.tagged = tagged
             stack = asset.stackCount
             live = asset.livePhotoVideoID != nil
             video = asset.isVideo
             duration = asset.isVideo ? asset.durationMS.map(Duration.formatMilliseconds) : nil
         }
 
-        var isShown: Bool { favorite || stack != nil || live || video }
+        var isShown: Bool { favorite || tagged || stack != nil || live || video }
     }
 
     private let shade = PhotoGridShade()
     private let marks = NSView()
     private let heartPlate = NSView()
     private let heart = PhotoGridBadges.symbol("heart.fill")
+    private let tagPlate = NSView()
+    private let tagSymbol = PhotoGridBadges.symbol("tag.fill")
     private let stackSymbol = PhotoGridBadges.symbol("square.stack.3d.up.fill")
     private let stackCount = PhotoGridBadges.label(monospaced: false)
     private let liveSymbol = PhotoGridBadges.symbol("livephoto")
@@ -368,11 +374,13 @@ final class PhotoGridBadges: NSView {
         shadow.shadowBlurRadius = 2
         shadow.shadowOffset = .zero
         marks.shadow = shadow
-        heartPlate.wantsLayer = true
-        heartPlate.layer?.backgroundColor = NSColor.black.withAlphaComponent(0.45).cgColor
-        heartPlate.layer?.cornerRadius = 4
-        heartPlate.addSubview(heart)
-        for view in [heartPlate, stackSymbol, stackCount, liveSymbol, durationLabel, videoSymbol] { marks.addSubview(view) }
+        for (plate, symbol) in [(heartPlate, heart), (tagPlate, tagSymbol)] {
+            plate.wantsLayer = true
+            plate.layer?.backgroundColor = NSColor.black.withAlphaComponent(0.45).cgColor
+            plate.layer?.cornerRadius = 4
+            plate.addSubview(symbol)
+        }
+        for view in [heartPlate, tagPlate, stackSymbol, stackCount, liveSymbol, durationLabel, videoSymbol] { marks.addSubview(view) }
     }
 
     required init?(coder: NSCoder) { nil }
@@ -392,6 +400,7 @@ final class PhotoGridBadges: NSView {
         guard content != self.content else { return }
         self.content = content
         heartPlate.isHidden = !content.favorite
+        tagPlate.isHidden = !content.tagged
         stackSymbol.isHidden = content.stack == nil
         stackCount.isHidden = content.stack == nil
         stackCount.stringValue = content.stack.map { "\($0)" } ?? ""
@@ -413,10 +422,13 @@ final class PhotoGridBadges: NSView {
             view.frame = CGRect(x: x, y: (middle - size.height / 2).rounded(), width: size.width, height: size.height)
             return size.width
         }
-        if !heartPlate.isHidden {
-            let size = heart.fittingSize
-            heartPlate.frame = CGRect(x: 6, y: (middle - size.height / 2 - 3).rounded(), width: size.width + 6, height: size.height + 6)
-            heart.frame = CGRect(x: 3, y: 3, width: size.width, height: size.height)
+        // From the left edge in: the heart, then the tag, each on its plate, 4 points apart.
+        var left: CGFloat = 6
+        for (plate, symbol) in [(heartPlate, heart), (tagPlate, tagSymbol)] where !plate.isHidden {
+            let size = symbol.fittingSize
+            plate.frame = CGRect(x: left, y: (middle - size.height / 2 - 3).rounded(), width: size.width + 6, height: size.height + 6)
+            symbol.frame = CGRect(x: 3, y: 3, width: size.width, height: size.height)
+            left += size.width + 6 + 4
         }
         // From the right edge in: the video's symbol and length, LIVE, then the stack's count and symbol.
         // Each with the room before the next one to its left: 4 points between marks, 3 inside the stack's label.

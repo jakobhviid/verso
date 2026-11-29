@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">
+  <!-- A photo that has tags (its mark in the grid): a tag, its point to the upper left. Drawn by sources/tag.py. -->
+  <path fill="#000000" fill-rule="evenodd" d="M2.68 2.68 L8.336 2.962 L14.347 8.973 A1.5 1.5 0 0 1 14.347 11.094 L11.094 14.347 A1.5 1.5 0 0 1 8.973 14.347 L2.962 8.336 Z M6.425 5.225 A1.2 1.2 0 1 0 4.025 5.225 A1.2 1.2 0 1 0 6.425 5.225 Z"/>
+</svg>

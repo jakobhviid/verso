@@ -1503,6 +1503,12 @@ impl ApiConnection {
         on_runtime(async move { Ok(client.tags().await.map_err(refused)?.into_iter().map(GalleryTag::from).collect()) }).await
     }
 
+    /// The ids of the account's photos that carry one or more tags, for the grids' tag mark (`verso_core::tagged`).
+    pub async fn tagged_asset_ids(&self) -> Result<Vec<String>, BridgeError> {
+        let client = self.client.clone();
+        on_runtime(async move { Ok(verso_core::tagged::tagged_photos(&client).await.map_err(refused)?.into_iter().collect()) }).await
+    }
+
     pub async fn map_markers(&self, query: GalleryMapQuery) -> Result<Vec<GalleryMarker>, BridgeError> {
         let client = self.client.clone();
         on_runtime(async move {

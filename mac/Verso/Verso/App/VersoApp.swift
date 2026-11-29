@@ -359,6 +359,7 @@ struct AppCommands: Commands {
                 if let session = session {
                     session.metadata.revision += 1
                     session.invalidateGrids()
+                    Task { await session.services.taggedPhotos.refresh() }
                 }
                 if let grid { Task { await grid.reload() } }
             }

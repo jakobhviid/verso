@@ -371,6 +371,10 @@ extension CoreConnection {
             .map { ExploreTag(id: $0.id, name: $0.name, value: $0.value, color: $0.color, parentId: $0.parentId) }
     }
 
+    func taggedAssetIDs() async throws -> [String]? {
+        try await asClientErrors { try await galleryTaggedAssetIds() }
+    }
+
     func exploreMarkers(favorites: Bool, archived: Bool, partners: Bool, after: Date?, before: Date?) async throws -> [ExploreMarker]? {
         let query = GalleryMapQuery(favoritesOnly: favorites, archived: archived, withPartners: partners,
                                     after: after.map { $0.ISO8601Format() }, before: before.map { $0.ISO8601Format() })

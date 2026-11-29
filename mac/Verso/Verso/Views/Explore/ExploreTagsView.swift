@@ -47,7 +47,14 @@ struct ExploreTagsView: View {
         .confirmationDialog("Delete tag \(deleting?.value ?? "") and its child tags?", isPresented: Binding(get: { deleting != nil }, set: { if !$0 { deleting = nil } }), titleVisibility: .visible) {
             Button("Delete Tag", role: .destructive) {
                 guard let tag = deleting else { return }
-                Task { do { try await session.client.exploreDeleteTag(tag.id); await reload() } catch { self.error = error.localizedDescription } }
+                Task {
+                    do {
+                        try await session.client.exploreDeleteTag(tag.id)
+                        await reload()
+                        // Its photos may have no tag left: the tag mark is gathered again.
+                        await session.services.taggedPhotos.refresh()
+                    } catch { self.error = error.localizedDescription }
+                }
             }
         } message: { Text("Photos are kept. Tag assignments are removed.") }
         .alert("Tags", isPresented: Binding(get: { error != nil }, set: { if !$0 { error = nil } })) { Button("OK") {} } message: { Text(error ?? "") }

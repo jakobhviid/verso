@@ -6,6 +6,37 @@ extension ImmichClient {
         if let typed = try await Self.core?(apiURL, credential)?.exploreTags() { return typed }
         return try await get("tags")
     }
+    /// The ids of the account's photos that have one or more tags, for the grids' tag mark (`verso_core::tagged`): one
+    /// metadata search for each thousand of them, read for their ids alone.
+    func taggedAssetIDs() async throws -> [String] {
+        if let typed = try await Self.core?(apiURL, credential)?.taggedAssetIDs() { return typed }
+        // The same search in the filter dialect, which alone knows `hasTags`; `trashedAt` null leaves the trash out.
+        struct Body: Encodable {
+            let filter: [String: [String: Bool?]] = ["trashedAt": ["eq": nil], "hasTags": ["eq": true]]
+            let size = 1000
+            let withExif = false
+            var cursor: String?
+        }
+        struct Page: Decodable {
+            struct Assets: Decodable {
+                struct Item: Decodable { let id: String }
+                let items: [Item]
+                var nextCursor: String?
+            }
+            let assets: Assets
+        }
+        var ids: [String] = []
+        var body = Body()
+        var cursors: Set<String> = []
+        repeat {
+            let page: Page = try await send("POST", "search/metadata", body: body)
+            ids += page.assets.items.map(\.id)
+            body.cursor = page.assets.nextCursor.flatMap { $0.isEmpty ? nil : $0 }
+            // A cursor that repeats ends the paging rather than looping.
+            if let cursor = body.cursor, !cursors.insert(cursor).inserted { break }
+        } while body.cursor != nil
+        return ids
+    }
     func exploreCities() async throws -> [AssetResponse] {
         if let typed = try await Self.core?(apiURL, credential)?.exploreCities() { return typed }
         return try await get("search/cities")
