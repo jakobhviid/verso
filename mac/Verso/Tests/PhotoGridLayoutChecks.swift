@@ -278,8 +278,54 @@ private func onScreen(_ view: CGRect, _ arithmetic: CGRect, scale: CGFloat) -> B
         print("Photo grid pinch checks passed: the next size and the picture magnified where the transition puts them")
     }
 
+    /// The picture fades only where the next size's rows lie under it: zooming in, they start narrower than the view, and
+    /// the picture stays whole at the sides until they reach them, at the end of the way.
+    static func pictureMask() {
+        let width: CGFloat = 800
+        for (fromPitch, toPitch) in [(CGFloat(100), CGFloat(150)), (150, 100)] {
+            for progress in [CGFloat(0), 0.3, 0.75, 1] {
+                let transition = GridZoomTransition(fromLevel: 0, toLevel: 1, fromPitch: fromPitch, toPitch: toPitch, fromOffset: 1_200,
+                                                    toOffset: 1_830, fromAnchor: CGPoint(x: 220, y: 260),
+                                                    toAnchor: CGPoint(x: 330, y: 240), progress: progress)
+                let span = transition.nextSpan(width: width)
+                let zoomingIn = toPitch > fromPitch
+                if progress == 1 {
+                    precondition(close(span.minX, 0) && close(span.maxX, width), "At the end the next size's rows fill the view: \(span)")
+                } else if zoomingIn {
+                    precondition(span.minX > -0.01 && span.maxX < width - 1, "Zooming in, the next size's rows start narrower: \(span)")
+                } else {
+                    precondition(span.minX < 0 && span.maxX > width, "Zooming out, they reach past the view: \(span)")
+                }
+                let mask = GridPictureMask()
+                let faded = 1 - progress
+                mask.show(in: CGRect(x: 0, y: 0, width: width, height: 600), minX: span.minX, maxX: span.maxX, alpha: faded)
+                let locations = (mask.locations ?? []).map { CGFloat($0.doubleValue) }
+                let alphas = (mask.colors as? [CGColor] ?? []).map { $0.alpha }
+                precondition(locations.count == alphas.count && locations.first == 0 && locations.last == 1
+                             && zip(locations, locations.dropFirst()).allSatisfy { $0 <= $1 }, "The mask's stops are in order: \(locations)")
+                // Where the rows lie the picture is as faded as the way is far; beyond them, whole.
+                func alpha(at x: CGFloat) -> CGFloat {
+                    let place = x / width
+                    guard let after = locations.firstIndex(where: { $0 >= place }) else { return alphas.last ?? 0 }
+                    guard after > 0, locations[after] > locations[after - 1] else { return alphas[after] }
+                    let share = (place - locations[after - 1]) / (locations[after] - locations[after - 1])
+                    return alphas[after - 1] + (alphas[after] - alphas[after - 1]) * share
+                }
+                precondition(close(alpha(at: (max(span.minX, 0) + min(span.maxX, width)) / 2), faded), "Faded where the rows lie")
+                if zoomingIn && progress < 1 {
+                    precondition(span.minX < 1 || close(alpha(at: span.minX / 2), 1), "Whole at the left the rows do not reach")
+                    precondition(close(alpha(at: (span.maxX + width) / 2), 1), "Whole at the right the rows do not reach")
+                } else {
+                    precondition(close(alpha(at: 1), faded) && close(alpha(at: width - 1), faded), "Faded across where the rows reach")
+                }
+            }
+        }
+        print("Photo grid pinch checks passed: the picture stays whole at the sides the next size has not reached")
+    }
+
     static func main() {
         geometry()
+        pictureMask()
         MainActor.assumeIsolated {
             collectionView()
             magnified()

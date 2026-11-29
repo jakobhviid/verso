@@ -3058,8 +3058,12 @@ about the photo under them, and each square fades from its photo at the level sh
   squares are made the same size and laid on each other at the photo under the fingers, making one grid that scales
   with them and slides that photo from its place at one level to its place at the next. The next level's tiles are the
   grid's own, under a picture of the level shown (a snapshot of each tile) that scales with them and fades, so where
-  the picture has shrunk from the edges the next level's photos already fill the squares. The header (an album's
-  details) goes to its place at its own size. The view does not scroll until the grid arrives, then takes the scroll
+  the picture has shrunk from the edges the next level's photos already fill the squares. It fades only where the next
+  level's rows lie under it: zooming in, they start narrower than the view, as a grid has no columns beyond its
+  sides, and the picture stays whole at the sides until they reach them, so the page's bare background never shows
+  there and no photos appear there at the end (`GridPictureMask`, which the Mac's pinch uses too). The mask's edge is
+  the rows' own, hard: a soft one would show the background through beyond them. The header (an album's details) goes
+  to its place at its own size. The view does not scroll until the grid arrives, then takes the scroll
   position that keeps the photo under the fingers.
 - **Let go,** the grid finishes the way or goes back, from where it is and as fast as the fingers were going, in about
   half a second, and a pinch that catches it takes it on. One pinch goes through as many levels as the fingers go.

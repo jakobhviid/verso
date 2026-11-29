@@ -360,21 +360,28 @@ final class PhotoGridClipView: NSClipView {
         scrollView.magnification = 1
         clipView.setBoundsOrigin(CGPoint(x: 0, y: offset))
         scrollView.alphaValue = 1
+        scrollView.layer?.mask = nil
         scrollView.isHidden = false
         // Its tiles made now, so it shows in the same frame as the grid goes to the next size under it.
         scrollView.layoutSubtreeIfNeeded()
         collectionView.layoutSubtreeIfNeeded()
     }
 
-    func place(_ magnified: (magnification: CGFloat, origin: CGPoint), alpha: CGFloat) {
+    /// Magnified as the grid's squares go, and `alpha` faded where the next size's rows lie under it, between `span`'s
+    /// two sides; whole beyond them, where they do not reach yet (GridPictureMask).
+    func place(_ magnified: (magnification: CGFloat, origin: CGPoint), alpha: CGFloat, span: (minX: CGFloat, maxX: CGFloat)) {
         scrollView.magnification = magnified.magnification
         clipView.setBoundsOrigin(magnified.origin)
         scrollView.reflectScrolledClipView(clipView)
-        scrollView.alphaValue = alpha
+        scrollView.wantsLayer = true
+        let mask = scrollView.layer?.mask as? GridPictureMask ?? GridPictureMask()
+        scrollView.layer?.mask = mask
+        mask.show(in: scrollView.bounds, minX: span.minX, maxX: span.maxX, alpha: alpha)
     }
 
     func drop() {
         scrollView.isHidden = true
+        scrollView.layer?.mask = nil
     }
 }
 

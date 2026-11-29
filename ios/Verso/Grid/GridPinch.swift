@@ -246,16 +246,24 @@ struct GridZoomActions {
     static let cellDepth = -2
     static let headerDepth = -1
 
-    /// The picture scaled and moved with the grid, and as faded as the cells are far on their way.
+    /// The picture scaled and moved with the grid, and as faded as the cells are far on their way where they lie under
+    /// it; whole at the sides they do not reach yet (GridPictureMask).
     private func showPicture() {
         guard let picture else { return }
         guard let transition = layout?.transition else {
             picture.transform = .identity
-            picture.alpha = 1
+            picture.layer.mask = nil
             return
         }
-        picture.transform = transition.pictureTransform(size: picture.bounds.size)
-        picture.alpha = 1 - min(max(transition.progress, 0), 1)
+        let transform = transition.pictureTransform(size: picture.bounds.size)
+        picture.transform = transform
+        let mask = picture.layer.mask as? GridPictureMask ?? GridPictureMask()
+        picture.layer.mask = mask
+        // The next level's rows on the screen, in the picture's own points, which its transform scales about its middle.
+        let span = transition.nextSpan(width: picture.bounds.width)
+        let middle = picture.bounds.midX
+        let own = { (x: CGFloat) in (x - middle - transform.tx) / transform.a + middle }
+        mask.show(in: picture.bounds, minX: own(span.minX), maxX: own(span.maxX), alpha: 1 - min(max(transition.progress, 0), 1))
     }
 
     private func dropPicture() {

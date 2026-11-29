@@ -935,7 +935,8 @@ extension PhotoGridController: PhotoGridZoomStage {
         scrollView.magnification = next.magnification
         clipView.setBoundsOrigin(next.origin)
         scrollView.reflectScrolledClipView(clipView)
-        picture?.place(transition.pictureMagnified, alpha: 1 - min(max(transition.progress, 0), 1))
+        picture?.place(transition.pictureMagnified, alpha: 1 - min(max(transition.progress, 0), 1),
+                       span: transition.nextSpan(width: clipView.frame.width))
     }
 
     func arrive(at size: Double, _ transition: GridZoomTransition) {

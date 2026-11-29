@@ -6,6 +6,7 @@
 
 import CoreGraphics
 import Foundation
+import QuartzCore
 
 /// A pinch between two zoom levels under way, `progress` of the way: the grid on the screen is one grid of squares,
 /// the level shown's and the next's made the same size and laid on each other at the item under the fingers, which
@@ -39,6 +40,14 @@ struct GridZoomTransition {
         let scale = scale / ratio
         return CGRect(x: anchor.x + (rect.minX - toAnchor.x) * scale, y: anchor.y + (rect.minY - toAnchor.y) * scale,
                       width: rect.width * scale, height: rect.height * scale)
+    }
+
+    /// Where the next level's rows show across a view `width` wide: narrower than the view while its squares are
+    /// smaller than they will be (zooming in), as no squares lie beyond its edges; the picture is kept there
+    /// (GridPictureMask).
+    func nextSpan(width: CGFloat) -> (minX: CGFloat, maxX: CGFloat) {
+        let rows = shown(next: CGRect(x: 0, y: 0, width: width, height: 1))
+        return (rows.minX, rows.maxX)
     }
 
     /// The height on the screen at the next level of a height on the screen as it shows.
@@ -77,6 +86,53 @@ struct GridZoomTransition {
     var pictureMagnified: (magnification: CGFloat, origin: CGPoint) {
         let anchor = anchor
         return (scale, CGPoint(x: fromAnchor.x - anchor.x / scale, y: fromOffset + fromAnchor.y - anchor.y / scale))
+    }
+}
+
+/// The mask of the picture of the level shown while a pinch is under way: the picture fades only where the next
+/// level's squares lie under it, and stays whole at the sides they do not reach yet, as larger squares come in from the
+/// item under the fingers, so the page's bare background never shows there and no squares appear there at the end.
+/// Its edges are where the squares' are, hard as theirs: a soft edge would let the background show through beyond them,
+/// or leave a strip of the picture to go at once at the end. The layer is the picture's mask, the picture itself at full
+/// opacity.
+final class GridPictureMask: CAGradientLayer {
+    override init() {
+        super.init()
+        startPoint = CGPoint(x: 0, y: 0.5)
+        endPoint = CGPoint(x: 1, y: 0.5)
+    }
+
+    override init(layer: Any) { super.init(layer: layer) }
+
+    required init?(coder: NSCoder) { nil }
+
+    /// Over a picture `bounds` wide, the next level's squares lying between `minX` and `maxX` of it (in its own
+    /// points), the picture `alpha` there.
+    func show(in bounds: CGRect, minX: CGFloat, maxX: CGFloat, alpha: CGFloat) {
+        let width = max(bounds.width, 1)
+        var stops: [(location: CGFloat, alpha: CGFloat)] = []
+        if minX > 0 {
+            stops += [(0, 1), (minX, 1), (minX, alpha)]
+        } else {
+            stops += [(0, alpha)]
+        }
+        if maxX < width {
+            stops += [(maxX, alpha), (maxX, 1), (width, 1)]
+        } else {
+            stops += [(width, alpha)]
+        }
+        // In order and within the picture, however narrow the squares are yet.
+        var last: CGFloat = 0
+        let ordered = stops.map { stop -> (CGFloat, CGFloat) in
+            last = min(max(stop.location, last), width)
+            return (last / width, stop.alpha)
+        }
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        frame = bounds
+        colors = ordered.map { CGColor(gray: 0, alpha: $0.1) }
+        locations = ordered.map { NSNumber(value: Double($0.0)) }
+        CATransaction.commit()
     }
 }
 
