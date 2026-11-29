@@ -254,6 +254,9 @@ for macOS as its external testing stage (the `release` skill's channels). To do:
    (the name, signing in through the person's own server).
 5. **Both on one Mac:** the store's build and the disk image are the same app, so switching keeps the sign-in and the
    settings; the store's replaces the other in Applications, and never runs Sparkle.
+6. **Into the release matrix:** the Mac App Store becomes a row of the `release` skill's channels, with what it takes
+   at each stage (TestFlight for macOS internal, then external, then App Review), the checks before each and the
+   commands, and AGENTS.md's rules name it, as Android's channels will be when Android comes.
 
 ## M9. The repository becomes Verso's alone
 

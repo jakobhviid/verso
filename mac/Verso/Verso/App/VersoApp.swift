@@ -16,6 +16,7 @@ struct VersoApp: App {
     @Environment(\.openWindow) private var openWindow
 
     init() {
+        ToolbarRepair.run() // before a window shows its toolbar
         CoreTransport.install() // the endpoint calls through the shared Rust core
         MacTransferCache.prune() // MacIntegration
         SharingTemporaryFiles.sweep() // Sharing

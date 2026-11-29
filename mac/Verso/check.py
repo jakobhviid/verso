@@ -34,6 +34,7 @@ cases = {
     'locked-folder-touch-id': api + [app('LockedFolderTouchID'), 'Tests/LockedFolderTouchIDChecks.swift'],
     'tag-picker': api + ['Verso/Views/Explore/ExploreTagPicker.swift', 'Tests/ExploreTagPickerChecks.swift'],
     'tagged-photos': api + [app('TaggedPhotos'), 'Tests/TaggedPhotosChecks.swift'],
+    'toolbar-repair': [app('ToolbarRepair'), 'Tests/ToolbarRepairChecks.swift'],
     'grid-context-menu': ['Verso/Views/Grid/DeferredContextMenu.swift', 'Tests/GridContextMenuChecks.swift'],
     'viewer-scroll-pan': ['Verso/Views/Viewer/ViewerScrollPan.swift', 'Tests/ViewerScrollPanChecks.swift'],
     'viewer-swipe': ['Verso/Views/Viewer/ViewerSwipeNavigation.swift', 'Verso/Views/Viewer/ViewerScrollPan.swift', 'Tests/ViewerSwipeNavigationChecks.swift'],

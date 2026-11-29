@@ -80,8 +80,9 @@ struct SmartAlbumEditor: View {
     }
 }
 
-/// A smart album's page: what its search finds, read anew each time it opens, under what it looks for; Edit and Delete
-/// in the toolbar.
+/// A smart album's page: what its search finds, read anew each time it opens, under what it looks for, with Edit and
+/// Delete beside it. Not in the toolbar: the grid's customizable toolbar is the window's, and a second one laid over it
+/// put its search field in twice, which stopped the app and left the window's toolbar saved wrong (ToolbarRepair).
 struct SmartAlbumView: View {
     @Environment(LibrarySession.self) private var session
     @Environment(\.dismiss) private var dismiss
@@ -96,21 +97,18 @@ struct SmartAlbumView: View {
                     Image(systemName: "gearshape")
                     Text(album.summary).lineLimit(1)
                     Spacer()
+                    Button("Edit Smart Album…", systemImage: "slider.horizontal.3") { editing = SmartAlbumDraft(editing: album) }
+                        .labelStyle(.iconOnly)
+                        .help("Edit Smart Album")
+                    Button("Delete Smart Album…", systemImage: "trash") { deleting = true }
+                        .labelStyle(.iconOnly)
+                        .help("Delete Smart Album")
                 }
+                .buttonStyle(.borderless)
                 .foregroundStyle(.secondary)
                 .padding(.horizontal, 16).padding(.vertical, 8)
             }
             .navigationTitle(album.name)
-            .pageToolbar("smartAlbum") {
-                ToolbarItem(id: "editSmartAlbum") {
-                    Button { editing = SmartAlbumDraft(editing: album) } label: { Label("Edit Smart Album", systemImage: "slider.horizontal.3") }
-                        .help("Edit Smart Album")
-                }
-                ToolbarItem(id: "deleteSmartAlbum") {
-                    Button { deleting = true } label: { Label("Delete Smart Album", systemImage: "trash") }
-                        .help("Delete Smart Album")
-                }
-            }
             // Filled again each time it opens: a grid kept from before reads its search anew.
             .task(id: album.query) {
                 let model = session.gridModel(for: .filteredSearch(album.query))

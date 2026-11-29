@@ -2579,6 +2579,11 @@ to come.
   - **The window keeps a toolbar of its own** (`GlobalToolbar`), which every page adds its items to; its one item,
     Import, is hidden by default. With a toolbar for each page, macOS 27 swapping them as the page changes ends in an
     assertion in AppKit's toolbar layout (`NSToolbarItemViewer minSize`), a crash.
+  - **A page shows each toolbar item once:** a page laid over a grid adds no toolbar of its own, as the grid's ends with
+    the search field already, and a second search field stops the app in SwiftUI's toolbar customization; AppKit then
+    keeps the arrangement it left, the search field moved off the end, which stops the app at Search ever after. A smart
+    album's Edit and Delete are in its header line for that, and an arrangement with the search field anywhere but last
+    is let go as Verso starts (`ToolbarRepair`).
   - **How far an album or a link reaches** (`SharingReach`, from the core, `verso_core::sharing`) is the widest of its
     people and its links still working: Private, people, a link with a password or a public link, one icon wherever it
     shows.
