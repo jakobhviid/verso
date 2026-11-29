@@ -167,7 +167,7 @@ in_build_environment() {
     "$@"
   else
     toolbox run --container "${VERSO_TOOLBOX:-verso}" env \
-      VERSO_TARGET_ROOT="${VERSO_TARGET_ROOT:-}" VERSO_BINARIES="${VERSO_BINARIES:-}" \
+      VERSO_TARGET_ROOT="${VERSO_TARGET_ROOT:-}" VERSO_BINARIES="${VERSO_BINARIES:-}" TMPDIR="${TMPDIR:-/tmp}" \
       CARGO_TARGET_X86_64_UNKNOWN_LINUX_GNU_LINKER=cc CC_x86_64_unknown_linux_gnu=cc \
       CXX_x86_64_unknown_linux_gnu=c++ AR_x86_64_unknown_linux_gnu=ar \
       bash -c 'cd "$1" && shift && exec "$@"' _ "$PWD" "$@"

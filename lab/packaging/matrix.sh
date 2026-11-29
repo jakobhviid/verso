@@ -23,7 +23,7 @@ P=lab
 WARM_HOURS=${WARM_HOURS:-3}
 . "$here/../warm.sh"
 
-packages=$(mktemp -d /tmp/verso-packages.XXXX)
+packages=$(mktemp -d "${TMPDIR:-/tmp}/verso-packages.XXXX")
 server_env=
 # The packages and the key go; the logs in $out stay for reading.
 trap 'rm -rf "$packages" ${server_env:+"$server_env"}' EXIT
@@ -49,11 +49,11 @@ distros=("$@")
 
 IMMICH_ENV=${IMMICH_ENV:-$here/../immich-server/.env.local}
 if [ -f "$IMMICH_ENV" ]; then
-  server_env=$(mktemp /tmp/verso-server.XXXX)
+  server_env=$(mktemp "${TMPDIR:-/tmp}/verso-server.XXXX")
   ( . "$IMMICH_ENV"; printf 'IMMICH_URL=%s\nIMMICH_KEY=%s\n' "$IMMICH_URL" "$IMMICH_API_KEY_READONLY" ) >"$server_env"
   step "with the server in $(basename "$IMMICH_ENV")"
 fi
-out=$(mktemp -d /tmp/verso-matrix.XXXX)
+out=$(mktemp -d "${TMPDIR:-/tmp}/verso-matrix.XXXX")
 
 # Runs in the background, so errexit is off here: a failing step must still stop the instance and leave a row.
 run_one() {
