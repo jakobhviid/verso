@@ -108,6 +108,32 @@ at once (ARCHITECTURE.md, "Verso's releases"):
   here.
 
 
+## On the Mac: the Apple builds of a tag
+
+Signing reaches the login keychain only in the maintainer's session, so the Mac's release runs in a Terminal window
+there, started over SSH (the `mac-dev` skill): a script in the git-ignored `mac/build/`, `release-<tag>.command`, made
+from the last one (each holds the same lines), opened with `open -g -a Terminal mac/build/release-<tag>.command`, its
+output in a log beside it that a loop over SSH waits on (`exit N` as its last line). The checkout there is the
+workstation's, copied over with `rsync` first (the `mac-dev` skill), its version read from the tags (`ci/version.sh`
+there says the tag's).
+
+What the script sets, and runs:
+- `DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer`; `TEAM_ID` from `mac/Config/Local.xcconfig`'s
+  `DEVELOPMENT_TEAM`.
+- The App Store Connect API key, which notarizes and uploads: `NOTARY_KEY` (its `.p8` file, in
+  `~/.appstoreconnect/private_keys/AuthKey_<id>.p8` on the Mac), `NOTARY_KEY_ID` and `NOTARY_ISSUER`, and the same IDs
+  as `ASC_KEY_ID` and `ASC_ISSUER_ID` for `ios/release.sh` and `ios/appstore.py`. The key file is the secret and never
+  leaves the Mac; its IDs are in the maintainer's notes, not in this public repository. notarytool's keychain profile
+  is not found while the screen is locked, the key file always is.
+- `APP_PROFILE="Verso Provisioning Profile"` and `EXTENSION_PROFILE="Verso Drive Provisioning Profile"`, the
+  Developer ID profiles installed on the Mac.
+- `mac/release.sh` (the disk image, notarized; `--not-notarized` for a test build for the test VM), then, where the
+  iPhone, iPad and Apple TV builds are new, `ios/release.sh` and `ios/release.sh --tvos`. `ios/appstore.py beta` and
+  `--external` run over SSH, with the two IDs in the environment.
+
+The disk image is copied to the workstation's `target/dist/` and attached with `ci/release.sh mac TAG DMG BUILD`, BUILD
+the app's `CFBundleVersion` (`PlistBuddy` on `mac/build/release/export/Verso.app/Contents/Info.plist`).
+
 ## What saves time
 
 - The Linux builds keep their compiled programs between releases (`target/release-cache`), so a release compiles only

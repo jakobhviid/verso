@@ -818,7 +818,18 @@ and on Verso's page (ARCHITECTURE, "Verso as an AppImage"; SPEC, "Files on disk"
 
 ## Open questions
 
-None outside the milestones' own "To settle" and "To check" notes.
+- **Opening a photo from the grid lands low on one person's Mac** (issue 15; macOS 27.2.1, a normal window, every
+  page, also on Immich's demo): not seen on the maintainer's Mac yet. The flight's start is the cell's frame; a picture
+  taken during the motion would show where it starts. Next: a way for the AI agents' server to take a picture mid-flight
+  (or to run the motion slowed down), on the Mac test VM, and the reporter's setup (the display's scaling, the toolbar).
+
+## Verso for AI agents, still open
+
+Built (ARCHITECTURE, "Verso for AI agents"). Left:
+- On the Mac, `open_photo` answers the square the photo came from, not where it shows once open, as Linux does.
+- On Linux, `get_log` holds GLib's and GTK's lines, not Verso's own (which go to stderr and the journal).
+- The Flatpak's `verso --mcp`, which asks for Verso to be opened first, and the AppImage's and the packages' commands,
+  not yet run.
 
 ## Performance
 
