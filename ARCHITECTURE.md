@@ -2961,7 +2961,15 @@ zooms the photo grid ("Pinching between sizes").
 ### The map's top on the iPhone and the iPad
 
 Every page's top bar lies over its content with the soft scroll edge effect, a light blur with no edge, asked of each
-page's scroll view (`scrollEdgeEffectStyle(.soft, for: .top)`, `PageTitle`). The map is no scroll view: where it is the
+page's scroll view (`scrollEdgeEffectStyle(.soft, for: .top)`, `PageTitle`), but for pages of photos.
+- **Over photos the top is dark in either appearance,** as Photos has it (`PageTitle`'s `onPhotos`, `PhotoTopShade`):
+  a dark blur and a light shade from the top of the screen to a little below the title, as light as iOS's own effect
+  is in the dark appearance, with the title and its line white, the bar in its dark appearance (dark glass, and a white
+  status bar, which takes a visible background, a clear one) and iOS's own effect hidden there. Its own effect fades
+  toward the page's background, white in the light appearance, whichever style is asked for (soft or automatic), which
+  washed the top row of photos out. Card pages, lists and settings keep iOS's own.
+
+The map is no scroll view: where it is the
 page's content, MapKit draws the bars' edge effects inside the map itself, in the automatic style (on iOS 27 the hard
 one, a pale band ending in a line), and takes no style from SwiftUI (`scrollEdgeEffectStyle` and
 `scrollEdgeEffectHidden` on the map change nothing). So Places holds its map in a scroll view that does not scroll

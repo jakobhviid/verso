@@ -38,7 +38,7 @@ struct LibraryOverviewPage: View {
             }
         }
         .navigationTitle("Library")
-        .pageTitle("Library", line: "")
+        .pageTitle("Library", line: "", onPhotos: true)
         .safeAreaBar(edge: .bottom) {
             LibraryModeCapsule(mode: Binding(get: { chrome.libraryMode }, set: { chrome.libraryMode = $0 }))
                 .padding(.bottom, 8)

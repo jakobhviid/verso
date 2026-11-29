@@ -5,6 +5,11 @@
 // pushed onto the tab, under the back button's row, as iOS sets a large title below a back button. A card page
 // (Albums, People, Memories) has the title alone (`cardPageTitle`).
 //
+// Over photos the top is always dark, as Photos has it in either appearance (`onPhotos`): a dark shade with a blur
+// from the top of the screen to below the title, the title and its line white, the bar's buttons on dark glass. iOS's
+// own edge effect fades toward the page's background, white in the light appearance, which washed the top row of
+// photos out; it is left to the card pages and the rest.
+//
 // They are the page's own view in a bar over the content (`safeAreaBar`), not the system's large title, which shrinks
 // to a small one once the content is scrolled from its top, and a timeline opens scrolled to its bottom. The navigation
 // title stays set, for VoiceOver, the back button's menu and the app switcher, and while selecting the bar shows it
@@ -23,8 +28,9 @@ import UIKit
 extension View {
     /// The page's title and its line, as Photos shows them; `lineView` in place of the line (an import's progress), no
     /// line at all for nil, and the system's inline title instead while `systemTitle` (selecting).
-    func pageTitle(_ title: String, line: String?, lineView: AnyView? = nil, systemTitle: Bool = false) -> some View {
-        modifier(PageTitle(title: title, line: line, lineView: lineView, systemTitle: systemTitle))
+    func pageTitle(_ title: String, line: String?, lineView: AnyView? = nil, systemTitle: Bool = false,
+                   onPhotos: Bool = false) -> some View {
+        modifier(PageTitle(title: title, line: line, lineView: lineView, systemTitle: systemTitle, onPhotos: onPhotos))
     }
 
     /// A card page's title: the photo pages' title without a line, and the page's navigation title.
@@ -39,6 +45,8 @@ private struct PageTitle: ViewModifier {
     let line: String?
     let lineView: AnyView?
     let systemTitle: Bool
+    /// A page of photos: the dark top, in either appearance.
+    let onPhotos: Bool
     @Environment(\.isPresented) private var isPushed
     @Environment(LibraryChrome.self) private var chrome: LibraryChrome?
     /// Where the bars over the content end, in the window: the title rises from there into the bar's row.
@@ -49,6 +57,8 @@ private struct PageTitle: ViewModifier {
     @State private var barRow: NavigationBarRow.Found?
     /// The title's own width, for whether it fits beside the tab bar.
     @State private var titleWidth: CGFloat = 0
+
+    @Environment(\.colorScheme) private var colorScheme
 
     /// The room the page's buttons take at the trailing end of the bar's row.
     private let buttonsRoom: CGFloat = 150
@@ -62,6 +72,12 @@ private struct PageTitle: ViewModifier {
         let placed = isPushed || (barBottom != nil && windowTop != nil)
         content
             .scrollEdgeEffectStyle(.soft, for: .top)
+            .scrollEdgeEffectHidden(onPhotos, for: .top)
+            // The bar's dark appearance reaches the status bar (white over the shade) only with a background shown, a
+            // clear one here, over the shade.
+            .toolbarColorScheme(onPhotos ? .dark : nil, for: .navigationBar)
+            .toolbarBackground(Color.clear, for: .navigationBar)
+            .toolbarBackgroundVisibility(onPhotos ? .visible : .automatic, for: .navigationBar)
             .toolbarTitleDisplayMode(.inline)
             .toolbar(removing: systemTitle ? nil : .title)
             .safeAreaBar(edge: .top, alignment: .leading) {
@@ -77,10 +93,13 @@ private struct PageTitle: ViewModifier {
                     .background {
                         if !isPushed { NavigationBarRow(barBottom: barBottom) { barRow = $0 } }
                     }
+                    .environment(\.colorScheme, onPhotos ? .dark : colorScheme)
                     // Seen once it stands in its place, and gone while the system's title says the selection.
                     .opacity(placed && !systemTitle ? 1 : 0)
                     .allowsHitTesting(!systemTitle)
                     .accessibilityHidden(systemTitle)
+                    // The shade stays while selecting, under the system's title and the bar's buttons.
+                    .background(alignment: .top) { if onPhotos { PhotoTopShade() } }
             }
     }
 
@@ -112,6 +131,26 @@ private struct PageTitle: ViewModifier {
             .padding(.top, lineDrop)
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+    }
+}
+
+/// The dark top of a page of photos, as light as iOS's own edge effect is in the dark appearance: a dark blur and a
+/// little shade from the top of the screen, fading out a little below the title, under the bar's glass. It takes no
+/// touches.
+struct PhotoTopShade: View {
+    var body: some View {
+        ZStack {
+            Rectangle()
+                .fill(.ultraThinMaterial)
+                .environment(\.colorScheme, .dark)
+                .mask(LinearGradient(stops: [.init(color: .black, location: 0), .init(color: .black.opacity(0.75), location: 0.45),
+                                             .init(color: .clear, location: 1)], startPoint: .top, endPoint: .bottom))
+            LinearGradient(colors: [.black.opacity(0.28), .black.opacity(0)], startPoint: .top, endPoint: .bottom)
+        }
+        .padding(.bottom, -28)
+        .ignoresSafeArea(edges: .top)
+        .allowsHitTesting(false)
+        .accessibilityHidden(true)
     }
 }
 

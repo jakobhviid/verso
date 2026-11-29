@@ -97,7 +97,8 @@ struct TimelineCollection: UIViewRepresentable {
         view.showsHorizontalScrollIndicator = false
         // Photos' grid has none; the date scroller says where the grid is.
         view.showsVerticalScrollIndicator = false
-        view.topEdgeEffect.style = .soft
+        // The page's dark top stands in for iOS's edge effect, which fades to white in the light appearance (PageTitle).
+        view.topEdgeEffect.isHidden = true
         view.register(TimelineTileCell.self, forCellWithReuseIdentifier: TimelineTileCell.identifier)
         view.register(TimelineHeaderCell.self, forCellWithReuseIdentifier: TimelineHeaderCell.identifier)
         let coordinator = context.coordinator

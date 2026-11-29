@@ -87,7 +87,7 @@ struct AssetGridPage: View {
             .navigationTitle(state.isSelecting ? actions.selectionTitle : title)
             .pageTitle(title, line: pageSubtitle(model, opensAtNewest: opensAtNewest),
                        lineView: titleLine ?? countLine(model, opensAtNewest: opensAtNewest),
-                       systemTitle: state.isSelecting)
+                       systemTitle: state.isSelecting, onPhotos: true)
             .toolbar { toolbar(actions, opensAtNewest: opensAtNewest, phone: phone) }
             // The selection's actions take the bottom of the window, where the tab bar was, as in Photos.
             .toolbarVisibility(state.isSelecting ? .hidden : .automatic, for: .tabBar)

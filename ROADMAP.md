@@ -371,8 +371,8 @@ components without our code, which is the main reason to build on them. Nothing 
   a few floating controls of our own. The system's components first (`TabView`, `toolbar`, sheets,
   `.buttonStyle(.glass)` and `.glassProminent`), since each iOS release refines them for us; `.glassEffect` inside a
   `GlassEffectContainer` only for our own floating controls.
-- **The grid edge to edge under the glass,** as Photos in iOS 26, and the scroll edge effect keeps the top controls
-  readable over photos.
+- **The grid edge to edge under the glass,** as Photos in iOS 26, and a dark top keeps the top controls readable over
+  photos in either appearance, as Photos' does.
 - **The tabs:** Library first, Collections last, Search in the trailing search tab (`Tab(role: .search)`), and between
   them up to two pages of the person's choosing (Albums by default, the maintainer's choice; People, Map, Memories,
   Shared Links, Archive). Two, as the iPhone shows four tabs beside Search and folds a fifth into the system's More tab,
