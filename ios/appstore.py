@@ -273,7 +273,7 @@ def step(what, action):
         return False
 
 
-def push(version, platforms, with_screenshots):
+def push(version, platforms, with_screenshots, manual_release=False):
     connect = Connect()
     apps = connect.get("/v1/apps", **{"filter[bundleId]": BUNDLE_ID})["data"]
     if not apps:
@@ -313,13 +313,12 @@ def push(version, platforms, with_screenshots):
 
     review = {"demoAccountName": DEMO[0], "demoAccountPassword": DEMO[1], "demoAccountRequired": True,
               "notes": text("review_notes"), **contact()}
-    on_sale = any(item["attributes"].get("appStoreState") == "READY_FOR_SALE"
-                  for item in connect.all(f"/v1/apps/{app}/appStoreVersions"))
-
     for platform in platforms:
         api = PLATFORMS[platform]["api"]
         print(f"{api}:")
         versions = connect.all(f"/v1/apps/{app}/appStoreVersions", **{"filter[platform]": api})
+        # What's New is for an update: a platform's first version in the App Store has none to say.
+        on_sale = any(item["attributes"].get("appStoreState") == "READY_FOR_SALE" for item in versions)
         editable = next((item for item in versions if item["attributes"].get("appStoreState") in EDITABLE), None)
         copyright = f"{time.gmtime().tm_year} Jakob Hviid"
         if editable is None:
@@ -331,6 +330,11 @@ def push(version, platforms, with_screenshots):
             if editable["attributes"].get("versionString") != version:
                 attributes["versionString"] = version
             ok &= step(f"version {version}", lambda: connect.patch("appStoreVersions", editable["id"], attributes))
+        # Released by the maintainer in App Store Connect once approved, rather than at once: where it must wait for
+        # another platform's version (the Apple TV's asks the iPhone for what only a newer iPhone version answers).
+        release = "MANUAL" if manual_release else "AFTER_APPROVAL"
+        ok &= step(f"released {'by hand' if manual_release else 'once approved'}",
+                   lambda: connect.patch("appStoreVersions", editable["id"], {"releaseType": release}))
         attributes = {"description": text("description", platform), "keywords": text("keywords", platform),
                       "promotionalText": text("promotional_text", platform),
                       "marketingUrl": URLS["marketingUrl"], "supportUrl": URLS["supportUrl"]}
@@ -518,6 +522,8 @@ def main():
     pushing.add_argument("--version")
     pushing.add_argument("--platform", choices=["ios", "tvos", "all"], default="all")
     pushing.add_argument("--no-screenshots", action="store_true")
+    pushing.add_argument("--manual-release", action="store_true",
+                         help="released by hand in App Store Connect once approved, not at once")
     arguments = parser.parse_args()
     if arguments.command == "check":
         sys.exit(0 if check() else 1)
@@ -537,7 +543,7 @@ def main():
     version = arguments.version or subprocess.run([str(ROOT / "ci/version.sh")], capture_output=True, text=True,
                                                   check=True).stdout.strip()
     platforms = list(PLATFORMS) if arguments.platform == "all" else [arguments.platform]
-    sys.exit(0 if push(version, platforms, not arguments.no_screenshots) else 1)
+    sys.exit(0 if push(version, platforms, not arguments.no_screenshots, arguments.manual_release) else 1)
 
 
 if __name__ == "__main__":

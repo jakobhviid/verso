@@ -51,7 +51,9 @@ What each channel gets:
   `ci/release.sh tag`,
   `build`, the Mac's disk image and `mac`, and `publish`, which bumps both casks and rebuilds the page; then
   `ios/appstore.py push --version VERSION` and `ios/appstore.py submit`, which sends the tested TestFlight builds to App
-  Review. Releasing an approved version stays the maintainer's, in App Store Connect.
+  Review. A version goes live once approved, unless pushed with `--manual-release`, which waits for the maintainer in
+  App Store Connect: for a platform's version that must not reach people before another's (the Apple TV's 1.0 asks the
+  iPhone for what only the iPhone's 1.0 answers). A platform's first version takes no What's New.
 
 
 ## The steps, on the workstation
