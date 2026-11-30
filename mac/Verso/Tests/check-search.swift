@@ -75,6 +75,16 @@ final class SearchSortProtocol: URLProtocol, @unchecked Sendable {
         }
         let smart = try body(true)
         assert(smart["withExif"] == nil)
+        // Immich takes a date only with its time zone (#13): From is the day's start, To its last milliseconds.
+        let iso = Date.ISO8601FormatStyle(includingFractionalSeconds: true)
+        let day = Calendar.current.dateInterval(of: .day, for: query.takenAfter!)!
+        for request in [smart, try body(false)] {
+            let after = request["takenAfter"] as? String, before = request["takenBefore"] as? String
+            assert(after?.hasSuffix("Z") == true && before?.hasSuffix("Z") == true, "No time zone: \(after ?? "nil"), \(before ?? "nil")")
+            assert((try? Date.ISO8601FormatStyle().parse(after ?? "")) == day.start)
+            let end = try? iso.parse(before ?? "")
+            assert(end.map { $0 < day.end && $0 > day.end.addingTimeInterval(-0.005) } == true, "To is not the day's end: \(before ?? "nil")")
+        }
         let start = Calendar.current.startOfDay(for: query.takenAfter!)
         query.takenAfter = start.addingTimeInterval(3600)
         query.takenBefore = start
