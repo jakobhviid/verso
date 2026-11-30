@@ -222,3 +222,8 @@ Verso Drive off) with a session. Give it Verso's program, `target/release/verso-
   merges the persons that recognition on upload made for one sitter.
 - **Immich's face detection takes a dog's face, and a server's fans, for faces.** Unnamed persons are hidden, so
   they never reach the People page; count faces per asset (`GET /faces?id=`) when judging what a photo shows.
+- **A server's `.env` file can drift from its snapshot:** `up.sh` and `ci/release.sh check` restore the seeded
+  snapshot, whose database takes the keys of the seed that made it, while a later seed may have written other keys
+  into `.env.<instance>.local`. The contract tests then fail on `Unauthorized`. The container's
+  `/opt/immich/seed/keys.env` is restored with the snapshot and holds its keys and admin password: copy those into the
+  `.env` file (without printing them) and run again.
