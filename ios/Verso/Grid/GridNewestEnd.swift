@@ -21,6 +21,19 @@ enum GridNewestEnd: String, CaseIterable, Identifiable {
         case .top: "Newest at the Top"
         }
     }
+
+    #if DEBUG
+    /// A walk that signs Verso Dev in by script (`-signInServer`, `VERSO_SIGN_IN_SERVER`) has the question answered
+    /// with the default for its run, kept in no setting, so the Library's card for it stands in no walk's way;
+    /// `-askNewestEnd YES` asks it, for the card's own check.
+    static func answerForScriptedSignIn() {
+        let defaults = UserDefaults.standard
+        let scripted = defaults.string(forKey: "signInServer") != nil
+            || ProcessInfo.processInfo.environment["VERSO_SIGN_IN_SERVER"] != nil
+        guard scripted, !defaults.bool(forKey: "askNewestEnd") else { return }
+        defaults.register(defaults: [storageKey: GridNewestEnd.bottom.rawValue])
+    }
+    #endif
 }
 
 /// View Options' choice of the end a timeline's newest photos are at, as a menu's checked pair.

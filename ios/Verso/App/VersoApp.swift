@@ -21,6 +21,9 @@ struct VersoApp: App {
         BackupCenter.shared.frontWindow = frontWindow
         // As does the Apple TV page, when a TV asks to be set up.
         AppleTVSetup.shared.frontWindow = frontWindow
+        #if DEBUG
+        GridNewestEnd.answerForScriptedSignIn()
+        #endif
     }
 
     var body: some Scene {

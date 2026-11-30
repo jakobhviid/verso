@@ -412,7 +412,11 @@ components without our code, which is the main reason to build on them. Nothing 
   Library, Favorites, Videos, the Archive, Recently Deleted, a person's photos): where it opens and lands, which way
   scrolling shrinks the tab bar (away from the newest end), when Years / Months / All shows, the count under the title,
   the date scroller, the viewer's order, and Years and Months. An album keeps its own sort and order, as on the Mac.
-  Changing it lands the grid at its newest end.
+  Changing it lands the grid at its newest end. It is asked once on a device, a new one or one updated from before
+  the question, by a card above the tab bar where the Library opens, before backing up's: At the Bottom, as in Apple
+  Photos, or At the Top, as in Immich, each with a little grid whose newest row is in the accent colour, and a line
+  saying View Options changes it later (`NewestEndCard`). A choice made there or in View Options is kept, and the card
+  does not come back.
 - **The card pages** (Albums, People, Memories, Places and a country's places, Shared Links) share the Mac's five card
   sizes (`cards.size`), through a pinch or View Options' Zoom Out and Zoom In: Albums shows the Mac's cards (the cover
   beside two more of its photos, on a fade at its foot the name, the count and the years, and whom it is shared with;

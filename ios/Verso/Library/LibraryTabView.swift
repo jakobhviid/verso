@@ -15,9 +15,10 @@
 //
 // All Items also shows the photos that came to the phone after backing up was switched on and are not in Immich yet,
 // among Immich's at the newest end, from the phone (AssetGridPage's `showsPhoneTiles`); the filters, Years and Months
-// are Immich's alone. While backing up is off and the person has not said Not Now, a card above the tab bar, by the
-// newest photos where the Library opens, offers it (BackupInvitationCard); while it is on, the same place has Free Up
-// Space's card once there is real space to gain (FreeUpCard). On an iPad, as in Photos there, Years, Months and All
+// are Immich's alone. Until the person has chosen the end the newest photos are at, a card above the tab bar asks it,
+// once on the device (NewestEndCard). Then, while backing up is off and the person has not said Not Now, a card there,
+// by the newest photos where the Library opens, offers it (BackupInvitationCard); while it is on, the same place has
+// Free Up Space's card once there is real space to gain (FreeUpCard). On an iPad, as in Photos there, Years, Months and All
 // are always at the foot's middle in a capsule of the page's own, and the card is a sheet's width under it.
 
 import SwiftUI
@@ -27,6 +28,8 @@ struct LibraryTabView: View {
     @Environment(LibraryChrome.self) private var chrome
     private let filterSetting = LibraryFilterSetting()
     @AppStorage(GridPage.library.key("sortBy")) private var sortBy = GridSortBy.dateTaken
+    /// The end the newest photos are at, nil until the person has chosen it on this device (NewestEndCard).
+    @AppStorage(GridNewestEnd.storageKey) private var chosenEnd: String?
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @Environment(\.colorScheme) private var colorScheme
     /// The partners have been read once, so a filter of a partner no longer sharing goes back to All Items.
@@ -65,7 +68,9 @@ struct LibraryTabView: View {
                                     LibraryModeCapsule(mode: modeBinding)
                                 }
                                 Group {
-                                    if BackupCenter.shared.invitationShown {
+                                    if chosenEnd == nil {
+                                        NewestEndCard()
+                                    } else if BackupCenter.shared.invitationShown {
                                         BackupInvitationCard()
                                     } else if let card = FreeUpCard.shown {
                                         FreeUpCard(kind: card)

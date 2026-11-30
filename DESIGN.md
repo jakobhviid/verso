@@ -362,7 +362,9 @@ sections, the pages, the viewer's info), drawn with each platform's own toolkit:
   Options, rather than − and + in the bar; a new size is laid out at once, with what was under the fingers kept in place
   and the old layout fading into the new, never sliding. Every page's top, the map's too, is a light blur over what runs
   on under the bars, fading out with no edge. Newest at the Bottom (Photos') or at the Top is one choice in
-  every timeline's View Options. A long timeline's date scroller is a glass pill on the trailing edge, a chevron up and
+  every timeline's View Options, asked once on a device by a glass card above the tab bar, as backing up's offer is:
+  two glass buttons side by side, each a little grid with its newest row in the accent colour, its end in semibold and
+  "As in Apple Photos" or "As in Immich" under it. A long timeline's date scroller is a glass pill on the trailing edge, a chevron up and
   down and the month at the top in semibold, growing a little while held; held, the years show down the edge on a
   strip of the pill's regular glass, as narrow as a year's figures, each in grey caption figures where the pill's
   middle is at the year's first month, Now at the newest end and the newest photos' year always shown, just past Now
