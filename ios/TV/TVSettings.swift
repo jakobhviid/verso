@@ -64,7 +64,11 @@ struct TVSettings: View {
                 } header: {
                     Text("Account")
                 } footer: {
-                    Text("Set up from your iPhone with a key of its own. It stays in Immich until you forget this Apple TV on your iPhone (Account, Apple TV), or delete it in Immich.")
+                    if tv.isDemo {
+                        Text("Immich's public demo, shared by everyone who tries Immich. To see your own library, sign out, then set up Verso with your iPhone.")
+                    } else {
+                        Text("Set up from your iPhone with a key of its own. It stays in Immich until you forget this Apple TV on your iPhone (Account, Apple TV), or delete it in Immich.")
+                    }
                 }
                 Section {
                     NavigationLink("About Verso") { TVAboutPage() }

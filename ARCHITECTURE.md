@@ -3225,8 +3225,8 @@ TV"; what is left, ROADMAP.md's.
     A remote has no pinch and no drag, so the grid's zoom, the date scroller, a card's menu and Select, the filters
     sheet in Search and tags are the iPhone's alone; a memory's New mark stays, as clearing it needs a key that may
     write.
-- **Sign-in, from the iPhone alone.** The TV never asks for a server, a password or an OIDC sign-in, and the person
-  never sees an API key:
+- **Sign-in, from the iPhone, or the demo on the TV alone.** The TV never asks for a server, a password or an OIDC
+  sign-in, and the person never sees an API key:
   - the iPhone's **Set Up Apple TV** makes a key of the TV's own through the phone's sign-in (`POST /api-keys`, which
     every user may do), named for the TV ("Verso on Apple TV (Living Room)") and allowed to read only: view, download
     the full-size image, search, albums, people, memories and the account's settings for them, the timeline. A key
@@ -3243,6 +3243,12 @@ TV"; what is left, ROADMAP.md's.
     iPhone says why; any other failure (the server out of reach, no network) keeps the key, so an outage never makes
     the person pair again. A reinstall keeps it too: the Keychain outlives the app, and tvOS offloads and reinstalls
     apps by itself when space runs low.
+  - an iPhone chosen that never answers (Verso there from before it knew how, or the question left unanswered) is let
+    go after a minute and a half, and Set Up with iPhone says so, rather than waiting on.
+  - **Try the Demo,** under Set Up with iPhone, signs the TV in to Immich's public demo on its own, with the sign-in
+    Immich publishes for it, as the iPhone's sign-in screen does: the demo makes no keys, so its session stands in for
+    one, kept as an account is, and Settings says it is the demo. It is the one way in without an iPhone, and App
+    Review's: a reviewer has no iPhone signed in to a server of their own to set the TV up from.
   - **Not chosen: the phone's session passed on,** which would sign the TV out with the phone, could not be revoked for
     the TV alone, and could change and delete, and reach the Locked Folder once the phone's PIN was given.
 - **The Locked Folder, from the iPhone each time.** Immich opens it only to a session unlocked with the PIN: an API key,

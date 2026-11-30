@@ -6,6 +6,6 @@ Password: demo
 
 On the first screen, enter the server's address, then choose to sign in with email and password. The demo server is shared by everyone who tries Immich, so its photos change, and Verso does not back up to it: the Backup page says so, as anyone could see what was sent there. Every other part of the app works against it.
 
-Apple TV: Verso on the Apple TV signs in only from Verso on an iPhone or iPad, so it never asks for a password with the remote. With the iPhone signed in to the demo server as above, open Account, Set Up Apple TV on the iPhone; on the Apple TV, open Verso and choose Set Up with iPhone, then the iPhone, and choose Allow on the iPhone.
+Apple TV: on the Apple TV, open Verso and choose Try the Demo, under Set Up with iPhone: it signs in to Immich's public demo server on the TV alone, with no iPhone and nothing to type. (Set Up with iPhone is for a person's own server: Verso on their iPhone, signed in to it, sends the Apple TV a key of its own. The demo server makes no keys, so it cannot be set up that way.)
 
 Verso is an independent, unofficial project, not affiliated with the Immich project or FUTO; "Immich" names the server it works with.
