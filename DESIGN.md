@@ -208,9 +208,10 @@ Verso's page, at `jakob.hviid.phd/verso` and for the top of `jakob.hviid.phd/sof
     version and day, how to install it), and beneath it, past a dashed rule and in quieter type, its beta (a blue
     dot): the newest beta's version, day and command where one came out after the stable release, and else that the
     beta channel follows stable until the next beta; each beta says it takes every beta and every stable release, and
-    how to go back to stable. The iPhone's card has the App Store as coming (an amber dot) and TestFlight as the way
-    in, at full strength, until the App Store's link is given; TestFlight shows no version, as its builds come from
-    develop between betas. Two blocks rather than a switch between channels: both paths stay in view, without script.
+    how to go back to stable. The iPhone's card has the App Store as its stable channel and TestFlight as its beta
+    (the App Store as coming, an amber dot, and TestFlight at full strength, without the App Store's link), and says
+    while the Apple TV's version waits for Apple; TestFlight shows no version, as its builds come from develop between
+    betas. Two blocks rather than a switch between channels: both paths stay in view, without script.
   - The line under the heading names the stable version, and the beta's where one is ahead; Linux's downloads (its
     rpm and deb where the release carries them, each with the command that installs it) and the Mac's disk image come
     from each channel's newest release that carries them, the Mac's stable as "Coming" without one.
@@ -276,7 +277,7 @@ whole and without frames or captions, so each is the app as it is: the iPhone 17
 App Store Connect's "iPhone with Dynamic Island, large display", and the same scaled to 1206 × 2622 for its "medium
 display", which it asks for and shows in the listing's header and search results (`ios/appstore.py medium`; the two
 screens' shapes differ by a tenth of a percent), the iPad Pro 13-inch's 2752 × 2064, and the Apple TV's
-3840 × 2160, light on the iPhone and the iPad and dark on the TV, as each is mostly seen. In the order a person meets
+3840 × 2160, all in the dark appearance (the maintainer's choice), the photos the brightest thing on the screen. In the order a person meets
 Verso, the first three being what a search result shows: the Library, a photo, its details, Memories, Albums, Places,
 Search, the Backup page, Free Up Space on the iPhone; the Library, a photo, Albums, Places and People on the iPad; and
 the Library by year, Memories, Places, a photo and an album on the TV; and Verso in Messages, its grid and a photo in

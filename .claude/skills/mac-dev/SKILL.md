@@ -48,11 +48,12 @@ Linux, `.git` included (`ci/version.sh`, which `mac/build-rust.sh` runs, reads t
 `--delete`, so what only the Mac has stays (its `mac/Config/Local.xcconfig` among it). A file deleted on Linux is
 deleted on the Mac by hand.
 The lab's credentials (`.env.local`, and the server's `lab/immich-server/.env.<instance>.local`) never go: a sync
-that excluded only `.env.local` would put the lab server's file on the Mac, so exclude `.env*.local`.
+that excluded only `.env.local` would put the lab server's file on the Mac, so exclude `.env*.local`. Agents' git
+worktrees (`.claude/worktrees/`, git-ignored) stay too: each is a whole checkout with its own `target/`, tens of GB.
 
 ```sh
 rsync -a -e "ssh <options>" --exclude /target/ --exclude /mac/build/ --exclude /mac/Verso/build/ \
-  --exclude '/mac/Verso/*.xcodeproj/' --exclude '.env*.local' --exclude __pycache__ \
+  --exclude '/mac/Verso/*.xcodeproj/' --exclude '.env*.local' --exclude __pycache__ --exclude /.claude/worktrees/ \
   ./ "$MAC_HOST:Developer/Private/verso/"
 ```
 

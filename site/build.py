@@ -10,8 +10,7 @@ site/build-latest.sh gathers releases.json and runs this. Linux's files come fro
 carries the tarball, and the Mac's disk image from the newest one that carries a disk image (ARCHITECTURE.md,
 "Verso's releases"); without one, the page shows the Mac as coming, so it never offers a file that is not there. With
 the disk image's update file beside it (ci/sign-mac-update.sh), the page also carries appcast.xml, Sparkle's feed. The
-iPhone and the iPad come from the App Store and TestFlight, never from GitHub: their links are given here once they
-exist.
+iPhone, the iPad and the Apple TV come from the App Store and TestFlight, never from GitHub: their links are here.
 
 Each platform's card shows its two channels (AGENTS.md, "Versioning"): stable, the default, and beneath it the beta,
 a step ahead, with the newest beta's version and files where one came out after the stable release, and else the
@@ -47,8 +46,12 @@ APPIMAGE = "verso-x86_64.AppImage"
 RPM = "verso-{version}.x86_64.rpm"
 DEB = "verso_{version}_amd64.deb"
 DISK_IMAGE = r"(?i)verso[-_ ].*\.dmg"
-# Verso's public TestFlight link, for the iPhone and the iPad until the App Store has Verso.
+# Verso's public TestFlight link, the beta channel of the iPhone, the iPad and the Apple TV.
 TESTFLIGHT = "https://testflight.apple.com/join/7z1ppMM8"
+# Verso's page in the App Store, their stable channel.
+APP_STORE = "https://apps.apple.com/app/verso-for-immich/id6839208206"
+# The Apple TV's version is in the App Store too: until Apple has approved it, the card says it comes.
+TV_IN_APP_STORE = False
 
 # The brand and each platform's icon for that platform (DESIGN.md, "The website"): Mist on Day paper in both
 # appearances, as people know the icon from their system.
@@ -369,7 +372,7 @@ def privacy_page():
 """
 
 
-def main(releases_file, output, app_store=None, testflight=TESTFLIGHT):
+def main(releases_file, output, app_store=APP_STORE, testflight=TESTFLIGHT):
     every = json.loads(Path(releases_file).read_text())
     releases = published(every)
     linux, tarball = newest_with(releases, re.escape(TARBALL))
@@ -427,7 +430,10 @@ def main(releases_file, output, app_store=None, testflight=TESTFLIGHT):
         'build as it comes.</p>'
     ) if testflight else ""
     if app_store:
-        ios = channel("stable", f'<p><a class="button" href="{html.escape(app_store)}">Download on the App Store</a></p>') + (
+        tv = ("" if TV_IN_APP_STORE else '<p class="small">On the Apple TV, Verso comes to the App Store once Apple '
+              'has approved it; until then, its beta is in TestFlight.</p>')
+        ios = channel("stable", f'<p><a class="button" href="{html.escape(app_store)}">Download on the App Store</a></p>'
+                      '<p class="small">One app for the iPhone and the iPad.</p>' + tv) + (
             channel("beta", '<p>A step ahead of the App Store, with what comes next. It may have rough edges.</p>'
                     + testflight_body) if testflight else "")
     elif testflight:
@@ -511,7 +517,7 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("releases", help="the releases, as gh api repos/jakobhviid/verso/releases writes them")
     parser.add_argument("output")
-    parser.add_argument("--app-store", help="Verso's page in the App Store, once it is there")
+    parser.add_argument("--app-store", default=APP_STORE, help="Verso's page in the App Store")
     parser.add_argument("--testflight", default=TESTFLIGHT, help="Verso's public TestFlight link")
     arguments = parser.parse_args()
     main(arguments.releases, arguments.output, arguments.app_store, arguments.testflight)

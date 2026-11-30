@@ -33,7 +33,7 @@ and how to install it.
 |---|---|
 | Linux, x86_64 (GNOME) | Released: Homebrew (`verso`, and `verso@beta` for the beta channel), rpm and deb packages, and a Flatpak and an AppImage test build (below) |
 | Mac (macOS 15 or later) | Released: a signed and notarized disk image from [Verso's page](https://jakob.hviid.phd/verso/), or `brew install --cask jakobhviid/tap/verso` (`verso@beta` for the beta channel); it updates itself |
-| iPhone, iPad and Apple TV | The beta channel through [TestFlight](https://testflight.apple.com/join/7z1ppMM8); the App Store, the stable channel, once Apple has approved it |
+| iPhone, iPad and Apple TV | The stable channel in the [App Store](https://apps.apple.com/app/verso-for-immich/id6839208206) (the Apple TV's once Apple has approved it); the beta channel through [TestFlight](https://testflight.apple.com/join/7z1ppMM8) |
 
 ## What it does
 
