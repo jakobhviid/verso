@@ -395,10 +395,11 @@ private final class TimelineCollectionView: UICollectionView {
     /// The bars read this grid, up to the tab bar (BarContent).
     private let barContent = BarContent()
 
-    /// Photos are under the tab bar: at the bottom on a phone, at the top on an iPad.
+    /// Photos are under the tab bar: at the top on an iPad in a regular width, at the bottom otherwise (a phone, a
+    /// large one turned on its side included, and an iPad's narrow window).
     func tabBar(viewport: GridViewport) {
-        barContent.tabBar(dark: traitCollection.horizontalSizeClass == .regular ? viewport.photosUnderBars
-                                                                                 : viewport.photosUnderBottomBars)
+        let atTop = traitCollection.userInterfaceIdiom == .pad && traitCollection.horizontalSizeClass == .regular
+        barContent.tabBar(dark: atTop ? viewport.photosUnderBars : viewport.photosUnderBottomBars)
     }
 
     override func didMoveToWindow() {

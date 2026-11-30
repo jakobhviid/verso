@@ -15,6 +15,15 @@ import UIKit
     /// Photos are under the tab bar, which is then dark.
     private var tabBarDark = false
 
+    /// The grid or cards that set each tab bar's appearance last: the one that came into the window last. A push or a
+    /// pop brings the new page's in before the old page's leaves, and only the owner puts the bar back as it leaves.
+    private struct Owner { weak var content: BarContent? }
+    private static var owners: [ObjectIdentifier: Owner] = [:]
+
+    private var ownsTabBar: Bool {
+        tabBarController.map { Self.owners[ObjectIdentifier($0)]?.content === self } ?? false
+    }
+
     /// Photos came under the tab bar, or left it.
     func tabBar(dark: Bool) {
         tabBarDark = dark
@@ -23,9 +32,9 @@ import UIKit
 
     /// The tab bar controller's own views beside the one holding the tabs' pages are its bars: the tab bar with its
     /// accessory on a phone, the floating tab bar at the top on an iPad (neither the controller's `tabBar`).
-    private func applyTabBar(blending: Bool = false) {
-        guard let controller = tabBarController else { return }
-        let style: UIUserInterfaceStyle = tabBarDark ? .dark : .unspecified
+    private func applyTabBar(blending: Bool = false, dark: Bool? = nil) {
+        guard let controller = tabBarController, ownsTabBar else { return }
+        let style: UIUserInterfaceStyle = (dark ?? tabBarDark) ? .dark : .unspecified
         let page = controller.selectedViewController?.view
         for bar in controller.view.subviews where page.map({ !$0.isDescendant(of: bar) }) ?? true {
             guard bar.overrideUserInterfaceStyle != style else { continue }
@@ -49,10 +58,9 @@ import UIKit
                 }
             }
             named = []
-            if tabBarDark {
-                tabBarDark = false
-                applyTabBar()
-                tabBarDark = true
+            if let controller = tabBarController, ownsTabBar {
+                applyTabBar(dark: false)
+                Self.owners[ObjectIdentifier(controller)] = nil
             }
             tabBarController = nil
             return
@@ -72,6 +80,9 @@ import UIKit
             controller = current.parent
         }
         tabBarController = controller as? UITabBarController
+        if let tabBarController {
+            Self.owners[ObjectIdentifier(tabBarController)] = Owner(content: self)
+        }
         applyTabBar()
     }
 }

@@ -9,7 +9,7 @@
 // top of the screen to below the title, the title and its line white, the bar's buttons on dark glass. It follows what
 // is under the bars, not the kind of page: an album's details or the page's background under them take the usual top,
 // and the dark one fades in as the photos scroll under (the grid tells the page, `photosUnderBars`). iOS's own edge
-// effect fades toward the page's background, white in the light appearance, which washed the top row of photos out.
+// effect fades toward the page's background, white in the light appearance, and would wash the top row of photos out.
 //
 // They are the page's own view in a bar over the content (`safeAreaBar`), not the system's large title, which shrinks
 // to a small one once the content is scrolled from its top, and a timeline opens scrolled to its bottom. The navigation

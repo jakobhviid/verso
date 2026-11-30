@@ -57,5 +57,5 @@ xcrun devicectl device install app --device "$device" "$built"
 if xcrun devicectl device process launch --device "$device" --terminate-existing "$bundle" "$@"; then
     echo "installed and started Verso Dev on the device"
 else
-    echo "installed Verso Dev on the device; it starts once the device is unlocked (open it there)"
+    echo "installed Verso Dev on the device, but it did not start: a locked device starts it once unlocked (open it there); otherwise see the error above"
 fi
