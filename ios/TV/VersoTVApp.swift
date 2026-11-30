@@ -1,6 +1,6 @@
 // Verso on the Apple TV (ARCHITECTURE.md, "Verso on the Apple TV"): a viewer for the living room, on the iPhone's API
 // layer and the same Rust core. It signs in from the iPhone alone, with a read-only key of its own the person never
-// sees.
+// sees, or to Immich's public demo with Try the Demo, which needs no iPhone.
 
 import SwiftUI
 
@@ -83,7 +83,7 @@ final class TVModel {
     func use(_ account: TVAccount) {
         guard let server = URL(string: account.server) else { return }
         let client = ImmichClient(serverURL: server, apiURL: server.appendingPathComponent("api"),
-                                  credential: .apiKey(account.key))
+                                  credential: account.demoSession.map { .accessToken($0) } ?? .apiKey(account.key))
         self.account = account
         self.client = client
         images = ImagePipeline(client: client, cacheLimit: TVDevice.pictureCache, loadsAtOnce: TVDevice.picturesAtOnce)
@@ -115,6 +115,17 @@ final class TVModel {
         account.save()
         use(account)
         signedOutReason = nil
+    }
+
+    /// Signed in to Immich's public demo, which makes no keys, so needs no iPhone: its session, from the sign-in Immich
+    /// publishes for it, kept as an account is.
+    var isDemo: Bool { account?.isDemo == true }
+
+    /// Try the Demo: signs in to Immich's public demo on the TV alone, as the iPhone's sign-in screen does.
+    func tryDemo() async throws {
+        let client = try await ImmichClient.discover(TVAccount.demo.server)
+        let token = try await client.login(email: TVAccount.demo.email, password: TVAccount.demo.password)
+        signIn(TVAccount(server: client.serverURL.absoluteString, key: "", demoSession: token))
     }
 
     /// Signs out of this Apple TV. The key stays in Immich until the iPhone forgets the TV or it is deleted there: a
@@ -186,8 +197,11 @@ final class TVModel {
     /// the Keychain, the Top Shelf empties, and Set Up with iPhone says why.
     func keyRejected() {
         guard client != nil else { return }
+        let demo = isDemo
         signOut()
-        signedOutReason = String(localized: "This Apple TV was forgotten on your iPhone, or its key was deleted in Immich. Set it up again to come back.")
+        signedOutReason = demo
+            ? String(localized: "The demo's session ended. Try the demo again, or set up Verso with your iPhone.")
+            : String(localized: "This Apple TV was forgotten on your iPhone, or its key was deleted in Immich. Set it up again to come back.")
     }
 
     /// The Top Shelf's rows, written again (TVTopShelf); a refresh still running is cancelled, so the last one writes.
