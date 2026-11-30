@@ -2,8 +2,9 @@
 // the scroll view the controllers name as their content (`setContentScrollView`). A page's grid and its cards are
 // UIKit's collection views inside SwiftUI, and the controllers between the page and the tab bar (SwiftUI's navigation
 // controller, the tab's own hosting controller) name none. The page's collection names itself to each of them, up to
-// the tab bar, and takes itself back as it leaves the window. It also turns the tab bar dark while photos are under it
-// where SwiftUI's `toolbarColorScheme(_:for: .tabBar)` does not reach it: an iPad's, at the top.
+// the tab bar, and takes itself back as it leaves the window. It also turns the tab bar dark while photos are under it,
+// blending over a quarter of a second as Photos' does: iOS does not turn it dark over the grid by itself, and SwiftUI's
+// `toolbarColorScheme(_:for: .tabBar)` neither reaches an iPad's, at the top, nor blends.
 
 import UIKit
 
@@ -17,17 +18,25 @@ import UIKit
     /// Photos came under the tab bar, or left it.
     func tabBar(dark: Bool) {
         tabBarDark = dark
-        applyTabBar()
+        applyTabBar(blending: true)
     }
 
-    /// The tab bar controller's own views beside the one holding the tabs' pages are its bars: on an iPad the floating
-    /// tab bar at the top, which is not the controller's `tabBar`.
-    private func applyTabBar() {
+    /// The tab bar controller's own views beside the one holding the tabs' pages are its bars: the tab bar with its
+    /// accessory on a phone, the floating tab bar at the top on an iPad (neither the controller's `tabBar`).
+    private func applyTabBar(blending: Bool = false) {
         guard let controller = tabBarController else { return }
         let style: UIUserInterfaceStyle = tabBarDark ? .dark : .unspecified
         let page = controller.selectedViewController?.view
         for bar in controller.view.subviews where page.map({ !$0.isDescendant(of: bar) }) ?? true {
-            if bar.overrideUserInterfaceStyle != style { bar.overrideUserInterfaceStyle = style }
+            guard bar.overrideUserInterfaceStyle != style else { continue }
+            guard blending, bar.window != nil else {
+                bar.overrideUserInterfaceStyle = style
+                continue
+            }
+            UIView.animate(withDuration: 0.25, delay: 0, options: [.allowUserInteraction, .curveEaseInOut]) {
+                bar.overrideUserInterfaceStyle = style
+                bar.layoutIfNeeded()
+            }
         }
     }
 

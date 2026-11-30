@@ -59,14 +59,10 @@ struct AssetGridPage: View {
     /// Photos are under the bars at the top, which turns the top dark (PageTitle); the header or the page's background
     /// until the grid says so.
     @State private var photosUnderBars = false
-    /// Photos are under the bars at the bottom, which turns the tab bar dark, as Photos' is over its photos, and on the
-    /// Library's own page its accessory and its card too (LibraryChrome).
-    @State private var photosUnderBottomBars = false
     /// This page, among the window's pages selecting and those that open at their bottom (LibraryChrome).
     @State private var pageID = UUID()
     @Environment(LibraryChrome.self) private var chrome: LibraryChrome?
     @Environment(\.accountInTopBar) private var accountInTopBar
-    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @Environment(\.pushRoute) private var pushRoute
     /// Where the viewer shows: over the tabs, or over a viewer whose details opened this page.
     @Environment(ViewerHost.self) private var viewerHost: ViewerHost?
@@ -90,9 +86,10 @@ struct AssetGridPage: View {
                      phone: phone, phoneByDate: model.arrangement?.sortsByDateAdded != true,
                      standIns: showsPhoneTiles ? standIns : [:], phoneZoom: phoneZoom,
                      onPhotosUnderBars: { photosUnderBars = $0 },
+                     // The tab bar the grid turns dark itself (BarContent); the Library's card above it, the page.
                      onPhotosUnderBottomBars: { under in
-                         photosUnderBottomBars = under
-                         if isLibrary { chrome?.libraryPhotosUnderBottomBars = under }
+                         guard isLibrary else { return }
+                         withAnimation(.easeInOut(duration: 0.25)) { chrome?.libraryPhotosUnderBottomBars = under }
                      })
             // A grid of its own for each end, which opens at its newest photos.
             .id(newestAtTop)
@@ -103,9 +100,6 @@ struct AssetGridPage: View {
             .toolbar { toolbar(actions, opensAtNewest: opensAtNewest, phone: phone) }
             // The selection's actions take the bottom of the window, where the tab bar was, as in Photos.
             .toolbarVisibility(state.isSelecting ? .hidden : .automatic, for: .tabBar)
-            // A phone's tab bar, at the bottom; an iPad's, at the top, the grid turns dark itself (BarContent), as this
-            // does not reach it.
-            .toolbarColorScheme(horizontalSizeClass != .regular && photosUnderBottomBars ? .dark : nil, for: .tabBar)
             // A tile tapped opens the viewer in place. Closing flies back into the tile of the photo shown last (the
             // viewer keeps it in `model.viewerID`), which the grid keeps in view.
             .modifier(GridViewerOpening(host: viewerHost, state: state, session: session, model: model,

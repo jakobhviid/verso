@@ -75,7 +75,7 @@ private struct PageTitle: ViewModifier {
             .scrollEdgeEffectStyle(.soft, for: .top)
             .scrollEdgeEffectHidden(onPhotos, for: .top)
             // Over photos the bar is dark, as Photos sets its own: its glass dark and the status bar white, which takes
-            // a background shown, a clear one, over the shade. The tab bar and the glass below fit themselves.
+            // a background shown, a clear one, over the shade. The grid turns the tab bar dark itself (BarContent).
             .toolbarColorScheme(onPhotos ? .dark : nil, for: .navigationBar)
             .toolbarBackground(Color.clear, for: .navigationBar)
             .toolbarBackgroundVisibility(onPhotos ? .visible : .automatic, for: .navigationBar)
@@ -95,6 +95,7 @@ private struct PageTitle: ViewModifier {
                         if !isPushed { NavigationBarRow(barBottom: barBottom) { barRow = $0 } }
                     }
                     .environment(\.colorScheme, onPhotos ? .dark : colorScheme)
+                    .animation(.easeInOut(duration: 0.25), value: onPhotos)
                     // Seen once it stands in its place, and gone while the system's title says the selection.
                     .opacity(placed && !systemTitle ? 1 : 0)
                     .allowsHitTesting(!systemTitle)

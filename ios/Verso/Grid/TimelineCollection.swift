@@ -266,7 +266,7 @@ struct TimelineCollection: UIViewRepresentable {
                                         headerHeight: ((scrollView as? UICollectionView)?.collectionViewLayout as? TimelineCollectionLayout)?.headerHeight ?? 0)
             scrollView.topEdgeEffect.isHidden = viewport.photosUnderBars
             scrollView.bottomEdgeEffect.isHidden = viewport.photosUnderBottomBars
-            (scrollView as? TimelineCollectionView)?.topTabBar(onPhotos: viewport.photosUnderBars)
+            (scrollView as? TimelineCollectionView)?.tabBar(viewport: viewport)
             parent.onScroll(viewport)
         }
 
@@ -395,10 +395,10 @@ private final class TimelineCollectionView: UICollectionView {
     /// The bars read this grid, up to the tab bar (BarContent).
     private let barContent = BarContent()
 
-    /// Photos are under the tab bar at the top, an iPad's: SwiftUI's colour scheme for the tab bar reaches only a
-    /// phone's, at the bottom (AssetGridPage).
-    func topTabBar(onPhotos: Bool) {
-        barContent.tabBar(dark: traitCollection.horizontalSizeClass == .regular && onPhotos)
+    /// Photos are under the tab bar: at the bottom on a phone, at the top on an iPad.
+    func tabBar(viewport: GridViewport) {
+        barContent.tabBar(dark: traitCollection.horizontalSizeClass == .regular ? viewport.photosUnderBars
+                                                                                 : viewport.photosUnderBottomBars)
     }
 
     override func didMoveToWindow() {

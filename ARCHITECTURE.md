@@ -2972,14 +2972,19 @@ page's scroll view (`scrollEdgeEffectStyle(.soft, for: .top)`, `PageTitle`), but
   own. Its own effect fades
   toward the page's background, white in the light appearance, whichever style is asked for (soft or automatic), which
   washed the top row of photos out. Card pages, lists and settings keep iOS's own.
-- **Over photos the bottom is dark too,** as Photos' is: a phone's tab bar (`toolbarColorScheme(.dark, for: .tabBar)`,
-  from `AssetGridPage`), and on the Library's own page Years, Months and All (the phone's accessory, the iPad's capsule)
-  and the card above them (Back Up, Free Up Space; `LibraryChrome.libraryPhotosUnderBottomBars`), in their dark
-  appearance while photos are under them (`GridViewport.photosUnderBottomBars`), their usual one at the grid's end with
-  the page's background under them, and iOS's bottom edge effect hidden while they are dark, as it would wash the
-  photos white under them. An iPad's tab bar floats at the top, follows the top's photos, and is not the controller's
-  `tabBar`, which SwiftUI's colour scheme reaches: the grid gives the dark appearance to the tab bar controller's views
-  beside the one holding the pages (`BarContent`). The glass does not
+- **Over photos the bottom is dark too,** as Photos' is: the tab bar (on an iPad the one floating at the top, which
+  follows the top's photos), on a phone with Years, Months and All in its accessory, and on the Library's own page the
+  card above it (Back Up, Free Up Space) and an iPad's capsule of Years, Months and All
+  (`LibraryChrome.libraryPhotosUnderBottomBars`), in their dark appearance while photos are under them
+  (`GridViewport.photosUnderBottomBars`), their usual one at the grid's end with the page's background under them, and
+  iOS's bottom edge effect hidden while they are dark, as it would wash the photos white under them. The change blends
+  over a quarter of a second, as Photos' does: the tab bar's in a UIKit animation, in which the glass animates its own
+  change (a cross-fade of snapshots drew the selected tab's glass as a grey rectangle), the card's in SwiftUI's. The
+  grid sets the tab bar's appearance itself (`BarContent`): SwiftUI's `toolbarColorScheme(_:for: .tabBar)` switches it
+  without a blend, and does not reach an iPad's, which is not the controller's `tabBar`; the grid gives the dark
+  appearance to the tab bar controller's views beside the one holding the pages. The top bar's dark look is SwiftUI's
+  (`PageTitle`), which applies it a moment after the photos come under (its buttons about 0.2 s, the status bar about
+  half a second), while the shade and the title blend at once. The glass does not
   turn dark over the grid by itself: over black photos it stays light where Photos' turns, on the Simulator as on a
   device. The page's grid and cards, UIKit's collection views inside SwiftUI, name themselves as the content scroll view
   to each controller up to the tab bar (`BarContent`), as SwiftUI's own between them (its navigation controller, the
