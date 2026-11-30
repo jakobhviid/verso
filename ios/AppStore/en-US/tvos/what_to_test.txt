@@ -1,3 +1,5 @@
+- Try the Demo: the first screen offers Try the Demo under Set Up with iPhone. It signs the Apple TV alone in to Immich's public demo, with no iPhone; check that the demo's library shows and that Sign Out in Settings brings the first screen back.
+- Set Up with iPhone gives up when no iPhone answers: start it with no iPhone nearby, and after 90 seconds it says so and offers to try again or to try the demo, rather than waiting on.
 - Videos on an older Apple TV: where the server keeps its videos in AV1, which only a newer Apple TV decodes, Verso plays the original instead, so the picture comes with the sound. An iPhone's HDR original then plays converted to SDR at 30 frames a second on the Apple TV 4K (1st generation). If the sound still plays with no picture, the viewer says so after three seconds: please send that text.
 - Settings: every row's title is white, the Top Shelf page's too, and Sign Out is white like the rest.
 - Stepping from a video to the next with left or right: its picture slides in, and the video starts once it lies still.
