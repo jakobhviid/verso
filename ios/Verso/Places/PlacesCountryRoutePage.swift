@@ -23,6 +23,7 @@ struct PlacesCountryRoutePage: View {
     var body: some View {
         content
             .navigationTitle(PlacesCities.title(country: country))
+            .cardPageTop()
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     PlacesViewOptions(sortBy: $sortBy, cardSize: $cardSize, ladder: PlacesLayout.cities, page: cardPage)

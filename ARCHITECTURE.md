@@ -2970,10 +2970,14 @@ page's scroll view (`scrollEdgeEffectStyle(.soft, for: .top)`, `PageTitle`), but
   light as iOS's own effect is in the dark appearance, with the title and its line white, iOS's own effect hidden there,
   and the top bar in its dark appearance (dark glass, and a white status bar, which takes a visible background, a clear
   one), as Photos sets its own. iOS's own effect fades toward the page's background, white in the light appearance,
-  whichever style is asked for (soft or automatic), and would wash the top row of photos out. Card pages, lists and
-  settings keep iOS's own.
-- **Over photos the bottom is dark too,** as Photos' is: the tab bar (on an iPad in a regular width the one floating at
-  the top, which follows the top's photos), on a phone with Years, Months and All in its accessory, and on the Library's
+  whichever style is asked for (soft or automatic), and would wash the top row of photos out. The card pages (Albums,
+  People, Memories, Shared Links, Places, a country's places, Folders) take it over their cards: their grid tells the
+  page when a card is under the top bar (`CardPageTop`, from `CardGrid`), the pushed ones under the system's title
+  with the shade and the dark bar alone (`cardPageTop`). Lists and settings keep iOS's own. Off photos the bar is named
+  the page's appearance rather than left to the system: SwiftUI kept the dark one after a quick pull put cards under
+  the bar and took them away again.
+- **Over photos the bottom is dark too,** as Photos' is, over a card page's cards as over a photo page's photos: the
+  tab bar (on an iPad in a regular width the one floating at the top, which follows the top's photos), on a phone with Years, Months and All in its accessory, and on the Library's
   own page the card above it (Back Up, Free Up Space) and an iPad's capsule of Years, Months and All
   (`LibraryChrome.libraryPhotosUnderBottomBars`), in their dark appearance while photos are under them
   (`GridViewport.photosUnderBottomBars`), their usual one at the grid's end with the page's background under them. iOS's

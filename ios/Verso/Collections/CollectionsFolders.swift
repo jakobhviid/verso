@@ -24,6 +24,7 @@ struct CollectionsFoldersPage: View {
         }
         .navigationTitle("Folders")
         .navigationSubtitle(tree?.start ?? "")
+        .cardPageTop()
         .task(id: session.services.reconnections) { await load() }
     }
 

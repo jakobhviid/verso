@@ -60,6 +60,7 @@ struct PlacesView: View {
         }
         .navigationTitle("Places")
         .toolbarTitleDisplayMode(.inline)
+        .cardPageTop()
         .toolbar {
             ToolbarItem(placement: .principal) {
                 Picker("View", selection: $mode) {

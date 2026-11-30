@@ -34,10 +34,52 @@ extension View {
         modifier(PageTitle(title: title, line: line, lineView: lineView, systemTitle: systemTitle, onPhotos: onPhotos))
     }
 
-    /// A card page's title: the photo pages' title without a line, and the page's navigation title.
+    /// A card page's title: the photo pages' title without a line, and the page's navigation title, its top dark
+    /// while cards are under it (CardGrid).
     func cardPageTitle(_ title: String) -> some View {
-        navigationTitle(title)
-            .pageTitle(title, line: nil)
+        modifier(CardPageTitle(title: title))
+    }
+
+    /// A pushed card page's top under the system's title (Places, a country's places, Folders): the photo pages' dark
+    /// top while cards are under it (CardGrid), without a title of the page's own.
+    func cardPageTop() -> some View {
+        modifier(PushedCardTop())
+    }
+}
+
+private struct CardPageTitle: ViewModifier {
+    let title: String
+    @State private var top = CardPageTop()
+
+    func body(content: Content) -> some View {
+        content
+            .environment(top)
+            .navigationTitle(title)
+            .pageTitle(title, line: nil, onPhotos: top.onPhotos)
+    }
+}
+
+private struct PushedCardTop: ViewModifier {
+    @State private var top = CardPageTop()
+    @Environment(\.colorScheme) private var colorScheme
+
+    func body(content: Content) -> some View {
+        content
+            .environment(top)
+            .toolbarColorScheme(top.onPhotos ? .dark : colorScheme, for: .navigationBar)
+            .toolbarBackground(Color.clear, for: .navigationBar)
+            .toolbarBackgroundVisibility(top.onPhotos ? .visible : .automatic, for: .navigationBar)
+            .safeAreaBar(edge: .top) {
+                // No room of its own: the shade from the top of the screen to a little below the bar.
+                Color.clear
+                    .frame(maxWidth: .infinity)
+                    .frame(height: 0)
+                    .background(alignment: .top) {
+                        PhotoTopShade()
+                            .opacity(top.onPhotos ? 1 : 0)
+                            .animation(.easeInOut(duration: 0.25), value: top.onPhotos)
+                    }
+            }
     }
 }
 
@@ -76,7 +118,9 @@ private struct PageTitle: ViewModifier {
             .scrollEdgeEffectHidden(onPhotos, for: .top)
             // Over photos the bar is dark, as Photos sets its own: its glass dark and the status bar white, which takes
             // a background shown, a clear one, over the shade. The grid turns the tab bar dark itself (BarContent).
-            .toolbarColorScheme(onPhotos ? .dark : nil, for: .navigationBar)
+            // The page's own appearance off photos, named rather than left to the system: SwiftUI kept the dark one
+            // after a quick pull put cards under the bar and took them away again.
+            .toolbarColorScheme(onPhotos ? .dark : colorScheme, for: .navigationBar)
             .toolbarBackground(Color.clear, for: .navigationBar)
             .toolbarBackgroundVisibility(onPhotos ? .visible : .automatic, for: .navigationBar)
             .toolbarTitleDisplayMode(.inline)

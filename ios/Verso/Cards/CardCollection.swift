@@ -42,14 +42,24 @@ struct CardGrid: View {
     var refresh: (() async -> Void)? = nil
 
     @State private var safeArea = EdgeInsets()
+    /// The page's dark top, which the cards under the top bar turn on (`cardPageTitle`, `cardPageTop`).
+    @Environment(CardPageTop.self) private var pageTop: CardPageTop?
 
     var body: some View {
         CardCollection(sections: sections, card: card, finder: finder, searching: searching, footer: footer,
                        ladder: ladder, size: size, changed: { size = $0 }, regular: regular, insets: safeArea,
-                       contentKey: contentKey, top: top, refresh: refresh)
+                       contentKey: contentKey, top: top, refresh: refresh,
+                       onPhotosUnderBars: { [pageTop] under in pageTop?.onPhotos = under })
             .ignoresSafeArea(.container, edges: .vertical)
             .onGeometryChange(for: EdgeInsets.self) { $0.safeAreaInsets } action: { safeArea = $0 }
+            .onDisappear { pageTop?.onPhotos = false }
     }
+}
+
+/// What a card page's grid tells its top: cards are under the top bar, which is then dark, as over a photo page's
+/// photos (PageTitle).
+@MainActor @Observable final class CardPageTop {
+    var onPhotos = false
 }
 
 /// The page's margins and the room between the cards, which the ladder gives across.
@@ -86,6 +96,8 @@ private struct CardCollection: UIViewRepresentable {
     let contentKey: AnyHashable
     let top: CGFloat
     let refresh: (() async -> Void)?
+    /// Told when cards come under the top bar or leave it.
+    let onPhotosUnderBars: (Bool) -> Void
 
     func makeCoordinator() -> Coordinator { Coordinator() }
 
@@ -231,6 +243,8 @@ private struct CardCollection: UIViewRepresentable {
 
         func update() {
             guard let parent, let view, let layout, view.bounds.width > 0 else { return }
+            // The bars over what the cards show once laid out, before any scroll.
+            defer { DispatchQueue.main.async { [weak self] in self?.showBars() } }
             sizes = levelSizes()
             layout.levelMetrics = { [weak self] level in
                 guard let self, self.sizes.indices.contains(level) else { return nil }
@@ -343,6 +357,37 @@ private struct CardCollection: UIViewRepresentable {
 
         func scrollViewDidScroll(_ scrollView: UIScrollView) {
             showFinder()
+            showBars()
+        }
+
+        /// Cards under the top bar and under the bars at the bottom: the bars are dark over them, as over a photo
+        /// page's photos, and iOS's edge effects, which fade toward the page's white, are hidden there.
+        private var cardsUnderBars: (top: Bool, bottom: Bool)?
+
+        private func showBars() {
+            guard let view, let parent else { return }
+            let insets = view.adjustedContentInset
+            let offset = view.contentOffset.y
+            let top = CGRect(x: 0, y: offset, width: view.bounds.width, height: insets.top)
+            let bottom = CGRect(x: 0, y: offset + view.bounds.height - insets.bottom, width: view.bounds.width,
+                                height: insets.bottom)
+            var under = (top: false, bottom: false)
+            for indexPath in view.indexPathsForVisibleItems where isCard(indexPath) {
+                guard let frame = view.layoutAttributesForItem(at: indexPath)?.frame else { continue }
+                under.top = under.top || frame.intersection(top).height > 8
+                under.bottom = under.bottom || frame.intersection(bottom).height > 8
+            }
+            view.topEdgeEffect.isHidden = under.top
+            view.bottomEdgeEffect.isHidden = under.bottom
+            (view as? CardCollectionView)?.tabBar(top: under.top, bottom: under.bottom)
+            if cardsUnderBars?.top != under.top { parent.onPhotosUnderBars(under.top) }
+            cardsUnderBars = under
+        }
+
+        /// A card, not the search, the foot or a section's header.
+        private func isCard(_ indexPath: IndexPath) -> Bool {
+            guard let parent, indexPath.section > 0, indexPath.section <= parent.sections.count else { return false }
+            return !(parent.sections[indexPath.section - 1].header != nil && indexPath.item == 0)
         }
 
         func scrollViewWillBeginDragging(_ scrollView: UIScrollView) {
@@ -428,9 +473,15 @@ private struct CardCollection: UIViewRepresentable {
 }
 
 /// The collection view, which names itself the page's scroll view to the controllers up to the tab bar, so the bars
-/// follow its scrolling and fit their glass to it (BarContent).
+/// follow its scrolling, and turns the tab bar dark while cards are under it (BarContent).
 private final class CardCollectionView: UICollectionView {
     private let barContent = BarContent()
+
+    /// Cards are under the bars: the tab bar at the top on an iPad in a regular width, at the bottom otherwise.
+    func tabBar(top: Bool, bottom: Bool) {
+        let atTop = traitCollection.userInterfaceIdiom == .pad && traitCollection.horizontalSizeClass == .regular
+        barContent.tabBar(dark: atTop ? top : bottom)
+    }
 
     override func didMoveToWindow() {
         super.didMoveToWindow()
