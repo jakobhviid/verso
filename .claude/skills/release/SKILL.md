@@ -144,7 +144,10 @@ the app's `CFBundleVersion` (`PlistBuddy` on `mac/build/release/export/Verso.app
 - Walks run only for what a change touches, the full batch once per milestone, and in parallel on Simulators of their
   own, built once (`xcodebuild build-for-testing`, then `test-without-building` for each); a walk's narrow window or
   Photos beside it changes the Simulator for the tests after it, so a walk that needs a plain window runs on one of
-  its own.
+  its own. The iPhone's walks are written for the iPhone 17 Pro Max: on a smaller one the Albums walk's menus stay
+  open, its tap to close them landing elsewhere, so each parallel walk takes a Pro Max of its own. A setting a probe
+  changed stays on its Simulator (Newest at the Top turns the Library walk's swipes around): remove Verso Dev from it
+  (`xcrun simctl uninstall`) before a walk.
 - A short probe (a test of a few lines that takes a picture and the element tree) finds why a walk fails faster than
   running the walk again.
 - `ci/release.sh` keeps its temporary files in `target/release-tmp` (`TMPDIR`), and `check` and `build` first make
