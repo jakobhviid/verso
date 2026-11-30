@@ -2969,13 +2969,18 @@ page's scroll view (`scrollEdgeEffectStyle(.soft, for: .top)`, `PageTitle`), but
   little below the title, as light as iOS's own effect
   is in the dark appearance, with the title and its line white, iOS's own effect hidden there, and the top bar in its dark
   appearance (dark glass, and a white status bar, which takes a visible background, a clear one), as Photos sets its
-  own. The rest of the glass (the tab bar, the controls above it, the Back Up card) fits itself to what is under it on a
-  device, which the Simulator does not draw: it reads the scroll view the controllers name as their content, and the
-  page's grid and cards, UIKit's collection views inside SwiftUI, name themselves to each controller up to the tab bar
-  (`BarContent`), as SwiftUI's own between them (its navigation controller, the tab's hosting controller) named none,
-  so the tab bar read the page's white background and stayed light over photos. Its own effect fades
+  own. Its own effect fades
   toward the page's background, white in the light appearance, whichever style is asked for (soft or automatic), which
   washed the top row of photos out. Card pages, lists and settings keep iOS's own.
+- **Over photos the bottom is dark too,** as Photos' is: the tab bar (`toolbarColorScheme(.dark, for: .tabBar)`, from
+  `AssetGridPage`), and on the Library's own page Years, Months and All and the card above the tab bar (Back Up, Free
+  Up Space; `LibraryChrome.libraryPhotosUnderBottomBars`), in their dark appearance while photos are under them
+  (`GridViewport.photosUnderBottomBars`), their usual one at the grid's end with the page's background under them, and
+  iOS's bottom edge effect hidden while they are dark, as it would wash the photos white under them. The glass does not
+  turn dark over the grid by itself: over black photos it stays light where Photos' turns, on the Simulator as on a
+  device. The page's grid and cards, UIKit's collection views inside SwiftUI, name themselves as the content scroll view
+  to each controller up to the tab bar (`BarContent`), as SwiftUI's own between them (its navigation controller, the
+  tab's hosting controller) name none, so the tab bar's edge effect is the grid's.
 
 The map is no scroll view: where it is the
 page's content, MapKit draws the bars' edge effects inside the map itself, in the automatic style (on iOS 27 the hard

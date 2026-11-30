@@ -51,6 +51,8 @@ struct TimelineGrid: View {
     var phoneZoom: Namespace.ID?
     /// Told whether photos are under the bars at the top, as that changes.
     var onPhotosUnderBars: ((Bool) -> Void)? = nil
+    /// Told when photos come under the bars at the bottom, or leave them.
+    var onPhotosUnderBottomBars: ((Bool) -> Void)? = nil
 
     @AppStorage(GridZoom.storageKey) private var zoomLevel = GridZoom.defaultLevel
     @AppStorage(GridTile.aspectRatioKey) private var fitsWhole = false
@@ -216,6 +218,10 @@ struct TimelineGrid: View {
                 if viewport.photosUnderBars != scroll.photosUnderBars {
                     scroll.photosUnderBars = viewport.photosUnderBars
                     onPhotosUnderBars?(viewport.photosUnderBars)
+                }
+                if viewport.photosUnderBottomBars != scroll.photosUnderBottomBars {
+                    scroll.photosUnderBottomBars = viewport.photosUnderBottomBars
+                    onPhotosUnderBottomBars?(viewport.photosUnderBottomBars)
                 }
                 scroll.viewport = viewport
                 reportOpeningEnd(viewport)
@@ -681,6 +687,9 @@ struct GridViewport: Equatable {
     /// Photos are under the bars at the top, not the header or the page's background: the top is then dark, as
     /// Photos' is (PageTitle's `onPhotos`).
     var photosUnderBars: Bool { offset + insetTop > headerHeight + 1 }
+    /// Photos are under the bars at the bottom (the tab bar, its accessory, a card above it), not the page's
+    /// background past the last row: they are then dark, as Photos' are.
+    var photosUnderBottomBars: Bool { distanceFromBottom > 1 }
 
     /// The content at the top of the view, below the bars.
     var visibleTop: CGFloat { offset + insetTop }
@@ -696,6 +705,7 @@ struct GridViewport: Equatable {
     var viewport = GridViewport()
     /// What the page was last told of the photos under the bars; none before the first scroll.
     var photosUnderBars: Bool?
+    var photosUnderBottomBars: Bool?
     var isScrolling = false
     /// Where the person's scroll began, while their finger is on the grid.
     @ObservationIgnored var awayStart: CGFloat?

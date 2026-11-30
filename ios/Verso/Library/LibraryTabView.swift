@@ -28,6 +28,7 @@ struct LibraryTabView: View {
     private let filterSetting = LibraryFilterSetting()
     @AppStorage(GridPage.library.key("sortBy")) private var sortBy = GridSortBy.dateTaken
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+    @Environment(\.colorScheme) private var colorScheme
     /// The partners have been read once, so a filter of a partner no longer sharing goes back to All Items.
     @State private var partnersRead = false
 
@@ -71,6 +72,7 @@ struct LibraryTabView: View {
                                     }
                                 }
                                 .frame(maxWidth: horizontalSizeClass == .regular ? Self.regularCardWidth : .infinity)
+                                .environment(\.colorScheme, chrome.libraryPhotosUnderBottomBars ? .dark : colorScheme)
                             }
                         }
                         .padding(.bottom, horizontalSizeClass == .regular && filter.showsWholeLibrary ? 12 : 0)

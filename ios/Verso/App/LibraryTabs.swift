@@ -72,6 +72,9 @@ extension LibraryChrome {
     /// The Library's grid is at its newest photos, at whichever end, where the whole tab bar shows without Years,
     /// Months and All.
     var libraryAtNewestEnd = true
+    /// Photos are under the bars at the bottom of the Library's grid: Years, Months and All and the card above the tab
+    /// bar are dark then, as the tab bar is (AssetGridPage).
+    var libraryPhotosUnderBottomBars = false
     /// The tab bar is shrunk to the Library's tab: as the bottom accessory last found itself, or as the person's scroll
     /// back in time shrinks it.
     private(set) var libraryBarShrunk = false
@@ -281,6 +284,7 @@ struct LibraryTabs: View {
     /// What the Library shows: Years, Months and All are for every photo.
     private let libraryFilter = LibraryFilterSetting()
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
+    @Environment(\.colorScheme) private var colorScheme
 
     var body: some View {
         Group {
@@ -346,6 +350,7 @@ struct LibraryTabs: View {
         .tabViewSearchActivation(.searchTabSelection)
         .tabViewBottomAccessory(isEnabled: modePickerShown) {
             LibraryModeAccessory(mode: $chrome.libraryMode, chrome: chrome)
+                .environment(\.colorScheme, chrome.libraryPhotosUnderBottomBars ? .dark : colorScheme)
         }
         .onGeometryChange(for: CGFloat.self) { $0.safeAreaInsets.top } action: { chrome.windowTopInset = $0 }
         // The window's controls, where a window is resized on an iPad, read across the top of the window.

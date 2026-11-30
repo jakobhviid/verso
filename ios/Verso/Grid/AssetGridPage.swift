@@ -59,6 +59,9 @@ struct AssetGridPage: View {
     /// Photos are under the bars at the top, which turns the top dark (PageTitle); the header or the page's background
     /// until the grid says so.
     @State private var photosUnderBars = false
+    /// Photos are under the bars at the bottom, which turns the tab bar dark, as Photos' is over its photos, and on the
+    /// Library's own page its accessory and its card too (LibraryChrome).
+    @State private var photosUnderBottomBars = false
     /// This page, among the window's pages selecting and those that open at their bottom (LibraryChrome).
     @State private var pageID = UUID()
     @Environment(LibraryChrome.self) private var chrome: LibraryChrome?
@@ -85,7 +88,11 @@ struct AssetGridPage: View {
                      landingRequests: landingTab.map { chrome?.landings[$0] ?? 0 } ?? 0,
                      phone: phone, phoneByDate: model.arrangement?.sortsByDateAdded != true,
                      standIns: showsPhoneTiles ? standIns : [:], phoneZoom: phoneZoom,
-                     onPhotosUnderBars: { photosUnderBars = $0 })
+                     onPhotosUnderBars: { photosUnderBars = $0 },
+                     onPhotosUnderBottomBars: { under in
+                         photosUnderBottomBars = under
+                         if isLibrary { chrome?.libraryPhotosUnderBottomBars = under }
+                     })
             // A grid of its own for each end, which opens at its newest photos.
             .id(newestAtTop)
             .navigationTitle(state.isSelecting ? actions.selectionTitle : title)
@@ -95,6 +102,7 @@ struct AssetGridPage: View {
             .toolbar { toolbar(actions, opensAtNewest: opensAtNewest, phone: phone) }
             // The selection's actions take the bottom of the window, where the tab bar was, as in Photos.
             .toolbarVisibility(state.isSelecting ? .hidden : .automatic, for: .tabBar)
+            .toolbarColorScheme(photosUnderBottomBars ? .dark : nil, for: .tabBar)
             // A tile tapped opens the viewer in place. Closing flies back into the tile of the photo shown last (the
             // viewer keeps it in `model.viewerID`), which the grid keeps in view.
             .modifier(GridViewerOpening(host: viewerHost, state: state, session: session, model: model,

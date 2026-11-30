@@ -98,7 +98,8 @@ struct TimelineCollection: UIViewRepresentable {
         // Photos' grid has none; the date scroller says where the grid is.
         view.showsVerticalScrollIndicator = false
         // iOS's soft edge effect over the header and the page's background; over photos the page's dark top stands in
-        // for it, as it fades to white in the light appearance (PageTitle, `scrollViewDidScroll`).
+        // for it, as it fades to white in the light appearance (PageTitle, `scrollViewDidScroll`). At the bottom too:
+        // over photos the bars there are dark (AssetGridPage), and the fade would wash the photos white under them.
         view.topEdgeEffect.style = .soft
         view.register(TimelineTileCell.self, forCellWithReuseIdentifier: TimelineTileCell.identifier)
         view.register(TimelineHeaderCell.self, forCellWithReuseIdentifier: TimelineHeaderCell.identifier)
@@ -264,6 +265,7 @@ struct TimelineCollection: UIViewRepresentable {
                                         contentHeight: scrollView.contentSize.height,
                                         headerHeight: ((scrollView as? UICollectionView)?.collectionViewLayout as? TimelineCollectionLayout)?.headerHeight ?? 0)
             scrollView.topEdgeEffect.isHidden = viewport.photosUnderBars
+            scrollView.bottomEdgeEffect.isHidden = viewport.photosUnderBottomBars
             parent.onScroll(viewport)
         }
 
