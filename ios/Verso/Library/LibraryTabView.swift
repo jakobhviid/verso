@@ -72,9 +72,10 @@ struct LibraryTabView: View {
                                     }
                                 }
                                 .frame(maxWidth: horizontalSizeClass == .regular ? Self.regularCardWidth : .infinity)
-                                .environment(\.colorScheme, chrome.libraryPhotosUnderBottomBars ? .dark : colorScheme)
                             }
                         }
+                        // Dark while photos are under them, as the tab bar is (AssetGridPage).
+                        .environment(\.colorScheme, chrome.libraryPhotosUnderBottomBars ? .dark : colorScheme)
                         .padding(.bottom, horizontalSizeClass == .regular && filter.showsWholeLibrary ? 12 : 0)
                     }
                     // Photos dropped from another app on an iPad go into the library.

@@ -66,6 +66,7 @@ struct AssetGridPage: View {
     @State private var pageID = UUID()
     @Environment(LibraryChrome.self) private var chrome: LibraryChrome?
     @Environment(\.accountInTopBar) private var accountInTopBar
+    @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @Environment(\.pushRoute) private var pushRoute
     /// Where the viewer shows: over the tabs, or over a viewer whose details opened this page.
     @Environment(ViewerHost.self) private var viewerHost: ViewerHost?
@@ -102,7 +103,9 @@ struct AssetGridPage: View {
             .toolbar { toolbar(actions, opensAtNewest: opensAtNewest, phone: phone) }
             // The selection's actions take the bottom of the window, where the tab bar was, as in Photos.
             .toolbarVisibility(state.isSelecting ? .hidden : .automatic, for: .tabBar)
-            .toolbarColorScheme(photosUnderBottomBars ? .dark : nil, for: .tabBar)
+            // A phone's tab bar, at the bottom; an iPad's, at the top, the grid turns dark itself (BarContent), as this
+            // does not reach it.
+            .toolbarColorScheme(horizontalSizeClass != .regular && photosUnderBottomBars ? .dark : nil, for: .tabBar)
             // A tile tapped opens the viewer in place. Closing flies back into the tile of the photo shown last (the
             // viewer keeps it in `model.viewerID`), which the grid keeps in view.
             .modifier(GridViewerOpening(host: viewerHost, state: state, session: session, model: model,

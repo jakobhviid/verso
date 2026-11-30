@@ -2972,11 +2972,14 @@ page's scroll view (`scrollEdgeEffectStyle(.soft, for: .top)`, `PageTitle`), but
   own. Its own effect fades
   toward the page's background, white in the light appearance, whichever style is asked for (soft or automatic), which
   washed the top row of photos out. Card pages, lists and settings keep iOS's own.
-- **Over photos the bottom is dark too,** as Photos' is: the tab bar (`toolbarColorScheme(.dark, for: .tabBar)`, from
-  `AssetGridPage`), and on the Library's own page Years, Months and All and the card above the tab bar (Back Up, Free
-  Up Space; `LibraryChrome.libraryPhotosUnderBottomBars`), in their dark appearance while photos are under them
-  (`GridViewport.photosUnderBottomBars`), their usual one at the grid's end with the page's background under them, and
-  iOS's bottom edge effect hidden while they are dark, as it would wash the photos white under them. The glass does not
+- **Over photos the bottom is dark too,** as Photos' is: a phone's tab bar (`toolbarColorScheme(.dark, for: .tabBar)`,
+  from `AssetGridPage`), and on the Library's own page Years, Months and All (the phone's accessory, the iPad's capsule)
+  and the card above them (Back Up, Free Up Space; `LibraryChrome.libraryPhotosUnderBottomBars`), in their dark
+  appearance while photos are under them (`GridViewport.photosUnderBottomBars`), their usual one at the grid's end with
+  the page's background under them, and iOS's bottom edge effect hidden while they are dark, as it would wash the
+  photos white under them. An iPad's tab bar floats at the top, follows the top's photos, and is not the controller's
+  `tabBar`, which SwiftUI's colour scheme reaches: the grid gives the dark appearance to the tab bar controller's views
+  beside the one holding the pages (`BarContent`). The glass does not
   turn dark over the grid by itself: over black photos it stays light where Photos' turns, on the Simulator as on a
   device. The page's grid and cards, UIKit's collection views inside SwiftUI, name themselves as the content scroll view
   to each controller up to the tab bar (`BarContent`), as SwiftUI's own between them (its navigation controller, the

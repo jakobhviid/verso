@@ -1,15 +1,35 @@
-// What the bars' glass reads (ARCHITECTURE.md, "The map's top on the iPhone and the iPad"): iOS fits a bar's glass, and
-// its light or dark look, to the scroll view the controllers name as their content (`setContentScrollView`). A page's
-// grid and its cards are UIKit's collection views inside SwiftUI, and the controllers between the page and the tab bar
-// (SwiftUI's navigation controller, the tab's own hosting controller) named none, so the tab bar read the page's
-// background and stayed light over photos, as did the glass beside it. The page's collection names itself to each of
-// them, up to the tab bar, and takes itself back as it leaves the window.
+// What the bars read (ARCHITECTURE.md, "The map's top on the iPhone and the iPad"): iOS takes a bar's edge effect from
+// the scroll view the controllers name as their content (`setContentScrollView`). A page's grid and its cards are
+// UIKit's collection views inside SwiftUI, and the controllers between the page and the tab bar (SwiftUI's navigation
+// controller, the tab's own hosting controller) name none. The page's collection names itself to each of them, up to
+// the tab bar, and takes itself back as it leaves the window. It also turns the tab bar dark while photos are under it
+// where SwiftUI's `toolbarColorScheme(_:for: .tabBar)` does not reach it: an iPad's, at the top.
 
 import UIKit
 
 @MainActor final class BarContent {
     private struct Named { weak var controller: UIViewController? }
     private var named: [Named] = []
+    private weak var tabBarController: UITabBarController?
+    /// Photos are under the tab bar, which is then dark.
+    private var tabBarDark = false
+
+    /// Photos came under the tab bar, or left it.
+    func tabBar(dark: Bool) {
+        tabBarDark = dark
+        applyTabBar()
+    }
+
+    /// The tab bar controller's own views beside the one holding the tabs' pages are its bars: on an iPad the floating
+    /// tab bar at the top, which is not the controller's `tabBar`.
+    private func applyTabBar() {
+        guard let controller = tabBarController else { return }
+        let style: UIUserInterfaceStyle = tabBarDark ? .dark : .unspecified
+        let page = controller.selectedViewController?.view
+        for bar in controller.view.subviews where page.map({ !$0.isDescendant(of: bar) }) ?? true {
+            if bar.overrideUserInterfaceStyle != style { bar.overrideUserInterfaceStyle = style }
+        }
+    }
 
     /// The scroll view came into a window or left it.
     func moved(_ view: UIScrollView) {
@@ -20,6 +40,12 @@ import UIKit
                 }
             }
             named = []
+            if tabBarDark {
+                tabBarDark = false
+                applyTabBar()
+                tabBarDark = true
+            }
+            tabBarController = nil
             return
         }
         var responder: UIResponder? = view
@@ -36,5 +62,7 @@ import UIKit
             named.append(Named(controller: current))
             controller = current.parent
         }
+        tabBarController = controller as? UITabBarController
+        applyTabBar()
     }
 }
