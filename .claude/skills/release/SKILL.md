@@ -53,7 +53,9 @@ What each channel gets:
   `ios/appstore.py push --version VERSION` and `ios/appstore.py submit`, which sends the tested TestFlight builds to App
   Review. A version goes live once approved, unless pushed with `--manual-release`, which waits for the maintainer in
   App Store Connect: for a platform's version that must not reach people before another's (the Apple TV's 1.0 asks the
-  iPhone for what only the iPhone's 1.0 answers). A platform's first version takes no What's New.
+  iPhone for what only the iPhone's 1.0 answers). A platform's first version takes no What's New. After a rejection,
+  `submit` sends the version again through the submission Apple turned down, its rejected items marked resolved: a new
+  submission is refused a version another one holds, and leaves an empty submission behind that cannot be cancelled.
 
 
 ## The steps, on the workstation

@@ -195,8 +195,13 @@ class Connect:
         except urllib.error.HTTPError as error:
             detail = error.read().decode(errors="replace")
             try:
-                detail = "; ".join(f"{item.get('title')}: {item.get('detail')}" for item in json.loads(detail)["errors"])
-            except (ValueError, KeyError):
+                # The reason is often only in an error's associated errors ("Version is not ready to be submitted").
+                detail = "; ".join(
+                    f"{item.get('title')}: {item.get('detail')}"
+                    + "".join(f" ({inner.get('detail')})" for found in (item.get("meta", {}).get("associatedErrors")
+                                                                        or {}).values() for inner in found)
+                    for item in json.loads(detail)["errors"])
+            except (ValueError, KeyError, AttributeError):
                 pass
             raise RuntimeError(f"{method} {path}: {error.code} {detail}") from None
 
@@ -467,10 +472,20 @@ def submit(version, platforms):
             {"data": {"type": "builds", "id": build["id"]}}))
 
         def review():
-            submission = connect.create("reviewSubmissions", {"platform": api}, {"app": related("apps", app)})
-            connect.create("reviewSubmissionItems", {}, {
-                "reviewSubmission": related("reviewSubmissions", submission["id"]),
-                "appStoreVersion": related("appStoreVersions", editable["id"])})
+            # A version App Review turned down stays in its submission, which App Store Connect refuses to give it up
+            # to a new one: that one goes again, its rejected items marked resolved, as Resubmit to App Review does.
+            turned_down = connect.all("/v1/reviewSubmissions", **{"filter[app]": app, "filter[platform]": api,
+                                                                  "filter[state]": "UNRESOLVED_ISSUES"})
+            if turned_down:
+                submission = turned_down[0]
+                for item in connect.all(f"/v1/reviewSubmissions/{submission['id']}/items"):
+                    if item["attributes"].get("state") == "REJECTED":
+                        connect.patch("reviewSubmissionItems", item["id"], {"resolved": True})
+            else:
+                submission = connect.create("reviewSubmissions", {"platform": api}, {"app": related("apps", app)})
+                connect.create("reviewSubmissionItems", {}, {
+                    "reviewSubmission": related("reviewSubmissions", submission["id"]),
+                    "appStoreVersion": related("appStoreVersions", editable["id"])})
             connect.patch("reviewSubmissions", submission["id"], {"submitted": True})
         ok &= step("sent to App Review", review)
     return ok
