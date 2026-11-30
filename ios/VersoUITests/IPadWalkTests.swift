@@ -216,7 +216,8 @@ final class IPadWalkTests: XCTestCase {
         settle()
         settle()
         keep("\(prefix) 71 Search results", application)
-        if tap(application.buttons["Filters"].firstMatch) {
+        // The filters are in View Options, with the search's order.
+        if tap(application.navigationBars.buttons["View Options"].firstMatch), tap(application.buttons["Filters…"].firstMatch) {
             keep("\(prefix) 72 Search filters", application)
             closeSheet(application)
         }
@@ -328,6 +329,56 @@ final class IPadWalkTests: XCTestCase {
             tapTab(application, "Library")
             settle()
         }
+    }
+
+    /// Search's bar over a search's results (#10): the grid's View Options and Select, clear of the tab bar's row and
+    /// its "…", with the search's order and filters in View Options and one account button, at the iPad's own width
+    /// and in a window narrowed to a third.
+    @MainActor
+    func testSearchBar() throws {
+        let application = try launchSignedIn()
+        tapTab(application, "Search")
+        settle()
+        XCTAssertTrue(tap(application.buttons["Photos"].firstMatch), "Search's quick filter Photos")
+        settle()
+        expectSearchBar("full width", "95", application)
+
+        let screen = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        let size = screen.windows.firstMatch.frame.size
+        let window = application.windows.firstMatch.frame
+        screen.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: window.maxX - 6, dy: window.maxY - 6))
+            .press(forDuration: 0.6, thenDragTo: screen.coordinate(withNormalizedOffset: .zero)
+                .withOffset(CGVector(dx: window.minX + size.width * 0.36, dy: window.maxY - 6)),
+                   withVelocity: .slow, thenHoldForDuration: 0.5)
+        settle()
+        settle()
+        expectSearchBar("a third", "97", application)
+
+        // The window as wide as the screen again, for the walks after this one.
+        let narrow = application.windows.firstMatch.frame
+        screen.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: narrow.maxX - 6, dy: narrow.maxY - 6))
+            .press(forDuration: 0.6, thenDragTo: screen.coordinate(withNormalizedOffset: .zero)
+                .withOffset(CGVector(dx: size.width - 2, dy: narrow.maxY - 6)),
+                   withVelocity: .slow, thenHoldForDuration: 0.5)
+        settle()
+    }
+
+    /// The bar over a search's results, and its View Options opened and closed again.
+    @MainActor
+    private func expectSearchBar(_ width: String, _ number: String, _ application: XCUIApplication) {
+        keep("\(number) Search results, \(width)", application)
+        for name in ["View Options", "Select"] {
+            let button = application.navigationBars.buttons[name].firstMatch
+            XCTAssertTrue(button.waitForExistence(timeout: 5) && button.isHittable, "\(name) in the bar, \(width)")
+        }
+        XCTAssertFalse(application.navigationBars.buttons["Sort Results"].exists, "the order is in View Options, \(width)")
+        XCTAssertLessThanOrEqual(application.buttons.matching(NSPredicate(format: "label == 'Account'")).count, 1,
+                                 "at most one account button, \(width)")
+        XCTAssertTrue(tap(application.navigationBars.buttons["View Options"].firstMatch), "View Options, \(width)")
+        keep("\(number) View Options, \(width)", application)
+        XCTAssertTrue(application.buttons["Newest First"].exists && application.buttons["Filters…"].exists,
+                      "the order and the filters in View Options, \(width)")
+        dismissMenu(application)
     }
 
     /// Photos itself, the reference: its library, a photo, its menu and its details, and the list ⌘ held shows.

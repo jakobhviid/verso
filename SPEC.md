@@ -1426,8 +1426,12 @@ keyboard, a pointer, drag and drop and several windows.
 
   A field being typed in (Search, a caption) keeps its own keys. A sheet over a page or a photo has the keyboard while
   it shows. iPadOS's text styles (Bold, Italic, Underline) are not in the menu bar: Verso has no styled text.
-- **Search** has its field under the top bar, always shown, as Photos' Search has it on the iPad; the bar keeps its
-  tabs, Sort Results and Filters while a search is typed. On the iPhone the field is iOS's own, in the tab bar.
+- **Search** has its field under the top bar, always shown, as Photos' Search has it on the iPad, and the bar keeps its
+  tabs while a search is typed. On the iPhone the field is iOS's own, in the tab bar, and the top bar stays while it is
+  up too. On both, the search's order and filters are in View Options: Sort Results (Default Order, Newest First,
+  Oldest First) at its top and Filters… under it, and over the results Save as Smart Album and the grid's own View
+  Options too, so the bar over a search's results holds View Options, Select and the account, as the Library's does.
+  View Options is tinted while a filter is on.
 - **The pointer:** cards (albums, people, memories, places, links, years) lift under it, Collections' rows and
   headers light up, and the system's buttons, menus and tabs answer it as everywhere in iPadOS.
 - **Dragging a photo out** of any grid into another app (Files, Mail, Notes, another photo app) gives it the photo's

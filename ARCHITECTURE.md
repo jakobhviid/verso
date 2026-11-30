@@ -3168,7 +3168,16 @@ the iPhone's layout.
   row, as on a pushed page.
 - **Search's field stands under the bar, always shown** (`.navigationBarDrawer(displayMode: .always)` at a regular
   width), with the bar kept while a search is typed (`.avoidHidingContent`): in the bar iPadOS folds it into a button
-  of its own, which a tap unfolds but Find (⌘F) cannot, as presenting the search leaves it folded.
+  of its own, which a tap unfolds but Find (⌘F) cannot, as presenting the search leaves it folded. The iPhone keeps
+  the bar too: its field, in the tab bar, is up from the tab's first tap and stays up over the results, and iOS's own
+  way, hiding the bar while it is, would hide every action on them (the search's order and filters, Select).
+- **Search's order and filters are in View Options,** on the iPhone and the iPad alike, where the Mac shows them as
+  controls of their own. Over a search's results the Search tab's bar and the grid page's are one bar, and Sort
+  Results, Filters, Save as Smart Album, View Options, Select and the account do not fit it: on the iPhone iOS moves
+  some into a "…" and the rest over the page's title, and on the iPad, whose buttons share the tab bar's row, View
+  Options and Select go into the "…". View Options is where iOS keeps a photo page's sort and filters, as Photos'
+  filter button does, so the bar holds what the Library's does. The menu is the same before a search and over the
+  results, so the order and the filters never move, and the account's button is the grid page's alone there.
 - **A resized window's controls** (Stage Manager, windowed apps) sit at its top leading corner: the system's bars keep
   clear of them on their own, and what Verso draws in the bars' place (a page's title, the viewer's top bar) keeps
   clear of them by UIKit's corner-adapted safe area (`WindowControls`).

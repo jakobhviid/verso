@@ -360,7 +360,9 @@ sections, the pages, the viewer's info), drawn with each platform's own toolkit:
   in the bar's own row and stays there as the page scrolls, the line under it saying what matters now; the top bar holds
   the page's View Options and Select, and the cards' and the grid's zoom is a pinch, with Zoom Out and Zoom In in View
   Options, rather than − and + in the bar; a new size is laid out at once, with what was under the fingers kept in place
-  and the old layout fading into the new, never sliding. Every page's top, the map's too, is a light blur over what runs
+  and the old layout fading into the new, never sliding. Search's order and filters are at the top of View Options,
+  where a photo page keeps its sort and filters, so the bar over a search's results holds what the Library's does (the
+  Mac shows them as controls of their own, which its window has room for). Every page's top, the map's too, is a light blur over what runs
   on under the bars, fading out with no edge. Newest at the Bottom (Photos') or at the Top is one choice in
   every timeline's View Options, asked once on a device by a glass card above the tab bar, as backing up's offer is:
   two glass buttons side by side, each a little grid with its newest row in the accent colour, its end in semibold and

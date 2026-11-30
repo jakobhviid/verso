@@ -5,6 +5,11 @@
 // (SearchFiltersSheet). A person, a place or a tag opens its page as a `Route` on the tab's stack. On a server without
 // smart search, a search is by file name, as on the Mac (SearchQuery.clampMode). With Smart Albums on, Save as Smart
 // Album keeps the results' search under a name (SmartAlbums).
+//
+// The order and the filters are the search's, before it runs and after. They are in one menu with View Options' face,
+// where a photo page keeps its sort and filters, which over the results is the grid's own View Options: the bar then
+// holds what the Library's does (View Options, Select), which is all the iPhone's has room for beside the title, and
+// all the iPad's, whose buttons share the tab bar's row.
 
 import SwiftUI
 
@@ -37,8 +42,10 @@ struct SearchTabView: View {
             // button of its own, which Find (⌘F) cannot unfold.
             .searchable(text: $text, isPresented: $searchActive,
                         placement: widthClass == .regular ? .navigationBarDrawer(displayMode: .always) : .automatic, prompt: prompt)
-            // There the bar, with the tabs, stays while a search is typed.
-            .searchPresentationToolbarBehavior(widthClass == .regular ? .avoidHidingContent : .automatic)
+            // The bar stays while the field is up, on the iPhone as on the iPad: the field is up from the tab's first
+            // tap and over a search's results, and the iPhone's own way, hiding the bar, would take the search's order
+            // and filters and the grid's Select with it.
+            .searchPresentationToolbarBehavior(.avoidHidingContent)
             .searchFocused($fieldFocused)
             .onSubmit(of: .search) { submit() }
             // Editing the text after a search goes back to the suggestions, until Search again.
@@ -79,7 +86,8 @@ struct SearchTabView: View {
         if let submitted {
             let source = source(for: submitted)
             AssetGridPage(session: session, source: source, title: submitted.text.isEmpty ? String(localized: "Search") : submitted.text,
-                          header: resultsHeader(submitted))
+                          header: resultsHeader(submitted),
+                          viewOptions: AnyView(optionsMenu(results: submitted)))
                 .id(source)
         } else {
             SearchSuggestionsView(session: session, text: text, filters: filters, history: history, suggestions: suggestions,
@@ -109,40 +117,50 @@ struct SearchTabView: View {
 
     @ToolbarContentBuilder
     private var toolbar: some ToolbarContent {
-        // Beside Filters from the start, as a search's order is chosen with its filters: before a search it sets the
-        // order the next one takes, after it sorts the results shown again.
-        ToolbarItem(placement: .topBarTrailing) {
-            Menu {
-                Picker("Sort Results", selection: Binding(get: { submitted?.sort ?? filters.sort }, set: { sort in
-                    filters.sort = sort
-                    guard var sorted = submitted else { return }
-                    sorted.sort = sort
-                    run(sorted)
-                })) {
-                    ForEach(SearchSort.allCases) { sort in
-                        Text(sort.title).tag(sort)
-                    }
+        // Over the results the grid's bar is the bar, this menu its View Options (`content`).
+        if submitted == nil {
+            ToolbarItem(placement: .topBarTrailing) { optionsMenu(results: nil) }
+            AccountToolbarItems(session: session, chrome: chrome, shown: accountInTopBar)
+        }
+    }
+
+    /// The search's one menu: the order at the top, where a photo page's View Options has its sort, then the filters'
+    /// sheet, and over a search's results Save as Smart Album and the grid's own view options. Tinted while a filter is
+    /// on, as View Options is.
+    private func optionsMenu(results: SearchQuery?) -> some View {
+        Menu {
+            Section("Sort Results") {
+                sortPicker
+            }
+            Section {
+                Button("Filters…", systemImage: "line.3.horizontal.decrease.circle") { showingFilters = true }
+                if let results, smartAlbumsOn {
+                    Button("Save as Smart Album", systemImage: "gearshape") { savingSmart = SmartAlbumDraft(newFrom: results) }
                 }
-                .pickerStyle(.inline)
-            } label: {
-                Label("Sort Results", systemImage: "arrow.up.arrow.down")
+            }
+            if results != nil {
+                // A search's results have no months to scroll through and do not open at their newest.
+                GridViewOptionsSubmenu(offersDateScroller: false, offersNewestEnd: false)
+            }
+        } label: {
+            GridOptionsLabel()
+        }
+        .gridOptionsTint(!filters.chips.isEmpty)
+    }
+
+    /// The search's order: before a search the one the next takes, after it the results sorted again.
+    private var sortPicker: some View {
+        Picker("Sort Results", selection: Binding(get: { submitted?.sort ?? filters.sort }, set: { sort in
+            filters.sort = sort
+            guard var sorted = submitted else { return }
+            sorted.sort = sort
+            run(sorted)
+        })) {
+            ForEach(SearchSort.allCases) { sort in
+                Text(sort.title).tag(sort)
             }
         }
-        // A search's results saved under a name, among the albums, while smart albums are on.
-        if let submitted, smartAlbumsOn {
-            ToolbarItem(placement: .topBarTrailing) {
-                Button("Save as Smart Album", systemImage: "gearshape") { savingSmart = SmartAlbumDraft(newFrom: submitted) }
-            }
-        }
-        ToolbarItem(placement: .topBarTrailing) {
-            Button {
-                showingFilters = true
-            } label: {
-                Label("Filters", systemImage: filters.chips.isEmpty ? "line.3.horizontal.decrease.circle"
-                      : "line.3.horizontal.decrease.circle.fill")
-            }
-        }
-        AccountToolbarItems(session: session, chrome: chrome, shown: accountInTopBar)
+        .pickerStyle(.inline)
     }
 
     /// The field's prompt says what it searches.
