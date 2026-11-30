@@ -1,0 +1,7 @@
+Verso 1.0
+
+- Videos play at once in the viewer, with tvOS's own controls over them on a click or up.
+- Filter the grids to favorites or videos, and add photos to albums.
+- Manage photos from a press and hold, once your iPhone allows it.
+- The Locked Folder, opened from your iPhone each time with Face ID or the PIN.
+- Settings choose the Top Shelf's rows: memories, recent photos, albums, favorites and people.

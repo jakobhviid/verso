@@ -1,0 +1,11 @@
+Verso 1.0
+
+- Smart albums: keep a search under a name among your albums, synced through iCloud with the Mac. Turn them on in Verso Settings.
+- Folders: the server's folders are cards with their newest photos, as albums are.
+- Tags: a tag mark on photos that have tags, behind Show Tags on Photos.
+- Search shows Sort Results beside Filters from the start, and on the iPad its field sits under the bar, where Find (Command-F) puts the cursor.
+- The Locked Folder opens with Face ID after every launch, its PIN kept in the Keychain.
+- Settings take the same pages as on the Mac and Linux, and the devices signed in to your account are a count that opens their list.
+- The account button stands at the right end of every tab's top bar.
+- Over your photos the bars turn dark, as in Photos: the top, the tab bar, Years, Months and All, and the card above them, blending back to light at the newest photos.
+- Pinching the grid to larger squares keeps the photos at the edges, with nothing popping in at the end.
