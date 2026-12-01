@@ -97,9 +97,12 @@ by the largest kind among the commit subjects since it, which is what the next r
 
 The bump is a suggestion: the maintainer tags it, or another number after the last. A `BREAKING CHANGE` footer is
 not scanned; mark breaking changes with `!` in the subject. Subjects stay Conventional Commits, because they make the
-release notes (`ci/release-notes.sh`: `feat` under New, `fix` under Fixed). A checkout without the tags has no
-version: `ci/version.sh` stops and asks for them. A version number says nothing about maturity: 1.0 is a version like
-any other.
+release notes (`ci/release-notes.sh`: `feat` under New, `fix` under Fixed), so a `feat` or `fix` is something a person
+using Verso notices; building, releasing and the lab are `ci:` or `chore:`. A `feat` or `fix` names the platforms it is
+for in its scope, `linux`, `mac`, `ios` (the iPhone and the iPad) and `tvos` (`fix(linux): ...`, `feat(mac,ios): ...`),
+and has none when it is for every platform: the Mac's update window shows only what is for the Mac. A checkout without
+the tags has no version: `ci/version.sh` stops and asks for them. A version number says nothing about maturity: 1.0
+is a version like any other.
 
 **Four stages** take a change to the people who use Verso, the same on every platform and every channel; two channels
 come out of them (PRINCIPLES.md, 15): the beta, from `develop`, and the stable release, from `main`.

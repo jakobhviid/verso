@@ -1,18 +1,35 @@
 #!/bin/sh
 # A release's notes: what changed for its users since the previous release, from the commit subjects (AGENTS.md,
 # "Versioning"). "New" lists the `feat:` commits and "Fixed" the `fix:` ones; docs, tests, CI and chores are left out.
-# Markdown, for the GitHub release (`ci/release.sh`); site/build.py turns the latest ones into the Mac update window's
-# notes. Nothing is printed when nothing changed for users.
+# Markdown, for the GitHub release (`ci/release.sh`); with --platform, one platform's part of them, which the
+# release's macOS section and so the Mac's update window hold (site/build.py). A subject's scope names the platforms
+# it is for (`fix(linux):`, `feat(mac,ios):`); one with no platform in its scope is for every platform. Nothing is
+# printed when nothing changed for users.
 #
-#   ci/release-notes.sh [PREVIOUS_TAG [END]]     (since the root commit when no tag is given; up to END, a tag, or HEAD)
+#   ci/release-notes.sh [--platform linux|mac|ios|tvos] [PREVIOUS_TAG [END]]
+#                                   (since the root commit when no tag is given; up to END, a tag, or HEAD)
 set -eu
+platform=
+if [ "${1:-}" = --platform ]; then
+  platform=${2:?--platform needs linux, mac, ios or tvos}
+  shift 2
+fi
 range=${1:+$1..}${2:-HEAD}
 # The subject without its type, scope and breaking mark, its first letter capitalised unless its first word has a
-# capital of its own (iOS, macOS).
+# capital of its own (iOS, macOS); with a platform, only the subjects for it.
 subjects() {
   git log --no-merges --format=%s "$range" |
-    sed -n "s/^$1\(([^)]*)\)\{0,1\}!\{0,1\}: //p" |
-    awk '{ print "- " (substr($1, 2) ~ /[A-Z]/ ? $0 : toupper(substr($0, 1, 1)) substr($0, 2)) }'
+    awk -v type="$1" -v platform="$platform" '
+      match($0, "^" type "(\\([^)]*\\))?!?: ") {
+        head = substr($0, 1, RLENGTH)
+        text = substr($0, RLENGTH + 1)
+        scope = ""
+        if (match(head, /\([^)]*\)/)) scope = "," substr(head, RSTART + 1, RLENGTH - 2) ","
+        gsub(/ /, "", scope)
+        if (platform != "" && scope ~ /,(linux|mac|ios|tvos),/ && index(scope, "," platform ",") == 0) next
+        split(text, words, " ")
+        print "- " (substr(words[1], 2) ~ /[A-Z]/ ? text : toupper(substr(text, 1, 1)) substr(text, 2))
+      }'
 }
 new=$(subjects feat)
 fixed=$(subjects fix)
