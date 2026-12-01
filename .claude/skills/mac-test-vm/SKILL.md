@@ -129,6 +129,14 @@ build: `navigate`, `get_state` and `screenshot`. What the tools cannot do (a pin
 - **A motion's frames:** a capture in the same command as the key that starts the motion catches it mid-way:
   `$V sh 'cliclick kd:cmd t:= ku:cmd; screencapture -x /tmp/verso-shot.png'` caught the grid's zoom crossfade at the
   first try (copy the picture with `scp` from there).
+- **A modifier can stay held:** after a key name `cliclick` does not know (`escape` for `esc`, say), typing opened
+  the emoji picker and Dictation's prompt, and `cmd a` typed letters. `$V sh 'cliclick ku:cmd ku:ctrl ku:alt ku:shift
+  ku:fn'` releases them all.
+- **Recording the screen:** `screencapture -v` waits for ever over SSH. ffmpeg (`brew install ffmpeg`) records it,
+  at the screen's pixels (twice its points): `ffmpeg -f avfoundation -capture_cursor 0 -framerate 60 -i "0:none" -t 6
+  -vf "crop=W:H:X:Y,scale=..." out.mp4`, started in the background just before the action, catches a motion frame by
+  frame.
+- **Esc does not close the viewer;** `mcp close_photo` does, by the same path as Back.
 - **A permission prompt on the VM's screen waits for an answer,** and the command that raised it waits with it
   (System Events timed out after two minutes, "AppleEvent timed out"). `shot` shows it, and `click` on its button
   answers it: a synthetic click on Allow was taken.

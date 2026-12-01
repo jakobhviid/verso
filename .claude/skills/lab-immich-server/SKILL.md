@@ -36,7 +36,9 @@ lab/immich-server/oidc.sh         # optional: Dex as the OIDC provider, for brow
   the snapshot: run `oidc.sh` again after each `up.sh` that needs it.
 - Everything lands in the git-ignored `lab/immich-server/.env.local` (`.env.<instance>.local` for another
   `IMMICH_INSTANCE`, so two servers can run side by side): `IMMICH_URL`, a full-access and a read-only key, the
-  throwaway admin login, and after `oidc.sh` the Dex user (`DEX_EMAIL`, `DEX_PASSWORD`).
+  throwaway admin login, and after `oidc.sh` the Dex user (`DEX_EMAIL`, `DEX_PASSWORD`). The read-only key signs in
+  Linux's `verso-service login`, but not the Mac's or the iPhone's sign-in, which read `/users/me` and get 403 with
+  it: sign those in with the full key or the admin's login.
 - Tear down with `lab/immich-server/down.sh`, always, and before anything else in a LAN-mode run: LAN mode exposes
   the server and its throwaway login to the whole LAN.
 
