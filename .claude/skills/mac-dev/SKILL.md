@@ -365,6 +365,15 @@ Verified on macOS 27.0.1 with Xcode 27.2, unless a line says otherwise:
 - **The command line's `xcodebuild` may say "No Accounts" while Xcode shows one** (Xcode 27.2): a new extension's
   provisioning profile is then made only by Xcode itself, once, by opening the project and the target's Signing &
   Capabilities; later builds from the command line find it.
+- **"No Accounts" with "Provisioning profile ... doesn't include signing certificate"** stops Verso Dev's build when
+  the keychain holds two Apple Development certificates of the same name and the cached "Mac Team Provisioning
+  Profile: *" has only the older: Xcode signs with the newer. Download Manual Profiles fetches iOS profiles alone,
+  and a pinned identity or manual signing is refused for an Xcode-managed profile. `xcodebuild -allowProvisioningUpdates`
+  renews it without Xcode's account, through the App Store Connect API key on the Mac (`-authenticationKeyPath
+  ~/.appstoreconnect/private_keys/AuthKey_<id>.p8 -authenticationKeyID <id> -authenticationKeyIssuerID <issuer>`,
+  the release's key and issuer): run dev-app.sh's steps that way from a command file in `mac/Verso/build/`
+  (`dev-app-pinned.command` there does). Verso Dev did not start from the script's own `open` that time; a second
+  `open "/Applications/Verso Dev.app"` did, so check that it runs.
 
 ## Record
 
