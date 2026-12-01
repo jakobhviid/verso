@@ -114,6 +114,10 @@ dependencies only.
    - **Email and Password**, if the server allows it.
    - **Use an API Key Instead.**
 
+**No server yet:** **Try the Demo**, under Continue, signs in to Immich's public demo (`demo.immich.app`) with the
+sign-in Immich publishes for it, as the Mac, the iPhone and the Apple TV do. The demo is reset now and then, and takes
+no uploads.
+
 You sign in once; the credential is kept in your keyring across reboots. Signing in starts Verso's service, with its
 top bar icon, and has it start at every login. Verso Drive stays off until you switch it on (section 3).
 

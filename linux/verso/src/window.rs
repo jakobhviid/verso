@@ -197,6 +197,11 @@ mod imp {
         }
 
         #[template_callback]
+        fn on_try_demo(&self, #[rest] _values: &[glib::Value]) {
+            self.obj().try_demo();
+        }
+
+        #[template_callback]
         fn on_browser_sign_in(&self, #[rest] _values: &[glib::Value]) {
             self.obj().begin_browser_sign_in();
         }
@@ -624,6 +629,34 @@ impl Window {
                     window.connect_to_server();
                 }),
                 Err(SignInError::Failed(message)) => window.toast(&message),
+            }
+        });
+    }
+
+    /// Signs in to Immich's public demo straight away, with the sign-in Immich publishes for it on its own sign-in page:
+    /// its server found and its account signed in as Continue and a password do.
+    fn try_demo(&self) {
+        const DEMO: (&str, &str, &str) = ("https://demo.immich.app", "demo@immich.app", "demo");
+        let (address, email, password) = DEMO;
+        self.imp().server_row.set_text(address);
+        self.set_busy(true);
+        let window = self.clone();
+        crate::tasks::run(session::probe(address.to_owned(), None), move |outcome| match outcome {
+            Ok(offer) => {
+                let url = offer.url.clone();
+                window.imp().offer.replace(Some(offer));
+                let signing_in = window.clone();
+                crate::tasks::run(session::sign_in_with_password(url, None, email.to_owned(), password.to_owned()), move |outcome| {
+                    signing_in.finish_sign_in(outcome)
+                });
+            }
+            Err(SignInError::Failed(message)) => {
+                window.set_busy(false);
+                window.toast(&message);
+            }
+            Err(SignInError::Certificate(_)) => {
+                window.set_busy(false);
+                window.toast(tr("Immich's demo could not be reached securely"));
             }
         });
     }

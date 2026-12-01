@@ -22,6 +22,8 @@ struct LoginView: View {
     /// The server's single sign-on button text, when it offers OAuth.
     @State private var oauthButton: String?
     @State private var isWorking = false
+    /// Try the Demo is signing in: its button shows the work, not Continue.
+    @State private var tryingDemo = false
     @State private var errorMessage: String?
     /// The question about the server's certificate, when the Mac does not trust it (ARCHITECTURE.md, "A certificate of
     /// the server's own"): Trust This Certificate trusts it for that server and checks the server again.
@@ -92,7 +94,28 @@ struct LoginView: View {
                 .onSubmit(connect)
             primaryButton("Continue", action: connect)
                 .disabled(serverText.trimmingCharacters(in: .whitespaces).isEmpty)
+            demoOffer
         }
+    }
+
+    /// What Verso needs, and a way to look around without it, as the iPhone's welcome has them.
+    private var demoOffer: some View {
+        VStack(spacing: 10) {
+            Text("Verso shows the photos on an Immich server: one you run yourself, or one from a hosting provider. No server yet? Try Verso on Immich's public demo.")
+                .font(.callout)
+                .foregroundStyle(.secondary)
+                .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
+            Button(action: tryDemo) {
+                ZStack {
+                    Label("Try the Demo", systemImage: "play.circle").opacity(tryingDemo ? 0 : 1)
+                    if tryingDemo { ProgressView().controlSize(.small) }
+                }
+                .frame(maxWidth: .infinity)
+            }
+            .controlSize(.large)
+        }
+        .padding(.top, 10)
     }
 
     private func credentialsForm(client: ImmichClient, features: ServerFeatures, version: ServerVersion?) -> some View {
@@ -163,8 +186,8 @@ struct LoginView: View {
     private func primaryButton(_ title: LocalizedStringKey, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             ZStack {
-                Text(title).opacity(isWorking ? 0 : 1)
-                if isWorking { ProgressView().controlSize(.small) }
+                Text(title).opacity(isWorking && !tryingDemo ? 0 : 1)
+                if isWorking && !tryingDemo { ProgressView().controlSize(.small) }
             }
             .frame(maxWidth: .infinity)
         }
@@ -195,6 +218,20 @@ struct LoginView: View {
                 credential = .apiKey(apiKey.trimmingCharacters(in: .whitespacesAndNewlines))
             }
             try await app.signIn(client: client, credential: credential)
+        }
+    }
+
+    /// Immich's public demo, with the sign-in Immich publishes for it on its own sign-in page.
+    private static let demo = (server: "https://demo.immich.app", email: "demo@immich.app", password: "demo")
+
+    /// Signs in to the demo straight away, its server found and its account signed in as Continue and a password do.
+    private func tryDemo() {
+        tryingDemo = true
+        run {
+            defer { tryingDemo = false }
+            let client = try await ImmichClient.discover(Self.demo.server)
+            let token = try await client.login(email: Self.demo.email, password: Self.demo.password)
+            try await app.signIn(client: client, credential: .accessToken(token))
         }
     }
 

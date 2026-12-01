@@ -88,6 +88,32 @@ template $ImmichGalleryWindow: Adw.ApplicationWindow {
                   ]
                 }
 
+                Box {
+                  orientation: vertical;
+                  spacing: 12;
+
+                  Label {
+                    label: _("Verso shows the photos on an Immich server: one you run yourself, or one from a hosting provider. No server yet? Try Verso on Immich's public demo.");
+                    wrap: true;
+                    justify: center;
+
+                    styles [
+                      "dim-label",
+                    ]
+                  }
+
+                  Button {
+                    label: _("_Try the Demo");
+                    use-underline: true;
+                    halign: center;
+                    clicked => $on_try_demo() swapped;
+
+                    styles [
+                      "pill",
+                    ]
+                  }
+                }
+
                 Adw.PreferencesGroup takeover_group {
                   visible: false;
                   title: _("Immich Mount Is Signed In");
