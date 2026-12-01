@@ -2,7 +2,8 @@
 //! made from Immich's list of the folders that hold photos, where the Folders page starts, and what each folder's card
 //! shows: how many folders and items it holds, and which of its photos (or its subfolders') are its cover. Each platform
 //! reads a folder's photos itself as a card that needs them comes into view, and keeps what `summary` makes of them for
-//! the session.
+//! the session. A folder's cover may be one of its photos the person chose (`summary`'s `cover`), which each platform
+//! keeps itself, as smart albums are kept; and Search finds folders by their names (`FolderTree::matching`).
 
 use std::cmp::Ordering;
 use std::collections::HashMap;
@@ -107,6 +108,23 @@ impl FolderTree {
         }
     }
 
+    /// The folders whose names hold every word of `words` (as typed, any case), each before the folders in it and in
+    /// the order of their names, at most `limit`: Search's folders. None for nothing typed.
+    pub fn matching(&self, words: &str, limit: usize) -> Vec<&Folder> {
+        let words: Vec<String> = words.split_whitespace().map(str::to_lowercase).collect();
+        if words.is_empty() {
+            return Vec::new();
+        }
+        self.all()
+            .into_iter()
+            .filter(|folder| {
+                let name = folder.name.to_lowercase();
+                words.iter().all(|word| name.contains(word.as_str()))
+            })
+            .take(limit)
+            .collect()
+    }
+
     /// Every folder, each before the folders in it, in the order of their names.
     pub fn all(&self) -> Vec<&Folder> {
         let mut all = Vec::with_capacity(self.folders.len());
@@ -197,8 +215,10 @@ pub struct FolderSummary {
 }
 
 /// A folder's photos, summed up for its card: the hidden left out, the newest first (those without a date last, the
-/// server's order kept among photos alike).
-pub fn summary(photos: impl IntoIterator<Item = FolderPhoto>) -> FolderSummary {
+/// server's order kept among photos alike), and `cover`, the photo the person chose for it, first of all while it is
+/// one of them; a cover deleted, hidden or moved out of the folder gives way to the newest. Every card that takes its
+/// photos from the folder shows the chosen one first, as the folder's own does.
+pub fn summary(photos: impl IntoIterator<Item = FolderPhoto>, cover: Option<&str>) -> FolderSummary {
     let mut shown: Vec<FolderPhoto> = photos.into_iter().filter(|photo| !photo.hidden).collect();
     shown.sort_by(|first, second| match (first.taken, second.taken) {
         (Some(first), Some(second)) => second.cmp(&first),
@@ -206,6 +226,10 @@ pub fn summary(photos: impl IntoIterator<Item = FolderPhoto>) -> FolderSummary {
         (None, Some(_)) => Ordering::Greater,
         (None, None) => Ordering::Equal,
     });
+    if let Some(chosen) = cover.and_then(|cover| shown.iter().position(|photo| photo.id == cover)) {
+        let photo = shown.remove(chosen);
+        shown.insert(0, photo);
+    }
     FolderSummary { count: shown.len(), newest: shown.into_iter().take(CARD_PHOTOS).map(|photo| photo.id).collect() }
 }
 
@@ -304,10 +328,38 @@ mod tests {
             photo("new", Some("2024-06-01 10:00"), false),
             photo("trashed", Some("2025-01-01 10:00"), true),
             photo("middle", Some("2022-03-01 10:00"), false),
-        ]);
+        ], None);
         assert_eq!(summed, FolderSummary { count: 4, newest: vec!["new".into(), "middle".into(), "old".into()] });
-        assert_eq!(summary(vec![photo("a", None, false), photo("b", None, false)]).newest, ["a", "b"], "the server's order among photos alike");
-        assert_eq!(summary(Vec::new()), FolderSummary::default());
+        assert_eq!(summary(vec![photo("a", None, false), photo("b", None, false)], None).newest, ["a", "b"], "the server's order among photos alike");
+        assert_eq!(summary(Vec::new(), None), FolderSummary::default());
+    }
+
+    #[test]
+    fn a_chosen_cover_comes_first_while_it_is_one_of_the_folders_photos() {
+        let photos = || vec![
+            photo("new", Some("2024-06-01 10:00"), false),
+            photo("middle", Some("2022-03-01 10:00"), false),
+            photo("old", Some("2020-01-01 10:00"), false),
+            photo("oldest", Some("2019-01-01 10:00"), false),
+            photo("trashed", Some("2025-01-01 10:00"), true),
+        ];
+        assert_eq!(summary(photos(), Some("oldest")).newest, ["oldest", "new", "middle"], "chosen first, then the newest");
+        assert_eq!(summary(photos(), Some("middle")).newest, ["middle", "new", "old"]);
+        assert_eq!(summary(photos(), Some("oldest")).count, 4, "the count is the page's");
+        assert_eq!(summary(photos(), Some("gone")).newest, ["new", "middle", "old"], "a cover no longer here gives way");
+        assert_eq!(summary(photos(), Some("trashed")).newest, ["new", "middle", "old"], "a hidden cover gives way");
+    }
+
+    #[test]
+    fn search_finds_folders_whose_names_hold_every_word() {
+        let folders = tree(&["/trips/2023 Rome", "/trips/Rome by night", "/trips/Oslo", "/work/rome-office", "/Romania"]);
+        let found = |words: &str| folders.matching(words, 10).iter().map(|folder| folder.path.clone()).collect::<Vec<_>>();
+        assert_eq!(found("rome"), ["/trips/2023 Rome", "/trips/Rome by night", "/work/rome-office"], "any case, in the tree's order");
+        assert_eq!(found("ROM"), ["/Romania", "/trips/2023 Rome", "/trips/Rome by night", "/work/rome-office"]);
+        assert_eq!(found("night rome"), ["/trips/Rome by night"], "every word, in any order");
+        assert_eq!(found("  "), Vec::<String>::new(), "nothing typed finds nothing");
+        assert_eq!(folders.matching("rom", 2).len(), 2, "at most the limit");
+        assert_eq!(found("trips"), ["/trips"], "the name alone, not the path");
     }
 
     #[test]

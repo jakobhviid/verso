@@ -829,6 +829,14 @@ pub fn gallery_folders(paths: Vec<String>, names: HashMap<String, u32>) -> Galle
     GalleryFolders { start: tree.start().to_owned(), first, folders: listed }
 }
 
+/// The folders whose names hold every word of `words`, by path, in the tree's order, at most `limit`: Search's folders
+/// (`verso_core::folders::FolderTree::matching`). `paths` and `names` as `gallery_folders` takes them.
+#[uniffi::export]
+pub fn gallery_folders_matching(paths: Vec<String>, names: HashMap<String, u32>, words: String, limit: u32) -> Vec<String> {
+    let tree = folders::FolderTree::new(&paths, named(&names));
+    tree.matching(&words, limit as usize).into_iter().map(|folder| folder.path.clone()).collect()
+}
+
 /// A photo directly in a folder, as its card weighs it.
 #[derive(Debug, Clone, PartialEq, uniffi::Record)]
 pub struct GalleryFolderPhoto {
@@ -853,14 +861,18 @@ impl From<&GalleryFolderContents> for folders::FolderSummary {
     }
 }
 
-/// A folder's photos, summed up for its card (`verso_core::folders::summary`).
+/// A folder's photos, summed up for its card, `cover` first while it is one of them: the photo the person chose for the
+/// folder (`verso_core::folders::summary`).
 #[uniffi::export]
-pub fn gallery_folder_contents(photos: Vec<GalleryFolderPhoto>) -> GalleryFolderContents {
-    let summary = folders::summary(photos.into_iter().map(|photo| folders::FolderPhoto {
-        id: photo.id,
-        taken: photo.taken.map(|taken| DateTime::<Utc>::from(taken).naive_utc()),
-        hidden: photo.hidden,
-    }));
+pub fn gallery_folder_contents(photos: Vec<GalleryFolderPhoto>, cover: Option<String>) -> GalleryFolderContents {
+    let summary = folders::summary(
+        photos.into_iter().map(|photo| folders::FolderPhoto {
+            id: photo.id,
+            taken: photo.taken.map(|taken| DateTime::<Utc>::from(taken).naive_utc()),
+            hidden: photo.hidden,
+        }),
+        cover.as_deref(),
+    );
     GalleryFolderContents { count: summary.count as u64, newest: summary.newest }
 }
 
@@ -1450,7 +1462,7 @@ mod tests {
             taken: Some(SystemTime::UNIX_EPOCH + Duration::from_secs(seconds)),
             hidden,
         };
-        let contents = gallery_folder_contents(vec![photo("old", 10, false), photo("new", 20, false), photo("locked", 30, true)]);
+        let contents = gallery_folder_contents(vec![photo("old", 10, false), photo("new", 20, false), photo("locked", 30, true)], None);
         assert_eq!(contents, GalleryFolderContents { count: 2, newest: vec!["new".into(), "old".into()] });
         assert_eq!(gallery_folder_card_photos(vec![Some(contents.clone()), None]), ["new", "old"]);
         assert!(gallery_folder_card_photos(vec![None, Some(contents)]).is_empty());

@@ -795,7 +795,7 @@ systemd scope of its own, so a window it opened outlives the service.
 | What | Where |
 |---|---|
 | Settings | `~/.config/verso/config.toml` |
-| The window's remembered choices (view options, the albums' order, the sidebar's sections), its recent searches and its smart albums (`smartAlbums.<account>`) | `~/.config/verso/gallery.json` |
+| The window's remembered choices (view options, the albums' order, the sidebar's sections), its recent searches, its smart albums (`smartAlbums.<account>`) and its chosen folder covers (`folderCovers.<account>`) | `~/.config/verso/gallery.json` |
 | Credential (headless fallback) | `~/.config/verso/credential`, mode 0600 |
 | AI agents' socket, while `ai.mcp` is on and the window runs | `$XDG_RUNTIME_DIR/verso/mcp.sock`, in a 0700 folder |
 | Metadata store | `~/.cache/verso/<account>/metadata.redb` |
@@ -1036,7 +1036,12 @@ first.
   shows the folder's newest photos, or its first subfolders' (ARCHITECTURE.md, "The server's folders"), its name and
   how many folders and items it holds ("3 folders · 120 items"; the items are those directly in it, its page's photos).
   A folder with folders in it opens their cards, its own photos first as a card of their own (Photos in This Folder);
-  one without opens its photos. **Large Files** shows the largest first. **Recently Deleted** has
+  one without opens its photos. A card of a folder that holds folders has a folder's sign in its corner. View Options
+  orders the cards by name, A to Z or Z to A, at every level (remembered: `folders.order`, `name` or `name-reversed`).
+  A photo's menu on a folder's page offers Use as Folder Cover: the folder's card, and every card that takes its
+  photos from it, then shows that photo first while it is one of the folder's own, and the card's menu offers Use
+  Automatic Cover. Chosen covers are kept on this computer for each account (`folderCovers.<account>` in
+  `gallery.json`; on the Mac, the iPhone and the iPad in iCloud, as smart albums are), not on the server. **Large Files** shows the largest first. **Recently Deleted** has
   Restore All, and Empty Trash… after asking, in its menu. **The Locked Folder** opens with the account's PIN (Unlock…),
   and an account without one sets its first, six digits typed twice (Set Up…); it needs a sign-in with a password or
   single sign-on. Lock in its menu, or choosing another page, locks it again.
@@ -1048,6 +1053,8 @@ first.
   theirs away, with Clear Filters, and filters alone search too. Default Order, Newest First or Oldest First (a date
   order sorts smart search's best 250). Recent searches, twenty per account, with Clear History. With nothing to search
   for, a landing page: quick filters (Favorites, Photos, Videos), the recent searches and the places in the library.
+  The server's folders whose names hold every word typed show under Folders: the first five among the suggestions
+  while typing, and the first twelve as cards above a search's results; choosing one opens its page, as on Folders.
   With smart albums on, Save as Smart Album… in the header keeps the search under a name ("Smart albums").
 - **Notifications** (the bell, with the count of unread beside it): Verso's own, headed Verso, on this computer (what
   each import came to), and Immich's, headed Immich with the server's address (album invitations, failed jobs, the

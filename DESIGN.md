@@ -491,6 +491,9 @@ sections, the pages, the viewer's info), drawn with each platform's own toolkit:
   at their foot its name and what it holds, its folders and then its items ("3 folders · 120 items", either alone). Until
   its photos come, the card is the quiet ground with a folder's symbol on it, its name and folders already there. The
   card of a folder's own photos, first among its subfolders' on Linux and the iPhone, is titled Photos in This Folder.
+  A folder that holds folders has, in the corner where an album shows how far it reaches, a folder's sign on dark glass
+  (`folder` on the Mac, the iPhone and the iPad; `folder-symbolic` on Linux), so a card that opens more cards is told
+  from one that opens photos at a glance.
   On the Mac a folder's subfolders are cards under its name and path, above its photos.
 - **A smart album is an album's card with a sign of its own** (SPEC.md, "Smart albums"), first on the Albums page under
   Smart Albums: the first photo its search finds large beside the next two (or the first alone, or the sign while

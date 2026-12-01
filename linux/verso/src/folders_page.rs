@@ -70,7 +70,7 @@ impl FolderContents {
             async move {
                 let _turn = turns.acquire_owned().await.ok()?;
                 let assets = client.folder_assets(&asked).await.ok()?;
-                Some(folders::summary(assets.iter().map(FolderPhoto::from)))
+                Some(folders::summary(assets.iter().map(FolderPhoto::from), None))
             },
             move |summary| {
                 let Some(contents) = weak.upgrade() else { return };

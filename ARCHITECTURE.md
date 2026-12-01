@@ -1017,6 +1017,19 @@ the iPad (the Apple TV has no Folders), from one tree and one rule for a card's 
   and the next card that shows the folder asks again.
 - **A photo in the trash or the Locked Folder is left out** of a card and of a folder's page alike, so the count is the
   page's.
+- **A chosen cover is the first photo of its folder's summary** (`summary`'s `cover`), while it is one of the folder's
+  shown photos: every card that takes its photos from the folder shows it first, a parent's too, so a card still shows
+  what opening it shows, and a cover deleted, hidden or moved out of the folder gives way to the newest without a
+  check of its own. Immich has no place for a folder's cover, so each platform keeps the choices by account and folder
+  path, as it keeps smart albums: `folderCovers.<account>` in Linux's `gallery.json`, and on the Apple devices
+  iCloud's key-value store, a key for each folder (`fc.<account>.<path>`, both parts hashed, as iCloud takes keys of
+  at most 64 bytes), so two devices choosing covers for two folders never write each other's away. A folder renamed on
+  the server is a new path, with the automatic cover. Not chosen: keeping it on the server as a tag or an album, which
+  Immich's own apps would show as one.
+- **Search finds folders by name from the tree the Folders page has** (`FolderTree::matching`: every word typed in
+  the name, any case), so it costs no request beyond the one list of paths.
+- **The order is by name, A to Z or Z to A.** Not chosen: by date, which would read every folder underneath before a
+  page could be ordered.
 - **Opening a card:** on the Mac a folder's page is its photos under its name, its path and its subfolders' cards,
   which scroll away with it, as an album's header does. On Linux and the iPhone a folder with folders in it opens their
   cards, its own photos first as a card of their own (Photos in This Folder), and one without opens its photos.
