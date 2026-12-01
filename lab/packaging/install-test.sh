@@ -124,10 +124,17 @@ if [ -f /root/server.env ]; then
   daemon=$!
   for attempt in $(seq 30); do grep -q " /root/Verso fuse" /proc/mounts && break; sleep 1; done
   grep -q " /root/Verso fuse" /proc/mounts || fail "not mounted: $(tail -2 /tmp/daemon.log | tr '\n' ' ')"
-  # Immich's SHA-1 of every original, from base64 to hex.
-  curl -s -m 30 -H "x-api-key: $IMMICH_KEY" -H "content-type: application/json" -d '{"size":1000}' \
-    "$IMMICH_URL/api/search/metadata" | grep -o '"checksum":"[^"]*"' | cut -d'"' -f4 |
-    while read -r checksum; do printf '%s' "$checksum" | base64 -d | od -An -tx1 | tr -d ' \n'; echo; done >/tmp/checksums
+  # Immich's SHA-1 of every original, from base64 to hex, page by page: a server with more than a page of photos (a
+  # lab server with bulk.sh's) would otherwise leave the drive's first files unmatched.
+  : >/tmp/checksums
+  page=1
+  while [ -n "$page" ] && [ "$page" -le 50 ]; do
+    curl -s -m 30 -H "x-api-key: $IMMICH_KEY" -H "content-type: application/json" -d "{\"size\":1000,\"page\":$page}" \
+      "$IMMICH_URL/api/search/metadata" >/tmp/search-page.json
+    grep -o '"checksum":"[^"]*"' /tmp/search-page.json | cut -d'"' -f4 |
+      while read -r checksum; do printf '%s' "$checksum" | base64 -d | od -An -tx1 | tr -d ' \n'; echo; done >>/tmp/checksums
+    page=$(grep -o '"nextPage":"[0-9]*"' /tmp/search-page.json | cut -d'"' -f4)
+  done
   [ -s /tmp/checksums ] || fail "no checksums from the server"
   find /root/Verso/Photos -type f | head -n 5 >/tmp/files
   checked=0
