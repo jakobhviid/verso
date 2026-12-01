@@ -271,15 +271,18 @@ struct GridZoomActions {
         picture = nil
     }
 
-    /// The cells are at their places at the level they were on their way to: the grid is at that level.
+    /// The cells are at their places at the level they were on their way to: the grid is at that level. The pinch is
+    /// settled there before the cells are laid out at it: laying them out can update the page's grid at once, while the
+    /// page still shows the level before, and a pinch not yet settled there then reshaped the grid to that level and
+    /// back, the grid jumping between counts and, a pinch going on, its next picture taken of no cells (#17).
     private func arrive() {
         guard let view, let layout, let transition = layout.transition, let target else { return }
+        self.target = nil
+        settledLevel = target
         dropPicture()
         layout.zoomed(toLevel: transition.toLevel)
         view.contentOffset.y = transition.toOffset
         view.layoutIfNeeded()
-        self.target = nil
-        settledLevel = target
         actions?.changed(target)
     }
 
