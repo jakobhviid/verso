@@ -215,6 +215,10 @@ the run's environment as `ios/tools/live/record.sh` passes them, on screens that
   cloned in with `cp -Rc`), so another agent's build in the checkout is left alone; deleted after. A throwaway UI test
   that reads its steps from a file there (the Simulator's processes read the Mac's files) moves through the app
   without a run for each picture.
+  - **Delete the copy's build folders before building in it** (`mac/Verso/build/`, `ios/build/`): the build database
+    `cp -Rc` brings along names the checkout's own paths, and Xcode then removes what it takes for stale files there,
+    in the checkout's `build/DevData` (the bridge's library and headers, Sparkle; seen with Xcode 27.2). The checkout's
+    next build makes them again.
 - **The clock:** a Simulator takes the Mac's region, whose clock reads 09.41. `xcrun simctl spawn <udid> defaults
   write .GlobalPreferences AppleLocale -string en_US` (and `AppleLanguages -array en-US`) and a reboot, then `xcrun
   simctl status_bar <udid> override --time 9:41 --batteryState discharging --batteryLevel 100 --cellularBars 4
