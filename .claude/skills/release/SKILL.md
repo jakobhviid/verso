@@ -100,7 +100,8 @@ at once (ARCHITECTURE.md, "Verso's releases"):
 - Every release carries Linux, also one whose commits touch only the Apple editions.
 - An Apple build is made on the Mac, never on the Linux workstation, and ships only after the maintainer has
   checked it there. It goes on the GitHub release of the tag it was built from, whose title then names macOS
-  beside Linux ("Verso 3.9.0 (Linux and macOS)"), with a macOS section in its notes since the previous Mac release.
+  beside Linux ("Verso 3.9.0 (Linux and macOS)"), with a macOS section in its notes: the Mac's changes since the
+  previous Mac release on its channel, which Sparkle's update window shows (ARCHITECTURE.md, "Verso's releases").
   `mac/release.sh` builds its disk image, signed with Developer ID and notarized, in a Terminal window on the Mac,
   while the workstation builds Linux's files; `ci/release.sh mac TAG DMG BUILD` then signs it for Sparkle on the
   workstation, attaches both to the tag's draft and names macOS in its title and notes.

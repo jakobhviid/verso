@@ -23,6 +23,7 @@ the dark appearance where there is one; a picture not taken yet is a place marke
 
 import argparse
 import email.utils
+import functools
 import html
 import json
 import re
@@ -86,30 +87,70 @@ def asset_url(release, name):
     return None
 
 
+# How many Mac releases the update window's notes reach back over: a person further behind sees these.
+NOTES_RELEASES = 5
+
+
+def mac_update(release):
+    """A release's disk image (its asset) and its update file's fields (ci/sign-mac-update.sh: the build number and the
+    signature), or (None, None) when it carries no disk image with an update file."""
+    image = next((a for a in release.get("assets", []) if re.fullmatch(DISK_IMAGE, a["name"])), None)
+    update_url = asset_url(release, image["name"] + ".update") if image else None
+    if update_url is None:
+        return None, None
+    return image, update_fields(update_url)
+
+
+@functools.cache
+def update_fields(url):
+    with urllib.request.urlopen(url, timeout=60) as response:
+        text = response.read().decode()
+    return dict(line.split("=", 1) for line in text.split() if "=" in line)
+
+
 def mac_notes(releases):
-    """The update window's notes: the macOS section of each release with a disk image, newest first (the latest
-    three), as one small page in the system's font, for Sparkle to show as it is. Empty when none has one."""
-    parts = []
-    for release in [r for r in releases if any(re.fullmatch(DISK_IMAGE, a["name"]) for a in r.get("assets", []))][:3]:
-        body = release.get("body") or ""
-        found = re.search(r"^## macOS\s*\n(.*?)(?=^## |\Z)", body, re.M | re.S)
-        if not found:
+    """The update window's notes: the macOS sections of the newest Mac releases in `releases` (newest first, the
+    latest NOTES_RELEASES), as one small page in the system's font, for Sparkle to show as it is. Each section holds the
+    Mac's changes since the release before it on its channel (ci/release.sh mac), less its first paragraph, the disk
+    image and how to install it, which is for the release's page; a release with no Mac changes shows none. Each is
+    marked with its build number, and Sparkle marks the one installed (`sparkle-installed-version`, Sparkle 2.5 and
+    later), so the style hides it and every older one: a person sees what came since their version. Empty when none
+    has notes."""
+    inline = lambda text: re.sub(r"`([^`]+)`", r"<code>\1</code>", html.escape(text))
+    sections, shown = [], 0
+    for release in releases:
+        if shown == NOTES_RELEASES:
+            break
+        _, update = mac_update(release)
+        found = re.search(r"^## macOS\s*\n(.*?)(?=^## |\Z)", release.get("body") or "", re.M | re.S)
+        if update is None or not found:
             continue
-        blocks = []
-        for block in re.split(r"\n\s*\n", found.group(1).strip()):
+        parts = []
+        for block in re.split(r"\n\s*\n", found.group(1).strip())[1:]:
             lines = [line for line in block.splitlines() if line.strip()]
-            inline = lambda text: re.sub(r"`([^`]+)`", r"<code>\1</code>", html.escape(text))
-            if lines and all(line.lstrip().startswith("- ") for line in lines):
-                blocks.append("<ul>" + "".join(f"<li>{inline(line.lstrip()[2:])}</li>" for line in lines) + "</ul>")
-            else:
-                blocks.append(f"<p>{inline(' '.join(lines))}</p>")
-        parts.append(f"<h3>Verso {html.escape(release['tag_name'].lstrip('v'))}</h3>" + "".join(blocks))
-    if not parts:
+            if len(lines) == 1 and lines[0].startswith("### "):
+                parts.append(f"<h4>{inline(lines[0][4:])}</h4>")
+            elif lines and all(line.lstrip().startswith("- ") for line in lines):
+                parts.append("<ul>" + "".join(f"<li>{inline(line.lstrip()[2:])}</li>" for line in lines) + "</ul>")
+            elif lines:
+                parts.append(f"<p>{inline(' '.join(lines))}</p>")
+        marker = f'<section data-sparkle-version="{html.escape(update["build"])}"'
+        if any(part.startswith("<ul>") for part in parts):
+            shown += 1
+            sections.append(f'{marker}><h3>Verso {html.escape(release["tag_name"].lstrip("v"))}</h3>'
+                            + "".join(parts) + "</section>")
+        else:
+            # Nothing changed on the Mac: no notes to show, but its build stays, so a person on it sees only what came
+            # after.
+            sections.append(f"{marker} hidden></section>")
+    if not shown:
         return ""
     style = ("<style>:root{color-scheme:light dark}body{font:13px -apple-system,sans-serif;margin:8px 10px}"
-             "h3{font-size:13px;margin:12px 0 4px}h3:first-child{margin-top:0}p,ul{margin:4px 0}"
-             "code{font:12px ui-monospace,monospace}</style>")
-    return '<!doctype html><meta charset="utf-8">' + style + "".join(parts)
+             "section{margin-bottom:14px}h3{font-size:13px;margin:0 0 4px}"
+             "h4{font-size:12px;margin:8px 0 2px;color:GrayText}p,ul{margin:4px 0}ul{padding-left:18px}"
+             "code{font:12px ui-monospace,monospace}"
+             ".sparkle-installed-version,.sparkle-installed-version~section{display:none}</style>")
+    return '<!doctype html><meta charset="utf-8">' + style + "".join(sections)
 
 
 def appcast_item(mac, disk_image, notes="", channel=None):
@@ -117,14 +158,10 @@ def appcast_item(mac, disk_image, notes="", channel=None):
     compares is the build number, and the disk image's size and signature are what the app checks before installing
     it; a beta's carries Sparkle's `beta` channel, which only a beta's build takes (mac/Verso/Verso/App/Updates.swift).
     None when the release carries no update file."""
-    name = disk_image.rsplit("/", 1)[-1]
-    update_url = asset_url(mac, name + ".update")
-    if update_url is None:
+    image, update = mac_update(mac)
+    if update is None:
         return None
-    with urllib.request.urlopen(update_url, timeout=60) as response:
-        text = response.read().decode()
-    update = dict(line.split("=", 1) for line in text.split() if "=" in line)
-    size = next(asset["size"] for asset in mac["assets"] if asset["name"] == name)
+    size = image["size"]
     version = mac["tag_name"].lstrip("v")
     published = datetime.fromisoformat(mac["published_at"].replace("Z", "+00:00"))
     # CDATA keeps the notes' HTML as it is; their text is escaped, so "]]>" cannot occur in it.
@@ -490,7 +527,11 @@ def main(releases_file, output, app_store=APP_STORE, testflight=TESTFLIGHT):
     (output / "beta.json").write_text(json.dumps({"version": beta_version, "page": PAGE}) + "\n")
     items = [appcast_item(mac, disk_image, mac_notes(releases))] if disk_image else []
     if mac_beta:
-        items.append(appcast_item(mac_beta, beta_disk_image, mac_notes([mac_beta]), channel="beta"))
+        # The beta channel's notes reach back over the betas and the releases alike, as a beta's build takes both.
+        betas_and_releases = sorted((release for release in every if not release.get("draft")
+                                     and (release.get("published_at") or "") <= mac_beta["published_at"]),
+                                    key=lambda release: release.get("published_at") or "", reverse=True)
+        items.append(appcast_item(mac_beta, beta_disk_image, mac_notes(betas_and_releases), channel="beta"))
     feed = appcast([item for item in items if item])
     if feed:
         (output / "appcast.xml").write_text(feed)

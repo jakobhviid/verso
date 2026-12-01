@@ -338,6 +338,14 @@ check() {
   commit=$(git rev-parse --verify --quiet "${1:-HEAD}^{commit}") || die "no commit ${1:-HEAD} here"
   need_space 10
   echo "Checking $(git log -1 --format='%h %s' "$commit")"
+  # A `feat` or `fix` with no platform in its scope reaches every platform's notes, the Mac's update window among
+  # them (AGENTS.md, "Versioning"): those since the last tag are listed, to be sure each is for every platform.
+  local last unscoped
+  if last=$(git describe --tags --abbrev=0 --match 'v[0-9]*' "$commit" 2>/dev/null); then
+    unscoped=$(git log --no-merges --format='  %h %s' "$last..$commit" | grep -E '^  [0-9a-f]+ (feat|fix)(\([^)]*\))?!?: ' |
+      grep -v -E '^  [0-9a-f]+ [a-z]+\([^)]*(linux|mac|ios|tvos)[^)]*\)' || true)
+    [ -z "$unscoped" ] || printf 'For every platform, as their scope names none; scope those that are not:\n%s\n' "$unscoped"
+  fi
   git -C "$root" worktree remove --force "$worktree" 2>/dev/null || true
   git -C "$root" worktree prune
   mkdir -p "$(dirname "$worktree")" "$root/target/release-cache/check-darwin" "$root/target/release-cache/check-registry"
@@ -660,12 +668,15 @@ publish() {
 }
 
 # The Mac's disk image on the tag's draft: signed for Sparkle, attached, and the draft's title and notes naming macOS,
-# with a macOS section covering everything since the previous Mac release, whose users skip the Linux-only ones;
-# Sparkle's update window shows it (site/build.py). The release workflow runs the same.
+# with a macOS section of the Mac's changes (`ci/release-notes.sh --platform mac`) since the previous Mac release, whose
+# users skip the Linux-only ones: a stable release's since the previous stable one, as the stable channel never had the
+# betas between, and a beta's since the previous one of either kind. Sparkle's update window shows it (site/build.py).
+# The release workflow runs the same.
 mac_release() {
   [ $# -eq 3 ] || usage
-  local tag=$1 dmg=$2 build=$3 version key previous notes body title
+  local tag=$1 dmg=$2 build=$3 version key betas=true previous notes body title
   version=$(version_of "$tag")
+  is_prerelease "$version" || betas=false
   key=${VERSO_SPARKLE_KEY:-$HOME/.config/verso-release/sparkle-ed25519.pem}
   signed_in_to_github
   [ -f "$dmg" ] || die "no disk image at $dmg"
@@ -673,14 +684,15 @@ mac_release() {
   gh release view "$tag" --repo "$repository" >/dev/null 2>&1 || die "no release $tag yet: ci/release.sh build $tag first"
   ci/sign-mac-update.sh "$dmg" "$key" "$build"
   change gh release upload "$tag" "$dmg" "$dmg.update" --repo "$repository" --clobber
-  previous=$(gh release list --repo "$repository" --limit 50 --json tagName,isDraft \
-    --jq '.[] | select(.isDraft | not) | .tagName' | while read -r earlier; do
+  previous=$(gh release list --repo "$repository" --limit 50 --json tagName,isDraft,isPrerelease \
+    --jq ".[] | select(.isDraft | not) | select($betas or (.isPrerelease | not)) | .tagName" | while read -r earlier; do
       if gh release view "$earlier" --repo "$repository" --json assets --jq '.assets[].name' | grep -q '\.dmg$'; then
         echo "$earlier"
         break
       fi
     done)
-  notes=$(ci/release-notes.sh ${previous:+"$previous"} "$tag")
+  notes=$(ci/release-notes.sh --platform mac ${previous:+"$previous"} "$tag")
+  [ -n "$notes" ] || notes="No changes on the Mac in this version."
   body=$(gh release view "$tag" --repo "$repository" --json body --jq .body)
   case $body in "## macOS"*) echo "The draft names macOS already."; return ;; esac
   title=$(gh release view "$tag" --repo "$repository" --json name --jq .name | sed 's/ (Linux)$/ (Linux and macOS)/')
