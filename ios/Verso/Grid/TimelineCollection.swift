@@ -1,10 +1,11 @@
 // The photo grid's scroll view on iOS: UIKit's collection view, as Photos' grid is, rather than SwiftUI's lazy stack.
-// Its layout (TimelineCollectionLayout) places every tile exactly where TimelineLayout's arithmetic puts it, every row
-// one height, so the content's height is known and a scroll to any photo lands on it, in a library of any size, where
-// a lazy stack reckons the rows it has not drawn at an estimate and a scroll deep into a large library lands far from
-// its photo. The tiles are the grid's own SwiftUI views (TimelineGrid's TimelineTile), in the cells
-// (`UIHostingConfiguration`), with their menus, their anchors for the viewer and their loading as they appear; the
-// page's header is a cell of its own above them, as tall as it draws itself. TimelineGrid keeps everything the grid
+// Its layout (TimelineCollectionLayout) places every tile exactly where TimelineRows' arithmetic puts it, every row one
+// height and every month's heading another, so the content's height is known and a scroll to any photo lands on it, in
+// a library of any size, where a lazy stack reckons the rows it has not drawn at an estimate and a scroll deep into a
+// large library lands far from its photo. The tiles are the grid's own SwiftUI views (TimelineGrid's TimelineTile), in
+// the cells (`UIHostingConfiguration`), with their menus, their anchors for the viewer and their loading as they
+// appear; with Month Headings each month's heading is a cell of its own above its rows, and the page's header a cell
+// of its own above them all, as tall as it draws itself. TimelineGrid keeps everything the grid
 // knows and does (landing at its newest photos, what is in view, the viewer's photo, selecting) and moves the grid
 // through GridScroller, as SwiftUI's ScrollViewProxy moves a lazy stack. ARCHITECTURE.md, "The photo grid
 // on the iPhone".
@@ -58,8 +59,9 @@ import UIKit
 
 /// The grid's collection view, from SwiftUI.
 struct TimelineCollection: UIViewRepresentable {
-    /// The tiles, and what they look like: a change of `contentKey` draws the tiles in view again.
-    let tileCount: Int
+    /// The tiles and the months' headings, and what they look like: a change of `contentKey` draws the tiles in view
+    /// again.
+    let shape: TimelineShape
     let metrics: GridTileMetrics
     let contentKey: AnyHashable
     /// Changes when what each tile shows may have moved (the model's months, the phone's photos): every tile is asked
@@ -67,6 +69,8 @@ struct TimelineCollection: UIViewRepresentable {
     let layoutKey: AnyHashable
     let header: AnyView?
     let tile: (Int) -> AnyView
+    /// A month's heading, by the month's index in the grid, with Month Headings.
+    let heading: (Int) -> AnyView
     /// The page's safe area, the bars over the grid and its title's among them, which the photos run on under but
     /// rest clear of: the view itself ignores it, so UIKit's own insets would leave out SwiftUI's bars.
     let insets: EdgeInsets
@@ -103,6 +107,7 @@ struct TimelineCollection: UIViewRepresentable {
         view.topEdgeEffect.style = .soft
         view.register(TimelineTileCell.self, forCellWithReuseIdentifier: TimelineTileCell.identifier)
         view.register(TimelineHeaderCell.self, forCellWithReuseIdentifier: TimelineHeaderCell.identifier)
+        view.register(TimelineHeadingCell.self, forCellWithReuseIdentifier: TimelineHeadingCell.identifier)
         let coordinator = context.coordinator
         coordinator.parent = self
         view.dataSource = coordinator
@@ -120,7 +125,7 @@ struct TimelineCollection: UIViewRepresentable {
         coordinator.pinch.scrollEnabled = isScrollEnabled
         coordinator.applied = (metrics, layoutKey, contentKey)
         layout.levelMetrics = zoom.metrics
-        layout.configure(level: zoom.level, metrics: metrics, tileCount: tileCount, hasHeader: header != nil)
+        layout.configure(level: zoom.level, metrics: metrics, shape: shape, hasHeader: header != nil)
         layout.drawnSide = metrics.side
         scroller.collectionView = view
         scroller.startedAnimating = { [weak coordinator] in coordinator?.parent?.onPhase(.animating) }
@@ -144,25 +149,35 @@ struct TimelineCollection: UIViewRepresentable {
         apply(insets, to: view)
         guard let layout = view.collectionViewLayout as? TimelineCollectionLayout,
               let applied = coordinator.applied else { return }
-        // A new count, size or header lays the grid out anew, but for the level a pinch settled on, at which the grid
-        // is already. A new layout of as many tiles (a month's photos loaded), a new look, or the tiles drawn at
-        // another size draw the tiles in view again, the others drawing as they come into view.
+        // A new count, months' headings, size or header lays the grid out anew, but for the level a pinch settled on,
+        // at which the grid is already. A new layout of as many tiles (a month's photos loaded), a new look, or the
+        // tiles drawn at another size draw the tiles in view again, the others drawing as they come into view.
         layout.levelMetrics = zoom.metrics
         let levelMetrics = pinch.settledLevel == nil ? metrics : layout.metrics
         let level = pinch.settledLevel ?? zoom.level
-        let reshaped = layout.tileCount != tileCount || layout.hasHeader != (header != nil) || layout.metrics != levelMetrics
+        let reshaped = layout.shape != shape || layout.hasHeader != (header != nil) || layout.metrics != levelMetrics
         let resized = applied.metrics != metrics
         let redrawn = resized || applied.layoutKey != layoutKey || applied.contentKey != contentKey
         coordinator.applied = (metrics, layoutKey, contentKey)
         layout.drawnSide = metrics.side
         if reshaped {
             pinch.abandon()
-            // A timeline anchored at its bottom keeps it, as a lazy stack does with `.sizeChanges`.
-            let fromBottom = anchoredAtBottom ? distanceFromBottom(view) : nil
-            layout.configure(level: level, metrics: levelMetrics, tileCount: tileCount, hasHeader: header != nil)
+            // Month Headings switched on or off keep the photo in the middle of the view where it is, unless the grid
+            // is at the end it is anchored at; otherwise a timeline anchored at its bottom keeps it, as a lazy stack
+            // does with `.sizeChanges`.
+            let held = layout.shape.flows != shape.flows ? heldPhoto(in: view, layout: layout) : nil
+            let fromBottom = anchoredAtBottom && held == nil ? distanceFromBottom(view) : nil
+            layout.configure(level: level, metrics: levelMetrics, shape: shape, hasHeader: header != nil)
             view.reloadData()
             view.layoutIfNeeded()
-            if let fromBottom { keep(fromBottom, in: view) }
+            if let held {
+                let frame = layout.frame(of: held.item, atLevel: layout.level)
+                let insets = view.adjustedContentInset
+                let highest = max(-insets.top, view.contentSize.height + insets.bottom - view.bounds.height)
+                view.contentOffset.y = min(max(frame.minY - held.screenY, -insets.top), highest)
+            } else if let fromBottom {
+                keep(fromBottom, in: view)
+            }
         } else if redrawn {
             view.reconfigureItems(at: view.indexPathsForVisibleItems)
             // The rows in view told again, at the level the tiles are now drawn at.
@@ -191,6 +206,17 @@ struct TimelineCollection: UIViewRepresentable {
         }
     }
 
+    /// The photo in the middle of the view between the bars and where it is on the screen, to keep there as the grid
+    /// is laid out anew; none at the end the grid is anchored at (its top, or its bottom), where it stays.
+    private func heldPhoto(in view: UICollectionView, layout: TimelineCollectionLayout) -> (item: IndexPath, screenY: CGFloat)? {
+        let insets = view.adjustedContentInset
+        let atEnd = anchoredAtBottom ? distanceFromBottom(view) < 1 : view.contentOffset.y <= -insets.top + 0.5
+        guard !atEnd else { return nil }
+        let middle = view.contentOffset.y + insets.top + (view.bounds.height - insets.top - insets.bottom) / 2
+        guard let anchor = layout.anchor(at: CGPoint(x: view.bounds.midX, y: middle)) else { return nil }
+        return (anchor.item, layout.frame(of: anchor.item, atLevel: layout.level).minY - view.contentOffset.y)
+    }
+
     private func distanceFromBottom(_ view: UICollectionView) -> CGFloat {
         view.contentSize.height + view.adjustedContentInset.bottom - view.contentOffset.y - view.bounds.height
     }
@@ -208,11 +234,15 @@ struct TimelineCollection: UIViewRepresentable {
         /// What the tiles in view were last drawn for.
         var applied: (metrics: GridTileMetrics, layoutKey: AnyHashable, contentKey: AnyHashable)?
 
-        func numberOfSections(in collectionView: UICollectionView) -> Int { 2 }
+        func numberOfSections(in collectionView: UICollectionView) -> Int { 3 }
 
         func collectionView(_ collectionView: UICollectionView, numberOfItemsInSection section: Int) -> Int {
             guard let parent else { return 0 }
-            return section == TimelineCollectionLayout.headerSection ? (parent.header == nil ? 0 : 1) : parent.tileCount
+            switch section {
+            case TimelineCollectionLayout.headerSection: return parent.header == nil ? 0 : 1
+            case TimelineCollectionLayout.headingSection: return parent.shape.flows ? 0 : parent.shape.monthCount
+            default: return parent.shape.tileCount
+            }
         }
 
         func collectionView(_ collectionView: UICollectionView, cellForItemAt indexPath: IndexPath) -> UICollectionViewCell {
@@ -223,6 +253,15 @@ struct TimelineCollection: UIViewRepresentable {
                     cell.show(header) { [weak self, weak collectionView] height in
                         if let collectionView { self?.headerMeasured(height, in: collectionView) }
                     }
+                }
+                return cell
+            }
+            if indexPath.section == TimelineCollectionLayout.headingSection {
+                let cell = collectionView.dequeueReusableCell(withReuseIdentifier: TimelineHeadingCell.identifier,
+                                                              for: indexPath)
+                if let parent {
+                    let month = indexPath.item
+                    cell.contentConfiguration = UIHostingConfiguration { parent.heading(month) }.margins(.all, 0)
                 }
                 return cell
             }
@@ -259,11 +298,13 @@ struct TimelineCollection: UIViewRepresentable {
         func scrollViewDidScroll(_ scrollView: UIScrollView) {
             guard let parent else { return }
             let insets = scrollView.adjustedContentInset
+            let layout = (scrollView as? UICollectionView)?.collectionViewLayout as? TimelineCollectionLayout
+            // The first photos' top: below the page's header and the first month's heading.
+            let photosTop = layout.map { $0.headerHeight + ($0.shape.flows ? 0 : $0.shape.heading) } ?? 0
             let viewport = GridViewport(offset: scrollView.contentOffset.y, insetTop: insets.top,
                                         insetBottom: insets.bottom,
                                         containerHeight: scrollView.bounds.height - insets.top - insets.bottom,
-                                        contentHeight: scrollView.contentSize.height,
-                                        headerHeight: ((scrollView as? UICollectionView)?.collectionViewLayout as? TimelineCollectionLayout)?.headerHeight ?? 0)
+                                        contentHeight: scrollView.contentSize.height, headerHeight: photosTop)
             scrollView.topEdgeEffect.isHidden = viewport.photosUnderBars
             scrollView.bottomEdgeEffect.isHidden = viewport.photosUnderBottomBars
             (scrollView as? TimelineCollectionView)?.tabBar(viewport: viewport)
@@ -427,6 +468,16 @@ private final class TimelineTileCell: UICollectionViewCell {
     }
 }
 
+/// A month's heading, with Month Headings: always the layout's size, as a tile's cell is.
+private final class TimelineHeadingCell: UICollectionViewCell {
+    static let identifier = "heading"
+
+    override func preferredLayoutAttributesFitting(_ attributes: UICollectionViewLayoutAttributes)
+        -> UICollectionViewLayoutAttributes {
+        attributes
+    }
+}
+
 /// The page's header above the tiles: as tall as it draws itself at the grid's width, which it tells the layout
 /// (`measured`) as it changes, its details loading, rather than UIKit measuring the cell, which misses it growing.
 private final class TimelineHeaderCell: UICollectionViewCell {
@@ -460,20 +511,27 @@ struct TimelineZoom {
 }
 
 /// Where everything in the grid's collection view goes: the header at the top, as tall as it draws itself, then the
-/// tiles in rows of `metrics.columns`, each row `metrics.pitch` below the last; worked out for what is asked, never
-/// stored for every tile. While a pinch goes between two levels, each tile is on its way between its places at both.
+/// tiles in rows of `metrics.columns`, each row `metrics.pitch` below the last, flowing on from month to month or with
+/// Month Headings each month under its heading (TimelineRows); worked out for what is asked, never stored for every
+/// tile. While a pinch goes between two levels, each tile and heading is on its way between its places at both.
 final class TimelineCollectionLayout: UICollectionViewLayout, PinchZoomLayout {
     static let headerSection = 0
     static let tileSection = 1
+    static let headingSection = 2
 
     private(set) var metrics = GridTileMetrics(columns: 1, width: 1, spacing: 0)
     /// The zoom level `metrics` are, and each level's tiles.
     private(set) var level = 0
     var levelMetrics: (Int) -> GridTileMetrics? = { _ in nil }
-    private(set) var tileCount = 0
+    /// The months and their tiles, whatever the level.
+    private(set) var shape = TimelineShape()
     private(set) var hasHeader = false
     /// The header's height, as it last drew itself; a guess until it has.
     private(set) var headerHeight: CGFloat = 0
+    /// Each level's rows, worked out as they are asked for, and again for other metrics (the grid's width changed).
+    private var rowsByLevel: [Int: TimelineRows] = [:]
+
+    var tileCount: Int { shape.tileCount }
 
     func setHeaderHeight(_ height: CGFloat) {
         headerHeight = height
@@ -489,10 +547,11 @@ final class TimelineCollectionLayout: UICollectionViewLayout, PinchZoomLayout {
         didSet { invalidateLayout() }
     }
 
-    func configure(level: Int, metrics: GridTileMetrics, tileCount: Int, hasHeader: Bool) {
+    func configure(level: Int, metrics: GridTileMetrics, shape: TimelineShape, hasHeader: Bool) {
         self.level = level
         self.metrics = metrics
-        self.tileCount = tileCount
+        self.shape = shape
+        rowsByLevel = [:]
         if hasHeader != self.hasHeader { headerHeight = hasHeader ? 44 : 0 }
         self.hasHeader = hasHeader
         transition = nil
@@ -509,94 +568,100 @@ final class TimelineCollectionLayout: UICollectionViewLayout, PinchZoomLayout {
         level == self.level ? metrics.pitch : levelMetrics(level)?.pitch
     }
 
+    /// The rows at a level: the level shown's, or another's for a pinch.
+    func rows(atLevel level: Int) -> TimelineRows {
+        let metrics = level == self.level ? metrics : levelMetrics(level) ?? metrics
+        if let known = rowsByLevel[level], known.metrics == metrics { return known }
+        let rows = TimelineRows(shape: shape, metrics: metrics)
+        rowsByLevel[level] = rows
+        return rows
+    }
+
+    /// The level shown's rows.
+    var rows: TimelineRows { rows(atLevel: level) }
+
     func frame(of item: IndexPath, atLevel level: Int) -> CGRect {
-        tileFrame(item.item, in: level == self.level ? metrics : levelMetrics(level) ?? metrics)
+        let rows = rows(atLevel: level)
+        if item.section == Self.headingSection {
+            return (rows.headingFrame(item.item) ?? .zero).offsetBy(dx: 0, dy: headerHeight)
+        }
+        return rows.tileFrame(item.item).offsetBy(dx: 0, dy: headerHeight)
     }
 
     func contentHeight(atLevel level: Int) -> CGFloat {
-        contentHeight(in: level == self.level ? metrics : levelMetrics(level) ?? metrics)
+        headerHeight + rows(atLevel: level).height
     }
 
     /// The level a pinch is on its way to.
-    private var nextMetrics: GridTileMetrics? {
-        transition.flatMap { levelMetrics($0.toLevel) }
+    private var nextLevel: Int? {
+        transition.flatMap { levelMetrics($0.toLevel) == nil ? nil : $0.toLevel }
     }
-
-    private var rowCount: Int { rowCount(in: metrics) }
-
-    private func rowCount(in metrics: GridTileMetrics) -> Int { (tileCount + metrics.columns - 1) / metrics.columns }
 
     /// The top of a row of tiles, in the content.
-    func rowTop(_ row: Int) -> CGFloat { headerHeight + CGFloat(row) * metrics.pitch }
+    func rowTop(_ row: Int) -> CGFloat { headerHeight + rows.rowTop(row) }
 
-    /// Where a tile is at a level, in the content.
-    func tileFrame(_ index: Int, in metrics: GridTileMetrics) -> CGRect {
-        let row = index / metrics.columns
-        let column = index % metrics.columns
-        return CGRect(x: CGFloat(column) * metrics.pitch, y: headerHeight + CGFloat(row) * metrics.pitch,
-                      width: metrics.side, height: metrics.side)
-    }
-
-    /// The content's height at a level.
-    func contentHeight(in metrics: GridTileMetrics) -> CGFloat {
-        let rows = rowCount(in: metrics)
-        return headerHeight + (rows > 0 ? CGFloat(rows) * metrics.pitch - metrics.spacing : 0)
-    }
-
-    /// The tile at a point of the content, the nearest where the point is between tiles or past the last, and how far
-    /// down it the point is (0 its top, 1 its bottom); none on the header.
+    /// The tile at a point of the content, the nearest where the point is between tiles, past the last or in a
+    /// month's heading (its month's first row), and how far down it the point is (0 its top, 1 its bottom); none on the
+    /// header.
     func anchor(at point: CGPoint) -> (item: IndexPath, fraction: CGFloat)? {
-        guard tileCount > 0, point.y >= headerHeight else { return nil }
-        let row = min(Int((point.y - headerHeight) / metrics.pitch), rowCount - 1)
-        let column = min(max(Int(point.x / metrics.pitch), 0), metrics.columns - 1)
-        let index = min(row * metrics.columns + column, tileCount - 1)
-        let frame = tileFrame(index, in: metrics)
+        guard point.y >= headerHeight else { return nil }
+        let rows = rows
+        guard let index = rows.nearestTile(at: CGPoint(x: point.x, y: point.y - headerHeight)) else { return nil }
+        let frame = rows.tileFrame(index).offsetBy(dx: 0, dy: headerHeight)
         return (IndexPath(item: index, section: Self.tileSection), min(max((point.y - frame.minY) / metrics.side, 0), 1))
     }
 
     override var collectionViewContentSize: CGSize {
-        CGSize(width: collectionView?.bounds.width ?? 0, height: contentHeight(in: metrics))
+        CGSize(width: collectionView?.bounds.width ?? 0, height: contentHeight(atLevel: level))
     }
 
     override func layoutAttributesForElements(in rect: CGRect) -> [UICollectionViewLayoutAttributes]? {
         var found: [UICollectionViewLayoutAttributes] = []
         if hasHeader, let header = headerAttributes(), header.frame.intersects(rect) { found.append(header) }
         guard tileCount > 0 else { return found }
-        guard let transition, let next = nextMetrics else {
-            guard let tiles = tiles(in: metrics, from: rect.minY, to: rect.maxY) else { return found }
+        guard let transition, let next = nextLevel else {
+            let rows = rows
+            if let headings = rows.headings(from: rect.minY - headerHeight, to: rect.maxY - headerHeight) {
+                for month in headings { found.append(headingAttributes(month)) }
+            }
+            guard let tiles = rows.tiles(from: rect.minY - headerHeight, to: rect.maxY - headerHeight) else { return found }
             for index in tiles { found.append(tileAttributes(index)) }
             return found
         }
-        // The next level's tiles that show in the rectangle, from where it is at the next level.
+        // The next level's tiles and headings that show in the rectangle, from where they are at the next level.
         let (top, bottom) = transition.nextContent(of: rect)
-        guard let shown = tiles(in: next, from: top, to: bottom) else { return found }
-        for index in shown {
+        let rows = rows(atLevel: next)
+        if let headings = rows.headings(from: top - headerHeight, to: bottom - headerHeight) {
+            for month in headings {
+                let shown = headingAttributes(month)
+                if shown.frame.intersects(rect) { found.append(shown) }
+            }
+        }
+        guard let tiles = rows.tiles(from: top - headerHeight, to: bottom - headerHeight) else { return found }
+        for index in tiles {
             let frame = shownFrame(index)
             if frame.intersects(rect) { found.append(tileAttributes(index, shown: frame)) }
         }
         return found
     }
 
-    /// The tiles of the rows between two heights of the content at a level.
-    private func tiles(in metrics: GridTileMetrics, from top: CGFloat, to bottom: CGFloat) -> ClosedRange<Int>? {
-        let rows = rowCount(in: metrics)
-        guard rows > 0 else { return nil }
-        let first = max(0, Int(floor((top - headerHeight) / metrics.pitch)))
-        let last = min(rows - 1, Int(floor((bottom - headerHeight) / metrics.pitch)))
-        guard first <= last else { return nil }
-        return (first * metrics.columns)...min(tileCount - 1, last * metrics.columns + metrics.columns - 1)
-    }
-
     override func layoutAttributesForItem(at indexPath: IndexPath) -> UICollectionViewLayoutAttributes? {
-        if indexPath.section == Self.headerSection { return hasHeader ? headerAttributes() : nil }
-        guard indexPath.item < tileCount else { return nil }
-        return tileAttributes(indexPath.item)
+        switch indexPath.section {
+        case Self.headerSection:
+            return hasHeader ? headerAttributes() : nil
+        case Self.headingSection:
+            return !shape.flows && indexPath.item < shape.monthCount ? headingAttributes(indexPath.item) : nil
+        default:
+            guard indexPath.item < tileCount else { return nil }
+            return tileAttributes(indexPath.item)
+        }
     }
 
     /// Where a tile shows: its place, or on a pinch's way, its place at the next level where the grid shows it.
     private func shownFrame(_ index: Int) -> CGRect {
-        guard let transition, let next = nextMetrics else { return tileFrame(index, in: metrics) }
-        return transition.shown(nextContent: tileFrame(index, in: next))
+        let item = IndexPath(item: index, section: Self.tileSection)
+        guard let transition, let next = nextLevel else { return frame(of: item, atLevel: level) }
+        return transition.shown(nextContent: frame(of: item, atLevel: next))
     }
 
     /// A tile shown at `frame`, at the size its view was drawn at, scaled to the size it shows.
@@ -609,6 +674,27 @@ final class TimelineCollectionLayout: UICollectionViewLayout, PinchZoomLayout {
             attributes.transform = CGAffineTransform(scaleX: frame.width / drawnSide, y: frame.width / drawnSide)
         }
         if transition != nil { attributes.zIndex = GridPinch.cellDepth }
+        return attributes
+    }
+
+    /// A month's heading at its place; on a pinch's way at its place at the next level where the grid shows it, at
+    /// its own size scaled with the tiles, as the card pages' headers go, and over them.
+    private func headingAttributes(_ month: Int) -> UICollectionViewLayoutAttributes {
+        let item = IndexPath(item: month, section: Self.headingSection)
+        let attributes = UICollectionViewLayoutAttributes(forCellWith: item)
+        guard let transition, let next = nextLevel else {
+            attributes.frame = frame(of: item, atLevel: level)
+            return attributes
+        }
+        let natural = frame(of: item, atLevel: next)
+        let shown = transition.shown(nextContent: natural)
+        attributes.size = natural.size
+        attributes.center = CGPoint(x: shown.midX, y: shown.midY)
+        if natural.width > 0 {
+            let scale = shown.width / natural.width
+            attributes.transform = CGAffineTransform(scaleX: scale, y: scale)
+        }
+        attributes.zIndex = GridPinch.headerDepth
         return attributes
     }
 

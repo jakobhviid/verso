@@ -5,8 +5,8 @@
 // at, a tick at each new month. A finger moved left, away from the edge, scrubs finer, as iOS's video scrubbers do: at
 // half speed past about 60 points, at a quarter past about 120. Where the pill sits, the years and the place a point
 // stands for come from the shared core (`dateRail`; ARCHITECTURE.md, "The date scroller"), as on the Mac and Linux:
-// the months in the grid's rows, which flow on from month to month, worked out from the months' photo counts, so months
-// not loaded yet take their true room. View Options switch it off, as the Mac's do.
+// the months in the grid's rows, which flow on from month to month or with Month Headings start under their headings,
+// worked out from the months' photo counts, so months not loaded yet take their true room. View Options switch it off, as the Mac's do.
 
 import SwiftUI
 import VersoCore
@@ -17,8 +17,8 @@ struct DateScroller: View {
 
     let layout: TimelineLayout
     let scroll: GridScrollState
-    let metrics: GridTileMetrics
-    let rowCount: Int
+    /// The grid's rows at the level shown.
+    let rows: TimelineRows
     /// Moves the grid, whose page's header sits above its rows.
     let scroller: GridScroller
     /// The bars over the grid, which runs on under them: the track runs between them.
@@ -108,13 +108,14 @@ struct DateScroller: View {
     }
 
     /// The scroller's arithmetic, for a timeline long enough to need it: its months in the grid's rows, which flow on
-    /// from month to month without headers, and the rows' part in view.
+    /// from month to month without headings or start a row of their own under their headings, and the rows' part in
+    /// view.
     private var offeredRail: DateRail? {
         let viewport = scroll.viewport
-        guard shown, viewport.visibleHeight > 0,
-              CGFloat(rowCount) * metrics.pitch > screensForScroller * viewport.visibleHeight else { return nil }
-        let shape = RailShape(columns: UInt32(clamping: metrics.columns), rowHeight: Double(metrics.pitch),
-                              headerHeight: 0, viewport: Double(viewport.visibleHeight), flows: true)
+        guard shown, viewport.visibleHeight > 0, rows.height > screensForScroller * viewport.visibleHeight else { return nil }
+        let shape = RailShape(columns: UInt32(clamping: rows.metrics.columns), rowHeight: Double(rows.metrics.pitch),
+                              headerHeight: Double(rows.heading), viewport: Double(viewport.visibleHeight),
+                              flows: rows.flows)
         return rails.rail(months: layout.months.map { RailMonth(bucket: $0.id, count: UInt32(clamping: $0.count)) },
                           shape: shape)
     }

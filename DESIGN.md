@@ -352,7 +352,10 @@ sections, the pages, the viewer's info), drawn with each platform's own toolkit:
   Options for a heading above each month that starts a row of its own, as Immich has its days. Without headings the
   date is where the eye looks for it: on the Mac the days of the photos in view at the grid's top left, in the glass
   capsule a month's heading has (`SectionHeader`), standing still while the photos scroll under it, as Photos for Mac
-  shows the date there; on the iPhone and the iPad in the line under the title. Newest at the Bottom (Photos') or at
+  shows the date there; on the iPhone and the iPad in the line under the title. With headings, the Mac's stay at the
+  top in that capsule until the next month's pushes them away; the iPhone's and the iPad's are the month's title in
+  the Title 3 style, semibold, on the page's background at the page title's 16-point margin, set at the foot of a
+  44-point band above the month's first row, and scroll with it. Newest at the Bottom (Photos') or at
   the Top (Immich's) is one choice in the View Options of every timeline that opens at its newest photos, in place of
   Order, on the Mac and the iPhone alike.
 - **The welcome** (SPEC.md, "The welcome") is short, a page for each thing, each a large title, one line and its

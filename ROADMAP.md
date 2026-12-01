@@ -718,19 +718,20 @@ and a welcome that shows them, and the features people would not otherwise find,
 
 **The grid's two settings,** each one setting of the device's own, in every photo page's View Options:
 - **Month Headings** (`grid.monthHeadings`), off by default. Off, the months run on in one grid with no break, as
-  Photos' library does, and the date is where the eye looks for it: on the Mac at the grid's top left, the days of the
-  photos in view in large type over a soft fade, staying put while the photos scroll under it, as Photos for Mac has
-  it; on Linux in the page's subtitle; on the iPhone and the iPad in the line under the title, as now. On, each month
-  starts a row of its own under its heading, as the Mac and Linux have them today, and as Immich has its days.
-- **Newest at the Bottom or at the Top** (`grid.newestEnd`, the iPhone's), at the bottom by default, on the Mac and
+  Photos' library does, and the date is where the eye looks for it: on Linux in the page's subtitle; on the iPhone and
+  the iPad in the line under the title, as now. On, each month starts a row of its own under its heading, as Linux has
+  them today, and as Immich has its days. The Mac, the iPhone and the iPad have both (ARCHITECTURE, "The photo grid on
+  the Mac" and "The photo grid on the iPhone").
+- **Newest at the Bottom or at the Top** (`grid.newestEnd`, the iPhone's, and the Mac's), at the bottom by default, on
   Linux too, in place of Order on the pages that open at their newest photos, as on the iPhone (the Library,
   Favorites, Videos, the Archive, Recently Deleted, the Locked Folder, a partner's photos, Assign Location); a page
   with a header (an album, a person) and a page of results keep Order. It decides where the page opens and lands, that
   the end with the newest photos stays put as months load and imports arrive, the date scroller's direction, what the
   arrow keys, Home and End reach, the viewer's next and previous, and Years and Months.
 - **The same defaults everywhere,** Photos': newest at the bottom, no headings, and on Linux square tiles. An install
-  from before keeps what it shows until its welcome: before the defaults apply, a Mac or Linux install that is signed
-  in keeps its own (newest at the top, month headings on, Linux's rows fitted to the photos), written as its settings.
+  from before keeps what it shows until its welcome: before the defaults apply, a Linux install that is signed in keeps
+  its own (newest at the top, month headings on, its rows fitted to the photos), written as its settings, as the Mac's
+  does.
 
 **The welcome, "Welcome to Verso":**
 - **Once on each device:** after the first sign-in, or at the first start of a version that has it, on a device signed
@@ -765,14 +766,12 @@ and a welcome that shows them, and the features people would not otherwise find,
 - **4. Back Up This iPhone** (the iPhone and the iPad; text): what backing up does, Set Up Backup, which opens the
   Backup page as the welcome closes, and Not Now; while it is on, it says so.
 
-**The steps:**
-1. The Mac: Month Headings, and the days at the grid's top left (#26).
-2. The Mac: Newest at the Bottom or at the Top.
-3. Linux: both, with square tiles in Photos' choice: built (SPEC.md, "Verso's window on Linux"; ARCHITECTURE.md, "The
-   grid's months, with headings or running on").
-4. The welcome on the Mac, the iPhone and the iPad; Linux's is built (SPEC.md, "Verso's window on Linux", "The
-   welcome").
-5. The iPhone and the iPad: Month Headings, with the pinch's levels laid out with headings.
+**The steps** (built: the Mac's grid, with Month Headings, the days at its top left, and Newest at the Bottom or at
+the Top; Month Headings on the iPhone and the iPad, through every zoom level of the pinch; the welcome on the Mac, the
+iPhone and the iPad, SPEC.md, "The welcome"):
+3. Linux: both settings, with square tiles in Photos' choice; rows fitted to the photos running on without headings
+   last, as reading a month there lays out every row after it again.
+4. The welcome on Linux.
 
 ## Next, in order
 

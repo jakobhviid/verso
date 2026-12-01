@@ -954,10 +954,11 @@ answers for one layout of the grid, and `months_are_dated`); `DateRailCache` in 
 the months, the layout or the part in view change, as the scroller draws again on every scroll.
 - **Layout-true:** a month takes the room the grid gives it, its header and `ceil(count / columns)` rows, from the
   months' photo counts, so a month not loaded yet takes its true room. Where months flow on in the same rows without
-  headers (the iPhone), a month's rows are those that start with one of its photos, and a month whose photos all
-  share a row with others takes none. Each platform gives the core its grid's columns, row height (with the space
-  below it) and header: the Mac's square cells and 50-point headers, Linux's rows and 52-pixel headings, the iPhone's
-  tiles and no headers.
+  headers (Month Headings off, on the Mac and the iPhone), a month's rows are those that start with one of its photos,
+  and a month whose photos all share a row with others takes none. Each platform gives the core its grid's columns,
+  row height (with the space below it) and header: the Mac's square cells and 50-point headers, Linux's rows and
+  52-pixel headings, the iPhone's tiles and 44-point headings (more at a larger text size), or none where months flow
+  on.
 - **A point is a fraction of the grid's scrolling,** from its top in view (0) to its end in view (1). The scroller
   stands for the grid's height less the part in view, so a drag down the whole scroller goes through the whole grid
   and the mark stays under the pointer to the end. The months of the last screen share the scroller's foot, as the
@@ -3055,10 +3056,25 @@ library of any size.
 ### The photo grid on the iPhone
 
 The photo grid is UIKit's collection view, as Photos' grid is (`ios/Verso/Grid/TimelineCollection.swift`), with a
-layout of its own that places every tile where `TimelineLayout`'s arithmetic puts it. Every row is one height, so the
-content's height is known, and a scroll to any photo (the date scroller's, the viewer's photo kept in view, landing at
-the newest) lands on it in a library of any size. `TimelineGrid` keeps what the grid knows and does, and moves it
-through `GridScroller`.
+layout of its own that places every tile where `TimelineRows`' arithmetic puts it, from the months' photo counts
+(`TimelineLayout`). Every row is one height and every month's heading another, so the content's height is known, and a
+scroll to any photo (the date scroller's, the viewer's photo kept in view, landing at the newest) lands on it in a
+library of any size. `TimelineGrid` keeps what the grid knows and does, and moves it through `GridScroller`; what it
+does by rows (the rows and months in view, the tile under a finger, scrolling to a photo, the selecting drag's edges)
+goes through `TimelineRows`, never a tile's index over the columns.
+- **Month Headings** (`grid.monthHeadings`, the Mac's setting, in View Options' View Options on a grid of months; off
+  by default): off, the months run on in the same rows with no break, as Photos' library does, and the line under the
+  page's title says the days in view; on, each month starts a row of its own under its heading, its title on the
+  page's background at the title's margin, 44 points tall at the default text size and scaled with it, as on the Mac and
+  Linux. Rows are numbered down the whole grid, a month's first row after its heading, so the rows of one
+  level are its months' headings and `ceil(count / columns)` rows each, which is the core's date scroller arithmetic.
+  Switched on or off, the grid keeps the photo in the middle of the view where it is, or stays at the end it rests at.
+- **The headings scroll with their months,** where the Mac holds a month's at the top until the next pushes it away:
+  the page's title and its line stand over the top of the grid under the bars,
+  the line saying the days in view, so a heading held there would stand under the title as a second date in the dark
+  top, and would need glass of its own over the photos. The first month's heading counts as the page's background
+  for the dark top (`GridViewport.photosUnderBars`), so a grid opening at its top under its newest month's heading
+  keeps the usual top until photos come under the bars.
 - **The tiles stay SwiftUI** (`TimelineTile`, in the cells through `UIHostingConfiguration`), with their menus, their
   anchors for the viewer and their loading as they appear. A tile's cell is always the layout's size and never
   measures its view.
@@ -3255,6 +3271,11 @@ about the photo under them, and each square fades from its photo at the level sh
   the rows' own, hard: a soft one would show the background through beyond them. The header (an album's details) goes
   to its place at its own size. The view does not scroll until the grid arrives, then takes the scroll
   position that keeps the photo under the fingers.
+- **With Month Headings each level is laid out with them** (`TimelineRows` for each level, kept by the layout as a
+  pinch asks for them): a month's heading is a cell, so the picture of the level shown holds its headings, and the next
+  level's headings go with its tiles, scaled with them over them, as the card pages' headers go. The headings are as
+  tall at every level and the months break into rows differently, so away from the photo under the fingers the two
+  levels' headings lie apart and cross-fade, as their tiles do. A finger on a heading holds its month's first photo.
 - **Let go,** the grid finishes the way or goes back, from where it is and as fast as the fingers were going, in about
   half a second, and a pinch that catches it takes it on. One pinch goes through as many levels as the fingers go.
 - **The tiles are not drawn again on the way:** each is scaled, and draws itself anew once the grid has its level.

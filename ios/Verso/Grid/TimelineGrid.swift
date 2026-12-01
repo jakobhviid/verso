@@ -1,11 +1,12 @@
 // The photo grid on iOS, for every page of photos: square tiles two points apart, edge to edge, flowing in rows with no
-// break between months, as Photos' library does. A timeline has its newest photos at the end its page says
+// break between months, as Photos' library does; or with Month Headings (GridMonthHeadings), on a grid of months, each
+// month starting a row of its own under its heading, which scrolls with its photos. A timeline has its newest photos at the end its page says
 // (GridNewestEnd): at the bottom, as Photos' library, by default, where it reads the model backwards (AssetGridModel
 // keeps its months newest first, as the server sends them) and opens at the bottom; or at the top, in the model's
 // order, where it opens. A page with a header, search results and the like keep the model's order from the top.
 //
-// The rows are worked out from the months' photo counts (TimelineLayout), once for each change of the model, so a month
-// not loaded yet holds its place, its photos load as its tiles come into view (AssetGridModel.cellAppeared), and no
+// The rows are worked out from the months' photo counts (TimelineLayout, TimelineRows), once for each change of the
+// model, so a month not loaded yet holds its place, its photos load as its tiles come into view (AssetGridModel.cellAppeared), and no
 // work walks every photo of a large library as it scrolls. A pinch goes through the zoom levels, every count a row from
 // three (GridZoom, GridPinch). While selecting, a sideways drag across the tiles selects them, as in Photos, and one up
 // or down scrolls; down or up the edge of the view the grid scrolls on under a selecting finger. The sideways drag is a
@@ -26,6 +27,7 @@
 // line under the page's title and the tab bar.
 
 import SwiftUI
+import UIKit
 
 struct TimelineGrid: View {
     let model: AssetGridModel
@@ -57,6 +59,8 @@ struct TimelineGrid: View {
     @AppStorage(GridZoom.storageKey) private var zoomLevel = GridZoom.defaultLevel
     @AppStorage(GridTile.aspectRatioKey) private var fitsWhole = false
     @AppStorage(DateScroller.shownKey) private var showsDateScroller = true
+    @AppStorage(GridMonthHeadings.storageKey) private var monthHeadings = false
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     @AppStorage(TaggedPhotos.shownKey) private var showsTags = false
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @State private var layoutCache = TimelineLayoutCache()
@@ -182,7 +186,10 @@ struct TimelineGrid: View {
         let columns = GridZoom.columns(level: zoomLevel, width: width, height: gridHeight,
                                        regular: horizontalSizeClass == .regular)
         let metrics = GridTileMetrics(columns: columns, width: width, spacing: spacing)
-        let rowCount = layout.rowCount(columns: columns)
+        // Month Headings on a grid of months (not search results and the like).
+        let headed = monthHeadings && model.showsSectionHeaders
+        let shape = layout.shape(heading: headed ? TimelineHeading.height(dynamicTypeSize) : 0)
+        let rows = TimelineRows(shape: shape, metrics: metrics)
         let isSelecting = actions.state.isSelecting
         // A grid of months; the date scroller shows only where they have dates (not search results and the like).
         let isTimeline = model.showsSectionHeaders && layout.months.count >= 3
@@ -202,12 +209,15 @@ struct TimelineGrid: View {
         let pipeline = pipeline, actions = actions, model = model, phone = phone, standIns = standIns
         let fitsWhole = fitsWhole, phoneZoom = phoneZoom
         return TimelineCollection(
-            tileCount: layout.tileCount, metrics: metrics, contentKey: lookKey, layoutKey: layoutCache.revision,
+            shape: shape, metrics: metrics, contentKey: lookKey, layoutKey: layoutCache.revision,
             header: header,
             tile: { index in
                 AnyView(TimelineTile(model: model, layout: layout, index: index, metrics: metrics, actions: actions,
                                      pipeline: pipeline, fitsWhole: fitsWhole, tagged: tagged, phone: phone, standIns: standIns,
                                      phoneZoom: phoneZoom))
+            },
+            heading: { month in
+                AnyView(TimelineHeading(title: layout.months.indices.contains(month) ? title(of: layout.months[month]) : ""))
             },
             insets: safeArea,
             anchoredAtBottom: opensAtBottom,
@@ -225,14 +235,14 @@ struct TimelineGrid: View {
                 }
                 scroll.viewport = viewport
                 reportOpeningEnd(viewport)
-                reportVisibleMonths(layout: layout, metrics: metrics, rowCount: rowCount)
+                reportVisibleMonths(layout: layout, rows: rows)
             },
             onPhase: { phase in
                 scroll.isScrolling = phase.isScrolling
-                followScrollPhase(phase, rowCount: rowCount)
+                followScrollPhase(phase, rowCount: rows.rowCount)
             },
             sidewaysEnabled: isSelecting,
-            onSidewaysDrag: { event in sidewaysDrag(event, layout: layout, metrics: metrics, rowCount: rowCount) },
+            onSidewaysDrag: { event in sidewaysDrag(event, layout: layout, rows: rows) },
             zoom: zoom(width: width),
             refresh: { [model] in
                 Task { await taggedPhotos.refresh() }
@@ -246,17 +256,17 @@ struct TimelineGrid: View {
         // Gathered once for the account as a grid shows with the mark on, or let go as it is switched off.
         .task(id: showsTags) { await taggedPhotos.loadIfNeeded() }
         .onChange(of: loadedPhotos) {
-            reportVisibleDates(layout: layout, metrics: metrics, rowCount: rowCount)
+            reportVisibleDates(layout: layout, rows: rows)
         }
         .overlay {
-            DateScroller(layout: layout, scroll: scroll, metrics: metrics, rowCount: rowCount, scroller: scroller,
+            DateScroller(layout: layout, scroll: scroll, rows: rows, scroller: scroller,
                          bars: safeArea, shown: isTimeline && showsDateScroller) {
                 landing = false
             }
         }
-        .onAppear { scrollToTarget(layout: layout, metrics: metrics, rowCount: rowCount) }
+        .onAppear { scrollToTarget(layout: layout, rows: rows) }
         .onChange(of: model.viewerScrollTarget) {
-            scrollToTarget(layout: layout, metrics: metrics, rowCount: rowCount)
+            scrollToTarget(layout: layout, rows: rows)
         }
         // A photo opened stays where it is behind the viewer, whatever loads.
         .onChange(of: actions.state.opened) { _, opened in
@@ -269,20 +279,27 @@ struct TimelineGrid: View {
         .onChange(of: model.viewerID) { _, id in
             guard let id, actions.state.opened != nil else { return }
             actions.state.shownInViewer = id
-            follow(id, layout: layout, metrics: metrics, rowCount: rowCount)
+            follow(id, layout: layout, rows: rows)
         }
         .onChange(of: isSelecting) { _, selecting in
             if !selecting { endDragSelection() }
         }
-        // Rows come and go as months load and the zoom changes: while landing, the grid stays at its end.
-        .onChange(of: rowCount) {
-            if landing { goToOpeningEnd(rowCount: rowCount, animated: false) }
+        // Rows come and go as months load, the zoom changes and headings come or go: while landing, the grid stays at
+        // its end.
+        .onChange(of: rows.height) {
+            if landing { goToOpeningEnd(rowCount: rows.rowCount, animated: false) }
         }
         .onChange(of: landingRequests) {
             landing = true
             landingWindow = .now.addingTimeInterval(1)
-            goToOpeningEnd(rowCount: rowCount, animated: true)
+            goToOpeningEnd(rowCount: rows.rowCount, animated: true)
         }
+    }
+
+    /// A month's heading: the model's title for it, or for a month only the phone has photos of, its own.
+    private func title(of month: TimelineLayout.Month) -> String {
+        if model.sections.indices.contains(month.section), let title = model.sections[month.section].title { return title }
+        return ImmichDate.monthTitle(month.id)
     }
 
     /// Photos' zoom levels at this width, for the grid's pinch, which leaves the grid where it is rather than landing.
@@ -375,52 +392,48 @@ struct TimelineGrid: View {
 
     // MARK: Where things are
 
-    /// The rows in view, from the scroll position and the rows' fixed height.
-    private func visibleRows(_ viewport: GridViewport, metrics: GridTileMetrics, rowCount: Int) -> ClosedRange<Int>? {
-        guard rowCount > 0 else { return nil }
-        let top = viewport.visibleTop - scroller.headerHeight
-        let bottom = top + viewport.visibleHeight
-        let first = min(max(Int(floor(top / metrics.pitch)), 0), rowCount - 1)
-        let last = min(max(Int(floor(max(top, bottom - 1) / metrics.pitch)), first), rowCount - 1)
-        return first...last
+    /// The rows in view, from the scroll position and the rows' places: the first or the last where the view shows the
+    /// page's header alone or is pulled past the end, so their months load.
+    private func visibleRows(_ viewport: GridViewport, rows: TimelineRows) -> ClosedRange<Int>? {
+        let band = visibleBand(viewport, rows: rows)
+        return rows.rows(from: band.top, to: band.bottom)
     }
 
-    /// The tile at a point of the rows (the content's coordinates below the header, which scroll with the photos).
-    private func tileIndex(at point: CGPoint, layout: TimelineLayout, metrics: GridTileMetrics) -> Int? {
-        guard point.y >= 0, layout.tileCount > 0 else { return nil }
-        let row = Int(point.y / metrics.pitch)
-        let column = min(max(Int(point.x / (metrics.side + metrics.spacing)), 0), metrics.columns - 1)
-        let index = row * metrics.columns + column
-        return index < layout.tileCount ? index : layout.tileCount - 1
+    /// The tiles of the rows in view.
+    private func visibleTiles(_ viewport: GridViewport, rows: TimelineRows) -> ClosedRange<Int>? {
+        let band = visibleBand(viewport, rows: rows)
+        return rows.tiles(from: band.top, to: band.bottom)
+    }
+
+    /// The part of the rows in view, within the rows.
+    private func visibleBand(_ viewport: GridViewport, rows: TimelineRows) -> (top: CGFloat, bottom: CGFloat) {
+        let top = viewport.visibleTop - scroller.headerHeight
+        let within = min(max(top, 0), max(0, rows.height - 1))
+        return (within, max(within + 1, top + viewport.visibleHeight))
     }
 
     /// The months of the photos in view, told to the model, and their days, told to the page, when the rows in view
     /// change.
-    private func reportVisibleMonths(layout: TimelineLayout, metrics: GridTileMetrics, rowCount: Int) {
-        guard let rows = visibleRows(scroll.viewport, metrics: metrics, rowCount: rowCount), rows != scroll.reportedRows else { return }
-        scroll.reportedRows = rows
-        reportVisibleDates(layout: layout, metrics: metrics, rowCount: rowCount)
-        let firstTile = rows.lowerBound * metrics.columns
-        let lastTile = min(layout.tileCount - 1, rows.upperBound * metrics.columns + metrics.columns - 1)
-        guard let first = layout.monthIndex(ofTile: firstTile), let last = layout.monthIndex(ofTile: lastTile) else { return }
+    private func reportVisibleMonths(layout: TimelineLayout, rows: TimelineRows) {
+        guard let shown = visibleRows(scroll.viewport, rows: rows), shown != scroll.reportedRows else { return }
+        scroll.reportedRows = shown
+        reportVisibleDates(layout: layout, rows: rows)
+        guard let tiles = visibleTiles(scroll.viewport, rows: rows), let first = layout.monthIndex(ofTile: tiles.lowerBound),
+              let last = layout.monthIndex(ofTile: tiles.upperBound) else { return }
         model.showing(sections: layout.months[min(first, last)...max(first, last)].map(\.id))
     }
 
     /// The days from the earliest to the latest photo in view, of those loaded, as Photos says them under its title.
-    private func reportVisibleDates(layout: TimelineLayout, metrics: GridTileMetrics, rowCount: Int) {
-        guard let rows = visibleRows(scroll.viewport, metrics: metrics, rowCount: rowCount) else { return }
-        let firstTile = rows.lowerBound * metrics.columns
-        let lastTile = min(layout.tileCount - 1, rows.upperBound * metrics.columns + metrics.columns - 1)
+    private func reportVisibleDates(layout: TimelineLayout, rows: TimelineRows) {
+        guard let tiles = visibleTiles(scroll.viewport, rows: rows) else { return }
         var earliest: Date?
         var latest: Date?
-        if firstTile <= lastTile {
-            for index in firstTile...lastTile {
-                guard let place = layout.place(ofTile: index) else { continue }
-                let phoneDate = place.phone.flatMap { phone.indices.contains($0) ? phone[$0].photo.created : nil }
-                guard let date = phoneDate ?? model.asset(place.section, place.item)?.date else { continue }
-                earliest = min(earliest ?? date, date)
-                latest = max(latest ?? date, date)
-            }
+        for index in tiles {
+            guard let place = layout.place(ofTile: index) else { continue }
+            let phoneDate = place.phone.flatMap { phone.indices.contains($0) ? phone[$0].photo.created : nil }
+            guard let date = phoneDate ?? model.asset(place.section, place.item)?.date else { continue }
+            earliest = min(earliest ?? date, date)
+            latest = max(latest ?? date, date)
         }
         let text = earliest.flatMap { first in latest.map { GridDates.range(from: first, to: $0) } }
         if actions.state.visibleDates != text { actions.state.visibleDates = text }
@@ -439,14 +452,14 @@ struct TimelineGrid: View {
     /// Goes to the photo the model asks the grid to show: Months' photos open All Photos at them, Show in All Photos
     /// finds one, and the viewer leaves the photo it closed on. A photo already in view stays where it is, so the grid
     /// does not move under a photo the viewer has just zoomed back into.
-    private func scrollToTarget(layout: TimelineLayout, metrics: GridTileMetrics, rowCount: Int) {
+    private func scrollToTarget(layout: TimelineLayout, rows: TimelineRows) {
         guard let id = model.viewerScrollTarget, let order = model.order(of: id),
               let index = layout.tileIndex(section: order.section, item: order.item) else { return }
         model.viewerScrollTarget = nil
         landing = false
-        let row = index / metrics.columns
-        if scroll.viewport.visibleHeight > 0, let rows = visibleRows(scroll.viewport, metrics: metrics, rowCount: rowCount),
-           rows.contains(row) { return }
+        let row = rows.row(ofTile: index)
+        if scroll.viewport.visibleHeight > 0, let shown = visibleRows(scroll.viewport, rows: rows),
+           shown.contains(row) { return }
         // Once the collection view has the rows of this update.
         Task { @MainActor in
             await Task.yield()
@@ -454,10 +467,10 @@ struct TimelineGrid: View {
         }
     }
 
-    private func follow(_ id: String, layout: TimelineLayout, metrics: GridTileMetrics, rowCount: Int) {
+    private func follow(_ id: String, layout: TimelineLayout, rows: TimelineRows) {
         guard let order = model.order(of: id), let index = layout.tileIndex(section: order.section, item: order.item) else { return }
-        let row = index / metrics.columns
-        if let rows = visibleRows(scroll.viewport, metrics: metrics, rowCount: rowCount), rows.contains(row) { return }
+        let row = rows.row(ofTile: index)
+        if let shown = visibleRows(scroll.viewport, rows: rows), shown.contains(row) { return }
         scroller.scrollTo(row: row, anchor: .center)
     }
 
@@ -465,16 +478,15 @@ struct TimelineGrid: View {
 
     /// While selecting, a drag that starts sideways on a tile selects every photo from it to the one under the finger,
     /// or deselects them when it started on a selected one, as in Photos; one that starts up or down scrolls.
-    private func sidewaysDrag(_ event: GridSidewaysDrag.Event, layout: TimelineLayout, metrics: GridTileMetrics,
-                              rowCount: Int) {
+    private func sidewaysDrag(_ event: GridSidewaysDrag.Event, layout: TimelineLayout, rows: TimelineRows) {
         switch event {
         case .began(let start, let location):
-            guard let selection = startDragSelection(at: start, layout: layout, metrics: metrics) else { return }
+            guard let selection = startDragSelection(at: start, layout: layout, rows: rows) else { return }
             dragSelection = selection
-            continueDragSelection(at: location, layout: layout, metrics: metrics, rowCount: rowCount)
+            continueDragSelection(at: location, layout: layout, rows: rows)
         case .moved(let location):
             guard dragSelection?.start != nil else { return }
-            continueDragSelection(at: location, layout: layout, metrics: metrics, rowCount: rowCount)
+            continueDragSelection(at: location, layout: layout, rows: rows)
         case .ended:
             endDragSelection()
         }
@@ -482,8 +494,8 @@ struct TimelineGrid: View {
 
     /// A drag selecting from the photo at `location`, or nil where there is none. It deselects when it starts on a
     /// photo selected already.
-    private func startDragSelection(at location: CGPoint, layout: TimelineLayout, metrics: GridTileMetrics) -> GridDragSelection? {
-        guard let start = tileIndex(at: location, layout: layout, metrics: metrics),
+    private func startDragSelection(at location: CGPoint, layout: TimelineLayout, rows: TimelineRows) -> GridDragSelection? {
+        guard location.y >= 0, let start = rows.nearestTile(at: location),
               let place = layout.place(ofTile: start), let id = gridID(place) else { return nil }
         let selecting = actions.state.isSelecting
         let base = selecting ? model.selection : []
@@ -492,9 +504,8 @@ struct TimelineGrid: View {
 
     /// The finger of a selecting drag moved: the photos from the first to the one under it are selected, and the grid
     /// scrolls on while the finger rests at its top or bottom edge.
-    private func continueDragSelection(at location: CGPoint, layout: TimelineLayout, metrics: GridTileMetrics,
-                                       rowCount: Int) {
-        if let index = tileIndex(at: location, layout: layout, metrics: metrics) {
+    private func continueDragSelection(at location: CGPoint, layout: TimelineLayout, rows: TimelineRows) {
+        if location.y >= 0, let index = rows.nearestTile(at: location) {
             dragSelection?.current = index
         }
         // Where the finger is in the view, for scrolling on at its top and bottom edges.
@@ -515,7 +526,7 @@ struct TimelineGrid: View {
         }
         applyDragSelection(layout: layout)
         if dragSelection?.edge != 0, autoScroll == nil {
-            startAutoScroll(layout: layout, metrics: metrics, rowCount: rowCount)
+            startAutoScroll(layout: layout, rows: rows)
         }
     }
 
@@ -533,18 +544,18 @@ struct TimelineGrid: View {
 
     /// Scrolls a row at a time while the finger rests at the top or bottom edge, faster the nearer the edge, and
     /// selects on as the photos pass under it.
-    private func startAutoScroll(layout: TimelineLayout, metrics: GridTileMetrics, rowCount: Int) {
+    private func startAutoScroll(layout: TimelineLayout, rows: TimelineRows) {
         autoScroll = Task { @MainActor in
             while !Task.isCancelled, let drag = dragSelection, drag.start != nil, drag.edge != 0 {
-                guard let rows = visibleRows(scroll.viewport, metrics: metrics, rowCount: rowCount) else { break }
-                let target = drag.edge < 0 ? rows.lowerBound - 1 : rows.upperBound + 1
-                guard target >= 0, target < rowCount else { break }
+                guard let shown = visibleRows(scroll.viewport, rows: rows) else { break }
+                let target = drag.edge < 0 ? shown.lowerBound - 1 : shown.upperBound + 1
+                guard target >= 0, target < rows.rowCount else { break }
                 scroller.scrollTo(row: target, anchor: drag.edge < 0 ? .top : .bottom)
                 let pause = 140 - Int(100 * drag.depth)
                 try? await Task.sleep(for: .milliseconds(pause))
                 guard let finger = dragSelection?.finger else { break }
                 let rowsY = scroll.viewport.offset + finger.y - scroller.headerHeight
-                if let index = tileIndex(at: CGPoint(x: finger.x, y: rowsY), layout: layout, metrics: metrics) {
+                if rowsY >= 0, let index = rows.nearestTile(at: CGPoint(x: finger.x, y: rowsY)) {
                     dragSelection?.current = index
                     applyDragSelection(layout: layout)
                 }
@@ -681,7 +692,8 @@ struct GridViewport: Equatable {
     /// The height of the view between the bars.
     var containerHeight: CGFloat = 0
     var contentHeight: CGFloat = 0
-    /// Where the photos start, under the page's header (an album's details), if it has one.
+    /// Where the photos start, under the page's header (an album's details) and the first month's heading, where
+    /// there are.
     var headerHeight: CGFloat = 0
 
     /// Photos are under the bars at the top, not the header or the page's background: the top is then dark, as
@@ -748,5 +760,32 @@ private struct PhoneZoomSource: ViewModifier {
         } else {
             content
         }
+    }
+}
+
+/// A month's heading with Month Headings: its title on the page's background, at the page title's margin, above the
+/// month's first row. It is as tall at every zoom level, so the rows' places follow from the months' counts alone
+/// (TimelineRows), and grows with the text size.
+struct TimelineHeading: View {
+    let title: String
+
+    /// Its height at the default text size, which a larger one scales as it scales the title, up to twice.
+    private static let baseHeight: CGFloat = 44
+
+    static func height(_ size: DynamicTypeSize) -> CGFloat {
+        let traits = UITraitCollection(preferredContentSizeCategory: UIContentSizeCategory(size))
+        let scaled = UIFontMetrics(forTextStyle: .title3).scaledValue(for: baseHeight, compatibleWith: traits)
+        return min(max(baseHeight, scaled), 2 * baseHeight).rounded()
+    }
+
+    var body: some View {
+        Text(title)
+            .font(.title3.weight(.semibold))
+            .lineLimit(1)
+            .minimumScaleFactor(0.6)
+            .padding(.horizontal, 16)
+            .padding(.bottom, 6)
+            .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .bottomLeading)
+            .accessibilityAddTraits(.isHeader)
     }
 }

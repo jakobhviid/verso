@@ -1,8 +1,10 @@
-// Where each tile of a photo grid sits, worked out from the model's months alone. The grid flows its photos in rows
-// with no break between months, as Photos' All Photos does, so a tile's place follows from how many photos come before
-// it: nothing here walks the photos themselves, and a library of any size lays out in the time its months take. The
-// Library's photos on their way to Immich, from the phone, are placed among the model's months by TimelinePhoneMerge;
-// only a month that has some keeps a list of its tiles.
+// Where each tile of a photo grid sits, worked out from the model's months alone. By default the grid flows its photos
+// in rows with no break between months, as Photos' All Photos does, so a tile's place follows from how many photos
+// come before it; with Month Headings each month starts a row of its own under its heading, so a tile's place follows
+// from its month's place and how many of the month's photos come before it (TimelineRows). Nothing here walks the
+// photos themselves, and a library of any size lays out in the time its months take. The Library's photos on their way
+// to Immich, from the phone, are placed among the model's months by TimelinePhoneMerge; only a month that has some
+// keeps a list of its tiles.
 
 import Observation
 import SwiftUI
@@ -72,15 +74,11 @@ struct TimelineLayout: Equatable {
         self.phone = phone
     }
 
-    func rowCount(columns: Int) -> Int {
-        let columns = max(1, columns)
-        return (tileCount + columns - 1) / columns
-    }
-
-    /// The tiles of one row, by their index in the grid.
-    func tiles(inRow row: Int, columns: Int) -> Range<Int> {
-        let first = row * columns
-        return min(first, tileCount)..<min(first + columns, tileCount)
+    /// The grid's months as its rows are laid out: with a heading of `heading` points above each month, or flowing on
+    /// in the same rows (0).
+    func shape(heading: CGFloat) -> TimelineShape {
+        heading > 0 ? TimelineShape(tileCount: tileCount, starts: months.map(\.start), heading: heading)
+            : TimelineShape(tileCount: tileCount, starts: [], heading: 0)
     }
 
     /// The month a tile belongs to, by its index in `months`: the last one that starts at or before it.
@@ -121,6 +119,200 @@ struct TimelineLayout: Equatable {
             position = item
         }
         return month.start + (reversed ? month.count - 1 - position : position)
+    }
+}
+
+/// What the grid's rows are laid out from, whatever the zoom level: how many tiles, and with Month Headings where each
+/// month starts and its heading's height. Where months flow on (`heading` 0) the months do not matter to the rows, and
+/// `starts` is empty, so a month's photos loading or moving lays nothing out anew.
+struct TimelineShape: Equatable {
+    var tileCount = 0
+    /// Each month's first tile, in the grid's order, with Month Headings.
+    var starts: [Int] = []
+    /// A month's heading above its rows, as tall at every zoom level; 0 where months flow on.
+    var heading: CGFloat = 0
+
+    var flows: Bool { heading <= 0 }
+    var monthCount: Int { starts.count }
+
+    /// How many tiles a month has, with Month Headings.
+    func count(ofMonth month: Int) -> Int {
+        (month + 1 < starts.count ? starts[month + 1] : tileCount) - starts[month]
+    }
+}
+
+/// The rows of one zoom level, in the rows' own coordinates (0 at the first row's top or the first month's heading's,
+/// below the page's header): where months flow on, a tile's row is its index over the columns; with Month Headings each
+/// month takes its heading and `ceil(count / columns)` rows, so it is the date scroller's arithmetic in the core
+/// (`verso_core::rail`) to the point. Rows are numbered down the whole grid, across months. Worked out from the months'
+/// tile counts alone, in the time the months take.
+struct TimelineRows: Equatable {
+    let shape: TimelineShape
+    let metrics: GridTileMetrics
+    /// With Month Headings, each month's top (its heading's) and its first row's number.
+    private let tops: [CGFloat]
+    private let firstRows: [Int]
+    let rowCount: Int
+    /// The rows' height, the space below the last row left out.
+    let height: CGFloat
+
+    init(shape: TimelineShape, metrics: GridTileMetrics) {
+        self.shape = shape
+        self.metrics = metrics
+        let columns = metrics.columns
+        if shape.flows {
+            tops = []
+            firstRows = []
+            rowCount = (shape.tileCount + columns - 1) / columns
+            height = rowCount > 0 ? CGFloat(rowCount) * metrics.pitch - metrics.spacing : 0
+            return
+        }
+        var tops: [CGFloat] = []
+        var firstRows: [Int] = []
+        tops.reserveCapacity(shape.monthCount)
+        firstRows.reserveCapacity(shape.monthCount)
+        var top: CGFloat = 0
+        var row = 0
+        for month in 0..<shape.monthCount {
+            let rows = (shape.count(ofMonth: month) + columns - 1) / columns
+            tops.append(top)
+            firstRows.append(row)
+            top += shape.heading + CGFloat(rows) * metrics.pitch
+            row += rows
+        }
+        self.tops = tops
+        self.firstRows = firstRows
+        rowCount = row
+        height = shape.monthCount > 0 ? top - metrics.spacing : 0
+    }
+
+    var flows: Bool { shape.flows }
+    var heading: CGFloat { shape.heading }
+
+    // MARK: Months
+
+    /// The month a tile belongs to, with Month Headings: the last that starts at or before it.
+    func month(ofTile index: Int) -> Int {
+        Self.last(in: shape.starts, atMost: index)
+    }
+
+    /// The month a row belongs to, with Month Headings.
+    func month(ofRow row: Int) -> Int {
+        Self.last(in: firstRows, atMost: row)
+    }
+
+    /// The month at a height of the rows, with Month Headings: the last whose heading's top is at or above it.
+    func month(atY y: CGFloat) -> Int {
+        Self.last(in: tops, atMost: y)
+    }
+
+    /// The index of the last of ascending `values` at most `value`; the first where none is.
+    private static func last<Value: Comparable>(in values: [Value], atMost value: Value) -> Int {
+        guard !values.isEmpty else { return 0 }
+        var low = 0
+        var high = values.count - 1
+        while low < high {
+            let middle = (low + high + 1) / 2
+            if values[middle] <= value { low = middle } else { high = middle - 1 }
+        }
+        return low
+    }
+
+    /// A month's heading, in the rows' coordinates; none where months flow on.
+    func headingFrame(_ month: Int) -> CGRect? {
+        guard !flows, tops.indices.contains(month) else { return nil }
+        return CGRect(x: 0, y: tops[month], width: rowWidth, height: shape.heading)
+    }
+
+    /// The months whose headings lie between two heights of the rows.
+    func headings(from top: CGFloat, to bottom: CGFloat) -> ClosedRange<Int>? {
+        guard !flows, !tops.isEmpty, bottom >= 0 else { return nil }
+        var first = month(atY: top)
+        // A month whose heading is above the top, its rows reaching down past it, is not among them.
+        if tops[first] + shape.heading <= top { first += 1 }
+        let last = month(atY: bottom)
+        guard first < tops.count, first <= last, tops[first] <= bottom else { return nil }
+        return first...last
+    }
+
+    private var rowWidth: CGFloat { CGFloat(metrics.columns) * metrics.pitch - metrics.spacing }
+
+    // MARK: Rows and tiles
+
+    /// The top of a row, in the rows' coordinates.
+    func rowTop(_ row: Int) -> CGFloat {
+        if flows { return CGFloat(row) * metrics.pitch }
+        let month = month(ofRow: row)
+        return tops[month] + shape.heading + CGFloat(row - firstRows[month]) * metrics.pitch
+    }
+
+    /// The row a tile is in.
+    func row(ofTile index: Int) -> Int {
+        if flows { return index / metrics.columns }
+        let month = month(ofTile: index)
+        return firstRows[month] + (index - shape.starts[month]) / metrics.columns
+    }
+
+    /// The tiles of one row, by their index in the grid.
+    func tiles(inRow row: Int) -> Range<Int> {
+        let columns = metrics.columns
+        if flows {
+            let first = row * columns
+            return min(first, shape.tileCount)..<min(first + columns, shape.tileCount)
+        }
+        guard !firstRows.isEmpty else { return 0..<0 }
+        let month = month(ofRow: row)
+        let start = shape.starts[month]
+        let end = start + shape.count(ofMonth: month)
+        let first = start + (row - firstRows[month]) * columns
+        return min(first, end)..<min(first + columns, end)
+    }
+
+    /// Where a tile is, in the rows' coordinates.
+    func tileFrame(_ index: Int) -> CGRect {
+        let column = flows ? index % metrics.columns : (index - shape.starts[month(ofTile: index)]) % metrics.columns
+        return CGRect(x: CGFloat(column) * metrics.pitch, y: rowTop(row(ofTile: index)),
+                      width: metrics.side, height: metrics.side)
+    }
+
+    /// The row at a height of the rows, within the rows: in a month's heading, the month's first row.
+    func row(atY y: CGFloat) -> Int {
+        guard rowCount > 0 else { return 0 }
+        if flows { return min(max(Int(floor(y / metrics.pitch)), 0), rowCount - 1) }
+        let month = month(atY: y)
+        let within = Int(floor((y - tops[month] - shape.heading) / metrics.pitch))
+        let lastRow = (month + 1 < firstRows.count ? firstRows[month + 1] : rowCount) - 1
+        return min(max(firstRows[month] + max(0, within), firstRows[month]), lastRow)
+    }
+
+    /// The rows between two heights of the rows: from the one at the top to the last that starts above the bottom; none
+    /// wholly above or below the rows.
+    func rows(from top: CGFloat, to bottom: CGFloat) -> ClosedRange<Int>? {
+        guard rowCount > 0, bottom > 0, top < height else { return nil }
+        let first = row(atY: top)
+        var last = row(atY: max(top, bottom - 1))
+        // A heading at the foot: its month's first row is below it.
+        if last > first, rowTop(last) >= bottom { last -= 1 }
+        return first...max(first, last)
+    }
+
+    /// The tiles of the rows between two heights of the rows.
+    func tiles(from top: CGFloat, to bottom: CGFloat) -> ClosedRange<Int>? {
+        guard let rows = rows(from: top, to: bottom) else { return nil }
+        let first = tiles(inRow: rows.lowerBound)
+        let last = tiles(inRow: rows.upperBound)
+        guard !first.isEmpty, !last.isEmpty else { return nil }
+        return first.lowerBound...(last.upperBound - 1)
+    }
+
+    /// The tile at a point of the rows, the nearest where the point is between tiles, past a row's last or in a
+    /// heading (its month's first row); none without tiles.
+    func nearestTile(at point: CGPoint) -> Int? {
+        guard shape.tileCount > 0, rowCount > 0 else { return nil }
+        let tiles = tiles(inRow: row(atY: point.y))
+        guard !tiles.isEmpty else { return nil }
+        let column = min(max(Int(point.x / metrics.pitch), 0), metrics.columns - 1)
+        return min(tiles.lowerBound + column, tiles.upperBound - 1)
     }
 }
 

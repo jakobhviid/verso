@@ -1,8 +1,8 @@
 // A photo page's View Options on iOS, as Photos' filter button has them (ROADMAP.md, M10): one glass menu in the top
 // toolbar, the horizontal lines tinted while a filter is on. At the top the sort, Added or Captured, as two large
 // buttons side by side; then "Filter:" with what the page can show; Order where the page reads down from the top; and
-// a View Options submenu with the aspect ratio grid, the date scroller, and on a timeline Newest at the Bottom or at
-// the Top (GridNewestEnd).
+// a View Options submenu with the aspect ratio grid, and on a grid of months Month Headings (GridMonthHeadings) and the
+// date scroller, and on a timeline Newest at the Bottom or at the Top (GridNewestEnd).
 //
 // What a page offers is the Mac's (GridPage, GridArrangement, mac/Verso/Verso/Views/Grid/GridViewOptions.swift): the
 // settings are kept per page under the Mac's keys, and the grid model reads them on every reload, so a change reloads
@@ -155,12 +155,14 @@ struct GridFilterToggle: View {
     }
 }
 
-/// View Options' own submenu: square tiles or the whole photo in each, the date scroller where the grid has months,
-/// and on a page that opens at its newest photos the end they are at.
+/// View Options' own submenu: square tiles or the whole photo in each, Month Headings and the date scroller where the
+/// grid has months, and on a page that opens at its newest photos the end they are at.
 struct GridViewOptionsSubmenu: View {
+    /// The grid's photos are in months: Month Headings and the date scroller.
     let offersDateScroller: Bool
     let offersNewestEnd: Bool
     @AppStorage(GridTile.aspectRatioKey) private var fitsWhole = false
+    @AppStorage(GridMonthHeadings.storageKey) private var monthHeadings = false
     @AppStorage(DateScroller.shownKey) private var showsDateScroller = true
 
     var body: some View {
@@ -168,6 +170,7 @@ struct GridViewOptionsSubmenu: View {
             Menu("View Options") {
                 Toggle("Aspect Ratio Grid", systemImage: "aspectratio", isOn: $fitsWhole)
                 if offersDateScroller {
+                    Toggle("Month Headings", systemImage: "calendar.day.timeline.leading", isOn: $monthHeadings)
                     Toggle("Date Scroller", systemImage: "calendar", isOn: $showsDateScroller)
                 }
                 if offersNewestEnd {

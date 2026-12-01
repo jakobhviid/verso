@@ -1,7 +1,8 @@
 // The photo grid's pinch between zoom levels, recorded to set beside Photos' (PhotosReferenceTests.testGridPinchSteps):
 // the Library on Immich's demo, read only, or on a lab server where the run's environment names one (IMMICH_URL and
 // IMMICH_API_KEY), pinched slowly and quickly, in and out, each step marked for the recording; the photo under the
-// fingers stays under them, and the grid is left at the zoom level it was at, which the other walks keep.
+// fingers stays under them, and the grid is left at the zoom level it was at, which the other walks keep. Once as the
+// months run on, and once with Month Headings, each level laid out with them.
 //   ios/tools/live/record.sh GridPinchWalkTests
 
 import XCTest
@@ -13,6 +14,16 @@ final class GridPinchWalkTests: XCTestCase {
 
     @MainActor
     func testPinches() throws {
+        try pinches(monthHeadings: false)
+    }
+
+    @MainActor
+    func testPinchesWithMonthHeadings() throws {
+        try pinches(monthHeadings: true)
+    }
+
+    @MainActor
+    private func pinches(monthHeadings: Bool) throws {
         let application = XCUIApplication()
         let environment = ProcessInfo.processInfo.environment
         if let server = environment["IMMICH_URL"], let key = environment["IMMICH_API_KEY"] {
@@ -22,6 +33,8 @@ final class GridPinchWalkTests: XCTestCase {
             application.launchArguments = ["-signInServer", "https://demo.immich.app",
                                            "-signInEmail", "demo@immich.app", "-signInPassword", "demo"]
         }
+        // For this run only, as a launch argument is: the setting kept stays as it is.
+        application.launchArguments += ["-grid.monthHeadings", monthHeadings ? "YES" : "NO"]
         application.launch()
         let tiles = application.descendants(matching: .any).matching(NSPredicate(format: "identifier BEGINSWITH 'photo-'"))
         XCTAssertTrue(tiles.firstMatch.waitForExistence(timeout: 45), "the Library's photos show once signed in")
@@ -92,11 +105,12 @@ final class GridPinchWalkTests: XCTestCase {
         }
     }
 
-    /// How many tiles are in the row nearest the middle of the grid.
+    /// How many tiles a row holds: the most of any row on the screen, as with Month Headings a month's last row may
+    /// hold fewer.
     @MainActor
     private func columns(_ application: XCUIApplication, grid: XCUIElement) -> Int {
-        guard let middle = tileNearMiddle(application, grid: grid) else { return 0 }
-        return tileFrames(application).filter { abs($0.frame.midY - middle.frame.midY) < 2 }.count
+        let rows = Dictionary(grouping: tileFrames(application)) { Int($0.frame.midY.rounded()) }
+        return rows.values.map(\.count).max() ?? 0
     }
 
     /// The tiles on the screen, from one snapshot of the app rather than a query for each.
