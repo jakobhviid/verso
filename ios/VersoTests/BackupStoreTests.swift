@@ -1,8 +1,8 @@
 // Logic tests of backing up's store (ios/Verso/Backup/BackupStore.swift) on a fresh SQLite file: the change token kept
 // with its rows, a photo found again under a new identifier, fingerprints kept across accounts, a photo's state worked
-// out from its parts and the server's facts, the journal's intent and result with recovery's facts, and the uploads
-// planned: nothing unchecked, a Live Photo's still only after its video; and Immich's photos found on the phone by their
-// asset, for Save to Photos.
+// out from its parts and the server's facts (also a photo to upload whose twin landed), the journal's intent and result
+// with recovery's facts, and the uploads planned: nothing unchecked, a Live Photo's still only after its video; and
+// Immich's photos found on the phone by their asset, for Save to Photos.
 
 import XCTest
 
@@ -390,6 +390,31 @@ final class BackupStoreTests: XCTestCase {
         XCTAssertEqual(try store.anotherFormAsset(account: account, "one"), "server-asset")
         try store.setDecision(account: account, ["one"], .skip)
         XCTAssertEqual(try store.state(account: account, "one"), .skipped)
+    }
+
+    /// Two photos with the same bytes, one waiting to retry its upload as the other's lands: the answer refreshes the one
+    /// sent, and the next pass the twin, which has nothing left to upload. Worked out, it is not asked about again.
+    func testATwinsUploadTakesThePhotoOutOfToUpload() throws {
+        try store.upsertPhotos([photo("one"), photo("twin")])
+        for identifier in ["one", "twin"] {
+            try store.setParts(identifier, [part(identifier)], account: account)
+            try store.setFingerprint(identifier, .original, checksum: "sum", size: 10)
+        }
+        try store.ensureBackupRows(account: account)
+        try store.recordChecks(account: account, ["sum": (.absent, nil)])
+        for identifier in ["one", "twin"] { try store.setAnotherForm(account: account, identifier, assetID: nil) }
+        XCTAssertEqual(try store.state(account: account, "twin"), .toUpload)
+        XCTAssertEqual(try store.photosReadyForState(account: account, limit: 10), [], "nothing new to work out")
+
+        try store.recordUploaded(account: account, checksum: "sum", assetID: "asset", trashed: false)
+        try store.refreshState(account: account, "one")
+        XCTAssertEqual(try store.state(account: account, "one"), .backedUp)
+        XCTAssertEqual(try store.uploadCandidates(account: account, limit: 10, screenshots: true).count, 0, "the twin is not sent")
+        XCTAssertEqual(try store.photosReadyForState(account: account, limit: 10), ["twin"])
+        try store.refreshState(account: account, "twin")
+        XCTAssertEqual(try store.state(account: account, "twin"), .backedUp)
+        XCTAssertEqual(try store.counts(account: account, screenshots: true), [.backedUp: 2])
+        XCTAssertEqual(try store.photosReadyForState(account: account, limit: 10), [])
     }
 
     func testTheWeeklyCheckReadsWhatVersoCountsAsInImmich() throws {

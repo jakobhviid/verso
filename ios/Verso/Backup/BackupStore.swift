@@ -771,18 +771,24 @@ final class BackupStore: @unchecked Sendable {
     }
 
     /// Photos whose state waits to be worked out: every part fingerprinted and checked, or one that failed; those
-    /// not in Immich at all only once they were looked at for another form.
+    /// not in Immich at all only once they were looked at for another form. And photos to upload that Immich has whole
+    /// after all: a twin with the same bytes was uploaded while one waited, and the answer refreshed only the twin. None
+    /// of them stays to upload once worked out, so none comes back.
     func photosReadyForState(account: String, limit: Int) throws -> [String] {
         try database.query("""
         SELECT b.local_id FROM backup b JOIN photo p ON p.local_id = b.local_id
-        WHERE b.account = ? AND b.state = \(BackupPhotoState.unchecked.rawValue) AND p.gone = 0 AND p.parts_read = 1
+        WHERE b.account = ? AND p.gone = 0 AND p.parts_read = 1
           AND EXISTS (SELECT 1 FROM part t WHERE t.local_id = b.local_id)
-          AND (EXISTS (SELECT 1 FROM part t WHERE t.local_id = b.local_id AND t.failure IS NOT NULL)
-               OR (NOT EXISTS (SELECT 1 FROM part t LEFT JOIN remote r ON r.account = b.account AND r.checksum = t.checksum
-                               WHERE t.local_id = b.local_id AND (t.checksum IS NULL OR r.state IS NULL))
-                   AND (b.another_form IS NOT NULL OR b.decision IS NOT NULL OR b.upload_failure IS NOT NULL
-                        OR EXISTS (SELECT 1 FROM part t JOIN remote r ON r.account = b.account AND r.checksum = t.checksum
-                                   WHERE t.local_id = b.local_id AND (r.state != 0 OR r.sent = 1 OR r.seen_trashed = 1)))))
+          AND ((b.state = \(BackupPhotoState.unchecked.rawValue)
+                AND (EXISTS (SELECT 1 FROM part t WHERE t.local_id = b.local_id AND t.failure IS NOT NULL)
+                     OR (NOT EXISTS (SELECT 1 FROM part t LEFT JOIN remote r ON r.account = b.account AND r.checksum = t.checksum
+                                     WHERE t.local_id = b.local_id AND (t.checksum IS NULL OR r.state IS NULL))
+                         AND (b.another_form IS NOT NULL OR b.decision IS NOT NULL OR b.upload_failure IS NOT NULL
+                              OR EXISTS (SELECT 1 FROM part t JOIN remote r ON r.account = b.account AND r.checksum = t.checksum
+                                         WHERE t.local_id = b.local_id AND (r.state != 0 OR r.sent = 1 OR r.seen_trashed = 1))))))
+               OR (b.state = \(BackupPhotoState.toUpload.rawValue)
+                   AND NOT EXISTS (SELECT 1 FROM part t LEFT JOIN remote r ON r.account = b.account AND r.checksum = t.checksum
+                                   WHERE t.local_id = b.local_id AND (t.checksum IS NULL OR r.state IS NULL OR r.state = 0))))
         LIMIT ?
         """, [account, limit]) { $0.text(0) ?? "" }
     }
