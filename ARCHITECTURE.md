@@ -3960,9 +3960,14 @@ the disk image.
   which Linux goes out with too. Between sessions the Mac stays on its last version while Linux moves on (Mac 3.5.2,
   Linux 3.8.7), and the gap says how far behind the Mac is.
 - **The release list says which platforms each release carries:** its title names them ("Verso 3.9.0 (Linux and
-  macOS)", "Verso 3.9.1 (Linux)"). A release with a Mac build has a macOS section in its notes, covering everything
-  since the previous Mac release (`ci/release-notes.sh` from that release's tag), because Mac users skip the
-  Linux-only versions in between.
+  macOS)", "Verso 3.9.1 (Linux)"). A release with a Mac build has a macOS section in its notes, the Mac's changes
+  since the previous Mac release on its channel (`ci/release-notes.sh --platform mac` from that release's tag): Mac
+  users skip the Linux-only versions in between, and the stable channel the betas. The Mac's update window shows the
+  sections of the latest five Mac releases on its channel, without their first paragraph on the disk image, each
+  marked with its build number; Sparkle marks the installed one (`sparkle-installed-version`), and the notes' style
+  hides it and every older one, so a person sees what came since their version, however far behind. A release with
+  no Mac changes keeps only its mark. A beta's build leaving for the stable channel matches no stable release, and
+  sees all five.
 - **Each platform's newest comes from its own place,** not from the top of the release list: Linux from GitHub's
   Latest; the Mac from the newest release that carries a disk image, which a download page and Sparkle's feed are to
   be made from; iOS from the App Store and TestFlight, never from GitHub.
