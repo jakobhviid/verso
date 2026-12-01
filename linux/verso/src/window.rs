@@ -22,6 +22,7 @@ use verso_desktop::session::{self, ServerOffer, SignInError, SignedIn};
 use verso_linux::i18n::tr;
 
 use crate::grid::Grid;
+use verso_core::welcome::NewestEnd;
 use crate::pages::{self, Kind, Spec};
 use crate::textures::Textures;
 
@@ -267,6 +268,15 @@ impl Window {
                 }
             });
         }
+        // The page shown chosen again in the sidebar (the Library, say) goes to its newest photos, or its top.
+        let weak = window.downgrade();
+        window.imp().sidebar.connect_row_activated(move |_, row| {
+            let Some(window) = weak.upgrade() else { return };
+            let again = !window.imp().filling.get() && *window.imp().shown.borrow() == row.widget_name().as_str();
+            if let (true, Some(grid)) = (again, window.current_grid()) {
+                grid.land();
+            }
+        });
         if let Some(server) = session::configured_server() {
             window.imp().server_row.set_text(&server);
         }
@@ -276,6 +286,11 @@ impl Window {
             Ok(Some(connection)) => {
                 // The tray comes back with the window, if it was quit.
                 crate::tasks::runtime().spawn_blocking(session::wake_service);
+                // Signed in from before the welcome: the grid shows what it did until the welcome, before any grid is
+                // made.
+                if crate::welcome::keep_earlier_look() {
+                    shown.sync_view_actions();
+                }
                 shown.start_session(connection);
             }
             Ok(None) => shown.show_connect(),
@@ -395,6 +410,7 @@ impl Window {
                         if let Err(message) = started {
                             window.toast(&message);
                         }
+                        crate::welcome::signed_in_anew();
                         window.start_session(connection);
                     }
                     Ok((None, _)) => window.toast(tr("Signed in, but the sign-in could not be read back")),
@@ -470,7 +486,13 @@ impl Window {
             });
             self.add_action(&action);
         };
-        action("refresh", |window| window.refresh());
+        // Refresh, as asked: the page reads again, at its newest photos (or its top).
+        action("refresh", |window| {
+            if let Some(grid) = window.current_grid() {
+                grid.land_on_next_read();
+            }
+            window.refresh();
+        });
         // Edit Sidebar's moves and sections (`edit_layout`): `op:arguments`.
         let sidebar_edit = gio::SimpleAction::new("sidebar-edit", Some(glib::VariantTy::STRING));
         let weak = self.downgrade();
@@ -527,11 +549,12 @@ impl Window {
                 grid.select_all();
             }
         });
-        // The shared view's switches, checked in the main menu and pressed in each grid's toolbar: square thumbnails
-        // and the Date Scroller, as the Mac gallery's View menu and toolbar have them.
+        // The shared view's switches, pressed in each grid's toolbar or checked in its View Options: square thumbnails,
+        // the Date Scroller and Month Headings, as the Mac gallery's View menu and toolbar have them.
         for (name, shown, set) in [
             ("squares", crate::grid::squares_shown as fn() -> bool, crate::grid::set_squares_shown as fn(bool)),
             ("date-scroller", crate::grid::date_scroller_shown, crate::grid::set_date_scroller_shown),
+            ("month-headings", crate::grid::month_headings_shown, crate::grid::set_month_headings_shown),
         ] {
             let switch = gio::SimpleAction::new_stateful(name, None, &shown().to_variant());
             let weak = self.downgrade();
@@ -542,6 +565,44 @@ impl Window {
                 window.relayout_grids();
             });
             self.add_action(&switch);
+        }
+        // Where the pages that open at their newest photos have them, in each one's View Options: they read again in
+        // that order, at their newest.
+        let newest_end = gio::SimpleAction::new_stateful("newest-end", Some(glib::VariantTy::STRING), &crate::grid::newest_end().code().to_variant());
+        let weak = self.downgrade();
+        newest_end.connect_change_state(move |action, value| {
+            let (Some(window), Some(value)) = (weak.upgrade(), value) else { return };
+            let Some(end) = value.get::<String>().and_then(|code| NewestEnd::from_code(&code)) else { return };
+            action.set_state(value);
+            if end != crate::grid::newest_end() {
+                crate::grid::set_newest_end(end);
+                window.newest_end_changed();
+            }
+        });
+        self.add_action(&newest_end);
+        action("welcome", |window| crate::welcome::show(window, None));
+    }
+
+    /// The shared view's switches as the settings now are, after something other than them changed the settings (an
+    /// install from before keeping its look).
+    pub fn sync_view_actions(&self) {
+        for (name, state) in [
+            ("squares", crate::grid::squares_shown().to_variant()),
+            ("month-headings", crate::grid::month_headings_shown().to_variant()),
+            ("newest-end", crate::grid::newest_end().code().to_variant()),
+        ] {
+            if let Some(action) = self.lookup_action(name).and_downcast::<gio::SimpleAction>() {
+                action.set_state(&state);
+            }
+        }
+    }
+
+    /// Every grid that opens at its newest photos reads them again in the order the newest end now gives, at their
+    /// newest, as do Years and Months.
+    fn newest_end_changed(&self) {
+        let grids: Vec<Grid> = self.imp().grids.borrow().iter().filter(|(page, _)| page.upgrade().is_some()).map(|(_, grid)| grid.clone()).collect();
+        for grid in grids {
+            grid.newest_end_changed();
         }
     }
 
@@ -849,6 +910,7 @@ impl Window {
                         if let Err(message) = started {
                             window.toast(&message);
                         }
+                        crate::welcome::signed_in_anew();
                         window.start_session(connection);
                     }
                     Ok((None, _)) => window.toast(tr("Signed in, but the sign-in could not be read back")),
@@ -908,6 +970,13 @@ impl Window {
         self.select_section("library");
         self.now_ready();
         self.refresh_albums();
+        // The welcome's pages this device has not seen, once the library shows.
+        let weak = self.downgrade();
+        glib::idle_add_local_once(move || {
+            if let Some(window) = weak.upgrade() {
+                crate::welcome::offer(&window);
+            }
+        });
         // Keep the picture cache to its budgets while the app runs, not only at its start.
         let weak = self.downgrade();
         glib::timeout_add_seconds_local(30 * 60, move || {

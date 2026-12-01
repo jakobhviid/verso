@@ -325,6 +325,21 @@ sections, the pages, the viewer's info), drawn with each platform's own toolkit:
   System Settings marks its Appearance, its name in the text's colour and the others' in grey, and under them Day and
   Night and Color and Graphite as small segmented controls; under the rows the line that the Dock and the app switcher
   show them while Verso runs and Finder and Launchpad keep Mist.
+- **The grid, as Photos or as Immich:** by default square tiles in one grid, the months running on, the newest photos
+  at the bottom, the date where the eye looks for it (on Linux in the page's subtitle, the days of the photos in view);
+  or rows fitted to the photos, each month under its heading, the newest at the top. View Options holds Month Headings
+  and Newest Photos (Newest at the Bottom, Newest at the Top, in Order's place on the pages that open at their newest),
+  and the toolbar Square Photos, each changed alone.
+- **The welcome** ("Welcome to Verso") is short: each page a title, one line, what it shows, Continue (Done on the
+  last) and a dot for each page. On Linux an `AdwDialog` whose pages push, as GNOME's do, Back in its header. Its two
+  pictures are drawn by the app from the person's own photos: Like Apple Photos and Like Immich side by side, each a
+  small grid of the newest thumbnails as that look lays them out (Photos': squares, the newest row at the bottom, the
+  days at the top left over a soft fade; Immich's: rows fitted to the photos, the newest row at the top under its
+  month's heading, the month's next row left partly filled, the month before under its own heading), the newest row
+  ringed in the accent colour, the name in semibold and a line under each, the choice tinted in the accent once
+  chosen; and Verso Drive's Files window, Verso in its sidebar, the path to the newest month in its header and its
+  photos as files under the names the drive gives them, in the style's own colours, light or dark. More in Your Library
+  is a list of switch rows, each with a symbol, a name and a line.
 - **A grid tile's marks** sit along its foot over a soft shade, white with a shadow: at the left a favorite's heart and,
   with Show Tags on Photos (off by default; ARCHITECTURE.md, "The tag mark"), a tag after it for a photo that has one
   or more tags, taking the heart's place where there is none; at the right a stack's count, LIVE and a video's length.

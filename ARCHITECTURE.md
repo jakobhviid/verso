@@ -1603,9 +1603,11 @@ ROADMAP, M8, has its status and what is still to come; DESIGN.md, "The apps' int
   The daemon restarts when a drive page where something changed is left, or the window closes. The drive's pages show
   Verso's defaults and leave out what Verso has no use for (`Product::hidden_settings`).
 - **Each thing in one place,** as GNOME arranges an app: the main menu holds what is app-wide (New Window, New Album,
-  Import, Edit Sidebar, Preferences, Keyboard Shortcuts, About), a grid's toolbar what concerns the photos shown, and
-  the selection's bar and the right-click menu the photos' actions. Size and squares are one setting for every grid
-  (`grid.size`, `grid.squares`), as on the Mac. Every command keeps its shortcut, listed in Keyboard Shortcuts.
+  Import, Edit Sidebar, Preferences, Keyboard Shortcuts, Welcome to Verso…, About), a grid's toolbar what concerns the
+  photos shown, and the selection's bar and the right-click menu the photos' actions. Size, squares and Month Headings
+  are one setting for every grid (`grid.size`, `grid.squares`, `grid.monthHeadings`), as on the Mac, the last two
+  window actions (`win.squares`, `win.month-headings`) so every toolbar button and View Options' check follow. Every
+  command keeps its shortcut, listed in Keyboard Shortcuts.
   - **Not chosen: the Mac's menu bar** (File, Edit, View) in the main menu: on GNOME it puts the photos' view in the
     app's menu, beside the same buttons on the toolbar.
 - **The window** opens at the size it was last closed at, maximised if it was (`window.width`, `window.height`,
@@ -1725,7 +1727,45 @@ ROADMAP, M8, has its status and what is still to come; DESIGN.md, "The apps' int
   one, goes to exactly the place a click or a drag points at. The arithmetic is the core's ("The date scroller"), given
   the grid's layout of a month not read yet (placeholders at a typical shape, or squares), which a month read comes
   near; its rows land on the grid's by the photo at a row's start, and the mark follows the row at the top. The
-  toolbar's Date Scroller toggle hides it on every grid (`grid.dateScroller`), as on the Mac.
+  toolbar's Date Scroller toggle hides it on every grid (`grid.dateScroller`), as on the Mac. Where the months run on,
+  it reckons them as the iPhone's does (`Shape::flows`): a month's rows are those that start with one of its photos.
+- **The grid's months, with headings or running on** (ROADMAP.md, "The library as Photos or as Immich, and the
+  welcome"). With Month Headings each month is its own run of rows under its heading. Without them the
+  grid lays every photo out as one run (`grid.rs`, `lay_out`), each row kept under the month of its first photo and
+  binding photos across months by their place among all of them (the sections' offsets), so a row can hold the end of
+  one month and the start of the next. A month not read yet takes its place as placeholders at a typical shape, so the
+  rows are laid out at once and only refined as months arrive.
+  - **A month read lays out only its own rows again.** In squares nothing moves while it holds the photos its count
+    said. In rows fitted to the photos, the rows its photos were estimated in are laid out again between the breaks
+    before and after them, every row full and their heights as near the target as they can be together
+    (`layout::justified_between`), so the rows of the months around it, on screen or not, stay as they are; only the
+    month's own rows change, as a month under its heading changes its own. Its steadiness while scrolling up through
+    months being read measures the same as the grid's with headings.
+  - **Not chosen: laying out every row after the month again,** greedily as the first layout does: a month read above
+    the screen would move every row on it.
+- **The newest end** (`grid.newestEnd`, the iPhone's setting): the pages that open at their newest photos follow it, as
+  on the iPhone; the others read down in their Order. The grid turns the source's order round when it reads its
+  sections (and each month as it is read) where the source reads the other way, rather than asking the server for the
+  other order, so every source behaves alike, the whole-read ones (search, Assign Location) included, and a kept Order
+  on such a page still reads right. Everything that walks the grid (the arrows, Home and End, the viewer's Previous and
+  Next, the scrubber, Years and Months) then follows its order with nothing of its own. At the bottom, the grid lands
+  on its last row and is taken to its very end over the next frames, as the list knows its length only once it has
+  laid its rows out; the list then keeps that row in place while months above it are read, and a reading or an import
+  while it shows its end goes there again.
+- **The welcome** (`welcome.rs`, ROADMAP.md, "The library as Photos or as Immich, and the welcome"): an `AdwDialog`
+  with an `AdwNavigationView`, its pages pushed as GNOME's dialogs push theirs, which pages are shown and seen kept by
+  the core (`verso_core::welcome`). Its pictures are widgets, not images: the two looks are small grids of the
+  person's own newest thumbnails, and Verso Drive's is a Files window drawn with the style's colours, so they follow the
+  light and dark styles and their words are translated. Each choice goes through the setting's own path (the window's
+  actions, the account's preferences as Immich Features saves them, Preferences' settings, the drive's switch), so
+  nothing is kept twice.
+  - **An install from before keeps its look until its welcome.** The defaults are Photos' (squares, no headings,
+    newest at the bottom), and an install from before showed rows fitted to the photos under headings, newest at the
+    top: on its first start signed in without `welcome.seen`, before any grid is made, it writes the settings it does
+    not have as it showed them (`GridLook::kept_before`), and its welcome then has that look chosen. A first sign-in
+    writes an empty `welcome.seen`, so a device signed in anew keeps the defaults even if it quits before its welcome.
+  - **Flatpak impact:** none. The settings are in `gallery.json`, which follows `XDG_CONFIG_HOME`; the Flatpak and the
+    AppImage have no drive, so their welcome has no Verso Drive page (`Product::drive`).
 - **View Options** on the photo pages follow the Mac gallery's `GridArrangement`, each page remembering its own
   (`arrangement`) and offering only what it can (`verso_core::grid_options`, which reads them for the Mac and the
   iPhone too, and makes the query a timeline page reads with them, `Arrangement::query`). The timeline API narrows to

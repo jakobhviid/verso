@@ -235,7 +235,7 @@ pub fn features_page(window: &Window) -> adw::PreferencesPage {
 }
 
 /// Save one preference, a moment after its last change, so a spin sends its final number only.
-fn save_later(window: &Window, path: &'static [&'static str], value: Value, pending: &Rc<RefCell<Option<glib::SourceId>>>) {
+pub(crate) fn save_later(window: &Window, path: &'static [&'static str], value: Value, pending: &Rc<RefCell<Option<glib::SourceId>>>) {
     if let Some(waiting) = pending.borrow_mut().take() {
         waiting.remove();
     }

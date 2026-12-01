@@ -253,7 +253,7 @@ pub fn assign_location_page(window: &Window) -> adw::NavigationPage {
         settings::shared().set("grid.geolocation.location", all.then_some("all"));
         if let Some(grid) = holder.borrow().as_ref().and_then(crate::grid::WeakGrid::upgrade) {
             grid.set_empty_title(if all { tr("No Photos") } else { tr("All Items Have a Location") });
-            grid.set_source(Source::WithoutLocation { all });
+            grid.set_source_and_land(Source::WithoutLocation { all });
         }
     });
     spec.actions.push(action);

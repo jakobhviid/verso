@@ -1,6 +1,10 @@
 //! A page of photos: the grid under a header with its title and count, a view menu (thumbnail size, squares), a
 //! selection mode with its action bar, and a right-click menu. What can be done depends on the page: an album's
 //! photos can be removed from it, the trash's restored or deleted for good, the archive's unarchived.
+//!
+//! The pages that open at their newest photos, as Photos' library, have them at the end `grid.newestEnd` chooses
+//! (`opens_at_newest`); the others read down from the top in their Order. While the months run on without headings,
+//! the subtitle says the days of the photos in view, and the count at the end the page opens at.
 
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
@@ -15,6 +19,7 @@ use verso_linux::i18n::tr;
 use crate::dialogs::{self, AlbumChoice};
 use crate::grid::{Grid, Move};
 use verso_core::grid_options::{Arrangement, GridPage, MediaType, Order, Show, SortBy};
+use verso_core::welcome::NewestEnd;
 use verso_desktop::arrangement as page_options;
 use verso_desktop::settings;
 use crate::overview::{Mode, Overview};
@@ -253,8 +258,23 @@ fn context_menu(kind: &Kind) -> gio::Menu {
     menu
 }
 
-/// A page's View Options: what it shows, and in which order; the sort only while the timeline API reads the page.
-fn view_options_menu(page: GridPage, arrangement: &Arrangement) -> gio::Menu {
+/// Whether the page opens at its newest photos, at the end `grid.newestEnd` chooses, as Photos' library: the Library,
+/// Favorites, Videos, the Archive, Recently Deleted, the Locked Folder, a partner's photos and Assign Location; and
+/// then whether its source reads them oldest first. A page with something above its photos (an album's header) and the
+/// pages of results read down from the top in their Order.
+fn opens_at_newest(spec: &Spec, arrangement: &Arrangement) -> Option<bool> {
+    if spec.above.is_some() {
+        return None;
+    }
+    let follows = matches!(spec.kind, Kind::Library | Kind::Favorites | Kind::Archive | Kind::Trash | Kind::Locked | Kind::Partner)
+        || spec.page == Some(GridPage::Videos)
+        || matches!(spec.source, Source::WithoutLocation { .. });
+    follows.then(|| spec.page.is_some_and(GridPage::offers_order) && arrangement.order == Order::OldestFirst)
+}
+
+/// A page's View Options: what it shows, and in which order, or where its newest photos are on a page that opens at
+/// them; the sort only while the timeline API reads the page; and the months' headings, on every page.
+fn view_options_menu(page: Option<GridPage>, arrangement: &Arrangement, newest_end: bool) -> gio::Menu {
     let menu = gio::Menu::new();
     let section = |title: &str, action: &str, items: &[(&str, &str)]| {
         let part = gio::Menu::new();
@@ -263,18 +283,30 @@ fn view_options_menu(page: GridPage, arrangement: &Arrangement) -> gio::Menu {
         }
         menu.append_section(Some(title), &part);
     };
-    if page.offers_favorites() {
-        section(tr("Show"), "show", &[(tr("All Items"), Show::All.code()), (tr("Favorites"), Show::Favorites.code())]);
+    if let Some(page) = page {
+        if page.offers_favorites() {
+            section(tr("Show"), "show", &[(tr("All Items"), Show::All.code()), (tr("Favorites"), Show::Favorites.code())]);
+        }
+        if page.offers_media_type() {
+            section(tr("Media Type"), "media", &[(tr("Photos and Videos"), MediaType::All.code()), (tr("Photos"), MediaType::Photos.code()), (tr("Videos"), MediaType::Videos.code())]);
+        }
+        if page.offers_sort_by() && arrangement.media_type == MediaType::All {
+            section(tr("Sort By"), "sort-by", &[(tr("Date Taken"), SortBy::DateTaken.code()), (tr("Date Added"), SortBy::DateAdded.code())]);
+        }
+        if page.offers_order() && !newest_end {
+            section(tr("Order"), "order", &[(tr("Newest First"), Order::NewestFirst.code()), (tr("Oldest First"), Order::OldestFirst.code())]);
+        }
     }
-    if page.offers_media_type() {
-        section(tr("Media Type"), "media", &[(tr("Photos and Videos"), MediaType::All.code()), (tr("Photos"), MediaType::Photos.code()), (tr("Videos"), MediaType::Videos.code())]);
+    // Every page that opens at its newest photos alike, as one setting of the window's (`win.newest-end`).
+    if newest_end {
+        let part = gio::Menu::new();
+        part.append(Some(tr("Newest at the Bottom")), Some(&format!("win.newest-end::{}", NewestEnd::Bottom.code())));
+        part.append(Some(tr("Newest at the Top")), Some(&format!("win.newest-end::{}", NewestEnd::Top.code())));
+        menu.append_section(Some(tr("Newest Photos")), &part);
     }
-    if page.offers_sort_by() && arrangement.media_type == MediaType::All {
-        section(tr("Sort By"), "sort-by", &[(tr("Date Taken"), SortBy::DateTaken.code()), (tr("Date Added"), SortBy::DateAdded.code())]);
-    }
-    if page.offers_order() {
-        section(tr("Order"), "order", &[(tr("Newest First"), Order::NewestFirst.code()), (tr("Oldest First"), Order::OldestFirst.code())]);
-    }
+    let headings = gio::Menu::new();
+    headings.append(Some(tr("Month Headings")), Some("win.month-headings"));
+    menu.append_section(None, &headings);
     menu
 }
 
@@ -288,6 +320,10 @@ pub fn grid_page(window: &Window, spec: Spec) -> (adw::NavigationPage, Option<Gr
     let arrangement = Rc::new(Cell::new(spec.page.map(|page| page_options::load(page, settings::shared())).unwrap_or_default()));
     let shown_source = if spec.page.is_some() { page_options::source(&arrangement.get(), &spec.source, true) } else { spec.source.clone() };
     let grid = Grid::new(session.connection.client.clone(), session.textures.clone(), session.tag_marks.clone(), shown_source, &spec.empty_title, spec.empty_icon);
+    let newest = opens_at_newest(&spec, &arrangement.get());
+    if let Some(source_oldest_first) = newest {
+        grid.follow_newest_end(source_oldest_first);
+    }
     if arrangement.get().is_filtered() {
         grid.set_empty_title(tr("No Matching Photos"));
     }
@@ -296,6 +332,8 @@ pub fn grid_page(window: &Window, spec: Spec) -> (adw::NavigationPage, Option<Gr
     }
     let title = adw::WindowTitle::new(&spec.title, "");
     let header = adw::HeaderBar::builder().title_widget(&title).build();
+    // The Library's subtitle, where its header's middle holds Years, Months and All Photos: after the thumbnails' sizes.
+    let library_line = gtk::Label::builder().ellipsize(gtk::pango::EllipsizeMode::End).margin_start(6).css_classes(["dim-label", "numeric"]).visible(false).build();
 
     let select_button = gtk::ToggleButton::builder().icon_name("selection-mode-symbolic").tooltip_text(tr("Select")).build();
     let view_menu = gio::Menu::new();
@@ -320,14 +358,14 @@ pub fn grid_page(window: &Window, spec: Spec) -> (adw::NavigationPage, Option<Gr
     for button in &spec.buttons {
         header.pack_end(button);
     }
-    let view_options = spec.page.map(|page| {
-        let button = gtk::MenuButton::builder().icon_name("view-sort-descending-symbolic").tooltip_text(tr("View Options")).menu_model(&view_options_menu(page, &arrangement.get())).build();
+    let view_options = {
+        let button = gtk::MenuButton::builder().icon_name("view-sort-descending-symbolic").tooltip_text(tr("View Options")).menu_model(&view_options_menu(spec.page, &arrangement.get(), newest.is_some())).build();
         if arrangement.get().is_filtered() {
             button.add_css_class("accent");
         }
         header.pack_end(&button);
         button
-    });
+    };
     header.pack_end(&select_button);
     // The Date Scroller and square thumbnails, shown or not on every grid, as the Mac gallery's toolbar toggles: the
     // window's switches (`win.date-scroller`, `win.squares`), so the main menu's checks follow.
@@ -400,8 +438,10 @@ pub fn grid_page(window: &Window, spec: Spec) -> (adw::NavigationPage, Option<Gr
             }
             toggles.set_active_name(Some("all"));
             header.set_title_widget(Some(&toggles));
+            library_line.set_visible(true);
+            header.pack_start(&library_line);
             let (shown_overview, weak_content, weak_select) = (overview.clone(), content.downgrade(), select_button.downgrade());
-            let weak_scroller = scroller.downgrade();
+            let (weak_scroller, weak_line) = (scroller.downgrade(), library_line.downgrade());
             let (weak_zoom_out, weak_zoom_in, weak_squares): (glib::WeakRef<gtk::Widget>, glib::WeakRef<gtk::Widget>, glib::WeakRef<gtk::Widget>) =
                 (zoom_out.upcast_ref::<gtk::Widget>().downgrade(), zoom_in.upcast_ref::<gtk::Widget>().downgrade(), squares.upcast_ref::<gtk::Widget>().downgrade());
             toggles.connect_active_name_notify(move |toggles| {
@@ -426,6 +466,9 @@ pub fn grid_page(window: &Window, spec: Spec) -> (adw::NavigationPage, Option<Gr
                 }
                 if let Some(button) = weak_scroller.upgrade() {
                     button.set_sensitive(all);
+                }
+                if let Some(line) = weak_line.upgrade() {
+                    line.set_visible(all);
                 }
             });
             let (weak_overview, weak_toggles) = (Rc::downgrade(&overview), toggles.downgrade());
@@ -469,7 +512,7 @@ pub fn grid_page(window: &Window, spec: Spec) -> (adw::NavigationPage, Option<Gr
         }
     });
     page_actions.add_action(&toggle_info);
-    if let (Some(page), Some(button)) = (spec.page, view_options.clone()) {
+    if let (Some(page), button) = (spec.page, view_options.clone()) {
         let current = arrangement.get();
         let initial = [
             ("show", current.show.code()),
@@ -497,9 +540,9 @@ pub fn grid_page(window: &Window, spec: Spec) -> (adw::NavigationPage, Option<Gr
                 if let Some(overview) = overview.borrow().as_ref().and_then(std::rc::Weak::upgrade) {
                     overview.forget();
                 }
-                shown.set_source(page_options::source(&changed, &base, true));
+                shown.set_source_and_land(page_options::source(&changed, &base, true));
                 if let Some(button) = weak_button.upgrade() {
-                    button.set_menu_model(Some(&view_options_menu(page, &changed)));
+                    button.set_menu_model(Some(&view_options_menu(Some(page), &changed, newest.is_some())));
                     if changed.is_filtered() { button.add_css_class("accent") } else { button.remove_css_class("accent") }
                 }
             });
@@ -628,16 +671,35 @@ pub fn grid_page(window: &Window, spec: Spec) -> (adw::NavigationPage, Option<Gr
             }
         }
     });
-    let (weak_title, weak_grid, weak_scroller) = (title.downgrade(), grid.downgrade(), scroller.downgrade());
-    grid.on_loaded(move |total| {
-        if let Some(title) = weak_title.upgrade() {
-            title.set_subtitle(&verso_desktop::text::items(total));
-        }
+    // The subtitle: the number of items; or, while the months run on without headings and the grid is away from the
+    // end it opens at, the days of the photos in view, where the eye looks for the date.
+    let subtitle = {
+        let (weak_title, weak_grid, weak_line) = (title.downgrade(), grid.downgrade(), library_line.downgrade());
+        Rc::new(move || {
+            let Some(grid) = weak_grid.upgrade() else { return };
+            let days = grid.visible_days().filter(|_| grid.flows() && !grid.at_opening_end());
+            let said = match days {
+                Some((first, last)) => verso_desktop::text::days(first, last),
+                None => verso_desktop::text::items(grid.total()),
+            };
+            // The title, where the Library's header has Years, Months and All Photos in its place, is gone.
+            if let Some(title) = weak_title.upgrade().filter(|title| title.subtitle() != said) {
+                title.set_subtitle(&said);
+            }
+            if let Some(line) = weak_line.upgrade().filter(|line| line.label() != said) {
+                line.set_label(&said);
+            }
+        })
+    };
+    let (weak_grid, weak_scroller, said) = (grid.downgrade(), scroller.downgrade(), subtitle.clone());
+    grid.on_loaded(move |_| {
+        said();
         // The Date Scroller shows from two months, on a grid of months alone.
         if let (Some(scroller), Some(grid)) = (weak_scroller.upgrade(), weak_grid.upgrade()) {
             scroller.set_visible(grid.month_counts().len() >= 2);
         }
     });
+    grid.on_scrolled(move || subtitle());
     let weak_window = window.downgrade();
     grid.on_failed(move |message| {
         if let Some(window) = weak_window.upgrade() {

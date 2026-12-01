@@ -52,6 +52,7 @@ mod video_stream;
 mod textures;
 mod utility_pages;
 mod viewer;
+mod welcome;
 mod window;
 
 use adw::prelude::*;

@@ -2,7 +2,8 @@
 //! the years down it, each month a dot, the mark where the grid is; pointing at it names the month, and a click or a
 //! drag goes to exactly the place it points at, partway into a month as readily as to its start. Where each month is
 //! on it, and the place a point stands for, is the core's date scroller (`verso_core::rail`), as on the Mac and the
-//! iPhone: each month takes the room the grid gives it, its heading and its rows, so the strip follows the grid.
+//! iPhone: each month takes the room the grid gives it, its heading and its rows (or, where the months run on, the rows
+//! that start with its photos), so the strip follows the grid. Where the newest photos are at the bottom, so is Now.
 
 use std::cell::{Cell, RefCell};
 
@@ -189,11 +190,12 @@ impl Scrubber {
     }
 
     /// The timeline's months, and how the grid lays them out: how many photos a row holds, a row's height with the
-    /// space below it, and a month's heading. Fewer than two months hide the strip.
-    pub fn set_months(&self, months: Vec<(YearMonth, u32)>, columns: u32, row_height: f64, header_height: f64) {
+    /// space below it, and a month's heading, or none where the months run on in one grid (`flows`). Fewer than two
+    /// months hide the strip.
+    pub fn set_months(&self, months: Vec<(YearMonth, u32)>, columns: u32, row_height: f64, header_height: f64, flows: bool) {
         self.set_visible(months.len() >= 2);
         self.imp().months.replace(months);
-        self.imp().shape.set(Some(Shape { columns, row_height, header_height, viewport: 0.0, flows: false }));
+        self.imp().shape.set(Some(Shape { columns, row_height, header_height, viewport: 0.0, flows }));
         self.queue_draw();
     }
 

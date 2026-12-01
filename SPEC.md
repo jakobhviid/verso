@@ -799,7 +799,7 @@ systemd scope of its own, so a window it opened outlives the service.
 | What | Where |
 |---|---|
 | Settings | `~/.config/verso/config.toml` |
-| The window's remembered choices (view options, the albums' order, the sidebar's sections), its recent searches, its smart albums (`smartAlbums.<account>`) and its chosen folder covers (`folderCovers.<account>`) | `~/.config/verso/gallery.json` |
+| The window's remembered choices (view options, the grid's look: `grid.squares`, `grid.monthHeadings` and `grid.newestEnd`, the albums' order, the sidebar's sections), the welcome's pages seen (`welcome.seen`), its recent searches, its smart albums (`smartAlbums.<account>`) and its chosen folder covers (`folderCovers.<account>`) | `~/.config/verso/gallery.json` |
 | Credential (headless fallback) | `~/.config/verso/credential`, mode 0600 |
 | AI agents' socket, while `ai.mcp` is on and the window runs | `$XDG_RUNTIME_DIR/verso/mcp.sock`, in a 0700 folder |
 | Metadata store | `~/.cache/verso/<account>/metadata.redb` |
@@ -864,7 +864,8 @@ stay out of albums, sharing and tags. What cannot be undone, and moving photos t
 first.
 
 - **The sidebar:** Search and the main menu in its header. The main menu: New Window (another window on the same
-  account), New Album…, Import…, Import Folders…, Edit Sidebar, Preferences, Keyboard Shortcuts and About Verso. The
+  account), New Album…, Import…, Import Folders…, Edit Sidebar, Preferences, Keyboard Shortcuts, Welcome to Verso…
+  ("The welcome", below) and About Verso. The
   pages, in sections: Photos (Library, Favorites, Videos), Explore (Map, Places, Memories, Tags, Folders), Collections
   (Albums, People), Sharing (Shared Links, Partners) and Utilities (Duplicates, Large Files, Assign Location, Archive,
   Recently Deleted, Locked Folder); then My Albums (those not shared) and Shared Albums (those shared, one's own too),
@@ -878,10 +879,24 @@ first.
   onto another page or a section's heading; a section moves up or down, and the user's own are renamed and deleted,
   their pages going back where they started. New Section… and Reset Sidebar…, which also takes the user's own sections
   away, sit beside Done.
-- **A page of photos:** justified rows at the photos' own shapes, or squares, under a heading per month on a timeline.
-  Its toolbar: smaller and bigger thumbnails at its start; Info, Square Photos, the Date Scroller (on a grid of months),
-  Select, View Options where the page has them, the page's own buttons and More (Select All, Refresh, the page's own
-  items) at its end. The size, the squares and the date scroller are one setting for every grid. A tile shows a
+- **A page of photos:** squares, or justified rows at the photos' own shapes (Square Photos off). The months of a
+  timeline run on in one grid, a row holding the end of one month and the start of the next; with Month Headings each
+  starts a row of its own under its heading. Its toolbar: smaller and bigger thumbnails at its start; Info, Square
+  Photos, the Date Scroller (on a grid of months), Select, View Options, the page's own buttons and More (Select All,
+  Refresh, the page's own items) at its end. The size, the squares, the headings and the date scroller are one setting
+  for every grid. The page's subtitle (the Library's line after the thumbnails' sizes, where its header has Years, Months
+  and All Photos) says how many items it has; while the months run on without headings and the grid is away from the
+  end it opens at, the days of the photos in view instead ("15–19 November 2026", "30 October – 2 November 2026").
+- **The newest end:** the pages that open at their newest photos (the Library, Favorites, Videos, the Archive, Recently
+  Deleted, the Locked Folder, a partner's photos and Assign Location) have them at the bottom, the oldest at the top, or
+  with Newest at the Top the other way round; one setting for all of them. It decides where such a page opens, and
+  where it goes when Refresh is asked for, its View Options change what it shows, or its sidebar row is chosen again
+  while it shows; the grid stays at its newest photos while it shows them as months are read and imports arrive. The
+  date scroller has Now at that end, the arrows, Home and End move through the grid as it reads, the viewer's Previous
+  and Next follow the grid's order, and Years and Months put the newest year and month at the same end and open there.
+  A page with something above its photos (an album's header) and a page of results read down from the top in their
+  Order. A page that opens at the top goes there on Refresh and on a change of its View Options.
+  A tile shows a
   favorite's heart at its foot's left, and after it, with Show Tags on Photos (`grid.tags`), a tag where the photo has
   one or more; a stack's count, a Live Photo and a video's length at its right. The date scroller runs
   down the grid's right edge: the years, a dot for each month and a mark where the grid is; pointing at it names the
@@ -903,10 +918,33 @@ first.
   Move to Trash…. Recently Deleted's menu has Open, Info and Show in All Photos, then Restore and Delete Forever…; a
   partner's has Open, Info, the links to Immich and the downloads; the Locked Folder's leaves albums, Share and Tags
   out, and ends with Move Out of the Locked Folder and Move to Trash….
-- **View Options** (the Library, Favorites, Videos, Archive, Large Files, the Locked Folder, a person's and a tag's
-  photos; remembered for each): All Items or Favorites, Photos and Videos or one of them, Date Taken or Date Added,
-  Newest or Oldest First, each page offering only what it can (Large Files is always largest first). The button takes
-  the accent colour while something is filtered out.
+- **View Options** (every page of photos): on the Library, Favorites, Videos, Archive, Large Files, the Locked Folder,
+  a person's and a tag's photos, remembered for each, All Items or Favorites, Photos and Videos or one of them, Date
+  Taken or Date Added, and Newest or Oldest First, each page offering only what it can (Large Files is always largest
+  first); on the pages that open at their newest photos, Newest Photos (Newest at the Bottom, Newest at the Top) in
+  Order's place; and on every page Month Headings, one check for every grid. The button takes the accent colour while
+  something is filtered out.
+- **The welcome** ("Welcome to Verso"): a dialog of pages that push as GNOME's do, each a title, one line, what it
+  shows, Continue (Done on the last) and a dot for each page; Back is in its header. It shows once on each device:
+  after the first sign-in, or at the first start of a version that has it on a device signed in already, and then
+  only the pages the device has not seen (`welcome.seen`); closing it counts as done, with what is chosen. Welcome to
+  Verso… in the main menu shows every page again. Each page changes a setting that stays where it is:
+  - **How Should Your Library Look?** Like Apple Photos (newest at the bottom, one grid: squares, the months running
+    on, Newest at the Bottom) or Like Immich (newest at the top, by month: rows fitted to the photos, Month Headings,
+    Newest at the Top), each a small grid of the person's own newest photos as it lays them out, and set at once. A
+    device whose grid has no settings of its own has neither chosen, and Continue waits for one ("Choose one to go
+    on."); a device with settings has the one they make chosen, or, for a mix, neither, and Continue keeps them ("Your
+    own mix is kept unless you choose one.").
+  - **More in Your Library:** Folders and Tags, the account's own settings in Immich (Preferences, Immich Features),
+    each where the server has it and the sign-in may change it (a key needs `userPreference.update`); Tags also
+    switches Show Tags on Photos (`grid.tags`). Smart Albums (`smart_albums.enabled`), kept on this computer.
+  - **Verso Drive** (not in the Flatpak or the AppImage, which have no drive): a Files window drawn by the window,
+    the newest photos' month folder open in it with its photos as files, Turn On Verso Drive (Preferences' switch) and
+    Not Now; while the drive is on, it says so and offers Done.
+- **An install from before the welcome** keeps what its grid showed until its welcome: at its first start signed in
+  without `welcome.seen`, the grid's settings it does not have yet are written as rows fitted to the photos, Month
+  Headings on, and the newest photos at the top, or at the bottom where the Library's Order was Oldest First. A first
+  sign-in on a device has the defaults: squares, the months running on, newest at the bottom.
 - **Keys in a grid:** the arrows, Home and End move a focus ring, reading a month not read yet and landing once it is
   here; Shift with an arrow extends the selection. Outside selection mode the ringed photo is the selection, as in
   Files, so a key acts on it; in selection mode Space adds it or takes it out. Return opens it; Ctrl+A selects every

@@ -2,6 +2,11 @@
 //! that only builds the rows on screen. A month's photos are read when its rows first come into view; until then
 //! its rows are grey placeholders of about the right height. ThumbHash placeholders show while thumbnails load.
 //!
+//! With Month Headings (`grid.monthHeadings`) each month starts a row of its own under its heading; without them the
+//! months run on in one grid, a row holding the end of one month and the start of the next (ARCHITECTURE.md, "The
+//! grid's months, with headings or running on"). A page that opens at its newest photos has them at the end
+//! `grid.newestEnd` chooses: the grid then reads its months in that order, and opens and stays at that end.
+//!
 //! Selection works as in Files: Ctrl+click adds, Shift+click extends, and in selection mode a click toggles.
 
 use std::cell::{Cell, RefCell};
@@ -14,6 +19,7 @@ use gtk::subclass::prelude::*;
 use gtk::{gdk, gio, glib};
 use immich_api::Client;
 use verso_core::rail::Place;
+use verso_core::welcome::{NewestEnd, MONTH_HEADINGS_KEY, NEWEST_END_KEY};
 use verso_desktop::images::Kind;
 use verso_desktop::layout;
 use verso_desktop::library::{self, Section, Source, Tile};
@@ -77,6 +83,8 @@ struct Handlers {
     loaded: Option<Rc<dyn Fn(u64)>>,
     failed: Option<MessageHandler>,
     drag: Option<DragHandler>,
+    /// What is in view changed: the grid scrolled, or was laid out again.
+    scrolled: Option<Rc<dyn Fn()>>,
 }
 
 pub struct State {
@@ -86,7 +94,12 @@ pub struct State {
     tag_marks: Rc<TagMarks>,
     source: RefCell<Source>,
     sections: RefCell<Vec<Section>>,
+    /// The rows of the list each section has a photo in (its heading's too), as laid out.
     section_rows: RefCell<Vec<Range<usize>>>,
+    /// The rows as laid out, as the store holds them.
+    laid: RefCell<Vec<RowModel>>,
+    /// Where each section's first photo is among all the grid's photos, as laid out.
+    offsets: RefCell<Vec<usize>>,
     store: gio::ListStore,
     list: gtk::ListView,
     stack: gtk::Stack,
@@ -98,6 +111,17 @@ pub struct State {
     width_settling: RefCell<Option<glib::SourceId>>,
     size_step: Cell<usize>,
     square: Cell<bool>,
+    /// The months run on in one grid, without headings (Month Headings off).
+    flows: Cell<bool>,
+    /// On a page that opens at its newest photos: whether its source reads them oldest first. None on a page that
+    /// reads down from the top in its own order (an album, results).
+    opens_at_newest: Cell<Option<bool>>,
+    /// The sections and their photos are shown in the reverse of the order read, to put the newest at their end.
+    reversed: Cell<bool>,
+    /// The newest photos are at the bottom, where the grid opens and stays as months are read and photos arrive.
+    newest_at_bottom: Cell<bool>,
+    /// Go to the newest end (or the top) once the next reading is laid out.
+    landing: Cell<bool>,
     loading: RefCell<HashSet<usize>>,
     generation: Cell<u64>,
     selection: RefCell<HashSet<String>>,
@@ -117,7 +141,7 @@ pub struct State {
     /// month is read and laid out as it is, the jump lands on that photo's row again.
     pending_place: Cell<Option<(usize, usize)>>,
     /// Counts the jumps to a row, so a drag's earlier ones, still waiting to settle, give way to its latest.
-    row_jumps: Cell<u64>,
+    row_jumps: Rc<Cell<u64>>,
     rows: RefCell<Vec<glib::WeakRef<GridRow>>>,
     handlers: RefCell<Handlers>,
     /// The timeline's scrubber, at the right edge of a grid of months.
@@ -178,6 +202,8 @@ impl Grid {
             source: RefCell::new(source),
             sections: RefCell::default(),
             section_rows: RefCell::default(),
+            laid: RefCell::default(),
+            offsets: RefCell::default(),
             store,
             list,
             stack,
@@ -187,6 +213,11 @@ impl Grid {
             width_settling: RefCell::default(),
             size_step: Cell::new(shared_size_step()),
             square: Cell::new(squares_shown()),
+            flows: Cell::new(!month_headings_shown()),
+            opens_at_newest: Cell::new(None),
+            reversed: Cell::new(false),
+            newest_at_bottom: Cell::new(false),
+            landing: Cell::new(true),
             loading: RefCell::default(),
             generation: Cell::new(0),
             selection: RefCell::default(),
@@ -198,7 +229,7 @@ impl Grid {
             pending_reveal: RefCell::default(),
             reveal_when_read: RefCell::default(),
             pending_place: Cell::new(None),
-            row_jumps: Cell::new(0),
+            row_jumps: Rc::default(),
             rows: RefCell::default(),
             handlers: RefCell::default(),
             scrubber,
@@ -220,9 +251,21 @@ impl Grid {
         });
         let weak = Rc::downgrade(&state);
         state.list.vadjustment().expect("a list scrolls").connect_value_changed(move |_| {
+            let Some(state) = weak.upgrade() else { return };
             // While the list lays out anew, no row may be on screen: the mark stays where it was.
-            if let Some(top) = weak.upgrade().and_then(|state| state.top_place().map(|top| (state, top))) {
-                top.0.scrubber.set_current(Some(top.1));
+            if let Some(top) = state.top_place() {
+                state.scrubber.set_current(Some(top));
+            }
+            state.notify_scrolled();
+        });
+        // The grid's length changes too as months are read and laid out again, which can bring it to its end or away.
+        let weak = Rc::downgrade(&state);
+        state.list.vadjustment().expect("a list scrolls").connect_changed(move |_| {
+            if let Some(state) = weak.upgrade() {
+                if let Some(top) = state.top_place() {
+                    state.scrubber.set_current(Some(top));
+                }
+                state.notify_scrolled();
             }
         });
         let weak = Rc::downgrade(&state);
@@ -285,9 +328,74 @@ impl Grid {
         self.host.upcast_ref()
     }
 
-    /// Read the source again from the start.
+    /// Read the source again from the start, staying where the grid is.
     pub fn reload(&self) {
         self.state.reload();
+    }
+
+    /// Read the source again from the start, and go to its newest photos, or its top where it reads down in its own
+    /// order: Refresh, and a change of what the page shows.
+    pub fn reload_and_land(&self) {
+        self.land_on_next_read();
+        self.state.reload();
+    }
+
+    /// Go to the newest photos (or the top) once the grid is next read.
+    pub fn land_on_next_read(&self) {
+        self.state.landing.set(true);
+    }
+
+    /// Go to the grid's newest photos, or its top where it reads down in its own order (the Library chosen again).
+    pub fn land(&self) {
+        self.state.land_now();
+    }
+
+    /// The page opens at its newest photos, at the end `grid.newestEnd` chooses; its source reads them oldest first, or
+    /// newest first. Set before its photos are read; a page without it reads down from the top in the source's order.
+    pub fn follow_newest_end(&self, source_oldest_first: bool) {
+        self.state.opens_at_newest.set(Some(source_oldest_first));
+    }
+
+    /// Whether the page opens at its newest photos, at the end `grid.newestEnd` chooses.
+    pub fn follows_newest_end(&self) -> bool {
+        self.state.opens_at_newest.get().is_some()
+    }
+
+    /// The newest end changed: a page that follows it reads its photos again in the order it now has, and goes there.
+    pub fn newest_end_changed(&self) {
+        if self.follows_newest_end() {
+            self.reload_and_land();
+        }
+    }
+
+    /// Whether the sections and photos are shown in the reverse of the order the source reads them.
+    pub fn reversed(&self) -> bool {
+        self.state.reversed.get()
+    }
+
+    /// Whether the newest photos are at the bottom, where the grid opens.
+    pub fn opens_at_bottom(&self) -> bool {
+        self.state.newest_at_bottom.get()
+    }
+
+    /// Whether the months run on in one grid, without headings.
+    pub fn flows(&self) -> bool {
+        self.state.flows.get()
+    }
+
+    /// Whether the grid shows the end it opens at: its newest photos, or its top.
+    pub fn at_opening_end(&self) -> bool {
+        self.state.at_opening_end()
+    }
+
+    /// The days of the photos in view that the grid has read, the earliest and the latest.
+    pub fn visible_days(&self) -> Option<(chrono::NaiveDate, chrono::NaiveDate)> {
+        self.state.visible_days()
+    }
+
+    /// What is in view changed: the grid scrolled, or was laid out again.
+    pub fn on_scrolled(&self, handler: impl Fn() + 'static) {
+        self.state.handlers.borrow_mut().scrolled = Some(Rc::new(handler));
     }
 
     /// Read the source again, keeping the months whose count has not changed as they are: while photos are imported,
@@ -338,6 +446,12 @@ impl Grid {
     pub fn set_source(&self, source: Source) {
         self.state.source.replace(source);
         self.reload();
+    }
+
+    /// Read another source, and go to its newest photos (or its top): a page's view options changed what it shows.
+    pub fn set_source_and_land(&self, source: Source) {
+        self.state.source.replace(source);
+        self.reload_and_land();
     }
 
     pub fn on_open(&self, handler: impl Fn(Vec<Tile>, usize) + 'static) {
@@ -460,11 +574,12 @@ impl Grid {
         self.state.sections.borrow().iter().map(|section| u64::from(section.count)).sum()
     }
 
-    /// Lay the grid out again as the shared view now is: its size and squares (`zoom`, `set_squares_shown`), and the
-    /// Date Scroller (`set_date_scroller_shown`).
+    /// Lay the grid out again as the shared view now is: its size and squares (`zoom`, `set_squares_shown`), the
+    /// months' headings (`set_month_headings_shown`), and the Date Scroller (`set_date_scroller_shown`).
     pub fn relayout(&self) {
         self.state.size_step.set(shared_size_step());
         self.state.square.set(squares_shown());
+        self.state.flows.set(!month_headings_shown());
         self.state.rebuild();
     }
 
@@ -612,6 +727,17 @@ impl State {
             }
             match outcome {
                 Ok(mut sections) => {
+                    // A page that opens at its newest photos shows them at the end chosen: the months and their photos
+                    // turned round where the source reads the other way.
+                    let reversed = state.wants_reversed();
+                    state.reversed.set(reversed);
+                    state.newest_at_bottom.set(state.opens_at_newest.get().is_some() && newest_end() == NewestEnd::Bottom);
+                    if reversed {
+                        sections.reverse();
+                        for tiles in sections.iter_mut().filter_map(|section| section.tiles.as_mut()) {
+                            tiles.reverse();
+                        }
+                    }
                     if keep {
                         let known = state.sections.borrow();
                         for section in sections.iter_mut().filter(|section| section.month.is_some() && section.tiles.is_none()) {
@@ -623,6 +749,10 @@ impl State {
                     let ids: HashSet<String> = state.loaded_tiles().into_iter().map(|tile| tile.id).collect();
                     state.selection.borrow_mut().retain(|id| ids.contains(id) || state.sections.borrow().iter().any(|section| section.tiles.is_none()));
                     state.stack.set_visible_child_name(if total == 0 { "empty" } else { "grid" });
+                    // A photo to show goes before the newest end.
+                    if state.reveal_when_read.borrow().is_some() {
+                        state.landing.set(false);
+                    }
                     state.rebuild();
                     if let Some(loaded) = state.handlers.borrow().loaded.clone() {
                         loaded(total);
@@ -688,7 +818,7 @@ impl State {
         let months: Vec<(immich_api::YearMonth, u32)> = self.sections.borrow().iter().map_while(|section| section.month.map(|month| (month, section.count))).collect();
         let shown = months.len() >= 2 && months.len() == self.sections.borrow().len() && date_scroller_shown();
         let (columns, row_height) = self.scrubber_rows(self.rows_width(shown));
-        self.scrubber.set_months(if shown { months } else { Vec::new() }, columns, row_height, f64::from(HEADER_HEIGHT));
+        self.scrubber.set_months(if shown { months } else { Vec::new() }, columns, row_height, f64::from(HEADER_HEIGHT), self.flows.get());
         self.scrolled.set_vscrollbar_policy(if shown { gtk::PolicyType::External } else { gtk::PolicyType::Automatic });
         // The grid lays out beside it, not under it.
         self.scrolled.set_margin_end(if shown { crate::scrubber::WIDTH } else { 0 });
@@ -775,7 +905,15 @@ impl State {
             RowModel::Header { section } => Some(Place { month: section, row: None, offset: past }),
             RowModel::Tiles { section, row: tiles } | RowModel::Placeholder { section, row: tiles } => {
                 let into = past / f64::from(row.height().max(1)) * row_height;
-                Some(Place { month: section, row: Some((tiles.start / columns.max(1)) as u32), offset: into })
+                let columns = columns.max(1);
+                let month_row = if self.flows.get() {
+                    // Running on, a month's rows on the scroller are those that start with one of its photos.
+                    let before = self.offsets.borrow().get(section).copied().unwrap_or(0);
+                    ((before + tiles.start) / columns).saturating_sub(before.div_ceil(columns))
+                } else {
+                    tiles.start / columns
+                };
+                Some(Place { month: section, row: Some(month_row as u32), offset: into })
             }
         }
     }
@@ -783,7 +921,17 @@ impl State {
     /// Scroll to the place the scrubber points at: a month's heading, or the row with the photo its rows reckon is at
     /// the top there. A month not read yet is laid out as placeholders, so once it is read the jump lands again.
     fn scroll_to_place(self: &Rc<Self>, place: Place) {
-        let tile = place.row.map(|row| row as usize * self.scrubber.columns() as usize);
+        let columns = self.scrubber.columns().max(1) as usize;
+        let tile = if self.flows.get() {
+            // Running on, the month's row on the scroller is the one that starts that many rows after the first that
+            // starts with one of its photos; a month whose photos all share a row with others goes to its first.
+            let before = self.offsets.borrow().get(place.month).copied().unwrap_or(0);
+            let count = self.sections.borrow().get(place.month).map_or(0, length);
+            let row = before.div_ceil(columns) + place.row.unwrap_or(0) as usize;
+            Some((row * columns).saturating_sub(before).min(count.saturating_sub(1)))
+        } else {
+            place.row.map(|row| row as usize * columns)
+        };
         let unread = self.sections.borrow().get(place.month).is_some_and(|section| section.tiles.is_none());
         self.pending_place.set(tile.filter(|_| unread).map(|tile| (place.month, tile)));
         self.scroll_to_row(place.month, tile);
@@ -800,7 +948,7 @@ impl State {
         glib::idle_add_local_once(move || {
             let Some(state) = weak.upgrade().filter(|state| state.row_jumps.get() == jump) else { return };
             let target = state.rows.borrow().iter().filter_map(|row| row.upgrade()).find(|row| {
-                row.is_mapped() && row.imp().model.borrow().as_ref().is_some_and(|model| shows(model, section, tile))
+                row.is_mapped() && row.imp().model.borrow().as_ref().is_some_and(|model| shows(model, &state.offsets.borrow(), section, tile))
             });
             if let (Some(target), Some(adjustment)) = (target, state.list.vadjustment()) {
                 if let Some(point) = target.compute_point(&state.list, &gtk::graphene::Point::new(0.0, 0.0)) {
@@ -820,15 +968,14 @@ impl State {
     fn row_position(&self, section: usize, tile: Option<usize>) -> Option<usize> {
         let range = self.section_rows.borrow().get(section).cloned()?;
         let Some(tile) = tile else { return Some(range.start) };
+        let offsets = self.offsets.borrow();
+        let wanted = offsets.get(section)? + tile;
+        let laid = self.laid.borrow();
         let mut found = None;
         for position in range {
-            let Some(object) = self.store.item(position as u32).and_downcast::<glib::BoxedAnyObject>() else { continue };
-            let end = match &*object.borrow::<RowModel>() {
-                RowModel::Tiles { row, .. } | RowModel::Placeholder { row, .. } => row.start + row.len(),
-                RowModel::Header { .. } => continue,
-            };
+            let Some(flats) = laid.get(position).and_then(|row| flats(row, &offsets)) else { continue };
             found = Some(position);
-            if tile < end {
+            if wanted < flats.end {
                 break;
             }
         }
@@ -840,60 +987,205 @@ impl State {
         if self.width.get() == 0 {
             return;
         }
-        // At the top, the grid stays at the top; else the first photo on screen stays in view.
+        // At the top, the grid stays at the top, and at the newest photos where they are at the bottom, there; else
+        // the first photo on screen stays in view.
         let at_top = self.list.vadjustment().is_none_or(|adjustment| adjustment.value() < 1.0);
-        let anchor = if at_top { None } else { self.first_visible_tile() };
+        let at_bottom = self.newest_at_bottom.get() && self.at_bottom_now();
+        let anchor = if at_top || at_bottom { None } else { self.first_visible_tile() };
         // The scrubber first: whether it shows decides the width the rows have.
         self.refresh_scrubber();
-        let mut all = Vec::new();
-        let mut ranges = Vec::new();
-        for (index, section) in self.sections.borrow().iter().enumerate() {
-            let start = all.len();
-            all.extend(self.rows_for(index, section));
-            ranges.push(start..all.len());
-        }
-        let anchor_row = anchor.and_then(|(section, tile_index)| {
-            all.iter().position(|row| match row {
-                RowModel::Tiles { section: row_section, row } => *row_section == section && (row.start..row.start + row.len()).contains(&tile_index),
-                _ => false,
-            })
-        });
-        self.section_rows.replace(ranges);
+        let (all, offsets) = self.lay_out();
+        let anchor_row = anchor.and_then(|(section, tile_index)| all.iter().position(|row| matches!(row, RowModel::Tiles { .. }) && shows(row, &offsets, section, Some(tile_index))));
+        self.section_rows.replace(section_ranges(&all, &offsets));
+        self.offsets.replace(offsets);
+        self.laid.replace(all.clone());
         self.store.splice(0, self.store.n_items(), &Self::objects(all));
         if let Some(top) = self.top_place() {
             self.scrubber.set_current(Some(top));
         }
-        if let Some(position) = anchor_row {
+        let landing = !self.sections.borrow().is_empty() && self.landing.replace(false);
+        if landing || at_bottom {
+            self.land_now();
+        } else if let Some(position) = anchor_row {
             self.list.scroll_to(position as u32, gtk::ListScrollFlags::NONE, None);
+        }
+        self.notify_scrolled();
+    }
+
+    /// Every section's rows: each month under its heading, or, running on, the months' photos in one grid.
+    fn lay_out(&self) -> (Vec<RowModel>, Vec<usize>) {
+        let (offsets, total) = self.section_offsets();
+        if !self.flows.get() {
+            let all = self.sections.borrow().iter().enumerate().flat_map(|(index, section)| self.rows_for(index, section)).collect();
+            return (all, offsets);
+        }
+        let width = self.rows_width(self.scrubber.is_visible());
+        let target = self.target_height();
+        let rows = if self.square.get() { layout::squares(total, width, target, SPACING) } else { layout::justified(&self.flat_ratios(), width, target, SPACING) };
+        (flowing_rows(rows, 0, &offsets), offsets)
+    }
+
+    /// Where each section's first photo is among all the grid's photos, and how many there are.
+    fn section_offsets(&self) -> (Vec<usize>, usize) {
+        let mut offsets = Vec::new();
+        let mut total = 0;
+        for section in self.sections.borrow().iter() {
+            offsets.push(total);
+            total += length(section);
+        }
+        (offsets, total)
+    }
+
+    /// Every photo's shape, as the rows lay it out: those of a month not read yet at a typical one.
+    fn flat_ratios(&self) -> Vec<f64> {
+        let mut ratios = Vec::new();
+        for section in self.sections.borrow().iter() {
+            match &section.tiles {
+                Some(tiles) => ratios.extend(tiles.iter().map(|tile| tile.ratio)),
+                None => ratios.extend(std::iter::repeat_n(ESTIMATED_RATIO, section.count as usize)),
+            }
+        }
+        ratios
+    }
+
+    /// Go to the newest photos, at the bottom or the top, or to the top where the grid reads down in its own order.
+    fn land_now(&self) {
+        let count = self.store.n_items();
+        if count == 0 {
+            return;
+        }
+        if !self.newest_at_bottom.get() {
+            self.list.scroll_to(0, gtk::ListScrollFlags::NONE, None);
+            // The scrubber's mark at the top: the list may have been there already, and then says nothing.
+            self.scrubber.set_current(Some(Place { month: 0, row: self.flows.get().then_some(0), offset: 0.0 }));
+            return;
+        }
+        // The last row at the bottom: the list keeps it there as the rows above it are read and change height. The list
+        // knows its length only once it has laid the rows out, so it is taken to its very end over the next frames,
+        // until it stays there, unless the grid has gone somewhere else since.
+        self.list.scroll_to(count - 1, gtk::ListScrollFlags::NONE, None);
+        let jump = self.row_jumps.get() + 1;
+        self.row_jumps.set(jump);
+        let (jumps, frames, settled) = (self.row_jumps.clone(), Cell::new(0), Cell::new(0));
+        self.list.add_tick_callback(move |list, _| {
+            frames.set(frames.get() + 1);
+            let Some(adjustment) = list.vadjustment() else { return glib::ControlFlow::Break };
+            if jumps.get() != jump || frames.get() > 60 {
+                return glib::ControlFlow::Break;
+            }
+            if list.height() == 0 {
+                return glib::ControlFlow::Continue;
+            }
+            let end = adjustment.upper() - adjustment.page_size();
+            if adjustment.value() < end - 1.0 {
+                settled.set(0);
+                adjustment.set_value(end);
+            } else {
+                settled.set(settled.get() + 1);
+            }
+            if settled.get() >= 3 { glib::ControlFlow::Break } else { glib::ControlFlow::Continue }
+        });
+    }
+
+    /// Whether the grid shows its very end.
+    fn at_bottom_now(&self) -> bool {
+        self.list.vadjustment().is_none_or(|adjustment| adjustment.value() + adjustment.page_size() >= adjustment.upper() - 2.0)
+    }
+
+    /// Whether the grid shows the end it opens at, with some give.
+    fn at_opening_end(&self) -> bool {
+        let Some(adjustment) = self.list.vadjustment() else { return true };
+        if self.newest_at_bottom.get() {
+            adjustment.upper() - (adjustment.value() + adjustment.page_size()) < 24.0
+        } else {
+            adjustment.value() < 24.0
         }
     }
 
-    /// Lay out one section again, after its photos were read. Its heading stays the same row: the list keeps what is on
-    /// screen in place by a row there, often the heading a jump went to, and a row taken out loses that place.
+    /// Whether the source's order is turned round, to put its newest photos at the end chosen.
+    fn wants_reversed(&self) -> bool {
+        match self.opens_at_newest.get() {
+            Some(source_oldest_first) => (newest_end() == NewestEnd::Bottom) != source_oldest_first,
+            None => false,
+        }
+    }
+
+    fn notify_scrolled(&self) {
+        let handler = self.handlers.borrow().scrolled.clone();
+        if let Some(handler) = handler {
+            handler();
+        }
+    }
+
+    /// The rows on screen, each with where it is.
+    fn rows_in_view(&self) -> Vec<(f32, GridRow)> {
+        let height = self.list.height() as f32;
+        self.rows
+            .borrow()
+            .iter()
+            .filter_map(|row| row.upgrade())
+            .filter(|row| row.is_mapped())
+            .filter_map(|row| {
+                let y = row.compute_point(&self.list, &gtk::graphene::Point::new(0.0, 0.0))?.y();
+                (y + row.height() as f32 > 0.0 && y < height).then_some((y, row))
+            })
+            .collect()
+    }
+
+    /// The days of the photos read among those on screen, the earliest and the latest.
+    fn visible_days(&self) -> Option<(chrono::NaiveDate, chrono::NaiveDate)> {
+        let offsets = self.offsets.borrow();
+        let sections = self.sections.borrow();
+        let mut days: Option<(chrono::NaiveDate, chrono::NaiveDate)> = None;
+        for (_, row) in self.rows_in_view() {
+            let Some(flats) = row.imp().model.borrow().as_ref().and_then(|model| flats(model, &offsets)) else { continue };
+            for flat in flats {
+                let section = section_at(&offsets, flat);
+                let index = flat - offsets.get(section).copied().unwrap_or(0);
+                let Some(tile) = sections.get(section).and_then(|section| section.tiles.as_ref()).and_then(|tiles| tiles.get(index)) else { continue };
+                let day = tile.taken.date();
+                days = Some(match days {
+                    Some((first, last)) => (first.min(day), last.max(day)),
+                    None => (day, day),
+                });
+            }
+        }
+        days
+    }
+
+    /// Lay out one section again, after its photos were read, keeping the newest photos in view where the grid is at
+    /// them at the bottom.
     fn replace_section(&self, index: usize) {
+        let at_bottom = self.newest_at_bottom.get() && self.at_bottom_now();
+        if self.flows.get() {
+            self.replace_running_on(index);
+        } else {
+            self.replace_under_heading(index);
+        }
+        if at_bottom {
+            self.land_now();
+        }
+        self.notify_scrolled();
+    }
+
+    /// A month under its heading: its heading stays the same row. The list keeps what is on screen in place by a row
+    /// there, often the heading a jump went to, and a row taken out loses that place.
+    fn replace_under_heading(&self, index: usize) {
         let mut rows = {
             let sections = self.sections.borrow();
             let Some(section) = sections.get(index) else { return };
             self.rows_for(index, section)
         };
-        let count = rows.len();
         let kept_heading = matches!(rows.first(), Some(RowModel::Header { .. }));
         if kept_heading {
             rows.remove(0);
         }
-        // The ranges first, and let go of: the splice binds rows, and a bind reads them.
-        let range = {
-            let mut ranges = self.section_rows.borrow_mut();
-            let Some(range) = ranges.get(index).cloned() else { return };
-            let delta = count as isize - range.len() as isize;
-            ranges[index] = range.start..range.start + count;
-            for later in ranges.iter_mut().skip(index + 1) {
-                *later = (later.start as isize + delta) as usize..(later.end as isize + delta) as usize;
-            }
-            range
-        };
+        let Some(range) = self.section_rows.borrow().get(index).cloned() else { return };
         let skip = usize::from(kept_heading);
-        self.store.splice((range.start + skip) as u32, (range.len() - skip) as u32, &Self::objects(rows));
+        let replaced = range.start + skip..range.end;
+        // The rows kept first, and let go of: the splice binds rows, and a bind reads them.
+        self.keep_laid(replaced.clone(), &rows);
+        self.store.splice(replaced.start as u32, replaced.len() as u32, &Self::objects(rows));
         // The kept heading's count, as read.
         if kept_heading {
             for row in self.rows.borrow().iter().filter_map(|row| row.upgrade()) {
@@ -903,6 +1195,57 @@ impl State {
                 }
             }
         }
+    }
+
+    /// A month in months that run on: only the rows its photos were estimated in are laid out again, between the
+    /// breaks before and after them, so the rows of the months around it stay as they are, on screen or not
+    /// (`layout::justified_between`). Squares need nothing laid out again while the month holds as many photos as its
+    /// count said.
+    fn replace_running_on(&self, index: usize) {
+        let before = self.offsets.borrow().clone();
+        let (offsets, total) = self.section_offsets();
+        if self.square.get() {
+            if before == offsets {
+                self.offsets.replace(offsets);
+                return self.redraw_rows();
+            }
+            return self.rebuild();
+        }
+        let (first, last) = {
+            let laid = self.laid.borrow();
+            let end_before = laid.last().and_then(|row| flats(row, &before)).map_or(0, |flats| flats.end);
+            let (Some(start), end) = (before.get(index).copied(), before.get(index + 1).copied().unwrap_or(end_before)) else { return };
+            let first = laid.iter().position(|row| flats(row, &before).is_some_and(|flats| flats.end > start && flats.start < end));
+            let last = laid.iter().rposition(|row| flats(row, &before).is_some_and(|flats| flats.end > start && flats.start < end));
+            match (first, last) {
+                (Some(first), Some(last)) => (first, last),
+                _ => return self.rebuild(),
+            }
+        };
+        let (from, to) = {
+            let laid = self.laid.borrow();
+            let from = laid.get(first).and_then(|row| flats(row, &offsets)).map_or(0, |flats| flats.start);
+            let to = laid.get(last + 1).and_then(|row| flats(row, &offsets)).map_or(total, |flats| flats.start);
+            (from, to)
+        };
+        let ratios = self.flat_ratios();
+        let Some(block) = ratios.get(from..to) else { return self.rebuild() };
+        let width = self.rows_width(self.scrubber.is_visible());
+        let rows = flowing_rows(layout::justified_between(block, width, self.target_height(), SPACING, to == total), from, &offsets);
+        self.offsets.replace(offsets);
+        self.keep_laid(first..last + 1, &rows);
+        self.store.splice(first as u32, (last + 1 - first) as u32, &Self::objects(rows));
+    }
+
+    /// Put `rows` in place of the rows laid out at `replaced`, and the sections' rows with them, before the store
+    /// changes.
+    fn keep_laid(&self, replaced: Range<usize>, rows: &[RowModel]) {
+        let (offsets, _) = self.section_offsets();
+        let mut laid = self.laid.borrow_mut();
+        laid.splice(replaced, rows.iter().cloned());
+        self.section_rows.replace(section_ranges(&laid, &offsets));
+        drop(laid);
+        self.offsets.replace(offsets);
     }
 
     /// Read the months around one being shown, a few screens' worth each way, so a month is read before it scrolls into
@@ -940,7 +1283,10 @@ impl State {
             }
             state.loading.borrow_mut().remove(&index);
             match outcome {
-                Ok(tiles) => {
+                Ok(mut tiles) => {
+                    if state.reversed.get() {
+                        tiles.reverse();
+                    }
                     if let Some(section) = state.sections.borrow_mut().get_mut(index) {
                         section.count = tiles.len() as u32;
                         section.tiles = Some(tiles);
@@ -1001,15 +1347,49 @@ impl State {
             })
     }
 
-    /// The rows of photos as laid out now: section, first index, and each tile's left edge and width.
+    /// The rows of photos as laid out now, those still to be read too: where each starts among all the grid's photos,
+    /// and each tile's width.
     fn tile_rows(&self) -> Vec<(usize, layout::Row)> {
-        (0..self.store.n_items())
-            .filter_map(|position| self.store.item(position).and_downcast::<glib::BoxedAnyObject>())
-            .filter_map(|object| match object.borrow::<RowModel>().clone() {
-                RowModel::Tiles { section, row } => Some((section, row)),
-                _ => None,
+        let offsets = self.offsets.borrow();
+        self.laid
+            .borrow()
+            .iter()
+            .filter_map(|model| match model {
+                RowModel::Tiles { section, row } | RowModel::Placeholder { section, row } => Some((offsets.get(*section)? + row.start, row.clone())),
+                RowModel::Header { .. } => None,
             })
             .collect()
+    }
+
+    /// Where the photo `id` is among all the grid's photos.
+    fn flat_of(&self, id: &str) -> Option<usize> {
+        let offsets = self.offsets.borrow();
+        self.sections.borrow().iter().enumerate().find_map(|(index, section)| Some(offsets.get(index)? + section.tiles.as_ref()?.iter().position(|tile| tile.id == id)?))
+    }
+
+    /// The photo the arrow key Up or Down goes to from photo `id`: the one in the row above or below whose middle is
+    /// nearest its own; or the month to read first, where that row's photos are not read yet.
+    fn vertical_target(&self, id: &str, step: Move) -> Option<Result<String, usize>> {
+        let here = self.flat_of(id)?;
+        let rows = self.tile_rows();
+        let row_index = rows.iter().position(|(start, row)| (*start..start + row.len()).contains(&here))?;
+        let middle = |row: &layout::Row, offset: usize| -> i64 {
+            let left: u32 = row.widths.iter().take(offset).map(|width| width + SPACING).sum();
+            i64::from(left) + i64::from(row.widths[offset] / 2)
+        };
+        let (start, row) = &rows[row_index];
+        let here_middle = middle(row, here - start);
+        let next_row = if step == Move::Up { row_index.checked_sub(1)? } else { Some(row_index + 1).filter(|index| *index < rows.len())? };
+        let (next_start, next) = &rows[next_row];
+        let nearest = (0..next.len()).min_by_key(|offset| (middle(next, *offset) - here_middle).abs()).unwrap_or(0);
+        let flat = next_start + nearest;
+        let offsets = self.offsets.borrow();
+        let section = section_at(&offsets, flat);
+        let index = flat - offsets.get(section).copied().unwrap_or(0);
+        Some(match self.tile(section, index) {
+            Some(tile) => Ok(tile.id),
+            None => Err(section),
+        })
     }
 
     /// Show a photo of a month, ringed (see [`Grid::reveal`]).
@@ -1030,6 +1410,7 @@ impl State {
         let index = state.sections.borrow().iter().position(|section| section.month == Some(month));
         let Some(index) = index else { return };
         if state.unread(index) {
+            state.row_jumps.set(state.row_jumps.get() + 1);
             if let Some(start) = state.section_rows.borrow().get(index).map(|range| range.start) {
                 state.list.scroll_to(start as u32, gtk::ListScrollFlags::NONE, None);
             }
@@ -1046,7 +1427,7 @@ impl State {
     }
 
     /// The month a move needs read first, if any: the first or last month for Home and End, the next or previous
-    /// for a step off the edge of the month the ring is in.
+    /// for a step left or right off the edge of the month the ring is in.
     fn month_needed(&self, step: Move, current: Option<&str>) -> Option<usize> {
         let count = self.sections.borrow().len();
         let here = current.and_then(|id| {
@@ -1058,20 +1439,7 @@ impl State {
             (Move::First, _) | (_, None) => (0..count).find(|index| !self.sections.borrow()[*index].tiles.as_ref().is_some_and(Vec::is_empty))?,
             (Move::Left, Some((section, 0, _))) => section.checked_sub(1)?,
             (Move::Right, Some((section, position, length))) if position + 1 == length => section + 1,
-            (Move::Up, Some((section, position, _))) => {
-                let first_row = self.tile_rows().into_iter().find(|(row_section, _)| *row_section == section)?;
-                if position >= first_row.1.len() {
-                    return None;
-                }
-                section.checked_sub(1)?
-            }
-            (Move::Down, Some((section, position, _))) => {
-                let last_row = self.tile_rows().into_iter().rev().find(|(row_section, _)| *row_section == section)?;
-                if position < last_row.1.start {
-                    return None;
-                }
-                section + 1
-            }
+            // Up and Down find the month in the row they reach (`vertical_target`).
             _ => return None,
         };
         self.unread(needed).then_some(needed)
@@ -1080,7 +1448,15 @@ impl State {
     fn move_cursor(self: &Rc<Self>, step: Move, extend: bool) {
         // Into a month not read yet: read it (bringing it into view), and move once it is here.
         let ringed = self.cursor.borrow().clone();
-        if let Some(index) = self.month_needed(step, ringed.as_deref()) {
+        let vertical = match (&ringed, step) {
+            (Some(id), Move::Up | Move::Down) => self.vertical_target(id, step),
+            _ => None,
+        };
+        let needed = match &vertical {
+            Some(Err(section)) => Some(*section),
+            _ => self.month_needed(step, ringed.as_deref()),
+        };
+        if let Some(index) = needed {
             self.pending_move.set(Some((step, extend)));
             if let Some(start) = self.section_rows.borrow().get(index).map(|range| range.start) {
                 self.list.scroll_to(start as u32, gtk::ListScrollFlags::NONE, None);
@@ -1098,27 +1474,11 @@ impl State {
             (None, _) | (_, Move::First) => 0,
             (Some(here), Move::Left) => here.saturating_sub(1),
             (Some(here), Move::Right) => (here + 1).min(tiles.len() - 1),
-            (Some(here), Move::Up | Move::Down) => {
+            (Some(_), Move::Up | Move::Down) => {
                 // The photo in the row above or below whose middle is nearest this one's.
-                let rows = self.tile_rows();
-                let sections = self.sections.borrow();
-                let flat = |section: usize, index: usize| -> usize {
-                    sections.iter().take(section).map(|section| section.tiles.as_ref().map_or(0, Vec::len)).sum::<usize>() + index
-                };
-                let Some(row_index) = rows.iter().position(|(section, row)| (flat(*section, row.start)..flat(*section, row.start) + row.len()).contains(&here)) else {
-                    return;
-                };
-                let (section, row) = &rows[row_index];
-                let middle = |row: &layout::Row, offset: usize| -> i64 {
-                    let left: u32 = row.widths.iter().take(offset).map(|width| width + SPACING).sum();
-                    i64::from(left) + i64::from(row.widths[offset] / 2)
-                };
-                let here_middle = middle(row, here - flat(*section, row.start));
-                let next_row = if step == Move::Up { row_index.checked_sub(1) } else { Some(row_index + 1).filter(|index| *index < rows.len()) };
-                let Some(next_row) = next_row else { return };
-                let (next_section, next) = &rows[next_row];
-                let nearest = (0..next.len()).min_by_key(|offset| (middle(next, *offset) - here_middle).abs()).unwrap_or(0);
-                flat(*next_section, next.start + nearest)
+                let Some(Ok(id)) = vertical else { return };
+                let Some(target) = tiles.iter().position(|tile| tile.id == id) else { return };
+                target
             }
         };
         let id = tiles[target].id.clone();
@@ -1148,12 +1508,14 @@ impl State {
 
     /// Bring a photo's row into view, and with `heading`, its month's heading too when it is the first row.
     fn scroll_to_tile(&self, id: &str, heading: bool) {
-        let position = (0..self.store.n_items()).find(|position| {
-            self.store.item(*position).and_downcast::<glib::BoxedAnyObject>().is_some_and(|object| match &*object.borrow::<RowModel>() {
-                RowModel::Tiles { section, row } => self.sections.borrow().get(*section).and_then(|section| section.tiles.as_ref()).is_some_and(|tiles| tiles[row.start..row.start + row.len()].iter().any(|tile| tile.id == id)),
-                _ => false,
-            })
-        });
+        let Some(flat) = self.flat_of(id) else { return };
+        self.row_jumps.set(self.row_jumps.get() + 1);
+        let position = {
+            let offsets = self.offsets.borrow();
+            self.laid.borrow().iter().position(|model| matches!(model, RowModel::Tiles { .. }) && flats(model, &offsets).is_some_and(|flats| flats.contains(&flat)))
+        };
+        let Some(position) = position.map(|position| position as u32) else { return };
+        let position = Some(position);
         if let Some(position) = position {
             let heading_above = position > 0 && self.store.item(position - 1).and_downcast::<glib::BoxedAnyObject>().is_some_and(|object| matches!(&*object.borrow::<RowModel>(), RowModel::Header { .. }));
             self.list.scroll_to(if heading && heading_above { position - 1 } else { position }, gtk::ListScrollFlags::NONE, None);
@@ -1552,7 +1914,11 @@ impl GridRow {
         let RowModel::Tiles { section, row } = model else { return None };
         let x = x as i32 - MARGIN;
         let position = self.imp().geometry.borrow().iter().position(|(start, width)| x >= *start && x < start + width)?;
-        Some((section, row.start + position))
+        let state = self.imp().state.borrow().upgrade()?;
+        let offsets = state.offsets.borrow();
+        let flat = offsets.get(section)? + row.start + position;
+        let section = section_at(&offsets, flat);
+        Some((section, flat - offsets[section]))
     }
 
     fn ensure_tiles(&self, count: usize) {
@@ -1606,10 +1972,15 @@ impl GridRow {
                 }
                 self.set_geometry(row);
                 self.ensure_tiles(row.len());
+                // A row of months that run on holds photos of the next months too.
                 let sections = state.sections.borrow();
-                let tiles = sections.get(*section).and_then(|section| section.tiles.as_ref());
+                let offsets = state.offsets.borrow();
+                let first = offsets.get(*section).copied().unwrap_or(0) + row.start;
                 for (offset, widgets) in imp.tiles.borrow().iter().take(row.len()).enumerate() {
-                    match tiles.and_then(|tiles| tiles.get(row.start + offset)) {
+                    let flat = first + offset;
+                    let shown = section_at(&offsets, flat);
+                    let tile = offsets.get(shown).and_then(|start| sections.get(shown)?.tiles.as_ref()?.get(flat - start));
+                    match tile {
                         Some(tile) => widgets.show(state, tile),
                         None => widgets.show_placeholder(),
                     }
@@ -1718,9 +2089,9 @@ impl GridHost {
 }
 
 /// The settings every grid shares, as the Mac gallery's: the thumbnails' size (a step of `SIZES`) and whether they are
-/// squares; by default as Immich shows them, at their own shape.
+/// squares.
 const SIZE: &str = "grid.size";
-const SQUARES: &str = "grid.squares";
+pub const SQUARES: &str = "grid.squares";
 
 /// The thumbnails' size, as a step of `SIZES`.
 pub fn shared_size_step() -> usize {
@@ -1736,13 +2107,35 @@ pub fn zoom(steps: i32) -> bool {
     changed
 }
 
-/// Whether the thumbnails are squares.
+/// Whether the thumbnails are squares: by default, as Photos has them (`verso_core::welcome::GridLook::defaults`); an
+/// install from before keeps rows fitted to the photos until its welcome (`crate::welcome::keep_earlier_look`).
 pub fn squares_shown() -> bool {
-    verso_desktop::settings::shared().get(SQUARES).as_deref() == Some("true")
+    verso_desktop::settings::shared().get(SQUARES).as_deref() != Some("false")
 }
 
 pub fn set_squares_shown(shown: bool) {
-    verso_desktop::settings::shared().set(SQUARES, shown.then_some("true"));
+    verso_desktop::settings::shared().set(SQUARES, Some(if shown { "true" } else { "false" }));
+}
+
+/// Whether each month starts a row of its own under its heading (`grid.monthHeadings`), or the months run on in one
+/// grid, by default, as Photos' library.
+pub fn month_headings_shown() -> bool {
+    verso_desktop::settings::shared().get(MONTH_HEADINGS_KEY).as_deref() == Some("true")
+}
+
+/// Month Headings on or off on every grid; each lays out again when told (`Grid::relayout`).
+pub fn set_month_headings_shown(shown: bool) {
+    verso_desktop::settings::shared().set(MONTH_HEADINGS_KEY, Some(if shown { "true" } else { "false" }));
+}
+
+/// Where the pages that open at their newest photos have them (`grid.newestEnd`): at the bottom by default.
+pub fn newest_end() -> NewestEnd {
+    verso_desktop::settings::shared().get(NEWEST_END_KEY).as_deref().and_then(NewestEnd::from_code).unwrap_or_default()
+}
+
+/// Newest at the bottom or the top; each grid that follows it reads again when told (`Grid::newest_end_changed`).
+pub fn set_newest_end(end: NewestEnd) {
+    verso_desktop::settings::shared().set(NEWEST_END_KEY, Some(end.code()));
 }
 
 /// The setting: the Date Scroller, the scrubber at a grid's edge, is shown unless hidden from the toolbar, as the Mac
@@ -1759,15 +2152,82 @@ pub fn set_date_scroller_shown(shown: bool) {
     verso_desktop::settings::shared().set(DATE_SCROLLER, (!shown).then_some("false"));
 }
 
-/// Whether a row of the list is a section's heading (`tile` none), or its row with photo `tile`.
-fn shows(model: &RowModel, section: usize, tile: Option<usize>) -> bool {
+/// Whether a row of the list is a section's heading (`tile` none), or its row with photo `tile`, the sections' first
+/// photos at `offsets` among all the grid's.
+fn shows(model: &RowModel, offsets: &[usize], section: usize, tile: Option<usize>) -> bool {
     match (model, tile) {
         (RowModel::Header { section: shown }, None) => *shown == section,
-        (RowModel::Tiles { section: shown, row } | RowModel::Placeholder { section: shown, row }, Some(tile)) => {
-            *shown == section && (row.start..row.start + row.len()).contains(&tile)
+        (RowModel::Tiles { .. } | RowModel::Placeholder { .. }, Some(tile)) => {
+            offsets.get(section).is_some_and(|start| flats(model, offsets).is_some_and(|flats| flats.contains(&(start + tile))))
         }
         _ => false,
     }
+}
+
+/// Where a row's photos are among all the grid's, the sections' first photos at `offsets`; none for a heading.
+fn flats(model: &RowModel, offsets: &[usize]) -> Option<Range<usize>> {
+    match model {
+        RowModel::Tiles { section, row } | RowModel::Placeholder { section, row } => {
+            let start = offsets.get(*section)? + row.start;
+            Some(start..start + row.len())
+        }
+        RowModel::Header { .. } => None,
+    }
+}
+
+/// The section of the photo at `flat` among all the grid's, the sections' first photos at `offsets`: of sections that
+/// start at the same place, the last, as those before it hold no photos.
+fn section_at(offsets: &[usize], flat: usize) -> usize {
+    offsets.partition_point(|start| *start <= flat).saturating_sub(1)
+}
+
+/// How many photos a section has: those read, or its count until then.
+fn length(section: &Section) -> usize {
+    section.tiles.as_ref().map_or(section.count as usize, Vec::len)
+}
+
+/// Rows of photos laid out among all the grid's from photo `from` on, as rows of the list: each under the section of
+/// its first photo, starting where that photo is in it.
+fn flowing_rows(rows: Vec<layout::Row>, from: usize, offsets: &[usize]) -> Vec<RowModel> {
+    rows.into_iter()
+        .map(|mut row| {
+            let flat = from + row.start;
+            let section = section_at(offsets, flat);
+            row.start = flat - offsets.get(section).copied().unwrap_or(0);
+            RowModel::Tiles { section, row }
+        })
+        .collect()
+}
+
+/// The rows of the list each section has a heading or a photo in, from the rows laid out; a section with neither has an
+/// empty range where it would be.
+fn section_ranges(rows: &[RowModel], offsets: &[usize]) -> Vec<Range<usize>> {
+    let mut ranges: Vec<Option<Range<usize>>> = vec![None; offsets.len()];
+    for (position, row) in rows.iter().enumerate() {
+        let (first, last) = match row {
+            RowModel::Header { section } => (*section, *section),
+            RowModel::Tiles { section, .. } | RowModel::Placeholder { section, .. } => {
+                let end = flats(row, offsets).map_or(0, |flats| flats.end);
+                (*section, section_at(offsets, end.saturating_sub(1)).max(*section))
+            }
+        };
+        for section in first..=last.min(offsets.len().saturating_sub(1)) {
+            if let Some(range) = ranges.get_mut(section) {
+                range.get_or_insert(position..position).end = position + 1;
+            }
+        }
+    }
+    let mut next = 0;
+    ranges
+        .into_iter()
+        .map(|range| match range {
+            Some(range) => {
+                next = range.end;
+                range
+            }
+            None => next..next,
+        })
+        .collect()
 }
 
 /// The sections to read around `section`, of sections with `counts` rows: it, then those before and after it, each way
@@ -1807,14 +2267,51 @@ mod tests {
         assert_eq!(around(&counts, 6, 0), [6]);
     }
 
+    fn row(start: usize, count: usize) -> layout::Row {
+        layout::Row { start, height: 100, widths: vec![100; count] }
+    }
+
     #[test]
     fn the_scrubbers_jump_finds_the_heading_or_the_row_with_its_photo() {
-        let row = |start: usize, count: usize| layout::Row { start, height: 100, widths: vec![100; count] };
-        assert!(shows(&RowModel::Header { section: 2 }, 2, None));
-        assert!(!shows(&RowModel::Header { section: 2 }, 2, Some(0)));
-        assert!(shows(&RowModel::Tiles { section: 2, row: row(5, 5) }, 2, Some(7)));
-        assert!(!shows(&RowModel::Tiles { section: 2, row: row(5, 5) }, 2, Some(10)));
-        assert!(!shows(&RowModel::Tiles { section: 2, row: row(5, 5) }, 3, Some(7)));
-        assert!(shows(&RowModel::Placeholder { section: 0, row: row(0, 4) }, 0, Some(3)));
+        // Months under headings: three months of 10, 4 and 12 photos.
+        let offsets = [0, 10, 14];
+        assert!(shows(&RowModel::Header { section: 2 }, &offsets, 2, None));
+        assert!(!shows(&RowModel::Header { section: 2 }, &offsets, 2, Some(0)));
+        assert!(shows(&RowModel::Tiles { section: 2, row: row(5, 5) }, &offsets, 2, Some(7)));
+        assert!(!shows(&RowModel::Tiles { section: 2, row: row(5, 5) }, &offsets, 2, Some(10)));
+        assert!(!shows(&RowModel::Tiles { section: 2, row: row(5, 5) }, &offsets, 1, Some(3)));
+        assert!(shows(&RowModel::Placeholder { section: 0, row: row(0, 4) }, &offsets, 0, Some(3)));
+        // Running on: a row of the first month that runs into the second holds the second's first photos.
+        assert!(shows(&RowModel::Tiles { section: 0, row: row(8, 5) }, &offsets, 1, Some(2)));
+        assert!(!shows(&RowModel::Tiles { section: 0, row: row(8, 5) }, &offsets, 1, Some(3)));
+    }
+
+    #[test]
+    fn running_on_each_row_belongs_to_the_month_of_its_first_photo() {
+        // Months of 3, none and 5 photos, four a row: the empty month holds no photo.
+        let offsets = [0, 3, 3];
+        assert_eq!(section_at(&offsets, 0), 0);
+        assert_eq!(section_at(&offsets, 2), 0);
+        assert_eq!(section_at(&offsets, 3), 2, "the empty month before it holds no photo");
+        let rows = flowing_rows(layout::squares(8, 400, 100, 0), 0, &offsets);
+        assert_eq!(rows.len(), 2);
+        assert!(matches!(&rows[0], RowModel::Tiles { section: 0, row } if row.start == 0 && row.len() == 4));
+        assert!(matches!(&rows[1], RowModel::Tiles { section: 2, row } if row.start == 1 && row.len() == 4));
+        // The first row holds the first month and the third's first photo; the second the rest of the third. The empty
+        // month between them is where the first row is.
+        assert_eq!(section_ranges(&rows, &offsets), [0..1, 0..1, 0..2]);
+    }
+
+    #[test]
+    fn under_headings_each_section_has_its_heading_and_rows() {
+        let offsets = [0, 6];
+        let rows = [
+            RowModel::Header { section: 0 },
+            RowModel::Tiles { section: 0, row: row(0, 4) },
+            RowModel::Tiles { section: 0, row: row(4, 2) },
+            RowModel::Header { section: 1 },
+            RowModel::Placeholder { section: 1, row: row(0, 3) },
+        ];
+        assert_eq!(section_ranges(&rows, &offsets), [0..3, 3..5]);
     }
 }

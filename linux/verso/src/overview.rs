@@ -4,6 +4,9 @@
 //!
 //! Months are read as they come into view, unless the grid has read them already; their pictures are previews
 //! decoded small, a few at a time, and one whose card or month moved on is dropped before it is fetched.
+//!
+//! Both follow the grid's order: where the Library has its newest photos at the bottom, the newest year and month are
+//! last, and Years and Months open there.
 
 use std::cell::{Cell, RefCell};
 use std::collections::{HashMap, VecDeque};
@@ -161,9 +164,14 @@ impl Overview {
             Loader::new(
                 KEPT_MONTHS,
                 Box::new(move |month: YearMonth, done: Then<Rc<Vec<Tile>>>| {
-                    // The grid's own reading, when it has one.
-                    if let Some(tiles) = grid.upgrade().and_then(|grid| grid.loaded_month(month)) {
-                        return done(Some(Rc::new(tiles)));
+                    // The grid's own reading, when it has one, kept in the order the server reads it.
+                    if let Some(shown) = grid.upgrade() {
+                        if let Some(mut tiles) = shown.loaded_month(month) {
+                            if shown.reversed() {
+                                tiles.reverse();
+                            }
+                            return done(Some(Rc::new(tiles)));
+                        }
                     }
                     // Narrowed as the grid is by the page's view options, when the timeline API reads it.
                     let options = grid.upgrade().and_then(|grid| grid.timeline()).map(|(_, options)| options).unwrap_or_default();
@@ -269,15 +277,27 @@ impl Overview {
             Mode::Years => {
                 self.fill_years(&months);
                 self.stack.set_visible_child_name("years");
+                if self.newest_at_bottom() {
+                    if let Some(scrolled) = self.stack.child_by_name("years").and_downcast::<gtk::ScrolledWindow>() {
+                        to_the_end(&scrolled);
+                    }
+                }
             }
             Mode::Months => {
                 let known: Vec<YearMonth> = (0..self.months.n_items()).filter_map(|position| self.months.item(position).and_downcast::<glib::BoxedAnyObject>().map(|object| *object.borrow::<YearMonth>())).collect();
                 let wanted: Vec<YearMonth> = months.iter().map(|(month, _)| *month).collect();
-                if known != wanted {
+                let filled = known != wanted;
+                if filled {
                     let objects: Vec<glib::BoxedAnyObject> = wanted.iter().map(|month| glib::BoxedAnyObject::new(*month)).collect();
                     self.months.splice(0, self.months.n_items(), &objects);
                 }
                 self.stack.set_visible_child_name("months");
+                // Filled anew, Months opens at the newest month where it is last.
+                if filled && self.start_month.get().is_none() && self.newest_at_bottom() {
+                    if let Some(scrolled) = self.stack.child_by_name("months").and_downcast::<gtk::ScrolledWindow>() {
+                        to_the_end(&scrolled);
+                    }
+                }
                 if let Some(start) = self.start_month.take() {
                     if let Some(position) = wanted.iter().position(|month| *month == start) {
                         // Once the list is laid out at its size (scrolled before, it stays at the top), bring the
@@ -306,6 +326,20 @@ impl Overview {
         self.start_month.set(Some(month));
     }
 
+    /// Whether the grid has its newest photos at the bottom, and Years and Months their newest last.
+    fn newest_at_bottom(&self) -> bool {
+        self.grid.upgrade().is_some_and(|grid| grid.opens_at_bottom())
+    }
+
+    /// The photos of a month in the grid's order, from those read in the server's.
+    fn in_grid_order(&self, tiles: &[Tile]) -> Vec<overview::Photo> {
+        let mut shown = photos(tiles);
+        if self.grid.upgrade().is_some_and(|grid| grid.reversed()) {
+            shown.reverse();
+        }
+        shown
+    }
+
     fn fill_years(self: &Rc<Self>, months: &[(YearMonth, u32)]) {
         while let Some(child) = self.years.first_child() {
             self.years.remove(&child);
@@ -327,7 +361,7 @@ impl Overview {
                 move || wanted_picture.upgrade().is_some_and(|picture| picture.parent().is_some()),
                 move |tiles| {
                     let (Some(overview), Some(tiles)) = (weak_self.upgrade(), tiles) else { return };
-                    let Some(pick) = overview::picks(&photos(&tiles), 1).into_iter().next() else { return };
+                    let Some(pick) = overview::picks(&overview.in_grid_order(&tiles), 1).into_iter().next() else { return };
                     let version = tiles.iter().find(|tile| tile.id == pick.id).and_then(|tile| tile.thumbhash.clone());
                     let wanted = weak_picture.clone();
                     let shown = weak_picture.clone();
@@ -364,7 +398,7 @@ impl Overview {
                 if mosaic.month() != Some(month) {
                     return;
                 }
-                for pick in overview::picks(&photos(&tiles), MOSAIC) {
+                for pick in overview::picks(&overview.in_grid_order(&tiles), MOSAIC) {
                     let tile = mosaic.add_tile(pick.day);
                     let (weak_self, id) = (Rc::downgrade(&overview), pick.id.clone());
                     tile.connect_clicked(move |_| {
@@ -395,6 +429,30 @@ impl Overview {
 /// A month's tiles as the overview picks from them.
 fn photos(tiles: &[Tile]) -> Vec<overview::Photo> {
     tiles.iter().map(|tile| overview::Photo { id: tile.id.clone(), taken: Some(tile.taken), is_video: tile.is_video }).collect()
+}
+
+/// Scroll to the end of what `scrolled` holds (Years and Months, where the newest is last), over the frames it takes
+/// to be laid out: a list knows its length only once it has laid its rows out.
+fn to_the_end(scrolled: &gtk::ScrolledWindow) {
+    let (frames, settled) = (Cell::new(0), Cell::new(0));
+    scrolled.add_tick_callback(move |scrolled, _| {
+        let adjustment = scrolled.vadjustment();
+        frames.set(frames.get() + 1);
+        if frames.get() > 60 {
+            return glib::ControlFlow::Break;
+        }
+        if scrolled.height() == 0 {
+            return glib::ControlFlow::Continue;
+        }
+        let end = adjustment.upper() - adjustment.page_size();
+        if adjustment.value() < end - 1.0 {
+            settled.set(0);
+            adjustment.set_value(end);
+        } else {
+            settled.set(settled.get() + 1);
+        }
+        if settled.get() >= 3 { glib::ControlFlow::Break } else { glib::ControlFlow::Continue }
+    });
 }
 
 /// Scroll Months so the month's heading is at the top, once its row is laid out; whether it was.
