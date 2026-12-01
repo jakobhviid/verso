@@ -18,3 +18,6 @@ __pycache__/
 # The App Store listing: screenshots taken for it (DESIGN.md, "The App Store listing"), and the review contact.
 /ios/AppStore/screenshots/
 /ios/AppStore/contact.local
+
+# Posts and outreach drafts, kept local (Reddit and the like).
+/press/
