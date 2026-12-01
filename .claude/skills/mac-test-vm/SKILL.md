@@ -97,15 +97,16 @@ build: `navigate`, `get_state` and `screenshot`. What the tools cannot do (a pin
   runs on any Mac.
 - **A build from the Mac that builds:** `install-mac` copies it through Linux with `ditto`, which keeps the bundle's
   signature and links whole. A copy carries no quarantine, so Gatekeeper does not stop it.
-- **A Debug Verso Dev runs there only with a fresh team profile:** it is killed at launch ("Launchd job spawn failed",
-  POSIX 163) when its development profile does not list the VM. The VM is registered in the team's devices ("Verso
-  test VM", its Provisioning UDID from `system_profiler SPHardwareDataType`), but a Debug build is signed with Xcode's
-  own wildcard profile ("Mac Team Provisioning Profile: *", Xcode-managed, which the App Store Connect API does not
-  list), and `xcodebuild` over SSH keeps the cached one ("No Accounts"; without the cached file it builds nothing).
-  Only Xcode's window makes it again with the VM in it, at the maintainer's hands: Settings, Accounts, the team,
-  Download Manual Profiles, or a build of Verso Dev from Xcode. `security cms -D -i "<app>/Contents/embedded.provisionprofile"`
-  shows whether a build's profile lists the VM's UDID.
-- **A build of the checkout, then:** `mac/release.sh --not-notarized` on the laptop, run in a Terminal window there
+- **Verso Dev, a Debug build, runs there:** `install-mac` copies `/Applications/Verso Dev.app` from the laptop, and
+  `start "Verso Dev" -- <launch arguments>` signs it in as on the laptop. The VM is registered among the team's
+  devices ("Verso test VM", its Provisioning UDID from `system_profiler SPHardwareDataType`), and Verso Dev's own
+  development profiles ("Mac Team Provisioning Profile: dev.hviid.Verso.Dev" and "…Dev.Drive", Xcode-managed) list it.
+  A build whose profile leaves the VM out is killed at launch ("Launchd job spawn failed", POSIX 163): `security cms -D
+  -i "<app>/Contents/embedded.provisionprofile"` shows whether it lists the VM's UDID. Xcode makes those profiles
+  again only from its window, at the maintainer's hands (a build of Verso Dev in the Mac project,
+  `mac/Verso/Verso.xcodeproj`); `xcodebuild` over SSH keeps the cached ones ("No Accounts", and builds nothing
+  without them), so a newly registered Mac waits for that.
+- **A Developer ID build of the checkout:** `mac/release.sh --not-notarized` on the laptop, run in a Terminal window there
   with `TEAM_ID`, `APP_PROFILE` and `EXTENSION_PROFILE` (as the `mac-dev` skill says of signed builds), signs a disk
   image with Developer ID without the notary service; copied here and installed with `$V install <dmg>`, it runs.
 - **The lab server:** the VM is on the LAN, so a LAN-mode server answers it directly; a NAT-mode one is forwarded to

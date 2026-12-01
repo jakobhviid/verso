@@ -15,7 +15,7 @@ How a build gets onto a machine that checks it:
 | Machine | 1. Development | 2. Internal testing | 3. External testing | 4. Release |
 |---|---|---|---|---|
 | The Mac that builds (Verso Dev) | built there | built there | | |
-| The macOS test VM (`mac-test-vm` skill) | copied: a Developer ID build, not notarized (`mac/release.sh --not-notarized`) | copied: the draft's disk image | from the channel (Sparkle's beta) | from the channel |
+| The macOS test VM (`mac-test-vm` skill) | copied: Verso Dev from the Mac (`vm.sh install-mac`), or a Developer ID build, not notarized (`mac/release.sh --not-notarized`) | copied: the draft's disk image | from the channel (Sparkle's beta) | from the channel |
 | iPhone and iPad Simulators, the walks | built there | built there | | |
 | A real iPhone or iPad | installed from the Mac (`ios/dev-iphone.sh`) | TestFlight, internal | TestFlight, external | App Store |
 | The GNOME and Bazzite VMs | copied: a local build | copied: the draft's files | from the channel (`verso@beta`) | from the channel (`verso`) |
@@ -168,6 +168,7 @@ the app's `CFBundleVersion` (`PlistBuddy` on `mac/build/release/export/Verso.app
   beta: only a published release counts.
 - **The Mac's release build leaves the bridge built for the Mac alone** (`mac/build/VersoBridge.xcframework`): before
   an iPhone, iPad or Apple TV build or walk, `mac/build-rust.sh debug --ios` (or `--tvos`) builds it again.
-- **A Debug build (Verso Dev) does not start on the macOS test VM,** which is not in the development profile: a
-  Developer ID build (`mac/release.sh --not-notarized`, in a Terminal window on the Mac) does.
+- **A Debug build (Verso Dev) starts on the macOS test VM only where its development profile lists the VM** (the
+  `mac-test-vm` skill): Xcode makes those profiles again only from its window. A Developer ID build
+  (`mac/release.sh --not-notarized`, in a Terminal window on the Mac) needs none.
 - **`/tmp` on the workstation fills:** see What saves time; `ci/release.sh` stops before a step that has no room.
