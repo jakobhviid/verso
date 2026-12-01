@@ -72,10 +72,17 @@
 				<key>NSExtensionFileProviderActionActivationRule</key>
 				<string>fileproviderItems.@count == 1 AND SUBQUERY(fileproviderItems, $item, $item.userInfo.hasWebLink == YES).@count == 1</string>
 			</dict>
+			<dict>
+				<key>NSExtensionFileProviderActionIdentifier</key>
+				<string>dev.hviid.Verso.show-in-another-app</string>
+				<key>NSExtensionFileProviderActionName</key>
+				<string>Show in Another App…</string>
+				<key>NSExtensionFileProviderActionActivationRule</key>
+				<string>fileproviderItems.@count == 1 AND SUBQUERY(fileproviderItems, $item, $item.userInfo.showInAnother == YES).@count == 1</string>
+			</dict>
 		</array>
 	</dict>
-	<!-- Verso Drive (ARCHITECTURE.md, "Verso on the Mac"): its App Group and Keychain group, the app's. Finder's Show in
-	     Another App... waits for the app's side of it (ROADMAP.md, "Verso on the Mac"). -->
+	<!-- Verso Drive (ARCHITECTURE.md, "Verso on the Mac"): its App Group and Keychain group, the app's. -->
 	<key>VersoAppGroup</key>
 	<string>$(VERSO_APP_GROUP)</string>
 	<key>VersoKeychainGroup</key>

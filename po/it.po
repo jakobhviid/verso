@@ -10,12 +10,12 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
-#: linux/verso-service/src/commands.rs:473
+#: linux/verso-service/src/commands.rs:504
 #: linux/verso-linux/src/daemon.rs:524
 msgid "Verso Drive is not mounted"
 msgstr "Verso Drive non è montato"
 
-#: linux/verso-service/src/commands.rs:473
+#: linux/verso-service/src/commands.rs:504
 #: linux/verso-linux/src/daemon.rs:524
 msgid "Switch it on in Verso's Preferences, then open the link again."
 msgstr "Attiva l’unità nelle Preferenze di Verso, poi apri di nuovo il link."
@@ -1011,4 +1011,8 @@ msgstr ""
 
 #: mac/Verso/Config/VersoDrive-Info.plist (NSExtensionFileProviderActionName)
 msgid "Show in Verso"
+msgstr ""
+
+#: mac/Verso/Config/VersoDrive-Info.plist (NSExtensionFileProviderActionName)
+msgid "Show in Another App…"
 msgstr ""

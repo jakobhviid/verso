@@ -37,6 +37,13 @@
 			<array><string>$(IMMICH_URL_SCHEME)</string></array>
 		</dict>
 		<dict>
+			<!-- Finder's Show in Another App...: Verso Drive's extension hands the request over by its token alone. -->
+			<key>CFBundleURLName</key>
+			<string>$(PRODUCT_BUNDLE_IDENTIFIER).action</string>
+			<key>CFBundleURLSchemes</key>
+			<array><string>$(PRODUCT_BUNDLE_IDENTIFIER)</string></array>
+		</dict>
+		<dict>
 			<!-- Crosslink: links from other Immich apps (https://jakob.hviid.phd/immich-crosslink/). -->
 			<key>CFBundleURLName</key>
 			<string>$(PRODUCT_BUNDLE_IDENTIFIER).crosslink</string>

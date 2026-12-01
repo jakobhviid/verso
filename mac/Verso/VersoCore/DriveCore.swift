@@ -35,6 +35,29 @@ public enum DriveCore {
     /// The server the drive keeps an account for; nil when it keeps none.
     public static var server: String? { Account.load()?.server }
 
+    /// Finder's Show in Another App…, which the extension handed to the app by a one-time token (`ActionRequest`): the
+    /// kind of the item it names and the item's crosslink, made here with the drive's account. Nil for a token that
+    /// names no fresh request (any page can open the app's scheme, so nothing else is acted on), or an item without a
+    /// link.
+    public static func showInRequest(token: String) async -> (kind: String, link: String, item: String)? {
+        guard let request = ActionRequest.take(token), let kind = itemKind(identifier: request.identifier),
+              let account = Account.load(),
+              let link = await itemCrosslink(server: account.server, credential: account.credential,
+                                             certificate: account.certificate, identifier: request.identifier) else { return nil }
+        return (kind, link, request.identifier)
+    }
+
+    /// Keep the apps Show in Another App… offers, each with the kinds of item it is offered on, for the extension to
+    /// mark the items Finder offers the action on (`OfferedApps`); true when they changed.
+    public static func keepOfferedApps(_ apps: [(bundleId: String, path: String, kinds: [String])]) -> Bool {
+        let offers = OfferedApps(apps: apps.map { OfferedApps.App(bundleId: $0.bundleId, path: $0.path, kinds: $0.kinds) })
+        guard offers != OfferedApps.load() else { return false }
+        return (try? offers.save()) != nil
+    }
+
+    /// Remove Show in requests no app took, as the app starts.
+    public static func removeStaleRequests() { ActionRequest.removeStale() }
+
     /// Keep the gallery's account for the drive: one sign-in serves both, as on Linux. One of `apiKey` and
     /// `sessionToken`; `certificate` is the one trusted for the server where the system does not trust its own.
     public static func keepAccount(server: String, apiKey: String?, sessionToken: String?, certificate: String?,

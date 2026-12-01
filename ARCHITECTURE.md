@@ -2863,17 +2863,19 @@ offer them, so the bridge's items carry `hasWebLink`, which is part of the item 
 actions' names up in the extension's own `Localizable.strings` ("Translations").
 - **Not chosen: handing the action to the app** (a file in the App Group and a Darwin notification): it would fail
   whenever the app is not running.
-- **Show in Another App… is not offered yet.** Its half in the extension is there (`Actions.swift`,
-  `mac/Shared/ActionRequest.swift` and `OfferedApps.swift`); the app's is not, so the action is left out of the
-  extension's Info.plist. The design: Finder's actions are declared in the Info.plist with fixed names, so a list that
-  changes cannot be one action per app, and the Mac takes the protocol's second way to offer Show in, one action for
-  every app that takes part: with one app offered for the item it sends straight to it, with several it asks which
-  in an alert (**Show in Which App?**). The app finds the apps (an extension may not ask Launch Services about other
-  apps' bundles from its sandbox) and writes what is offered to the App Group (`crosslink-apps.json`); the extension
+- **Show in Another App…** (`Actions.swift`, `mac/Shared/ActionRequest.swift` and `OfferedApps.swift`, and the
+  app's `FinderShowIn`): Finder's actions are declared in the Info.plist with fixed names, so a list that changes
+  cannot be one action per app, and the Mac takes the protocol's second way to offer Show in, one action for every app
+  that takes part: with one app offered for the item it sends straight to it, with several it asks which in an alert
+  (**Show in Which App?**). The app finds the apps (an extension may not ask Launch Services about other apps' bundles
+  from its sandbox), the same list as the window's Show In (`CrosslinkDirectory`, looked at as the app starts, when it
+  becomes active and when another app launches), and writes what is offered to the App Group (`crosslink-apps.json`),
+  as the switches in Settings leave it; when it changes the system reads the drive's items again, and the extension
   marks the items Finder offers the action on (`userInfo`, part of each item's version). An extension shows no
   interface, so the action writes the request (the item) into the App Group's `actions/` and opens the app's own URL
-  scheme with that request's one-time token alone; the app takes a request once, only while it is fresh, makes the
-  link itself from the item, and sends it only to an app offered for that item's kind.
+  scheme (its bundle identifier, declared in its Info.plist) with that request's one-time token alone; the app takes a
+  request once, only while it is fresh, makes the link itself from the item with the drive's account, and sends it only
+  to an app offered for that item's kind.
   - **Not chosen: a menu at the pointer,** popped up by the app once Finder's menu has closed: a menu opened from
     nothing, which macOS has no pattern for, taking focus from Finder with no window to show for it.
   - **Not chosen: an action per known app** (Show in Immich Gallery): only an app named in advance could have one.

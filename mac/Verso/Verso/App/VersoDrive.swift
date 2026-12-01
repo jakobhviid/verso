@@ -127,6 +127,17 @@ final class VersoDrive {
         }
     }
 
+    /// The system reads every item again, while the drive is on: what Finder offers on them changed (Show in Another
+    /// App…'s apps).
+    func reimportItems() async {
+        guard isOn else { return }
+        do {
+            try await NSFileProviderManager(for: domain)?.reimportItems(below: .rootContainer)
+        } catch {
+            log.info("Finder was not asked to read the items again: \(String(describing: error), privacy: .public)")
+        }
+    }
+
     /// One of the drive's settings changed in Settings: the extension follows it when the system lists everything
     /// again.
     func setPreference(_ key: String, to value: String) async {

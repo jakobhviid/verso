@@ -1,7 +1,9 @@
 import AppKit
+import os
 import UniformTypeIdentifiers
 import Observation
 import SwiftUI
+import VersoCore
 
 // Crosslink: Show in <app> for the other apps that take immich-crosslink links, Copy Immich Link, opening the links
 // they send, and the Immich crosslink switch in Settings. The links themselves are in App/Crosslink.swift.
@@ -82,6 +84,11 @@ final class CrosslinkDirectory {
                                                                 object: nil, queue: .main, using: refresh))
         observers.append(NSWorkspace.shared.notificationCenter.addObserver(forName: NSWorkspace.didLaunchApplicationNotification,
                                                                            object: nil, queue: .main, using: refresh))
+        // Immich Crosslink's switches in Settings change what Finder's Show in Another App… offers.
+        observers.append(NotificationCenter.default.addObserver(forName: UserDefaults.didChangeNotification, object: nil,
+                                                                queue: .main) { _ in
+            Task { @MainActor in FinderShowIn.keepOffers(CrosslinkDirectory.shared.participants) }
+        })
     }
 
     func refresh() {
@@ -107,6 +114,7 @@ final class CrosslinkDirectory {
         let sorted = found.sorted { $0.name.localizedStandardCompare($1.name) == .orderedAscending }
         if sorted != participants { participants = sorted }
         remember(sorted)
+        FinderShowIn.keepOffers(sorted)
     }
 
     /// Notes when each app was seen, and forgets one away for longer than `forgetAfter`, its switch with it.
@@ -143,6 +151,77 @@ final class CrosslinkDirectory {
     func offered(for kind: Crosslink.Kind, hidden stored: String) -> [CrosslinkParticipant] {
         let hidden = CrosslinkSettings.hidden(stored)
         return participants.filter { $0.kinds.contains(kind) && !hidden.contains($0.bundleID) }
+    }
+}
+
+/// Finder's Show in Another App… on an item of Verso Drive (ARCHITECTURE.md, "Verso Drive on the Mac", "Finder's
+/// actions"): the apps the gallery's own Show In offers, kept for the extension, which marks the items Finder offers the
+/// action on; and the request the extension hands over by a token, which sends the item's crosslink to the one app
+/// there is, or asks which of several. Any page can open the app's scheme, so only a fresh request the extension kept
+/// is acted on, and the link is made here from the item.
+@MainActor enum FinderShowIn {
+    private static let log = Logger(subsystem: "dev.hviid.Verso", category: "crosslink")
+    /// The app last chosen in Show in Which App?, whose button Return presses next time (the app's own state).
+    private static let lastChoiceKey = "crosslink.lastShowIn"
+
+    /// The apps found (`participants`, as the directory has them: not read through it, which may be making itself),
+    /// as the switches in Settings leave them, kept for the extension; when they changed, the system reads the drive's
+    /// items again, so Finder's action follows.
+    static func keepOffers(_ participants: [CrosslinkParticipant]) {
+        let stored = UserDefaults.standard.string(forKey: CrosslinkSettings.hiddenKey) ?? ""
+        let hidden = CrosslinkSettings.hidden(stored)
+        let apps = CrosslinkSettings.enabled ? participants.filter { !hidden.contains($0.bundleID) } : []
+        let offers = apps.map { (bundleId: $0.bundleID, path: $0.url.path, kinds: $0.kinds.map(\.rawValue).sorted()) }
+        guard DriveCore.keepOfferedApps(offers) else { return }
+        log.notice("Finder's Show in Another App… offers \(offers.count) apps: \(offers.map(\.bundleId).joined(separator: ", "), privacy: .public)")
+        Task { await VersoDrive.shared.reimportItems() }
+    }
+
+    static func perform(_ url: URL) {
+        guard let token = URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems?
+            .first(where: { $0.name == "token" })?.value else { return }
+        Task {
+            guard let request = await DriveCore.showInRequest(token: token), let kind = Crosslink.Kind(rawValue: request.kind) else {
+                return
+            }
+            // Read again: an app removed since Finder showed the action is not offered.
+            CrosslinkDirectory.shared.refresh()
+            let stored = UserDefaults.standard.string(forKey: CrosslinkSettings.hiddenKey) ?? ""
+            let apps = CrosslinkSettings.enabled ? CrosslinkDirectory.shared.offered(for: kind, hidden: stored) : []
+            guard !apps.isEmpty else {
+                CrosslinkReceiver.tell(String(localized: "No other app that takes part shows this."))
+                return
+            }
+            // In the app's own scheme, as its Show In sends: Verso Dev's links are its own.
+            let link = Crosslink.scheme + request.link.drop(while: { $0 != ":" })
+            guard apps.count > 1 else {
+                apps[0].send(link)
+                return
+            }
+            // A modal alert run inside a task would hold the main queue.
+            RunLoop.main.perform { MainActor.assumeIsolated { choose(among: apps, link: link) } }
+        }
+    }
+
+    /// Show in Which App?: a button for each app, by the name and icon the system gives it, and Cancel; Return presses
+    /// the app chosen last time. The link goes to the app clicked, alone.
+    private static func choose(among apps: [CrosslinkParticipant], link: String) {
+        NSApp.activate()
+        let alert = NSAlert()
+        alert.messageText = String(localized: "Show in Which App?")
+        for app in apps {
+            let button = alert.addButton(withTitle: app.name)
+            button.image = app.icon
+            button.imagePosition = .imageLeading
+            button.keyEquivalent = ""
+        }
+        alert.addButton(withTitle: String(localized: "Cancel")).keyEquivalent = "\u{1b}"
+        let last = UserDefaults.standard.string(forKey: lastChoiceKey)
+        alert.buttons[apps.firstIndex { $0.bundleID == last } ?? 0].keyEquivalent = "\r"
+        let index = alert.runModal().rawValue - NSApplication.ModalResponse.alertFirstButtonReturn.rawValue
+        guard apps.indices.contains(index) else { return }
+        UserDefaults.standard.set(apps[index].bundleID, forKey: lastChoiceKey)
+        apps[index].send(link)
     }
 }
 

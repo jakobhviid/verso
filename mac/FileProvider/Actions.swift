@@ -93,12 +93,12 @@ extension FileProviderExtension: NSFileProviderCustomAction {
             logger.error("the request was not kept for the app: \(String(describing: error), privacy: .public)")
             return error
         }
-        guard let appIdentifier = Bundle.main.bundleIdentifier?.replacingOccurrences(of: ".FileProvider", with: ""),
+        // The extension is the app's PlugIns/<extension>.appex; the app's scheme is its bundle identifier.
+        let app = Bundle.main.bundleURL.deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
+        guard let appIdentifier = Bundle(url: app)?.bundleIdentifier,
               let url = URL(string: "\(appIdentifier.lowercased())://action?token=\(token)") else {
             return NSFileProviderError(.noSuchItem)
         }
-        // The extension is the app's PlugIns/<extension>.appex.
-        let app = Bundle.main.bundleURL.deletingLastPathComponent().deletingLastPathComponent().deletingLastPathComponent()
         return await send(url, to: app)
     }
 

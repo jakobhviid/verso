@@ -491,6 +491,10 @@ part in Immich Crosslink, which shows it there: from Verso Drive's menu in Files
 - **The way back, in Finder:** on an item of Verso Drive with a web address, **Show in Verso** beside Open in Immich
   hands the item to Verso itself (its crosslink, in the app's own scheme), which shows it as a received link. One
   app, so this is no link between apps; other apps are reached through Immich Crosslink alone.
+- **Other apps, in Finder:** **Show in Another App…**, on an item one of them shows (those the window's Show In
+  offers, as its switches leave them): the item's crosslink goes to the one app there is, or, with several, Verso asks
+  **Show in Which App?**, a button for each app by its name and icon and **Cancel**, Return for the app chosen last.
+  An app removed since, or none left, is said in an alert.
 - **Which apps:** those whose desktop entry takes the scheme and announces draft 0.2 (`X-Immich-Crosslink-Version`)
   and the item's kind (`X-Immich-Crosslink-Shows`), less the participant asking (Files' menu leaves out Verso Drive,
   the window Verso Gallery, so each offers the other) and the ones switched off in the settings (`crosslink.hidden`).

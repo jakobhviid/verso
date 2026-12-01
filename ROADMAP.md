@@ -193,12 +193,6 @@ video bar stay the iPhone's (the Mac's floating video controls are its own nativ
 8. **The details under a photo settle at two stops,** the photo alone or the details at rest, once measured against
    Photos on the Mac; the maintainer finds the plain scroll fine, so it comes last.
 
-**First, the next time the Mac app is touched** (the maintainer's, after the first Mac release):
-1. **Finder's Show in Another App… reaching Verso's gallery,** the way back from Show In → Verso Drive: the extension
-   hands the item to the app at an address made from Immich Mount's extension name (`.FileProvider`, in
-   `mac/FileProvider/Actions.swift`), not Verso's (`.Drive`); the app neither takes that address nor handles the
-   request (Immich Mount's `ReceivedLinks` and `CrosslinkApps`, to port); and Verso's own gallery is to be offered
-   among the apps, as on Linux, where Files' menu offers Verso Gallery.
 **Next, with the maintainer at the Mac:** the library and the viewer as they look, the widget, the icons as macOS
 draws them, and the pages built after Linux's designs (ARCHITECTURE, "Verso on the Mac", "Pages after Linux's
 designs"), which build and pass the checks but nobody has looked at yet: a link's page and the photo picker, the Share
@@ -217,9 +211,8 @@ turns and mirrors).
 app, its location added with the gallery's account. Next:
 - the location as Finder shows it (its root and sections are served): browsing into the folders, opening,
   thumbnails, uploads (Immich Mount's Finder check, `lab/mac/check.sh` in its repository, shows what to check)
-- Finder's Show in Another App…, and the question about folders copied into Upload, as Immich Mount's app has them
-  (its SPEC.md, "In Finder": with several apps, **Show in Which App?**, a button for each and **Cancel**, Return for
-  the app chosen last, a list once there are more than six)
+- the question about folders copied into Upload, as Immich Mount's app has it (its SPEC.md, "In Finder"); and Show in
+  Which App? as a list once there are more than six apps, as Immich Mount's
 - unmounting that only unmounts, as on Linux: the location disconnected (`NSFileProviderManager.disconnect`) with the
   switch left on
 - starting at login while signed in, as Verso's service does on Linux, so changes keep reaching Finder
@@ -688,14 +681,14 @@ none, not there; *by design*, with the reason, where a group goes without it for
 | Assign Location | none | none | ✓ | ✓ |
 | Import | ✓ (a share extension to come) | *by design* | ✓ | ✓ |
 | Backing up, Free Up Space | ✓ | *by design* | *by design: the phone takes the photos* | *by design: the phone takes the photos* |
-| Verso Drive | ✓ (Files) | *by design: tvOS has no Files* | partial: Finder has no Show in | ✓ |
+| Verso Drive | ✓ (Files) | *by design: tvOS has no Files* | ✓ | ✓ |
 | Share, Copy, Save to Photos | ✓ | *by design* | ✓ | partial: no system share picker |
 | Notifications | ✓ | none | ✓ | ✓ |
 | Administration | ✓ | *by design* | ✓ | partial: users only shown, links to Immich |
 | App icon choice | ✓ | partial: Night waits (above, "Verso on the Apple TV") | ✓ | ✓ |
 | Widgets, Shortcuts, Control Center | partial: backing up's Live Activity | the Top Shelf | ✓ (eight widgets, three actions) | none |
 | Menu bar or top bar icon | *by design: iOS has neither* | none | ✓ | ✓ |
-| Immich Crosslink | *by design: iOS cannot target an app* | none | partial: not in Finder | ✓ |
+| Immich Crosslink | *by design: iOS cannot target an app* | none | ✓ | ✓ |
 | Sign-in | ✓ (OIDC, password, API key, the demo) | from the iPhone | ✓ | ✓ |
 | Updates | the App Store, TestFlight | the App Store, TestFlight | Sparkle | the rpm and deb tell; the rest update themselves |
 | Translations | English | English | Italian alone, from Immich Gallery | partial: the window in English |
@@ -706,7 +699,7 @@ The gaps within a group, not on purpose:
 - **Desktop, Linux behind the Mac:** widgets and Shortcuts (GNOME's counterpart, a Shell search provider, is parked),
   Administration's editors, a system share picker, Places' sort by last visit and window tabs ("Linux, to match the
   Mac").
-- **Desktop, the Mac behind Linux:** Show in from Finder, and Verso Drive's unmount without switching it off and its
+- **Desktop, the Mac behind Linux:** Verso Drive's unmount without switching it off and its
   start at login ("Verso on the Mac").
 - **Every app:** one set of translations for the window's texts (ARCHITECTURE.md, "Translations").
 
@@ -818,7 +811,7 @@ platform. SPEC.md, "Links to Immich", has the map; the protocol's test links
 2. **Show in Verso, from any app:** built on Linux (Verso Gallery and Verso Drive) and the Mac (Verso's window).
 3. **Show in other apps:** built on Linux. Left: for a second or so after the service starts, an item in a folder it
    has not listed yet gets no items; the desktop VMs' check of the settings' rows for the apps (Not found, Forget,
-   Learn More); on the Mac, Finder's Show in Another App… (M8, "Verso Drive").
+   Learn More). The Mac has Finder's Show in Another App… (SPEC.md, "Show in other apps").
 4. **Immich Gallery takes crosslinks** (upstream): merged into IGOLz/ImmichGallery (#47).
 
 ### Open, to settle on each desktop

@@ -1,4 +1,5 @@
 import SwiftUI
+import VersoCore
 
 struct MacWindowRoute: Codable, Hashable {
     static let tabbingIdentifier = "Verso.library"
@@ -96,6 +97,11 @@ final class MacIntegrationLifecycle: NSObject, NSApplicationDelegate {
 
     @objc private func handleURL(_ event: NSAppleEventDescriptor, reply: NSAppleEventDescriptor) {
         guard let text = event.paramDescriptor(forKeyword: keyDirectObject)?.stringValue else { return }
+        // Finder's Show in Another App…, which Verso Drive's extension hands over by a token in the app's own scheme.
+        if let own = Bundle.main.bundleIdentifier?.lowercased(), text.lowercased().hasPrefix(own + "://"), let url = URL(string: text) {
+            MainActor.assumeIsolated { FinderShowIn.perform(url) }
+            return
+        }
         // Crosslink: links from other Immich apps, read and checked when the app shows them.
         if text.lowercased().hasPrefix(Crosslink.scheme + ":") {
             MainActor.assumeIsolated { MacIntegrationRouter.shared.crosslinks.append(text) }
@@ -107,6 +113,8 @@ final class MacIntegrationLifecycle: NSObject, NSApplicationDelegate {
 
     func applicationDidFinishLaunching(_ notification: Notification) {
         MacSelectAll.install()
+        DriveCore.removeStaleRequests() // Finder's Show in Another App… requests no app took
+        _ = CrosslinkDirectory.shared // the other apps, found now, so Finder's Show in Another App… has them
         Updates.start()
         // A window opening after Quit Verso Gallery brings the Dock icon and the menus back.
         NotificationCenter.default.addObserver(self, selector: #selector(windowBecameKey(_:)),
