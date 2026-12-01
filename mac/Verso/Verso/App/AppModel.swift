@@ -239,7 +239,9 @@ final class AccountServices {
     /// Albums' other photos, links' photos and what the server's folders hold, for their cards.
     let albumPreviews = AlbumPreviews()
     let linkPreviews = LinkPreviews()
-    let folderPreviews = FolderPreviews()
+    let folderPreviews: FolderPreviews
+    /// The photos chosen as the server's folders' covers, kept in iCloud and on the device rather than on the server.
+    let folderCovers: FolderCovers
     /// When each place was last visited, for sorting Places.
     let placeVisits: PlaceVisits
     /// Verso's own notifications (the imports that ended), beside the server's in the bell.
@@ -259,6 +261,14 @@ final class AccountServices {
     var exploreTagsEnabled = false
     @ObservationIgnored private var exploreTagsLoaded = false
     @ObservationIgnored private var exploreTagsTask: Task<Void, Never>?
+
+    /// The server's folders, for Search to find by name, while the account shows Folders (Immich's own setting, which
+    /// shows the Folders page); read once here if Folders has not read them yet.
+    func searchableFolders() async -> ExploreFolderTree? {
+        guard explorePreferences?.folders?.enabled == true else { return nil }
+        if let tree = folderPreviews.tree { return tree }
+        return try? await folderPreviews.readTree(client: client)
+    }
 
     func loadExploreTags(refresh: Bool = false) async {
         if let task = exploreTagsTask { await task.value; if !refresh { return } }
@@ -287,6 +297,12 @@ final class AccountServices {
         self.placeVisits = PlaceVisits(account: client.apiURL.absoluteString + "|" + cacheUserID)
         self.versoNotifications = VersoNotifications(account: client.apiURL.absoluteString + "|" + cacheUserID)
         self.smartAlbums = SmartAlbums(userID: cacheUserID)
+        // A cover chosen here or on another device: the folder's cards show it at once.
+        let covers = FolderCovers(userID: cacheUserID)
+        let previews = FolderPreviews(cover: { covers.cover(of: $0) })
+        covers.changed = { [weak previews] paths in previews?.coversChanged(paths) }
+        self.folderCovers = covers
+        self.folderPreviews = previews
         self.sharing = SharingModel(client: client)
         self.pipeline = ImagePipeline(client: client)
         self.taggedPhotos = TaggedPhotos(client: client)

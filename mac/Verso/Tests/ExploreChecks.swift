@@ -47,6 +47,22 @@ import MapKit
         precondition(ExploreFolderNode.facts(subfolders: 1, items: nil) == "1 folder")
         precondition(ExploreFolderNode.facts(subfolders: 0, items: 1) == "1 item")
         precondition(ExploreFolderNode.facts(subfolders: 0, items: 0).isEmpty)
+        // View Options' order, at every level: Z to A turns the top's folders and each folder's subfolders round.
+        precondition(tree.roots(in: .nameReversed).map(\.id) == ["/data/videos", "/data/photos"])
+        precondition(photos.children(in: .nameReversed)!.map(\.name) == ["2025", "2024"])
+        precondition(photos.children(in: .name)!.map(\.name) == ["2024", "2025"])
+        precondition(FolderOrder(rawValue: "name-reversed") == .nameReversed && FolderOrder.key == "folders.order")
+        // Search finds folders by every word typed, any case, from the whole tree, those above the page's start too.
+        let named = ExploreFolderNode.tree(["/data/Trips/Rome 2024", "/data/Trips/Oslo 2025", "/data/Family/Rome visit"])
+        let rome = await named.matching("rome", limit: 5).map(\.id)
+        precondition(rome == ["/data/Family/Rome visit", "/data/Trips/Rome 2024"], "\(rome)")
+        let rome2024 = await named.matching("ROME 2024", limit: 5).map(\.id)
+        precondition(rome2024 == ["/data/Trips/Rome 2024"], "\(rome2024)")
+        let top = await named.matching("data", limit: 1).map(\.id)
+        precondition(top == ["/data"], "\(top)")
+        let nothing = await named.matching("  ", limit: 5)
+        precondition(nothing.isEmpty)
+        precondition(named.nodes["/data/Trips"]?.children?.count == 2)
         // The clusters are the shared core's (verso-core's `map`, tested there); the map is fitted to the photos with
         // MapKit here.
         let invalidMarkers = [ExploreMarker(id: "nan", lat: .nan, lon: 0), ExploreMarker(id: "infinity", lat: 0, lon: .infinity), ExploreMarker(id: "invalid", lat: 91, lon: 181)]

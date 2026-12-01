@@ -13,6 +13,8 @@ struct SearchView: View {
     @AppStorage(SmartAlbums.enabledKey) private var smartAlbumsOn = false
     /// Save as Smart Album's sheet: the search's rules, with a name to give them.
     @State private var savingSmart: SmartAlbumDraft?
+    /// The server's folders whose names hold the words searched for, the first twelve, as cards above the results.
+    @State private var folders: [ExploreFolderNode] = []
 
     var body: some View {
         VStack(spacing: 0) {
@@ -51,6 +53,19 @@ struct SearchView: View {
         }
         .onChange(of: text) { _, value in query.text = value }
         .onChange(of: query) { _, value in history.remember(value) }
+        .task(id: query.text) { await findFolders(query.text) }
+        // A folder's card above the results opens its page here, as on Folders.
+        .navigationDestination(for: ExploreFolderNode.self) { node in
+            ExploreFolderView(node: node)
+        }
+    }
+
+    /// The folders whose names hold the words, from the server's folders as Folders last read them, or read now.
+    private func findFolders(_ words: String) async {
+        guard !words.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty else { folders = []; return }
+        guard let tree = await session.services.searchableFolders() else { folders = []; return }
+        let found = await tree.matching(words, limit: 12)
+        if !Task.isCancelled { folders = found }
     }
 
     private func selectQuery(_ value: SearchQuery) {
@@ -146,6 +161,10 @@ struct SearchView: View {
             if query.mode == .context && session.features.smartSearch && !query.text.isEmpty && query.sort != .automatic {
                 Text("Showing up to the 500 most relevant smart search results, sorted by date.")
                     .font(.caption).foregroundStyle(.secondary).padding(.horizontal, 16).padding(.bottom, 8)
+            }
+            if !query.text.isEmpty && !folders.isEmpty {
+                SearchFolderCards(folders: folders)
+                    .padding(.horizontal, 16).padding(.bottom, 12)
             }
             Divider()
         }

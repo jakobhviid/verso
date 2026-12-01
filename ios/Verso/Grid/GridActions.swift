@@ -153,6 +153,7 @@ struct GridAssetIDs: Identifiable {
         context.showInAllPhotos = owned && one && archived == 0 && canShowInLibrary
         context.showInArchive = owned && one && archived == 1 && canShowInArchive
         context.albumCover = one && canChangeAlbumCover
+        context.folderCover = one && source.folderPath != nil
         context.stack = owned && immich.count > 1 && !locked
         context.removal = canRemove ? removalTitle : nil
         if canDelete(ids) {
@@ -282,6 +283,7 @@ struct GridAssetIDs: Identifiable {
         case .showInAllPhotos: if let id = ids.first { showInLibrary(id) }
         case .showInArchive: if let id = ids.first { showInArchive(id) }
         case .useAsAlbumCover: if let id = ids.first { useAsAlbumCover(id) }
+        case .useAsFolderCover: if let id = ids.first { useAsFolderCover(id) }
         case .stack: stack(ids)
         case .removeFromPage: requestRemoval(immichOnly(ids))
         case .delete: requestDelete(ids)
@@ -463,6 +465,13 @@ struct GridAssetIDs: Identifiable {
         session.albumActions.perform(session: session, albumID: albumID, reloadTimeline: false) {
             _ = try await session.client.updateAlbum(albumID, AlbumUpdate(albumThumbnailAssetId: id))
         }
+    }
+
+    /// The folder the grid shows, with the photo first on its cards, kept on the person's devices (FolderCovers).
+    func useAsFolderCover(_ id: String) {
+        guard let path = source.folderPath else { return }
+        endSelecting()
+        session.services.folderCovers.choose(id, for: path)
     }
 
     func stack(_ ids: [String]) {

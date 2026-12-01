@@ -35,6 +35,15 @@ struct AlbumSelectionMenu: View {
             .disabled(ids.count != 1 || session.albumActions.details[id]?.isOwner(session.user?.id) != true)
             if menuBarShortcuts { cover.keyboardShortcut("k", modifiers: [.command, .shift]) } else { cover } // Photos' Make Key Photo
         }
+        if let path = model?.source.folderPath {
+            // A folder's page holds the photos directly in it: one of them becomes its cards' first photo, kept on the
+            // person's devices (FolderCovers).
+            Button("Use as Folder Cover") {
+                guard let assetID = ids.first else { return }
+                session.services.folderCovers.choose(assetID, for: path)
+            }
+            .disabled(ids.count != 1)
+        }
     }
 }
 

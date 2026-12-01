@@ -62,6 +62,156 @@ final class FoldersAndTagsWalkTests: XCTestCase {
         keep("08 Library without tags", application)
     }
 
+    /// The folders' own walk, keeping a screenshot of each step: the cards of folders that hold folders with the folder's
+    /// sign in the corner, View Options' Name Z to A turning the cards round (and A to Z again at the end, as a fresh
+    /// install has it), a folder's photo made its cover from the photo's long press (Use as Folder Cover), its card
+    /// then showing it first, and the card's long press making it automatic again (Use Automatic Cover); then Search,
+    /// the folder's name typed showing it under Folders among the suggestions, and its card above the results. It reads
+    /// only, as the other walks do: the cover is kept on the device. On the lab's showcase server the folders are its
+    /// storage template's years and days.
+    @MainActor
+    func testFolderOrderCoverAndSearch() throws {
+        continueAfterFailure = true
+        let application = XCUIApplication()
+        let environment = ProcessInfo.processInfo.environment
+        if let server = environment["IMMICH_URL"], let key = environment["IMMICH_API_KEY"] {
+            application.launchArguments = ["-signInServer", server, "-signInAPIKey", key]
+        } else {
+            application.launchArguments = ["-signInServer", "https://demo.immich.app",
+                                           "-signInEmail", "demo@immich.app", "-signInPassword", "demo"]
+        }
+        application.launch()
+        XCTAssertTrue(application.buttons["Select"].waitForExistence(timeout: 45), "the Library shows once signed in")
+        let window = application.windows.firstMatch
+
+        application.tabBars.buttons["Collections"].firstMatch.tap()
+        settle()
+        let folders = application.buttons["Folders"].firstMatch
+        reveal(folders, in: window, waiting: 30)
+        folders.tap()
+        XCTAssertTrue(application.navigationBars["Folders"].waitForExistence(timeout: 30), "Folders opens")
+        XCTAssertTrue(firstCard(application) != nil, "Folders shows cards")
+        settle(4)
+        keep("11 Folders, A to Z, the sign on folders of folders", application)
+
+        // Z to A: the first card is another, later by name.
+        let first = firstCard(application)?.identifier ?? ""
+        chooseOrder("Name Z to A", application)
+        settle(3)
+        let reversed = firstCard(application)?.identifier ?? ""
+        keep("12 Folders, Z to A", application)
+        XCTAssertNotEqual(first, reversed, "Z to A turns the cards round")
+        XCTAssertEqual(reversed.localizedStandardCompare(first), .orderedDescending, "the last by name comes first")
+        chooseOrder("Name A to Z", application)
+        settle(3)
+        XCTAssertEqual(firstCard(application)?.identifier, first, "A to Z again")
+
+        // Down into the first folder that holds photos, through the folders of folders above it.
+        var opened: String?
+        for _ in 0..<4 {
+            guard let card = firstCard(application) else { break }
+            let path = String(card.identifier.dropFirst("folder:".count))
+            card.tap()
+            settle(4)
+            if firstPhoto(application) != nil { opened = path; break }
+        }
+        guard let folder = opened, let photo = firstPhoto(application) else {
+            XCTFail("a folder of photos opens")
+            return
+        }
+        keep("13 A folder's photos", application)
+
+        // Use as Folder Cover, from the photo's long press.
+        photo.press(forDuration: 1.2)
+        let useAsCover = application.buttons["Use as Folder Cover"].firstMatch
+        XCTAssertTrue(useAsCover.waitForExistence(timeout: 5), "a photo on a folder's page offers Use as Folder Cover")
+        keep("14 The photo's menu", application)
+        useAsCover.tap()
+        settle(2)
+
+        // Back on the cards: the folder's card shows the photo first, and its long press offers Use Automatic Cover.
+        application.navigationBars.buttons.element(boundBy: 0).tap()
+        settle(4)
+        let card = application.buttons.matching(identifier: "folder:" + folder).firstMatch
+        XCTAssertTrue(card.waitForExistence(timeout: 10), "the folder's card")
+        keep("15 The folder's card with its chosen cover", application)
+        card.press(forDuration: 1.2)
+        let automatic = application.buttons["Use Automatic Cover"].firstMatch
+        XCTAssertTrue(automatic.waitForExistence(timeout: 5), "a card with a chosen cover offers Use Automatic Cover")
+        keep("16 The card's menu", application)
+        automatic.tap()
+        settle(3)
+        keep("17 The folder's card with its newest photo again", application)
+        card.press(forDuration: 1.2)
+        XCTAssertFalse(application.buttons["Use Automatic Cover"].waitForExistence(timeout: 2),
+                       "a card with its automatic cover has no Use Automatic Cover")
+        application.windows.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.12)).tap()
+        settle()
+
+        // Search: the folder's name typed, it shows under Folders; searched, its card is above the results.
+        let name = URL(fileURLWithPath: folder).lastPathComponent
+        let searchTab = application.tabBars.buttons["Search"].firstMatch
+        for _ in 0..<6 where !searchTab.isHittable {
+            application.navigationBars.buttons.element(boundBy: 0).tap()
+            settle(1.5)
+        }
+        searchTab.tap()
+        settle()
+        let field = application.searchFields.firstMatch
+        XCTAssertTrue(field.waitForExistence(timeout: 10), "the search field")
+        field.tap()
+        field.typeText(name)
+        settle(3)
+        XCTAssertTrue(application.staticTexts["Folders"].waitForExistence(timeout: 10), "the suggestions have Folders")
+        XCTAssertTrue(application.buttons[name].firstMatch.exists, "the folder among them")
+        keep("18 Typing a folder's name", application)
+        field.typeText("\n")
+        settle(6)
+        let resultCard = application.buttons.matching(identifier: "folder:" + folder).firstMatch
+        XCTAssertTrue(resultCard.waitForExistence(timeout: 10), "the folder's card above the results")
+        keep("19 Results with the folder's card", application)
+        resultCard.tap()
+        settle(4)
+        XCTAssertNotNil(firstPhoto(application), "the card opens the folder's photos")
+        keep("20 The folder opened from Search", application)
+    }
+
+    /// The card at the top of the page, first in reading order; nil while none shows.
+    @MainActor
+    private func firstCard(_ application: XCUIApplication) -> XCUIElement? {
+        let deadline = Date().addingTimeInterval(15)
+        while Date() < deadline {
+            let cards = application.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'folder:'")).allElementsBoundByIndex
+                .filter { $0.isHittable }
+            if let card = cards.min(by: { ($0.frame.minY, $0.frame.minX) < ($1.frame.minY, $1.frame.minX) }) { return card }
+            Thread.sleep(forTimeInterval: 1)
+        }
+        return nil
+    }
+
+    /// The first photo of a grid shown; nil when the page shows none.
+    @MainActor
+    private func firstPhoto(_ application: XCUIApplication) -> XCUIElement? {
+        let photos = application.descendants(matching: .any).matching(NSPredicate(format: "identifier BEGINSWITH 'photo-'"))
+        guard photos.firstMatch.waitForExistence(timeout: 6) else { return nil }
+        return photos.allElementsBoundByIndex.filter { $0.isHittable }
+            .min(by: { ($0.frame.minY, $0.frame.minX) < ($1.frame.minY, $1.frame.minX) })
+    }
+
+    /// Folders' View Options: Sort By, then the order.
+    @MainActor
+    private func chooseOrder(_ order: String, _ application: XCUIApplication) {
+        application.navigationBars.buttons["View Options"].firstMatch.tap()
+        settle(1)
+        let sortBy = application.buttons["Sort By"].firstMatch
+        XCTAssertTrue(sortBy.waitForExistence(timeout: 5), "View Options offers Sort By")
+        sortBy.tap()
+        settle(1)
+        let choice = application.buttons[order].firstMatch
+        XCTAssertTrue(choice.waitForExistence(timeout: 5), "Sort By offers \(order)")
+        choice.tap()
+    }
+
     /// Scrolls a page until the element is on screen: up first, as Collections opens where it was left, then down.
     @MainActor
     private func reveal(_ element: XCUIElement, in window: XCUIElement, waiting: TimeInterval = 5) {

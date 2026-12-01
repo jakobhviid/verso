@@ -5,7 +5,7 @@
 import Foundation
 
 /// iCloud's key-value store on one device: what it holds, until `sync` brings another device's keys.
-@MainActor final class CloudStandIn: SmartAlbumsCloud {
+@MainActor final class CloudStandIn: KeyValueCloud {
     var values: [String: String] = [:]
     /// Off: no iCloud account, nothing kept or read.
     var signedIn = true

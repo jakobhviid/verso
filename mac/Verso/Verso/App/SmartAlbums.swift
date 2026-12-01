@@ -38,8 +38,9 @@ struct SmartAlbumDraft: Identifiable {
     }
 }
 
-/// Where smart albums sync between the person's devices: iCloud's key-value store, or a stand-in in the offline checks.
-@MainActor protocol SmartAlbumsCloud: AnyObject {
+/// Where smart albums and chosen folder covers (FolderCovers) sync between the person's devices: iCloud's key-value
+/// store, or a stand-in in the offline checks.
+@MainActor protocol KeyValueCloud: AnyObject {
     func string(_ key: String) -> String?
     func set(_ value: String, _ key: String)
     func remove(_ key: String)
@@ -51,7 +52,7 @@ struct SmartAlbumDraft: Identifiable {
 
 /// iCloud's key-value store, one for the Mac, the iPhone and the iPad (`com.apple.developer.ubiquity-kvstore-identifier`,
 /// the team's prefix and `dev.hviid.Verso`). Without iCloud it keeps nothing, and the defaults' copy is what shows.
-@MainActor final class ICloudKeyValues: SmartAlbumsCloud {
+@MainActor final class ICloudKeyValues: KeyValueCloud {
     private var observer: NSObjectProtocol?
 
     func string(_ key: String) -> String? { NSUbiquitousKeyValueStore.default.string(forKey: key) }
@@ -75,13 +76,23 @@ struct SmartAlbumDraft: Identifiable {
 }
 
 /// No iCloud: Verso Dev, a Debug build, is signed without the entitlement (Config/VersoDev.entitlements), so any team's
-/// profile signs it, and keeps its smart albums in the defaults alone; syncing is checked with TestFlight's builds.
-@MainActor final class NoCloud: SmartAlbumsCloud {
+/// profile signs it, and keeps its smart albums and folder covers in the defaults alone; syncing is checked with
+/// TestFlight's builds.
+@MainActor final class NoCloud: KeyValueCloud {
     func string(_ key: String) -> String? { nil }
     func set(_ value: String, _ key: String) {}
     func remove(_ key: String) {}
     func keys(withPrefix prefix: String) -> [String] { [] }
     func watch(_ changed: @escaping @MainActor @Sendable () -> Void) {}
+}
+
+/// The device's key-value cloud: iCloud in a release, none in Verso Dev (NoCloud).
+@MainActor func deviceKeyValueCloud() -> KeyValueCloud {
+    #if DEBUG
+    NoCloud()
+    #else
+    ICloudKeyValues()
+    #endif
 }
 
 /// The account's smart albums (ARCHITECTURE.md, "Smart albums"), in name order. Immich has no place for such a rule, so
@@ -112,23 +123,14 @@ final class SmartAlbums {
     @ObservationIgnored private let cloudPrefix: String
     /// The albums shown, in the form the core and the defaults keep them.
     @ObservationIgnored private var stored = ""
-    @ObservationIgnored private let cloud: SmartAlbumsCloud
+    @ObservationIgnored private let cloud: KeyValueCloud
     @ObservationIgnored private let defaults: UserDefaults
     @ObservationIgnored private var coverQueries: [String: SearchQuery] = [:]
 
-    /// iCloud in a release, none in Verso Dev (NoCloud).
-    private static var deviceCloud: SmartAlbumsCloud {
-        #if DEBUG
-        NoCloud()
-        #else
-        ICloudKeyValues()
-        #endif
-    }
-
-    init(userID: String, cloud: SmartAlbumsCloud? = nil, defaults: UserDefaults = .standard) {
+    init(userID: String, cloud: KeyValueCloud? = nil, defaults: UserDefaults = .standard) {
         key = userID.isEmpty ? "" : smartAlbumsKey(userId: userID)
         cloudPrefix = "sa." + SHA256.hash(data: Data(key.utf8)).prefix(8).map { String(format: "%02x", $0) }.joined() + "."
-        self.cloud = cloud ?? Self.deviceCloud
+        self.cloud = cloud ?? deviceKeyValueCloud()
         self.defaults = defaults
         guard !key.isEmpty else { return }
         self.cloud.watch { [weak self] in self?.cloudChanged() }

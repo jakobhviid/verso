@@ -494,7 +494,10 @@ sections, the pages, the viewer's info), drawn with each platform's own toolkit:
   A folder that holds folders has, in the corner where an album shows how far it reaches, a folder's sign on dark glass
   (`folder` on the Mac, the iPhone and the iPad; `folder-symbolic` on Linux), so a card that opens more cards is told
   from one that opens photos at a glance.
-  On the Mac a folder's subfolders are cards under its name and path, above its photos.
+  On the Mac a folder's subfolders are cards under its name and path, above its photos. Search shows the folders that
+  match under Folders: on the Mac in a list under the search field while typing, as Photos lists what matches, each
+  folder's sign, its name and its path dimmed, the one the arrows chose in the accent colour; on the iPhone and the
+  iPad as chips with the folder's sign among the suggestions; and above a search's results as a row of their cards.
 - **A smart album is an album's card with a sign of its own** (SPEC.md, "Smart albums"), first on the Albums page under
   Smart Albums: the first photo its search finds large beside the next two (or the first alone, or the sign while
   there is none), on the fade at their foot its name and what it looks for in a line ("“dog” · Denmark · Favorites"),

@@ -2,11 +2,11 @@
 // selection's bar, and the viewer's "..." (ROADMAP.md, M10). It is built from Photos' own long-press menu on iOS 26, in
 // its order: a row of three quick actions along the top (Copy, Save to Photos, Hide), the common pair (Share,
 // Favorite), the submenus, which open in place as iOS 26's submenus in a context menu do (Add To, Move To, Adjust Info),
-// what only this page offers (Show in All Photos or Show in Archive, Use as Album Cover, Stack, Remove from Album), and
-// Delete alone, in red, at the bottom. Where a photo lives goes by the photo, not the page: an archived photo in an
-// album or a search has Show in Archive and Move To the Library, the others Show in All Photos and Move To the Archive,
-// as Photos' Move To offers the other library; a selection of both is offered both, and each photo moves only where it
-// is not already.
+// what only this page offers (Show in All Photos or Show in Archive, Use as Album Cover or Use as Folder Cover, Stack,
+// Remove from Album), and Delete alone, in red, at the bottom. Where a photo lives goes by the photo, not the page: an
+// archived photo in an album or a search has Show in Archive and Move To the Library, the others Show in All Photos and
+// Move To the Archive, as Photos' Move To offers the other library; a selection of both is offered both, and each photo
+// moves only where it is not already.
 //
 // Each action shows once, and one that does not apply is left out rather than dimmed: someone else's photo has no
 // Hide, Move To, Adjust Info, Favorite or Delete; Recently Deleted has Restore and Delete Permanently alone; a photo
@@ -55,6 +55,8 @@ enum PhotoAction {
     /// One to five stars, or none.
     case rate(Int?)
     case showInAllPhotos, showInArchive, useAsAlbumCover, stack
+    /// The folder the page shows takes the photo as its cards' first (FolderCovers).
+    case useAsFolderCover
     /// Out of the album, link or memory the page shows.
     case removeFromPage
     case delete, restore
@@ -104,6 +106,8 @@ struct PhotoActionsContext {
     /// The Archive at the photo, for an archived photo shown on another page.
     var showInArchive = false
     var albumCover = false
+    /// A photo on a folder's page, which holds the photos directly in it.
+    var folderCover = false
     var stack = false
     /// "Remove from Album", "Remove from Link" or "Remove from Memory", where the page lets the account.
     var removal: String?
@@ -113,7 +117,7 @@ struct PhotoActionsContext {
     /// Whether the menu has anything to offer here.
     var isEmpty: Bool {
         !(showsRestore || quickCount > 0 || showsShare || showsFavorite || showsAddTo || moveTo || showsAdjustInfo
-            || showInAllPhotos || showInArchive || albumCover || stack || removal != nil || showsDelete)
+            || showInAllPhotos || showInArchive || albumCover || folderCover || stack || removal != nil || showsDelete)
     }
 
     // MARK: What shows here
@@ -182,6 +186,9 @@ struct PhotoActionsMenu<PageItems: View>: View {
             }
             if context.albumCover {
                 Button("Use as Album Cover", systemImage: "photo.badge.checkmark") { perform(.useAsAlbumCover) }
+            }
+            if context.folderCover {
+                Button("Use as Folder Cover", systemImage: "photo.badge.checkmark") { perform(.useAsFolderCover) }
             }
             if context.stack {
                 Button("Stack", systemImage: "square.stack.3d.up") { perform(.stack) }

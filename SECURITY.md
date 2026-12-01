@@ -73,6 +73,10 @@ Problems in the Immich server itself belong to the Immich project:
   store, which Apple keeps with your iCloud account and brings to your other Apple devices signed in to it. They stay
   after signing out, as recent searches do, and deleting a smart album deletes it from both. They are never sent to
   your Immich server.
+- **Chosen folder covers,** once you choose one (Use as Folder Cover): each folder's path on the server and the Immich
+  id of the photo chosen for it, never the photo. On Linux in `~/.config/verso/gallery.json`; on the Mac, the iPhone
+  and the iPad in the app's defaults and in iCloud's key-value store, as smart albums are. Use Automatic Cover deletes
+  the folder's. They are never sent to your Immich server.
 - **AI agents' access,** off until you switch it on (Let AI Agents Use Verso, in Preferences, AI, on Linux and
   Settings, AI, on the Mac): while it is on, a program you run on the same computer may use Verso's window as you do,
   through `verso --mcp` (SPEC.md, "Verso for AI agents"), on a socket only your own processes can open (on Linux in

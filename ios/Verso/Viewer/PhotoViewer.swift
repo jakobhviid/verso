@@ -454,6 +454,7 @@ struct PhotoViewer: View {
         case .showInAllPhotos: showInLibrary()
         case .showInArchive: showInArchive()
         case .useAsAlbumCover: useAsAlbumCover(id)
+        case .useAsFolderCover: if let path = model.source.folderPath { session.services.folderCovers.choose(id, for: path) }
         case .removeFromPage: if let albumID = model.source.albumID { removeFromAlbum(albumID) }
         // The viewer's bar holds them; the menu leaves them to it.
         case .share, .favorite, .delete, .restore, .stack: break

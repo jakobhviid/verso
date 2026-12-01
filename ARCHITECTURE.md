@@ -1026,12 +1026,27 @@ the iPad (the Apple TV has no Folders), from one tree and one rule for a card's 
   at most 64 bytes), so two devices choosing covers for two folders never write each other's away. A folder renamed on
   the server is a new path, with the automatic cover. Not chosen: keeping it on the server as a tag or an album, which
   Immich's own apps would show as one.
+  - **On the Apple devices** `FolderCovers` keeps them as `SmartAlbums` keeps smart albums, with the same cloud (a
+    `KeyValueCloud`: iCloud in a release, `NoCloud` in Verso Dev), a copy of them all in the defaults
+    (`folderCovers.<user id>`), a marker (`fc.<account>.kept`) so none left in iCloud reads as all made automatic again,
+    and a change from another device replacing the copy. The session keeps each folder's photos as read
+    (`FolderPreviews`), so a cover chosen, or made automatic again, here or on another device, sums the folder up anew
+    from them, and every card on screen that shows it changes at once, without reading the folder again.
 - **Search finds folders by name from the tree the Folders page has** (`FolderTree::matching`: every word typed in
-  the name, any case), so it costs no request beyond the one list of paths. On Linux the window keeps that list for
-  the session, and reads it for Search where the Folders page has not.
+  the name, any case), so it costs no request beyond the one list of paths.
+  - **On Linux** the window keeps that list for the session, and reads it for Search where the Folders page has not.
+  - **On the Apple devices** it reads that list once if Folders has not (`AccountServices.searchableFolders`), and only
+    while the account shows Folders (Immich's own setting, which shows the page), and matches away from the main actor,
+    as Immich's demo has some 26,000 folders. On the Mac the folders show while typing in a list under the search
+    field, as Photos' does, a window of its own that never takes the keyboard (`SearchSuggestionsPanel`),
+    so typing goes on in the field, whose arrows, Return and Escape move through the list; a folder chosen opens on
+    Folders. The iPhone and the iPad add Folders to their suggestions as chips, as Places and Tags are. Above a search's
+    results the cards are a row that scrolls sideways, so the photos stay near the top.
 - **The order is by name, A to Z or Z to A.** The tree is made in the order chosen, so a card's first subfolders, whose
-  photos it shows, are the first its page shows. Not chosen: by date, which would read every folder underneath before
-  a page could be ordered.
+  photos it shows, are the first its page shows; changing it makes the tree again from the paths already read. Not
+  chosen: by date, which would read every folder underneath before a page could be ordered. On the Mac a folder's page,
+  whose photos have no View Options of their own, has the order in its toolbar's View Options when it holds folders,
+  as the Folders page has.
 - **Opening a card:** on the Mac a folder's page is its photos under its name, its path and its subfolders' cards,
   which scroll away with it, as an album's header does. On Linux and the iPhone a folder with folders in it opens their
   cards, its own photos first as a card of their own (Photos in This Folder), and one without opens its photos.
@@ -2734,8 +2749,8 @@ when opened, eviction under storage pressure, the Finder sidebar and every file 
   extension's own files. **Shared through a Keychain access group:** the credential. The App Group is team-prefixed
   (`<team>.dev.hviid.Verso`), which needs no provisioning entry; `group.` names do. Both targets read the groups from
   their Info.plists (`VersoAppGroup`, `VersoKeychainGroup`). A free Personal Team provisions the App IDs, the App Group
-  and the Keychain group; the app's iCloud key-value store (smart albums), which needs the Apple Developer Program, is
-  in the release's entitlements alone (`Config/VersoDev.entitlements` is Verso Dev's).
+  and the Keychain group; the app's iCloud key-value store (smart albums, folder covers), which needs the Apple
+  Developer Program, is in the release's entitlements alone (`Config/VersoDev.entitlements` is Verso Dev's).
 
 **The app's side** (`VersoDrive.swift`, and `VersoCore/DriveCore.swift` over the bridge): off until switched on
 (`mount.enabled`, false by Verso's default; the bridge's `drive_switched_on`); switched on and signed in, it keeps the
@@ -2861,8 +2876,8 @@ skill).
 identity of its own from the Debug configuration (`dev.hviid.Verso.Dev`, with its App Group, Keychain group, URL
 schemes, settings and Finder location) and blue icons, so it runs beside an installed release, testing never signs the
 maintainer out, and a release never replaces it. It runs under a free Personal Team: it leaves out iCloud's key-value
-store (`Config/VersoDev.entitlements`), which needs the Apple Developer Program, and keeps its smart albums on the
-device. The location's folder is in
+store (`Config/VersoDev.entitlements`), which needs the Apple Developer Program, and keeps its smart albums and folder
+covers on the device. The location's folder is in
 `~/Library/CloudStorage`, named after the app and the drive (`VersoDev-Verso`); renaming the location moves the folder,
 and keeps its items and downloads.
 

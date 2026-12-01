@@ -721,8 +721,9 @@ Agreed with the maintainer; each item's detail is where it points.
 4. Verso's page, with its design (M9, step 7).
 5. Verso in the system's places, and the smaller gaps on the iPhone (M10).
 6. The walkthrough video (M10).
-7. Smart albums' iCloud (ARCHITECTURE.md, "Smart albums"): a smart album made on the Mac seen on an iPhone of the
-   same iCloud account, with TestFlight's builds (Verso Dev keeps its smart albums on the device).
+7. Smart albums' and folder covers' iCloud (ARCHITECTURE.md, "Smart albums" and "The server's folders"): a smart album
+   made and a folder's cover chosen on the Mac seen on an iPhone of the same iCloud account, with TestFlight's builds
+   (Verso Dev keeps them on the device).
 
 ## The full Immich API
 

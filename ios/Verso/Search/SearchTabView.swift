@@ -30,9 +30,12 @@ struct SearchTabView: View {
     @Environment(\.horizontalSizeClass) private var widthClass
     @Environment(LibraryChrome.self) private var chrome: LibraryChrome?
     @Environment(\.accountInTopBar) private var accountInTopBar
+    @Environment(\.pushRoute) private var pushRoute
     @AppStorage(SmartAlbums.enabledKey) private var smartAlbumsOn = false
     /// Save as Smart Album's sheet: the search's rules, with a name to give them.
     @State private var savingSmart: SmartAlbumDraft?
+    /// The server's folders whose names hold a search's words, the first twelve, as cards above its results.
+    @State private var resultFolders: [ExploreFolderNode] = []
 
     var body: some View {
         content
@@ -77,6 +80,15 @@ struct SearchTabView: View {
             }
             .task(id: session.user?.id) { history.load(session: session) }
             .task(id: session.services.reconnections) { await suggestions.load(session) }
+            .task(id: submitted?.text) { await findResultFolders(submitted?.text ?? "") }
+    }
+
+    /// The folders whose names hold a search's words (ARCHITECTURE.md, "The server's folders").
+    private func findResultFolders(_ words: String) async {
+        guard !words.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty,
+              let tree = await session.services.searchableFolders() else { resultFolders = []; return }
+        let found = await tree.matching(words, limit: 12)
+        if !Task.isCancelled { resultFolders = found }
     }
 
     // MARK: What shows
@@ -95,10 +107,12 @@ struct SearchTabView: View {
         }
     }
 
-    /// Over the results: the filters set, each to take off, and what a date order does to smart search.
+    /// Over the results: the filters set, each to take off, what a date order does to smart search, and the folders
+    /// whose names hold the words.
     private func resultsHeader(_ query: SearchQuery) -> AnyView? {
         let smartDateOrder = query.mode == .context && session.features.smartSearch && !query.text.isEmpty && query.sort != .automatic
-        guard !query.chips.isEmpty || smartDateOrder else { return nil }
+        let folders = query.text.isEmpty ? [] : resultFolders
+        guard !query.chips.isEmpty || smartDateOrder || !folders.isEmpty else { return nil }
         return AnyView(
             VStack(alignment: .leading, spacing: 8) {
                 if !query.chips.isEmpty {
@@ -109,6 +123,10 @@ struct SearchTabView: View {
                         .font(.caption)
                         .foregroundStyle(.secondary)
                         .padding(.horizontal, 16)
+                }
+                if !folders.isEmpty {
+                    SearchFolderCards(session: session, folders: folders, pushRoute: pushRoute)
+                        .padding(.vertical, 4)
                 }
             }
             .padding(.vertical, 8)

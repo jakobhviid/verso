@@ -17,6 +17,8 @@ final class SearchSuggestionsModel {
     private(set) var ratingsEnabled = false
     /// Whom a typed name found on the server, and the name; nil before any name.
     private(set) var found: (name: String, people: [Person])?
+    /// The server's folders whose names hold the words typed, the first five, and the words; nil before any words.
+    private(set) var folders: (words: String, folders: [ExploreFolderNode])?
 
     func load(_ session: LibrarySession) async {
         let client = session.client
@@ -47,6 +49,16 @@ final class SearchSuggestionsModel {
             if !error.isCancellation { session.handle(error) }
         }
     }
+
+    /// Finds the folders whose names hold the words typed (ARCHITECTURE.md, "The server's folders"), from the server's
+    /// folders as Folders last read them, or read once now.
+    func findFolders(_ words: String, session: LibrarySession) async {
+        let words = words.trimmingCharacters(in: .whitespacesAndNewlines)
+        guard !words.isEmpty else { folders = nil; return }
+        guard let tree = await session.services.searchableFolders(), !Task.isCancelled else { return }
+        let found = await tree.matching(words, limit: 5)
+        if !Task.isCancelled { folders = (words, found) }
+    }
 }
 
 struct SearchSuggestionsView: View {
@@ -75,6 +87,7 @@ struct SearchSuggestionsView: View {
         }
         .scrollDismissesKeyboard(.immediately)
         .task(id: typed) { await suggestions.find(typed, session: session) }
+        .task(id: typed) { await suggestions.findFolders(typed, session: session) }
     }
 
     // MARK: Before typing
@@ -157,6 +170,11 @@ struct SearchSuggestionsView: View {
                 chips { ForEach(tags.prefix(12)) { tagChip($0) } }
             }
         }
+        if let folders = suggestions.folders, folders.words == typed, !folders.folders.isEmpty {
+            section("Folders") {
+                chips { ForEach(folders.folders) { folderChip($0) } }
+            }
+        }
         let recent = history.entries.filter { entry in
             ([entry.text] + entry.chips).contains { $0.localizedCaseInsensitiveContains(typed) }
         }
@@ -202,6 +220,13 @@ struct SearchSuggestionsView: View {
     private func tagChip(_ tag: ExploreTag) -> some View {
         SearchChip(Text(verbatim: tag.value), systemImage: "tag") {
             pushRoute(.photos(.explore(.tag(tag.id)), title: tag.value))
+        }
+    }
+
+    /// A folder opens as on Folders: its subfolders' cards, or its photos.
+    private func folderChip(_ folder: ExploreFolderNode) -> some View {
+        SearchChip(Text(verbatim: folder.name), systemImage: "folder") {
+            pushRoute(CollectionsFolderCards.route(folder))
         }
     }
 

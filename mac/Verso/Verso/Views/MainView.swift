@@ -95,6 +95,14 @@ struct MainView: View {
         .onChange(of: session.sharing.receivedPartners.map(\.id)) { _, ids in
             if case .partner(let id) = selection, !ids.contains(id) { selection = .partners }
         }
+        // A folder chosen among the search field's suggestions opens on Folders, as its card there opens it.
+        .onChange(of: search.folderToOpen) { _, folder in
+            guard let folder else { return }
+            search.folderToOpen = nil
+            search.text = ""
+            navigation.show(.explore(.folders), opening: folder)
+            selection = .explore(.folders)
+        }
         .onChange(of: search.text) { _, text in
             if text.isEmpty, selection == .search { submittedSearch = "" }
         }

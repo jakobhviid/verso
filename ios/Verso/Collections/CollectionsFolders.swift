@@ -2,17 +2,18 @@
 // in the card sizes every card page shares (CardSize). The page opens past the folders that hold one folder alone and
 // names their path under its title. A folder with folders in it opens a page of their cards, its own photos first as a
 // card of their own; one without opens its photos (Route.photos). A card reads its folders' photos as it comes into view
-// (FolderPreviews, shared with the Mac).
+// (FolderPreviews, shared with the Mac), shows the cover chosen for it first (FolderCovers), and a folder's sign in its
+// corner when it holds folders. View Options orders the cards by name, A to Z or Z to A, at every level.
 
 import SwiftUI
 
 /// The folders the library's originals sit in, as Immich's Folders view has them.
 struct CollectionsFoldersPage: View {
     let session: LibrarySession
-    @State private var tree: ExploreFolderTree?
     @State private var error: String?
 
     var body: some View {
+        let tree = session.services.folderPreviews.tree
         Group {
             if let tree {
                 CollectionsFolderCards(session: session, nodes: tree.roots, folder: nil, refresh: { await load() })
@@ -30,23 +31,26 @@ struct CollectionsFoldersPage: View {
 
     private func load() async {
         do {
-            tree = ExploreFolderNode.tree(try await session.client.explorePaths())
+            try await session.services.folderPreviews.readTree(client: session.client)
             error = nil
         } catch is CancellationError {
         } catch {
             session.handle(error)
-            if tree == nil { self.error = error.localizedDescription }
+            if session.services.folderPreviews.tree == nil { self.error = error.localizedDescription }
         }
     }
 }
 
-/// A folder's cards: its own photos first where it holds any, then its subfolders; the top's folders for none.
+/// A folder's cards: its own photos first where it holds any, then its subfolders in the order View Options chose; the
+/// top's folders for none.
 struct CollectionsFolderCards: View {
     let session: LibrarySession
+    /// The folders, by name from A to Z.
     let nodes: [ExploreFolderNode]
     let folder: ExploreFolderNode?
     var refresh: (() async -> Void)? = nil
     @AppStorage(CardSize.key) private var cardSize = 0
+    @AppStorage(FolderOrder.key) private var order = FolderOrder.name
     @Environment(\.horizontalSizeClass) private var horizontalSizeClass
     @Environment(\.pushRoute) private var pushRoute
     @State private var page = CardPageWidth()
@@ -57,6 +61,7 @@ struct CollectionsFolderCards: View {
     var body: some View {
         let own = folder.flatMap { $0.hasPhotos ? $0 : nil }
         let first = own == nil ? 0 : 1
+        let nodes = order == .nameReversed ? nodes.reversed() : nodes
         CardGrid(
             sections: [CardGridSection(id: "folders", count: first + nodes.count)],
             card: { _, item, _ in
@@ -77,6 +82,12 @@ struct CollectionsFolderCards: View {
             ToolbarItem(placement: .topBarTrailing) {
                 Menu {
                     CardZoomControls(size: $cardSize, ladder: Self.ladder, page: cardPage)
+                    Picker(selection: $order) {
+                        ForEach(FolderOrder.allCases) { Text($0.title).tag($0) }
+                    } label: {
+                        Label("Sort By", systemImage: "arrow.up.arrow.down")
+                    }
+                    .pickerStyle(.menu)
                 } label: {
                     Label("View Options", systemImage: "line.3.horizontal.decrease")
                 }
@@ -96,8 +107,10 @@ struct CollectionsFolderCards: View {
 }
 
 /// A folder as a card, as an album's (AlbumCard): its newest photo large beside two more, from its own photos or its
-/// first subfolders' (`ExploreFolderNode.coverFrom`), a folder's symbol until they are read; on a fade at their foot its
-/// name and how many folders and items it holds. `ownPhotos` makes it the card of the folder's own photos, titled so.
+/// first subfolders' (`ExploreFolderNode.coverFrom`), the cover chosen for it first, a folder's symbol until they are
+/// read; on a fade at their foot its name and how many folders and items it holds; a folder's sign in the corner when it
+/// holds folders, where a smart album shows its gear. `ownPhotos` makes it the card of the folder's own photos, titled
+/// so. Its long press offers Use Automatic Cover once a cover is chosen for the folder.
 struct CollectionsFolderCard: View {
     let session: LibrarySession
     let node: ExploreFolderNode
@@ -105,18 +118,37 @@ struct CollectionsFolderCard: View {
 
     var body: some View {
         let previews = session.services.folderPreviews
+        let covers = session.services.folderCovers
         let coverFrom = ownPhotos ? [node.id] : node.coverFrom
         let items = node.hasPhotos ? previews.contents(of: node.id).map { Int($0.count) } : nil
         let facts = ExploreFolderNode.facts(subfolders: ownPhotos ? 0 : node.children?.count ?? 0, items: items)
         let title = ownPhotos ? String(localized: "Photos in This Folder") : node.name
+        let holdsFolders = !ownPhotos && node.children != nil
         photos(previews.photos(from: coverFrom))
             .aspectRatio(1.3, contentMode: .fit)
             .overlay(alignment: .bottom) { foot(title: title, facts: facts) }
             .clipShape(.rect(cornerRadius: 12, style: .continuous))
+            .overlay(alignment: .topTrailing) {
+                if holdsFolders {
+                    Image(systemName: "folder.fill")
+                        .font(.caption.weight(.semibold))
+                        .foregroundStyle(.white)
+                        .frame(width: 26, height: 26)
+                        .background(.black.opacity(0.45), in: Circle())
+                        .padding(8)
+                }
+            }
             .contentShape(.rect(cornerRadius: 12, style: .continuous))
+            .contextMenu {
+                if covers.cover(of: node.id) != nil {
+                    Button("Use Automatic Cover", systemImage: "photo.on.rectangle") { covers.useAutomatic(for: node.id) }
+                }
+            }
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(Text(verbatim: title))
             .accessibilityValue(Text(verbatim: facts))
+            // For UI tests, which find a folder's card by its path; VoiceOver does not read it.
+            .accessibilityIdentifier((ownPhotos ? "folderPhotos:" : "folder:") + node.id)
             .task(id: coverFrom) {
                 await previews.read(coverFrom, client: session.client)
             }
@@ -156,5 +188,38 @@ struct CollectionsFolderCard: View {
         .padding(.top, 28)
         .padding(.bottom, 10)
         .background(LinearGradient(colors: [.clear, .black.opacity(0.62)], startPoint: .top, endPoint: .bottom))
+    }
+}
+
+/// The folders whose names hold the words searched for (ARCHITECTURE.md, "The server's folders"), as Folders' cards in a
+/// row above a search's results, under the heading Folders; each opens as on Folders. The grid's header has no
+/// environment of the page's, so the page hands its `pushRoute` over.
+struct SearchFolderCards: View {
+    let session: LibrarySession
+    let folders: [ExploreFolderNode]
+    let pushRoute: PushRoute
+    /// A card's width; its height follows from the cards' shape.
+    private static let width: CGFloat = 200
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 10) {
+            Text("Folders")
+                .font(.title3.bold())
+                .accessibilityAddTraits(.isHeader)
+                .padding(.horizontal, 16)
+            ScrollView(.horizontal) {
+                LazyHStack(spacing: 12) {
+                    ForEach(folders) { node in
+                        CollectionsFolderCard(session: session, node: node)
+                            .frame(width: Self.width)
+                            .cardOpens { pushRoute(CollectionsFolderCards.route(node)) }
+                    }
+                }
+            }
+            // As tall as a card: a sideways scroll view would otherwise take all the height the header is offered.
+            .frame(height: Self.width / 1.3)
+            .contentMargins(.horizontal, 16, for: .scrollContent)
+            .scrollIndicators(.hidden)
+        }
     }
 }

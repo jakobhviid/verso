@@ -40,6 +40,15 @@ import SwiftUI
         reset()
     }
 
+    /// A page shown from its start with `value` opened on it, as a folder Search suggests opens on Folders.
+    func show<Value: Hashable>(_ item: SidebarItem, opening value: Value) {
+        links.invalidate()
+        self.item = item
+        paths = [:]
+        linkPages += 1
+        push(value)
+    }
+
     /// Crosslink: a link shows a page from its start, staying current.
     func linkShow(_ item: SidebarItem) {
         self.item = item
