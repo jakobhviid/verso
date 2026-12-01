@@ -1,7 +1,7 @@
 // The photo grid's pinch between zoom levels, recorded to set beside Photos' (PhotosReferenceTests.testGridPinchSteps):
-// the Library on Immich's demo, read only, pinched slowly and quickly, in and out, each step marked for the recording;
-// the photo under the fingers stays under them, and the grid is left at the zoom level it was at, which the other walks
-// keep.
+// the Library on Immich's demo, read only, or on a lab server where the run's environment names one (IMMICH_URL and
+// IMMICH_API_KEY), pinched slowly and quickly, in and out, each step marked for the recording; the photo under the
+// fingers stays under them, and the grid is left at the zoom level it was at, which the other walks keep.
 //   ios/tools/live/record.sh GridPinchWalkTests
 
 import XCTest
@@ -14,8 +14,14 @@ final class GridPinchWalkTests: XCTestCase {
     @MainActor
     func testPinches() throws {
         let application = XCUIApplication()
-        application.launchArguments = ["-signInServer", "https://demo.immich.app",
-                                       "-signInEmail", "demo@immich.app", "-signInPassword", "demo"]
+        let environment = ProcessInfo.processInfo.environment
+        if let server = environment["IMMICH_URL"], let key = environment["IMMICH_API_KEY"] {
+            // A lab server from the run's environment instead, as LiveWalkTests signs in.
+            application.launchEnvironment = ["VERSO_SIGN_IN_SERVER": server, "VERSO_SIGN_IN_API_KEY": key]
+        } else {
+            application.launchArguments = ["-signInServer", "https://demo.immich.app",
+                                           "-signInEmail", "demo@immich.app", "-signInPassword", "demo"]
+        }
         application.launch()
         let tiles = application.descendants(matching: .any).matching(NSPredicate(format: "identifier BEGINSWITH 'photo-'"))
         XCTAssertTrue(tiles.firstMatch.waitForExistence(timeout: 45), "the Library's photos show once signed in")

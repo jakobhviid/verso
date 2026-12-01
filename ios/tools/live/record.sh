@@ -24,7 +24,7 @@ out=${TMPDIR:-/tmp}/verso-recordings/$run
 
 rsync -a -e "ssh ${ssh_options[*]}" --exclude /target/ --exclude /mac/build/ --exclude /ios/build/ \
   --exclude /mac/Verso/build/ --exclude '*.xcodeproj/' --exclude '.env*.local' --exclude __pycache__ \
-  --exclude '/lab/**/evidence/' --exclude '/lab/**/screenshots/' --exclude '/lab/**/cache/' \
+  --exclude '/lab/**/evidence/' --exclude '/lab/**/screenshots/' --exclude '/lab/**/cache/' --exclude /.claude/worktrees/ \
   "$repo/" "$host:Developer/Private/verso/" || exit 1
 
 url='' key=''
