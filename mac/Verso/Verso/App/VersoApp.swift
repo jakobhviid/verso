@@ -17,6 +17,7 @@ struct VersoApp: App {
 
     init() {
         ToolbarRepair.run() // before a window shows its toolbar
+        GridLooks.keepFromBefore() // before a grid shows: an install from before keeps its months and newest end
         CoreTransport.install() // the endpoint calls through the shared Rust core
         MacTransferCache.prune() // MacIntegration
         SharingTemporaryFiles.sweep() // Sharing
@@ -284,6 +285,7 @@ struct AppCommands: Commands {
     @AppStorage(GridMetrics.aspectRatioKey) private var aspectRatio = false
     @AppStorage("showInspector") private var showInspector = false
     @AppStorage(TimelineRail.shownKey) private var showsDateScroller = true
+    @AppStorage(GridMonthHeadings.storageKey) private var monthHeadings = false
 
     private var overviewShown: Bool { libraryMode.map { $0.wrappedValue != .all } ?? false }
 
@@ -364,6 +366,7 @@ struct AppCommands: Commands {
                 .keyboardShortcut("-", modifiers: .command)
                 .disabled(grid?.viewerID != nil && photoZoom == nil || cards != nil && cards?.smaller == nil)
             Button(aspectRatio ? "Show Square Photos" : "Show Aspect Ratio") { aspectRatio.toggle() }
+            Button(monthHeadings ? "Hide Month Headings" : "Show Month Headings") { monthHeadings.toggle() }
             Button(showsDateScroller ? "Hide Date Scroller" : "Show Date Scroller") { showsDateScroller.toggle() }
             Divider()
             Button("Refresh") {

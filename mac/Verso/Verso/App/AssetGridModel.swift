@@ -42,7 +42,7 @@ enum GridSource: Hashable {
                                                                                       stacked: true, coordinates: true))
         case .favorites: CoreTimeline(source: .favorites, settings: .stacked)
         case .archive: CoreTimeline(source: .archive, settings: .stacked)
-        case .trash: CoreTimeline(source: .trash, settings: .stacked)
+        case .trash: CoreTimeline(source: .trash, settings: Self.trashSettings)
         case .locked: CoreTimeline(source: .locked, settings: .stacked)
         case .album(let id): CoreTimeline(source: .album(id: id), settings: .stacked)
         case .partner(let id): CoreTimeline(source: .partner(userId: id), settings: .stacked) // Sharing
@@ -56,6 +56,24 @@ enum GridSource: Hashable {
 }
 
 extension GridSource {
+    /// Recently Deleted has no view options; on the Mac it reads its photos in the order that puts its newest at the end
+    /// Newest at the Bottom or at the Top chooses, as the pages with view options do (GridArrangement).
+    static var trashSettings: TimelineSettings {
+        #if os(macOS)
+        TimelineSettings(favoritesOnly: false, oldestFirst: GridNewestEnd.kept() == .bottom, byDateAdded: false, stacked: true,
+                         coordinates: false)
+        #else
+        .stacked
+        #endif
+    }
+
+    /// The page opens at its newest photos, at the end Newest at the Bottom or at the Top puts them: the pages with view
+    /// options that do (GridPage), and Recently Deleted.
+    var opensAtNewest: Bool {
+        if case .trash = self { return true }
+        return gridPage?.opensAtNewest ?? false
+    }
+
     /// The server's folder the grid shows, whose photos are all directly in it.
     var folderPath: String? { if case .explore(.folder(let path)) = self { path } else { nil } }
 
@@ -308,11 +326,19 @@ final class AssetGridModel {
 
     // MARK: Loading
 
+    /// Recently Deleted's order as last read, which Newest at the Bottom or at the Top changes on the Mac.
+    @ObservationIgnored private var loadedTrashSettings: TimelineSettings?
+
+    private var readingOrderChanged: Bool {
+        guard case .trash = source else { return false }
+        return loadedTrashSettings != GridSource.trashSettings
+    }
+
     func loadIfNeeded() async {
         if let loadTask { await loadTask.value }
         // View options changed while this grid was off screen.
         let arrangementChanged = arrangement != source.gridPage.map { GridArrangement(page: $0) }
-        guard state == .idle || isStale || arrangementChanged else { return }
+        guard state == .idle || isStale || arrangementChanged || readingOrderChanged else { return }
         await reload()
     }
 
@@ -373,6 +399,7 @@ final class AssetGridModel {
         checkingLocations = false
         if sections.isEmpty { state = .loading }
         arrangement = source.gridPage.map { GridArrangement(page: $0) }
+        loadedTrashSettings = GridSource.trashSettings
         do {
             if let timeline, !searchesTimeline {
                 var buckets = try await session.client.timeBuckets(timeline)
@@ -724,6 +751,8 @@ final class AssetGridModel {
     @ObservationIgnored private var keyboardMoveGeneration = UUID()
     /// How many items a row of the grid holds, set by the grid from its width.
     @ObservationIgnored var columns = 1
+    /// Whether the grid runs its months on in the same rows (Month Headings off), set by the grid, for up and down.
+    @ObservationIgnored var monthsRunOn = false
     /// The item the arrow keys reached, for the grid to scroll to.
     var keyboardScrollTarget: String?
     /// Whether a page header above the photos (an album's, a person's) is in view: while it is, it names the page
@@ -774,13 +803,16 @@ final class AssetGridModel {
         keyboardScrollTarget = id
     }
 
-    /// The item one step away: across months for left and right, by row for up and down. Each month starts a new
-    /// row, so moving down from its last row goes to the same column of the next month's first row.
+    /// The item one step away: across months for left and right, by row for up and down. With Month Headings each month
+    /// starts a new row, so moving down from its last row goes to the same column of the next month's first row;
+    /// without, the months share rows, and a row up or down is as many photos back or on.
     private func target(from id: String, _ direction: Move) async -> String? {
         let generation = loadGeneration
         switch direction {
         case .left: return await neighbor(of: id, delta: -1)?.id
         case .right: return await neighbor(of: id, delta: 1)?.id
+        case .up, .down where monthsRunOn:
+            return await rowNeighbor(of: id, down: direction == .down)
         case .up, .down:
             guard let pos = index[id] else { return nil }
             let width = max(1, columns), column = pos.item % width
@@ -821,6 +853,40 @@ final class AssetGridModel {
             }
             return nil
         }
+    }
+
+    /// Where months run on: the photo a row up or down, as many photos back or on as a row holds, its month read first
+    /// if need be. Down from the row above a shorter last row goes to the last photo, as Finder does.
+    private func rowNeighbor(of id: String, down: Bool) async -> String? {
+        let generation = loadGeneration
+        guard let pos = index[id] else { return nil }
+        let width = max(1, columns)
+        let counts = sections.map(shownCount)
+        let total = counts.reduce(0, +)
+        let here = counts[..<pos.section].reduce(0, +) + pos.item
+        var wanted = here + (down ? width : -width)
+        if down, wanted >= total {
+            guard here / width < (total - 1) / width else { return nil }
+            wanted = total - 1
+        }
+        guard wanted >= 0 else { return nil }
+        // The month that holds it, and where in it.
+        var section = 0
+        var before = 0
+        while section < counts.count, before + counts[section] <= wanted {
+            before += counts[section]
+            section += 1
+        }
+        guard sections.indices.contains(section) else { return nil }
+        let sectionID = sections[section].id
+        if sections[section].assets == nil {
+            await loadSection(id: sectionID).value
+            guard generation == loadGeneration, !Task.isCancelled, index[id] != nil,
+                  let current = sections.firstIndex(where: { $0.id == sectionID }) else { return nil }
+            section = current
+        }
+        guard let assets = sections[section].assets, !assets.isEmpty else { return nil }
+        return assets[min(wanted - before, assets.count - 1)].id
     }
 
     /// The items next to one, already loaded, for Quick Look to fetch ahead.

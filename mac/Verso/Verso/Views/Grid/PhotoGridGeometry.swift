@@ -2,14 +2,14 @@ import CoreGraphics
 import Foundation
 
 /// Where everything in the Mac's photo grid goes (`PhotoGridLayout`), worked out from the months' photo counts alone:
-/// the page's header at the top (an album's details), then each month's header and its rows of square tiles, two points
-/// apart, each month starting a row of its own. A row is laid out as the iPhone's is (`GridTileMetrics`, which both apps
-/// compile); the months' headers, and a month starting a row, are the Mac's own: the iPhone's months flow on in shared
-/// rows without headers (`TimelineLayout`). It is the date scroller's arithmetic in verso-core (`rail`), so a place
-/// on the scroller is a place in the grid to the point: a month takes its header and `ceil(count / columns)` rows, each
-/// row a tile's side and the space below it, whether its photos have loaded or not. Nothing here walks the photos
-/// themselves, so a library of any size lays out in the time its months take. ARCHITECTURE.md, "The photo grid on the
-/// Mac".
+/// the page's header at the top (an album's details), then the months' rows of square tiles, two points apart. With
+/// Month Headings (`flows` false), each month has its header and starts a row of its own; without, the months run on in
+/// the same rows with no break, as the iPhone's do (`TimelineLayout`). A row is laid out as the iPhone's is
+/// (`GridTileMetrics`, which both apps compile). It is the date scroller's arithmetic in verso-core (`rail`), so a place
+/// on the scroller is a place in the grid to the point: with headings a month takes its header and `ceil(count /
+/// columns)` rows, without them the rows its photos share, each row a tile's side and the space below it, whether its
+/// photos have loaded or not. Nothing here walks the photos themselves, so a library of any size lays out in the time
+/// its months take. ARCHITECTURE.md, "The photo grid on the Mac".
 struct PhotoGridGeometry: Equatable {
     /// The space between two tiles, across and down.
     static let spacing: CGFloat = 2
@@ -32,20 +32,26 @@ struct PhotoGridGeometry: Equatable {
         var pageHeader: CGFloat
         /// How many photos each month shows, in the grid's order.
         var counts: [Int]
-        /// Whether each month has a header (a timeline's months; not search results).
+        /// Whether each month has a header (a timeline's months; not search results), where months do not run on.
         var headers: [Bool]
+        /// The months run on in the same rows, without headers (Month Headings off).
+        var flows = false
 
         static let empty = Inputs(size: 150, pageHeader: 0, counts: [], headers: [])
     }
 
     /// One month's room.
     struct Section: Equatable {
-        /// Its top, in points down the months (below the page's header).
+        /// Its top, in points down the months (below the page's header): where months run on, its first photo's row.
         let top: CGFloat
-        /// Its header's height: none for a month without photos or without a title.
+        /// Its header's height: none for a month without photos or without a title, or where months run on.
         let header: CGFloat
         let count: Int
+        /// The rows its photos are in, from its first photo's: where months run on, the first and last may hold
+        /// another month's photos too.
         let rows: Int
+        /// How many photos come before its first, where months run on.
+        let start: Int
     }
 
     let width: CGFloat
@@ -55,6 +61,10 @@ struct PhotoGridGeometry: Equatable {
     let sections: [Section]
     /// The months' height, the page's header and the padding below them left out.
     let monthsHeight: CGFloat
+    /// The months run on in the same rows, without headers.
+    let flows: Bool
+    /// Every month's photos, where months run on.
+    let tileCount: Int
 
     var columns: Int { metrics.columns }
     /// A tile's side.
@@ -78,18 +88,49 @@ struct PhotoGridGeometry: Equatable {
         self.width = width
         self.metrics = metrics
         pageHeader = max(0, inputs.pageHeader)
+        flows = inputs.flows
         var sections: [Section] = []
         sections.reserveCapacity(inputs.counts.count)
         var top: CGFloat = 0
+        var start = 0
         for (index, count) in inputs.counts.enumerated() {
             let count = max(0, count)
-            let rows = (count + columns - 1) / columns
-            let header = count > 0 && inputs.headers.indices.contains(index) && inputs.headers[index] ? Self.headerHeight : 0
-            sections.append(Section(top: top, header: header, count: count, rows: rows))
-            top += header + CGFloat(rows) * pitch
+            if inputs.flows {
+                let firstRow = start / columns
+                let rows = count == 0 ? 0 : (start + count - 1) / columns - firstRow + 1
+                sections.append(Section(top: CGFloat(firstRow) * pitch, header: 0, count: count, rows: rows, start: start))
+            } else {
+                let rows = (count + columns - 1) / columns
+                let header = count > 0 && inputs.headers.indices.contains(index) && inputs.headers[index] ? Self.headerHeight : 0
+                sections.append(Section(top: top, header: header, count: count, rows: rows, start: start))
+                top += header + CGFloat(rows) * pitch
+            }
+            start += count
         }
         self.sections = sections
-        monthsHeight = top
+        tileCount = start
+        monthsHeight = inputs.flows ? CGFloat((start + columns - 1) / columns) * pitch : top
+    }
+
+    /// Where months run on: how many rows the photos fill.
+    private var rowCount: Int { (tileCount + columns - 1) / columns }
+
+    /// Where months run on: the month a photo is in, by how many photos come before it, which is one with photos (the
+    /// last whose first photo is at or before it; a month without photos starts where the next one does).
+    private func section(ofTile tile: Int) -> Int? {
+        guard !sections.isEmpty, tile >= 0, tile < tileCount else { return nil }
+        var low = 0
+        var high = sections.count - 1
+        while low < high {
+            let middle = (low + high + 1) / 2
+            if sections[middle].start <= tile { low = middle } else { high = middle - 1 }
+        }
+        return low
+    }
+
+    /// Where months run on: the row at a height of the content, within the rows.
+    private func row(atContentY y: CGFloat) -> Int {
+        min(max(0, Int(floor((y - pageHeader) / pitch))), max(0, rowCount - 1))
     }
 
     static let empty = PhotoGridGeometry(width: 0, inputs: .empty)
@@ -118,6 +159,11 @@ struct PhotoGridGeometry: Equatable {
 
     /// Where a tile is in the content.
     func tileFrame(_ place: Place) -> CGRect {
+        if flows {
+            let tile = sections[place.section].start + place.item
+            return CGRect(x: CGFloat(tile % columns) * pitch, y: pageHeader + CGFloat(tile / columns) * pitch,
+                          width: side, height: side)
+        }
         let row = place.item / columns
         let column = place.item % columns
         return CGRect(x: CGFloat(column) * pitch, y: rowTop(section: place.section, row: row), width: side, height: side)
@@ -128,6 +174,11 @@ struct PhotoGridGeometry: Equatable {
     func section(atContentY y: CGFloat) -> Int? {
         let monthsY = y - pageHeader
         guard !sections.isEmpty, monthsY >= 0 else { return nil }
+        if flows {
+            // The month of the row's first photo, or the last month's below the rows.
+            guard tileCount > 0 else { return sections.count - 1 }
+            return section(ofTile: min(row(atContentY: y) * columns, tileCount - 1))
+        }
         var low = 0
         var high = sections.count - 1
         while low < high {
@@ -140,6 +191,13 @@ struct PhotoGridGeometry: Equatable {
     /// The months with room between two heights of the content.
     func sections(from top: CGFloat, to bottom: CGFloat) -> ClosedRange<Int>? {
         guard !sections.isEmpty, bottom >= pageHeader, top <= pageHeader + monthsHeight else { return nil }
+        if flows {
+            guard tileCount > 0 else { return nil }
+            let firstTile = min(row(atContentY: max(top, pageHeader)) * columns, tileCount - 1)
+            let lastTile = min(row(atContentY: bottom) * columns + columns - 1, tileCount - 1)
+            guard let first = section(ofTile: firstTile), let last = section(ofTile: lastTile) else { return nil }
+            return first...max(first, last)
+        }
         let first = section(atContentY: max(top, pageHeader)) ?? 0
         let last = section(atContentY: min(bottom, pageHeader + monthsHeight)) ?? first
         return first...max(first, last)
@@ -149,6 +207,14 @@ struct PhotoGridGeometry: Equatable {
     func items(inSection section: Int, from top: CGFloat, to bottom: CGFloat) -> Range<Int> {
         let room = sections[section]
         guard room.rows > 0 else { return 0..<0 }
+        if flows {
+            guard bottom >= pageHeader else { return 0..<0 }
+            let firstTile = row(atContentY: top) * columns
+            let endTile = (row(atContentY: bottom) + 1) * columns
+            let first = max(firstTile, room.start)
+            let end = min(endTile, room.start + room.count)
+            return first < end ? (first - room.start)..<(end - room.start) : 0..<0
+        }
         let rowsTop = sectionTop(section) + room.header
         let first = max(0, Int(floor((top - rowsTop) / pitch)))
         let last = min(room.rows - 1, Int(floor((bottom - rowsTop) / pitch)))
@@ -164,8 +230,10 @@ struct PhotoGridGeometry: Equatable {
         guard firstColumn <= lastColumn else { return [] }
         var places: [Place] = []
         for section in sections {
+            // Where months run on, a month's first photo need not start a row.
+            let offset = flows ? self.sections[section].start : 0
             for item in items(inSection: section, from: rect.minY, to: rect.maxY) {
-                let column = item % columns
+                let column = (offset + item) % columns
                 guard column >= firstColumn, column <= lastColumn else { continue }
                 let place = Place(section: section, item: item)
                 if tileFrame(place).intersects(rect) { places.append(place) }
@@ -176,6 +244,15 @@ struct PhotoGridGeometry: Equatable {
 
     /// The tile at a point of the content; none on a header, in the space between tiles or past a month's last photo.
     func place(at point: CGPoint) -> Place? {
+        if flows {
+            let rowsY = point.y - pageHeader
+            guard point.x >= 0, point.x < width, rowsY >= 0 else { return nil }
+            let row = Int(floor(rowsY / pitch))
+            let column = Int(floor(point.x / pitch))
+            guard column < columns, rowsY - CGFloat(row) * pitch <= side, point.x - CGFloat(column) * pitch <= side,
+                  let section = section(ofTile: row * columns + column) else { return nil }
+            return Place(section: section, item: row * columns + column - sections[section].start)
+        }
         guard point.x >= 0, point.x < width, let section = section(atContentY: point.y) else { return nil }
         let room = sections[section]
         let rowsTop = sectionTop(section) + room.header
@@ -191,6 +268,13 @@ struct PhotoGridGeometry: Equatable {
     /// The tile nearest a point of the content, for keeping a photo where it is as the grid changes: in a header, its
     /// month's first; between tiles or past the last, the one before. None without photos.
     func nearestPlace(to point: CGPoint) -> Place? {
+        if flows {
+            guard tileCount > 0 else { return nil }
+            let column = min(max(0, Int(floor(point.x / pitch))), columns - 1)
+            let tile = min(row(atContentY: point.y) * columns + column, tileCount - 1)
+            guard let section = section(ofTile: tile) else { return nil }
+            return Place(section: section, item: tile - sections[section].start)
+        }
         guard let start = section(atContentY: max(point.y, pageHeader)) else { return nil }
         // A month without photos has no tiles: the next one with some, or the last before it.
         let section = sections.indices[start...].first { sections[$0].count > 0 }

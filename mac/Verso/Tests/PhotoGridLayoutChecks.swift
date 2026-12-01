@@ -98,6 +98,40 @@ private func onScreen(_ view: CGRect, _ arithmetic: CGRect, scale: CGFloat) -> B
         print("Photo grid geometry checks passed")
     }
 
+    /// Month Headings off: the months run on in the same rows, no headers, no break, as the date scroller counts them
+    /// where months flow (verso-core's rail).
+    static func flowingGeometry() {
+        let counts = [6, 0, 3, 5]
+        let grid = PhotoGridGeometry(width: 616, inputs: .init(size: 150, pageHeader: 120, counts: counts,
+                                                               headers: [true, true, true, true], flows: true))
+        precondition(grid.columns == 4 && grid.flows && grid.tileCount == 14)
+        // 14 photos in rows of 4: 4 rows, whatever the months.
+        precondition(close(grid.monthsHeight, 4 * grid.pitch) && close(grid.contentHeight, 120 + 4 * grid.pitch + 20))
+        precondition(grid.sections.allSatisfy { $0.header == 0 } && (0..<4).allSatisfy { grid.headerFrame($0) == nil })
+        // The third month starts where the first ends, in its second row: no row of its own.
+        let third = grid.tileFrame(Place(section: 2, item: 0))
+        precondition(close(third, CGRect(x: 2 * grid.pitch, y: 120 + grid.pitch, width: grid.side, height: grid.side)), "\(third)")
+        precondition(close(grid.sections[2].top, grid.pitch) && grid.sections[2].rows == 2 && grid.sections[3].rows == 2)
+        precondition(close(grid.tileFrame(Place(section: 3, item: 4)).minY, 120 + 3 * grid.pitch))
+        // A point is the tile it is on, across months; none past the last photo.
+        precondition(grid.place(at: CGPoint(x: third.midX, y: third.midY)) == Place(section: 2, item: 0))
+        precondition(grid.place(at: CGPoint(x: 10, y: 120 + 2 * grid.pitch + 10)) == Place(section: 2, item: 2))
+        precondition(grid.place(at: CGPoint(x: 2 * grid.pitch + 10, y: 120 + 3 * grid.pitch + 10)) == nil, "Past the last photo")
+        precondition(grid.nearestPlace(to: CGPoint(x: 3 * grid.pitch + 10, y: 120 + 3 * grid.pitch + 10)) == Place(section: 3, item: 4))
+        precondition(grid.nearestPlace(to: CGPoint(x: 10, y: 0)) == Place(section: 0, item: 0))
+        // A row of two months is in both; the empty month is in none.
+        precondition(grid.sections(from: 120 + grid.pitch + 1, to: 120 + grid.pitch + 2) == 0...2)
+        precondition(grid.items(inSection: 0, from: 120 + grid.pitch + 1, to: 120 + grid.pitch + 2) == 4..<6)
+        precondition(grid.items(inSection: 2, from: 120 + grid.pitch + 1, to: 120 + grid.pitch + 2) == 0..<2)
+        precondition(grid.items(inSection: 1, from: 120, to: 120 + 4 * grid.pitch).isEmpty)
+        precondition(grid.section(atContentY: 120 + 2 * grid.pitch + 1) == 2, "The row's first photo's month")
+        let band = CGRect(x: grid.pitch + 10, y: 120 + grid.pitch + 10, width: grid.pitch, height: grid.pitch)
+        precondition(grid.places(touching: band) == [Place(section: 0, item: 5), Place(section: 2, item: 0),
+                                                     Place(section: 3, item: 0), Place(section: 3, item: 1)],
+                     "\(grid.places(touching: band))")
+        print("Photo grid geometry checks passed for months that run on")
+    }
+
     @MainActor static func collectionView() {
         NSApplication.shared.setActivationPolicy(.prohibited)
         let counts = Array(repeating: 300, count: 40)
@@ -325,6 +359,7 @@ private func onScreen(_ view: CGRect, _ arithmetic: CGRect, scale: CGFloat) -> B
 
     static func main() {
         geometry()
+        flowingGeometry()
         pictureMask()
         MainActor.assumeIsolated {
             collectionView()

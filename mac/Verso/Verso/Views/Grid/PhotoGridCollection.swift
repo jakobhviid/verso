@@ -31,6 +31,12 @@ struct PhotoGridActions {
     /// Photos a row, and a row's height with the space below it, as the grid lays them out.
     private(set) var columns = 1
     private(set) var pitch = 0.0
+    /// The days of the photos in view, where the months run on without headings: what the grid's top left says.
+    private(set) var days: String?
+
+    fileprivate func publish(days: String?) {
+        if self.days != days { self.days = days }
+    }
 
     fileprivate func publish(_ geometry: PhotoGridGeometry) {
         if columns != geometry.columns { columns = geometry.columns }
@@ -65,6 +71,11 @@ struct PhotoGridCollection: NSViewRepresentable {
     let selection: Set<String>
     /// Above the photos, scrolling with them.
     var header: AnyView?
+    /// Each month starts a row of its own under its heading; without, the months run on in the same rows.
+    var monthHeadings = true
+    /// The page opens at its newest photos at the bottom (Newest at the Bottom): it shows its bottom first, lands
+    /// there when its photos are replaced, and keeps it there as photos arrive.
+    var opensAtBottom = false
     /// The page's bars over the grid, which the photos run on under and rest clear of.
     let insets: EdgeInsets
     let scroller: PhotoGridScroller
@@ -145,6 +156,8 @@ final class PhotoGridScrollView: NSScrollView {
     private var shownSections: [String] = []
     private var shownLook = PhotoGridTileLook()
     private var measuredPageHeader: CGFloat?
+    /// The end the grid last landed at for its photos: the bottom with Newest at the Bottom.
+    private var landedAtBottom = false
     private var insetsApplied = false
     /// The width the grid was last laid out at.
     private var laidOutWidth: CGFloat = 0
@@ -161,6 +174,10 @@ final class PhotoGridScrollView: NSScrollView {
     private var geometry: PhotoGridGeometry { layout.geometry }
     private var clip: NSRect { scrollView.contentView.bounds }
     private var isAtTop: Bool { clip.minY <= -layout.topInset + 0.5 }
+    /// At the bottom of a grid that opens there, where it stays as photos arrive; a grid that fits in view is at its top.
+    private var isAtBottom: Bool {
+        landedAtBottom && geometry.contentHeight > clip.height && clip.maxY >= geometry.contentHeight - 0.5
+    }
     /// A pinch holds the grid.
     fileprivate var isZooming: Bool { pinch.isActive }
 
@@ -239,7 +256,8 @@ final class PhotoGridScrollView: NSScrollView {
         let sections = model.sections
         var inputs = layout.inputs
         inputs.counts = sections.map(model.shownCount)
-        inputs.headers = sections.map { model.showsSectionHeaders && $0.title != nil }
+        inputs.flows = !parent.monthHeadings
+        inputs.headers = sections.map { parent.monthHeadings && model.showsSectionHeaders && $0.title != nil }
         let hasHeader = parent.header != nil
         if hasHeader != layout.hasPageHeader {
             layout.hasPageHeader = hasHeader
@@ -248,7 +266,10 @@ final class PhotoGridScrollView: NSScrollView {
         // A guess until the header has drawn itself.
         inputs.pageHeader = hasHeader ? measuredPageHeader ?? 44 : 0
         let ids = sections.map(\.id)
-        guard inputs != layout.inputs || ids != shownSections else { return }
+        let opensAtBottom = parent.opensAtBottom
+        guard inputs != layout.inputs || ids != shownSections || (opensAtBottom != landedAtBottom && !ids.isEmpty) else { return }
+        // New photos altogether (the first, or other view options), or the other end: the grid lands where it opens.
+        let replaced = !ids.isEmpty && (Set(ids).isDisjoint(with: shownSections) || opensAtBottom != landedAtBottom)
         let anchor = keptPlace(at: CGPoint(x: 0, y: layout.topInset))
         layout.inputs = inputs
         shownSections = ids
@@ -256,8 +277,23 @@ final class PhotoGridScrollView: NSScrollView {
         sizedGeometries = [:]
         collectionView.reloadData()
         settle()
-        restore(anchor)
+        if replaced {
+            landedAtBottom = opensAtBottom
+            whenLaidOut { [weak self] in self?.landAtOpeningEnd() }
+        } else {
+            restore(anchor)
+        }
         model.columns = geometry.columns
+        model.monthsRunOn = inputs.flows
+    }
+
+    /// The end the grid opens at: its bottom, where its newest photos are with Newest at the Bottom, or its top.
+    private func landAtOpeningEnd() {
+        if landedAtBottom { scrollToBottom() } else { scroll(toClipY: -layout.topInset) }
+    }
+
+    private func scrollToBottom() {
+        scroll(toClipY: geometry.contentHeight - clip.height)
     }
 
     /// The size the page asks for (⌘+ and ⌘−, the toolbar's − and +): the grid zooms to it about the middle of the
@@ -453,6 +489,7 @@ final class PhotoGridScrollView: NSScrollView {
         let fraction: CGFloat
         let viewY: CGFloat
         let atTop: Bool
+        var atBottom = false
     }
 
     private func keptPlace(at point: CGPoint) -> Anchor? {
@@ -465,7 +502,7 @@ final class PhotoGridScrollView: NSScrollView {
         let frame = geometry.tileFrame(place)
         let fraction = min(max((contentPoint.y - frame.minY) / max(1, frame.height), 0), 1)
         return Anchor(id: asset(at: place)?.id, section: shownSections[place.section], item: place.item, fraction: fraction,
-                      viewY: point.y, atTop: isAtTop)
+                      viewY: point.y, atTop: isAtTop && !isAtBottom, atBottom: isAtBottom)
     }
 
     /// The photo in the middle of the view, kept there as the width changes; the top, where the grid is at it.
@@ -475,6 +512,10 @@ final class PhotoGridScrollView: NSScrollView {
 
     private func restore(_ anchor: Anchor?) {
         guard let anchor else { return }
+        if anchor.atBottom {
+            scrollToBottom()
+            return
+        }
         if anchor.atTop {
             scroll(toClipY: -layout.topInset)
             return
@@ -597,6 +638,7 @@ final class PhotoGridScrollView: NSScrollView {
             reportedSections = months
             parent.model.showing(sections: months)
         }
+        parent.scroller.publish(days: layout.inputs.flows ? daysInView(from: top) : nil)
         if layout.hasPageHeader {
             // As SwiftUI said it: a quarter of the header in view.
             let header = geometry.pageHeader
@@ -604,6 +646,22 @@ final class PhotoGridScrollView: NSScrollView {
             let inView = header > 0 && shown >= header * 0.25
             if parent.model.headerInView != inView { parent.model.headerInView = inView }
         }
+    }
+
+    /// The days from the earliest to the latest photo in view, of those loaded, as Photos says them; none for photos
+    /// that are not a timeline's.
+    private func daysInView(from top: CGFloat) -> String? {
+        guard let model, model.showsSectionHeaders else { return nil }
+        let rect = CGRect(x: 0, y: top, width: geometry.width, height: max(0, clip.maxY - top))
+        var earliest: Date?
+        var latest: Date?
+        for place in geometry.places(touching: rect) {
+            guard let date = asset(at: place)?.date else { continue }
+            earliest = min(earliest ?? date, date)
+            latest = max(latest ?? date, date)
+        }
+        guard let earliest, let latest else { return nil }
+        return GridDates.range(from: earliest, to: latest)
     }
 
     // MARK: The mouse

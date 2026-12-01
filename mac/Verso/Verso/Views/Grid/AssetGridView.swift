@@ -53,6 +53,8 @@ struct AssetGridHost<Header: View>: View {
     @AppStorage("gridThumbnailSize") private var thumbnailSize = GridMetrics.defaultSize
     @AppStorage(GridMetrics.aspectRatioKey) private var aspectRatio = false
     @AppStorage(TimelineRail.shownKey) private var showsDateScroller = true
+    @AppStorage(GridMonthHeadings.storageKey) private var monthHeadings = false
+    @AppStorage(GridNewestEnd.storageKey) private var newestEnd = GridNewestEnd.bottom
     @AppStorage(HDRPhotos.enabledKey) private var showHDR = true
     @AppStorage(TaggedPhotos.shownKey) private var showsTags = false
     @State private var pendingDelete: [String]?
@@ -128,7 +130,7 @@ struct AssetGridHost<Header: View>: View {
                         model.selection = [id]
                         model.viewerScrollTarget = id
                         withAnimation(.smooth(duration: 0.35)) { libraryMode = .all }
-                    })
+                    }, opensAtBottom: model.source.opensAtNewest && newestEnd == .bottom)
                 } else {
                     AssetGridView(model: model, onDelete: requestDelete, onTags: { ids, removing in
                         guard model.canMutate(ids) else { return }
@@ -289,6 +291,8 @@ struct AssetGridHost<Header: View>: View {
         guard model.state == .loaded, count > 0 else { return "" }
         if model.checkingLocations, model.selection.isEmpty { return String(localized: "Looking for items without a location…") }
         if !model.selection.isEmpty { return String(localized: "\(model.selection.count) of \(count) selected") }
+        // Without Month Headings the grid's top left says the days in view.
+        guard monthHeadings else { return String(localized: "\(count) items") }
         return model.visibleMonths ?? String(localized: "\(count) items")
     }
 
@@ -771,6 +775,8 @@ struct AssetGridView: View {
     @State private var emptyHeaderHeight: CGFloat = 0
     @AppStorage(TimelineRail.shownKey) private var showsDateScroller = true
     @AppStorage(TaggedPhotos.shownKey) private var showsTags = false
+    @AppStorage(GridMonthHeadings.storageKey) private var monthHeadings = false
+    @AppStorage(GridNewestEnd.storageKey) private var newestEnd = GridNewestEnd.bottom
     @State private var railPosition = TimelineRailPosition()
     @State private var gridScroller = PhotoGridScroller()
     /// The bars over the grid.
@@ -906,7 +912,9 @@ struct AssetGridView: View {
             look: PhotoGridTileLook(size: thumbnailRequestSize, fit: aspectRatio, revision: session.metadata.imageRevision,
                                     showsFileSize: model.source == .largeFiles, showsLocation: model.source == .geolocation,
                                     tagged: showsTags ? session.services.taggedPhotos.snapshot : nil),
-            selection: model.selection, header: scrollHeader, insets: gridInsets, scroller: gridScroller,
+            selection: model.selection, header: scrollHeader, monthHeadings: monthHeadings,
+            opensAtBottom: model.source.opensAtNewest && newestEnd == .bottom && scrollHeader == nil,
+            insets: gridInsets, scroller: gridScroller,
             railPosition: railPosition, cellFrames: cellFrames,
             actions: PhotoGridActions(
                 delete: { ids, command in delete(ids, command: command) },
@@ -916,11 +924,13 @@ struct AssetGridView: View {
         // The photos run on under the bars, which the scroll view's insets keep them clear of at rest.
         .ignoresSafeArea(.container, edges: .top)
         .onGeometryChange(for: EdgeInsets.self) { $0.safeAreaInsets } action: { gridInsets = $0 }
+        .overlay(alignment: .topLeading) { daysInView }
         .safeAreaInset(edge: .trailing, spacing: 0) {
             if let months = railMonths, gridScroller.pitch > 0 {
                 // Where everything is on it from the grid's own rows, and a click or a drag lands to the point.
                 TimelineRail(sections: months, columns: gridScroller.columns, rowHeight: gridScroller.pitch,
-                             position: railPosition, scrollTo: { gridScroller.scrollTo(monthsY: $0) })
+                             flows: !monthHeadings, position: railPosition,
+                             scrollTo: { gridScroller.scrollTo(monthsY: $0) })
             }
         }
         .safeAreaInset(edge: .top, spacing: 0) { uncheckedMonthsBanner }
@@ -940,6 +950,18 @@ struct AssetGridView: View {
             MacQuickLook.shared.follow(model.macOrderedSelection, ahead: model.quickLookAhead)
         }
         .fastWheelScrolling()
+    }
+
+    /// Without Month Headings, the days of the photos in view at the grid's top left, where a month's heading stays
+    /// with them, as Photos for Mac shows the date there; not over the page's own header.
+    @ViewBuilder
+    private var daysInView: some View {
+        if !monthHeadings, let days = gridScroller.days, !(scrollHeader != nil && model.headerInView) {
+            SectionHeader(title: days)
+                .padding(.top, gridInsets.top)
+                .allowsHitTesting(false)
+                .accessibilityAddTraits(.isHeader)
+        }
     }
 
     private func centerViewerTarget() {

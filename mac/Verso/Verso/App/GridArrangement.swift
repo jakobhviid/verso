@@ -33,6 +33,16 @@ enum GridPage: String {
 
     func key(_ setting: String) -> String { "grid.\(rawValue).\(setting)" }
 
+    /// The page opens at its newest photos, at the end Newest at the Bottom or at the Top puts them, and offers that in
+    /// place of Order: the timelines without a header of their own, as on the iPhone. A person's and a tag's pages have
+    /// their header above the photos, and Large Files is largest first.
+    var opensAtNewest: Bool {
+        switch self {
+        case .library, .favorites, .archive, .partner, .locked, .videos, .geolocation: true
+        case .person, .tag, .largeFiles: false
+        }
+    }
+
     private var offers: GridOffers { gridOffers(page: rawValue) }
 }
 
@@ -146,9 +156,18 @@ struct GridArrangement: Equatable {
 
     /// The settings a page saved with `@AppStorage`, limited to the options it offers.
     init(page: GridPage, defaults: UserDefaults = .standard) {
-        let kept = Dictionary(uniqueKeysWithValues: [GridShow.option, GridMediaType.option, GridSortBy.option, GridOrder.option,
+        var kept = Dictionary(uniqueKeysWithValues: [GridShow.option, GridMediaType.option, GridSortBy.option, GridOrder.option,
                                                      GridLocation.option, GridOwner.option]
             .compactMap { option in defaults.string(forKey: page.key(option)).map { (option, $0) } })
+        #if os(macOS)
+        // On the Mac a page that opens at its newest photos reads them from the server in the order that puts them at
+        // the end chosen, the oldest first for the bottom, so everything that goes by the grid's order (the keys, the
+        // viewer's next and previous, selecting a range, the date scroller) follows it. The iPhone reads its months
+        // backwards instead (TimelineGrid), as the phone's own photos join them newest first.
+        if page.opensAtNewest {
+            kept[GridOrder.option] = (GridNewestEnd.kept(defaults) == .bottom ? GridOrder.oldestFirst : .newestFirst).rawValue
+        }
+        #endif
         self.init(gridOptions(page: page.rawValue, kept: kept))
     }
 

@@ -333,6 +333,13 @@ sections, the pages, the viewer's info), drawn with each platform's own toolkit:
   round), 4 points after the heart's plate; on the iPhone and the iPad `tag.fill` in the heart's row, 3 points after
   it; on Linux `verso-tag-symbolic` (a tag with its point to the upper left and a hole by the point, as SF Symbols'
   is), 14 pixels, 6 pixels after the heart.
+- **A photo grid's months** run on in one grid by default, as Photos' library has them, with Month Headings in View
+  Options for a heading above each month that starts a row of its own, as Immich has its days. Without headings the
+  date is where the eye looks for it: on the Mac the days of the photos in view at the grid's top left, in the glass
+  capsule a month's heading has (`SectionHeader`), standing still while the photos scroll under it, as Photos for Mac
+  shows the date there; on the iPhone and the iPad in the line under the title. Newest at the Bottom (Photos') or at
+  the Top (Immich's) is one choice in the View Options of every timeline that opens at its newest photos, in place of
+  Order, on the Mac and the iPhone alike.
 - **Destructive actions ask first,** in the platform's own alert, with its destructive button style.
 - **About** carries the non-affiliation notice, the credits and the AI disclosure.
 - **The toolbar's places,** in Verso on every page (the maintainer's rule, after Apple's toolbar

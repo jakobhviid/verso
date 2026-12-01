@@ -11,18 +11,31 @@ struct LibraryOverviewView: View {
     let startMonth: String?
     let openYear: (OverviewYear) -> Void
     let openPhoto: (String) -> Void
+    /// The newest photos are at the bottom (Newest at the Bottom), where the years and months open, the oldest at the
+    /// top, as the grid has them.
+    var opensAtBottom = false
 
     var body: some View {
         ScrollViewReader { proxy in
             ScrollView {
                 if mode == .years { years } else { months }
             }
-            .onAppear { if mode == .months, let startMonth { proxy.scrollTo(startMonth, anchor: .top) } }
+            .onAppear {
+                if mode == .months, let startMonth {
+                    proxy.scrollTo(startMonth, anchor: .top)
+                } else if opensAtBottom, let last = mode == .years ? yearList.last?.id : model.sections.last?.id {
+                    proxy.scrollTo(last, anchor: .bottom)
+                }
+            }
         }
     }
 
+    private var yearList: [OverviewYear] {
+        overviewYears(months: model.sections.map { OverviewMonth(bucket: $0.id, count: UInt32(clamping: $0.count)) })
+    }
+
     private var years: some View {
-        let years = overviewYears(months: model.sections.map { OverviewMonth(bucket: $0.id, count: UInt32(clamping: $0.count)) })
+        let years = yearList
         return LazyVGrid(columns: [GridItem(.adaptive(minimum: 240, maximum: 420), spacing: 28)], spacing: 28) {
             ForEach(years) { year in
                 Button { openYear(year) } label: { LibraryYearCard(model: model, year: year) }

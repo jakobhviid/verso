@@ -2938,12 +2938,28 @@ Drive pane says where to switch it on, and the menu bar icon shows it waiting.
 The Mac's photo grid is AppKit's collection view with a layout of its own (`mac/Verso/Verso/Views/Grid/`:
 `PhotoGridCollection`, `PhotoGridLayout`), as the iPhone's is UIKit's (below), so the two grids work and are kept
 alike (the maintainer's choice). `PhotoGridGeometry` places everything from the months' photo counts alone: the page's
-header (an album's or a person's details, as tall as it draws itself), then each month's 50-point header and its rows
-of square tiles two points apart, each month starting a row of its own, which is the date scroller's arithmetic in
-the core ("The date scroller"). A row is laid out by `GridTileMetrics`, which both apps compile; the months' headers
-are the Mac's own, the iPhone's months flowing on in shared rows (`TimelineLayout`). The content's height is known, so
-a scroll to any photo lands on it in a library of any size.
-- **On every page of photos** (`AssetGridView`): headers that stay at the top until the next month's pushes them away,
+header (an album's or a person's details, as tall as it draws itself), then the months' rows of square tiles two points
+apart, which is the date scroller's arithmetic in the core ("The date scroller"). A row is laid out by
+`GridTileMetrics`, which both apps compile. The content's height is known, so a scroll to any photo lands on it in a
+library of any size.
+- **Month Headings** (`grid.monthHeadings`, View Options and the View menu; off by default): off, the months run on in
+  the same rows with no break, as the iPhone's do and Photos' library does, a photo placed by how many come before it,
+  and the days of the photos in view stand at the grid's top left in the glass capsule a month's heading has, as
+  Photos for Mac shows the date there, the window's subtitle then saying the count; on, each month has its 50-point
+  header and starts a row of its own. The arrow keys up and down go a row's worth of photos back or on, across months.
+- **Newest at the Bottom or at the Top** (`grid.newestEnd`, the iPhone's setting): the pages that open at their newest
+  photos (the Library, Favorites, Videos, the Archive, the Locked Folder, a partner's photos, Assign Location, and
+  Recently Deleted) offer it in View Options in place of Order, and read their photos from the server in the order that
+  puts the newest at that end, the oldest first for the bottom. So everything that goes by the grid's order follows it
+  without a second order: the keys, the viewer's next and previous, a range selected, the date scroller, and Years and
+  Months, which open at their bottom too. Such a grid opens at its bottom, lands there when its photos are replaced (other
+  view options, the other end), and stays there as months or imports arrive. The iPhone reads its months backwards
+  instead, as the phone's own photos join them newest first ("The photo grid on the iPhone").
+- **An install from before** keeps what it showed (headings, and the newest at the top, or at the bottom where its
+  Library read oldest first) until its welcome: `GridLooks.keepFromBefore` writes it as the settings at launch, before
+  any grid shows, on a Mac signed in that has not seen the welcome, and writes the defaults on one that is not, so
+  neither changes on a later start.
+- **On every page of photos** (`AssetGridView`): with headings, headers that stay at the top until the next month's pushes them away,
   the tiles' marks, selection and the Aspect Ratio grid, the clicks (with Shift and Command, and a rubber band from the
   space between photos) and keys (Return, a double click or Space opens, as in Photos, or Space is Quick Look where
   Settings says so, as in Finder, with ⌘Y Quick Look either way; ⌫ and ⌘⌫, the arrows with and without Shift, Esc, and

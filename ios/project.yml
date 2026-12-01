@@ -113,6 +113,8 @@ targets:
       - ../mac/Verso/Verso/App/AssetGridModel.swift
       - ../mac/Verso/Verso/App/CoreTimeline.swift
       - ../mac/Verso/Verso/App/GridArrangement.swift
+      - ../mac/Verso/Verso/App/GridNewestEnd.swift
+      - ../mac/Verso/Verso/App/GridDates.swift
       - ../mac/Verso/Verso/App/LockedFolderMedia.swift
       - ../mac/Verso/Verso/App/MetadataState.swift
       - ../mac/Verso/Verso/App/NotificationCount.swift

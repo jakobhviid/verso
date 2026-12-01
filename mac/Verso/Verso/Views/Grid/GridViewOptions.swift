@@ -10,6 +10,8 @@ struct GridViewOptions: View {
     @AppStorage private var order: GridOrder
     @AppStorage private var location: GridLocation
     @AppStorage(TimelineRail.shownKey) private var showsDateScroller = true
+    @AppStorage(GridNewestEnd.storageKey) private var newestEnd = GridNewestEnd.bottom
+    @AppStorage(GridMonthHeadings.storageKey) private var monthHeadings = false
 
     init(page: GridPage) {
         self.page = page
@@ -50,13 +52,20 @@ struct GridViewOptions: View {
                 }
                 .pickerStyle(.inline)
             }
-            if page.offersOrder {
+            if page.opensAtNewest {
+                // One setting for every page that opens at its newest photos, in place of their Order.
+                Picker("Newest Photos", selection: $newestEnd) {
+                    ForEach(GridNewestEnd.allCases) { Text($0.title).tag($0) }
+                }
+                .pickerStyle(.inline)
+            } else if page.offersOrder {
                 Picker("Order", selection: $order) {
                     ForEach(GridOrder.allCases) { Text($0.title).tag($0) }
                 }
                 .pickerStyle(.inline)
             }
             Divider()
+            Toggle("Month Headings", isOn: $monthHeadings) // Also View > Show Month Headings
             Toggle("Date Scroller", isOn: $showsDateScroller) // Also View > Show Date Scroller
         } label: {
             let filtered = GridArrangement(page: page, show: show, mediaType: mediaType, location: location).isFiltered
@@ -74,6 +83,7 @@ struct GridViewOptionsReloader: ViewModifier {
     @AppStorage private var sortBy: GridSortBy
     @AppStorage private var order: GridOrder
     @AppStorage private var location: GridLocation
+    @AppStorage(GridNewestEnd.storageKey) private var newestEnd = GridNewestEnd.bottom
 
     init(page: GridPage, model: AssetGridModel) {
         self.model = model
@@ -85,9 +95,14 @@ struct GridViewOptionsReloader: ViewModifier {
     }
 
     func body(content: Content) -> some View {
-        content.onChange(of: GridArrangement(show: show, mediaType: mediaType, sortBy: sortBy, order: order, location: location)) {
-            Task { await model.reload() }
-        }
+        content
+            .onChange(of: GridArrangement(show: show, mediaType: mediaType, sortBy: sortBy, order: order, location: location)) {
+                Task { await model.reload() }
+            }
+            // The order a page that opens at its newest photos reads them in (GridArrangement).
+            .onChange(of: newestEnd) {
+                Task { await model.loadIfNeeded() }
+            }
     }
 }
 
@@ -96,8 +111,22 @@ extension View {
     func gridViewOptionsReloader(_ model: AssetGridModel) -> some View {
         if let page = model.source.gridPage {
             modifier(GridViewOptionsReloader(page: page, model: model))
+        } else if model.source.opensAtNewest {
+            modifier(GridNewestEndReloader(model: model))
         } else {
             self
+        }
+    }
+}
+
+/// Reloads Recently Deleted, which has no view options, when Newest at the Bottom or at the Top changes.
+struct GridNewestEndReloader: ViewModifier {
+    let model: AssetGridModel
+    @AppStorage(GridNewestEnd.storageKey) private var newestEnd = GridNewestEnd.bottom
+
+    func body(content: Content) -> some View {
+        content.onChange(of: newestEnd) {
+            Task { await model.loadIfNeeded() }
         }
     }
 }

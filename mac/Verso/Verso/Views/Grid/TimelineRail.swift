@@ -28,6 +28,8 @@ struct TimelineRail: View {
     let columns: Int
     /// A row of photos with the space below it.
     let rowHeight: Double
+    /// The months run on in the same rows, without headings (Month Headings off).
+    var flows = false
     let position: TimelineRailPosition
     /// Scrolls the grid to put a place, in points down its months, at the top of the view.
     let scrollTo: (Double) -> Void
@@ -42,7 +44,7 @@ struct TimelineRail: View {
     var body: some View {
         GeometryReader { geo in
             let shape = RailShape(columns: UInt32(clamping: max(1, columns)), rowHeight: rowHeight,
-                                  headerHeight: Self.headerHeight, viewport: max(1, geo.size.height), flows: false)
+                                  headerHeight: Self.headerHeight, viewport: max(1, geo.size.height), flows: flows)
             if let rail = rails.rail(months: sections.map { RailMonth(bucket: $0.id, count: UInt32(clamping: $0.count)) },
                                      shape: shape) {
                 scroller(rail, size: geo.size)
