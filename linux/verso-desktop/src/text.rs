@@ -21,6 +21,22 @@ pub fn day(date: NaiveDate) -> String {
     format!("{}, {} {} {}", tr(&date.format("%A").to_string()), date.day(), month_name(date.month()), date.year())
 }
 
+/// The days from `first` to `last`, as the grid's subtitle says those of the photos in view: "17 November 2018",
+/// "15–19 November 2026", "30 October – 2 November 2026", "28 December 2025 – 3 January 2026".
+pub fn days(first: NaiveDate, last: NaiveDate) -> String {
+    let (first, last) = (first.min(last), first.max(last));
+    let whole = |date: NaiveDate| format!("{} {} {}", date.day(), month_name(date.month()), date.year());
+    if first == last {
+        whole(first)
+    } else if (first.year(), first.month()) == (last.year(), last.month()) {
+        format!("{}–{} {} {}", first.day(), last.day(), month_name(last.month()), last.year())
+    } else if first.year() == last.year() {
+        format!("{} {} – {}", first.day(), month_name(first.month()), whole(last))
+    } else {
+        format!("{} – {}", whole(first), whole(last))
+    }
+}
+
 /// A day, short, for tables: "17 Nov 2018".
 pub fn short_day(date: NaiveDate) -> String {
     let month = month_name(date.month());
@@ -84,6 +100,15 @@ pub fn items(count: u64) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn days_in_view_read_as_one_day_or_a_range() {
+        let day = |year, month, day| NaiveDate::from_ymd_opt(year, month, day).unwrap();
+        assert_eq!(days(day(2018, 11, 17), day(2018, 11, 17)), "17 November 2018");
+        assert_eq!(days(day(2026, 11, 19), day(2026, 11, 15)), "15–19 November 2026", "in either order");
+        assert_eq!(days(day(2026, 10, 30), day(2026, 11, 2)), "30 October – 2 November 2026");
+        assert_eq!(days(day(2025, 12, 28), day(2026, 1, 3)), "28 December 2025 – 3 January 2026");
+    }
 
     #[test]
     fn lengths_read_as_players_show_them() {

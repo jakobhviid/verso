@@ -81,6 +81,70 @@ pub fn justified(ratios: &[f64], width: u32, target_height: u32, spacing: u32) -
     rows
 }
 
+/// Lay out `ratios` as `justified` does, but every row full, the rows' breaks chosen so their heights come as near the
+/// target as they can, together; with `ragged_end` the last row may keep the target height rather than stretch, as
+/// `justified`'s last row does. It lays out the photos between two fixed breaks: where months run on in one grid, a
+/// month just read takes the rows its photos were estimated in, and the rows before and after it stay as they are.
+pub fn justified_between(ratios: &[f64], width: u32, target_height: u32, spacing: u32, ragged_end: bool) -> Vec<Row> {
+    let count = ratios.len();
+    if count == 0 {
+        return Vec::new();
+    }
+    let width_f = f64::from(width.max(1));
+    let target = f64::from(target_height.max(1));
+    let spacing_f = f64::from(spacing);
+    // The row of photos `start..end` stretched to the width: its height, and how far that is from the target.
+    let fitted = |start: usize, end: usize, sum: f64| -> (f64, f64) {
+        let height = ((width_f - spacing_f * (end - start - 1) as f64) / sum).max(1.0);
+        let cost = if ragged_end && end == count && height > target { 0.0 } else { ((height - target) / target).powi(2) };
+        (height, cost)
+    };
+    // The least cost of laying out the first `end` photos, and where its last row starts.
+    let mut best: Vec<(f64, usize)> = vec![(f64::INFINITY, 0); count + 1];
+    best[0] = (0.0, 0);
+    for start in 0..count {
+        if !best[start].0.is_finite() {
+            continue;
+        }
+        let mut sum = 0.0;
+        for end in start + 1..=count {
+            sum += clamped(ratios[end - 1]);
+            let (height, cost) = fitted(start, end, sum);
+            let total = best[start].0 + cost;
+            if total < best[end].0 {
+                best[end] = (total, start);
+            }
+            // A row far shorter than the target is never the best: a photo more only shortens it.
+            if height < target / 4.0 {
+                break;
+            }
+        }
+    }
+    let mut breaks = vec![count];
+    while let Some(&end) = breaks.last().filter(|end| **end > 0) {
+        breaks.push(best[end].1);
+    }
+    breaks.reverse();
+    breaks
+        .windows(2)
+        .map(|pair| {
+            let (start, end) = (pair[0], pair[1]);
+            let sum: f64 = ratios[start..end].iter().map(|ratio| clamped(*ratio)).sum();
+            let (height, _) = fitted(start, end, sum);
+            let ragged = ragged_end && end == count && height > target;
+            let height = if ragged { target } else { height };
+            let mut widths: Vec<u32> = ratios[start..end].iter().map(|ratio| (clamped(*ratio) * height).round().max(1.0) as u32).collect();
+            if !ragged {
+                let used: u32 = widths.iter().sum::<u32>() + spacing * (widths.len() as u32 - 1);
+                if let Some(last_width) = widths.last_mut() {
+                    *last_width = (i64::from(*last_width) + i64::from(width.max(1)) - i64::from(used)).max(1) as u32;
+                }
+            }
+            Row { start, height: height.round() as u32, widths }
+        })
+        .collect()
+}
+
 /// Lay out `count` squares in rows `width` pixels wide: as many columns as fit at about `target_size`, sized to fill
 /// the row.
 pub fn squares(count: usize, width: u32, target_size: u32, spacing: u32) -> Vec<Row> {
@@ -148,6 +212,26 @@ mod tests {
         let rows = justified(&[1.0], 5000, 200, 4);
         assert_eq!(rows, vec![Row { start: 0, height: 200, widths: vec![200] }]);
         assert!(justified(&[], 800, 200, 4).is_empty());
+    }
+
+    #[test]
+    fn photos_between_two_breaks_fill_every_row_near_the_target() {
+        let ratios = [1.5, 0.75, 1.0, 1.33, 1.5, 0.66, 1.78, 1.0, 1.0, 0.75, 1.2, 0.8, 1.5];
+        let rows = justified_between(&ratios, 1000, 200, 4, false);
+        let mut expected_start = 0;
+        for row in &rows {
+            assert_eq!(row.start, expected_start);
+            expected_start += row.len();
+            assert_eq!(row_width(row, 4), 1000, "every row is full, the last too: {row:?}");
+            assert!((120..=320).contains(&row.height), "{row:?}");
+        }
+        assert_eq!(expected_start, ratios.len());
+        // At the grid's end, the last row may stay short.
+        let ended = justified_between(&[1.0, 1.0], 1000, 200, 4, true);
+        assert_eq!(ended, vec![Row { start: 0, height: 200, widths: vec![200, 200] }]);
+        // A row that must hold one photo alone stretches, inside the grid.
+        assert_eq!(justified_between(&[3.0], 600, 200, 4, false), vec![Row { start: 0, height: 200, widths: vec![600] }]);
+        assert!(justified_between(&[], 600, 200, 4, true).is_empty());
     }
 
     #[test]
