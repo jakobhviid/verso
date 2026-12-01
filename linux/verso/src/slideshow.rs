@@ -249,9 +249,10 @@ fn tick(weak: &Weak<State>) -> glib::ControlFlow {
     shown.elapsed.set(shown.elapsed.get() + TICK);
     let is_video = state.tile().is_some_and(|tile| tile.is_video);
     let due = if is_video && !settings.limit_videos {
-        // A video plays to its end; one that never starts gives up after a while.
+        // A video plays to its end; one that never starts (never ready, or stopped) gives up after a while.
         let stream = state.video.media_stream();
-        stream.as_ref().is_some_and(|stream| stream.is_ended()) || (shown.elapsed.get() >= VIDEO_PATIENCE && !stream.is_some_and(|stream| stream.is_playing()))
+        stream.as_ref().is_some_and(|stream| stream.is_ended())
+            || (shown.elapsed.get() >= VIDEO_PATIENCE && !stream.is_some_and(|stream| stream.is_prepared() && stream.is_playing()))
     } else {
         shown.elapsed.get() >= settings.interval
     };

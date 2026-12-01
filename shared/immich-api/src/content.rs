@@ -14,6 +14,10 @@
 //! macOS edition's File Provider). It has no limit on the whole download, which for a long video takes minutes, only
 //! on the wait for the answer and on a stall.
 //!
+//! Videos as a player reads them: `video_playback_range` fetches one range whole, and `video_playback_stream` hands
+//! over a range as it arrives, from one request, with the same limits as a whole download: a player that reads a range
+//! at its own pace (a paused video, say) holds it as long as it likes.
+//!
 //! Thumbnails: `thumbnail` is a WebP with a 250 px short side, `preview` a JPEG with a 1440 px short side.
 //! `fullsize` redirects to the original for JPEG sources, so it is not offered.
 
@@ -21,8 +25,8 @@ use std::path::Path;
 use std::time::Duration;
 
 use bytes::Bytes;
-use reqwest::header::{CONTENT_LENGTH, CONTENT_RANGE, ETAG, RANGE};
-use reqwest::{Method, StatusCode};
+use reqwest::header::{CONTENT_LENGTH, CONTENT_RANGE, CONTENT_TYPE, ETAG, RANGE};
+use reqwest::{Method, Response, StatusCode};
 use tokio::io::AsyncWriteExt;
 
 use crate::client::{check, header_text, Client, REQUEST_TIMEOUT};
@@ -40,6 +44,31 @@ pub struct RangeResponse {
     pub total_size: u64,
     /// The original's (weak) ETag, verbatim.
     pub etag: Option<String>,
+}
+
+/// Part of a video's playback file, handed over as it arrives ([`Client::video_playback_stream`]).
+#[derive(Debug)]
+pub struct PlaybackStream {
+    response: Response,
+    /// The first byte's offset in the file.
+    pub first: u64,
+    /// The last byte's offset in the file: the range asked for, or the file's end where that comes first.
+    pub last: u64,
+    /// The size of the whole file.
+    pub total_size: u64,
+    /// The file's media type as the server gives it (`video/mp4`, say).
+    pub content_type: Option<String>,
+}
+
+impl PlaybackStream {
+    /// The next bytes, `None` once the range has come whole. A minute without bytes is [`ApiError::Transient`]; a
+    /// range that ends short is an error from the connection.
+    pub async fn next_chunk(&mut self) -> Result<Option<Bytes>, ApiError> {
+        tokio::time::timeout(DOWNLOAD_STALL_LIMIT, self.response.chunk())
+            .await
+            .map_err(|_| ApiError::Transient { retry_after: None })?
+            .map_err(|error| from_transport(&error))
+    }
 }
 
 /// Which server-made thumbnail to fetch.
@@ -115,11 +144,47 @@ impl Client {
         self.fetch_range(&["assets", id, "video", "playback"], start, end_inclusive).await
     }
 
-    /// A video as Immich plays it, written whole to `destination` (`GET /assets/{id}/video/playback`); returns the
-    /// bytes written. Failures as for [`Client::download_original`]. Needs `asset.view`.
-    pub async fn download_video_playback(&self, id: &str, destination: &Path) -> Result<u64, ApiError> {
-        let builder = self.checked_request(Method::GET, &["assets", id, "video", "playback"])?;
-        self.download_to(builder, destination).await
+    /// A video as Immich plays it, from byte `start` to `end_inclusive` (the file's end when `None`), as it arrives
+    /// (`GET /assets/{id}/video/playback` with `Range`): for a player that asks for a range and reads it at its own
+    /// pace. A minute without an answer is [`ApiError::Offline`]; a start past the end is
+    /// [`ApiError::RangeNotSatisfiable`]. A whole file where a range from the start was asked for is taken; any other
+    /// answer that ignores the range is refused, its body unread. Needs `asset.view`.
+    pub async fn video_playback_stream(&self, id: &str, start: u64, end_inclusive: Option<u64>) -> Result<PlaybackStream, ApiError> {
+        if end_inclusive.is_some_and(|end| end < start) {
+            return Err(ApiError::Protocol(format!("an empty range was asked for: {start}-{end_inclusive:?}")));
+        }
+        let range = match end_inclusive {
+            Some(end) => format!("bytes={start}-{end}"),
+            None => format!("bytes={start}-"),
+        };
+        let builder = self.checked_request(Method::GET, &["assets", id, "video", "playback"])?.header(RANGE, range);
+        let answer = tokio::time::timeout(DOWNLOAD_STALL_LIMIT, self.execute(builder))
+            .await
+            .map_err(|_| ApiError::Offline("the server did not answer the video".to_owned()))??;
+        let response = check(answer, RequestShape::Ranged).await?;
+        let content_type = header_text(&response, CONTENT_TYPE);
+        let (first, last, total_size) = if response.status() == StatusCode::PARTIAL_CONTENT {
+            let text = header_text(&response, CONTENT_RANGE)
+                .ok_or_else(|| ApiError::Protocol("a 206 answer without Content-Range".to_owned()))?;
+            let (first, last, total) = parse_content_range(&text)
+                .ok_or_else(|| ApiError::Protocol(format!("an unreadable Content-Range `{text}`")))?;
+            if first != start || end_inclusive.is_some_and(|end| last > end) {
+                return Err(ApiError::Protocol(format!("asked for bytes {start}-{end_inclusive:?}, got `{text}`")));
+            }
+            (first, last, total)
+        } else {
+            let whole = header_text(&response, CONTENT_LENGTH).and_then(|text| text.trim().parse::<u64>().ok());
+            match whole {
+                Some(total) if start == 0 && total > 0 && end_inclusive.is_none_or(|end| end + 1 >= total) => (0, total - 1, total),
+                _ => {
+                    return Err(ApiError::Protocol(format!(
+                        "the server ignored the range request (HTTP {})",
+                        response.status().as_u16()
+                    )))
+                }
+            }
+        };
+        Ok(PlaybackStream { response, first, last, total_size, content_type })
     }
 
     async fn fetch_range(&self, segments: &[&str], start: u64, end_inclusive: u64) -> Result<RangeResponse, ApiError> {
@@ -279,6 +344,80 @@ mod tests {
         let server = FakeServer::start(vec![CannedResponse::bytes(200, "image/jpeg", b"whole file")]).await;
         let client = Client::new(&server.url, None, "test").unwrap();
         let error = client.original_range("asset-1", 0, 3).await.unwrap_err();
+        assert!(matches!(error, ApiError::Protocol(_)), "{error:?}");
+    }
+
+    /// Every byte a playback stream hands over.
+    async fn read_whole(mut stream: PlaybackStream) -> Vec<u8> {
+        let mut bytes = Vec::new();
+        while let Some(chunk) = stream.next_chunk().await.unwrap() {
+            bytes.extend_from_slice(&chunk);
+        }
+        bytes
+    }
+
+    #[tokio::test]
+    async fn a_playback_stream_starts_where_it_was_asked_to() {
+        let server = FakeServer::start(vec![
+            CannedResponse::bytes(206, "video/mp4", b"456789").with_header("content-range", "bytes 4-9/10")
+        ])
+        .await;
+        let client = Client::new(&server.url, None, "test").unwrap();
+        let stream = client.video_playback_stream("video-1", 4, None).await.unwrap();
+        assert_eq!((stream.first, stream.last, stream.total_size), (4, 9, 10));
+        assert_eq!(stream.content_type.as_deref(), Some("video/mp4"));
+        assert_eq!(read_whole(stream).await, b"456789");
+        let request = &server.requests()[0];
+        assert_eq!(request.target, "/api/assets/video-1/video/playback");
+        assert_eq!(request.header("range").as_deref(), Some("bytes=4-"));
+    }
+
+    #[tokio::test]
+    async fn a_playback_stream_asks_for_a_closed_range() {
+        let server = FakeServer::start(vec![
+            CannedResponse::bytes(206, "video/mp4", b"23").with_header("content-range", "bytes 2-3/10")
+        ])
+        .await;
+        let client = Client::new(&server.url, None, "test").unwrap();
+        let stream = client.video_playback_stream("video-1", 2, Some(3)).await.unwrap();
+        assert_eq!((stream.first, stream.last, stream.total_size), (2, 3, 10));
+        assert_eq!(server.requests()[0].header("range").as_deref(), Some("bytes=2-3"));
+    }
+
+    #[tokio::test]
+    async fn a_whole_file_is_taken_for_a_stream_from_the_start_only() {
+        let server = FakeServer::start(vec![
+            CannedResponse::bytes(200, "video/mp4", b"0123456789"),
+            CannedResponse::bytes(200, "video/mp4", b"0123456789"),
+        ])
+        .await;
+        let client = Client::new(&server.url, None, "test").unwrap();
+        let stream = client.video_playback_stream("video-1", 0, None).await.unwrap();
+        assert_eq!((stream.first, stream.last, stream.total_size), (0, 9, 10));
+        assert_eq!(read_whole(stream).await, b"0123456789");
+        let error = client.video_playback_stream("video-1", 4, None).await.unwrap_err();
+        assert!(matches!(error, ApiError::Protocol(_)), "{error:?}");
+    }
+
+    #[tokio::test]
+    async fn a_playback_stream_past_the_end_is_range_not_satisfiable() {
+        let server = FakeServer::start(vec![
+            CannedResponse::json(404, r#"{"message":"Not Found"}"#).with_header("content-range", "bytes */10")
+        ])
+        .await;
+        let client = Client::new(&server.url, None, "test").unwrap();
+        let error = client.video_playback_stream("video-1", 10, None).await.unwrap_err();
+        assert_eq!(error, ApiError::RangeNotSatisfiable);
+    }
+
+    #[tokio::test]
+    async fn a_playback_stream_from_another_start_is_refused() {
+        let server = FakeServer::start(vec![
+            CannedResponse::bytes(206, "video/mp4", b"0123").with_header("content-range", "bytes 0-3/10")
+        ])
+        .await;
+        let client = Client::new(&server.url, None, "test").unwrap();
+        let error = client.video_playback_stream("video-1", 4, None).await.unwrap_err();
         assert!(matches!(error, ApiError::Protocol(_)), "{error:?}");
     }
 

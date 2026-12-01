@@ -47,6 +47,8 @@ mod stacks;
 mod tag_marks;
 mod tasks;
 mod upgrade;
+mod video_server;
+mod video_stream;
 mod textures;
 mod utility_pages;
 mod viewer;

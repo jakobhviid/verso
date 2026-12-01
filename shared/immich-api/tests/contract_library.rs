@@ -431,7 +431,7 @@ async fn the_map_and_reverse_geocoding() {
 
 #[tokio::test]
 #[ignore = "needs the lab server; see tests/common/mod.rs"]
-async fn video_playback_by_range_and_whole() {
+async fn video_playback_by_range_and_by_stream() {
     let client = readonly();
     let videos: Vec<_> = client
         .search_all_assets(&AssetQuery::default(), 1000)
@@ -444,11 +444,30 @@ async fn video_playback_by_range_and_whole() {
     let video = &videos[0];
     let range = client.video_playback_range(&video.id, 0, 1023).await.unwrap();
     assert_eq!(range.bytes.len(), 1024);
-    let directory = tempfile::tempdir().unwrap();
-    let path = directory.path().join("video");
-    let written = client.download_video_playback(&video.id, &path).await.unwrap();
-    assert_eq!(written, range.total_size);
-    assert_eq!(std::fs::metadata(&path).unwrap().len(), written);
+
+    // From the start, to the end: every byte, in the size the range gave.
+    let mut whole = client.video_playback_stream(&video.id, 0, None).await.unwrap();
+    assert_eq!((whole.first, whole.last, whole.total_size), (0, range.total_size - 1, range.total_size));
+    assert!(whole.content_type.as_deref().is_some_and(|kind| kind.starts_with("video/")), "{:?}", whole.content_type);
+    let mut read = Vec::new();
+    while let Some(chunk) = whole.next_chunk().await.unwrap() {
+        read.extend_from_slice(&chunk);
+    }
+    assert_eq!(read.len() as u64, range.total_size);
+    assert_eq!(&read[..1024], &range.bytes[..]);
+
+    // From the middle, as a seek asks: the same bytes as the whole file has there.
+    let middle = range.total_size / 2;
+    let mut rest = client.video_playback_stream(&video.id, middle, Some(middle + 9)).await.unwrap();
+    assert_eq!((rest.first, rest.last), (middle, middle + 9));
+    let mut tail = Vec::new();
+    while let Some(chunk) = rest.next_chunk().await.unwrap() {
+        tail.extend_from_slice(&chunk);
+    }
+    assert_eq!(&tail[..], &read[middle as usize..middle as usize + 10]);
+
+    let past = client.video_playback_stream(&video.id, range.total_size, None).await.unwrap_err();
+    assert_eq!(past, ApiError::RangeNotSatisfiable);
 }
 
 #[tokio::test]

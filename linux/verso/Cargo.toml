@@ -25,4 +25,7 @@ adw = { package = "libadwaita", version = "0.9", features = ["v1_8"] }
 # The map: 1.4 for its vector renderer's sprites and a tile's error (Fedora 44 has 1.6; the tarball and the Flatpak
 # carry their own).
 shumate = { package = "libshumate", version = "0.8", features = ["gtk_v4_18", "v1_4"] }
-tokio = { version = "1", features = ["rt-multi-thread", "sync"] }
+# Videos streamed through the window's client (src/video_stream.rs, src/video_server.rs), and the server's tokens.
+tokio = { version = "1", features = ["rt-multi-thread", "sync", "net", "io-util", "time", "macros"] }
+getrandom = "0.3"
+bytes = "1"

@@ -135,14 +135,15 @@ impl Cache {
         tokio::task::spawn_blocking(move || decode(&bytes, max_side)).await.map_err(|error| error.to_string())?
     }
 
-    /// Trim each kind to its budget, least recently used first, and the videos and originals played and opened.
-    /// Run now and then, off the main thread.
+    /// Trim each kind to its budget, least recently used first, and the originals opened. Run now and then, off the
+    /// main thread.
     pub fn trim(&self) {
         for kind in [Kind::Thumbnail, Kind::Preview, Kind::Person] {
             trim_folder(&self.directory.join(kind.folder()), kind.budget());
         }
-        trim_folder(&self.directory.join(VIDEOS), 2_000_000_000);
         trim_folder(&self.directory.join(ORIGINALS), 2_000_000_000);
+        // Videos stream and are not kept; whole ones an earlier version kept here go.
+        let _ = std::fs::remove_dir_all(self.directory.join("videos"));
     }
 
     /// Forget the thumbnails and previews of these photos, every version (after a photo was turned, say).
@@ -160,18 +161,16 @@ impl Cache {
         }
     }
 
-    /// Forget every picture, video and original of these photos (the Locked Folder's, once it is left or locked).
+    /// Forget every picture and original of these photos (the Locked Folder's, once it is left or locked).
     pub fn forget(&self, ids: &[String]) {
         self.forget_pictures(ids);
         for id in ids.iter().filter(|id| is_id(id)) {
-            let _ = std::fs::remove_file(self.directory.join(VIDEOS).join(format!("{id}.mp4")));
             let _ = std::fs::remove_dir_all(self.directory.join(ORIGINALS).join(id));
         }
     }
 }
 
-/// Where played videos are kept, by id, and opened originals, in a folder per id with the original's name.
-pub const VIDEOS: &str = "videos";
+/// Where opened originals are kept, in a folder per id with the original's name.
 pub const ORIGINALS: &str = "originals";
 
 /// A partial file beside `path`, its name its own, so two writers of one file never write into each other's.

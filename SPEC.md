@@ -803,7 +803,7 @@ systemd scope of its own, so a window it opened outlives the service.
 | Upload staging | `~/.cache/verso/<account>/staging/` |
 | The folders copied into Upload, followed for their albums | `~/.cache/verso/<account>/folder-copies.json` |
 | Server thumbnails | `~/.cache/verso/<account>/server-thumbnails/` (Immich's own, by Asset id) |
-| The window's pictures | `~/.cache/verso/gallery/<key>/`, one folder per server and account: thumbnails, previews, played videos and opened originals |
+| The window's pictures | `~/.cache/verso/gallery/<key>/`, one folder per server and account: thumbnails, previews and opened originals |
 | Files not uploaded | `~/.local/share/verso/not-uploaded/`; `logout` keeps them |
 | Seeded thumbnails | `$HOME/.cache/thumbnails/{x-large,xx-large}/`, each URI recorded in `~/.cache/verso/<account>/seeded-thumbnails`; where home is reached through a symlink, under both the resolved and the configured path |
 | How it was installed | `/usr/share/verso/channel`, reading `package`, in the release's rpm and deb alone, which makes `updates.check` on by default; read by both programs as they start, beside a Flatpak's sandbox (`FLATPAK_ID`) and an AppImage's mount (`APPIMAGE`, `APPDIR`). `VERSO_INSTALLED` (`tarball`, `package`, `appimage`, `flatpak`) says it outright, for checks (ARCHITECTURE.md, "One build for Fedora's files") |

@@ -423,8 +423,7 @@ folder is.
   signs Verso and its drive out together, as `verso-service logout` does. It removes:
   - the credential (from the keyring, or the file)
   - the session on the server, so the device leaves Immich's "Authorized devices"
-  - the metadata store, the content cache, and Verso's pictures (thumbnails, previews, played videos and opened
-    originals)
+  - the metadata store, the content cache, and Verso's pictures (thumbnails, previews and opened originals)
   - every thumbnail the service seeded
   - the GVfs drop-in and the volume monitor's fstab copy, the drive's bookmark in Files' sidebar where it has one, and
     Verso's entries for Immich Crosslink

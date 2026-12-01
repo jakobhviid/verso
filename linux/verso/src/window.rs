@@ -929,6 +929,7 @@ impl Window {
         if let Some(session) = self.imp().session.take() {
             let _ = std::fs::remove_dir_all(session.connection.cache_directory());
         }
+        crate::video_server::forget();
         self.imp().albums.borrow_mut().clear();
         self.imp().grids.borrow_mut().clear();
         self.imp().shown.replace(String::new());

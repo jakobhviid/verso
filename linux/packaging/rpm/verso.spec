@@ -32,6 +32,9 @@ Requires:       hicolor-icon-theme
 # Its file trigger registers the desktop entry's app.immich scheme, which the browser sign-in hands back through, and
 # update-desktop-database registers Verso's Immich Crosslink entries.
 Recommends:     desktop-file-utils
+# GStreamer's soup plugin, which reads the window's video stream from its loopback server under GTK 4.20 and older,
+# and the MP4 demuxer.
+Recommends:     gstreamer1-plugins-good
 
 %description
 Verso is a native GNOME gallery for a self-hosted Immich server: the library,

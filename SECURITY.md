@@ -95,7 +95,10 @@ Problems in the Immich server itself belong to the Immich project:
   the server's address in the App Group. A certificate the server presents later that is not that one is refused and
   asked about again, and nothing is sent to the server until you decide; the account's page (Preferences, Account on
   Linux) forgets it, and on the Mac, the iPhone and the iPad signing out does too. Videos from such a server play
-  through Verso's own connection, which checks the same certificate. Verso never accepts every certificate, nor
+  through Verso's own connection, which checks the same certificate. On Linux every video plays that way, its parts
+  fetched as it plays; with GTK 4.20 and older, Verso's window hands them to its own player from a port on the
+  computer's loopback (`127.0.0.1`), under an address with a random token only the player is given, and another
+  program or user on the computer reaches the port, never a video. Verso never accepts every certificate, nor
   trusts an authority for you. On Linux the map comes from where your Immich
   server's map setting points, as Immich's web app's does: its style, its icons and its tiles, from Immich's own
   `tiles.immich.cloud` and `static.immich.cloud` unless the server's admin chose other hosts, which learn the areas

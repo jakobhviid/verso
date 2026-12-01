@@ -343,12 +343,38 @@ system's trust store, which Verso follows (SECURITY.md).
 | What connects | How it takes the pin |
 |---|---|
 | The window's sign-in: the server check, the browser sign-in, email and password, an API key | `verso_desktop::session`'s steps over a client trusting the certificate accepted for that address (`Window::trusted_for`), else the one kept for it; `store_credential` keeps it with the server |
-| The window's library: pages, thumbnails, previews, originals, downloads, imports, edits, the account, notifications, and videos | `connection::connect` builds the window's one client from `server.url` and `server.certificate_sha256`. Videos and Live Photos are downloaded through it into the cache and played from the file, so GStreamer never connects |
+| The window's library: pages, thumbnails, previews, originals, downloads, imports, edits, the account, notifications, and videos | `connection::connect` builds the window's one client from `server.url` and `server.certificate_sha256`. Videos and Live Photos stream through it, range by range, to GStreamer (below), so GStreamer never connects to Immich |
 | The service: Verso Drive's listings, reads and uploads, the sync stream, and the tray's state | `online::daemon` builds its client from the same keys, at its start; the window restarts it once a certificate is trusted or forgotten |
 | The command line: `login`, `status`, `doctor`, and `logout`'s ending of the session | `online::client` with the kept pin; `login` asks on a terminal, or takes `--trust-certificate` |
 | Not the server: the map's style, sprites and tiles (the hosts the server's map setting names; libshumate fetches the tiles), the update check (the download page), and Open in Immich (the browser, which asks its own question) | The system's trust alone |
 
 Verso opens no websocket to the server.
+
+**Videos stream through the window's own client.** GTK's video (`GtkMediaFile`, GStreamer underneath) would otherwise
+fetch an address by itself, with no credential and no pin. So every byte of a video comes through the window's client,
+range by range (`linux/verso/src/video_stream.rs`), from `/assets/{id}/video/playback`: playback starts with the first
+bytes, and a seek asks for the range it needs, so the viewer's controls, Loop Video, Live Photos and slideshows work as
+with any stream, and no video is kept on disk. How GTK is handed the stream depends on its version:
+- **GTK 4.22 and newer** read a media file through GIO (`giostreamsrc`) and take a seekable input stream: the player
+  reads a `PlaybackInput`, which fetches from where a read is to the end and asks again from wherever a seek lands.
+  This is the Flatpak's, the AppImage's (which carries GTK 4.22) and current distributions'.
+- **GTK 4.20 and older** hand the media file's address to GStreamer, which fetches it with its `souphttpsrc`, and stop
+  the program on an input stream ("Input Streams are currently not supported"). There the window serves each video on
+  the loopback (`video_server.rs`): a server of its own on `127.0.0.1`, on a port the system picks when the first video
+  plays, gives each video an address with a random token of 256 bits and fetches each byte range `souphttpsrc` asks for
+  through the client. It answers the newest eight addresses alone, forgets them at sign-out, and gives anything else a
+  404; another program or user on the computer can reach the port, never a video.
+- **Not chosen: downloading the whole video into the cache and playing the file:** a video played only once its last
+  byte had come, and so did a seek; a 400 MB video waited for all 400 MB.
+- **Not chosen: an `http` address under GTK 4.22:** GIO reads it only through GVfs (`gvfsd-http`), which the AppImage
+  does not carry and the Flatpak does not reach.
+- **Not chosen: GStreamer fetching from Immich itself** with the credential as a header: `GtkMediaFile` gives no hold
+  on its pipeline, and `souphttpsrc` would check the certificate against the system's trust alone, never the pin.
+- **Packages:** GTK 4.22's path needs GStreamer's gio plugin, in its base plugins, which GTK's own player needs for
+  every file and the AppImage carries. The older path needs the soup plugin, in the good plugins (Fedora's
+  `gstreamer1-plugins-good`, Debian's and Ubuntu's `gstreamer1.0-plugins-good`), which the rpm and the deb recommend,
+  as the MP4 demuxer is there too. **Flatpak impact:** none. The GNOME runtime's GTK takes the input stream, which
+  needs no permission and no GVfs.
 
 **What the person sees** is the platform's own: on Linux an Adwaita question with the certificate's details, Cancel
 first, and Trust This Certificate as the destructive choice; in the library, a banner and the same question when the
@@ -419,8 +445,9 @@ the app's own (`verso-stream:`), which AVFoundation leaves to the asset's resour
 playback starts with the first range, and a seek asks for the range it needs, so the players' controls, the iPhone's
 video bar with its frames, slideshows and memories work as for any stream. A server the system trusts streams
 straight, as before.
-- **Not chosen: downloading the whole video first,** as Linux does for GStreamer: a long video would play only once
-  its last byte had come, and so would a seek.
+- **Not chosen: downloading the whole video first:** a long video would play only once its last byte had come, and
+  so would a seek. Linux streams through the window's client too ("Videos stream through the window's own
+  client").
 - **Not chosen: an https address with the resource loader's `shouldWaitForResponseTo` answering the challenge:**
   AVFoundation is not documented to hand server trust to it, so videos could stop at an update.
 - AirPlay of such a video to another device is the stream's on this one, which only a real device shows.
@@ -1561,11 +1588,11 @@ ROADMAP, M8, has its status and what is still to come; DESIGN.md, "The apps' int
     non-destructive edits (`actions::rotated`, `actions::cropped`), never the original, and only for one's own still
     photos (`actions::can_edit_picture`): a rotation one turn at a time, a crop first, in the original's pixels.
     Immich applies the steps in their order, so a mirror after the rotation step turns its direction around.
-  - **The cache** keeps thumbnails (250 px WebP), previews (1440 px JPEG), faces, played videos and opened originals on
+  - **The cache** keeps thumbnails (250 px WebP), previews (1440 px JPEG), faces and opened originals on
     disk per account under `$XDG_CACHE_HOME/verso/gallery/<account>/`, each trimmed least recently used first to a
     budget of its own, at the start and every half hour; in memory, about 400 decoded thumbnails and the 8 previews
     around the photo shown. Originals are never fetched for the grid or the viewer (principle 2); Open With and a drag
-    fetch one when the drive cannot give it, and videos play the server's playback file. Every file is written under a
+    fetch one when the drive cannot give it, and videos stream the server's playback file, kept nowhere. Every file is written under a
     name of its own and linked into place only when whole (copied where the file system has no hard links), so two
     writers of one photo never corrupt it. Thumbnails and previews are kept under the photo's ThumbHash as well as its
     id, so a photo whose picture changed in Immich is fetched again: Immich makes the hash again with the picture.
@@ -2204,7 +2231,7 @@ for another C library. Alongside the programs:
   system's folders; the file chooser and `xdg-open`, which the portals do (`GTK_USE_PORTAL=1`).
 - **Carried, because GLib and GStreamer load them by path:** GIO's settings backend (`libdconfsettings`, so the
   desktop's dark style reaches the window) and TLS backend (`libgiognutls`, for the map's tile requests, which
-  libshumate makes through libsoup; `SSL_CERT_FILE` names the system's certificates), GStreamer's plugins for video (a short list of the open codecs and containers, in
+  libshumate makes through libsoup; `SSL_CERT_FILE` names the system's certificates), GStreamer's plugins for video (a short list of the open codecs and containers, and the gio plugin, which GTK 4.22 reads every video through, in
   a folder of their own, found with no plugin scanner and a registry under `~/.cache/verso` that no other program
   reads), GTK's and GLib's compiled schemas, Adwaita's icons, Verso's icons and its catalogs.
 - **Left out:** glycin's and gdk-pixbuf's image loaders (the window decodes thumbnails and previews itself, with the

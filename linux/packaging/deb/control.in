@@ -4,7 +4,7 @@ Architecture: amd64
 Maintainer: Jakob Hviid <jakob@hviid.phd>
 Installed-Size: @SIZE@
 Depends: @DEPENDS@
-Recommends: desktop-file-utils, libglib2.0-bin
+Recommends: desktop-file-utils, libglib2.0-bin, gstreamer1.0-plugins-good
 Section: graphics
 Priority: optional
 Homepage: https://github.com/jakobhviid/verso

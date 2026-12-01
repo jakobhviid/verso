@@ -681,7 +681,7 @@ impl State {
             if texture.is_some() {
                 state.set_texture(texture);
             }
-            if !state.stack.visible_child_name().is_some_and(|name| name == "video") || texture_is_none(&state) {
+            if !video_waits(&state) && (!state.stack.visible_child_name().is_some_and(|name| name == "video") || texture_is_none(&state)) {
                 state.spinner.set_visible(false);
             }
         });
@@ -853,68 +853,42 @@ impl State {
         self.faces_layer.queue_draw();
     }
 
-    /// Where a video's playback file is kept: the account's cache, once per video.
-    fn video_path(&self, id: &str) -> Option<PathBuf> {
-        let session = self.window.upgrade()?.session()?;
-        Some(session.connection.cache_directory().join(verso_desktop::images::VIDEOS).join(format!("{id}.mp4")))
-    }
-
+    /// Play a video as it streams in, range by range, through the window's client (`video_stream`). The still stays,
+    /// with the spinner, until the video is ready to show.
     fn play_video(self: &Rc<Self>, id: &str, shown: u64) {
-        let (Some(path), Some(session)) = (self.video_path(id), self.window.upgrade().and_then(|window| window.session())) else { return };
-        let client = session.connection.client.clone();
-        let id = id.to_owned();
+        let Some(window) = self.window.upgrade() else { return };
+        let Some(session) = window.session() else { return };
+        let media = match crate::video_stream::media_file(&session.connection.client, id) {
+            Ok(media) => media,
+            Err(message) => return window.toast(&tr("The video could not be played: {error}").replace("{error}", &message)),
+        };
         self.spinner.set_visible(true);
+        media.set_loop(settings::shared().get("viewer.videoLoop").as_deref() == Some("true") && !crate::slideshow::is_on(self));
         let weak = Rc::downgrade(self);
-        crate::tasks::run(
-            async move {
-                if !path.exists() {
-                    if let Some(folder) = path.parent() {
-                        tokio::fs::create_dir_all(folder).await.map_err(|error| error.to_string())?;
-                    }
-                    let partial = verso_desktop::images::partial_path(&path);
-                    if let Err(error) = client.download_video_playback(&id, &partial).await {
-                        let _ = tokio::fs::remove_file(&partial).await;
-                        return Err(error.to_string());
-                    }
-                    verso_desktop::images::settle(&partial, &path).map_err(|error| error.to_string())?;
-                }
-                Ok::<PathBuf, String>(path)
-            },
-            move |outcome| {
-                let Some(state) = weak.upgrade() else { return };
-                if state.shown.get() != shown {
-                    return;
-                }
-                state.spinner.set_visible(false);
-                match outcome {
-                    Ok(path) => {
-                        let media = gtk::MediaFile::for_filename(&path);
-                        media.set_loop(settings::shared().get("viewer.videoLoop").as_deref() == Some("true") && !crate::slideshow::is_on(&state));
-                        // Without the codec (GStreamer's H.264 decoder, say) the video stays black: show the still
-                        // instead, and say how else to play it.
-                        let weak = Rc::downgrade(&state);
-                        media.connect_error_notify(move |media| {
-                            let (Some(state), Some(error)) = (weak.upgrade(), media.error()) else { return };
-                            if state.shown.get() != shown {
-                                return;
-                            }
-                            state.stack.set_visible_child_name("photo");
-                            if let Some(window) = state.window.upgrade() {
-                                window.toast(&tr("This video cannot be played here ({error}). Open With plays it in another app.").replace("{error}", error.message()));
-                            }
-                        });
-                        state.video.set_media_stream(Some(&media));
-                        media.play();
-                        state.stack.set_visible_child_name("video");
-                    }
-                    Err(message) => {
-                        if let Some(window) = state.window.upgrade() {
-                            window.toast(&tr("The video could not be played: {error}").replace("{error}", &message));
-                        }
-                    }
-                }
-            },
-        );
+        media.connect_prepared_notify(move |media| {
+            let Some(state) = weak.upgrade() else { return };
+            if state.shown.get() != shown || !media.is_prepared() {
+                return;
+            }
+            state.spinner.set_visible(false);
+            state.stack.set_visible_child_name("video");
+        });
+        // Without the codec (GStreamer's H.264 decoder, say) the video stays black: show the still instead, and say how
+        // else to play it.
+        let weak = Rc::downgrade(self);
+        media.connect_error_notify(move |media| {
+            let (Some(state), Some(error)) = (weak.upgrade(), media.error()) else { return };
+            if state.shown.get() != shown {
+                return;
+            }
+            state.spinner.set_visible(false);
+            state.stack.set_visible_child_name("photo");
+            if let Some(window) = state.window.upgrade() {
+                window.toast(&tr("This video cannot be played here ({error}). Open With plays it in another app.").replace("{error}", error.message()));
+            }
+        });
+        self.video.set_media_stream(Some(&media));
+        media.play();
     }
 
     /// The stack's photos, in a page of their own.
@@ -1247,6 +1221,11 @@ fn turned(texture: &gdk::Texture, quarter_turns: i32) -> gdk::Texture {
 
 fn texture_is_none(state: &State) -> bool {
     state.texture.borrow().is_none()
+}
+
+/// Whether a video is on its way, its spinner showing until it is ready or fails.
+fn video_waits(state: &State) -> bool {
+    state.video.media_stream().is_some_and(|stream| !stream.is_prepared() && stream.error().is_none())
 }
 
 /// Move the photo `id` out of this view (`name`: trash, restore, delete-forever, archive, lock, unlock), asking first

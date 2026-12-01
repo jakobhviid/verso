@@ -26,10 +26,11 @@ runtime_sha256=2fca8b443c92510f1483a883f60061ad09b46b978b2631c807cd873a47ec260d
 excluded='^(libGL|libGLX|libGLdispatch|libEGL|libOpenGL|libGLESv1_CM|libGLESv2|libgbm|libdrm|libvulkan|libnvidia|libcuda|libglapi)[.-]'
 
 # GStreamer's plugins for the viewer's video, from the distribution's own (VP8 and VP9, AV1 and the open containers:
-# nothing patent-encumbered, such as H.264, which Fedora does not carry).
+# nothing patent-encumbered, such as H.264, which Fedora does not carry), and gio, whose `giostreamsrc` the bundled GTK
+# 4.22 reads every video through (the window's stream; ARCHITECTURE.md, "Videos stream through the window's own client").
 plugins=(coreelements playback typefindfunctions app audioconvert audioresample audioparsers volume videoconvertscale
     videorate videofilter videobox opengl isomp4 matroska ogg vorbis opus theora vpx flac mpg123 id3demux wavparse
-    autodetect pulseaudio gdkpixbuf)
+    autodetect pulseaudio gdkpixbuf gio)
 
 die() {
     echo "verso-appimage.sh: $*" >&2

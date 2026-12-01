@@ -85,7 +85,7 @@ pub use auth::LoginResponse;
 pub use certificate::{CertificateDetails, CertificatePin, CertificateRefusal, RefusalReason};
 pub use client::{Client, Credential, Fetched, Media};
 pub use composed::{Answer, ComposedRequest};
-pub use content::{RangeResponse, ThumbnailSize};
+pub use content::{PlaybackStream, RangeResponse, ThumbnailSize};
 pub use download::{DownloadPlan, DownloadSource, PlannedArchive};
 pub use duplicate::{DuplicateGroup, DuplicateResolution};
 pub use error::{is_certificate_text, is_offline_text, ApiError};
