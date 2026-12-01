@@ -12,6 +12,8 @@ struct AccountVersoSettingsPage: View {
     @AppStorage(ViewerPlaceNames.appleMapsKey) private var looksUpPlaceNames = false
     @AppStorage(TaggedPhotos.shownKey) private var showsTags = false
     @AppStorage(SmartAlbums.enabledKey) private var smartAlbumsOn = false
+    /// Welcome to Verso…: every page again, over the account's sheet.
+    @State private var welcome: WelcomeModel?
 
     var body: some View {
         Form {
@@ -52,6 +54,20 @@ struct AccountVersoSettingsPage: View {
             Section("Appearance") {
                 // The Home Screen's icon is this device's too (AccountAppIconPage).
                 AccountAppIconRow()
+            }
+            Section {
+                Button("Welcome to Verso…") {
+                    welcome = WelcomeModel(services: services,
+                                           pages: WelcomeModel.all(backup: !BackupCenter.isPublicDemo(services.client.serverURL)),
+                                           choiceNeeded: false)
+                }
+            }
+        }
+        .sheet(item: $welcome) { model in
+            WelcomeView(model: model) { setUpBackup in
+                model.finish()
+                welcome = nil
+                if setUpBackup { BackupCenter.shared.showPage() }
             }
         }
         .navigationTitle("Verso Settings")

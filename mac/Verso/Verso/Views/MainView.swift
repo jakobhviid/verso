@@ -13,6 +13,7 @@ enum SidebarItem: Hashable {
 
 struct MainView: View {
     @Environment(LibrarySession.self) private var session
+    @Environment(AppModel.self) private var app
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
     @State private var selection: SidebarItem? = .library
     @State private var search = SearchFieldModel()
@@ -31,6 +32,16 @@ struct MainView: View {
         search.text = initialSearch ?? ""
         _search = State(initialValue: search)
         _submittedSearch = State(initialValue: initialSearch ?? "")
+    }
+
+    /// The welcome for this window, if it is the one showing it.
+    private var welcomeRequest: Binding<WelcomeRequest?> {
+        Binding(get: {
+            let center = WelcomeCenter.shared
+            return center.request?.owner == ObjectIdentifier(session) ? center.request : nil
+        }, set: { request in
+            if request == nil { WelcomeCenter.shared.close() }
+        })
     }
 
     var body: some View {
@@ -59,6 +70,14 @@ struct MainView: View {
                 selection = .album(id)
                 session.albumActions.navigationAlbumID = nil
             }
+        }
+        // The welcome, once on this Mac in the first window, and from Help > Welcome to Verso….
+        .sheet(item: welcomeRequest) { request in
+            WelcomeView(model: request.model) { _ in WelcomeCenter.shared.close() }
+        }
+        .task {
+            WelcomeCenter.shared.offer(services: session.services, owner: ObjectIdentifier(session),
+                                       signedInThisRun: app.signedInThisRun, backup: false)
         }
         .focusedSceneValue(\.sidebarActions, SidebarActions(editing: $editingSidebar))
         .onChange(of: editingSidebar) { _, editing in if editing { columnVisibility = .all } }

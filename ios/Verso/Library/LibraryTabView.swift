@@ -26,6 +26,9 @@ import SwiftUI
 struct LibraryTabView: View {
     let session: LibrarySession
     @Environment(LibraryChrome.self) private var chrome
+    @Environment(AppModel.self) private var app
+    /// Set Up Backup was chosen in the welcome: the Backup page opens once the welcome has gone.
+    @State private var backupAfterWelcome = false
     private let filterSetting = LibraryFilterSetting()
     @AppStorage(GridPage.library.key("sortBy")) private var sortBy = GridSortBy.dateTaken
     /// The end the newest photos are at, nil until the person has chosen it on this device (NewestEndCard).
@@ -92,6 +95,23 @@ struct LibraryTabView: View {
         }
         // The sort replaces what the grid shows, as a filter does.
         .onChange(of: sortBy) { chrome.landLibrary() }
+        // The welcome, once on this device, where the Library opens (WelcomeCenter).
+        .sheet(item: welcomeRequest, onDismiss: {
+            if backupAfterWelcome {
+                backupAfterWelcome = false
+                BackupCenter.shared.showPage()
+            }
+        }) { request in
+            WelcomeView(model: request.model) { setUpBackup in
+                backupAfterWelcome = setUpBackup
+                WelcomeCenter.shared.close()
+            }
+        }
+        .task {
+            WelcomeCenter.shared.offer(services: session.services, owner: ObjectIdentifier(session),
+                                       signedInThisRun: app.signedInThisRun,
+                                       backup: !BackupCenter.isPublicDemo(session.services.client.serverURL))
+        }
         .task {
             guard !partnersRead else { return }
             await readPartners()
@@ -107,6 +127,16 @@ struct LibraryTabView: View {
             return .all
         }
         return filter
+    }
+
+    /// The welcome for this window, if it is the one showing it.
+    private var welcomeRequest: Binding<WelcomeRequest?> {
+        Binding(get: {
+            let center = WelcomeCenter.shared
+            return center.request?.owner == ObjectIdentifier(session) ? center.request : nil
+        }, set: { request in
+            if request == nil { WelcomeCenter.shared.close() }
+        })
     }
 
     private var modeBinding: Binding<LibraryMode> {

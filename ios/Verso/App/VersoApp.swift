@@ -23,6 +23,7 @@ struct VersoApp: App {
         AppleTVSetup.shared.frontWindow = frontWindow
         #if DEBUG
         GridNewestEnd.answerForScriptedSignIn()
+        WelcomeModel.answerForScriptedSignIn()
         #endif
     }
 

@@ -765,12 +765,13 @@ and a welcome that shows them, and the features people would not otherwise find,
 - **4. Back Up This iPhone** (the iPhone and the iPad; text): what backing up does, Set Up Backup, which opens the
   Backup page as the welcome closes, and Not Now; while it is on, it says so.
 
-**The steps** (the Mac's grid is built: Month Headings, the days at its top left, and Newest at the Bottom or at the
-Top):
-3. Linux: both, with square tiles in Photos' choice; rows fitted to the photos running on without headings last, as
-   reading a month there lays out every row after it again.
-4. The welcome on the Mac, Linux, the iPhone and the iPad.
-5. The iPhone and the iPad: Month Headings, with the pinch's levels laid out with headings.
+**The steps** (built: the Mac's grid, with Month Headings, the days at its top left, and Newest at the Bottom or at
+the Top; the welcome on the Mac, the iPhone and the iPad, SPEC.md, "The welcome"):
+3. Linux: both settings, with square tiles in Photos' choice; rows fitted to the photos running on without headings
+   last, as reading a month there lays out every row after it again.
+4. The welcome on Linux.
+5. The iPhone and the iPad: Month Headings, with the pinch's levels laid out with headings. Until then their grid has
+   none, and Like Immich there sets the newest end alone.
 
 ## Next, in order
 

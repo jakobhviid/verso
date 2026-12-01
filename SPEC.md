@@ -1121,6 +1121,30 @@ Verso's window as the person does (ARCHITECTURE.md, "Verso for AI agents"). Linu
   tool its switch keeps from the agent is left out of the list it is offered, and refused, with which switch allows
   it. No tool deletes or changes photos, albums or anything else on the server.
 
+## The welcome
+
+"Welcome to Verso", a few pages that show the settings that change the most what one sees, and the features people
+would not otherwise find, on the Mac, the iPhone and the iPad (and Linux: "Verso's window on Linux").
+- **Once on each device:** after the first sign-in, or at the first start of a version that has it on a device signed
+  in already, the pages that device has not seen (`welcome.seen`, their codes: `look`, `more`, `drive`, `backup`).
+  Closing it counts as done, with what is chosen. A later version that adds a page shows that page alone. A run signed
+  in by launch arguments skips it (`-askWelcome YES` shows it; `-welcomePage <code>` opens it at a page).
+- **Welcome to Verso…** shows every page again, with the settings as they are: on the Mac in the Help menu, on the
+  iPhone and the iPad in Verso Settings.
+- **Nothing moves into it:** each page changes a setting that stays where it is, at once, as there. The iPhone's cards
+  for the newest end and backing up stay; a choice made in the welcome answers the first.
+- **Your Library:** Like Apple Photos (newest at the bottom, one grid) and Like Immich (newest at the top, by month),
+  each a small grid of the library's newest photos as it lays them out. A choice sets Newest at the Bottom or at the
+  Top (`grid.newestEnd`) and Month Headings (`grid.monthHeadings`). On a device that signed in for the first time in
+  this run nothing is chosen and Continue waits for a choice; elsewhere the look the settings are is chosen, or none for
+  a mix, which Continue keeps.
+- **More in Your Library:** Folders and Tags, the account's own settings in Immich (as in Immich Features), each where
+  the server has it; Tags also switches Show Tags on Photos. Smart Albums, Verso's own (`albums.smart`).
+- **Verso Drive:** a picture of the file window it adds to, Finder's or the Files app's, with the library's newest
+  photos as files named as the drive names them; Turn On Verso Drive, as its switch in Settings.
+- **Back Up This iPhone** (or iPad), on the iPhone and the iPad, not on Immich's public demo: Set Up Backup opens the
+  Backup page once the welcome has gone.
+
 ## Smart albums
 
 A smart album is a search kept under a name, shown among the albums and run again each time it opens, so it shows what

@@ -11,6 +11,21 @@ struct AboutCommands: Commands {
     }
 }
 
+/// Help > Welcome to Verso…: the welcome's every page again, in the front window, with the settings as they are.
+struct WelcomeCommands: Commands {
+    @FocusedValue(\.librarySession) private var session
+
+    var body: some Commands {
+        CommandGroup(replacing: .help) {
+            Button("Welcome to Verso…") {
+                guard let session else { return }
+                WelcomeCenter.shared.showAll(services: session.services, owner: ObjectIdentifier(session), backup: false)
+            }
+            .disabled(session == nil)
+        }
+    }
+}
+
 @MainActor
 private func showAbout() {
     let credits = NSMutableAttributedString()

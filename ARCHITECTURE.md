@@ -1091,6 +1091,30 @@ iPhone and the iPad in the account's sheet, Verso Settings, each kept on its dev
 - **Flatpak impact:** none; one more search over the connection the window has, and a setting in its own
   `config.toml`.
 
+### The welcome, and the library as Photos or as Immich
+
+**Two looks set the grid's two settings at once, the same on every platform with the same defaults** (the
+maintainer's choice, from #26): Month Headings and Newest at the Bottom or at the Top, Photos' by default
+(`verso_core::welcome`, which the Mac and the iPhone read through the bridge). People come from Photos or from Immich,
+and each has a way they already expect a library to read; one choice in their words ("Like Apple Photos", "Like
+Immich") meets that, where two settings named alone would ask them to know the parts.
+- **A look sets the settings once and is not a mode.** Each setting stays in View Options and changes alone; a device
+  whose settings are a mix of the two looks has neither chosen, and nothing tracks that it was ever one.
+- **The welcome shows, it does not hold** (SPEC.md, "The welcome"). Every page changes a setting that lives where it
+  always did (View Options, Settings, Verso Drive's page, Backup), so nothing is reached only through the welcome, and
+  Welcome to Verso… brings it back whenever asked. A feature that is off until switched on (Folders, Tags, Smart
+  Albums, Verso Drive) is shown there because a switch nobody sees is one nobody turns on; Folders and Tags are
+  Immich's own settings, and the welcome says so where it changes them.
+- **Once on each device, by the pages seen** (`welcome.seen`): a later version that adds a page shows that page alone,
+  so a new feature reaches the people who already use Verso without the rest again.
+- **Pictures only where the choice changes what one sees:** the looks and Verso Drive, drawn by the app from the
+  person's own photos, so they follow the appearance, their words are translated and they never go stale as a
+  screenshot of Finder would. The rest is a line of text each.
+- **Not chosen:** a first-run setup that asks every setting (whether to show Tags, Folders and the like is a matter of
+  the library, which a person has not looked at yet), and moving the iPhone's cards into the welcome (they stay where
+  the Library opens, for whoever closed the welcome before choosing).
+- **Flatpak impact:** none; Verso Drive's page is left out where there is no drive.
+
 ## Linux
 
 On Linux, Verso is two programs from one package, made for GNOME: the window (`verso`) and the service

@@ -115,6 +115,8 @@ targets:
       - ../mac/Verso/Verso/App/GridArrangement.swift
       - ../mac/Verso/Verso/App/GridNewestEnd.swift
       - ../mac/Verso/Verso/App/GridDates.swift
+      # The welcome's model and pages, the Mac's and the iPhone's (WelcomeView).
+      - ../mac/Verso/Verso/Views/Welcome
       - ../mac/Verso/Verso/App/LockedFolderMedia.swift
       - ../mac/Verso/Verso/App/MetadataState.swift
       - ../mac/Verso/Verso/App/NotificationCount.swift

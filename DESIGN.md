@@ -340,6 +340,18 @@ sections, the pages, the viewer's info), drawn with each platform's own toolkit:
   shows the date there; on the iPhone and the iPad in the line under the title. Newest at the Bottom (Photos') or at
   the Top (Immich's) is one choice in the View Options of every timeline that opens at its newest photos, in place of
   Order, on the Mac and the iPhone alike.
+- **The welcome** (SPEC.md, "The welcome") is short, a page for each thing, each a large title, one line and its
+  content, with Continue (Done on the last), Back and a dot for each page; under a minute in all. The two decisions
+  that change what one sees have pictures drawn from the person's own photos, which appear as they load, without
+  fading: Your Library's two looks, side by side, each a rounded card with a small grid of the newest photos as the
+  look lays them out (Photos': one grid, the newest row at the bottom ringed in the accent colour, the days at its top
+  left in a small capsule; Immich's: the newest month's row at the top under its heading, ringed, the month before it
+  under its own), its name in semibold, one line, and a circle ticked in the accent colour when chosen, the card then
+  outlined in the accent; Verso Drive's, the platform's file window drawn by the app (Finder with its traffic lights,
+  sidebar and Verso among its locations, or the Files app's folder), a month of the timeline open in its path bar and
+  six photos as files with their names under them. More in Your Library is a box of rows, each a symbol in the accent
+  colour, a name in semibold, a line and a switch. On the Mac a sheet over the main window, 680 by 600 points, its pages
+  changing in place; on the iPhone and the iPad a sheet whose Continue is a large prominent glass button at the foot.
 - **Destructive actions ask first,** in the platform's own alert, with its destructive button style.
 - **About** carries the non-affiliation notice, the credits and the AI disclosure.
 - **The toolbar's places,** in Verso on every page (the maintainer's rule, after Apple's toolbar

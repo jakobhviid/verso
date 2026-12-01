@@ -18,6 +18,9 @@ struct VersoApp: App {
     init() {
         ToolbarRepair.run() // before a window shows its toolbar
         GridLooks.keepFromBefore() // before a grid shows: an install from before keeps its months and newest end
+        #if DEBUG
+        WelcomeModel.answerForScriptedSignIn()
+        #endif
         CoreTransport.install() // the endpoint calls through the shared Rust core
         MacTransferCache.prune() // MacIntegration
         SharingTemporaryFiles.sweep() // Sharing
@@ -42,7 +45,7 @@ struct VersoApp: App {
             CrosslinkReceiver.accountChanged() // Crosslink: links of the account before are dropped
             openPendingIntents(); openWidgetLinks(); openCrosslinks()
         }
-        .commands { AppCommands(app: app); AdminCommands(app: app); UploadCommands(app: app); ViewerCommands(); MacIntegrationCommands(); AboutCommands(); UpdateCommands(); QuitCommands() }
+        .commands { AppCommands(app: app); AdminCommands(app: app); UploadCommands(app: app); ViewerCommands(); MacIntegrationCommands(); AboutCommands(); WelcomeCommands(); UpdateCommands(); QuitCommands() }
 
         AdminScene(app: app) // Admin
 

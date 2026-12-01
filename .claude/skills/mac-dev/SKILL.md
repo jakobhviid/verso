@@ -160,6 +160,10 @@ Verso Dev signed in to Immich's demo, and to the lab server through the tunnel).
 scheme of its own, `immich-crosslink-dev:` (`mac/Verso/Verso/App/Crosslink.swift`), so it never takes or sends a
 release's links.
 
+- **The welcome** (SPEC.md, "The welcome") stays away from a run signed in by launch arguments; `-askWelcome YES`
+  shows it, and `-welcomePage <code>` (`look`, `more`, `drive`, `backup`) opens it at that page, on the Mac and iOS
+  alike, so each page can be pictured without clicking through. A run signed in by them counts as a new device's first
+  sign-in, so Your Library starts with nothing chosen.
 - **On iOS, `-versoDrive on`** (or `off`) switches Verso Drive in a Debug build too, before a sign-in by launch
   arguments when both are given (`ios/VersoUITests/DriveWalkTests.swift`).
 

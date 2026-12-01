@@ -127,6 +127,10 @@ final class AppModel {
     }
 #endif
 
+    /// The account was signed in while the app runs, not found kept at its start: the welcome then starts with nothing
+    /// chosen (WelcomeModel).
+    private(set) var signedInThisRun = false
+
     func signIn(client: ImmichClient, credential: Credential) async throws {
         guard !switching else { return }
         switching = true
@@ -135,6 +139,7 @@ final class AppModel {
         let user = try await authed.currentUser()
         try AccountVault.save(account: .init(serverURL: authed.serverURL, apiURL: authed.apiURL, credential: credential,
                                              certificate: ServerTrust.certificate(for: authed.apiURL)), user: user)
+        signedInThisRun = true
         start(client: authed, user: user, cacheUserID: user.id)
     }
 
