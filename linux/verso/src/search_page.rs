@@ -165,7 +165,8 @@ pub fn search_page(window: &Window) -> adw::NavigationPage {
     let bar = gtk::Box::builder().spacing(6).margin_top(6).margin_bottom(6).margin_start(12).margin_end(12).build();
     bar.append(&chips);
     bar.append(&clear);
-    let chips_bar = gtk::Revealer::builder().child(&bar).reveal_child(false).transition_type(gtk::RevealerTransitionType::None).build();
+    // Hidden too while unrevealed: a revealer without a transition keeps its height.
+    let chips_bar = gtk::Revealer::builder().child(&bar).reveal_child(false).visible(false).transition_type(gtk::RevealerTransitionType::None).build();
     // The folders the words typed name, while they are typed: a bar of pills, as the filters' chips.
     let folder_pills = gtk::FlowBox::builder().selection_mode(gtk::SelectionMode::None).column_spacing(6).row_spacing(6).max_children_per_line(SEARCH_SUGGESTIONS as u32).halign(gtk::Align::Start).hexpand(true).build();
     // Hidden rather than unrevealed: a revealer without a transition keeps its height.
@@ -502,6 +503,7 @@ impl SearchPage {
             self.chips.append(&button);
         }
         self.chips_bar.set_reveal_child(!filters.is_empty());
+        self.chips_bar.set_visible(!filters.is_empty());
     }
 
     fn show_recent(self: &Rc<Self>) {
