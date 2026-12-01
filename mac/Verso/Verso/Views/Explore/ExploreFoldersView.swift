@@ -8,14 +8,13 @@ struct ExploreFoldersView: View {
     @Environment(LibrarySession.self) private var session
     @State private var error: String?
     @AppStorage(CardSize.key) private var cardSize = 0
-    @AppStorage(FolderOrder.key) private var order = FolderOrder.name
     @State private var cardZoom = CardZoom()
 
     var body: some View {
         let tree = session.services.folderPreviews.tree
         ScrollView {
             LazyVGrid(columns: ExploreFolderCard.cards.columns(cardSize), spacing: 20) {
-                ForEach(tree?.roots(in: order) ?? []) { node in
+                ForEach(tree?.roots ?? []) { node in
                     NavigationLink(value: node) { ExploreFolderCard(node: node) }
                         .buttonStyle(.plain)
                         .cardZoomItem(node.id)
@@ -42,13 +41,18 @@ struct ExploreFoldersView: View {
     }
 }
 
-/// The Folders pages' View Options: the cards' order, remembered for every level.
+/// The Folders pages' View Options: the cards' order, remembered for every level. The folders are arranged again in it
+/// (`FolderPreviews.arrange`), so each card takes its photos from the subfolders its page shows first.
 struct FolderViewOptions: View {
+    @Environment(LibrarySession.self) private var session
     @AppStorage(FolderOrder.key) private var order = FolderOrder.name
 
     var body: some View {
         Menu {
-            Picker("Sort By", selection: $order) {
+            Picker("Sort By", selection: Binding(get: { order }, set: { chosen in
+                order = chosen
+                session.services.folderPreviews.arrange(chosen)
+            })) {
                 ForEach(FolderOrder.allCases) { Text($0.title).tag($0) }
             }
             .pickerStyle(.inline)
@@ -62,9 +66,16 @@ struct FolderViewOptions: View {
 
 /// A folder's page: its photos under its name, its path and its subfolders' cards.
 struct ExploreFolderView: View {
-    let node: ExploreFolderNode
+    @Environment(LibrarySession.self) private var session
+    let opened: ExploreFolderNode
     @AppStorage(CardSize.key) private var cardSize = 0
-    @AppStorage(FolderOrder.key) private var order = FolderOrder.name
+
+    init(node: ExploreFolderNode) {
+        opened = node
+    }
+
+    /// The folder as the tree has it now, its subfolders in the order last chosen.
+    private var node: ExploreFolderNode { session.services.folderPreviews.current(opened) }
 
     var body: some View {
         // Like an album's or a person's page: the folder's name, its path and its subfolders head the page and scroll
@@ -85,7 +96,7 @@ struct ExploreFolderView: View {
                 .accessibilityAddTraits(.isHeader)
             Text(verbatim: node.id).font(.callout).foregroundStyle(.secondary).lineLimit(1).truncationMode(.head)
                 .textSelection(.enabled)
-            if let children = node.children(in: order) {
+            if let children = node.children {
                 // The subfolders as the Folders page's cards, at the cards' size; the page's − and + are its photos'.
                 LazyVGrid(columns: ExploreFolderCard.cards.columns(cardSize), spacing: 20) {
                     ForEach(children) { child in
@@ -139,7 +150,8 @@ struct ExploreFolderCard: View {
                     Button("Use Automatic Cover") { covers.useAutomatic(for: node.id) }
                 }
             }
-            .task(id: node.id) {
+            // Again when the order changes which subfolders it takes its photos from; those read before are kept.
+            .task(id: node.coverFrom) {
                 await previews.read(node.coverFrom, client: session.client)
             }
     }

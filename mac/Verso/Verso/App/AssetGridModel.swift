@@ -56,6 +56,9 @@ enum GridSource: Hashable {
 }
 
 extension GridSource {
+    /// The server's folder the grid shows, whose photos are all directly in it.
+    var folderPath: String? { if case .explore(.folder(let path)) = self { path } else { nil } }
+
     /// Grid pages with view options (GridArrangement).
     var gridPage: GridPage? {
         switch self {

@@ -23,7 +23,9 @@ struct CollectionsRouteDestination: View {
         switch route {
         case .tags: CollectionsTagsPage(session: session)
         case .folders: CollectionsFoldersPage(session: session)
-        case .folder(let folder):
+        case .folder(let opened):
+            // As the tree has it now, its subfolders in the order last chosen.
+            let folder = session.services.folderPreviews.current(opened)
             CollectionsFolderCards(session: session, nodes: folder.children ?? [], folder: folder)
                 .navigationTitle(folder.name)
                 .navigationSubtitle(folder.id)

@@ -54,8 +54,6 @@ extension GridSource {
     var albumID: String? { if case .album(let id) = self { id } else { nil } }
     var linkID: String? { if case .sharedLink(let id) = self { id } else { nil } }
     var memoryID: String? { if case .memory(let id) = self { id } else { nil } }
-    /// The server's folder the grid shows, whose photos are all directly in it.
-    var folderPath: String? { if case .explore(.folder(let path)) = self { path } else { nil } }
     /// ⌫ takes photos out of what the grid shows, an album, a link or a memory, rather than deleting them, as in Photos.
     var removesInsteadOfDeleting: Bool { albumID != nil || linkID != nil || memoryID != nil }
 }

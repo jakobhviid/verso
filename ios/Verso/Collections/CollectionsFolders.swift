@@ -3,7 +3,8 @@
 // names their path under its title. A folder with folders in it opens a page of their cards, its own photos first as a
 // card of their own; one without opens its photos (Route.photos). A card reads its folders' photos as it comes into view
 // (FolderPreviews, shared with the Mac), shows the cover chosen for it first (FolderCovers), and a folder's sign in its
-// corner when it holds folders. View Options orders the cards by name, A to Z or Z to A, at every level.
+// corner when it holds folders. View Options orders the cards by name, A to Z or Z to A, at every level: the tree is
+// made again in that order, so a card's photos come from the subfolders its page shows first.
 
 import SwiftUI
 
@@ -45,7 +46,7 @@ struct CollectionsFoldersPage: View {
 /// top's folders for none.
 struct CollectionsFolderCards: View {
     let session: LibrarySession
-    /// The folders, by name from A to Z.
+    /// The folders, in the order the tree was made in (`folders.order`).
     let nodes: [ExploreFolderNode]
     let folder: ExploreFolderNode?
     var refresh: (() async -> Void)? = nil
@@ -61,7 +62,6 @@ struct CollectionsFolderCards: View {
     var body: some View {
         let own = folder.flatMap { $0.hasPhotos ? $0 : nil }
         let first = own == nil ? 0 : 1
-        let nodes = order == .nameReversed ? nodes.reversed() : nodes
         CardGrid(
             sections: [CardGridSection(id: "folders", count: first + nodes.count)],
             card: { _, item, _ in
@@ -82,7 +82,12 @@ struct CollectionsFolderCards: View {
             ToolbarItem(placement: .topBarTrailing) {
                 Menu {
                     CardZoomControls(size: $cardSize, ladder: Self.ladder, page: cardPage)
-                    Picker(selection: $order) {
+                    // The folders arranged again in the order chosen, so each card takes its photos from the subfolders
+                    // its page shows first.
+                    Picker(selection: Binding(get: { order }, set: { chosen in
+                        order = chosen
+                        session.services.folderPreviews.arrange(chosen)
+                    })) {
                         ForEach(FolderOrder.allCases) { Text($0.title).tag($0) }
                     } label: {
                         Label("Sort By", systemImage: "arrow.up.arrow.down")

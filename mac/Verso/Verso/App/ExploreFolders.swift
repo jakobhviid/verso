@@ -28,10 +28,13 @@ struct ExploreFolderNode: Identifiable, Hashable {
 
     /// The folders the Folders page opens on, and the path above them (empty for the server's top): past the folders
     /// that hold nothing but one folder each, so the first cards are a choice. Each folder's subfolders are in the
-    /// order Finder sorts names in.
-    static func tree(_ paths: [String]) -> ExploreFolderTree {
+    /// order Finder sorts names in, or the other way round for Name Z to A: so a card's photos (`coverFrom`) come from the
+    /// subfolders its page shows first, and a card shows what opening it shows.
+    static func tree(_ paths: [String], order: FolderOrder = .name) -> ExploreFolderTree {
         let names = nameOrder(paths.flatMap { $0.split(separator: "/").map(String.init) }) { $0.localizedStandardCompare($1) }
-        let listed = galleryFolders(paths: paths, names: names)
+        let last = names.values.max() ?? 0
+        let ranks = order == .nameReversed ? names.mapValues { last - $0 } : names
+        let listed = galleryFolders(paths: paths, names: ranks)
         let folders = Dictionary(listed.folders.map { ($0.path, $0) }, uniquingKeysWith: { first, _ in first })
         // Every folder's node, each made once, its subfolders' first.
         var nodes: [String: Self] = [:]
@@ -46,13 +49,8 @@ struct ExploreFolderNode: Identifiable, Hashable {
             return node
         }
         for folder in listed.folders { _ = node(folder.path) }
-        return ExploreFolderTree(start: listed.start, roots: listed.first.compactMap { nodes[$0] }, paths: paths, names: names,
-                                 nodes: nodes)
-    }
-
-    /// Its subfolders in the order the Folders page's View Options chose; nil for none.
-    func children(in order: FolderOrder) -> [ExploreFolderNode]? {
-        children.map { order == .nameReversed ? $0.reversed() : $0 }
+        return ExploreFolderTree(start: listed.start, roots: listed.first.compactMap { nodes[$0] }, order: order, paths: paths,
+                                 names: names, nodes: nodes)
     }
 
     /// What its card says it holds: "3 folders · 120 items", either alone; the items once read (`items`), none for a
@@ -72,16 +70,14 @@ struct ExploreFolderNode: Identifiable, Hashable {
 struct ExploreFolderTree {
     let start: String
     let roots: [ExploreFolderNode]
-    /// The server's list the tree was made from, and each name's place in the order of names, as the core takes them.
+    /// The order its folders are in, at every level.
+    var order = FolderOrder.name
+    /// The server's list the tree was made from, and each name's place in the order of names from A to Z, as the core
+    /// takes them: Search lists what it finds in that order, whichever order the cards are in.
     var paths: [String] = []
     var names: [String: UInt32] = [:]
     /// Every folder, by its path.
     var nodes: [String: ExploreFolderNode] = [:]
-
-    /// The top's folders in the order the Folders page's View Options chose.
-    func roots(in order: FolderOrder) -> [ExploreFolderNode] {
-        order == .nameReversed ? roots.reversed() : roots
-    }
 
     /// The folders whose names hold every word of `words`, any case, each before the folders in it, at most `limit`:
     /// Search's folders (ARCHITECTURE.md, "The server's folders"). Found away from the main actor, as a large tree takes
@@ -105,6 +101,11 @@ enum FolderOrder: String, CaseIterable, Identifiable {
 
     /// The settings' key, as Linux names it.
     static let key = "folders.order"
+
+    /// The order the settings keep; A to Z where they keep none.
+    static func kept(_ defaults: UserDefaults = .standard) -> Self {
+        defaults.string(forKey: key).flatMap(Self.init(rawValue:)) ?? .name
+    }
 
     var id: Self { self }
 
@@ -144,13 +145,23 @@ final class FolderPreviews {
         galleryFolderCardPhotos(contents: coverFrom.map { contents[$0] })
     }
 
-    /// Reads the server's folders, and keeps them.
+    /// Reads the server's folders, and keeps them in the order the settings keep (`folders.order`).
     @discardableResult
     func readTree(client: ImmichClient) async throws -> ExploreFolderTree {
-        let read = ExploreFolderNode.tree(try await client.explorePaths())
+        let read = ExploreFolderNode.tree(try await client.explorePaths(), order: FolderOrder.kept())
         tree = read
         return read
     }
+
+    /// The folders in another order, made again from the list last read, without a request: each card then takes its
+    /// photos from the subfolders its page shows first, read by path as before, so a folder read once is not read again.
+    func arrange(_ order: FolderOrder) {
+        guard let tree, tree.order != order else { return }
+        self.tree = ExploreFolderNode.tree(tree.paths, order: order)
+    }
+
+    /// A folder as the tree last made has it, its subfolders in the order chosen since it was opened.
+    func current(_ node: ExploreFolderNode) -> ExploreFolderNode { tree?.nodes[node.id] ?? node }
 
     /// Read the folders a card shows, in order, those read before kept.
     func read(_ coverFrom: [String], client: ImmichClient) async {

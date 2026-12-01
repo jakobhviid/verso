@@ -47,11 +47,23 @@ import MapKit
         precondition(ExploreFolderNode.facts(subfolders: 1, items: nil) == "1 folder")
         precondition(ExploreFolderNode.facts(subfolders: 0, items: 1) == "1 item")
         precondition(ExploreFolderNode.facts(subfolders: 0, items: 0).isEmpty)
-        // View Options' order, at every level: Z to A turns the top's folders and each folder's subfolders round.
-        precondition(tree.roots(in: .nameReversed).map(\.id) == ["/data/videos", "/data/photos"])
-        precondition(photos.children(in: .nameReversed)!.map(\.name) == ["2025", "2024"])
-        precondition(photos.children(in: .name)!.map(\.name) == ["2024", "2025"])
+        // View Options' order, at every level: Z to A makes the tree with the names the other way round, so the top's
+        // folders and each folder's subfolders are turned round, and a parent's card leads with the cover of the
+        // subfolder its page shows first, the last by name: a card shows what opening it shows.
+        let reversed = ExploreFolderNode.tree(["/data/photos/2024", "/data/photos/2025", "/data/photos/2024", "/data/videos"],
+                                              order: .nameReversed)
+        precondition(reversed.start == "/data" && reversed.order == .nameReversed)
+        precondition(reversed.roots.map(\.id) == ["/data/videos", "/data/photos"], "\(reversed.roots.map(\.id))")
+        let photosReversed = reversed.roots[1]
+        precondition(photosReversed.children!.map(\.name) == ["2025", "2024"])
+        precondition(photosReversed.coverFrom == ["/data/photos/2025", "/data/photos/2024"], "\(photosReversed.coverFrom)")
+        precondition(photos.coverFrom.first == "/data/photos/2024", "A to Z leads with the first by name")
+        let deep = ExploreFolderNode.tree(["/p/a/x", "/p/a/y", "/p/b/z"], order: .nameReversed)
+        precondition(deep.roots.map(\.name) == ["b", "a"] && deep.nodes["/p/a"]?.coverFrom.first == "/p/a/y")
         precondition(FolderOrder(rawValue: "name-reversed") == .nameReversed && FolderOrder.key == "folders.order")
+        // Search lists what it finds by name from A to Z, whichever order the cards are in.
+        let foundReversed = await reversed.matching("20", limit: 5).map(\.id)
+        precondition(foundReversed == ["/data/photos/2024", "/data/photos/2025"], "\(foundReversed)")
         // Search finds folders by every word typed, any case, from the whole tree, those above the page's start too.
         let named = ExploreFolderNode.tree(["/data/Trips/Rome 2024", "/data/Trips/Oslo 2025", "/data/Family/Rome visit"])
         let rome = await named.matching("rome", limit: 5).map(\.id)
