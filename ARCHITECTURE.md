@@ -2160,7 +2160,8 @@ dropped in), the account's and server's settings, and the top bar icon.
   of the sandbox's sight.
 
 **What the manifest grants** (`finish-args`): `--share=network`, `--share=ipc`, `--socket=wayland`,
-`--socket=fallback-x11`, `--device=dri`, `--talk-name=org.kde.StatusNotifierWatcher` (the tray),
+`--socket=fallback-x11`, `--device=dri`, `--socket=pulseaudio` (videos' sound, through the sound server, PipeWire's
+or PulseAudio's), `--talk-name=org.kde.StatusNotifierWatcher` (the tray),
 `--talk-name=org.freedesktop.Notifications` (the service's notifications). The D-Bus name `dev.hviid.Verso.Daemon` is
 under the app ID, which a Flatpak may own. No filesystem access is needed: imports come through the file chooser and
 drag and drop (the document portal), and downloads through the save dialog. Flathub's rules (2026-11): the manifest and
