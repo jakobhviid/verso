@@ -35,6 +35,8 @@ and how to install it.
 | Mac (macOS 15 or later) | Released: a signed and notarized disk image from [Verso's page](https://jakob.hviid.phd/verso/), or `brew install --cask jakobhviid/tap/verso` (`verso@beta` for the beta channel); it updates itself |
 | iPhone, iPad and Apple TV | The stable channel in the [App Store](https://apps.apple.com/app/verso-for-immich/id6839208206) (the Apple TV's once Apple has approved it); the beta channel through [TestFlight](https://testflight.apple.com/join/7z1ppMM8) |
 
+Problems and ideas are welcome in this repository's [issues](../../issues).
+
 ## What it does
 
 - **Your whole library:** the timeline by year, by month or every photo, with a date scroller along its edge; albums,
@@ -219,11 +221,6 @@ Read on:
 - [SPEC.md](SPEC.md): what Verso does, exactly, from the drive's folder names to its settings.
 - [DESIGN.md](DESIGN.md): the icons, the colours, the words and each platform's interface.
 - [ROADMAP.md](ROADMAP.md): what is not built yet.
-
-## Status
-
-Verso is young and changes quickly; its releases are numbered 0.x until the public launch. Problems and ideas are
-welcome in this repository's [issues](../../issues).
 
 ## Credits
 
