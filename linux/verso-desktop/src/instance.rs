@@ -66,17 +66,7 @@ pub fn start() -> Result<(), String> {
 
 /// Stop the service, and wait for its name to go, up to three seconds.
 pub fn stop() {
-    run(async {
-        let Ok(connection) = zbus::Connection::session().await else { return };
-        let name = dbus::bus_name();
-        let _ = connection.call_method(Some(name.as_str()), dbus::OBJECT_PATH, Some(dbus::INTERFACE), "Quit", &()).await;
-        for _ in 0..30 {
-            if !running(&connection).await {
-                return;
-            }
-            tokio::time::sleep(Duration::from_millis(100)).await;
-        }
-    });
+    run(dbus::stop_daemon(Duration::from_secs(3)));
 }
 
 /// Start the service again, which reads its settings and sign-in as it starts.

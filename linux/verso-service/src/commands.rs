@@ -1,7 +1,7 @@
 //! The commands that need no server: settings, health, unmounting, signing out. Each returns a typed report; `main`
 //! renders it for people or as JSON.
 
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 
 use anyhow::{bail, Context, Result};
 use verso_core::settings::{self, Config, SETTINGS};
@@ -307,14 +307,39 @@ pub struct LogoutReport {
     /// Whether the keyring items were removed (or there were none to remove).
     pub keyring_item_removed: bool,
     pub removed: Vec<PathBuf>,
+    /// The cache directory, where it could not be removed whole: something kept writing into it (a window still open
+    /// on the account). Signing out goes on without it; the window removes it again as it signs out.
+    pub cache_left: Option<String>,
 }
 
+
+/// Remove `directory` whole, trying again up to `attempts` times, `pause` apart, while something still writes into it
+/// (a removal that meets a file written meanwhile fails with the folder not empty). Whether it was there.
+fn remove_directory(directory: &Path, attempts: u32, pause: std::time::Duration) -> std::io::Result<bool> {
+    let mut tried = 0;
+    loop {
+        match std::fs::remove_dir_all(directory) {
+            Ok(()) => return Ok(true),
+            Err(error) if error.kind() == std::io::ErrorKind::NotFound => return Ok(false),
+            Err(error) => {
+                tried += 1;
+                if tried >= attempts {
+                    return Err(error);
+                }
+                std::thread::sleep(pause);
+            }
+        }
+    }
+}
 
 /// Unmount, remove every seeded thumbnail, then the credential and every cache. Settings are kept. The caller ends
 /// the session on the server first, while the credential still exists.
 ///
-/// Unmounting first ends a running daemon (it treats it as an eject), and the user service is stopped and waited for,
-/// so its background seeding has ended before the caches and thumbnails are removed.
+/// Unmounting first ends a running daemon (it treats it as an eject), the user service is stopped and waited for, and a
+/// service no systemd unit runs (the AppImage's, the Flatpak's) is asked to stop over D-Bus, so its background seeding
+/// has ended before the caches and thumbnails are removed. A window still open on the account may write into the cache
+/// meanwhile: its removal is tried again for a while, and where it still fails, signing out finishes all the same and
+/// says what was left.
 pub fn logout(paths: &Paths, session_ended: bool) -> Result<LogoutReport> {
     let config = load_config(paths)?;
     let mount_point = paths.expand(&config.mount_path);
@@ -324,6 +349,9 @@ pub fn logout(paths: &Paths, session_ended: bool) -> Result<LogoutReport> {
     }
     for unit in service::user_services() {
         let _ = std::process::Command::new("systemctl").args(["--user", "stop", &unit]).output();
+    }
+    if let Ok(runtime) = tokio::runtime::Builder::new_current_thread().enable_all().build() {
+        runtime.block_on(verso_linux::dbus::stop_daemon(std::time::Duration::from_secs(5)));
     }
 
     let seeded_thumbnails_removed = remove_desktop_traces(paths, &mount_point)?;
@@ -349,11 +377,14 @@ pub fn logout(paths: &Paths, session_ended: bool) -> Result<LogoutReport> {
             Err(error) => return Err(error).with_context(|| format!("removing {}", credential.display())),
         }
     }
-    match std::fs::remove_dir_all(&paths.cache_directory) {
-        Ok(()) => removed.push(paths.cache_directory.clone()),
-        Err(error) if error.kind() == std::io::ErrorKind::NotFound => {}
-        Err(error) => return Err(error).with_context(|| format!("removing {}", paths.cache_directory.display())),
-    }
+    let cache_left = match remove_directory(&paths.cache_directory, 20, std::time::Duration::from_millis(150)) {
+        Ok(true) => {
+            removed.push(paths.cache_directory.clone());
+            None
+        }
+        Ok(false) => None,
+        Err(error) => Some(format!("{}: {error}", paths.cache_directory.display())),
+    };
     // Signed out, the daemon can only fail at every start, and its unit restarts on failure, so the unit goes off too.
     // The next `verso-service login` says how to turn it on again; the window does it as it signs in.
     for unit in service::user_services() {
@@ -361,7 +392,7 @@ pub fn logout(paths: &Paths, session_ended: bool) -> Result<LogoutReport> {
     }
     // An AppImage's service starts at login through an autostart entry, which goes the same way.
     verso_linux::autostart::remove(paths);
-    Ok(LogoutReport { session_ended, unmounted: state != mounts::MountState::NotMounted, seeded_thumbnails_removed, keyring_item_removed, removed })
+    Ok(LogoutReport { session_ended, unmounted: state != mounts::MountState::NotMounted, seeded_thumbnails_removed, keyring_item_removed, removed, cache_left })
 }
 
 /// Remove every keyring item Verso made, for any server, if a keyring is reachable. A missing keyring is not
@@ -474,4 +505,63 @@ pub fn receive_link(link: &str) -> Result<()> {
         runtime.block_on(verso_linux::notify::notify(summary, body));
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::sync::Arc;
+    use std::sync::atomic::{AtomicBool, Ordering};
+    use std::time::Duration;
+
+    fn scratch(name: &str) -> PathBuf {
+        let directory = std::env::temp_dir().join(format!("verso-remove-{name}-{}", std::process::id()));
+        let _ = std::fs::remove_dir_all(&directory);
+        std::fs::create_dir_all(directory.join("thumbnails/ab")).unwrap();
+        std::fs::write(directory.join("thumbnails/ab/one.jpg"), b"picture").unwrap();
+        directory
+    }
+
+    #[test]
+    fn a_directory_goes_whole_and_one_not_there_is_no_error() {
+        let directory = scratch("whole");
+        assert!(remove_directory(&directory, 3, Duration::from_millis(10)).unwrap());
+        assert!(!directory.exists());
+        assert!(!remove_directory(&directory, 3, Duration::from_millis(10)).unwrap(), "a cache already gone");
+    }
+
+    #[test]
+    fn a_directory_still_written_into_goes_once_the_writing_stops() {
+        let directory = scratch("written");
+        let writing = Arc::new(AtomicBool::new(true));
+        let writer = {
+            let (directory, writing) = (directory.clone(), writing.clone());
+            std::thread::spawn(move || {
+                let mut written = 0;
+                while writing.load(Ordering::Relaxed) {
+                    let folder = directory.join("thumbnails/cd");
+                    let _ = std::fs::create_dir_all(&folder);
+                    let _ = std::fs::write(folder.join(format!("{written}.jpg")), b"picture");
+                    written += 1;
+                }
+            })
+        };
+        let stopper = {
+            let writing = writing.clone();
+            std::thread::spawn(move || {
+                std::thread::sleep(Duration::from_millis(200));
+                writing.store(false, Ordering::Relaxed);
+            })
+        };
+        let outcome = remove_directory(&directory, 40, Duration::from_millis(25));
+        stopper.join().unwrap();
+        writer.join().unwrap();
+        let outcome = match outcome {
+            // The writer may have made the folder again after the last removal: once it stopped, one more goes.
+            Ok(_) => remove_directory(&directory, 3, Duration::from_millis(10)),
+            error => error,
+        };
+        assert!(outcome.is_ok(), "{outcome:?}");
+        assert!(!directory.exists());
+    }
 }

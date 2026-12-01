@@ -237,6 +237,9 @@ fn main() -> ExitCode {
                     println!("removed {}", path.display());
                 }
             }
+            if let Some(left) = &report.cache_left {
+                eprintln!("warning: signed out, but the cache could not be removed whole ({left}); something still writes into it");
+            }
         })),
         Some(Command::Web { copy, path }) => finish(commands::web(&paths, &path).and_then(|report| {
             if json {

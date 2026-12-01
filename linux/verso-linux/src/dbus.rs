@@ -19,6 +19,26 @@ pub fn bus_name() -> String {
 pub const OBJECT_PATH: &str = "/dev/hviid/Verso/Daemon";
 pub const INTERFACE: &str = "dev.hviid.Verso.Daemon1";
 
+/// Ask the running daemon to stop (`Quit`) and wait for its name to go, up to `wait`: a service no systemd unit runs
+/// (the AppImage's, the Flatpak's) stops only so. Whether none runs at the end.
+pub async fn stop_daemon(wait: std::time::Duration) -> bool {
+    let Ok(connection) = zbus::Connection::session().await else { return true };
+    let Ok(bus) = zbus::fdo::DBusProxy::new(&connection).await else { return true };
+    let Ok(name) = zbus::names::BusName::try_from(bus_name()) else { return true };
+    if !bus.name_has_owner(name.clone()).await.unwrap_or(false) {
+        return true;
+    }
+    let _ = connection.call_method(Some(name.clone()), OBJECT_PATH, Some(INTERFACE), "Quit", &()).await;
+    let deadline = std::time::Instant::now() + wait;
+    while std::time::Instant::now() < deadline {
+        if !bus.name_has_owner(name.clone()).await.unwrap_or(false) {
+            return true;
+        }
+        tokio::time::sleep(std::time::Duration::from_millis(100)).await;
+    }
+    false
+}
+
 /// Bytes of originals the running daemon fetched since it mounted, and in how many requests; `None` when no daemon
 /// answers.
 pub async fn fetched() -> Option<(u64, u64)> {
