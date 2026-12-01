@@ -1,7 +1,10 @@
 //! Search, as the Mac gallery has it: words looked for in what photos show, file names, descriptions or the text in
 //! photos; filters (people, place, camera, dates, media type, not in an album, archived, favorites, rating) set in a
 //! sheet and shown as chips; the results' order; recent searches; and, with nothing to search for, a landing page
-//! with quick filters, the recent searches and the places in the library (`verso_desktop::search`). With smart albums
+//! with quick filters, the recent searches and the places in the library (`verso_desktop::search`). The server's
+//! folders whose names hold the words typed show under Folders: the first five in a bar under the header while words
+//! are typed and not yet searched for, the first twelve as cards above a search's results (`folders_page`). With smart
+//! albums
 //! on (Preferences, General), Save as Smart Album keeps the search under a name; the same filters dialog edits a smart
 //! album's rules (`filters_dialog`).
 
@@ -21,6 +24,7 @@ use verso_desktop::settings;
 use verso_linux::i18n::tr;
 
 use crate::collections::card;
+use crate::folders_page::{self, CardRow, SEARCH_CARDS, SEARCH_SUGGESTIONS};
 use crate::grid::Grid;
 use crate::pages::{self, Kind};
 use crate::window::Window;
@@ -124,6 +128,13 @@ struct SearchPage {
     note: gtk::Label,
     /// Save as Smart Album, shown while there is a search and smart albums are on.
     save: gtk::Button,
+    /// The folders whose names hold the words typed: under the header while typing, and above the results.
+    folder_bar: gtk::Box,
+    folder_pills: gtk::FlowBox,
+    folder_strip: gtk::Box,
+    folder_row: CardRow,
+    /// The words last searched for, which the folders above the results are for.
+    searched: RefCell<String>,
 }
 
 pub fn search_page(window: &Window) -> adw::NavigationPage {
@@ -155,14 +166,29 @@ pub fn search_page(window: &Window) -> adw::NavigationPage {
     bar.append(&chips);
     bar.append(&clear);
     let chips_bar = gtk::Revealer::builder().child(&bar).reveal_child(false).transition_type(gtk::RevealerTransitionType::None).build();
+    // The folders the words typed name, while they are typed: a bar of pills, as the filters' chips.
+    let folder_pills = gtk::FlowBox::builder().selection_mode(gtk::SelectionMode::None).column_spacing(6).row_spacing(6).max_children_per_line(SEARCH_SUGGESTIONS as u32).halign(gtk::Align::Start).hexpand(true).build();
+    // Hidden rather than unrevealed: a revealer without a transition keeps its height.
+    let folder_bar = gtk::Box::builder().spacing(12).margin_top(6).margin_bottom(6).margin_start(12).margin_end(12).visible(false).build();
+    folder_bar.append(&gtk::Label::builder().label(tr("Folders")).css_classes(["heading"]).valign(gtk::Align::Center).build());
+    folder_bar.append(&folder_pills);
     let note = gtk::Label::builder().css_classes(["dim-label", "caption"]).margin_top(6).margin_start(12).xalign(0.0).visible(false).build();
 
     let grid = Grid::new(session.connection.client.clone(), session.textures.clone(), session.tag_marks.clone(), Source::Tiles { tiles: Vec::new(), by_month: false }, tr("No Results"), "system-search-symbolic");
     let (landing, recent_box, recent_group, places_flow, quick) = landing_page();
+    let folder_row = CardRow::new();
+    let folder_strip = gtk::Box::builder().orientation(gtk::Orientation::Vertical).spacing(6).margin_top(6).visible(false).build();
+    folder_strip.append(&gtk::Label::builder().label(tr("Folders")).xalign(0.0).margin_start(12).css_classes(["heading"]).build());
+    folder_strip.append(folder_row.widget());
+    let results = gtk::Box::builder().orientation(gtk::Orientation::Vertical).build();
+    results.append(&folder_strip);
+    grid.widget().set_vexpand(true);
+    results.append(grid.widget());
     let stack = gtk::Stack::new();
     stack.add_named(&landing, Some("landing"));
-    stack.add_named(grid.widget(), Some("results"));
+    stack.add_named(&results, Some("results"));
     let content = gtk::Box::builder().orientation(gtk::Orientation::Vertical).build();
+    content.append(&folder_bar);
     content.append(&chips_bar);
     content.append(&note);
     content.append(&stack);
@@ -188,6 +214,11 @@ pub fn search_page(window: &Window) -> adw::NavigationPage {
         recent_menu,
         note,
         save: save.clone(),
+        folder_bar,
+        folder_pills,
+        folder_strip,
+        folder_row,
+        searched: RefCell::default(),
     });
 
     let weak_window = window.downgrade();
@@ -242,6 +273,12 @@ pub fn search_page(window: &Window) -> adw::NavigationPage {
     entry.connect_activate(move |_| {
         if let Some(state) = weak.upgrade() {
             state.run(true);
+        }
+    });
+    let weak = Rc::downgrade(&state);
+    entry.connect_search_changed(move |_| {
+        if let Some(state) = weak.upgrade() {
+            state.suggest_folders();
         }
     });
     let weak = Rc::downgrade(&state);
@@ -349,7 +386,7 @@ impl SearchPage {
         match source {
             Some(source) => {
                 if remember && !text.is_empty() {
-                    search::remember(settings::shared(), &self.account, Words { mode: self.mode(), text });
+                    search::remember(settings::shared(), &self.account, Words { mode: self.mode(), text: text.clone() });
                     self.show_recent();
                 }
                 self.stack.set_visible_child_name("results");
@@ -357,6 +394,67 @@ impl SearchPage {
             }
             None => self.stack.set_visible_child_name("landing"),
         }
+        self.searched.replace(if self.stack.visible_child_name().as_deref() == Some("results") { text } else { String::new() });
+        self.folder_bar.set_visible(false);
+        self.show_folders();
+    }
+
+    /// The server's folders, read once for the session (`FolderContents::with_tree`), then `then` with them.
+    fn with_folders(self: &Rc<Self>, then: impl FnOnce(&Rc<Self>, &Window, Rc<verso_core::folders::FolderTree>) + 'static) {
+        let Some(window) = self.window.upgrade() else { return };
+        let Some(session) = window.session() else { return };
+        let weak = Rc::downgrade(self);
+        session.folders.clone().with_tree(&session.connection.client, move |tree| {
+            let (Some(state), Some(tree)) = (weak.upgrade(), tree) else { return };
+            let Some(window) = state.window.upgrade() else { return };
+            then(&state, &window, tree);
+        });
+    }
+
+    /// While words are typed and not yet searched for, the first five folders whose names hold them, under the header.
+    fn suggest_folders(self: &Rc<Self>) {
+        let typed = self.entry.text().trim().to_owned();
+        if typed.is_empty() || typed == *self.searched.borrow() {
+            self.folder_bar.set_visible(false);
+            return;
+        }
+        self.with_folders(|state, window, tree| {
+            let typed = state.entry.text().trim().to_owned();
+            if typed.is_empty() || typed == *state.searched.borrow() {
+                return;
+            }
+            state.folder_pills.remove_all();
+            let found = tree.matching(&typed, SEARCH_SUGGESTIONS);
+            for folder in &found {
+                let content = gtk::Box::builder().spacing(6).build();
+                content.append(&gtk::Image::from_icon_name("folder-symbolic"));
+                content.append(&gtk::Label::new(Some(&folder.name)));
+                let button = gtk::Button::builder().child(&content).css_classes(["pill"]).tooltip_text(&folder.path).build();
+                let (weak_window, tree, shown) = (window.downgrade(), tree.clone(), (*folder).clone());
+                button.connect_clicked(move |_| {
+                    if let Some(window) = weak_window.upgrade() {
+                        folders_page::open_folder(&window, &tree, &shown);
+                    }
+                });
+                state.folder_pills.append(&button);
+            }
+            state.folder_bar.set_visible(!found.is_empty());
+        });
+    }
+
+    /// Above a search's results, the first twelve folders whose names hold its words, as cards.
+    fn show_folders(self: &Rc<Self>) {
+        let words = self.searched.borrow().clone();
+        self.folder_strip.set_visible(false);
+        if words.is_empty() {
+            return;
+        }
+        // Searches run one after another show theirs in turn, the last search's last.
+        self.with_folders(move |state, window, tree| {
+            let found = tree.matching(&words, SEARCH_CARDS);
+            state.folder_row.show(window, &tree, &found);
+            state.folder_strip.set_visible(!found.is_empty());
+        });
     }
 
     /// Keep the search shown as a smart album, under a name asked for: newest first, unless an order was chosen.

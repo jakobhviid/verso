@@ -202,6 +202,9 @@ pub fn viewer_page(window: &Window, tiles: Vec<Tile>, index: usize, kind: Kind, 
                 organise.append(Some(tr("Use as Album Cover")), Some("viewer.cover"));
                 organise.append(Some(tr("Comments and Likes…")), Some("viewer.activity"));
             }
+            if kind.folder_path().is_some() {
+                organise.append(Some(tr("Use as Folder Cover")), Some("viewer.folder-cover"));
+            }
             organise.append(Some(if kind == Kind::Archive { tr("Unarchive") } else { tr("Archive") }), Some("viewer.archive"));
             organise.append(Some(tr("Move to the Locked Folder…")), Some("viewer.lock"));
         }
@@ -1447,6 +1450,11 @@ fn install_actions(page: &adw::NavigationPage, state: &Rc<State>) {
                 window.refresh_albums();
             }
         });
+    });
+    add("folder-cover", |state, window, tile| {
+        let (Some(path), Some(session)) = (state.kind.folder_path(), window.session()) else { return };
+        session.folders.set_cover(path, Some(&tile.id));
+        window.toast(tr("Folder cover changed"));
     });
     for (name, quarter_turns) in [("rotate-left", -1), ("rotate-right", 1)] {
         let action = gio::SimpleAction::new(name, None);

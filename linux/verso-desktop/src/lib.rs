@@ -11,6 +11,7 @@ pub mod connection; // the signed-in account, shared with the drive
 pub mod dates; // when photos were taken: shifted by an amount, or set
 pub mod duplicates; // the Duplicates page's order, remembered
 pub mod errors; // what a person reads when Immich did not do it
+pub mod folders; // the Folders pages' order and the covers chosen for folders, remembered
 pub mod images; // thumbnails and previews: fetched, cached, decoded
 pub mod layout; // justified rows and squares
 pub mod library; // sections of tiles: timelines, searches, lists

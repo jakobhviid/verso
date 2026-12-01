@@ -1053,8 +1053,9 @@ first.
   theirs away, with Clear Filters, and filters alone search too. Default Order, Newest First or Oldest First (a date
   order sorts smart search's best 250). Recent searches, twenty per account, with Clear History. With nothing to search
   for, a landing page: quick filters (Favorites, Photos, Videos), the recent searches and the places in the library.
-  The server's folders whose names hold every word typed show under Folders: the first five among the suggestions
-  while typing, and the first twelve as cards above a search's results; choosing one opens its page, as on Folders.
+  The server's folders whose names hold every word typed show under Folders: the first five in a bar under the header
+  while words are typed and not yet searched for, and the first twelve as cards above a search's results; choosing one
+  opens its page, as on Folders.
   With smart albums on, Save as Smart Album… in the header keeps the search under a name ("Smart albums").
 - **Notifications** (the bell, with the count of unread beside it): Verso's own, headed Verso, on this computer (what
   each import came to), and Immich's, headed Immich with the server's address (album invitations, failed jobs, the

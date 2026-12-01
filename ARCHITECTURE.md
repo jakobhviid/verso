@@ -1027,9 +1027,11 @@ the iPad (the Apple TV has no Folders), from one tree and one rule for a card's 
   the server is a new path, with the automatic cover. Not chosen: keeping it on the server as a tag or an album, which
   Immich's own apps would show as one.
 - **Search finds folders by name from the tree the Folders page has** (`FolderTree::matching`: every word typed in
-  the name, any case), so it costs no request beyond the one list of paths.
-- **The order is by name, A to Z or Z to A.** Not chosen: by date, which would read every folder underneath before a
-  page could be ordered.
+  the name, any case), so it costs no request beyond the one list of paths. On Linux the window keeps that list for
+  the session, and reads it for Search where the Folders page has not.
+- **The order is by name, A to Z or Z to A.** The tree is made in the order chosen, so a card's first subfolders, whose
+  photos it shows, are the first its page shows. Not chosen: by date, which would read every folder underneath before
+  a page could be ordered.
 - **Opening a card:** on the Mac a folder's page is its photos under its name, its path and its subfolders' cards,
   which scroll away with it, as an album's header does. On Linux and the iPhone a folder with folders in it opens their
   cards, its own photos first as a card of their own (Photos in This Folder), and one without opens its photos.

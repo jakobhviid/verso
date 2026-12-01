@@ -30,8 +30,10 @@ pub enum Kind {
     Archive,
     Trash,
     Locked,
-    /// Search results, a place, a memory, a folder: photos from elsewhere, nothing page-specific.
+    /// Search results, a place, a memory: photos from elsewhere, nothing page-specific.
     Plain,
+    /// A folder's own photos on the server (`folders_page`), each of which can be its cover.
+    Folder { path: String },
     /// A partner's library: theirs to change, so only looked at and downloaded.
     Partner,
     /// A link to chosen photos (`links_page::link_page`): its photos, which can be taken out of it.
@@ -51,6 +53,14 @@ impl Kind {
     pub fn album_id(&self) -> Option<&str> {
         match self {
             Kind::Album { id } => Some(id),
+            _ => None,
+        }
+    }
+
+    /// The folder whose own photos the page shows.
+    pub fn folder_path(&self) -> Option<&str> {
+        match self {
+            Kind::Folder { path } => Some(path),
             _ => None,
         }
     }
@@ -200,6 +210,9 @@ fn context_menu(kind: &Kind) -> gio::Menu {
         }
         if matches!(kind, Kind::Link { .. }) {
             albums.push((tr("Remove from Link"), "remove-from-link"));
+        }
+        if matches!(kind, Kind::Folder { .. }) {
+            albums.push((tr("Use as Folder Cover"), "folder-cover"));
         }
         section(&albums);
     }
@@ -518,7 +531,7 @@ pub fn grid_page(window: &Window, spec: Spec) -> (adw::NavigationPage, Option<Gr
         "favorite", "unfavorite", "add-to-album", "archive", "unarchive", "download", "trash", "restore", "delete-forever", "remove-from-album", "remove-from-link", "lock",
         "unlock", "cover", "open-in-immich", "place", "stack", "open", "info", "show-in-library", "copy-link", "new-album",
         "share-link", "add-to-link", "date", "rotate-left", "rotate-right", "crop", "add-tag", "remove-tag", "zip", "open-stack",
-        "unstack",
+        "unstack", "folder-cover",
     ];
     let kind = Rc::new(spec.kind.clone());
     for name in names {
@@ -845,6 +858,11 @@ pub fn act(window: &Window, grid: &Grid, kind: &Kind, action: &str) {
                     window.refresh_albums();
                 }
             });
+        }
+        "folder-cover" => {
+            let Some(path) = kind.folder_path() else { return };
+            session.folders.set_cover(path, Some(&ids[0]));
+            window.toast(tr("Folder cover changed"));
         }
         "add-to-album" => add_to_album(window, ids, Some(grid.clone())),
         "stack" => {

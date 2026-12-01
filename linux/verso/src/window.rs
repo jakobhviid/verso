@@ -887,11 +887,12 @@ impl Window {
         self.imp().bell.replace(Some(bell));
         let maps = crate::map_style::Styles::new(connection.client.clone());
         let tag_marks = crate::tag_marks::TagMarks::new(connection.client.clone());
+        let folders = crate::folders_page::FolderContents::new(connection.account_key());
         let session = Rc::new(Session {
             textures: Textures::new(cache),
             connection,
             maps,
-            folders: crate::folders_page::FolderContents::new(),
+            folders,
             tag_marks,
         });
         self.imp().session.replace(Some(session));
