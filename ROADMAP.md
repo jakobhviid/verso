@@ -710,6 +710,69 @@ The gaps within a group, not on purpose:
   start at login ("Verso on the Mac").
 - **Every app:** one set of translations for the window's texts (ARCHITECTURE.md, "Translations").
 
+## The library as Photos or as Immich, and the welcome
+
+Agreed with the maintainer, from issue #26 (the Mac's months leave empty space between photos; Photos and the iPhone
+show one grid with the date at the top). Two settings of the grid, the same on every platform with the same defaults,
+and a welcome that shows them, and the features people would not otherwise find, once on each device.
+
+**The grid's two settings,** each one setting of the device's own, in every photo page's View Options:
+- **Month Headings** (`grid.monthHeadings`), off by default. Off, the months run on in one grid with no break, as
+  Photos' library does, and the date is where the eye looks for it: on the Mac at the grid's top left, the days of the
+  photos in view in large type over a soft fade, staying put while the photos scroll under it, as Photos for Mac has
+  it; on Linux in the page's subtitle; on the iPhone and the iPad in the line under the title, as now. On, each month
+  starts a row of its own under its heading, as the Mac and Linux have them today, and as Immich has its days.
+- **Newest at the Bottom or at the Top** (`grid.newestEnd`, the iPhone's), at the bottom by default, on the Mac and
+  Linux too, in place of Order on the pages that open at their newest photos, as on the iPhone (the Library,
+  Favorites, Videos, the Archive, Recently Deleted, the Locked Folder, a partner's photos, Assign Location); a page
+  with a header (an album, a person) and a page of results keep Order. It decides where the page opens and lands, that
+  the end with the newest photos stays put as months load and imports arrive, the date scroller's direction, what the
+  arrow keys, Home and End reach, the viewer's next and previous, and Years and Months.
+- **The same defaults everywhere,** Photos': newest at the bottom, no headings, and on Linux square tiles. An install
+  from before keeps what it shows until its welcome: before the defaults apply, a Mac or Linux install that is signed
+  in keeps its own (newest at the top, month headings on, Linux's rows fitted to the photos), written as its settings.
+
+**The welcome, "Welcome to Verso":**
+- **Once on each device:** after the first sign-in, or at the first start of a version that has it, on a device signed
+  in already, with its settings as they are. Closing it counts as done, with what is chosen. **Welcome to Verso…**
+  shows it again whenever asked: on the Mac in the Help menu, on Linux in the main menu beside Keyboard Shortcuts, on
+  the iPhone and the iPad in Verso Settings. A later version that adds a page shows that page alone, once, to a device
+  that has seen the others (`welcome.seen`, the pages seen). A scripted sign-in skips it.
+- **Nothing moves into it:** each of its pages shows a setting that stays where it is (View Options, Preferences or
+  Settings, Verso Drive's page, Backup) and changes that setting. The iPhone's card for the newest end and backing up's
+  card stay; a choice made in the welcome answers them.
+- **Short:** three pages on the desktop (two in the Flatpak), four on the iPhone and the iPad, each a title, one line,
+  its content and Continue (Done on the last), with Back; under a minute in all. The Mac's is a sheet over the main
+  window whose pages change in place (no sliding pages on the Mac); Linux's a dialog whose pages push, as GNOME's do;
+  the iPhone's and the iPad's a sheet. The two decisions that change what one sees have pictures, drawn from the
+  person's own photos; the rest is a line of text each.
+- **1. Your Library** (pictures): Like Apple Photos and Like Immich, two large choices side by side, each a small grid
+  of the person's own newest photos as it lays them out. Photos': one grid, the newest row at the bottom, the days at
+  the top left. Immich's: the newest row at the top under its month's heading, the month before starting a row of its
+  own under its heading, so the partly filled row shows. The newest row is ringed in the accent colour; under each,
+  its name in semibold and a line ("Newest at the bottom, one grid"; "Newest at the top, by month"). Under both: View
+  Options changes each later. A choice sets the newest end and the headings (on Linux the tiles too: squares, or rows
+  fitted to the photos). On a new device nothing is chosen and Continue waits for a choice; a device with settings of
+  its own has the one they match chosen, or none, and Continue keeps them.
+- **2. More in Your Library** (text): a row each, a symbol, a name, a line and a switch. **Folders** and **Tags** are
+  Immich's own settings, for every app the account uses, and say so ("Also on in Immich"); each shows only where the
+  server has the setting and the sign-in may change it. Tags also switches Show Tags on Photos. **Smart Albums** are
+  Verso's own: the line says where they are kept and that Immich's apps do not show them.
+- **3. Verso Drive** (a picture): the platform's file window (Finder, Files, or the Files app), Verso in its sidebar
+  and the library's folders in it, a few of the person's own photos among them as files, drawn by the app so it
+  follows the light and dark appearances and its words are translated. One line on what it does, Turn On Verso Drive
+  and Not Now; while it is on, it says so. Not in the Flatpak.
+- **4. Back Up This iPhone** (the iPhone and the iPad; text): what backing up does, Set Up Backup, which opens the
+  Backup page as the welcome closes, and Not Now; while it is on, it says so.
+
+**The steps:**
+1. The Mac: Month Headings, and the days at the grid's top left (#26).
+2. The Mac: Newest at the Bottom or at the Top.
+3. Linux: both, with square tiles in Photos' choice; rows fitted to the photos running on without headings last, as
+   reading a month there lays out every row after it again.
+4. The welcome on the Mac, Linux, the iPhone and the iPad.
+5. The iPhone and the iPad: Month Headings, with the pinch's levels laid out with headings.
+
 ## Next, in order
 
 Agreed with the maintainer; each item's detail is where it points.

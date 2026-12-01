@@ -38,6 +38,7 @@ mod kept;
 mod mcp;
 mod rail;
 mod sidebar;
+mod welcome;
 
 pub use gallery::{ApiAnswer, ApiConnection, ApiField};
 

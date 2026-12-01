@@ -40,3 +40,4 @@ pub mod store;
 pub mod tagged;
 pub mod tree;
 pub mod uploads;
+pub mod welcome;
