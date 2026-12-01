@@ -193,12 +193,6 @@ video bar stay the iPhone's (the Mac's floating video controls are its own nativ
 8. **The details under a photo settle at two stops,** the photo alone or the details at rest, once measured against
    Photos on the Mac; the maintainer finds the plain scroll fine, so it comes last.
 
-**First, the next time the Mac app is touched** (the maintainer's, after the first Mac release):
-1. **Finder's Show in Another App… reaching Verso's gallery,** the way back from Show In → Verso Drive: the extension
-   hands the item to the app at an address made from Immich Mount's extension name (`.FileProvider`, in
-   `mac/FileProvider/Actions.swift`), not Verso's (`.Drive`); the app neither takes that address nor handles the
-   request (Immich Mount's `ReceivedLinks` and `CrosslinkApps`, to port); and Verso's own gallery is to be offered
-   among the apps, as on Linux, where Files' menu offers Verso Gallery.
 **Next, with the maintainer at the Mac:** the library and the viewer as they look, the widget, the icons as macOS
 draws them, and the pages built after Linux's designs (ARCHITECTURE, "Verso on the Mac", "Pages after Linux's
 designs"), which build and pass the checks but nobody has looked at yet: a link's page and the photo picker, the Share
@@ -217,9 +211,8 @@ turns and mirrors).
 app, its location added with the gallery's account. Next:
 - the location as Finder shows it (its root and sections are served): browsing into the folders, opening,
   thumbnails, uploads (Immich Mount's Finder check, `lab/mac/check.sh` in its repository, shows what to check)
-- Finder's Show in Another App…, and the question about folders copied into Upload, as Immich Mount's app has them
-  (its SPEC.md, "In Finder": with several apps, **Show in Which App?**, a button for each and **Cancel**, Return for
-  the app chosen last, a list once there are more than six)
+- the question about folders copied into Upload, as Immich Mount's app has it (its SPEC.md, "In Finder"); and Show in
+  Which App? as a list once there are more than six apps, as Immich Mount's
 - unmounting that only unmounts, as on Linux: the location disconnected (`NSFileProviderManager.disconnect`) with the
   switch left on
 - starting at login while signed in, as Verso's service does on Linux, so changes keep reaching Finder
@@ -688,14 +681,14 @@ none, not there; *by design*, with the reason, where a group goes without it for
 | Assign Location | none | none | ✓ | ✓ |
 | Import | ✓ (a share extension to come) | *by design* | ✓ | ✓ |
 | Backing up, Free Up Space | ✓ | *by design* | *by design: the phone takes the photos* | *by design: the phone takes the photos* |
-| Verso Drive | ✓ (Files) | *by design: tvOS has no Files* | partial: Finder has no Show in | ✓ |
+| Verso Drive | ✓ (Files) | *by design: tvOS has no Files* | ✓ | ✓ |
 | Share, Copy, Save to Photos | ✓ | *by design* | ✓ | partial: no system share picker |
 | Notifications | ✓ | none | ✓ | ✓ |
 | Administration | ✓ | *by design* | ✓ | partial: users only shown, links to Immich |
 | App icon choice | ✓ | partial: Night waits (above, "Verso on the Apple TV") | ✓ | ✓ |
 | Widgets, Shortcuts, Control Center | partial: backing up's Live Activity | the Top Shelf | ✓ (eight widgets, three actions) | none |
 | Menu bar or top bar icon | *by design: iOS has neither* | none | ✓ | ✓ |
-| Immich Crosslink | *by design: iOS cannot target an app* | none | partial: not in Finder | ✓ |
+| Immich Crosslink | *by design: iOS cannot target an app* | none | ✓ | ✓ |
 | Sign-in | ✓ (OIDC, password, API key, the demo) | from the iPhone | ✓ | ✓ |
 | Updates | the App Store, TestFlight | the App Store, TestFlight | Sparkle | the rpm and deb tell; the rest update themselves |
 | Translations | English | English | Italian alone, from Immich Gallery | partial: the window in English |
@@ -706,72 +699,15 @@ The gaps within a group, not on purpose:
 - **Desktop, Linux behind the Mac:** widgets and Shortcuts (GNOME's counterpart, a Shell search provider, is parked),
   Administration's editors, a system share picker, Places' sort by last visit and window tabs ("Linux, to match the
   Mac").
-- **Desktop, the Mac behind Linux:** Show in from Finder, and Verso Drive's unmount without switching it off and its
+- **Desktop, the Mac behind Linux:** Verso Drive's unmount without switching it off and its
   start at login ("Verso on the Mac").
 - **Every app:** one set of translations for the window's texts (ARCHITECTURE.md, "Translations").
 
 ## The library as Photos or as Immich, and the welcome
 
-Agreed with the maintainer, from issue #26 (the Mac's months leave empty space between photos; Photos and the iPhone
-show one grid with the date at the top). Two settings of the grid, the same on every platform with the same defaults,
-and a welcome that shows them, and the features people would not otherwise find, once on each device.
-
-**The grid's two settings,** each one setting of the device's own, in every photo page's View Options:
-- **Month Headings** (`grid.monthHeadings`), off by default. Off, the months run on in one grid with no break, as
-  Photos' library does, and the date is where the eye looks for it: on Linux in the page's subtitle; on the iPhone and
-  the iPad in the line under the title, as now. On, each month starts a row of its own under its heading, as Linux has
-  them today, and as Immich has its days. The Mac, the iPhone and the iPad have both (ARCHITECTURE, "The photo grid on
-  the Mac" and "The photo grid on the iPhone").
-- **Newest at the Bottom or at the Top** (`grid.newestEnd`, the iPhone's, and the Mac's), at the bottom by default, on
-  Linux too, in place of Order on the pages that open at their newest photos, as on the iPhone (the Library,
-  Favorites, Videos, the Archive, Recently Deleted, the Locked Folder, a partner's photos, Assign Location); a page
-  with a header (an album, a person) and a page of results keep Order. It decides where the page opens and lands, that
-  the end with the newest photos stays put as months load and imports arrive, the date scroller's direction, what the
-  arrow keys, Home and End reach, the viewer's next and previous, and Years and Months.
-- **The same defaults everywhere,** Photos': newest at the bottom, no headings, and on Linux square tiles. An install
-  from before keeps what it shows until its welcome: before the defaults apply, a Linux install that is signed in keeps
-  its own (newest at the top, month headings on, its rows fitted to the photos), written as its settings, as the Mac's
-  does.
-
-**The welcome, "Welcome to Verso":**
-- **Once on each device:** after the first sign-in, or at the first start of a version that has it, on a device signed
-  in already, with its settings as they are. Closing it counts as done, with what is chosen. **Welcome to Verso…**
-  shows it again whenever asked: on the Mac in the Help menu, on Linux in the main menu beside Keyboard Shortcuts, on
-  the iPhone and the iPad in Verso Settings. A later version that adds a page shows that page alone, once, to a device
-  that has seen the others (`welcome.seen`, the pages seen). A scripted sign-in skips it.
-- **Nothing moves into it:** each of its pages shows a setting that stays where it is (View Options, Preferences or
-  Settings, Verso Drive's page, Backup) and changes that setting. The iPhone's card for the newest end and backing up's
-  card stay; a choice made in the welcome answers them.
-- **Short:** three pages on the desktop (two in the Flatpak), four on the iPhone and the iPad, each a title, one line,
-  its content and Continue (Done on the last), with Back; under a minute in all. The Mac's is a sheet over the main
-  window whose pages change in place (no sliding pages on the Mac); Linux's a dialog whose pages push, as GNOME's do;
-  the iPhone's and the iPad's a sheet. The two decisions that change what one sees have pictures, drawn from the
-  person's own photos; the rest is a line of text each.
-- **1. Your Library** (pictures): Like Apple Photos and Like Immich, two large choices side by side, each a small grid
-  of the person's own newest photos as it lays them out. Photos': one grid, the newest row at the bottom, the days at
-  the top left. Immich's: the newest row at the top under its month's heading, the month before starting a row of its
-  own under its heading, so the partly filled row shows. The newest row is ringed in the accent colour; under each,
-  its name in semibold and a line ("Newest at the bottom, one grid"; "Newest at the top, by month"). Under both: View
-  Options changes each later. A choice sets the newest end and the headings (on Linux the tiles too: squares, or rows
-  fitted to the photos). On a new device nothing is chosen and Continue waits for a choice; a device with settings of
-  its own has the one they match chosen, or none, and Continue keeps them.
-- **2. More in Your Library** (text): a row each, a symbol, a name, a line and a switch. **Folders** and **Tags** are
-  Immich's own settings, for every app the account uses, and say so ("Also on in Immich"); each shows only where the
-  server has the setting and the sign-in may change it. Tags also switches Show Tags on Photos. **Smart Albums** are
-  Verso's own: the line says where they are kept and that Immich's apps do not show them.
-- **3. Verso Drive** (a picture): the platform's file window (Finder, Files, or the Files app), Verso in its sidebar
-  and the library's folders in it, a few of the person's own photos among them as files, drawn by the app so it
-  follows the light and dark appearances and its words are translated. One line on what it does, Turn On Verso Drive
-  and Not Now; while it is on, it says so. Not in the Flatpak.
-- **4. Back Up This iPhone** (the iPhone and the iPad; text): what backing up does, Set Up Backup, which opens the
-  Backup page as the welcome closes, and Not Now; while it is on, it says so.
-
-**The steps** (built: the Mac's grid, with Month Headings, the days at its top left, and Newest at the Bottom or at
-the Top; Month Headings on the iPhone and the iPad, through every zoom level of the pinch; the welcome on the Mac, the
-iPhone and the iPad, SPEC.md, "The welcome"):
-3. Linux: both settings, with square tiles in Photos' choice; rows fitted to the photos running on without headings
-   last, as reading a month there lays out every row after it again.
-4. The welcome on Linux.
+Built, from issue #26: a photo grid's Month Headings and Newest at the Bottom or at the Top on every platform, with
+Photos' defaults, and the welcome that shows them and the features people would not otherwise find (SPEC.md, "The
+welcome"; ARCHITECTURE.md, "The welcome, and the library as Photos or as Immich").
 
 ## Next, in order
 
@@ -818,7 +754,7 @@ platform. SPEC.md, "Links to Immich", has the map; the protocol's test links
 2. **Show in Verso, from any app:** built on Linux (Verso Gallery and Verso Drive) and the Mac (Verso's window).
 3. **Show in other apps:** built on Linux. Left: for a second or so after the service starts, an item in a folder it
    has not listed yet gets no items; the desktop VMs' check of the settings' rows for the apps (Not found, Forget,
-   Learn More); on the Mac, Finder's Show in Another App… (M8, "Verso Drive").
+   Learn More). The Mac has Finder's Show in Another App… (SPEC.md, "Show in other apps").
 4. **Immich Gallery takes crosslinks** (upstream): merged into IGOLz/ImmichGallery (#47).
 
 ### Open, to settle on each desktop

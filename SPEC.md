@@ -1166,18 +1166,19 @@ Verso's window as the person does (ARCHITECTURE.md, "Verso for AI agents"). Linu
 ## The welcome
 
 "Welcome to Verso", a few pages that show the settings that change the most what one sees, and the features people
-would not otherwise find, on the Mac, the iPhone and the iPad (and Linux: "Verso's window on Linux").
+would not otherwise find, on every platform but the Apple TV (Linux's: "Verso's window on Linux").
 - **Once on each device:** after the first sign-in, or at the first start of a version that has it on a device signed
   in already, the pages that device has not seen (`welcome.seen`, their codes: `look`, `more`, `drive`, `backup`).
   Closing it counts as done, with what is chosen. A later version that adds a page shows that page alone. A run signed
   in by launch arguments skips it (`-askWelcome YES` shows it; `-welcomePage <code>` opens it at a page).
-- **Welcome to Verso…** shows every page again, with the settings as they are: on the Mac in the Help menu, on the
-  iPhone and the iPad in Verso Settings.
+- **Welcome to Verso…** shows every page again, with the settings as they are: on the Mac in the Help menu, on Linux in
+  the main menu beside Keyboard Shortcuts, on the iPhone and the iPad in Verso Settings.
 - **Nothing moves into it:** each page changes a setting that stays where it is, at once, as there. The iPhone's cards
   for the newest end and backing up stay; a choice made in the welcome answers the first.
 - **Your Library:** Like Apple Photos (newest at the bottom, one grid) and Like Immich (newest at the top, by month),
   each a small grid of the library's newest photos as it lays them out. A choice sets Newest at the Bottom or at the
-  Top (`grid.newestEnd`) and Month Headings (`grid.monthHeadings`). On a device that signed in for the first time in
+  Top (`grid.newestEnd`) and Month Headings (`grid.monthHeadings`), and on Linux the tiles (squares, or rows fitted to
+  the photos). On a device that signed in for the first time in
   this run nothing is chosen and Continue waits for a choice; elsewhere the look the settings are is chosen, or none for
   a mix, which Continue keeps.
 - **More in Your Library:** Folders and Tags, the account's own settings in Immich (as in Immich Features), each where
