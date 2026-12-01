@@ -6,6 +6,10 @@ import SwiftUI
 final class ViewerCellFrames {
     static let space = "viewerMotion"
     var locate: ((String) -> CGRect?)?
+    /// Where the page's own views lie in its space, the viewer's photo among them (AssetGridHost's `contentFrame`).
+    var content: CGRect = .zero
+    /// The space's top left in the window, from the window's top left, as SwiftUI's global space has it.
+    var spaceInWindow: CGPoint?
 
     func frame(of id: String) -> CGRect? {
         locate?(id)

@@ -1104,8 +1104,8 @@ Verso's window as the person does (ARCHITECTURE.md, "Verso for AI agents"). Linu
   the page shown, the photo open, how many are selected, the grid's zoom, the windows), `navigate` (a page: library,
   favorites, videos, albums, people, places, map, memories, tags, folders, archive, trash, shared-links, partners,
   search, or an album or a person by id), `list_items` (what the page lists, with ids: photos, albums, and on Linux
-  people), `open_photo` (by id or place, as a double click opens it; it answers the square it came from, and on Linux
-  where the photo shows once open), `close_photo`, `zoom_grid` (one level in or out, as the zoom keys), `open_settings`
+  people), `open_photo` (by id or place, as a double click opens it; it answers the square it came from, on the Mac the
+  area the viewer shows the photo in, and on Linux where the photo shows once open), `close_photo`, `zoom_grid` (one level in or out, as the zoom keys), `open_settings`
   (general, appearance, account, immich-features, verso-drive, other-apps, ai), `get_settings`, `get_log` (this run's
   lines: on the Mac Verso's own, on Linux GLib's and GTK's), `screenshot` (the main window or the settings, drawn by
   Verso, at its size in points; with Allow Pictures) and `set_setting` (one of Verso's own settings, never the AI

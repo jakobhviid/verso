@@ -73,7 +73,10 @@ struct AssetGridHost<Header: View>: View {
     @State private var motion: ViewerMotion?
     /// The photo the viewer last moved to, or nil for the grid: one update behind `model.viewerID` when it changes.
     @State private var settledID: String?
-    @State private var hostSize: CGSize = .zero
+    /// Where the page's own views lie in its space (`ViewerCellFrames.space`): the whole page, or the part below the
+    /// toolbar where the page reaches under it, as the viewer does then. The photo fits there, and the motion is drawn
+    /// from there, while the grid's squares are measured in the page's space.
+    @State private var contentFrame: CGRect = .zero
     /// The scale a pinch left the photo at as it closed.
     @State private var pinchedScale: Double?
     /// A pinch is shrinking the photo: the grid shows through behind it.
@@ -104,6 +107,18 @@ struct AssetGridHost<Header: View>: View {
 
     var body: some View {
         ZStack {
+            // Nothing to see: where the page's own views lie, as the viewer does, measured in the page's space.
+            Color.clear
+                .allowsHitTesting(false)
+                .onGeometryChange(for: CGRect.self) { $0.frame(in: .named(ViewerCellFrames.space)) } action: { area in
+                    contentFrame = area
+                    cellFrames.content = area
+                }
+                // The page's space in the window, from the window's top left, where the grid finds its squares.
+                .onGeometryChange(for: CGPoint.self) { proxy in
+                    let page = proxy.frame(in: .named(ViewerCellFrames.space)), window = proxy.frame(in: .global)
+                    return CGPoint(x: window.minX - page.minX, y: window.minY - page.minY)
+                } action: { cellFrames.spaceInWindow = $0 }
             Group {
                 if let overview {
                     LibraryOverviewView(model: model, mode: overview, startMonth: overviewStart, openYear: { year in
@@ -150,7 +165,6 @@ struct AssetGridHost<Header: View>: View {
         .onAppear { AgentControl.shared.shown(grid: model, cellFrames: cellFrames) }
         .onDisappear { AgentControl.shared.hidden(cellFrames: cellFrames) }
         .background(ViewerPointerTracking { pointerOverViewer = $0 })
-        .onGeometryChange(for: CGSize.self) { $0.size } action: { hostSize = $0 }
         // Without a motion (Reduce Motion, or a square off screen), the photo cross-fades. Stepping swaps it under the
         // slide without animating: nothing in SwiftUI animates while the slide's layers move.
         .animation(shownMotion == nil && !(isStepping && !reduceMotion) ? .easeOut(duration: 0.18) : nil, value: model.viewerID)
@@ -308,7 +322,7 @@ struct AssetGridHost<Header: View>: View {
 
     private func makeMotion(from old: String?, to new: String?, generation: Int) -> ViewerMotion? {
         guard !reduceMotion, old != new else { return nil }
-        let bounds = CGRect(origin: .zero, size: hostSize)
+        let bounds = contentFrame
         switch (old, new) {
         case (nil, let id?):
             guard let flight = flight(of: id, in: bounds) else { return nil }
@@ -409,13 +423,14 @@ struct AssetGridHost<Header: View>: View {
         case .flight(let from, let to, _, _):
             if let image = cachedImage(motion.id) {
                 let rect = motion.done ? to : from
-                // Filling the rect, so a square crop opens out to the whole photo.
+                // Filling the rect, so a square crop opens out to the whole photo. The rect is in the page's space, and
+                // this layer lies where the page's views do (`contentFrame`).
                 Image(decorative: image, scale: 1)
                     .resizable()
                     .scaledToFill()
                     .frame(width: rect.width, height: rect.height)
                     .clipped()
-                    .position(x: rect.midX, y: rect.midY)
+                    .position(x: rect.midX - contentFrame.minX, y: rect.midY - contentFrame.minY)
                     .allowsHitTesting(false)
             }
         }
@@ -900,12 +915,7 @@ struct AssetGridView: View {
                 setSize: { size in thumbnailSize = size }))
         // The photos run on under the bars, which the scroll view's insets keep them clear of at rest.
         .ignoresSafeArea(.container, edges: .top)
-        .onGeometryChange(for: PhotoGridPlacement.self) { proxy in
-            PhotoGridPlacement(insets: proxy.safeAreaInsets, origin: proxy.frame(in: .named(ViewerCellFrames.space)).origin)
-        } action: { placement in
-            gridInsets = placement.insets
-            gridScroller.origin = placement.origin
-        }
+        .onGeometryChange(for: EdgeInsets.self) { $0.safeAreaInsets } action: { gridInsets = $0 }
         .safeAreaInset(edge: .trailing, spacing: 0) {
             if let months = railMonths, gridScroller.pitch > 0 {
                 // Where everything is on it from the grid's own rows, and a click or a drag lands to the point.

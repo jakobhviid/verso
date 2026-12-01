@@ -3847,8 +3847,8 @@ permission nobody gives SSH).
   needs no screen recording permission, the window alone at its size in points. Nothing else on the screen is in it.
 - **A tool answers once its motion is done:** opening a photo, closing it, zooming and going to a page each wait for
   the window's motion (and a page's first photos) before answering, so the agent's next picture shows where it
-  arrived. `open_photo` answers the square the photo came from, and on Linux where it shows once open, for checking
-  the motion's geometry.
+  arrived. `open_photo` answers the square the photo came from, on the Mac the area the viewer fits the photo in, and
+  on Linux where it shows once open, for checking the motion's geometry.
 - **Flatpak impact:** none beyond the socket's place: the app's own runtime folder, which `flatpak run
   dev.hviid.Verso --mcp` reaches from its own sandbox. There the bridge starts no window: one it started would run in
   the bridge's own sandbox and end with it, so it asks for Verso to be opened first.

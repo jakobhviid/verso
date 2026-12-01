@@ -24,12 +24,6 @@ struct PhotoGridActions {
     var setSize: (Double) -> Void
 }
 
-/// Where the grid is on its page: the bars over it, and its top left in the viewer's space.
-struct PhotoGridPlacement: Equatable {
-    var insets: EdgeInsets
-    var origin: CGPoint
-}
-
 /// The grid's handle for its page: where the grid is and how it lays its rows out, for the date scroller and the
 /// viewer's flight, and moving it, as SwiftUI's ScrollViewProxy moves a scroll view.
 @MainActor @Observable final class PhotoGridScroller {
@@ -37,8 +31,6 @@ struct PhotoGridPlacement: Equatable {
     /// Photos a row, and a row's height with the space below it, as the grid lays them out.
     private(set) var columns = 1
     private(set) var pitch = 0.0
-    /// The grid's top left in the viewer's space (`ViewerCellFrames.space`).
-    @ObservationIgnored var origin: CGPoint = .zero
 
     fileprivate func publish(_ geometry: PhotoGridGeometry) {
         if columns != geometry.columns { columns = geometry.columns }
@@ -433,11 +425,16 @@ final class PhotoGridScrollView: NSScrollView {
         if collectionView.frame.size != size { collectionView.setFrameSize(size) }
     }
 
-    /// A photo's square on the page, for the viewer's flight; nil where the grid has no place for it.
+    /// A photo's square on the page, for the viewer's flight; nil where the grid has no place for it. Where the square
+    /// is in the window, as AppKit has it, less where the page's space is there: the grid's own place on the page, as
+    /// SwiftUI measured it, put the square the toolbar's height too low where the grid reached under the toolbar and the
+    /// page did not (#15).
     private func frameOnPage(of id: String) -> CGRect? {
-        guard let place = place(of: id), let parent else { return nil }
-        let origin = parent.scroller.origin
-        return geometry.tileFrame(place).offsetBy(dx: origin.x - clip.minX, dy: origin.y - clip.minY)
+        guard let place = place(of: id), let space = parent?.cellFrames?.spaceInWindow,
+              let content = collectionView.window?.contentView else { return nil }
+        var square = content.convert(geometry.tileFrame(place), from: collectionView)
+        if !content.isFlipped { square.origin.y = content.bounds.height - square.maxY }
+        return square.offsetBy(dx: -space.x, dy: -space.y)
     }
 
     private func place(of id: String) -> PhotoGridGeometry.Place? {

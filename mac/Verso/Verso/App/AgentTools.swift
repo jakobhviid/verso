@@ -221,6 +221,7 @@ private struct AgentSetting {
             throw AgentRefusal("No such photo on the page shown: give an id or an index from list_items.")
         }
         let square = control.cellFrames?.frame(of: photo.id)
+        let content = control.cellFrames?.content
         grid.open(photo.id)
         // The photo's motion out of its square, then the viewer at rest.
         try await Task.sleep(for: .milliseconds(900))
@@ -228,6 +229,10 @@ private struct AgentSetting {
         if let square {
             answer["squareFrame"] = ["x": square.minX, "y": square.minY, "width": square.width, "height": square.height,
                                 "space": "the page's content, from its top left, in points"]
+        }
+        if let content {
+            // Where the viewer's photo, and the motion out of the square, lie in the same space.
+            answer["contentFrame"] = ["x": content.minX, "y": content.minY, "width": content.width, "height": content.height]
         }
         return json(answer)
     }
