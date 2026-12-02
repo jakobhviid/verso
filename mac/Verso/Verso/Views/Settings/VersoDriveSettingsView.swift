@@ -13,7 +13,7 @@ struct VersoDriveSettingsView: View {
     var body: some View {
         Form {
             Section {
-                Toggle(tr("Verso Drive", context: "switch", comment: "The switch in Settings, Verso Drive, that turns Verso Drive on: the library as a location in Finder. Verso Drive is a name; keep it as it is unless your language writes product names in another script."), isOn: Binding(get: { drive.isOn }, set: { on in Task { await drive.setOn(on) } }))
+                Toggle(tr("Verso Drive", comment: "Verso Drive, Verso's name for the library as files in Finder or the Files app, as a switch, a tab, a menu item or a title. A name: keep it unless your language writes names in another script."), isOn: Binding(get: { drive.isOn }, set: { on in Task { await drive.setOn(on) } }))
                     .disabled(app.services == nil || drive.busy)
                 if drive.isOn {
                     Toggle(tr("Disconnect When Verso Quits", comment: "A switch in Settings, Verso Drive: take Verso Drive out of Finder when Verso quits."), isOn: $disconnectOnQuit)

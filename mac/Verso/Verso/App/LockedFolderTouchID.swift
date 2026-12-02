@@ -14,7 +14,8 @@ enum LockedFolderTouchID {
     static let enabledKey = "lockedFolder.touchID"
 
     /// Replaced by the offline checks, which never reach the user's keychain.
-    static var keychain = LockedFolderKeychain(service: (Bundle.main.bundleIdentifier ?? "Verso") // Untranslated: a keychain service name + ".locked-folder")
+    // Untranslated: a keychain service name
+    static var keychain = LockedFolderKeychain(service: (Bundle.main.bundleIdentifier ?? "Verso") + ".locked-folder")
 
     /// Bumped whenever kept PINs are forgotten, so an unlock that started before can't keep its PIN afterwards, and a
     /// fingerprint read before can't give back a PIN forgotten while it was read.

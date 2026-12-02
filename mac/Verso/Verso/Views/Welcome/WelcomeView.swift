@@ -124,7 +124,7 @@ struct WelcomeView: View {
         switch model.page {
         case .look: tr("How Should Your Library Look?", comment: "The title of the page of Welcome to Verso, the pages shown once on each device after the first sign-in that offers Like Apple Photos or Like Immich.")
         case .more: tr("More in Your Library", comment: "The title of the page of Welcome to Verso, the pages shown once on each device after the first sign-in that offers folders, tags and smart albums.")
-        case .drive: tr("Verso Drive", context: "title", comment: "The title of the page of Welcome to Verso, the pages shown once on each device after the first sign-in about Verso Drive, the library as files. Verso Drive is a name.")
+        case .drive: tr("Verso Drive", comment: "Verso Drive, Verso's name for the library as files in Finder or the Files app, as a switch, a tab, a menu item or a title. A name: keep it unless your language writes names in another script.")
         case .backup:
             #if os(iOS)
             tr("Back Up This {device}", ["device": DeviceWords.model], comment: "The title of the page of Welcome to Verso, the pages shown once on each device after the first sign-in about backing up the phone's photos. {device} is iPhone or iPad.")

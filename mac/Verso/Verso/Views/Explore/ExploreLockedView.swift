@@ -36,19 +36,19 @@ struct ExploreLockedView: View {
     var body: some View {
         Group {
             if !session.client.exploreSupportsLockedFolder {
-                ContentUnavailableView("Session Login Required", systemImage: "lock", description: Text("Sign in with email and password, or with single sign-on, to use Locked Folder. API keys cannot unlock a session."))
+                ContentUnavailableView(tr("Session Login Required", comment: "On the Locked Folder page (Immich's Locked Folder, photos kept apart behind a PIN code), when Verso is signed in with an API key, which cannot open it."), systemImage: "lock", description: Text(tr("Sign in with email and password, or with single sign-on, to use Locked Folder. API keys cannot unlock a session.", comment: "On the Locked Folder page (Immich's Locked Folder, photos kept apart behind a PIN code), under Session Login Required.")))
                     .pageToolbar("lockedUnavailable")
             } else if let unlocked {
-                AssetGridContainer(source: .locked, title: Text("Locked Folder"))
+                AssetGridContainer(source: .locked, title: Text(tr("Locked Folder", comment: "The name of the page of Immich's Locked Folder, photos kept apart behind a PIN code, in the sidebar and as the window's title.")))
                     .environment(unlocked)
                     .toolbar(id: "locked") {
                         // Beside the title, labelled and tinted, apart from the photo actions.
                         ToolbarItem(id: "lock", placement: .navigation) {
-                            Button { lock() } label: { Label("Lock", systemImage: "lock.fill") }
+                            Button { lock() } label: { Label(tr("Lock", comment: "On the Locked Folder page (Immich's Locked Folder, photos kept apart behind a PIN code): a toolbar button that locks it again."), systemImage: "lock.fill") }
                                 .labelStyle(.titleAndIcon)
                                 .buttonStyle(.borderedProminent)
                                 .keyboardShortcut("l", modifiers: [.command, .control])
-                                .help("Lock (⌃⌘L)")
+                                .help(tr("Lock (⌃⌘L)", comment: "On the Locked Folder page (Immich's Locked Folder, photos kept apart behind a PIN code): the tooltip of the Lock button. Keep the keys."))
                         }
                     }
             } else {
@@ -79,7 +79,7 @@ struct ExploreLockedView: View {
         .onReceive(DistributedNotificationCenter.default().publisher(for: .init("com.apple.screenIsLocked"))) { _ in lock() }
         .onReceive(NSWorkspace.shared.notificationCenter.publisher(for: NSWorkspace.willSleepNotification)) { _ in lock() }
         .onReceive(NSWorkspace.shared.notificationCenter.publisher(for: NSWorkspace.sessionDidResignActiveNotification)) { _ in lock() }
-        .alert("Locked Folder", isPresented: Binding(get: { error != nil }, set: { if !$0 { error = nil } })) { Button("OK") {} } message: { Text(error ?? "") }
+        .alert(tr("Locked Folder", context: "title", comment: "On the Locked Folder page (Immich's Locked Folder, photos kept apart behind a PIN code): the title of a message when something failed."), isPresented: Binding(get: { error != nil }, set: { if !$0 { error = nil } })) { Button(tr("OK", comment: "A button that closes a message once it is read.")) {} } message: { Text(error ?? "") }
     }
 
     /// Status, unlock and lock requests skip the URL cache so a stale status is never reused.
@@ -97,16 +97,16 @@ struct ExploreLockedView: View {
             LockedFolderTouchIDView(context: touchContext)
                 .frame(width: 72, height: 72)
                 .id(touchAttempt)
-            Text("Unlock Locked Folder").font(.title2)
-            Text(touchFailed ? "Touch ID didn't unlock the Locked Folder." : "Touch ID to unlock")
+            Text(tr("Unlock Locked Folder", comment: "On the Locked Folder page (Immich's Locked Folder, photos kept apart behind a PIN code): the title while it is locked, and the button that unlocks it with the PIN.")).font(.title2)
+            Text(touchFailed ? tr("Touch ID didn't unlock the Locked Folder.", comment: "On the Locked Folder page (Immich's Locked Folder, photos kept apart behind a PIN code), when Touch ID failed.") : tr("Touch ID to unlock", comment: "On the Locked Folder page (Immich's Locked Folder, photos kept apart behind a PIN code): asks for a finger on Touch ID."))
                 .foregroundStyle(.secondary)
             HStack(spacing: 16) {
-                if touchFailed { Button("Try Again") { retryTouchID() } }
-                Button("Use PIN") { touchContext.invalidate(); usePIN = true }
+                if touchFailed { Button(tr("Try Again", comment: "A button that tries a failed action again.")) { retryTouchID() } }
+                Button(tr("Use PIN", comment: "On the Locked Folder page (Immich's Locked Folder, photos kept apart behind a PIN code): a button that unlocks with the PIN code rather than Touch ID.")) { touchContext.invalidate(); usePIN = true }
             }
             .buttonStyle(.link)
             .disabled(busy)
-            Text("Locks when you leave the Locked Folder, lock the screen, or keep the app inactive for 15 minutes.").font(.caption).foregroundStyle(.secondary)
+            Text(tr("Locks when you leave the Locked Folder, lock the screen, or keep the app inactive for 15 minutes.", comment: "On the Locked Folder page (Immich's Locked Folder, photos kept apart behind a PIN code): at the foot, when it locks again.")).font(.caption).foregroundStyle(.secondary)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .task(id: touchAttempt) { await unlockWithTouchID() }
@@ -116,18 +116,18 @@ struct ExploreLockedView: View {
     private var pinForm: some View {
         VStack(spacing: 16) {
             Image(systemName: "lock.fill").font(.system(size: 48)).foregroundStyle(.secondary)
-            Text(status?.pinCode == false ? "Set Up Locked Folder" : "Unlock Locked Folder").font(.title2)
-            SecureField("Six-digit PIN", text: $pin).frame(width: 220)
-            if status?.pinCode == false { SecureField("Confirm PIN", text: $confirmation).frame(width: 220) }
-            Button(status?.pinCode == false ? "Set PIN and Unlock" : "Unlock") { Task { await unlock() } }
+            Text(status?.pinCode == false ? tr("Set Up Locked Folder", comment: "On the Locked Folder page (Immich's Locked Folder, photos kept apart behind a PIN code): the title when the account has no PIN code yet.") : tr("Unlock Locked Folder", comment: "On the Locked Folder page (Immich's Locked Folder, photos kept apart behind a PIN code): the title while it is locked, and the button that unlocks it with the PIN.")).font(.title2)
+            SecureField(tr("Six-digit PIN", comment: "On the Locked Folder page (Immich's Locked Folder, photos kept apart behind a PIN code): the field for the PIN code."), text: $pin).frame(width: 220)
+            if status?.pinCode == false { SecureField(tr("Confirm PIN", comment: "On the Locked Folder page (Immich's Locked Folder, photos kept apart behind a PIN code): the field for the new PIN code again."), text: $confirmation).frame(width: 220) }
+            Button(status?.pinCode == false ? tr("Set PIN and Unlock", comment: "On the Locked Folder page (Immich's Locked Folder, photos kept apart behind a PIN code): the button that sets the new PIN code and opens the folder.") : tr("Unlock", comment: "On the Locked Folder page (Immich's Locked Folder, photos kept apart behind a PIN code): the button that opens the folder with the PIN code.")) { Task { await unlock() } }
                 .keyboardShortcut(.defaultAction)
                 .disabled(status == nil || busy || pin.range(of: "^[0-9]{6}$", options: .regularExpression) == nil || (status?.pinCode == false && pin != confirmation))
             if canUseTouchID {
-                Button("Use Touch ID") { usePIN = false; retryTouchID() }.buttonStyle(.link)
+                Button(tr("Use Touch ID", comment: "On the Locked Folder page (Immich's Locked Folder, photos kept apart behind a PIN code): a button that unlocks with Touch ID rather than the PIN code.")) { usePIN = false; retryTouchID() }.buttonStyle(.link)
             }
-            Text("Locks when you leave the Locked Folder, lock the screen, or keep the app inactive for 15 minutes.").font(.caption).foregroundStyle(.secondary)
+            Text(tr("Locks when you leave the Locked Folder, lock the screen, or keep the app inactive for 15 minutes.", comment: "On the Locked Folder page (Immich's Locked Folder, photos kept apart behind a PIN code): at the foot, when it locks again.")).font(.caption).foregroundStyle(.secondary)
             if touchIDEnabled && LockedFolderTouchID.isAvailable && !canUseTouchID {
-                Text("Unlock with the PIN once, and Touch ID unlocks it from then on.").font(.caption).foregroundStyle(.secondary)
+                Text(tr("Unlock with the PIN once, and Touch ID unlocks it from then on.", comment: "On the Locked Folder page (Immich's Locked Folder, photos kept apart behind a PIN code), when Unlock with Touch ID is on in Settings.")).font(.caption).foregroundStyle(.secondary)
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -214,11 +214,11 @@ struct ExploreLockedView: View {
             // Left the Locked Folder, locked, or signed out while unlocking.
             guard isCurrent(attempt, services) else { Self.relockDiscarded(account); return }
             self.status = status
-            guard status.isElevated else { throw ImmichError.http(403, String(localized: "The server did not unlock this session.")) }
+            guard status.isElevated else { throw ImmichError.http(403, tr("The server did not unlock this session.", comment: "On the Locked Folder page (Immich's Locked Folder, photos kept apart behind a PIN code): an error when the server refused to open it.")) }
             // Touch ID unlocks with this PIN from now on, unless Touch ID was turned off or PINs forgotten meanwhile.
             if !viaTouchID, touchIDEnabled, let key {
                 do { try LockedFolderTouchID.save(code, for: key, since: epoch) }
-                catch { self.error = String(localized: "The Locked Folder is unlocked, but Touch ID couldn't be set up: \(error.localizedDescription) Unlock with your PIN next time.") }
+                catch { self.error = tr("The Locked Folder is unlocked, but Touch ID couldn't be set up: {reason} Unlock with your PIN next time.", ["reason": error.localizedDescription], comment: "On the Locked Folder page (Immich's Locked Folder, photos kept apart behind a PIN code): when Touch ID could not be set up. {reason} is the system's explanation.") }
             }
             let media = LockedFolderMedia(account: account)
             media.onRequestFailed = { Task { await verify() } }
@@ -284,16 +284,16 @@ struct ExploreLockedView: View {
                 scheduleCheck(status.pinExpiresAt)
             } else {
                 lock()
-                error = String(localized: "Locked Folder access expired. Unlock again to continue.")
+                error = tr("Locked Folder access expired. Unlock again to continue.", comment: "On the Locked Folder page (Immich's Locked Folder, photos kept apart behind a PIN code): when the server's unlock ran out.")
             }
         } catch {
             guard unlocked?.lockedFolder === media else { return }
             lock()
             switch error {
             case ImmichError.unauthorized, ImmichError.http(401, _), ImmichError.http(403, _):
-                self.error = String(localized: "Locked Folder access expired. Unlock again to continue.")
+                self.error = tr("Locked Folder access expired. Unlock again to continue.", comment: "On the Locked Folder page (Immich's Locked Folder, photos kept apart behind a PIN code): when the server's unlock ran out.")
             default:
-                self.error = String(localized: "Could not verify Locked Folder access. Unlock again to continue.")
+                self.error = tr("Could not verify Locked Folder access. Unlock again to continue.", comment: "On the Locked Folder page (Immich's Locked Folder, photos kept apart behind a PIN code): when the server's unlock could not be checked.")
             }
         }
     }
@@ -325,7 +325,7 @@ struct ExploreLockedView: View {
         let account = locked.services.client
         Task {
             do { try await Self.uncached(account) { try await $0.exploreLock() } }
-            catch { self.error = String(localized: "Media was cleared locally, but the server session could not be locked: \(error.localizedDescription)") }
+            catch { self.error = tr("Media was cleared locally, but the server session could not be locked: {reason}", ["reason": error.localizedDescription], comment: "On the Locked Folder page (Immich's Locked Folder, photos kept apart behind a PIN code): when locking it again failed on the server. {reason} is the explanation.") }
         }
     }
 }

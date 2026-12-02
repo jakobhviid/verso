@@ -241,7 +241,7 @@ struct CrosslinkMenuItems: View {
         let server = session.client.serverURL.absoluteString
         Menu(tr("Show In", comment: "A submenu of a photo's, album's, person's or place's menu that shows the item in another place: Verso Drive, the widget, Immich's web app or another app.")) {
             if let item, VersoDrive.shared.isOn {
-                Button(tr("Verso Drive", context: "menu", comment: "In the Show In submenu: shows the item in Finder, in Verso Drive. Verso Drive is a name.")) {
+                Button(tr("Verso Drive", comment: "Verso Drive, Verso's name for the library as files in Finder or the Files app, as a switch, a tab, a menu item or a title. A name: keep it unless your language writes names in another script.")) {
                     // The item's web address, which the drive reads in every build: Verso Dev's crosslinks have a
                     // scheme of their own, which the drive's lookup does not take.
                     let address = Crosslink.webAddress(item, server: server)

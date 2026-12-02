@@ -12,7 +12,9 @@ msgstr ""
 "Plural-Forms: nplurals=6; plural=(n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 && n%100<=10 ? 3 : n%100>=11 ? 4 : 5);\n"
 
 #. A heading on the Account page of Preferences, over the account's picture, name and storage used.
+#. In Settings, Account: the heading of the account's name and picture.
 #: linux/verso/src/account_settings.rs:21
+#: mac/Verso/Verso/Views/Account/AccountSettingsView.swift:15
 msgid "Profile"
 msgstr ""
 
@@ -50,18 +52,23 @@ msgstr "الصورة"
 #: linux/verso/src/window.rs:1331
 #: linux/verso/src/window.rs:1972
 #: mac/Verso/Verso/App/PlacesOptions.swift:24
+#: mac/Verso/Verso/Views/Account/AccountSecurityView.swift:256
+#: mac/Verso/Verso/Views/Account/AccountSettingsView.swift:23
 #: mac/Verso/Verso/Views/Admin/AdminEditors.swift:31
 #: mac/Verso/Verso/Views/Admin/AdminEditors.swift:85
+#: mac/Verso/Verso/Views/Explore/ExploreTagsView.swift:30
 #: mac/Verso/Verso/Views/People/PersonDetailView.swift:206
 #: mac/Verso/Verso/Views/Search/SearchFiltersView.swift:49
 #: mac/Verso/Verso/Views/Search/SearchFiltersView.swift:63
 msgid "Name"
 msgstr ""
 
+#. In Settings, Account: the heading of how much room the account's photos take on the server.
 #. In Settings, General: the heading of the box about what Verso keeps on this Mac.
 #. Storage: the heading of the drive's cache and thumbnails in Preferences, and the title of a row giving how much space the account's photos take on the server (the account's profile and the server's Administration page).
 #: linux/verso/src/account_settings.rs:36
 #: linux/verso/src/admin.rs:117
+#: mac/Verso/Verso/Views/Account/AccountSettingsView.swift:41
 #: mac/Verso/Verso/Views/Settings/SettingsView.swift:46
 #: linux/verso-desktop/src/preferences.rs:91
 msgid "Storage"
@@ -73,8 +80,10 @@ msgid "{used} of {quota}"
 msgstr ""
 
 #. Under Storage in the account's profile in Preferences, for an account without a quota: the space its photos take on the server. {used} is a size, as "12 GB".
+#. In the account menu at the foot of the sidebar: the account's storage, with no quota. {used} is a size, as 2 GB.
 #: linux/verso/src/account_settings.rs:64
 #: linux/verso/src/window.rs:1415
+#: mac/Verso/Verso/Views/Account/AccountSidebarFooter.swift:65
 msgid "{used} used"
 msgstr ""
 
@@ -117,38 +126,51 @@ msgstr ""
 #. A button on the Account page of Preferences; it opens a dialog to change the account's password.
 #. A button or menu item that opens the sheet to change the account's password.
 #: linux/verso/src/account_settings.rs:168
-#: mac/Verso/Verso/App/VersoApp.swift:157
+#: mac/Verso/Verso/App/VersoApp.swift:158
 msgid "Change Password…"
 msgstr ""
 
 #. A field of the dialog Change Password, for the account's password as it is now.
+#. In Settings, Account: the field for the password now.
 #: linux/verso/src/account_settings.rs:188
+#: mac/Verso/Verso/Views/Account/AccountSecurityView.swift:34
 msgid "Current Password"
 msgstr ""
 
 #. A field of the dialog Change Password, for the password to change to.
+#. In Settings, Account: the field for the new password.
 #: linux/verso/src/account_settings.rs:190
+#: mac/Verso/Verso/Views/Account/AccountSecurityView.swift:35
 msgid "New Password"
 msgstr ""
 
 #. A field of the dialog Change Password, for the new password typed again.
+#. In Settings, Account: the field for the new password again.
 #: linux/verso/src/account_settings.rs:192
+#: mac/Verso/Verso/Views/Account/AccountSecurityView.swift:36
 msgid "Confirm New Password"
 msgstr ""
 
 #. A switch in the dialog Change Password: also sign out every other device signed in to the account.
+#. In Settings, Account: a switch that signs the account out everywhere else when the password changes.
 #: linux/verso/src/account_settings.rs:194
+#: mac/Verso/Verso/Views/Account/AccountSecurityView.swift:37
 msgid "Sign Out Other Devices"
 msgstr ""
 
 #. Change Password: the title of the dialog that changes the account's password, from Preferences, and its button that changes it.
+#. In Settings, Account: the heading of the fields that change the account's password, and their button.
 #: linux/verso/src/account_settings.rs:202
 #: linux/verso/src/account_settings.rs:211
+#: mac/Verso/Verso/Views/Account/AccountSecurityView.swift:33
+#: mac/Verso/Verso/Views/Account/AccountSecurityView.swift:38
 msgid "Change Password"
 msgstr ""
 
 #. The text of the dialog Change Password: the new password's least length.
+#. In Settings, Account: under the fields for a new password.
 #: linux/verso/src/account_settings.rs:204
+#: mac/Verso/Verso/Views/Account/AccountSecurityView.swift:47
 msgid "Use at least 8 characters."
 msgstr ""
 
@@ -170,12 +192,17 @@ msgstr ""
 #: linux/verso/src/utility_pages.rs:278
 #: linux/verso-desktop/src/session.rs:315
 #: mac/Verso/Verso/App/AssetsDownloader.swift:44
+#: mac/Verso/Verso/Views/Account/AccountSecurityView.swift:130
+#: mac/Verso/Verso/Views/Account/AccountSecurityView.swift:226
+#: mac/Verso/Verso/Views/Account/AccountSecurityView.swift:272
 #: mac/Verso/Verso/Views/Admin/AdminEditors.swift:43
 #: mac/Verso/Verso/Views/Admin/AdminEditors.swift:112
 #: mac/Verso/Verso/Views/Admin/AdminWindow.swift:109
 #: mac/Verso/Verso/Views/Albums/AlbumActionsView.swift:90
 #: mac/Verso/Verso/Views/Albums/AlbumChooser.swift:67
 #: mac/Verso/Verso/Views/Albums/PhotoPicker.swift:52
+#: mac/Verso/Verso/Views/Explore/ExploreTagPicker.swift:51
+#: mac/Verso/Verso/Views/Explore/ExploreTagsView.swift:33
 #: mac/Verso/Verso/Views/Grid/AssetGridView.swift:270
 #: mac/Verso/Verso/Views/Login/CertificateQuestionSheet.swift:45
 #: mac/Verso/Verso/Views/MacIntegration/CrosslinkIntegration.swift:218
@@ -197,8 +224,10 @@ msgid "Password changed"
 msgstr ""
 
 #. The page of Preferences with the account's settings in Immich (memories, ratings, folders, tags, people and more), its entry in the sidebar and its title.
+#. The name of the tab of Verso's Settings window with the account's settings in Immich.
 #: linux/verso/src/account_settings.rs:245
 #: linux/verso/src/preferences.rs:194
+#: mac/Verso/Verso/Views/Account/AccountSettingsView.swift:129
 msgid "Immich Features"
 msgstr ""
 
@@ -278,6 +307,7 @@ msgstr ""
 #: linux/verso/src/activity.rs:161
 #: linux/verso/src/albums_page.rs:780
 #: linux/verso/src/notifications.rs:429
+#: mac/Verso/Verso/Views/Account/AccountSecurityView.swift:105
 #: mac/Verso/Verso/Views/Account/NotificationsPanel.swift:142
 #: mac/Verso/Verso/Views/Account/NotificationsPanel.swift:164
 #: mac/Verso/Verso/Views/Grid/AssetGridView.swift:244
@@ -287,7 +317,12 @@ msgid "Delete"
 msgstr ""
 
 #. A count of photos, on the Administration page of Preferences: in the server's library, or a user's. {count} is the number, as 1234.
+#. On the Map page: a cluster of photos taken near each other, and how many.
+#. Under a memory or in its window: how many photos it holds.
 #: linux/verso/src/admin.rs:40
+#: mac/Verso/Verso/Views/Explore/ExploreMapView.swift:25
+#: mac/Verso/Verso/Views/Explore/ExploreMemoriesView.swift:166
+#: mac/Verso/Verso/Views/Explore/MemoryDetailView.swift:81
 msgid "{count} photo"
 msgid_plural "{count} photos"
 msgstr[0] ""
@@ -320,12 +355,14 @@ msgstr ""
 
 #. Server: the Immich server. A heading in Preferences' sidebar (over Administration), the title of the row with the server's address on the Account page, and the heading of the server's facts on the Administration page.
 #. The section of the server's administration that shows the Immich server's statistics, storage and version.
+#. In Settings, Account: the heading of the server's address, version and certificate.
 #. The label of the sign-in window's field for the Immich server's address.
 #. In Settings, Verso Drive, Status: the label of the row that says which server Verso Drive is connected to, and whether it answers.
 #: linux/verso/src/admin.rs:71
 #: linux/verso/src/preferences.rs:229
 #: linux/verso/src/preferences.rs:734
 #: mac/Verso/Verso/App/AdminModel.swift:10
+#: mac/Verso/Verso/Views/Account/AccountSettingsView.swift:50
 #: mac/Verso/Verso/Views/Login/LoginView.swift:98
 #: mac/Verso/Verso/Views/Settings/VersoDriveSettingsView.swift:29
 msgid "Server"
@@ -462,6 +499,7 @@ msgstr ""
 #: linux/verso/src/slideshow.rs:65
 #: linux/verso/src/slideshow.rs:227
 #: mac/Verso/Verso/Views/Admin/AdminWindow.swift:229
+#: mac/Verso/Verso/Views/Explore/ExploreMemoriesView.swift:225
 #: mac/Verso/Verso/Views/Viewer/ViewerControls.swift:124
 msgid "Pause"
 msgstr ""
@@ -682,9 +720,11 @@ msgstr ""
 #: linux/verso/src/search_page.rs:536
 #: linux/verso/src/search_page.rs:848
 #: linux/verso/src/utility_pages.rs:278
+#: mac/Verso/Verso/Views/Account/AccountSecurityView.swift:274
 #: mac/Verso/Verso/Views/Admin/AdminEditors.swift:44
 #: mac/Verso/Verso/Views/Admin/AdminEditors.swift:113
 #: mac/Verso/Verso/Views/Albums/AlbumActionsView.swift:91
+#: mac/Verso/Verso/Views/Explore/ExploreTagsView.swift:34
 #: mac/Verso/Verso/Views/Metadata/MetadataCropEditor.swift:50
 #: mac/Verso/Verso/Views/People/PersonDetailView.swift:217
 #: mac/Verso/Verso/Views/Search/SearchFiltersView.swift:128
@@ -790,7 +830,7 @@ msgstr ""
 #. The menu item that opens a sheet to name a new, empty album on the server.
 #: linux/verso/src/albums_page.rs:62
 #: linux/verso/src/dialogs.rs:63
-#: mac/Verso/Verso/App/VersoApp.swift:313
+#: mac/Verso/Verso/App/VersoApp.swift:314
 #: mac/Verso/Verso/Views/Albums/AlbumsView.swift:92
 msgid "New Album…"
 msgstr ""
@@ -1165,6 +1205,7 @@ msgstr ""
 #: linux/verso/src/window.rs:2473
 #: mac/Verso/Verso/Views/Albums/AlbumsView.swift:365
 #: mac/Verso/Verso/Views/Explore/ExploreFoldersView.swift:52
+#: mac/Verso/Verso/Views/Explore/ExploreView.swift:108
 #: mac/Verso/Verso/Views/Grid/GridViewOptions.swift:48
 #: mac/Verso/Verso/Views/SidebarView.swift:233
 msgid "Sort By"
@@ -1253,6 +1294,7 @@ msgstr ""
 #: linux/verso/src/collections.rs:335
 #: linux/verso/src/collections.rs:434
 #: linux/verso/src/window.rs:109
+#: mac/Verso/Verso/Views/Explore/ExploreLockedView.swift:42
 #: mac/Verso/Verso/Views/Explore/ExploreView.swift:13
 #: mac/Verso/Verso/Views/SidebarNavigationRow.swift:45
 msgid "Locked Folder"
@@ -1294,7 +1336,9 @@ msgid "The Locked Folder Is Empty"
 msgstr ""
 
 #. An item in the open Locked Folder's menu that locks it again (a verb).
+#. On the Locked Folder page (Immich's Locked Folder, photos kept apart behind a PIN code): a toolbar button that locks it again.
 #: linux/verso/src/collections.rs:439
+#: mac/Verso/Verso/Views/Explore/ExploreLockedView.swift:47
 msgid "Lock"
 msgstr ""
 
@@ -1306,7 +1350,7 @@ msgstr ""
 #. The button on the banner that says the server's certificate is not trusted: opens a dialog with the certificate's details, asking whether to trust it.
 #. A button on the banner about an untrusted certificate: shows the question about it again.
 #: linux/verso/src/connectivity.rs:193
-#: mac/Verso/Verso/App/VersoApp.swift:186
+#: mac/Verso/Verso/App/VersoApp.swift:187
 msgid "Check Certificate…"
 msgstr ""
 
@@ -1318,7 +1362,7 @@ msgstr ""
 #. The button on the banner that says the server is not reachable: tries to reach it now.
 #. A button on the banner while the server does not answer: tries to reach it again at once.
 #: linux/verso/src/connectivity.rs:199
-#: mac/Verso/Verso/App/VersoApp.swift:195
+#: mac/Verso/Verso/App/VersoApp.swift:196
 msgid "Try Now"
 msgstr ""
 
@@ -1420,11 +1464,13 @@ msgstr ""
 
 #. Create: the button of a dialog that makes something new under the name typed in it (an API key, an album, a tag).
 #. The heading of the dialog that asks for a new album's name, and the tooltip of the Albums page's plus button that opens it.
+#. In Settings, Account, in the sheet that makes or renames an API key: the button that makes the key.
 #: linux/verso/src/dialogs.rs:98
 #: linux/verso/src/menu_actions.rs:54
 #: linux/verso/src/preferences.rs:973
 #: linux/verso/src/utility_pages.rs:150
 #: linux/verso/src/window.rs:1972
+#: mac/Verso/Verso/Views/Account/AccountSecurityView.swift:274
 msgid "Create"
 msgstr ""
 
@@ -1444,12 +1490,16 @@ msgid "PIN Code"
 msgstr ""
 
 #. The button that unlocks the Locked Folder with the PIN code typed above it (a verb).
+#. On the Locked Folder page (Immich's Locked Folder, photos kept apart behind a PIN code): the button that opens the folder with the PIN code.
 #: linux/verso/src/dialogs.rs:173
+#: mac/Verso/Verso/Views/Explore/ExploreLockedView.swift:122
 msgid "Unlock"
 msgstr ""
 
 #. The heading of the dialog that chooses a PIN code for Immich's Locked Folder, the first time it is used.
+#. On the Locked Folder page (Immich's Locked Folder, photos kept apart behind a PIN code): the title when the account has no PIN code yet.
 #: linux/verso/src/dialogs.rs:204
+#: mac/Verso/Verso/Views/Explore/ExploreLockedView.swift:119
 msgid "Set Up Locked Folder"
 msgstr ""
 
@@ -1464,12 +1514,16 @@ msgid "Six-Digit PIN"
 msgstr ""
 
 #. The title of the second password field in the dialog that sets up the Locked Folder, where the new PIN code is typed again.
+#. On the Locked Folder page (Immich's Locked Folder, photos kept apart behind a PIN code): the field for the new PIN code again.
 #: linux/verso/src/dialogs.rs:212
+#: mac/Verso/Verso/Views/Explore/ExploreLockedView.swift:121
 msgid "Confirm PIN"
 msgstr ""
 
 #. The button that saves the new PIN code for the Locked Folder and opens it.
+#. On the Locked Folder page (Immich's Locked Folder, photos kept apart behind a PIN code): the button that sets the new PIN code and opens the folder.
 #: linux/verso/src/dialogs.rs:220
+#: mac/Verso/Verso/Views/Explore/ExploreLockedView.swift:122
 msgid "Set PIN and Unlock"
 msgstr ""
 
@@ -1545,9 +1599,11 @@ msgid "Not found"
 msgstr "غير موجود"
 
 #. Forget: a button beside an app not found in Preferences, Other Apps, that removes it from the list; also the button of the question that asks to forget the server's certificate.
+#. In Settings, Account: the button that stops trusting the server's certificate, in the question before.
 #. A button in Settings, Other Apps, that takes an app no longer found out of the list.
 #: linux/verso/src/drive_preferences.rs:442
 #: linux/verso/src/preferences.rs:809
+#: mac/Verso/Verso/Views/Account/AccountSettingsView.swift:70
 #: mac/Verso/Verso/Views/MacIntegration/CrosslinkIntegration.swift:505
 msgid "Forget"
 msgstr "انسَ"
@@ -1760,12 +1816,16 @@ msgid "Countries"
 msgstr ""
 
 #. The name on a country's card on the Places page for the places whose country is not known.
+#. On the Places page: the group of places whose country is not known.
 #: linux/verso/src/explore.rs:163
+#: mac/Verso/Verso/Views/Explore/ExploreView.swift:131
 msgid "Unknown Country"
 msgstr ""
 
 #. The line under a country's name on its card on the Places page: how many places (cities) it has. {count} is the number. The years its photos span may follow, after a dot.
+#. On the Places page, under a country: how many places it has.
 #: linux/verso/src/explore.rs:169
+#: mac/Verso/Verso/Views/Explore/ExploreView.swift:217
 msgid "{count} place"
 msgid_plural "{count} places"
 msgstr[0] ""
@@ -2073,6 +2133,8 @@ msgstr[5] ""
 #. A button that tries a failed action again.
 #: linux/verso/src/grid.rs:196
 #: mac/Verso/Verso/Views/Albums/AlbumDetailView.swift:54
+#: mac/Verso/Verso/Views/Explore/ExploreLockedView.swift:104
+#: mac/Verso/Verso/Views/Explore/MemoryDetailView.swift:34
 #: mac/Verso/Verso/Views/Grid/AssetGridView.swift:833
 #: mac/Verso/Verso/Views/Grid/AssetGridView.swift:847
 #: mac/Verso/Verso/Views/Grid/AssetGridView.swift:987
@@ -2181,6 +2243,7 @@ msgstr ""
 #: linux/verso/src/imports.rs:495
 #: linux/verso/src/language.rs:133
 #: linux/verso/src/links_page.rs:904
+#: mac/Verso/Verso/Views/Explore/ExploreMemoriesView.swift:220
 #: mac/Verso/Verso/Views/Metadata/MetadataSheet.swift:24
 #: mac/Verso/Verso/Views/Upload/ImportStatusRow.swift:89
 #: mac/Verso/Verso/Views/Upload/ImportStatusRow.swift:90
@@ -2477,7 +2540,7 @@ msgstr ""
 #: linux/verso/src/links_page.rs:88
 #: linux/verso/src/main.rs:180
 #: linux/verso/src/pages.rs:536
-#: mac/Verso/Verso/App/VersoApp.swift:376
+#: mac/Verso/Verso/App/VersoApp.swift:377
 #: mac/Verso/Verso/Views/Admin/AdminWindow.swift:69
 msgid "Refresh"
 msgstr ""
@@ -2927,9 +2990,11 @@ msgstr ""
 msgid "Back From a Photo, or Play and Pause a Video, in the Viewer"
 msgstr ""
 
+#. The name of the General tab of Verso's Settings window.
 #. General: the title of a page of Preferences with the general settings, its entry in the window's sidebar, and the heading of the general keyboard shortcuts.
 #: linux/verso/src/main.rs:232
 #: linux/verso/src/preferences.rs:33
+#: mac/Verso/Verso/Views/Account/AccountSettingsView.swift:123
 #: linux/verso-desktop/src/preferences.rs:141
 msgid "General"
 msgstr "عام"
@@ -2996,17 +3061,23 @@ msgid "Date Range"
 msgstr ""
 
 #. A switch in the Map page's filters: show only favorite photos on the map.
+#. On the Map page, in its settings: show only photos marked as favorites.
 #: linux/verso/src/map.rs:60
+#: mac/Verso/Verso/Views/Explore/ExploreMapView.swift:168
 msgid "Favorites Only"
 msgstr ""
 
 #. A switch in the Map page's filters: show archived photos on the map too.
+#. On the Map page, in its settings: also show photos in Immich's Archive.
 #: linux/verso/src/map.rs:62
+#: mac/Verso/Verso/Views/Explore/ExploreMapView.swift:169
 msgid "Include Archived"
 msgstr ""
 
 #. A switch in the Map page's filters: show the photos partners share with you on the map too.
+#. On the Map page, in its settings: also show photos partners share with the account.
 #: linux/verso/src/map.rs:64
+#: mac/Verso/Verso/Views/Explore/ExploreMapView.swift:170
 msgid "Include Partners"
 msgstr ""
 
@@ -3015,6 +3086,7 @@ msgstr ""
 #: linux/verso/src/map.rs:65
 #: linux/verso/src/similar.rs:128
 #: mac/Verso/Verso/Views/Explore/ExploreMapView.swift:106
+#: mac/Verso/Verso/Views/Explore/ExploreMapView.swift:171
 msgid "Custom Range"
 msgstr ""
 
@@ -3030,7 +3102,9 @@ msgid "Through"
 msgstr ""
 
 #. The tooltip of the button in the Map page's header bar that opens its filters.
+#. On the Map page: the button that opens the map's settings.
 #: linux/verso/src/map.rs:87
+#: mac/Verso/Verso/Views/Explore/ExploreMapView.swift:159
 msgid "Map Filters"
 msgstr ""
 
@@ -3087,7 +3161,9 @@ msgid "Any Date"
 msgstr ""
 
 #. The heading shown on the map page, in place of the map, when it cannot be drawn; a sentence under it says why.
+#. On the Map page, when the map's photos could not be loaded.
 #: linux/verso/src/map_style.rs:189
+#: mac/Verso/Verso/Views/Explore/ExploreMapView.swift:57
 msgid "Map Unavailable"
 msgstr ""
 
@@ -3147,12 +3223,18 @@ msgid "The photos in it stay in your library."
 msgstr ""
 
 #. The button that deletes the memory, in the dialog that asks first.
+#. On the Memories page or a memory's window, Immich's memories (photos from this day in years before): the button that deletes the memory, in the question before; also a toolbar button.
 #: linux/verso/src/memories.rs:158
+#: mac/Verso/Verso/Views/Explore/ExploreMemoriesView.swift:52
+#: mac/Verso/Verso/Views/Explore/MemoryDetailView.swift:47
+#: mac/Verso/Verso/Views/Explore/MemoryDetailView.swift:68
 msgid "Delete Memory"
 msgstr ""
 
 #. A small label on a memory's card on the Memories page while the memory has not been opened (an adjective).
+#. On the Memories page: a badge on a memory not seen yet.
 #: linux/verso/src/memories.rs:193
+#: mac/Verso/Verso/Views/Explore/ExploreMemoriesView.swift:111
 msgid "New"
 msgstr ""
 
@@ -3172,24 +3254,31 @@ msgid "Keep: Immich removes a memory after 30 days unless it is kept"
 msgstr ""
 
 #. The item in a memory card's right-click menu that deletes the memory, after asking.
+#. On the Memories page or a memory's window, Immich's memories (photos from this day in years before): a menu item that deletes the memory, after asking.
 #: linux/verso/src/memories.rs:288
+#: mac/Verso/Verso/Views/Explore/ExploreMemoriesView.swift:29
+#: mac/Verso/Verso/Views/Explore/MemoryDetailView.swift:69
 msgid "Delete Memory…"
 msgstr ""
 
 #. The tooltip of the arrow button that goes back to the previous photo, in the photo viewer, a slideshow and Memories.
+#. In a memory's slideshow: the button that shows the photo before.
 #. In the full-screen viewer and slideshow: the button that shows the photo before.
 #: linux/verso/src/memories.rs:328
 #: linux/verso/src/slideshow.rs:64
 #: linux/verso/src/viewer.rs:129
+#: mac/Verso/Verso/Views/Explore/ExploreMemoriesView.swift:224
 #: mac/Verso/Verso/Views/Viewer/ViewerControls.swift:122
 msgid "Previous"
 msgstr ""
 
 #. The tooltip of the arrow button that goes on to the next photo, in the photo viewer, a slideshow and Memories.
+#. In a memory's slideshow: the button that shows the next photo.
 #. In the full-screen viewer and slideshow: the button that shows the next photo.
 #: linux/verso/src/memories.rs:330
 #: linux/verso/src/slideshow.rs:66
 #: linux/verso/src/viewer.rs:132
+#: mac/Verso/Verso/Views/Explore/ExploreMemoriesView.swift:226
 #: mac/Verso/Verso/Views/Viewer/ViewerControls.swift:126
 msgid "Next"
 msgstr ""
@@ -3199,6 +3288,7 @@ msgstr ""
 #. The button in the question before taking photos out of one of Immich's memories.
 #: linux/verso/src/memories.rs:333
 #: mac/Verso/Verso/Views/Albums/AlbumActionsView.swift:21
+#: mac/Verso/Verso/Views/Explore/ExploreMemoriesView.swift:228
 #: mac/Verso/Verso/Views/Grid/AssetGridView.swift:256
 msgid "Remove from Memory"
 msgstr ""
@@ -3212,6 +3302,7 @@ msgstr ""
 #. In the slideshow: the button that goes on playing it.
 #: linux/verso/src/memories.rs:424
 #: linux/verso/src/slideshow.rs:227
+#: mac/Verso/Verso/Views/Explore/ExploreMemoriesView.swift:225
 #: mac/Verso/Verso/Views/Viewer/ViewerControls.swift:124
 msgid "Play"
 msgstr ""
@@ -3232,12 +3323,16 @@ msgid "No tags yet: make one on the Tags page"
 msgstr ""
 
 #. The title of the dialog that picks a tag to give the photos selected.
+#. On the Tags page or in the tag menu of selected photos: the title of the sheet that puts a tag on the photos.
 #: linux/verso/src/menu_actions.rs:145
+#: mac/Verso/Verso/Views/Explore/ExploreTagPicker.swift:28
 msgid "Add Tag"
 msgstr ""
 
 #. The title of the dialog that picks a tag to take off the photos selected.
+#. On the Tags page or in the tag menu of selected photos: the title of the sheet that takes a tag off the photos.
 #: linux/verso/src/menu_actions.rs:148
+#: mac/Verso/Verso/Views/Explore/ExploreTagPicker.swift:28
 msgid "Remove Tag"
 msgstr ""
 
@@ -3373,7 +3468,7 @@ msgstr ""
 #: linux/verso/src/pages.rs:183
 #: linux/verso/src/pages.rs:374
 #: linux/verso/src/viewer.rs:238
-#: mac/Verso/Verso/App/VersoApp.swift:417
+#: mac/Verso/Verso/App/VersoApp.swift:418
 #: mac/Verso/Verso/Views/Grid/AssetGridView.swift:1221
 msgid "Unarchive"
 msgstr ""
@@ -3522,12 +3617,16 @@ msgid "Crop…"
 msgstr ""
 
 #. An item in the Tags submenu of photos' right-click menu that asks for a tag and puts it on the photos.
+#. On the Tags page or in the tag menu of selected photos: a menu item that puts a tag on the selected photos.
 #: linux/verso/src/pages.rs:355
+#: mac/Verso/Verso/Views/Explore/ExploreTagsView.swift:86
 msgid "Add Tag…"
 msgstr ""
 
 #. An item in the Tags submenu of photos' right-click menu that asks for a tag and takes it off the photos.
+#. On the Tags page or in the tag menu of selected photos: a menu item that takes a tag off the selected photos.
 #: linux/verso/src/pages.rs:358
+#: mac/Verso/Verso/Views/Explore/ExploreTagsView.swift:87
 msgid "Remove Tag…"
 msgstr ""
 
@@ -3986,9 +4085,11 @@ msgid "Merge With Another Person…"
 msgstr ""
 
 #. The button of a dialog that renames something (a section of the sidebar, a person), and the heading of the dialog that renames a person. A verb.
+#. In Settings, Account: a button that renames an API key.
 #: linux/verso/src/people_page.rs:243
 #: linux/verso/src/people_page.rs:243
 #: linux/verso/src/window.rs:1327
+#: mac/Verso/Verso/Views/Account/AccountSecurityView.swift:104
 msgid "Rename"
 msgstr ""
 
@@ -4063,7 +4164,9 @@ msgid "No Photos Yet"
 msgstr ""
 
 #. The page of Preferences about how Verso looks (its app icon and its top bar icon), its entry in the sidebar.
+#. The name of the Appearance tab of Verso's Settings window.
 #: linux/verso/src/preferences.rs:67
+#: mac/Verso/Verso/Views/Account/AccountSettingsView.swift:124
 msgid "Appearance"
 msgstr ""
 
@@ -4077,10 +4180,12 @@ msgstr ""
 msgid "A click shows its menu."
 msgstr ""
 
+#. The name of the tab of Verso's Settings window about Immich Crosslink and Immich's web app.
 #. Other Apps: the page of Preferences about other apps (other apps that show the library's photos, and Immich's web app), its entry in the sidebar.
 #: linux/verso/src/preferences.rs:91
 #: linux/verso/src/preferences.rs:116
 #: linux/verso/src/preferences.rs:137
+#: mac/Verso/Verso/Views/Account/AccountSettingsView.swift:132
 #: linux/verso-desktop/src/preferences.rs:206
 msgid "Other Apps"
 msgstr "تطبيقات أخرى"
@@ -4113,10 +4218,13 @@ msgid "Account"
 msgstr ""
 
 #. The page of Preferences about letting AI agents use Verso, its entry in the sidebar: AI as in artificial intelligence.
+#. The name of the tab of Verso's Settings window about AI agents using Verso.
 #: linux/verso/src/preferences.rs:198
+#: mac/Verso/Verso/Views/Account/AccountSettingsView.swift:133
 msgid "AI"
 msgstr ""
 
+#. Verso Drive, Verso's name for the library as files in Finder or the Files app, as a switch, a tab, a menu item or a title. A name: keep it unless your language writes names in another script.
 #. Verso Drive: the name of Verso's drive, which shows the photo library as folders in Files. Product name: keep it in English unless your language writes it otherwise.
 #: linux/verso/src/preferences.rs:201
 #: linux/verso/src/preferences.rs:209
@@ -4124,6 +4232,10 @@ msgstr ""
 #: linux/verso/src/preferences.rs:541
 #: linux/verso/src/welcome.rs:608
 #: linux/verso-linux/src/notify.rs:81
+#: mac/Verso/Verso/Views/Account/AccountSettingsView.swift:131
+#: mac/Verso/Verso/Views/MacIntegration/CrosslinkIntegration.swift:244
+#: mac/Verso/Verso/Views/Settings/VersoDriveSettingsView.swift:16
+#: mac/Verso/Verso/Views/Welcome/WelcomeView.swift:127
 #: shared/verso-core/src/settings.rs:414
 msgid "Verso Drive"
 msgstr "Verso Drive"
@@ -4373,22 +4485,28 @@ msgstr ""
 #: linux/verso/src/preferences.rs:768
 #: linux/verso/src/window.rs:1448
 #: linux/verso-linux/src/tray.rs:215
-#: mac/Verso/Verso/App/VersoApp.swift:308
+#: mac/Verso/Verso/App/VersoApp.swift:309
 msgid "Sign Out…"
 msgstr "تسجيل الخروج…"
 
 #. A row on the Account page of Preferences over the fingerprint of the server's own certificate, which the user chose to trust. SHA-256 is the fingerprint's kind: keep it.
+#. In Settings, Account, Server: the label of the fingerprint of the server's certificate Verso trusts.
 #: linux/verso/src/preferences.rs:789
+#: mac/Verso/Verso/Views/Account/AccountSettingsView.swift:60
 msgid "Trusted Certificate (SHA-256)"
 msgstr ""
 
 #. A button beside the trusted certificate on the Account page of Preferences; it asks before it forgets the certificate.
+#. In Settings, Account, Server: a button that stops trusting the server's certificate, after asking.
 #: linux/verso/src/preferences.rs:796
+#: mac/Verso/Verso/Views/Account/AccountSettingsView.swift:66
 msgid "Forget…"
 msgstr ""
 
 #. The question asked before the server's trusted certificate is forgotten.
+#. In Settings, Account: the question before no longer trusting the server's certificate.
 #: linux/verso/src/preferences.rs:806
+#: mac/Verso/Verso/Views/Account/AccountSettingsView.swift:69
 msgid "Forget the Certificate?"
 msgstr ""
 
@@ -4398,8 +4516,11 @@ msgid "Verso stops trusting this certificate and connects again, asking about th
 msgstr ""
 
 #. Devices: a row on the Account page of Preferences that opens the list of the devices and apps signed in to the account, and the title of that list's page.
+#. In Settings, Account: the heading of the devices the account is signed in on; also the title of their sheet.
 #: linux/verso/src/preferences.rs:830
 #: linux/verso/src/preferences.rs:877
+#: mac/Verso/Verso/Views/Account/AccountSecurityView.swift:148
+#: mac/Verso/Verso/Views/Account/AccountSecurityView.swift:183
 msgid "Devices"
 msgstr ""
 
@@ -4456,7 +4577,9 @@ msgid "The other devices are signed out"
 msgstr ""
 
 #. A heading on the Account page of Preferences, over the account's API keys (keys that let programs use the account without its password).
+#. In Settings, Account: the heading of the account's API keys, which let other programs use it.
 #: linux/verso/src/preferences.rs:952
+#: mac/Verso/Verso/Views/Account/AccountSecurityView.swift:96
 msgid "API Keys"
 msgstr ""
 
@@ -4515,7 +4638,9 @@ msgstr ""
 #: linux/verso/src/preferences.rs:1047
 #: linux/verso/src/welcome.rs:232
 #: linux/verso/src/window.rs:1511
-#: mac/Verso/Verso/App/VersoApp.swift:166
+#: mac/Verso/Verso/App/VersoApp.swift:167
+#: mac/Verso/Verso/Views/Account/AccountSecurityView.swift:216
+#: mac/Verso/Verso/Views/Account/AccountSecurityView.swift:254
 #: mac/Verso/Verso/Views/Admin/AdminWindow.swift:116
 #: mac/Verso/Verso/Views/Albums/AlbumSharingSheet.swift:65
 #: mac/Verso/Verso/Views/People/PhotoFaces.swift:163
@@ -4646,6 +4771,7 @@ msgstr ""
 #. The heading Search shows when a search finds nothing.
 #. Shown in a photo grid with no photos: a search that found nothing.
 #: linux/verso/src/search_page.rs:224
+#: mac/Verso/Verso/Views/Explore/ExploreTagPicker.swift:46
 #: mac/Verso/Verso/Views/Grid/AssetGridView.swift:898
 msgid "No Results"
 msgstr ""
@@ -5398,8 +5524,10 @@ msgid "Tags label photos across albums. Make one with New Tag, or from a photo's
 msgstr ""
 
 #. New Tag: the tooltip of the + button in the Tags page's header, and the heading of the dialog it opens, which asks the new tag's name.
+#. On the Tags page or in the tag menu of selected photos: a toolbar button that makes a tag.
 #: linux/verso/src/utility_pages.rs:113
 #: linux/verso/src/utility_pages.rs:150
+#: mac/Verso/Verso/Views/Explore/ExploreTagsView.swift:24
 msgid "New Tag"
 msgstr ""
 
@@ -5419,7 +5547,9 @@ msgid "The photos stay; only the tag leaves them."
 msgstr ""
 
 #. The button that deletes the tag, in the dialog that asks first.
+#. On the Tags page or in the tag menu of selected photos: the button that deletes a tag, in the question before.
 #: linux/verso/src/utility_pages.rs:191
+#: mac/Verso/Verso/Views/Explore/ExploreTagsView.swift:48
 msgid "Delete Tag"
 msgstr ""
 
@@ -5429,12 +5559,16 @@ msgid "New Tag Inside…"
 msgstr ""
 
 #. An item in a tag's menu on the Tags page that opens a dialog to change its name and colour.
+#. On the Tags page or in the tag menu of selected photos: a menu item that renames a tag or changes its color.
 #: linux/verso/src/utility_pages.rs:222
+#: mac/Verso/Verso/Views/Explore/ExploreTagsView.swift:18
 msgid "Edit Tag…"
 msgstr ""
 
 #. An item in a tag's menu on the Tags page that deletes the tag, and the tags inside it, after asking.
+#. On the Tags page or in the tag menu of selected photos: a menu item that deletes a tag, after asking.
 #: linux/verso/src/utility_pages.rs:224
+#: mac/Verso/Verso/Views/Explore/ExploreTagsView.swift:19
 msgid "Delete Tag…"
 msgstr ""
 
@@ -5615,7 +5749,10 @@ msgid "Size Unavailable"
 msgstr ""
 
 #. A check box under each photo of a group on the Duplicates page: ticked, the photo is kept when the group is resolved; the others go to Recently Deleted.
+#. On the Memories page or a memory's window, Immich's memories (photos from this day in years before): a menu item or button that keeps the memory, so Immich does not remove it after 30 days.
 #: linux/verso/src/utility_pages.rs:648
+#: mac/Verso/Verso/Views/Explore/ExploreMemoriesView.swift:27
+#: mac/Verso/Verso/Views/Explore/ExploreMemoriesView.swift:128
 msgid "Keep"
 msgstr ""
 
@@ -6106,7 +6243,11 @@ msgid "Verso and its drive sign out together, and what Verso keeps on this compu
 msgstr ""
 
 #. The button of the dialog that asks before signing out, which signs out. A verb.
+#. In Settings, Account, in the sheet of the devices the account is signed in on: a button that signs one device out.
+#. A button or menu item that signs out of the Immich server in Verso on this device.
 #: linux/verso/src/window.rs:1060
+#: mac/Verso/Verso/Views/Account/AccountSecurityView.swift:195
+#: mac/Verso/Verso/Views/Account/AccountSidebarFooter.swift:44
 msgid "Sign Out"
 msgstr ""
 
@@ -6168,12 +6309,16 @@ msgid "Rename Section"
 msgstr ""
 
 #. The storage the account uses on the server, under its name at the foot of the window's sidebar and in the account's menu. {used} and {quota} are sizes, as "12.3 GB" and "100 GB".
+#. In the account menu at the foot of the sidebar: the account's storage. {used} and {quota} are sizes, as 2 GB and 10 GB.
 #: linux/verso/src/window.rs:1414
+#: mac/Verso/Verso/Views/Account/AccountSidebarFooter.swift:63
 msgid "{used} of {quota} used"
 msgstr ""
 
 #. An item in the account's menu at the foot of the window's sidebar that opens the account's settings on the server (name, password, its features).
+#. In the account menu at the foot of the sidebar: opens Settings at the Account tab.
 #: linux/verso/src/window.rs:1439
+#: mac/Verso/Verso/Views/Account/AccountSidebarFooter.swift:37
 msgid "Account Settings…"
 msgstr ""
 
@@ -6186,6 +6331,7 @@ msgstr "التفضيلات…"
 #. An item in the account's menu at the foot of the window's sidebar, for the server's administrators, that opens the server's administration.
 #. A menu item that opens the window that administers the Immich server, for an administrator.
 #: linux/verso/src/window.rs:1444
+#: mac/Verso/Verso/Views/Account/AccountSidebarFooter.swift:41
 #: mac/Verso/Verso/Views/Admin/AdminWindow.swift:20
 msgid "Administration…"
 msgstr ""
@@ -6198,7 +6344,7 @@ msgstr ""
 #. The tooltip of the pencil button at the foot of the window's sidebar, which turns editing the sidebar on or off: which pages and sections show, and in which order.
 #. A button or menu item that starts editing the sidebar: which items and sections show, and their order.
 #: linux/verso/src/window.rs:1477
-#: mac/Verso/Verso/App/VersoApp.swift:345
+#: mac/Verso/Verso/App/VersoApp.swift:346
 #: mac/Verso/Verso/Views/SidebarEditing.swift:81
 #: mac/Verso/Verso/Views/SidebarEditing.swift:98
 #: mac/Verso/Verso/Views/SidebarEditing.swift:99
@@ -6415,12 +6561,16 @@ msgid "Show in Sidebar"
 msgstr ""
 
 #. A switch under each heading of the Immich Features page of Preferences: whether the account has that Immich feature at all.
+#. In Settings, Immich Features (the account's settings in Immich): a switch that turns one of Immich's features on for the account.
 #: linux/verso-desktop/src/account_preferences.rs:46
+#: mac/Verso/Verso/Views/Account/AccountPreferencesView.swift:154
 msgid "Enabled"
 msgstr ""
 
 #. A switch under a heading of the Immich Features page of Preferences: whether Immich's web app lists that feature in its sidebar.
+#. In Settings, Immich Features (the account's settings in Immich): a switch that shows the feature in the sidebar of Immich's web app.
 #: linux/verso-desktop/src/account_preferences.rs:49
+#: mac/Verso/Verso/Views/Account/AccountPreferencesView.swift:157
 msgid "Show in Web Sidebar"
 msgstr ""
 
@@ -6486,27 +6636,37 @@ msgid "Archive Size (GiB)"
 msgstr ""
 
 #. A switch under Downloads on the Immich Features page of Preferences: whether a download includes the short videos some phones embed in a photo (motion photos).
+#. In Settings, Immich Features (the account's settings in Immich), Download: a switch that also downloads the videos inside Live Photos and motion photos.
 #: linux/verso-desktop/src/account_preferences.rs:112
+#: mac/Verso/Verso/Views/Account/AccountPreferencesView.swift:57
 msgid "Include Embedded Videos"
 msgstr ""
 
 #. A heading on the Immich Features page of Preferences: the emails the Immich server sends.
+#. In Settings, Immich Features (the account's settings in Immich): the heading of the switches for the emails Immich sends.
 #: linux/verso-desktop/src/account_preferences.rs:117
+#: mac/Verso/Verso/Views/Account/AccountPreferencesView.swift:62
 msgid "Email Notifications"
 msgstr ""
 
 #. A switch under Email Notifications in Preferences, Immich Features: whether the server sends the account emails at all.
+#. In Settings, Immich Features (the account's settings in Immich): a switch that has Immich send emails.
 #: linux/verso-desktop/src/account_preferences.rs:121
+#: mac/Verso/Verso/Views/Account/AccountPreferencesView.swift:63
 msgid "Enable Email Notifications"
 msgstr ""
 
 #. A switch under Email Notifications in Preferences, Immich Features: an email when someone invites the account to an album.
+#. In Settings, Immich Features (the account's settings in Immich): a switch for emails when someone shares an album with the account.
 #: linux/verso-desktop/src/account_preferences.rs:124
+#: mac/Verso/Verso/Views/Account/AccountPreferencesView.swift:64
 msgid "Album Invitations"
 msgstr ""
 
 #. A switch under Email Notifications in Preferences, Immich Features: an email when an album shared with the account gets new photos.
+#. In Settings, Immich Features (the account's settings in Immich): a switch for emails when a shared album changes.
 #: linux/verso-desktop/src/account_preferences.rs:127
+#: mac/Verso/Verso/Views/Account/AccountPreferencesView.swift:65
 msgid "Album Updates"
 msgstr ""
 
@@ -6516,17 +6676,23 @@ msgid "Other"
 msgstr ""
 
 #. A switch under Other in Preferences, Immich Features: Immich's web app casting to a Google Cast device (a TV); Google Cast is a name.
+#. In Settings, Immich Features (the account's settings in Immich): a switch for casting from Immich's web app to Google Cast devices. Google Cast is a name.
 #: linux/verso-desktop/src/account_preferences.rs:136
+#: mac/Verso/Verso/Views/Account/AccountPreferencesView.swift:69
 msgid "Google Cast"
 msgstr ""
 
 #. A switch under Other in Preferences, Immich Features: whether Immich's web app lists the photos added lately in its sidebar.
+#. In Settings, Immich Features (the account's settings in Immich): a switch for the Recently Added item in the sidebar of Immich's web app.
 #: linux/verso-desktop/src/account_preferences.rs:139
+#: mac/Verso/Verso/Views/Account/AccountPreferencesView.swift:72
 msgid "Recently Added in Web Sidebar"
 msgstr ""
 
 #. A switch under Other in Preferences, Immich Features: whether Immich's web app shows the badge of an account that bought Immich's support license.
+#. In Settings, Immich Features (the account's settings in Immich): a switch that shows Immich's supporter badge in its web app.
 #: linux/verso-desktop/src/account_preferences.rs:142
+#: mac/Verso/Verso/Views/Account/AccountPreferencesView.swift:75
 msgid "Show Support Badge"
 msgstr ""
 
@@ -7753,6 +7919,7 @@ msgstr ""
 #. The title of the field on the sign-in page where an Immich API key is pasted.
 #. The placeholder of the sign-in window's field for an Immich API key; also the choice of signing in with one.
 #: linux/verso/src/window.blp:214
+#: mac/Verso/Verso/Views/Account/AccountSettingsView.swift:55
 #: mac/Verso/Verso/Views/Login/LoginView.swift:14
 #: mac/Verso/Verso/Views/Login/LoginView.swift:164
 msgid "API Key"
@@ -8438,12 +8605,12 @@ msgid "This item is in the Locked Folder. Open it from the Locked Folder in Vers
 msgstr ""
 
 #. The reason Touch ID shows, after the system's own words ("Verso wants to"): to open Immich's Locked Folder. Lower case, as the system goes on with it.
-#: mac/Verso/Verso/App/LockedFolderTouchID.swift:59
+#: mac/Verso/Verso/App/LockedFolderTouchID.swift:60
 msgid "unlock the Locked Folder"
 msgstr ""
 
 #. An error when the Mac's keychain could not keep or read the Locked Folder's PIN code for Touch ID. {status} is the system's error number.
-#: mac/Verso/Verso/App/LockedFolderTouchID.swift:122
+#: mac/Verso/Verso/App/LockedFolderTouchID.swift:123
 msgid "The keychain couldn't handle the Locked Folder PIN for Touch ID ({status})."
 msgstr ""
 
@@ -8652,29 +8819,36 @@ msgid "AI disclosure"
 msgstr ""
 
 #. A banner over the library when the Immich server requires a new password.
-#: mac/Verso/Verso/App/VersoApp.swift:156
+#: mac/Verso/Verso/App/VersoApp.swift:157
 msgid "Your server asks you to change your password."
 msgstr ""
 
 #. A banner over the library when the server's certificate was turned down. {server} is the server's address, as photos.example.org.
-#: mac/Verso/Verso/App/VersoApp.swift:185
+#: mac/Verso/Verso/App/VersoApp.swift:186
 msgid "{server}'s certificate is not trusted, so Verso does not connect to it."
 msgstr ""
 
 #. A banner over the library while the Immich server does not answer. {server} is the server's address, as photos.example.org.
-#: mac/Verso/Verso/App/VersoApp.swift:192
+#: mac/Verso/Verso/App/VersoApp.swift:193
 msgid "Can't reach {server}. What's shown may be out of date."
 msgstr ""
 
 #. The title of a message when something about the account failed (signing in or out, say).
-#: mac/Verso/Verso/App/VersoApp.swift:233
+#: mac/Verso/Verso/App/VersoApp.swift:234
 msgid "Account Error"
 msgstr ""
 
 #. A button that closes a message once it is read.
-#: mac/Verso/Verso/App/VersoApp.swift:234
+#: mac/Verso/Verso/App/VersoApp.swift:235
+#: mac/Verso/Verso/Views/Account/AccountPreferencesView.swift:95
 #: mac/Verso/Verso/Views/Albums/AlbumActionsView.swift:65
 #: mac/Verso/Verso/Views/Albums/AlbumDetailView.swift:101
+#: mac/Verso/Verso/Views/Explore/ExploreLockedView.swift:82
+#: mac/Verso/Verso/Views/Explore/ExploreMemoriesView.swift:60
+#: mac/Verso/Verso/Views/Explore/ExploreMemoriesView.swift:260
+#: mac/Verso/Verso/Views/Explore/ExploreTagPicker.swift:58
+#: mac/Verso/Verso/Views/Explore/ExploreTagsView.swift:60
+#: mac/Verso/Verso/Views/Explore/MemoryDetailView.swift:50
 #: mac/Verso/Verso/Views/Grid/AssetGridView.swift:275
 #: mac/Verso/Verso/Views/Metadata/MetadataControls.swift:118
 #: mac/Verso/Verso/Views/People/PersonDetailView.swift:65
@@ -8684,34 +8858,34 @@ msgid "OK"
 msgstr ""
 
 #. A menu item or tooltip: saves the selected photos' original files in a folder chosen on the Mac.
-#: mac/Verso/Verso/App/VersoApp.swift:319
+#: mac/Verso/Verso/App/VersoApp.swift:320
 #: mac/Verso/Verso/Views/Grid/AssetGridView.swift:722
 msgid "Export Unmodified Original…"
 msgstr ""
 
 #. An Edit menu item (Command-F) that goes to the search field.
-#: mac/Verso/Verso/App/VersoApp.swift:327
+#: mac/Verso/Verso/App/VersoApp.swift:328
 msgid "Find"
 msgstr ""
 
 #. An Edit menu item that opens the sheet of search filters.
-#: mac/Verso/Verso/App/VersoApp.swift:330
+#: mac/Verso/Verso/App/VersoApp.swift:331
 msgid "Search Filters…"
 msgstr ""
 
 #. An Edit menu item that selects every photo in the grid.
-#: mac/Verso/Verso/App/VersoApp.swift:336
+#: mac/Verso/Verso/App/VersoApp.swift:337
 msgid "Select All Photos"
 msgstr ""
 
 #. An Edit menu item that clears the selection.
-#: mac/Verso/Verso/App/VersoApp.swift:339
+#: mac/Verso/Verso/App/VersoApp.swift:340
 msgid "Deselect All"
 msgstr ""
 
 #. In a photo grid's toolbar: shows larger photos, fewer of them.
 #. The name of the toolbar button with a plus that makes the cards on a page of albums, people or places larger.
-#: mac/Verso/Verso/App/VersoApp.swift:358
+#: mac/Verso/Verso/App/VersoApp.swift:359
 #: mac/Verso/Verso/Views/Albums/CardSize.swift:50
 #: mac/Verso/Verso/Views/Grid/AssetGridView.swift:586
 msgid "Zoom In"
@@ -8719,96 +8893,97 @@ msgstr ""
 
 #. In a photo grid's toolbar: shows smaller photos, more of them.
 #. The name of the toolbar button with a minus that makes the cards on a page of albums, people or places smaller.
-#: mac/Verso/Verso/App/VersoApp.swift:365
+#: mac/Verso/Verso/App/VersoApp.swift:366
 #: mac/Verso/Verso/Views/Albums/CardSize.swift:52
 #: mac/Verso/Verso/Views/Grid/AssetGridView.swift:582
 msgid "Zoom Out"
 msgstr ""
 
 #. A toolbar button and its tooltip: shows the grid's photos as squares, cropped.
-#: mac/Verso/Verso/App/VersoApp.swift:372
+#: mac/Verso/Verso/App/VersoApp.swift:373
 #: mac/Verso/Verso/Views/Grid/AssetGridView.swift:552
 #: mac/Verso/Verso/Views/Grid/AssetGridView.swift:554
 msgid "Show Square Photos"
 msgstr ""
 
 #. A toolbar button and its tooltip: shows the grid's photos whole, in their own shapes.
-#: mac/Verso/Verso/App/VersoApp.swift:372
+#: mac/Verso/Verso/App/VersoApp.swift:373
 #: mac/Verso/Verso/Views/Grid/AssetGridView.swift:552
 #: mac/Verso/Verso/Views/Grid/AssetGridView.swift:554
 msgid "Show Aspect Ratio"
 msgstr ""
 
 #. A View menu item that stops starting each month on a row of its own.
-#: mac/Verso/Verso/App/VersoApp.swift:373
+#: mac/Verso/Verso/App/VersoApp.swift:374
 msgid "Hide Month Headings"
 msgstr ""
 
 #. A View menu item that starts each month of a photo grid on a row of its own under its name.
-#: mac/Verso/Verso/App/VersoApp.swift:373
+#: mac/Verso/Verso/App/VersoApp.swift:374
 msgid "Show Month Headings"
 msgstr ""
 
 #. The tooltip of the Date Scroller switch while it is on.
-#: mac/Verso/Verso/App/VersoApp.swift:374
+#: mac/Verso/Verso/App/VersoApp.swift:375
 #: mac/Verso/Verso/Views/Grid/AssetGridView.swift:666
 msgid "Hide Date Scroller"
 msgstr ""
 
 #. The tooltip of the Date Scroller switch while it is off; also a menu item in the View menu.
-#: mac/Verso/Verso/App/VersoApp.swift:374
+#: mac/Verso/Verso/App/VersoApp.swift:375
 #: mac/Verso/Verso/Views/Grid/AssetGridView.swift:666
 msgid "Show Date Scroller"
 msgstr ""
 
 #. A View menu item that hides the names on the faces in the viewer.
 #. The tooltip of the toolbar button that hides the boxes and names on the faces in an open photo.
-#: mac/Verso/Verso/App/VersoApp.swift:387
+#: mac/Verso/Verso/App/VersoApp.swift:388
 #: mac/Verso/Verso/Views/People/PhotoFaces.swift:83
 msgid "Hide Face Names"
 msgstr ""
 
 #. A View menu item that shows names on the faces in the viewer, as Photos has it.
 #. The tooltip of the toolbar button that shows a box and a name on each face Immich found in an open photo.
-#: mac/Verso/Verso/App/VersoApp.swift:387
+#: mac/Verso/Verso/App/VersoApp.swift:388
 #: mac/Verso/Verso/Views/People/PhotoFaces.swift:84
 msgid "Show Face Names"
 msgstr ""
 
 #. A View menu item that hides the panel of the photo's details.
-#: mac/Verso/Verso/App/VersoApp.swift:389
+#: mac/Verso/Verso/App/VersoApp.swift:390
 msgid "Hide Info"
 msgstr ""
 
 #. A View menu item that shows the panel of the photo's details.
-#: mac/Verso/Verso/App/VersoApp.swift:389
+#: mac/Verso/Verso/App/VersoApp.swift:390
 msgid "Show Info"
 msgstr ""
 
 #. The name of a menu in the menu bar with what can be done to the selected photos, as Photos has an Image menu.
-#: mac/Verso/Verso/App/VersoApp.swift:394
+#: mac/Verso/Verso/App/VersoApp.swift:395
 msgid "Image"
 msgstr ""
 
 #. A menu item that moves photos out of Immich's Locked Folder, back into the library.
-#: mac/Verso/Verso/App/VersoApp.swift:405
+#: mac/Verso/Verso/App/VersoApp.swift:406
 #: mac/Verso/Verso/Views/Grid/AssetGridView.swift:1203
 msgid "Remove from Locked Folder"
 msgstr ""
 
 #. A menu item that moves the photo into Immich's Locked Folder, which only a PIN code opens.
-#: mac/Verso/Verso/App/VersoApp.swift:410
+#: mac/Verso/Verso/App/VersoApp.swift:411
+#: mac/Verso/Verso/Views/Explore/ExploreTagsView.swift:90
 #: mac/Verso/Verso/Views/Viewer/AssetViewer.swift:97
 msgid "Move to Locked Folder"
 msgstr ""
 
 #. An Image menu item that marks the selected photos as favorites, or unmarks them. Keep (.), the key that does it.
-#: mac/Verso/Verso/App/VersoApp.swift:414
+#: mac/Verso/Verso/App/VersoApp.swift:415
 msgid "Favorite (.)"
 msgstr ""
 
 #. A menu item that moves the selected photos into Immich's Archive, hidden from the library.
-#: mac/Verso/Verso/App/VersoApp.swift:421
+#: mac/Verso/Verso/App/VersoApp.swift:422
 #: mac/Verso/Verso/Views/Grid/AssetGridView.swift:1223
 msgid "Archive Selected Photos"
 msgstr ""
@@ -8840,6 +9015,7 @@ msgstr ""
 
 #. An item of the menu bar icon's menu: opens Verso's Settings window.
 #: mac/Verso/Verso/App/VersoMenuBar.swift:63
+#: mac/Verso/Verso/Views/Account/AccountSidebarFooter.swift:39
 msgid "Settings…"
 msgstr ""
 
@@ -8987,6 +9163,221 @@ msgstr[5] ""
 msgid "Minimum Faces: {count}"
 msgstr ""
 
+#. In Settings, Immich Features (the account's settings in Immich): at the foot of the page.
+#: mac/Verso/Verso/Views/Account/AccountPreferencesView.swift:77
+msgid "Changes are saved on your Immich server as you make them. Web sidebar options affect the web client."
+msgstr ""
+
+#. In Settings, Immich Features (the account's settings in Immich): the title of the message when a change could not be saved on the server.
+#: mac/Verso/Verso/Views/Account/AccountPreferencesView.swift:93
+msgid "Couldn't Save Preferences"
+msgstr ""
+
+#. In Settings, Account: after the password was changed.
+#: mac/Verso/Verso/Views/Account/AccountSecurityView.swift:44
+msgid "Password changed."
+msgstr ""
+
+#. In Settings, Account: the heading of the settings of Immich's Locked Folder.
+#: mac/Verso/Verso/Views/Account/AccountSecurityView.swift:62
+msgctxt "settings"
+msgid "Locked Folder"
+msgstr ""
+
+#. In Settings, Account, Locked Folder: a switch that opens the Locked Folder with Touch ID rather than the PIN code.
+#: mac/Verso/Verso/Views/Account/AccountSecurityView.swift:63
+msgid "Unlock with Touch ID"
+msgstr ""
+
+#. In Settings, Account: the line under Unlock with Touch ID.
+#: mac/Verso/Verso/Views/Account/AccountSecurityView.swift:75
+msgid "After you unlock the Locked Folder with your PIN once, Touch ID unlocks it. The PIN is kept in your login keychain on this Mac and given back by the app only after Touch ID. It's forgotten when you turn this off, sign out, or add or remove a fingerprint."
+msgstr ""
+
+#. In Settings, Account: the line under Unlock with Touch ID, on a Mac without Touch ID.
+#: mac/Verso/Verso/Views/Account/AccountSecurityView.swift:76
+msgid "This Mac doesn't have Touch ID set up."
+msgstr ""
+
+#. In Settings, Account: a button that opens the sheet to make an API key.
+#: mac/Verso/Verso/Views/Account/AccountSecurityView.swift:108
+msgid "Create API Key…"
+msgstr ""
+
+#. In Settings, Account: the question before deleting an API key or signing a device out.
+#: mac/Verso/Verso/Views/Account/AccountSecurityView.swift:122
+#: mac/Verso/Verso/Views/Account/AccountSecurityView.swift:221
+msgid "This will revoke access. Continue?"
+msgstr ""
+
+#. In Settings, Account: the button that deletes an API key or signs a device out, in the question before.
+#: mac/Verso/Verso/Views/Account/AccountSecurityView.swift:124
+#: mac/Verso/Verso/Views/Account/AccountSecurityView.swift:222
+msgid "Revoke Access"
+msgstr ""
+
+#. In Settings, Account: a button that opens the list of the devices the account is signed in on.
+#: mac/Verso/Verso/Views/Account/AccountSecurityView.swift:150
+msgid "Show Devices…"
+msgstr ""
+
+#. In Settings, Account, Devices: the label of how many devices the account is signed in on.
+#: mac/Verso/Verso/Views/Account/AccountSecurityView.swift:152
+msgid "Signed In"
+msgstr ""
+
+#. In Settings, Account, Devices: how many devices the account is signed in on.
+#: mac/Verso/Verso/Views/Account/AccountSecurityView.swift:153
+msgid "{count} device"
+msgid_plural "{count} devices"
+msgstr[0] ""
+msgstr[1] ""
+msgstr[2] ""
+msgstr[3] ""
+msgstr[4] ""
+msgstr[5] ""
+
+#. In Settings, Account, in the sheet of the devices the account is signed in on: under its title.
+#: mac/Verso/Verso/Views/Account/AccountSecurityView.swift:184
+msgid "Where your account is signed in."
+msgstr ""
+
+#. In Settings, Account, in the sheet of the devices the account is signed in on: a device that did not say what it is.
+#: mac/Verso/Verso/Views/Account/AccountSecurityView.swift:189
+msgid "Unknown device"
+msgstr ""
+
+#. In Settings, Account, in the sheet of the devices the account is signed in on: when a device last used the account. {date} is a date.
+#: mac/Verso/Verso/Views/Account/AccountSecurityView.swift:190
+msgid "Last active: {date}"
+msgstr ""
+
+#. In Settings, Account, in the sheet of the devices the account is signed in on: beside the device Verso runs on.
+#: mac/Verso/Verso/Views/Account/AccountSecurityView.swift:193
+msgid "This device"
+msgstr ""
+
+#. In Settings, Account, in the sheet of the devices the account is signed in on: a button that signs every other device out, after asking.
+#: mac/Verso/Verso/Views/Account/AccountSecurityView.swift:208
+msgid "Sign Out Other Devices…"
+msgstr ""
+
+#. In Settings, Account, in the sheet that makes or renames an API key: its title when it makes one.
+#: mac/Verso/Verso/Views/Account/AccountSecurityView.swift:249
+msgid "Create API Key"
+msgstr ""
+
+#. In Settings, Account, in the sheet that makes or renames an API key: its title when it renames one.
+#: mac/Verso/Verso/Views/Account/AccountSecurityView.swift:249
+msgid "Rename API Key"
+msgstr ""
+
+#. In Settings, Account, in the sheet that makes or renames an API key: once the key is made, above it.
+#: mac/Verso/Verso/Views/Account/AccountSecurityView.swift:251
+msgid "Copy this key now. It cannot be shown again."
+msgstr ""
+
+#. In Settings, Account, in the sheet that makes or renames an API key: a button that copies the new key to the clipboard.
+#: mac/Verso/Verso/Views/Account/AccountSecurityView.swift:253
+msgid "Copy Key"
+msgstr ""
+
+#. In Settings, Account, in the sheet that makes or renames an API key: above the list of permissions.
+#: mac/Verso/Verso/Views/Account/AccountSecurityView.swift:258
+msgid "Choose only the permissions this key needs."
+msgstr ""
+
+#. In Settings, Account, in the sheet that makes or renames an API key: the placeholder of the field that narrows the list of permissions.
+#: mac/Verso/Verso/Views/Account/AccountSecurityView.swift:259
+msgid "Filter permissions"
+msgstr ""
+
+#. In Settings, Account: a button that saves the account's name.
+#: mac/Verso/Verso/Views/Account/AccountSettingsView.swift:24
+msgid "Save Name"
+msgstr ""
+
+#. In Settings, Account: after the account's name was saved.
+#: mac/Verso/Verso/Views/Account/AccountSettingsView.swift:28
+msgid "Name saved."
+msgstr ""
+
+#. In Settings, Account: a button that chooses a picture on the Mac for the account.
+#: mac/Verso/Verso/Views/Account/AccountSettingsView.swift:32
+msgid "Choose Profile Picture…"
+msgstr ""
+
+#. In Settings, Account: a button that takes the account's picture away.
+#: mac/Verso/Verso/Views/Account/AccountSettingsView.swift:33
+msgid "Remove Picture"
+msgstr ""
+
+#. In Settings, Account, Storage: the label of how much room the account's photos take.
+#: mac/Verso/Verso/Views/Account/AccountSettingsView.swift:43
+msgid "Used"
+msgstr ""
+
+#. In Settings, Account, Storage: the label of how much room the account may take.
+#: mac/Verso/Verso/Views/Account/AccountSettingsView.swift:46
+#: mac/Verso/Verso/Views/Account/AccountSettingsView.swift:47
+msgid "Quota"
+msgstr ""
+
+#. In the server's administration window, Users: an account with no storage quota.
+#: mac/Verso/Verso/Views/Account/AccountSettingsView.swift:47
+#: mac/Verso/Verso/Views/Admin/AdminWindow.swift:154
+msgid "Unlimited"
+msgstr ""
+
+#. In Settings, Account, Storage: when the server does not say.
+#: mac/Verso/Verso/Views/Account/AccountSettingsView.swift:48
+msgid "Storage usage is unavailable."
+msgstr ""
+
+#. In Settings, Account, Server: the label of the server's web address.
+#: mac/Verso/Verso/Views/Account/AccountSettingsView.swift:51
+msgid "Address"
+msgstr ""
+
+#. In Settings, Account, Server: the label of the Immich server's version.
+#: mac/Verso/Verso/Views/Account/AccountSettingsView.swift:52
+msgid "Version"
+msgstr ""
+
+#. In Settings, Account, Server: the label of how Verso signed in, here with an API key.
+#: mac/Verso/Verso/Views/Account/AccountSettingsView.swift:55
+msgid "Signed in with"
+msgstr ""
+
+#. In Settings, Account: under Forget the Certificate?
+#: mac/Verso/Verso/Views/Account/AccountSettingsView.swift:76
+msgid "Verso stops trusting this certificate and connects again, asking about the server's certificate, unless this Mac trusts it."
+msgstr ""
+
+#. The name of the Account tab of Verso's Settings window; also the account menu's tooltip.
+#: mac/Verso/Verso/Views/Account/AccountSettingsView.swift:127
+#: mac/Verso/Verso/Views/Account/AccountSidebarFooter.swift:52
+#: mac/Verso/Verso/Views/Account/AccountSidebarFooter.swift:91
+msgctxt "settings"
+msgid "Account"
+msgstr ""
+
+#. In Settings, Account: when the picture chosen for the account cannot be used.
+#: mac/Verso/Verso/Views/Account/AccountSettingsView.swift:155
+msgid "Choose a supported image smaller than 50 MB."
+msgstr ""
+
+#. In Settings, Account: when the picture chosen for the account could not be cut to a square.
+#: mac/Verso/Verso/Views/Account/AccountSettingsView.swift:159
+msgid "Could not crop the profile picture."
+msgstr ""
+
+#. In Settings, Account: when the picture chosen for the account could not be prepared for the server.
+#: mac/Verso/Verso/Views/Account/AccountSettingsView.swift:163
+#: mac/Verso/Verso/Views/Account/AccountSettingsView.swift:166
+msgid "Could not encode the profile picture."
+msgstr ""
+
 #. In the notifications popover, beside Verso's name: the heading of the section of notifications Verso keeps on this Mac, such as imports that ended.
 #: mac/Verso/Verso/Views/Account/NotificationsPanel.swift:72
 msgid "On this Mac"
@@ -9113,11 +9504,6 @@ msgstr ""
 #. In the server's administration window, Users: an account's storage. {used} is a size, as 2 GB; {quota} a size or Unlimited.
 #: mac/Verso/Verso/Views/Admin/AdminWindow.swift:154
 msgid "Used: {used} · Quota: {quota}"
-msgstr ""
-
-#. In the server's administration window, Users: an account with no storage quota.
-#: mac/Verso/Verso/Views/Admin/AdminWindow.swift:154
-msgid "Unlimited"
 msgstr ""
 
 #. In the server's administration window: the menu of what can be done to a user, library or job.
@@ -9424,8 +9810,10 @@ msgid "Show Comments"
 msgstr ""
 
 #. The name of the toolbar menu that chooses the order of the photos on a page.
+#. On the Places page: the toolbar menu of the places' order.
 #: mac/Verso/Verso/Views/Albums/AlbumDetailView.swift:171
 #: mac/Verso/Verso/Views/Albums/AlbumDetailView.swift:177
+#: mac/Verso/Verso/Views/Explore/ExploreView.swift:112
 msgid "Sort"
 msgstr ""
 
@@ -9646,6 +10034,100 @@ msgctxt "page"
 msgid "Folders"
 msgstr ""
 
+#. On the Locked Folder page (Immich's Locked Folder, photos kept apart behind a PIN code), when Verso is signed in with an API key, which cannot open it.
+#: mac/Verso/Verso/Views/Explore/ExploreLockedView.swift:39
+msgid "Session Login Required"
+msgstr ""
+
+#. On the Locked Folder page (Immich's Locked Folder, photos kept apart behind a PIN code), under Session Login Required.
+#: mac/Verso/Verso/Views/Explore/ExploreLockedView.swift:39
+msgid "Sign in with email and password, or with single sign-on, to use Locked Folder. API keys cannot unlock a session."
+msgstr ""
+
+#. On the Locked Folder page (Immich's Locked Folder, photos kept apart behind a PIN code): the tooltip of the Lock button. Keep the keys.
+#: mac/Verso/Verso/Views/Explore/ExploreLockedView.swift:51
+msgid "Lock (⌃⌘L)"
+msgstr ""
+
+#. On the Locked Folder page (Immich's Locked Folder, photos kept apart behind a PIN code): the title of a message when something failed.
+#: mac/Verso/Verso/Views/Explore/ExploreLockedView.swift:82
+msgctxt "title"
+msgid "Locked Folder"
+msgstr ""
+
+#. On the Locked Folder page (Immich's Locked Folder, photos kept apart behind a PIN code): the title while it is locked, and the button that unlocks it with the PIN.
+#: mac/Verso/Verso/Views/Explore/ExploreLockedView.swift:100
+#: mac/Verso/Verso/Views/Explore/ExploreLockedView.swift:119
+msgid "Unlock Locked Folder"
+msgstr ""
+
+#. On the Locked Folder page (Immich's Locked Folder, photos kept apart behind a PIN code), when Touch ID failed.
+#: mac/Verso/Verso/Views/Explore/ExploreLockedView.swift:101
+msgid "Touch ID didn't unlock the Locked Folder."
+msgstr ""
+
+#. On the Locked Folder page (Immich's Locked Folder, photos kept apart behind a PIN code): asks for a finger on Touch ID.
+#: mac/Verso/Verso/Views/Explore/ExploreLockedView.swift:101
+msgid "Touch ID to unlock"
+msgstr ""
+
+#. On the Locked Folder page (Immich's Locked Folder, photos kept apart behind a PIN code): a button that unlocks with the PIN code rather than Touch ID.
+#: mac/Verso/Verso/Views/Explore/ExploreLockedView.swift:105
+msgid "Use PIN"
+msgstr ""
+
+#. On the Locked Folder page (Immich's Locked Folder, photos kept apart behind a PIN code): at the foot, when it locks again.
+#: mac/Verso/Verso/Views/Explore/ExploreLockedView.swift:109
+#: mac/Verso/Verso/Views/Explore/ExploreLockedView.swift:128
+msgid "Locks when you leave the Locked Folder, lock the screen, or keep the app inactive for 15 minutes."
+msgstr ""
+
+#. On the Locked Folder page (Immich's Locked Folder, photos kept apart behind a PIN code): the field for the PIN code.
+#: mac/Verso/Verso/Views/Explore/ExploreLockedView.swift:120
+msgid "Six-digit PIN"
+msgstr ""
+
+#. On the Locked Folder page (Immich's Locked Folder, photos kept apart behind a PIN code): a button that unlocks with Touch ID rather than the PIN code.
+#: mac/Verso/Verso/Views/Explore/ExploreLockedView.swift:126
+msgid "Use Touch ID"
+msgstr ""
+
+#. On the Locked Folder page (Immich's Locked Folder, photos kept apart behind a PIN code), when Unlock with Touch ID is on in Settings.
+#: mac/Verso/Verso/Views/Explore/ExploreLockedView.swift:130
+msgid "Unlock with the PIN once, and Touch ID unlocks it from then on."
+msgstr ""
+
+#. On the Locked Folder page (Immich's Locked Folder, photos kept apart behind a PIN code): an error when the server refused to open it.
+#: mac/Verso/Verso/Views/Explore/ExploreLockedView.swift:217
+msgid "The server did not unlock this session."
+msgstr ""
+
+#. On the Locked Folder page (Immich's Locked Folder, photos kept apart behind a PIN code): when Touch ID could not be set up. {reason} is the system's explanation.
+#: mac/Verso/Verso/Views/Explore/ExploreLockedView.swift:221
+msgid "The Locked Folder is unlocked, but Touch ID couldn't be set up: {reason} Unlock with your PIN next time."
+msgstr ""
+
+#. On the Locked Folder page (Immich's Locked Folder, photos kept apart behind a PIN code): when the server's unlock ran out.
+#: mac/Verso/Verso/Views/Explore/ExploreLockedView.swift:287
+#: mac/Verso/Verso/Views/Explore/ExploreLockedView.swift:294
+msgid "Locked Folder access expired. Unlock again to continue."
+msgstr ""
+
+#. On the Locked Folder page (Immich's Locked Folder, photos kept apart behind a PIN code): when the server's unlock could not be checked.
+#: mac/Verso/Verso/Views/Explore/ExploreLockedView.swift:296
+msgid "Could not verify Locked Folder access. Unlock again to continue."
+msgstr ""
+
+#. On the Locked Folder page (Immich's Locked Folder, photos kept apart behind a PIN code): when locking it again failed on the server. {reason} is the explanation.
+#: mac/Verso/Verso/Views/Explore/ExploreLockedView.swift:328
+msgid "Media was cleared locally, but the server session could not be locked: {reason}"
+msgstr ""
+
+#. The title of the grid of the photos of a cluster on the Map page.
+#: mac/Verso/Verso/Views/Explore/ExploreMapView.swift:62
+msgid "Map Photos"
+msgstr ""
+
 #. On the Map page, in its settings: show photos from any time.
 #: mac/Verso/Verso/Views/Explore/ExploreMapView.swift:100
 msgid "All Time"
@@ -9676,11 +10158,161 @@ msgstr ""
 msgid "Past 3 Years"
 msgstr ""
 
+#. On the Memories page or a memory's window, Immich's memories (photos from this day in years before): a menu item that lets Immich remove the memory after 30 days.
+#: mac/Verso/Verso/Views/Explore/ExploreMemoriesView.swift:27
+msgid "Don't Keep"
+msgstr ""
+
+#. On the Memories page: a button that loads more memories.
+#. The button at the end of the list of people in the sheet that picks a person, which loads the next people from the server.
+#: mac/Verso/Verso/Views/Explore/ExploreMemoriesView.swift:36
+#: mac/Verso/Verso/Views/People/PeoplePicker.swift:30
+msgid "Load More"
+msgstr ""
+
+#. When the account has Memories turned off in Immich. Account Settings is the name of a page in Immich's web app.
+#: mac/Verso/Verso/Views/Explore/ExploreMemoriesView.swift:47
+#: mac/Verso/Verso/Views/Explore/ExploreMemoryScene.swift:35
+msgid "Memories are disabled in Immich Account Settings."
+msgstr ""
+
+#. On the Memories page or a memory's window, Immich's memories (photos from this day in years before): the question before deleting a memory.
+#: mac/Verso/Verso/Views/Explore/ExploreMemoriesView.swift:51
+#: mac/Verso/Verso/Views/Explore/MemoryDetailView.swift:46
+msgid "Delete Memory?"
+msgstr ""
+
+#. On the Memories page or a memory's window, Immich's memories (photos from this day in years before): under the question before deleting a memory.
+#: mac/Verso/Verso/Views/Explore/ExploreMemoriesView.swift:59
+#: mac/Verso/Verso/Views/Explore/MemoryDetailView.swift:48
+msgid "The photos in this memory are kept."
+msgstr ""
+
+#. On the Memories page: the title of a message when something failed.
+#: mac/Verso/Verso/Views/Explore/ExploreMemoriesView.swift:60
+msgctxt "title"
+msgid "Memories"
+msgstr ""
+
+#. On the Memories page or a memory's window, Immich's memories (photos from this day in years before): the memory is kept, so Immich does not remove it.
+#: mac/Verso/Verso/Views/Explore/ExploreMemoriesView.swift:128
+#: mac/Verso/Verso/Views/Explore/MemoryDetailView.swift:63
+msgid "Kept"
+msgstr ""
+
+#. In a memory's window: the title of a message when something failed.
+#: mac/Verso/Verso/Views/Explore/ExploreMemoriesView.swift:260
+#: mac/Verso/Verso/Views/Explore/MemoryDetailView.swift:49
+msgctxt "title"
+msgid "Memory"
+msgstr ""
+
+#. The title of the window that shows a memory, Immich's memories (photos from this day in years before).
+#: mac/Verso/Verso/Views/Explore/ExploreMemoryScene.swift:6
+msgctxt "window"
+msgid "Memories"
+msgstr ""
+
+#. In a memory's window while Verso is signed out.
+#: mac/Verso/Verso/Views/Explore/ExploreMemoryScene.swift:10
+msgid "Sign In to View Memories"
+msgstr ""
+
+#. Under Sign In to View Memories, in a memory's window while Verso is signed out.
+#. Under Sign In to View This Photo, in the window that opens a photo clicked in a desktop widget.
+#: mac/Verso/Verso/Views/Explore/ExploreMemoryScene.swift:11
+#: mac/Verso/Verso/Views/Widget/WidgetPhotoScene.swift:12
+msgid "Sign in from the main library window to continue."
+msgstr ""
+
+#. In a memory's window when the memory could not be loaded.
+#: mac/Verso/Verso/Views/Explore/ExploreMemoryScene.swift:28
+msgid "Memory Unavailable"
+msgstr ""
+
+#. On the Tags page or in the tag menu of selected photos: the placeholder of the field that finds a tag.
+#: mac/Verso/Verso/Views/Explore/ExploreTagPicker.swift:29
+msgid "Search Tags"
+msgstr ""
+
+#. On the Tags page or in the tag menu of selected photos: the title of a message when something failed.
+#: mac/Verso/Verso/Views/Explore/ExploreTagPicker.swift:57
+#: mac/Verso/Verso/Views/Explore/ExploreTagsView.swift:60
+msgctxt "title"
+msgid "Tags"
+msgstr ""
+
+#. On the Tags page or in the tag menu of selected photos: the placeholder of the field for a new tag's name; a slash makes it a child of another tag.
+#: mac/Verso/Verso/Views/Explore/ExploreTagsView.swift:30
+msgid "Tag path (parent/child)"
+msgstr ""
+
+#. On the Tags page or in the tag menu of selected photos: the placeholder of the field for a tag's color, as a hex code.
+#: mac/Verso/Verso/Views/Explore/ExploreTagsView.swift:31
+msgid "Color (#RRGGBB, empty to clear)"
+msgstr ""
+
+#. On the Tags page or in the tag menu of selected photos: the question before deleting a tag. {tag} is its name.
+#: mac/Verso/Verso/Views/Explore/ExploreTagsView.swift:47
+msgid "Delete tag {tag} and its child tags?"
+msgstr ""
+
+#. On the Tags page or in the tag menu of selected photos: under the question before deleting a tag.
+#: mac/Verso/Verso/Views/Explore/ExploreTagsView.swift:59
+msgid "Photos are kept. Tag assignments are removed."
+msgstr ""
+
+#. The submenu of the selected photos' menu with Add Tag and Remove Tag.
+#: mac/Verso/Verso/Views/Explore/ExploreTagsView.swift:82
+msgctxt "menu"
+msgid "Tags"
+msgstr ""
+
+#. In the Tags submenu while the account has tags turned off in Immich. Account Settings is the name of a page in Immich's web app.
+#: mac/Verso/Verso/Views/Explore/ExploreTagsView.swift:84
+msgid "Enable Tags in Immich Account Settings"
+msgstr ""
+
 #. The name of the page of the places photos were taken, by city or country, in the sidebar and as the window's title.
 #: mac/Verso/Verso/Views/Explore/ExploreView.swift:9
 #: mac/Verso/Verso/Views/SidebarNavigationRow.swift:32
 msgctxt "page"
 msgid "Places"
+msgstr ""
+
+#. On the Places page: the tooltip of the Sort menu.
+#: mac/Verso/Verso/Views/Explore/ExploreView.swift:114
+msgid "Sort Places"
+msgstr ""
+
+#. On the Places page, when its places could not be loaded.
+#: mac/Verso/Verso/Views/Explore/ExploreView.swift:117
+msgid "Places Unavailable"
+msgstr ""
+
+#. In a memory's window after it was deleted.
+#: mac/Verso/Verso/Views/Explore/MemoryDetailView.swift:27
+msgid "Memory Deleted"
+msgstr ""
+
+#. In a memory's window when it could not be loaded.
+#: mac/Verso/Verso/Views/Explore/MemoryDetailView.swift:33
+msgid "Couldn't Load Memory"
+msgstr ""
+
+#. On the Memories page or a memory's window, Immich's memories (photos from this day in years before): the memory is not kept, so Immich removes it after 30 days.
+#: mac/Verso/Verso/Views/Explore/MemoryDetailView.swift:63
+msgid "Not Kept"
+msgstr ""
+
+#. On the Memories page or a memory's window, Immich's memories (photos from this day in years before): the tooltip of the Kept button.
+#: mac/Verso/Verso/Views/Explore/MemoryDetailView.swift:65
+msgid "Kept: Immich won't remove it. Click to let it go."
+msgstr ""
+
+#. On the Memories page or a memory's window, Immich's memories (photos from this day in years before): the tooltip of the Not Kept button.
+#: mac/Verso/Verso/Views/Explore/MemoryDetailView.swift:66
+msgid "Immich removes a memory after 30 days unless it is kept. Click to keep it."
 msgstr ""
 
 #. The button in the question before deleting photos for good (from Recently Deleted or the Locked Folder).
@@ -10001,12 +10633,6 @@ msgstr ""
 msgid "Show in Which App?"
 msgstr ""
 
-#. In the Show In submenu: shows the item in Finder, in Verso Drive. Verso Drive is a name.
-#: mac/Verso/Verso/Views/MacIntegration/CrosslinkIntegration.swift:244
-msgctxt "menu"
-msgid "Verso Drive"
-msgstr ""
-
 #. In the Show In submenu: a checkmark item that adds the chosen photos to the Chosen Photos widget, or takes them out.
 #: mac/Verso/Verso/Views/MacIntegration/CrosslinkIntegration.swift:253
 msgid "Widget"
@@ -10238,11 +10864,6 @@ msgstr[5] ""
 #. The placeholder of the search field that narrows the list of people (faces Immich recognized) by name, in the sheet that picks a person.
 #: mac/Verso/Verso/Views/People/PeoplePicker.swift:22
 msgid "Search People"
-msgstr ""
-
-#. The button at the end of the list of people in the sheet that picks a person, which loads the next people from the server.
-#: mac/Verso/Verso/Views/People/PeoplePicker.swift:30
-msgid "Load More"
 msgstr ""
 
 #. The button in the sheet that picks a person for a face, which makes a new person with the name typed in the search field.
@@ -10681,12 +11302,6 @@ msgstr ""
 msgid "The lens in its five colors, gray while the server cannot be reached or you are signed out."
 msgstr ""
 
-#. The switch in Settings, Verso Drive, that turns Verso Drive on: the library as a location in Finder. Verso Drive is a name; keep it as it is unless your language writes product names in another script.
-#: mac/Verso/Verso/Views/Settings/VersoDriveSettingsView.swift:16
-msgctxt "switch"
-msgid "Verso Drive"
-msgstr ""
-
 #. A switch in Settings, Verso Drive: take Verso Drive out of Finder when Verso quits.
 #: mac/Verso/Verso/Views/Settings/VersoDriveSettingsView.swift:19
 msgid "Disconnect When Verso Quits"
@@ -10978,12 +11593,6 @@ msgstr ""
 msgid "Locations"
 msgstr ""
 
-#. The title of the page of Welcome to Verso, the pages shown once on each device after the first sign-in about Verso Drive, the library as files. Verso Drive is a name.
-#: mac/Verso/Verso/Views/Welcome/WelcomeView.swift:127
-msgctxt "title"
-msgid "Verso Drive"
-msgstr ""
-
 #. The title of the page of Welcome to Verso, the pages shown once on each device after the first sign-in about backing up the phone's photos. {device} is iPhone or iPad.
 #: mac/Verso/Verso/Views/Welcome/WelcomeView.swift:130
 msgid "Back Up This {device}"
@@ -11012,11 +11621,6 @@ msgstr ""
 #. In the window that opens a photo clicked in a desktop widget, while Verso is signed out.
 #: mac/Verso/Verso/Views/Widget/WidgetPhotoScene.swift:11
 msgid "Sign In to View This Photo"
-msgstr ""
-
-#. Under Sign In to View This Photo, in the window that opens a photo clicked in a desktop widget.
-#: mac/Verso/Verso/Views/Widget/WidgetPhotoScene.swift:12
-msgid "Sign in from the main library window to continue."
 msgstr ""
 
 #. In the window that opens a photo clicked in a desktop widget, when the photo is in Immich's Locked Folder.

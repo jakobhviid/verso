@@ -54,27 +54,27 @@ struct AccountPreferencesView: View {
                                 draft.download?.archiveSize = Int64(min(max(value, 0.01), 8192) * 1_073_741_824)
                             }), format: .number)
                         if draft.download?.includeEmbeddedVideos != nil {
-                            Toggle("Include Embedded Videos", isOn: Binding(get: { draft.download?.includeEmbeddedVideos ?? false }, set: { draft.download?.includeEmbeddedVideos = $0 }))
+                            Toggle(tr("Include Embedded Videos", comment: "In Settings, Immich Features (the account's settings in Immich), Download: a switch that also downloads the videos inside Live Photos and motion photos."), isOn: Binding(get: { draft.download?.includeEmbeddedVideos ?? false }, set: { draft.download?.includeEmbeddedVideos = $0 }))
                         }
                     }
                 }
                 if draft.emailNotifications != nil {
-                    Section("Email Notifications") {
-                        Toggle("Enable Email Notifications", isOn: Binding(get: { draft.emailNotifications?.enabled ?? false }, set: { draft.emailNotifications?.enabled = $0 }))
-                        Toggle("Album Invitations", isOn: Binding(get: { draft.emailNotifications?.albumInvite ?? false }, set: { draft.emailNotifications?.albumInvite = $0 }))
-                        Toggle("Album Updates", isOn: Binding(get: { draft.emailNotifications?.albumUpdate ?? false }, set: { draft.emailNotifications?.albumUpdate = $0 }))
+                    Section(tr("Email Notifications", comment: "In Settings, Immich Features (the account's settings in Immich): the heading of the switches for the emails Immich sends.")) {
+                        Toggle(tr("Enable Email Notifications", comment: "In Settings, Immich Features (the account's settings in Immich): a switch that has Immich send emails."), isOn: Binding(get: { draft.emailNotifications?.enabled ?? false }, set: { draft.emailNotifications?.enabled = $0 }))
+                        Toggle(tr("Album Invitations", comment: "In Settings, Immich Features (the account's settings in Immich): a switch for emails when someone shares an album with the account."), isOn: Binding(get: { draft.emailNotifications?.albumInvite ?? false }, set: { draft.emailNotifications?.albumInvite = $0 }))
+                        Toggle(tr("Album Updates", comment: "In Settings, Immich Features (the account's settings in Immich): a switch for emails when a shared album changes."), isOn: Binding(get: { draft.emailNotifications?.albumUpdate ?? false }, set: { draft.emailNotifications?.albumUpdate = $0 }))
                     }
                 }
                 if draft.cast?.gCastEnabled != nil {
-                    Toggle("Google Cast", isOn: Binding(get: { draft.cast?.gCastEnabled ?? false }, set: { draft.cast?.gCastEnabled = $0 }))
+                    Toggle(tr("Google Cast", comment: "In Settings, Immich Features (the account's settings in Immich): a switch for casting from Immich's web app to Google Cast devices. Google Cast is a name."), isOn: Binding(get: { draft.cast?.gCastEnabled ?? false }, set: { draft.cast?.gCastEnabled = $0 }))
                 }
                 if draft.recentlyAdded?.sidebarWeb != nil {
-                    Toggle("Recently Added in Web Sidebar", isOn: Binding(get: { draft.recentlyAdded?.sidebarWeb ?? false }, set: { draft.recentlyAdded?.sidebarWeb = $0 }))
+                    Toggle(tr("Recently Added in Web Sidebar", comment: "In Settings, Immich Features (the account's settings in Immich): a switch for the Recently Added item in the sidebar of Immich's web app."), isOn: Binding(get: { draft.recentlyAdded?.sidebarWeb ?? false }, set: { draft.recentlyAdded?.sidebarWeb = $0 }))
                 }
                 if draft.purchase?.showSupportBadge != nil {
-                    Toggle("Show Support Badge", isOn: Binding(get: { draft.purchase?.showSupportBadge ?? false }, set: { draft.purchase?.showSupportBadge = $0 }))
+                    Toggle(tr("Show Support Badge", comment: "In Settings, Immich Features (the account's settings in Immich): a switch that shows Immich's supporter badge in its web app."), isOn: Binding(get: { draft.purchase?.showSupportBadge ?? false }, set: { draft.purchase?.showSupportBadge = $0 }))
                 }
-                Text("Changes are saved on your Immich server as you make them. Web sidebar options affect the web client.").font(.caption).foregroundStyle(.secondary)
+                Text(tr("Changes are saved on your Immich server as you make them. Web sidebar options affect the web client.", comment: "In Settings, Immich Features (the account's settings in Immich): at the foot of the page.")).font(.caption).foregroundStyle(.secondary)
             }
             AccountOperationStatus(operation: operation)
         }
@@ -90,9 +90,9 @@ struct AccountPreferencesView: View {
         }
         // A failure from anywhere in this long form, or from a save made as Settings closed, is told where it is
         // seen rather than at the bottom of the form.
-        .alert("Couldn't Save Preferences", isPresented: Binding(
+        .alert(tr("Couldn't Save Preferences", comment: "In Settings, Immich Features (the account's settings in Immich): the title of the message when a change could not be saved on the server."), isPresented: Binding(
             get: { loaded && session.preferencesSaveError != nil }, set: { if !$0 { session.preferencesSaveError = nil } })) {
-            Button("OK") { session.preferencesSaveError = nil }
+            Button(tr("OK", comment: "A button that closes a message once it is read.")) { session.preferencesSaveError = nil }
         } message: {
             Text(session.preferencesSaveError ?? "")
         }
@@ -151,10 +151,10 @@ private struct AccountFeaturePreference: View {
         if value != nil {
             Section(title) {
                 if value?.enabled != nil {
-                    Toggle("Enabled", isOn: Binding(get: { value?.enabled ?? false }, set: { value?.enabled = $0 }))
+                    Toggle(tr("Enabled", comment: "In Settings, Immich Features (the account's settings in Immich): a switch that turns one of Immich's features on for the account."), isOn: Binding(get: { value?.enabled ?? false }, set: { value?.enabled = $0 }))
                 }
                 if value?.sidebarWeb != nil {
-                    Toggle("Show in Web Sidebar", isOn: Binding(get: { value?.sidebarWeb ?? false }, set: { value?.sidebarWeb = $0 }))
+                    Toggle(tr("Show in Web Sidebar", comment: "In Settings, Immich Features (the account's settings in Immich): a switch that shows the feature in the sidebar of Immich's web app."), isOn: Binding(get: { value?.sidebarWeb ?? false }, set: { value?.sidebarWeb = $0 }))
                 }
             }
         }

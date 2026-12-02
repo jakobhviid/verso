@@ -32,7 +32,8 @@ struct VersoApp: App {
     }
 
     var body: some Scene {
-        WindowGroup("Verso", // Untranslated: the app's name id: "main", for: MacWindowRoute.self) { route in
+        // Untranslated: the app's name
+        WindowGroup("Verso", id: "main", for: MacWindowRoute.self) { route in
             MacWindowRoot(app: app, route: route.wrappedValue, photoOpened: { route.wrappedValue?.photoID = nil })
                 .environment(app)
                 .frame(minWidth: 760, minHeight: 480)
