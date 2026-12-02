@@ -27,12 +27,14 @@ cp -L /usr/lib64/libshumate-1.0.so.1 /usr/lib64/libprotobuf-c.so.1 "$stage/libex
 # The icon theme's icons in hicolor/, and the app's own, with the app icon's 27 other looks, in icons/, which the
 # programs find in the install's folder.
 linux/packaging/icons.sh "$stage/hicolor" "$stage/icons"
-# The service's, the top bar's and Preferences' texts in the person's language: the catalogs compiled where the
-# programs look for them, `share/locale` beside them (`verso_linux::i18n::locale_directory`).
+# The texts in the person's language: the catalogs compiled where the programs look for them, `share/locale` beside
+# them (`verso_linux::i18n::locale_directory`), and the window binds its text domain there for its Blueprint's.
 python3 po/i18n.py mo "$stage/share/locale"
 test -f "$stage/share/locale/da/LC_MESSAGES/verso.mo"
-# Exec by name: the cask writes its own path in, keeping the %u that hands the app the link it was opened with.
-sed 's|@BINDIR@/||' linux/packaging/desktop/dev.hviid.Verso.desktop.in > "$stage/dev.hviid.Verso.desktop"
+# The launcher entry, its description and keywords in every language. Exec by name: the cask writes its own path in,
+# keeping the %u that hands the app the link it was opened with.
+python3 po/i18n.py desktop linux/packaging/desktop/dev.hviid.Verso.desktop.in "$stage/dev.hviid.Verso.desktop"
+sed -i 's|@BINDIR@/||' "$stage/dev.hviid.Verso.desktop"
 grep -qx 'Exec=verso %u' "$stage/dev.hviid.Verso.desktop"
 grep -q '^MimeType=x-scheme-handler/app.immich;' "$stage/dev.hviid.Verso.desktop"
 for program in libexec/verso verso-service; do

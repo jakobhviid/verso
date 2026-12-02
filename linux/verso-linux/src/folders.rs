@@ -201,12 +201,20 @@ fn names(names: &[String]) -> String {
 
 /// Ask whether a copy's folders become albums too.
 async fn ask(connection: &zbus::Connection, question: &FolderQuestion) -> Option<u32> {
+    // Translators: The heading of a desktop notification after a folder was copied into Verso Drive's Upload folder,
+    // which asks whether its folders become albums. {folder} is the copied folder's name, as Holiday 2024.
     let summary = tr("Uploaded to Immich: {folder}").replace("{folder}", &question.folder);
     let mut lines = vec![
+        // Translators: A line in the body of the notification "Uploaded to Immich: {folder}". {count} is how many
+        // photos and videos were uploaded, as 120.
         tr("Photos and videos in the timeline: {count}").replace("{count}", &question.uploaded.to_string()),
+        // Translators: A line in the body of the notification "Uploaded to Immich: {folder}". {albums} is a list of
+        // the album names the folders would give, as "Holiday 2024, Beach, …".
         tr("Albums it can make: {albums}").replace("{albums}", &names(&question.albums)),
     ];
     if question.not_uploaded > 0 {
+        // Translators: A line in the body of the notification "Uploaded to Immich: {folder}". {count} is how many of
+        // the copied files Immich did not take (not photos or videos, say), as 3.
         lines.push(tr("Files not uploaded: {count}").replace("{count}", &question.not_uploaded.to_string()));
     }
     // GNOME shows a notification's body on one line, line breaks as spaces, so the parts are set apart.
@@ -231,19 +239,26 @@ async fn make<Albums: AlbumTarget>(folders: &Mutex<FolderUploads>, file: &Path, 
     folders.lock().expect("folder uploads lock").albums_done(copy, failure.as_ref(), seconds_now());
     if !new.is_empty() {
         log::info!("made {} albums from {}", new.len(), work.folder);
+        // Translators: The heading of a desktop notification after albums were made from a folder copied into Verso
+        // Drive; its body lists the albums' names. {folder} is the copied folder's name, as Holiday 2024.
         crate::notify::notify(&tr("Albums made from {folder}").replace("{folder}", &work.folder), &names(&new)).await;
     }
+    // Translators: The heading of a desktop notification when albums could not be made from a folder copied into
+    // Verso Drive; its body says why. {folder} is the copied folder's name, as Holiday 2024.
     let not_made = tr("No albums made from {folder}").replace("{folder}", &work.folder);
     match failure {
         None => {}
         Some(error) if tried_again(&error) => log::info!("albums from {} wait: {error}; tried again in a minute", work.folder),
         Some(SourceError::MissingPermission(permission)) => {
             log::warn!("no albums from {}: the credential lacks {}", work.folder, permission.as_deref().unwrap_or("a permission"));
+            // Translators: The body under "No albums made from {folder}" when the sign-in lacks the permission to
+            // make albums. {permission} is Immich's name for it, as album.create, and stays as it is.
             let body = tr("Immich does not let this account make albums ({permission}). The photos and videos are in the timeline.")
                 .replace("{permission}", permission.as_deref().unwrap_or("album.create"));
             crate::notify::notify(&not_made, &body).await;
         }
         Some(SourceError::SignedOut) => {
+            // Translators: The body under "No albums made from {folder}" when Immich stopped accepting the sign-in.
             crate::notify::notify(&not_made, tr("Signed out of Immich. The photos and videos are in the timeline.")).await;
         }
         Some(error) => {

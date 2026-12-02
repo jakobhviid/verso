@@ -5,7 +5,7 @@ use std::path::{Path, PathBuf};
 
 use chrono::{DateTime, Utc};
 use immich_api::{Client, Sha1Checksum, UploadCheck, UploadOutcome};
-use verso_linux::i18n::tr;
+use verso_linux::i18n::{tr, tr_n};
 
 use crate::notifications::File;
 
@@ -43,7 +43,12 @@ fn file_times(path: &Path) -> (DateTime<Utc>, DateTime<Utc>) {
 
 /// Import one file.
 pub async fn import(client: &Client, path: &Path) -> Result<Imported, String> {
-    let name = path.file_name().map(|name| name.to_string_lossy().into_owned()).ok_or_else(|| tr("Not a file").to_owned())?;
+    let name = path
+        .file_name()
+        .map(|name| name.to_string_lossy().into_owned())
+        // Translators: Why an item chosen to import into Immich was not imported, beside its name in the import's
+        // list: it is not a file.
+        .ok_or_else(|| tr("Not a file").to_owned())?;
     let checksum = Sha1Checksum::of_file(path).await.map_err(|error| error.to_string())?;
     let checks = client.bulk_upload_check(&[checksum.to_base64()]).await.map_err(|error| error.to_string())?;
     match checks.into_iter().next() {
@@ -132,12 +137,18 @@ pub fn summary(outcomes: &[Result<Imported, String>]) -> String {
     let new = count(|imported| matches!(imported, Imported::New(_) | Imported::Restored(_)));
     let there = count(|imported| matches!(imported, Imported::AlreadyThere(_)));
     let refused = count(|imported| matches!(imported, Imported::Refused(_))) + outcomes.iter().filter(|outcome| outcome.is_err()).count();
-    let mut parts = vec![tr("Imported {count}").replace("{count}", &new.to_string())];
+    // Translators: How an import of files into Immich went, in a toast and as the heading in the sidebar once it
+    // ended; other parts may follow after commas ("2 already in the library"). {count} is how many files came in.
+    let mut parts = vec![tr_n("Imported {count}", "Imported {count}", new as u64).replace("{count}", &new.to_string())];
     if there > 0 {
-        parts.push(tr("{count} already in the library").replace("{count}", &there.to_string()));
+        // Translators: A part of an import's summary, after "Imported {count}" and a comma: how many of the files
+        // were in the Immich library already. {count} is how many, as 2.
+        parts.push(tr_n("{count} already in the library", "{count} already in the library", there as u64).replace("{count}", &there.to_string()));
     }
     if refused > 0 {
-        parts.push(tr("{count} not imported").replace("{count}", &refused.to_string()));
+        // Translators: A part of an import's summary, after "Imported {count}" and a comma: how many files failed or
+        // were refused by Immich. {count} is how many, as 2.
+        parts.push(tr_n("{count} not imported", "{count} not imported", refused as u64).replace("{count}", &refused.to_string()));
     }
     parts.join(", ")
 }
@@ -155,12 +166,20 @@ pub enum State {
 impl State {
     pub fn title(&self) -> &'static str {
         match self {
+            // Translators: The state of one file in the import panel's list: it waits its turn to be imported.
             State::Waiting => tr("Waiting"),
+            // Translators: The state of one file in the import panel's list: it is being sent to Immich.
             State::Sending => tr("Importing…"),
+            // Translators: The state of one file in the import panel's list: it is now in the Immich library.
             State::Done(Imported::New(_)) => tr("Imported"),
+            // Translators: The state of one file in the import panel's list: Immich has it already.
             State::Done(Imported::AlreadyThere(_)) => tr("Already in the library"),
+            // Translators: The state of one file in the import panel's list: it was in Immich's trash (Recently
+            // Deleted) and importing it brought it back.
             State::Done(Imported::Restored(_)) => tr("Back from Recently Deleted"),
+            // Translators: The state of one file in the import panel's list: it failed or Immich refused it.
             State::Done(Imported::Refused(_)) | State::Failed(_) => tr("Not imported"),
+            // Translators: The state of one file in the import panel's list: the import was cancelled before it.
             State::Cancelled => tr("Cancelled"),
         }
     }
@@ -301,9 +320,14 @@ impl Queue {
         let mut text = summary(&outcomes);
         let cancelled = self.items.iter().filter(|item| item.state == State::Cancelled).count();
         if cancelled > 0 {
-            text = format!("{text}, {}", tr("{count} cancelled").replace("{count}", &cancelled.to_string()));
+            // Translators: A part of an import's summary, after "Imported {count}" and a comma: how many files were
+            // not imported because the import was cancelled. {count} is how many, as 3.
+            let part = tr_n("{count} cancelled", "{count} cancelled", cancelled as u64).replace("{count}", &cancelled.to_string());
+            text = format!("{text}, {part}");
         }
         if self.is_running() {
+            // Translators: How far an import of files into Immich is, before its summary so far and a full stop, as
+            // "3 of 12 done. Imported 3". {done} is how many files are through, {total} how many there are.
             text = tr("{done} of {total} done").replace("{done}", &self.completed().to_string()).replace("{total}", &self.items.len().to_string()) + ". " + &text;
         }
         text
@@ -315,9 +339,14 @@ impl Queue {
         if looking || self.is_running() {
             let total = self.items.len();
             if total == 0 {
-                return Status { phase: Phase::Working, title: tr("Looking for files…").to_owned(), caption: None, progress: None, can_retry: false };
+                // Translators: The heading at the foot of the sidebar while an import into Immich looks through the
+                // chosen folders for files, before it has found any.
+                let title = tr("Looking for files…").to_owned();
+                return Status { phase: Phase::Working, title, caption: None, progress: None, can_retry: false };
             }
             let done = self.completed();
+            // Translators: The heading at the foot of the sidebar while an import into Immich runs. {done} is how many
+            // files are through, {total} how many there are, as "Importing 3 of 12".
             let title = tr("Importing {done} of {total}").replace("{done}", &done.to_string()).replace("{total}", &total.to_string());
             return Status { phase: Phase::Working, title, caption: None, progress: Some(done as f64 / total as f64), can_retry: false };
         }
@@ -331,7 +360,10 @@ impl Queue {
     /// when something failed, was cancelled or could not be read, or nothing came in at all.
     pub fn outcome(&self, error: Option<&str>) -> Outcome {
         if let Some(error) = error {
-            return Outcome { title: tr("Nothing imported").to_owned(), caption: Some(error.to_owned()), needs_look: true, files: Vec::new() };
+            // Translators: The heading at the foot of the sidebar, and of a notification, once an import into Immich
+            // ended with no file imported; under it why, or what happened to the files.
+            let title = tr("Nothing imported").to_owned();
+            return Outcome { title, caption: Some(error.to_owned()), needs_look: true, files: Vec::new() };
         }
         let count = |wanted: fn(&State) -> bool| self.items.iter().filter(|item| wanted(&item.state)).count();
         let imported = count(|state| matches!(state, State::Done(Imported::New(_) | Imported::Restored(_))));
@@ -339,19 +371,25 @@ impl Queue {
         let not_imported = count(State::failed);
         let cancelled = count(|state| *state == State::Cancelled);
         let mut others = Vec::new();
-        let mut add = |number: usize, text: &str| {
+        let mut add = |number: usize, text: &dyn Fn(u64) -> &'static str| {
             if number > 0 {
-                others.push(text.replace("{count}", &number.to_string()));
+                others.push(text(number as u64).replace("{count}", &number.to_string()));
             }
         };
-        add(there, tr("{count} already in the library"));
-        add(not_imported, tr("{count} not imported"));
-        add(cancelled, tr("{count} cancelled"));
-        add(self.unsupported, tr("{count} not photos or videos"));
-        add(self.unreadable, tr("{count} could not be read"));
+        add(there, &|count| tr_n("{count} already in the library", "{count} already in the library", count));
+        add(not_imported, &|count| tr_n("{count} not imported", "{count} not imported", count));
+        add(cancelled, &|count| tr_n("{count} cancelled", "{count} cancelled", count));
+        // Translators: A part of an import's summary, under its heading at the foot of the sidebar, after a comma: how
+        // many of the chosen files were not photos or videos, and were left out. {count} is how many, as 4.
+        add(self.unsupported, &|count| tr_n("{count} not photos or videos", "{count} not photos or videos", count));
+        // Translators: A part of an import's summary, under its heading at the foot of the sidebar, after a comma: how
+        // many of the chosen files or folders could not be read. {count} is how many, as 1.
+        add(self.unreadable, &|count| tr_n("{count} could not be read", "{count} could not be read", count));
         let title = if imported > 0 {
-            tr("Imported {count}").replace("{count}", &imported.to_string())
+            tr_n("Imported {count}", "Imported {count}", imported as u64).replace("{count}", &imported.to_string())
         } else if not_imported + cancelled == 0 && there > 0 {
+            // Translators: The heading at the foot of the sidebar, and of a notification, once an import into Immich
+            // ended with every file in the library already.
             tr("Nothing new").to_owned()
         } else {
             tr("Nothing imported").to_owned()

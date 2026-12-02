@@ -10,12 +10,23 @@ use crate::window::Window;
 
 /// The dialog for an album's activity, or a photo's in it.
 pub fn activity_dialog(window: &Window, album_id: &str, asset_id: Option<String>) {
-    let dialog = adw::Dialog::builder().title(if asset_id.is_some() { tr("Comments on the Photo") } else { tr("Comments and Likes") }).content_width(420).content_height(560).build();
+    let title = if asset_id.is_some() {
+        // Translators: The title of the dialog with the comments and likes on one photo in a shared album.
+        tr("Comments on the Photo")
+    } else {
+        tr("Comments and Likes")
+    };
+    let dialog = adw::Dialog::builder().title(title).content_width(420).content_height(560).build();
     let list = gtk::ListBox::builder().selection_mode(gtk::SelectionMode::None).css_classes(["boxed-list"]).valign(gtk::Align::Start).build();
     let likes = gtk::Label::builder().xalign(0.0).wrap(true).css_classes(["dim-label"]).build();
+    // Translators: The placeholder in the field at the foot of a shared album's comments dialog, where a comment is typed.
     let entry = gtk::Entry::builder().placeholder_text(tr("Add a comment")).hexpand(true).build();
+    // Translators: The tooltip of the button beside the comment field that posts the comment typed.
     let send = gtk::Button::builder().icon_name("mail-send-symbolic").tooltip_text(tr("Send")).css_classes(["suggested-action"]).build();
+    // Translators: The button in a shared album's comments dialog that likes the album or photo (a verb). Once liked,
+    // it reads "Unlike".
     let like = gtk::ToggleButton::builder().label(tr("Like")).build();
+    // Translators: The heading shown in a shared album's comments dialog when nobody has commented yet.
     let empty = adw::StatusPage::builder().icon_name("chat-bubbles-text-symbolic").title(tr("No Comments Yet")).build();
     let stack = gtk::Stack::new();
     stack.add_named(&gtk::ScrolledWindow::builder().child(&list).vexpand(true).hscrollbar_policy(gtk::PolicyType::Never).build(), Some("list"));
@@ -116,10 +127,17 @@ fn show(window: &Window, list: &gtk::ListBox, likes: &gtk::Label, like: &gtk::To
     list.remove_all();
     let likers: Vec<&str> = activities.iter().filter(|activity| activity.kind == ActivityKind::Like).map(|activity| activity.user.name.as_str()).collect();
     likes.set_visible(!likers.is_empty());
+    // Translators: A line above a shared album's comments naming who liked the album or photo. {names} is their names
+    // separated by commas, as "Anna, Ben".
     likes.set_label(&tr("Liked by {names}").replace("{names}", &likers.join(", ")));
     let liked = activities.iter().any(|activity| activity.kind == ActivityKind::Like && Some(activity.user.id.as_str()) == me);
     like.set_active(liked);
-    like.set_label(if liked { tr("Unlike") } else { tr("Like") });
+    like.set_label(if liked {
+        // Translators: The Like button's label once the album or photo is liked: it takes the like back (a verb).
+        tr("Unlike")
+    } else {
+        tr("Like")
+    });
     let comments: Vec<&Activity> = activities.iter().filter(|activity| activity.kind == ActivityKind::Comment).collect();
     stack.set_visible_child_name(if comments.is_empty() { "empty" } else { "list" });
     for activity in comments {
@@ -130,11 +148,17 @@ fn show(window: &Window, list: &gtk::ListBox, likes: &gtk::Label, like: &gtk::To
             .title_lines(0)
             .build();
         if Some(activity.user.id.as_str()) == me {
+            // Translators: The tooltip of the trash button on one's own comment in a shared album's comments dialog.
             let delete = gtk::Button::builder().icon_name("user-trash-symbolic").tooltip_text(tr("Delete the Comment")).valign(gtk::Align::Center).css_classes(["flat"]).build();
             let (weak_window, weak_row, id) = (window.downgrade(), row.downgrade(), activity.id.clone());
             delete.connect_clicked(move |button| {
                 let (weak_window, id, weak_row) = (weak_window.clone(), id.clone(), weak_row.clone());
-                crate::dialogs::confirm(button, tr("Delete the Comment?"), tr("It goes for everyone who sees the album."), tr("Delete"), true, move || {
+                // Translators: The heading of the dialog that asks before deleting one's own comment in a shared album.
+                let heading = tr("Delete the Comment?");
+                // Translators: The body of the dialog that asks before deleting one's own comment: the comment is
+                // deleted for everyone who sees the shared album.
+                let body = tr("It goes for everyone who sees the album.");
+                crate::dialogs::confirm(button, heading, body, tr("Delete"), true, move || {
                     let Some(window) = weak_window.upgrade() else { return };
                     let Some(session) = window.session() else { return };
                     let (client, id, weak_row, shown) = (session.connection.client.clone(), id.clone(), weak_row.clone(), window.clone());

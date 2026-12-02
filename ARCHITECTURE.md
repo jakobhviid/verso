@@ -4033,8 +4033,10 @@ also offer to Portugal.
   window and the service translate its texts where they show them. The command line's output is a contract (its JSON,
   these docs, `--llm`), and English there is what a search for an error finds. Errors from the server or the system,
   quoted in a message, stay as they come.
-- **The gallery's own texts** are being given their comments, and the Apple apps' moved from their String
-  Catalogs (`Localizable.xcstrings` and its siblings, taken from Immich Gallery with their Italian) to `tr`
+- **The gallery's own texts:** Linux's all carry their comments (the window, its Blueprint, `verso-desktop`, the
+  service, the Files extension, and the settings table's descriptions and choices), a count as a plural and a sentence
+  as one text with its values, and wait for their translations. The Apple apps' are being given theirs, and moved
+  from their String Catalogs (`Localizable.xcstrings` and its siblings, taken from Immich Gallery with their Italian) to `tr`
   (ROADMAP.md, "Translations, English first"); `po/i18n.py unmarked` lists the Swift texts that do not go through
   `tr` yet. The iPhone app's texts are in English.
 - **Linux:** `po/i18n.py mo` compiles the catalogs into `verso.mo`; the tarball keeps them in `share/locale` beside its
@@ -4043,9 +4045,43 @@ also offer to Portugal.
   `i18n::tr` reads them by gettext's rules (`LANGUAGE`, unless the locale is C, then `LC_ALL`, `LC_MESSAGES`, `LANG`)
   without the C library's gettext, so the service translates its notifications and tray with no libintl; it picks a
   plural's form by the catalog's own rule (its `Plural-Forms`, gettext's C expression, read once). `po/i18n.py mo`
-  also writes `verso-languages` beside the catalogs, the languages offered. The Files
-  extension in Python finds the catalogs beside `verso-service`, where the tarball puts them. `po/i18n.py desktop`
-  writes a launcher entry's `Comment` and `Keywords` in every language; Verso's entries are not made with it yet.
+  also writes `verso-languages` beside the catalogs, the languages offered. The window binds its text domain to the
+  same folder before GTK starts (`bindtextdomain`, `linux/verso/src/language.rs`): GTK looks the Blueprint's `_()`
+  texts up through the C library's gettext, which on its own looks only where the C library was built to, the
+  system's `/usr/share/locale`, and would miss the tarball's and the AppImage's catalogs. The Files extension in Python
+  finds the catalogs beside `verso-service`, where the tarball puts them; in C, in `/usr/share/locale`. Every package's
+  launcher entry is made with `po/i18n.py desktop`, its `Comment` and `Keywords` in every language: the main entry's
+  in the tarball, the rpm and the deb, and the Flatpak's and the AppImage's, which say the same but for the drive they
+  lack (the extractor reads all three). The AppImage's autostart entry, written at run time, carries its comment in
+  English and in the language Verso's texts are in.
+- **Dates on Linux** (`verso-desktop`'s `text.rs`): a date's order and words are a text translated with the others
+  (`{day} {month} {year}`, `{weekday}, {day} {month} {year}`, `{month} {year}` for a heading, a range's), and the
+  names of the months and days are the locale's own, from the C library's locale data compiled into pure Rust
+  (`pure-rust-locales`): the month as a date reads it and as a heading names it alone where the language tells them
+  apart ("17 марта 2018", "Март 2024"), and the abbreviated one for tables. The locale is the language the texts are
+  in, in the region the system's locale names where it is the same language (`pt_PT`, `en_US`), else the region its
+  catalog is written for, so a date never mixes languages with the text around it, a language chosen in Preferences
+  included. The C library's own `strftime` was not chosen: it follows `LC_TIME` rather than the texts' language, names
+  only in locales the system has installed, and has no long date's order to give; nor GLib's `GDateTime`, which is
+  the C library's underneath and would leave `verso-desktop`, which holds no toolkit, out. Times stay on a 24-hour
+  clock, and numbers in Western digits.
+- **Linux's language setting** (`app.language`; SPEC.md, "Configuration"): GNOME has no language per app, unlike the
+  Mac, the iPhone and Android, so a person whose desktop is in one language and who wants Verso in another (a
+  household's shared computer, a translation that reads badly) would have only `LANGUAGE=da verso` in a terminal.
+  Verso's Preferences have a Language row, first on the General page, where a person looks for it: System first,
+  naming the system's language in its own name ("System (Dansk)"), then English, each language offered and the one
+  chosen, each by its own name, never translated, so a person who reads only that language finds it. It is kept in `config.toml`, so
+  the window and the service (the top bar's menu, the notifications) follow one choice; each puts it first in
+  `LANGUAGE` as it starts, before GTK and before a text is looked up, as gettext, GTK and `tr` all follow `LANGUAGE`,
+  and keeps the system's own in `VERSO_SYSTEM_LANGUAGE`, so a program it starts (the service, the window opened again)
+  begins from the system's and not from a choice since changed. Texts are read as a program starts and a window is
+  built, so a change asks to restart Verso, and Restart restarts the service and opens the window again on its page;
+  the Flatpak's window cannot start itself again from inside its sandbox, so there it asks to be opened again. The row
+  shows only when it offers a choice: a language offered besides English, a system in a language of Verso's other than
+  English (English is then a choice), or a language already chosen (System is then one); a desktop in English, with
+  no language offered, does not see it. A system in the C locale stays in English, as gettext ignores `LANGUAGE`
+  there. The Files extension runs inside Files and follows Files' language; the command line stays English. The Mac,
+  the iPhone and the iPad have the system's own language per app, so the setting is Linux's.
 - **Apple:** `mac/build-rust.sh` runs `po/i18n.py apple`, which writes into `mac/build/Localization`:
   `<language>.lproj/Localizable.strings` and `InfoPlist.strings`, in every language with a catalog, which Verso
   Drive's extension carries, so Finder finds its actions' names; and for the languages offered, `App/<language>.lproj`'s
@@ -4053,13 +4089,24 @@ also offer to Portugal.
   (`InfoPlist-<platform>`). Swift's `tr` (`mac/Shared/Translation.swift`) looks a text up in the `Verso` table and
   fills in its values. English is a table of its own, empty, so a device whose first language is English and second
   Danish stays in English.
+- **A glossary and a style guide for each language** make the translations consistent: `po/glossary.md` holds
+  Verso's, Immich's and the platforms' terms with a column per language, and `po/style/<language>.md` the language's
+  voice, loanwords, punctuation, placeholders, plurals and length, each choice grounded in what the platforms' own
+  translations and Immich's show in that language. A text is translated from its English, its comment, the glossary
+  and the guide (`po/style/README.md`), never from another language. Danish is first: the words Danes see in their
+  phones and desktops, English ones among them (an app is an app, a link a link), the platforms' own names for their
+  places (Arkiver, Filer, Finder), and "du".
 - **Made by an AI model,** and disclosed in the README; corrections from native speakers come as pull requests to
   the language's `.po` file.
-- **Flatpak impact:** none. The catalogs travel in the app's own `share/locale`, which the lookup beside the program
-  finds; a Flatpak's separate locale extensions are not needed for one small domain.
+- **Flatpak impact:** the catalogs travel in the app's own `share/locale`, which the lookup beside the program and
+  the window's text domain find; a Flatpak's separate locale extensions are not needed for one small domain. The
+  language setting works there as elsewhere (`LANGUAGE` reaches the sandbox's programs, and the setting is in the
+  app's own `config.toml`), but for the restart, which the person does.
 - **Not chosen:** Fluent (Rust-native, but foreign to GTK, Apple and the translation platforms); an Xcode String
   Catalog as the source of the shared texts (one format per platform, kept in step by hand); the `gettext-rs` crate
-  (it links libintl into the service).
+  (it links libintl into the service; the window, which links the C library's gettext through GTK anyway, declares
+  the two functions it calls); a language that changes without a restart (every window and menu would have to be
+  built again, GTK's own texts included, for a choice made once).
 
 ### Verso's releases
 

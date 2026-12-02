@@ -21,7 +21,7 @@ use verso_desktop::images::Kind as ImageKind;
 use verso_desktop::layout;
 use verso_desktop::library::{self, Source, Tile};
 use verso_desktop::{account_preferences, arrangement, settings, text};
-use verso_linux::i18n::tr;
+use verso_linux::i18n::{tr, tr_in};
 
 use crate::textures::Textures;
 use crate::window::Window;
@@ -112,7 +112,13 @@ pub fn show(window: &Window, pages: Option<Vec<Page>>) {
     }
     OPEN.set(true);
     let navigation = adw::NavigationView::new();
-    let dialog = adw::Dialog::builder().title(tr("Welcome to Verso")).content_width(640).content_height(620).child(&navigation).build();
+    let dialog = adw::Dialog::builder()
+        // Translators: The title of the welcome dialog, a few pages shown after the first sign-in.
+        .title(tr("Welcome to Verso"))
+        .content_width(640)
+        .content_height(620)
+        .child(&navigation)
+        .build();
     let fills: Rc<RefCell<Vec<Fill>>> = Rc::default();
     let built: Rc<RefCell<Vec<adw::NavigationPage>>> = Rc::default();
     for (index, page) in pages.iter().enumerate() {
@@ -207,7 +213,10 @@ fn page(title: &str, line: &str, content: &impl IsA<gtk::Widget>, buttons: &[gtk
             }
             dots.append(&shown);
         }
-        dots.update_property(&[gtk::accessible::Property::Label(&tr("Page {page} of {count}").replace("{page}", &(index + 1).to_string()).replace("{count}", &count.to_string()))]);
+        // Translators: What a screen reader says for the row of dots under a page of the welcome dialog. {page} is
+        // this page's number, {count} how many pages there are, as "Page 2 of 3".
+        let label = tr("Page {page} of {count}").replace("{page}", &(index + 1).to_string()).replace("{count}", &count.to_string());
+        dots.update_property(&[gtk::accessible::Property::Label(&label)]);
         foot.append(&dots);
     }
     let toolbar = adw::ToolbarView::new();
@@ -219,7 +228,13 @@ fn page(title: &str, line: &str, content: &impl IsA<gtk::Widget>, buttons: &[gtk
 
 /// Continue, or Done on the last page.
 fn continue_button(last: bool, next: Rc<dyn Fn()>) -> gtk::Button {
-    let button = gtk::Button::builder().label(if last { tr("Done") } else { tr("Continue") }).css_classes(["pill", "suggested-action"]).width_request(200).build();
+    let label = if last {
+        tr("Done")
+    } else {
+        // Translators: The button at the foot of a page of the welcome dialog that goes on to the next page.
+        tr("Continue")
+    };
+    let button = gtk::Button::builder().label(label).css_classes(["pill", "suggested-action"]).width_request(200).build();
     button.connect_clicked(move |_| next());
     button
 }
@@ -239,7 +254,15 @@ fn look_page(window: &Window, textures: &Rc<Textures>, fills: &Rc<RefCell<Vec<Fi
     // Under the choices, while none is: on a new device, that one is needed; on one whose settings are a mix, that it
     // is kept.
     let note = gtk::Label::builder()
-        .label(if has_settings { tr("Your own mix is kept unless you choose one.") } else { tr("Choose one to go on.") })
+        .label(if has_settings {
+            // Translators: A note under the two looks to choose from on the welcome dialog's page "How Should Your
+            // Library Look?", when this computer's grid settings are a mix of the two.
+            tr("Your own mix is kept unless you choose one.")
+        } else {
+            // Translators: A note under the two looks to choose from on the welcome dialog's page "How Should Your
+            // Library Look?": Continue waits until one is chosen.
+            tr("Choose one to go on.")
+        })
         .wrap(true)
         .visible(chosen.is_none())
         .css_classes(["caption", "dim-label"])
@@ -248,8 +271,22 @@ fn look_page(window: &Window, textures: &Rc<Textures>, fills: &Rc<RefCell<Vec<Fi
     let mut group: Option<gtk::ToggleButton> = None;
     for look in Look::ALL {
         let (name, line) = match look {
-            Look::Photos => (tr("Like Apple Photos"), tr("Newest at the bottom, one grid")),
-            Look::Immich => (tr("Like Immich"), tr("Newest at the top, by month")),
+            Look::Photos => (
+                // Translators: The name of a look to choose on the welcome dialog's page "How Should Your Library
+                // Look?", under a picture of it: the library laid out as Apple's Photos app does.
+                tr("Like Apple Photos"),
+                // Translators: The line under "Like Apple Photos" on the welcome dialog: the newest photos come last,
+                // in one grid without month headings.
+                tr("Newest at the bottom, one grid"),
+            ),
+            Look::Immich => (
+                // Translators: The name of a look to choose on the welcome dialog's page "How Should Your Library
+                // Look?", under a picture of it: the library laid out as Immich's web page does.
+                tr("Like Immich"),
+                // Translators: The line under "Like Immich" on the welcome dialog: the newest photos come first,
+                // under a heading for each month.
+                tr("Newest at the top, by month"),
+            ),
         };
         let picture = gtk::Box::builder().halign(gtk::Align::Center).build();
         picture.append(&look_picture(look, &Newest::default(), textures));
@@ -291,7 +328,15 @@ fn look_page(window: &Window, textures: &Rc<Textures>, fills: &Rc<RefCell<Vec<Fi
     let column = gtk::Box::builder().orientation(gtk::Orientation::Vertical).spacing(18).build();
     column.append(&choices);
     column.append(&note);
-    page(tr("How Should Your Library Look?"), tr("Choose the way you know. View Options changes each part of it later."), &column, &[proceed.upcast()], place)
+    page(
+        // Translators: The heading of the welcome dialog's page that offers two layouts of the photo grid.
+        tr("How Should Your Library Look?"),
+        // Translators: The line under "How Should Your Library Look?". "View Options" names a menu in the window.
+        tr("Choose the way you know. View Options changes each part of it later."),
+        &column,
+        &[proceed.upcast()],
+        place,
+    )
 }
 
 /// Set the grid's settings a look makes, through the window's switches, so every grid and View Options follow.
@@ -415,7 +460,12 @@ fn immich_picture(newest: &Newest, textures: &Rc<Textures>) -> gtk::Widget {
 /// and Smart Albums, Verso's own.
 fn more_page(window: &Window, next: Rc<dyn Fn()>, last: bool, place: (usize, usize)) -> adw::NavigationPage {
     let group = adw::PreferencesGroup::new();
-    let smart = switch_row("emblem-system-symbolic", tr("Smart Albums"), tr("Searches kept as albums, which fill themselves. They are kept on this computer, so Immich's own apps don't show them."));
+    let smart = switch_row(
+        "emblem-system-symbolic",
+        tr("Smart Albums"),
+        // Translators: The subtitle of the Smart Albums switch on the welcome dialog's page "More in Your Library".
+        tr("Searches kept as albums, which fill themselves. They are kept on this computer, so Immich's own apps don't show them."),
+    );
     smart.set_active(verso_desktop::preferences::smart_albums_on());
     let weak_window = window.downgrade();
     smart.connect_active_notify(move |row| {
@@ -441,8 +491,24 @@ fn more_page(window: &Window, next: Rc<dyn Fn()>, last: bool, place: (usize, usi
                 // Above Smart Albums, in the order Preferences has them.
                 group.remove(&smart);
                 for (icon, title, line, path) in [
-                    ("folder-symbolic", tr("Folders"), tr("Your photos by the folders your server keeps them in. Changed in Immich too, for all its apps."), &["folders", "enabled"]),
-                    ("verso-tag-symbolic", tr("Tags"), tr("Your tags as a page of their own, and a tag on each photo that has one. Changed in Immich too, for all its apps."), &["tags", "enabled"]),
+                    (
+                        "folder-symbolic",
+                        tr("Folders"),
+                        // Translators: The subtitle of the Folders switch on the welcome dialog's page "More in Your
+                        // Library": a page of the library by the server's folders. It is an Immich account setting.
+                        tr("Your photos by the folders your server keeps them in. Changed in Immich too, for all its apps."),
+                        &["folders", "enabled"],
+                    ),
+                    (
+                        "verso-tag-symbolic",
+                        // Translators: Tags: Immich's labels put on photos. The title of a switch on the welcome
+                        // dialog, of the page that lists them, of a group in a photo's details and of a submenu.
+                        tr("Tags"),
+                        // Translators: The subtitle of the Tags switch on the welcome dialog's page "More in Your
+                        // Library". It is an Immich account setting.
+                        tr("Your tags as a page of their own, and a tag on each photo that has one. Changed in Immich too, for all its apps."),
+                        &["tags", "enabled"],
+                    ),
                 ] {
                     let Some(on) = account_preferences::value(&raw, path).and_then(Value::as_bool) else { continue };
                     let row = switch_row(icon, title, line);
@@ -466,7 +532,16 @@ fn more_page(window: &Window, next: Rc<dyn Fn()>, last: bool, place: (usize, usi
             },
         );
     }
-    page(tr("More in Your Library"), tr("Turn on what you would like to see. Preferences has each of these too."), &group, &[continue_button(last, next).upcast()], place)
+    page(
+        // Translators: The heading of the welcome dialog's page with switches for more parts of the library (Folders,
+        // Tags, Smart Albums).
+        tr("More in Your Library"),
+        // Translators: The line under "More in Your Library" on the welcome dialog.
+        tr("Turn on what you would like to see. Preferences has each of these too."),
+        &group,
+        &[continue_button(last, next).upcast()],
+        place,
+    )
 }
 
 /// A row with a symbol, a name, a line and a switch.
@@ -492,8 +567,11 @@ fn drive_page(window: &Window, textures: &Rc<Textures>, fills: &Rc<RefCell<Vec<F
             picture.append(&files_window(newest, &shown_textures));
         }
     }));
+    // Translators: A line on the welcome dialog's Verso Drive page, once the drive is switched on.
     let state = gtk::Label::builder().label(tr("Verso Drive is on")).wrap(true).justify(gtk::Justification::Center).css_classes(["heading"]).build();
+    // Translators: A button on the welcome dialog's Verso Drive page that switches the drive on.
     let turn_on = gtk::Button::builder().label(tr("Turn On Verso Drive")).css_classes(["pill", "suggested-action"]).width_request(200).build();
+    // Translators: A button on the welcome dialog's Verso Drive page that leaves the drive off and goes on.
     let not_now = gtk::Button::builder().label(tr("Not Now")).css_classes(["pill"]).width_request(200).build();
     let done = continue_button(last, next.clone());
     let show = {
@@ -528,6 +606,8 @@ fn drive_page(window: &Window, textures: &Rc<Textures>, fills: &Rc<RefCell<Vec<F
     column.append(&state);
     page(
         tr("Verso Drive"),
+        // Translators: The line under the heading of the welcome dialog's Verso Drive page. "Files" is the desktop's
+        // file manager; "Upload" is the drive's folder of that name, which keeps its English name.
         tr("Your library as a drive in Files: open photos in any app, and copy photos into its Upload folder to add them to Immich."),
         &column,
         &[turn_on.upcast(), not_now.upcast(), done.upcast()],
@@ -557,9 +637,13 @@ fn files_window(newest: &Newest, textures: &Rc<Textures>) -> gtk::Widget {
     let body = gtk::Box::builder().build();
     let sidebar = gtk::Box::builder().orientation(gtk::Orientation::Vertical).spacing(2).width_request(132).css_classes(["verso-files-sidebar"]).build();
     for (icon, name, selected) in [
+        // Translators: A place in the sidebar of a drawn picture of the Files app on the welcome dialog: the home
+        // folder, named as Files names it.
         ("user-home-symbolic", tr("Home"), false),
         ("folder-pictures-symbolic", tr("Pictures"), false),
-        ("folder-download-symbolic", tr("Downloads"), false),
+        // Translators: A place in the sidebar of a drawn picture of the Files app on the welcome dialog: the Downloads
+        // folder, named as Files names it.
+        ("folder-download-symbolic", tr_in("folder", "Downloads"), false),
         (DRIVE_MARK, drive, true),
     ] {
         let row = gtk::Box::builder().spacing(8).css_classes(["verso-files-row"]).build();

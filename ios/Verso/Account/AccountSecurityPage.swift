@@ -49,7 +49,7 @@ struct AccountSecurityPage: View {
                         AccountDevicesPage(services: services, devices: $devices)
                     } label: {
                         LabeledContent(tr("Devices", comment: "A row in Password and Security, and the title of the page it opens: the devices and apps signed in to the account."),
-                                       value: tr("{count} signed in", ["count": devices.count.formatted()],
+                                       value: tr(one: "{count} signed in", other: "{count} signed in", count: devices.count,
                                                  comment: "Beside Devices in Password and Security: how many devices and apps are signed in to the account."))
                     }
                 } footer: {

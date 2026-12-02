@@ -15,7 +15,7 @@ use verso_desktop::actions;
 use verso_desktop::images::Kind as ImageKind;
 use verso_desktop::library::Tile;
 use verso_desktop::{presentation, settings, text};
-use verso_linux::i18n::tr;
+use verso_linux::i18n::{tr, tr_in};
 
 use crate::grid::Grid;
 use crate::pages::Kind;
@@ -124,9 +124,25 @@ pub fn viewer_page(window: &Window, tiles: Vec<Tile>, index: usize, kind: Kind, 
     stack.add_named(&scrolled, Some("photo"));
     stack.add_named(&video, Some("video"));
 
+    // Translators: The tooltip of the arrow button that goes back to the previous photo, in the photo viewer, a
+    // slideshow and Memories.
     let previous = gtk::Button::builder().icon_name("go-previous-symbolic").tooltip_text(tr("Previous")).halign(gtk::Align::Start).valign(gtk::Align::Center).css_classes(["circular", "osd", "gallery-osd-button"]).build();
+    // Translators: The tooltip of the arrow button that goes on to the next photo, in the photo viewer, a slideshow
+    // and Memories.
     let next = gtk::Button::builder().icon_name("go-next-symbolic").tooltip_text(tr("Next")).halign(gtk::Align::End).valign(gtk::Align::Center).css_classes(["circular", "osd", "gallery-osd-button"]).build();
-    let live = gtk::Button::builder().child(&adw::ButtonContent::builder().icon_name("verso-live-symbolic").label(tr("Live")).build()).tooltip_text(tr("Play the Live Photo")).halign(gtk::Align::Start).valign(gtk::Align::Start).css_classes(["osd", "pill", "gallery-osd-button"]).visible(false).build();
+    let live = gtk::Button::builder()
+        // Translators: The label of a small button over a Live Photo (a photo with a short video) in the photo viewer;
+        // a click plays its video. Keep it short, as Apple's "Live" is.
+        .child(&adw::ButtonContent::builder().icon_name("verso-live-symbolic").label(tr("Live")).build())
+        // Translators: The tooltip of the Live button over a Live Photo in the photo viewer.
+        .tooltip_text(tr("Play the Live Photo"))
+        .halign(gtk::Align::Start)
+        .valign(gtk::Align::Start)
+        .css_classes(["osd", "pill", "gallery-osd-button"])
+        .visible(false)
+        .build();
+    // Translators: The tooltip of the button over a stacked photo in the photo viewer, which opens a page of the
+    // photos stacked with it (a burst, or a RAW and its JPEG).
     let stack_button = gtk::Button::builder().tooltip_text(tr("Show the Stack's Photos")).halign(gtk::Align::End).valign(gtk::Align::Start).css_classes(["osd", "pill", "gallery-osd-button"]).visible(false).build();
     let stage = gtk::Overlay::builder().child(&stack).css_classes(["gallery-stage"]).build();
     let slide = crate::motion::SlideLayer::default();
@@ -140,6 +156,8 @@ pub fn viewer_page(window: &Window, tiles: Vec<Tile>, index: usize, kind: Kind, 
     stage.add_overlay(&stack_button);
     let details_hint = gtk::Button::builder()
         .icon_name("pan-down-symbolic")
+        // Translators: The tooltip of the arrow at the foot of a photo in the photo viewer, which scrolls down to its
+        // details (date, place, camera, people).
         .tooltip_text(tr("Details"))
         .halign(gtk::Align::Center)
         .valign(gtk::Align::End)
@@ -168,18 +186,27 @@ pub fn viewer_page(window: &Window, tiles: Vec<Tile>, index: usize, kind: Kind, 
     let delete = gtk::Button::builder().icon_name(if kind == Kind::Trash { "edit-undo-symbolic" } else { "user-trash-symbolic" }).build();
     delete.set_tooltip_text(Some(if kind == Kind::Trash { tr("Restore") } else { tr("Move to Trash") }));
     delete.set_action_name(Some(if kind == Kind::Trash { "viewer.restore" } else { "viewer.trash" }));
+    // Translators: The tooltip of a toggle button in the photo viewer's header bar that shows or hides the names of
+    // the people over their faces in the photo.
     let faces_button = gtk::ToggleButton::builder().icon_name("avatar-default-symbolic").tooltip_text(tr("Face Names")).active(settings::shared().get("viewer.showFaces").as_deref() == Some("true")).build();
     let menu = gio::Menu::new();
     let copying = gio::Menu::new();
+    // Translators: An item in the photo viewer's menu that copies the picture shown to the clipboard, as a picture.
     copying.append(Some(tr("Copy Image")), Some("viewer.copy"));
     // The Locked Folder's originals stay off the disk.
     if kind != Kind::Locked {
+        // Translators: An item in the photo viewer's menu that downloads the photo's original, at full size, and
+        // copies it to the clipboard as a picture.
         copying.append(Some(tr("Copy Original Image")), Some("viewer.copy-original"));
+        // Translators: An item in the photo viewer's menu that downloads the original and copies it to the clipboard
+        // as a file, to paste in a file manager or attach to a message.
         copying.append(Some(tr("Copy as File")), Some("viewer.copy-file"));
     }
     menu.append_section(None, &copying);
     let files = gio::Menu::new();
+    // Translators: An item in the photo viewer's menu that saves the photo's original file where the user chooses.
     files.append(Some(tr("Download Original…")), Some("viewer.download"));
+    // Translators: An item in the photo viewer's menu that opens the photo in another app, chosen from a list.
     files.append(Some(tr("Open With…")), Some("viewer.open-with"));
     menu.append_section(None, &files);
     let immich = gio::Menu::new();
@@ -200,26 +227,44 @@ pub fn viewer_page(window: &Window, tiles: Vec<Tile>, index: usize, kind: Kind, 
             organise.append(Some(tr("Add to Album…")), Some("viewer.add-to-album"));
             if kind.album_id().is_some() {
                 organise.append(Some(tr("Use as Album Cover")), Some("viewer.cover"));
+                // Translators: An item in the photo viewer's menu, for a photo opened from a shared album, that opens
+                // the comments and likes on the photo.
                 organise.append(Some(tr("Comments and Likes…")), Some("viewer.activity"));
             }
             if kind.folder_path().is_some() {
                 organise.append(Some(tr("Use as Folder Cover")), Some("viewer.folder-cover"));
             }
-            organise.append(Some(if kind == Kind::Archive { tr("Unarchive") } else { tr("Archive") }), Some("viewer.archive"));
+            let archiving = if kind == Kind::Archive {
+                tr("Unarchive")
+            } else {
+                // Translators: An item in the photo viewer's menu that moves the photo to the Archive (out of the
+                // library's timeline); the verb, not the Archive page.
+                tr_in("verb", "Archive")
+            };
+            organise.append(Some(archiving), Some("viewer.archive"));
             organise.append(Some(tr("Move to the Locked Folder…")), Some("viewer.lock"));
         }
     }
     let viewing = gio::Menu::new();
+    // Translators: An item in the photo viewer's menu that starts a slideshow from the photo shown.
     viewing.append(Some(tr("Start Slideshow")), Some("viewer.slideshow"));
+    // Translators: An item in the photo viewer's menu that shows the photo on the whole screen.
     viewing.append(Some(tr("Full Screen")), Some("viewer.full-screen"));
+    // Translators: An item in the photo viewer's menu that turns the photo a quarter to the left on the screen only,
+    // until another photo shows; the photo itself is not changed.
     viewing.append(Some(tr("Rotate View Temporarily Left")), Some("viewer.view-left"));
+    // Translators: An item in the photo viewer's menu that turns the photo a quarter to the right on the screen only,
+    // until another photo shows; the photo itself is not changed.
     viewing.append(Some(tr("Rotate View Temporarily Right")), Some("viewer.view-right"));
     if !matches!(kind, Kind::Library | Kind::Locked | Kind::Partner) {
         viewing.append(Some(tr("Show in All Photos")), Some("viewer.show-in-library"));
     }
     if kind != Kind::Partner {
+        // Translators: An item in the photo viewer's menu that opens a dialog to name, change or remove the faces found
+        // in the photo.
         viewing.append(Some(tr("Manage Faces…")), Some("viewer.faces"));
     }
+    // Translators: An on/off item in the photo viewer's menu: when on, a video plays again from the start when it ends.
     viewing.append(Some(tr("Loop Video")), Some("viewer.loop"));
     menu.append_section(None, &viewing);
     menu.append_section(None, &organise);
@@ -235,6 +280,8 @@ pub fn viewer_page(window: &Window, tiles: Vec<Tile>, index: usize, kind: Kind, 
     let toolbar = adw::ToolbarView::builder().top_bar_style(adw::ToolbarStyle::Raised).build();
     toolbar.add_top_bar(&header);
     toolbar.set_content(Some(&page_scroller));
+    // Translators: The photo viewer page's title, which screen readers and the window's history use (a video shows in it
+    // too); the header bar shows the photo's date.
     let page = adw::NavigationPage::builder().title(tr("Photo")).child(&toolbar).tag("viewer").build();
 
     let state = Rc::new(State {
@@ -653,12 +700,16 @@ impl State {
         self.details.replace(None);
         let count = self.tiles.borrow().len();
         self.title.set_title(&text::taken(tile.taken));
+        // Translators: The photo viewer's subtitle, under the photo's date: where the photo is among those it can step
+        // through. {index} is its place, {count} how many there are ("3 of 120").
         self.title.set_subtitle(&tr("{index} of {count}").replace("{index}", &(self.index.get() + 1).to_string()).replace("{count}", &count.to_string()));
         self.refresh_steps();
         self.live.set_visible(tile.is_live);
         self.view_turns.set(0);
         self.stack_button.set_visible(tile.stack.is_some());
         if let Some((_, count)) = &tile.stack {
+            // Translators: The label of a button over a stacked photo in the photo viewer, which opens the stack's
+            // photos. {count} is how many photos the stack holds, always 2 or more ("Stack of 3").
             self.stack_button.set_label(&tr("Stack of {count}").replace("{count}", &count.to_string()));
         }
         self.updating_favorite.set(true);
@@ -778,6 +829,7 @@ impl State {
         }
         if let Some(texture) = self.texture.borrow().as_ref() {
             window.clipboard().set_texture(texture);
+            // Translators: A toast after Copy Image in the photo viewer put the picture on the clipboard.
             window.toast(tr("Image copied"));
         }
     }
@@ -792,6 +844,8 @@ impl State {
         let Some(session) = window.session() else { return };
         let clipboard = session.connection.cache_directory().join("clipboard");
         let (client, id) = (session.connection.client.clone(), tile.id.clone());
+        // Translators: A toast while the photo's original downloads, after Copy Original Image or Copy as File in the
+        // photo viewer.
         window.toast(tr("Copying the original…"));
         crate::tasks::run(
             async move {
@@ -823,13 +877,19 @@ impl State {
                     if let Err(error) = window.clipboard().set_content(Some(&gdk::ContentProvider::for_value(&files.to_value()))) {
                         return window.toast(&error.to_string());
                     }
+                    // Translators: A toast after Copy as File in the photo viewer put the photo's original on the
+                    // clipboard as a file.
                     window.toast(tr("Copied as a file"));
                 }
                 Ok(path) => match gdk::Texture::from_filename(&path) {
                     Ok(texture) => {
                         window.clipboard().set_texture(&texture);
+                        // Translators: A toast after Copy Original Image in the photo viewer put the full-size
+                        // original on the clipboard as a picture.
                         window.toast(tr("Original copied"));
                     }
+                    // Translators: A toast after Copy Original Image when the original is in a format this computer
+                    // cannot show as a picture (a RAW file, say). Copy as File is another item in the same menu.
                     Err(_) => window.toast(tr("This original cannot be read as a picture here; Copy as File copies it whole.")),
                 },
                 Err(message) => window.toast(&message),
@@ -863,6 +923,8 @@ impl State {
         let Some(session) = window.session() else { return };
         let media = match crate::video_stream::media_file(&session.connection.client, id) {
             Ok(media) => media,
+            // Translators: A toast in the photo viewer when a video could not be opened. {error} is the reason, as the
+            // system or the server gives it, often in English.
             Err(message) => return window.toast(&tr("The video could not be played: {error}").replace("{error}", &message)),
         };
         self.spinner.set_visible(true);
@@ -887,6 +949,9 @@ impl State {
             state.spinner.set_visible(false);
             state.stack.set_visible_child_name("photo");
             if let Some(window) = state.window.upgrade() {
+                // Translators: A toast in the photo viewer when this computer lacks what a video needs to play (a
+                // codec). {error} is the player's own message, often in English. Open With is an item in the viewer's
+                // menu.
                 window.toast(&tr("This video cannot be played here ({error}). Open With plays it in another app.").replace("{error}", error.message()));
             }
         });
@@ -994,6 +1059,8 @@ impl State {
 
     fn refresh_title(&self) {
         let count = self.tiles.borrow().len();
+        // Translators: The photo viewer's subtitle, under the photo's date: where the photo is among those it can step
+        // through. {index} is its place, {count} how many there are ("3 of 120").
         self.title.set_subtitle(&tr("{index} of {count}").replace("{index}", &(self.index.get() + 1).to_string()).replace("{count}", &count.to_string()));
         self.previous.set_visible(self.index.get() > 0);
         self.next.set_visible(self.index.get() + 1 < count);
@@ -1244,11 +1311,28 @@ fn leave(state: &Rc<State>, window: &Window, id: String, name: &'static str) {
         crate::tasks::run(
             async move {
                 match name {
+                    // Translators: A toast in the photo viewer after the photo shown was moved to Recently Deleted.
                     "trash" => actions::trash(&client, vec![id]).await.map(|()| tr("Moved to the trash").to_owned()),
+                    // Translators: A toast in the photo viewer after a photo in Recently Deleted was restored to the
+                    // library.
                     "restore" => actions::restore(&client, vec![id]).await.map(|_| tr("Restored").to_owned()),
+                    // Translators: A toast in the photo viewer after a photo in Recently Deleted was deleted for good.
                     "delete-forever" => actions::delete_forever(&client, vec![id]).await.map(|()| tr("Deleted for good").to_owned()),
-                    "archive" => actions::set_archived(&client, vec![id], !archived).await.map(|()| if archived { tr("Unarchived") } else { tr("Archived") }.to_owned()),
+                    "archive" => actions::set_archived(&client, vec![id], !archived).await.map(|()| {
+                        if archived {
+                            // Translators: A toast in the photo viewer after a photo was moved out of the Archive,
+                            // back into the library's timeline.
+                            tr("Unarchived")
+                        } else {
+                            tr("Archived")
+                        }
+                        .to_owned()
+                    }),
+                    // Translators: A toast in the photo viewer after a photo was moved out of the Locked Folder, back
+                    // into the library.
                     "unlock" => actions::set_locked(&client, vec![id], false).await.map(|()| tr("Moved out of the Locked Folder").to_owned()),
+                    // Translators: A toast in the photo viewer after a photo was moved into the Locked Folder (hidden
+                    // photos, opened with a PIN code).
                     _ => actions::set_locked(&client, vec![id], true).await.map(|()| tr("Moved to the Locked Folder").to_owned()),
                 }
             },
@@ -1266,9 +1350,36 @@ fn leave(state: &Rc<State>, window: &Window, id: String, name: &'static str) {
         );
     };
     match name {
-        "trash" => crate::dialogs::confirm(window, tr("Move to Trash?"), tr("It goes to Recently Deleted, where it can be restored until the trash is emptied."), tr("Move to Trash"), true, run),
-        "delete-forever" => crate::dialogs::confirm(window, tr("Delete Forever?"), tr("It is deleted from Immich for good. This cannot be undone."), tr("Delete Forever"), true, run),
-        "lock" => crate::dialogs::confirm(window, tr("Move to the Locked Folder?"), tr("It leaves the library, albums and searches, and shows only in the Locked Folder, opened with your PIN code."), tr("Move"), false, run),
+        "trash" => crate::dialogs::confirm(
+            window,
+            tr("Move to Trash?"),
+            // Translators: The body of the dialog that asks before the photo shown in the photo viewer goes to the
+            // trash (Recently Deleted).
+            tr("It goes to Recently Deleted, where it can be restored until the trash is emptied."),
+            tr("Move to Trash"),
+            true,
+            run,
+        ),
+        "delete-forever" => crate::dialogs::confirm(
+            window,
+            tr("Delete Forever?"),
+            // Translators: The body of the dialog that asks before a photo in Recently Deleted, shown in the photo
+            // viewer, is deleted for good.
+            tr("It is deleted from Immich for good. This cannot be undone."),
+            tr("Delete Forever"),
+            true,
+            run,
+        ),
+        "lock" => crate::dialogs::confirm(
+            window,
+            tr("Move to the Locked Folder?"),
+            // Translators: The body of the dialog that asks before the photo shown in the photo viewer moves into the
+            // Locked Folder, where it is hidden from everything else.
+            tr("It leaves the library, albums and searches, and shows only in the Locked Folder, opened with your PIN code."),
+            tr("Move"),
+            false,
+            run,
+        ),
         _ => run(),
     }
 }

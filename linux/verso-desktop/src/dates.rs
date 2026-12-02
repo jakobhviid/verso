@@ -110,6 +110,8 @@ async fn change_one(client: &Client, id: &str, change: Change) -> Result<(), Str
     let details = client.asset_details(id).await.map_err(|error| error.to_string())?;
     let offset: FixedOffset = offset_of(&details);
     let taken = details.local_date_time.unwrap_or_else(|| details.file_created_at.with_timezone(&offset).naive_local());
+    // Translators: A message shown when a photo's date could not be changed because the new date would be past the
+    // end of the calendar Verso can count (years far in the past or future).
     let changed = change.applied(taken).ok_or_else(|| tr("That date is beyond the calendar").to_owned())?;
     let moment = offset.from_local_datetime(&changed).single().ok_or_else(|| tr("That time does not exist on the photo's clock").to_owned())?;
     let changes = AssetChanges { date_time_original: Some(moment), ..AssetChanges::default() };

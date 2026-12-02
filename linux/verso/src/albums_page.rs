@@ -16,7 +16,7 @@ use verso_core::smart_albums::SmartAlbum;
 use verso_desktop::library::Source;
 use verso_desktop::search::{self as searching, Filters, Mode, Order};
 use verso_desktop::{albums, settings, text};
-use verso_linux::i18n::tr;
+use verso_linux::i18n::{tr, tr_n};
 
 use crate::cards::{and_list, Card, Shown};
 use crate::pages::{self, Kind, Spec};
@@ -57,7 +57,11 @@ pub fn albums_page(window: &Window) -> adw::NavigationPage {
     let new_button = gtk::Button::builder().icon_name("list-add-symbolic").tooltip_text(tr("New Album")).action_name("win.new-album").build();
     header.pack_start(&new_button);
     let new_kinds = gio::Menu::new();
+    // Translators: An item that makes a new album after asking its name: in the menu of the Albums page's + button
+    // (beside New Smart Album…), and a row atop the list of albums in the Add to Album dialog.
     new_kinds.append(Some(tr("New Album…")), Some("win.new-album"));
+    // Translators: An item in the menu of the Albums page's + button that makes a smart album: a search kept on this
+    // computer under a name, which shows the photos it finds whenever it opens.
     new_kinds.append(Some(tr("New Smart Album…")), Some("albums.new-smart"));
     let new_menu = gtk::MenuButton::builder().icon_name("list-add-symbolic").tooltip_text(tr("New Album")).menu_model(&new_kinds).visible(false).build();
     header.pack_start(&new_menu);
@@ -72,6 +76,7 @@ pub fn albums_page(window: &Window) -> adw::NavigationPage {
 
     let covers = gtk::Box::builder().orientation(gtk::Orientation::Vertical).spacing(6).margin_top(12).margin_bottom(18).margin_start(18).margin_end(18).build();
     let list = gtk::ColumnView::builder().single_click_activate(true).show_column_separators(false).css_classes(["data-table"]).build();
+    // Translators: The heading of the Albums page when the library has no albums.
     let empty = adw::StatusPage::builder().icon_name("folder-pictures-symbolic").title(tr("No Albums")).build();
     let spinner = adw::Spinner::builder().halign(gtk::Align::Center).valign(gtk::Align::Center).width_request(48).height_request(48).build();
     let stack = gtk::Stack::new();
@@ -248,8 +253,15 @@ impl AlbumsPage {
         }
         if groups.is_empty() {
             let filtered = arrangement.filter != Filter::All && !self.albums.borrow().is_empty();
-            self.empty.set_title(if filtered { tr("No Matching Albums") } else { tr("No Albums") });
+            self.empty.set_title(if filtered {
+                // Translators: The heading of the Albums page when the switch in its header (My Albums, Shared
+                // Albums) leaves no album to show, though there are others.
+                tr("No Matching Albums")
+            } else {
+                tr("No Albums")
+            });
             let show_all = filtered.then(|| {
+                // Translators: A button under No Matching Albums on the Albums page that shows every album again.
                 let button = gtk::Button::builder().label(tr("Show All Albums")).halign(gtk::Align::Center).css_classes(["pill"]).build();
                 let weak = Rc::downgrade(self);
                 button.connect_clicked(move |_| {
@@ -289,7 +301,7 @@ impl AlbumsPage {
         if !smart.is_empty() {
             let content = gtk::Box::builder().spacing(8).build();
             content.append(&gtk::Label::builder().label(tr("Smart Albums")).xalign(0.0).css_classes(["gallery-month"]).build());
-            content.append(&gtk::Label::builder().label(if smart.len() == 1 { tr("1 album").to_owned() } else { tr("{count} albums").replace("{count}", &smart.len().to_string()) }).css_classes(["dim-label"]).build());
+            content.append(&gtk::Label::builder().label(album_count(smart.len())).css_classes(["dim-label"]).build());
             self.covers.append(&content);
             let flow = crate::cards::flow();
             flow.set_margin_bottom(12);
@@ -329,6 +341,8 @@ impl AlbumsPage {
             if let Some(header) = &group.header {
                 let title = match header {
                     Header::Year(year) => year.to_string(),
+                    // Translators: The heading of a group of albums on the Albums page, grouped by year, for the albums
+                    // whose photos have no date.
                     Header::UnknownYear => tr("Unknown Year").to_owned(),
                     Header::Mine => tr("My Albums").to_owned(),
                     Header::Owner(name) => name.clone(),
@@ -336,7 +350,7 @@ impl AlbumsPage {
                 let is_folded = folded.is_collapsed(&group.id, group_by);
                 let arrow = gtk::Image::from_icon_name(if is_folded { "pan-end-symbolic" } else { "pan-down-symbolic" });
                 let label = gtk::Label::builder().label(&title).xalign(0.0).css_classes(["gallery-month"]).build();
-                let count = gtk::Label::builder().label(if group.albums.len() == 1 { tr("1 album").to_owned() } else { tr("{count} albums").replace("{count}", &group.albums.len().to_string()) }).css_classes(["dim-label"]).build();
+                let count = gtk::Label::builder().label(album_count(group.albums.len())).css_classes(["dim-label"]).build();
                 let content = gtk::Box::builder().spacing(8).build();
                 content.append(&arrow);
                 content.append(&label);
@@ -380,6 +394,8 @@ impl AlbumsPage {
         type Cell = fn(&Album) -> String;
         let columns: [(SortBy, &str, Cell, bool); 6] = [
             (SortBy::Title, tr("Title"), |album| album.name.clone(), true),
+            // Translators: The title of the column of how many photos and videos each album holds, in the Albums
+            // page's list view.
             (SortBy::ItemCount, tr("Items"), |album| album.asset_count.to_string(), false),
             (SortBy::DateModified, tr("Date Modified"), |album| text::short_day(album.updated_at.date_naive()), false),
             (SortBy::DateCreated, tr("Date Created"), |album| text::short_day(album.created_at.date_naive()), false),
@@ -592,8 +608,16 @@ fn album_card(window: &Window, session: &Session, album: &Album) -> gtk::Box {
             let addresses: Vec<String> = working.iter().map(|(_, link)| verso_desktop::shared_links::address(&server, link)).collect();
             globe.set_icon_name(reach.icon());
             globe.set_tooltip_text(Some(&match addresses.as_slice() {
+                // Translators: The tooltip of the globe on an album's card, on the Albums page, when the album has one
+                // working public link. {reach} is how far it reaches ("Shared publicly", "Shared with a password"),
+                // {address} the link's web address.
                 [one] => tr("{reach}: {address}. Click to copy the link.").replace("{reach}", &reach.label(0)).replace("{address}", one),
-                _ => tr("{reach} through {count} links. Click to copy the first.").replace("{reach}", &reach.label(0)).replace("{count}", &addresses.len().to_string()),
+                // Translators: The tooltip of the globe on an album's card, on the Albums page, when the album has
+                // several working public links. {reach} is how far they reach ("Shared publicly"), {count} how many
+                // links there are, always 2 or more.
+                _ => tr_n("{reach} through {count} link. Click to copy the first.", "{reach} through {count} links. Click to copy the first.", addresses.len() as u64)
+                    .replace("{reach}", &reach.label(0))
+                    .replace("{count}", &addresses.len().to_string()),
             }));
             globe.set_visible(true);
             known.replace(addresses.into_iter().next());
@@ -628,6 +652,13 @@ fn album_card(window: &Window, session: &Session, album: &Album) -> gtk::Box {
     }
     window.take_imports_into(&card.root, &album.id);
     card.root.clone()
+}
+
+/// How many albums a group on the Albums page holds, beside its heading.
+fn album_count(count: usize) -> String {
+    // Translators: How many albums a group holds, beside its heading on the Albums page (Smart Albums, a year, an
+    // owner). {count} is the number.
+    tr_n("{count} album", "{count} albums", count as u64).replace("{count}", &count.to_string())
 }
 
 /// What a smart album's rule looks for, in a line: its words, then each filter as its chip says it.
@@ -673,7 +704,16 @@ fn smart_card(session: &Session, album: &SmartAlbum) -> gtk::Box {
 /// A smart album card's menu, on a right click: Open, Edit Smart Album… and Delete Smart Album….
 fn smart_card_menu(card: &gtk::Box, album: &SmartAlbum) {
     let menu = gio::Menu::new();
-    for (label, action) in [(tr("Open"), "smart-open"), (tr("Edit Smart Album…"), "smart-edit"), (tr("Delete Smart Album…"), "smart-delete")] {
+    let items = [
+        (tr("Open"), "smart-open"),
+        // Translators: An item in a smart album's menu (on its card on the Albums page, and on its own page) that opens
+        // the dialog of its name and what it searches for.
+        (tr("Edit Smart Album…"), "smart-edit"),
+        // Translators: An item in a smart album's menu (on its card on the Albums page, and on its own page) that
+        // deletes it after asking; the photos it shows stay in the library.
+        (tr("Delete Smart Album…"), "smart-delete"),
+    ];
+    for (label, action) in items {
         let entry = gio::MenuItem::new(Some(label), None);
         entry.set_action_and_target_value(Some(&format!("albums.{action}")), Some(&album.id.to_variant()));
         menu.append_item(&entry);
@@ -732,8 +772,12 @@ fn edit_smart_album(window: &Window, album: Option<&SmartAlbum>, in_place: bool)
 fn delete_smart_album(window: &Window, album: &SmartAlbum, leave: bool, then: impl Fn() + 'static) {
     let Some(session) = window.session() else { return };
     let (account, id, weak_window) = (account_key(&session), album.id.clone(), window.downgrade());
+    // Translators: The heading of the dialog that asks before a smart album is deleted. {name} is the smart album's
+    // name.
     let heading = tr("Delete “{name}”?").replace("{name}", &album.name);
-    crate::dialogs::confirm(window, &heading, tr("The smart album goes from this computer. The photos it shows stay in your library."), tr("Delete"), true, move || {
+    // Translators: The body of the dialog that asks before a smart album (a search kept on this computer) is deleted.
+    let body = tr("The smart album goes from this computer. The photos it shows stay in your library.");
+    crate::dialogs::confirm(window, &heading, body, tr("Delete"), true, move || {
         searching::delete_smart_album(settings::shared(), &account, &id);
         if let (true, Some(window)) = (leave, weak_window.upgrade()) {
             window.pop_page();
@@ -746,6 +790,7 @@ fn delete_smart_album(window: &Window, album: &SmartAlbum, leave: bool, then: im
 /// Album… and Delete Smart Album… in its menu.
 pub fn smart_album_page(window: &Window, album: &SmartAlbum) -> adw::NavigationPage {
     let source = searching::smart_album_source(album).unwrap_or(Source::Tiles { tiles: Vec::new(), by_month: false });
+    // Translators: The heading of a smart album's page when its search finds no photos.
     let mut spec = Spec::new(&album.name, source, Kind::Plain).empty(tr("No Photos Match"), SMART_ICON);
     let menu = gio::Menu::new();
     menu.append(Some(tr("Edit Smart Album…")), Some("page.edit-smart"));
@@ -814,6 +859,8 @@ fn use_link(window: &Window, album_id: &str, copy: bool) {
     crate::tasks::run(async move { client.shared_links(Some(&id)).await.unwrap_or_default() }, move |links| {
         let now = chrono::Utc::now();
         let Some(link) = links.iter().find(|link| Audience::of_working_link(link, now).is_some()) else {
+            // Translators: A toast after Copy Link or Open Link in an album card's menu, when every public link of the
+            // album has expired.
             return shown.toast(tr("None of its links works any more"));
         };
         let address = verso_desktop::shared_links::address(&server, link);
@@ -835,24 +882,51 @@ fn options_menu(arrangement: &Arrangement) -> gio::Menu {
         }
         part
     };
-    menu.append_section(Some(tr("View")), &section(&[(tr("Covers"), View::Covers.code()), (tr("List"), View::List.code())], "view"));
+    let views = [
+        // Translators: A choice under View in the Albums page's View Options menu: the albums as cards, each with some
+        // of its photos.
+        (tr("Covers"), View::Covers.code()),
+        // Translators: A choice under View in the Albums page's View Options menu: the albums as rows of a table.
+        (tr("List"), View::List.code()),
+    ];
+    // Translators: A heading in the Albums page's View Options menu, over the choices Covers and List.
+    menu.append_section(Some(tr("View")), &section(&views, "view"));
+    // Translators: Ascending, a choice in the Albums page's View Options menu, under Group Order and under Album
+    // Order: smallest or oldest first, A to Z.
+    let ascending = tr("Ascending");
+    // Translators: Descending, a choice in the Albums page's View Options menu, under Group Order and under Album
+    // Order: largest or newest first, Z to A.
+    let descending = tr("Descending");
     if arrangement.view == View::Covers {
+        // Translators: A choice under Group By in the Albums page's View Options menu: the albums in one group, not
+        // grouped.
         let mut groupings = vec![(tr("No Grouping"), GroupBy::None.code())];
         if arrangement.allows(GroupBy::Year) {
+            // Translators: A choice under Group By in the Albums page's View Options menu: the albums grouped by the
+            // year of their photos.
             groupings.push((tr("Year"), GroupBy::Year.code()));
         }
         groupings.push((tr("Owner"), GroupBy::Owner.code()));
+        // Translators: A heading in the Albums page's View Options menu, over how the albums are grouped (No
+        // Grouping, Year, Owner).
         menu.append_section(Some(tr("Group By")), &section(&groupings, "group-by"));
         if arrangement.effective_group_by() != GroupBy::None {
-            menu.append_section(Some(tr("Group Order")), &section(&[(tr("Ascending"), "asc"), (tr("Descending"), "desc")], "group-order"));
+            // Translators: A heading in the Albums page's View Options menu, over the order the groups of albums come
+            // in (Ascending, Descending).
+            menu.append_section(Some(tr("Group Order")), &section(&[(ascending, "asc"), (descending, "desc")], "group-order"));
             let fold = gio::Menu::new();
+            // Translators: An item in the Albums page's View Options menu that opens every folded group of albums.
             fold.append(Some(tr("Expand All Groups")), Some("albums.expand-all"));
+            // Translators: An item in the Albums page's View Options menu that folds every group of albums away, leaving
+            // their headings.
             fold.append(Some(tr("Collapse All Groups")), Some("albums.collapse-all"));
             menu.append_section(None, &fold);
         }
     }
     let keys: Vec<(&str, &str)> = sort_labels().iter().map(|(key, label)| (*label, key.code())).collect();
     menu.append_section(Some(tr("Sort By")), &section(&keys, "sort-by"));
-    menu.append_section(Some(tr("Album Order")), &section(&[(tr("Ascending"), "asc"), (tr("Descending"), "desc")], "sort-order"));
+    // Translators: A heading in the Albums page's View Options menu, over the order the albums come in within each
+    // group (Ascending, Descending), by the key chosen under Sort By.
+    menu.append_section(Some(tr("Album Order")), &section(&[(ascending, "asc"), (descending, "desc")], "sort-order"));
     menu
 }

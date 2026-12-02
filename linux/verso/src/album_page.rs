@@ -13,7 +13,7 @@ use immich_api::{Album, AlbumChanges, AlbumRole, AssetOrder, DownloadSource, Tim
 use verso_desktop::library::Source;
 use verso_desktop::{actions, text};
 use verso_core::links::ImmichItem;
-use verso_linux::i18n::tr;
+use verso_linux::i18n::{tr, tr_n};
 
 use crate::collections::item_actions;
 use crate::grid::{Grid, WeakGrid};
@@ -28,27 +28,43 @@ type AlbumAction = Box<dyn Fn(&Window, &Album, Option<&glib::Variant>)>;
 const OWNER_ONLY: [&str; 6] = ["edit", "share-people", "sort-photos", "toggle-activity", "delete", "rename"];
 
 pub fn album_page(window: &Window, id: &str, name: &str) -> adw::NavigationPage {
-    let mut spec = Spec::new(if name.is_empty() { tr("Album") } else { name }, Source::Timeline(TimelineScope::Album(id.to_owned())), Kind::Album { id: id.to_owned() }).empty(tr("This Album Is Empty"), "folder-pictures-symbolic");
+    let title = if name.is_empty() { tr("Album") } else { name };
+    // Translators: The heading of an album's page when the album holds no photos.
+    let mut spec = Spec::new(title, Source::Timeline(TimelineScope::Album(id.to_owned())), Kind::Album { id: id.to_owned() }).empty(tr("This Album Is Empty"), "folder-pictures-symbolic");
     let menu = gio::Menu::new();
     let editing = gio::Menu::new();
     editing.append(Some(tr("Add Photos…")), Some("page.add-photos"));
+    // Translators: An item in an album page's menu that opens a dialog to change the album's name and description.
     editing.append(Some(tr("Edit Album…")), Some("page.edit"));
+    // Translators: An item in an album page's menu, and in an album card's menu on the Albums page, that opens the
+    // Share dialog: the people the album is shared with and its public links.
     editing.append(Some(tr("Share…")), Some("page.share"));
+    // Translators: An item in an album page's menu that downloads the whole album as ZIP files, saved where the user
+    // chooses.
     editing.append(Some(tr("Download Album as ZIP…")), Some("page.zip"));
     menu.append_section(None, &editing);
     let order = gio::Menu::new();
     order.append(Some(tr("Oldest First")), Some("page.sort-photos::asc"));
     order.append(Some(tr("Newest First")), Some("page.sort-photos::desc"));
     let showing = gio::Menu::new();
+    // Translators: A submenu in an album page's menu that orders the album's photos (Oldest First, Newest First), an
+    // order kept on the server for everyone who sees the album.
     showing.append_submenu(Some(tr("Sort Photos")), &order);
+    // Translators: The comments and likes on a shared album: an on/off item in an album page's menu that lets the
+    // album's people comment and like, and the title of the dialog that shows them.
     showing.append(Some(tr("Comments and Likes")), Some("page.toggle-activity"));
+    // Translators: An item in an album page's menu that opens the dialog of the album's comments and likes.
     showing.append(Some(tr("Show Comments…")), Some("page.activity"));
     menu.append_section(None, &showing);
     let links = gio::Menu::new();
     crate::crosslink::append(&links, "album", "page");
     menu.append_section(None, &links);
     let ending = gio::Menu::new();
+    // Translators: An item in an album page's menu, for the album's owner, that deletes the album after asking; its
+    // photos stay in the library.
     ending.append(Some(tr("Delete Album…")), Some("page.delete"));
+    // Translators: An item in an album page's menu, for someone the album is shared with, that takes them out of the
+    // album after asking.
     ending.append(Some(tr("Leave Album…")), Some("page.leave"));
     menu.append_section(None, &ending);
     spec.menu = Some(menu);
@@ -109,15 +125,21 @@ pub fn album_page(window: &Window, id: &str, name: &str) -> adw::NavigationPage 
         None,
         Box::new(move |window, album, _| {
             let (album, weak_window, grid_holder, changed) = (album.clone(), window.downgrade(), grid_holder.clone(), changed.clone());
-            crate::photo_picker::pick_photos(window, tr("Add Photos to the Album"), tr("Add"), move |ids| {
+            // Translators: The title of the dialog that picks photos from the library to add to the album shown.
+            let title = tr("Add Photos to the Album");
+            crate::photo_picker::pick_photos(window, title, tr("Add"), move |ids| {
                 let Some(window) = weak_window.upgrade() else { return };
                 let Some(session) = window.session() else { return };
                 let (client, album, shown, grid_holder, changed) = (session.connection.client.clone(), album.clone(), window.clone(), grid_holder.clone(), changed.clone());
                 let id = album.id.clone();
                 crate::tasks::run(async move { actions::add_to_album(&client, id, ids).await }, move |outcome| match outcome {
+                    // Translators: A toast after adding photos to an album when every photo picked was in it already.
                     Ok(0) => shown.toast(tr("Those photos are in the album already")),
                     Ok(added) => {
-                        shown.toast(&tr("Added {items} to the album").replace("{items}", &text::items(added as u64)));
+                        // Translators: A toast after photos and videos were added to the album shown. {count} is how
+                        // many.
+                        let message = tr_n("Added {count} item to the album", "Added {count} items to the album", added as u64);
+                        shown.toast(&message.replace("{count}", &added.to_string()));
                         if let Some(grid) = grid_holder.borrow().as_ref().and_then(WeakGrid::upgrade) {
                             grid.set_source(album_source(&album));
                         }
@@ -163,7 +185,14 @@ pub fn album_page(window: &Window, id: &str, name: &str) -> adw::NavigationPage 
             let (client, id, shown, holder) = (session.connection.client.clone(), album.id.clone(), window.clone(), album_holder.clone());
             crate::tasks::run(async move { client.update_album(&id, &changes).await.map_err(|error| verso_desktop::errors::said(&error)) }, move |outcome| match outcome {
                 Ok(album) => {
-                    shown.toast(if album.activity_enabled { tr("Comments and likes are on") } else { tr("Comments and likes are off") });
+                    shown.toast(if album.activity_enabled {
+                        // Translators: A toast after the Comments and Likes item in an album page's menu turned them
+                        // on: the album's people can comment on it and like it.
+                        tr("Comments and likes are on")
+                    } else {
+                        // Translators: A toast after the Comments and Likes item in an album page's menu turned them off.
+                        tr("Comments and likes are off")
+                    });
                     holder.replace(Some(album));
                 }
                 Err(message) => shown.toast(&message),
@@ -270,6 +299,8 @@ impl AlbumHeader {
         self.description.set_editable(owner);
         self.description.set_visible(owner || !album.description.is_empty());
         if album.description.is_empty() && owner {
+            // Translators: The placeholder in an album page's header where its description goes, shown to the album's
+            // owner while it has none; a click edits it in place.
             self.description.set_text(tr("Add a description"));
             self.description.add_css_class("dim-label");
         }
@@ -292,13 +323,19 @@ impl AlbumHeader {
             let avatar = crate::avatars::avatar(&session.connection.client, &member.user, 32);
             let role = match member.role {
                 immich_api::AlbumRole::Owner => tr("Owner"),
+                // Translators: A shared album member's role, shown after their name when the pointer rests on their
+                // picture in the album page's header ("Anna · Can add photos").
                 immich_api::AlbumRole::Editor => tr("Can add photos"),
+                // Translators: A shared album member's role, shown after their name when the pointer rests on their
+                // picture in the album page's header ("Anna · Can view").
                 _ => tr("Can view"),
             };
             avatar.set_tooltip_text(Some(&format!("{} · {role}", crate::avatars::name(&member.user))));
             people.append(&avatar);
         }
         if owner {
+            // Translators: The tooltip of the + button beside the pictures of an album's people, in its page's header,
+            // which opens the Share dialog on its People page.
             let add = gtk::Button::builder().icon_name("list-add-symbolic").tooltip_text(tr("Share With People…")).action_name("page.share-people").css_classes(["circular", "flat"]).build();
             people.append(&add);
         }
@@ -378,6 +415,7 @@ fn edit_album(window: &Window, album: &Album) {
     let group = adw::PreferencesGroup::new();
     group.add(&name);
     group.add(&description);
+    // Translators: The heading of the dialog that changes an album's name and description.
     let dialog = adw::AlertDialog::new(Some(tr("Edit Album")), None);
     dialog.set_extra_child(Some(&group));
     dialog.add_responses(&[("cancel", tr("Cancel")), ("save", tr("Save"))]);
@@ -395,6 +433,7 @@ fn edit_album(window: &Window, album: &Album) {
         let (client, id, shown) = (session.connection.client.clone(), id.clone(), window.clone());
         crate::tasks::run(async move { client.update_album(&id, &changes).await.map_err(|error| verso_desktop::errors::said(&error)) }, move |outcome| match outcome {
             Ok(album) => {
+                // Translators: A toast after the Edit Album dialog saved the album's new name or description.
                 shown.toast(tr("Album changed"));
                 shown.refresh_albums();
                 shown.open_album_again(&album.id, &album.name);
@@ -408,10 +447,16 @@ fn edit_album(window: &Window, album: &Album) {
 /// The album as ZIP files (Immich splits a big one), saved where the user picks.
 fn download_album(window: &Window, album: &Album) {
     let Some(session) = window.session() else { return };
-    let dialog = gtk::FileDialog::builder().title(tr("Download Album as ZIP")).accept_label(tr("Download")).initial_name(format!("{}.zip", album.name)).build();
+    let dialog = gtk::FileDialog::builder()
+        // Translators: The title of the file dialog that picks where an album's ZIP file is saved.
+        .title(tr("Download Album as ZIP"))
+        .accept_label(tr("Download"))
+        .initial_name(format!("{}.zip", album.name))
+        .build();
     let (client, shown, id) = (session.connection.client.clone(), window.clone(), album.id.clone());
     dialog.save(Some(window), gio::Cancellable::NONE, move |chosen| {
         let Some(path) = chosen.ok().and_then(|file| file.path()) else { return };
+        // Translators: A toast while a ZIP file downloads: of an album, or of the photos picked.
         shown.toast(tr("Downloading…"));
         let (client, id, shown) = (client.clone(), id.clone(), shown.clone());
         crate::tasks::run(
@@ -432,6 +477,8 @@ fn download_album(window: &Window, album: &Album) {
             },
             move |outcome| {
                 shown.toast(&match outcome {
+                    // Translators: A toast once a ZIP file (of an album, or of the photos picked) has downloaded. {size}
+                    // is how big it is ("1.2 GB").
                     Ok(bytes) => tr("Downloaded {size}").replace("{size}", &text::size(bytes)),
                     Err(message) => message,
                 });
@@ -442,12 +489,19 @@ fn download_album(window: &Window, album: &Album) {
 
 fn delete_album(window: &Window, album: &Album) {
     let (weak_window, id) = (window.downgrade(), album.id.clone());
-    crate::dialogs::confirm(window, tr("Delete the Album?"), tr("The album goes; its photos and videos stay in your library."), tr("Delete Album"), true, move || {
+    // Translators: The heading of the dialog that asks before an album is deleted.
+    let heading = tr("Delete the Album?");
+    // Translators: The body of the dialog that asks before an album is deleted.
+    let body = tr("The album goes; its photos and videos stay in your library.");
+    // Translators: The button that deletes the album, in the dialog that asks first.
+    let button = tr("Delete Album");
+    crate::dialogs::confirm(window, heading, body, button, true, move || {
         let Some(window) = weak_window.upgrade() else { return };
         let Some(session) = window.session() else { return };
         let (client, id, shown) = (session.connection.client.clone(), id.clone(), window.clone());
         crate::tasks::run(async move { actions::delete_album(&client, id).await }, move |outcome| match outcome {
             Ok(()) => {
+                // Translators: A toast after an album was deleted.
                 shown.toast(tr("Album deleted"));
                 shown.refresh_albums();
                 shown.select_section("albums");
@@ -460,13 +514,20 @@ fn delete_album(window: &Window, album: &Album) {
 /// A member leaves an album shared with them.
 fn leave_album(window: &Window, album: &Album) {
     let (weak_window, id) = (window.downgrade(), album.id.clone());
-    crate::dialogs::confirm(window, tr("Leave the Album?"), tr("It is no longer shared with you; its owner keeps it."), tr("Leave Album"), true, move || {
+    // Translators: The heading of the dialog that asks before someone leaves an album shared with them.
+    let heading = tr("Leave the Album?");
+    // Translators: The body of the dialog that asks before someone leaves an album shared with them.
+    let body = tr("It is no longer shared with you; its owner keeps it.");
+    // Translators: The button that leaves the album, in the dialog that asks first.
+    let button = tr("Leave Album");
+    crate::dialogs::confirm(window, heading, body, button, true, move || {
         let Some(window) = weak_window.upgrade() else { return };
         let Some(session) = window.session() else { return };
         let Some(me) = session.connection.user_id().map(str::to_owned) else { return };
         let (client, id, shown) = (session.connection.client.clone(), id.clone(), window.clone());
         crate::tasks::run(async move { client.remove_album_member(&id, &me).await.map_err(|error| verso_desktop::errors::said(&error)) }, move |outcome| match outcome {
             Ok(()) => {
+                // Translators: A toast after the user left an album shared with them.
                 shown.toast(tr("You left the album"));
                 shown.refresh_albums();
                 shown.select_section("albums");

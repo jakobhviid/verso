@@ -14,7 +14,7 @@ use verso_desktop::settings;
 use verso_core::links::ImmichItem;
 use verso_core::names::caseless;
 use verso_core::places::{self, GroupBy, Header, SortBy};
-use verso_linux::i18n::tr;
+use verso_linux::i18n::{tr, tr_n};
 
 use crate::collections::{add_card, card_page, item_actions};
 use crate::pages::{self, Kind, Spec};
@@ -58,12 +58,19 @@ fn arranged(shown: &[Place], group_by: GroupBy) -> Vec<Country> {
 }
 
 pub fn places_page(window: &Window) -> adw::NavigationPage {
-    let cards = card_page(tr("Places"), tr("No Places"), "mark-location-symbolic");
+    let cards = card_page(
+        tr("Places"),
+        // Translators: The heading on the Places page, or on a country's page of cities, when no photo has a place.
+        tr("No Places"),
+        "mark-location-symbolic",
+    );
     cards.page.add_css_class("verso-card-page");
     cards.header.pack_start(&crate::cards::zoom_buttons());
     // Cities, or countries, each opening its cities (the Mac gallery's and Immich's grouping), remembered.
     let modes = adw::ToggleGroup::new();
+    // Translators: One of two toggles at the top of the Places page: show the places as cities.
     modes.add(adw::Toggle::builder().name(GroupBy::None.code()).label(tr("Cities")).build());
+    // Translators: One of two toggles at the top of the Places page: show the places grouped by country.
     modes.add(adw::Toggle::builder().name(GroupBy::Country.code()).label(tr("Countries")).build());
     let group_by = settings::shared().get("places.groupBy").and_then(|code| GroupBy::from_code(&code)).unwrap_or_default();
     modes.set_active_name(Some(group_by.code()));
@@ -152,15 +159,19 @@ const HOVER_CITIES: usize = 12;
 /// years its photos span on the photos (the years read as the card first shows); its first places by name on hover.
 fn add_country_card(window: &Window, flow: &gtk::FlowBox, country: Country) {
     let Some(session) = window.session() else { return };
+    // Translators: The name on a country's card on the Places page for the places whose country is not known.
     let name = country.name.clone().unwrap_or_else(|| tr("Unknown Country").to_owned());
     let shown = crate::cards::Card::new(&name, true);
     shown.set_photos(&session.textures, &country.places.iter().take(3).map(|place| crate::cards::Shown::labelled(&place.photo_id, &place.city)).collect::<Vec<_>>());
     let count = country.places.len();
-    let places = if count == 1 { tr("1 place").to_owned() } else { tr("{count} places").replace("{count}", &count.to_string()) };
+    // Translators: The line under a country's name on its card on the Places page: how many places (cities) it has.
+    // {count} is the number. The years its photos span may follow, after a dot.
+    let places = tr_n("{count} place", "{count} places", count as u64).replace("{count}", &count.to_string());
     // Its first cities on hover, and how many more: all of them are a click away.
     let mut cities: Vec<String> = country.places.iter().take(if count > HOVER_CITIES { HOVER_CITIES - 1 } else { count }).map(|place| place.city.clone()).collect();
     if count > HOVER_CITIES {
-        cities.push(tr("{count} more").replace("{count}", &(count - cities.len()).to_string()));
+        let more = count - cities.len();
+        cities.push(tr_n("{count} more", "{count} more", more as u64).replace("{count}", &more.to_string()));
     }
     shown.root.set_tooltip_text(Some(&crate::cards::and_list(&cities)));
     let line = shown.line(&places);
@@ -229,15 +240,26 @@ pub fn place_page(window: &Window, city: Option<String>, country: Option<String>
 // --- Utilities ---
 
 pub fn large_files_page(window: &Window) -> adw::NavigationPage {
-    pages::grid_page(window, Spec::new(tr("Large Files"), Source::LargeFiles { favorites_only: false, kind: None }, Kind::Plain).arranged(GridPage::LargeFiles).empty(tr("No Large Files"), "drive-harddisk-symbolic")).0
+    // Translators: The title of the page that lists the library's largest photos and videos, biggest first; also its
+    // entry in the sidebar.
+    let title = tr("Large Files");
+    // Translators: The heading on the Large Files page when the library has no photos or videos.
+    let spec = Spec::new(title, Source::LargeFiles { favorites_only: false, kind: None }, Kind::Plain).arranged(GridPage::LargeFiles).empty(tr("No Large Files"), "drive-harddisk-symbolic");
+    pages::grid_page(window, spec).0
 }
 
 /// Assign Location: the photos without a location, each with its place on it, as the Mac gallery's page; or every
 /// photo, to see which have one. Assign Location sets the selection's place.
 pub fn assign_location_page(window: &Window) -> adw::NavigationPage {
     let all = settings::shared().get("grid.geolocation.location").as_deref() == Some("all");
-    let mut spec = Spec::new(tr("Assign Location"), Source::WithoutLocation { all }, Kind::Plain).empty(tr("All Items Have a Location"), "mark-location-symbolic");
+    // Translators: The title of the page that shows the photos without a location, to give them one; also its entry
+    // in the sidebar.
+    let title = tr("Assign Location");
+    // Translators: The heading on the Assign Location page when every photo and video has a location.
+    let mut spec = Spec::new(title, Source::WithoutLocation { all }, Kind::Plain).empty(tr("All Items Have a Location"), "mark-location-symbolic");
     let location = gio::Menu::new();
+    // Translators: A choice in the Assign Location page's menu, under Location: show only the photos without a
+    // location. The other choice is All Items.
     location.append(Some(tr("Without Location")), Some("page.location::missing"));
     location.append(Some(tr("All Items")), Some("page.location::all"));
     let menu = gio::Menu::new();
@@ -257,7 +279,14 @@ pub fn assign_location_page(window: &Window) -> adw::NavigationPage {
         }
     });
     spec.actions.push(action);
-    spec.buttons.push(gtk::Button::builder().label(tr("Assign Location…")).action_name("selection.place").tooltip_text(tr("Set the place of the photos selected")).build().upcast());
+    let assign = gtk::Button::builder()
+        // Translators: The button on the Assign Location page that opens a map to set the place of the photos selected.
+        .label(tr("Assign Location…"))
+        .action_name("selection.place")
+        // Translators: The tooltip of the Assign Location… button on the Assign Location page.
+        .tooltip_text(tr("Set the place of the photos selected"))
+        .build();
+    spec.buttons.push(assign.upcast());
     let (page, grid) = pages::grid_page(window, spec);
     if let Some(grid) = &grid {
         grid.show_place_badges();

@@ -648,7 +648,13 @@ where
     let judged = tokio::task::spawn_blocking(move || completeness(&path)).await;
     if matches!(judged, Ok(Ok(Completeness::Truncated))) {
         log::warn!("not uploading {name}: the file ends before its own structure does (a cancelled or broken copy)");
-        crate::notify::notify_in_background(tr("Not uploaded: {name}").replace("{name}", &name), tr("The file is incomplete, as if its copy was cancelled.").to_owned());
+        crate::notify::notify_in_background(
+            // Translators: The heading of a desktop notification when a file copied into Verso Drive's Upload folder
+            // did not go to Immich; its body says why. {name} is the file's name, as IMG_1234.jpg.
+            tr("Not uploaded: {name}").replace("{name}", &name),
+            // Translators: The body under "Not uploaded: {name}" when the copied file ends before it should.
+            tr("The file is incomplete, as if its copy was cancelled.").to_owned(),
+        );
         note_folder(&folders, &pending.folder, FolderUploads::not_uploaded);
         staging.finish_cut_short(pending);
         return Err(libc::EIO);
@@ -664,7 +670,10 @@ where
             outcome = tokio::time::timeout(limit, &mut upload) => outcome,
             () = tokio::time::sleep(LONG_UPLOAD), if limit > LONG_UPLOAD => {
                 crate::notify::notify_in_background(
+                    // Translators: The heading of a desktop notification while a file copied into Verso Drive takes a
+                    // while to upload, and Files waits at 100%. {name} is the file's name, as IMG_1234.jpg.
                     tr("Uploading {name} to Immich").replace("{name}", &name),
+                    // Translators: The body under "Uploading {name} to Immich": why Files' copy has not finished yet.
                     tr("The copy finishes once Immich has the file.").to_owned(),
                 );
                 tokio::time::timeout(limit - LONG_UPLOAD, &mut upload).await
@@ -678,12 +687,19 @@ where
                 Uploaded::Created(_) => log::info!("uploaded {name}"),
                 Uploaded::Restored(_) => {
                     log::info!("{name} was in Immich's trash; restored");
+                    // Translators: The heading of a desktop notification when a file copied into Verso Drive was in
+                    // Immich's trash, and the upload brought it back. {name} is the file's name, as IMG_1234.jpg.
                     let summary = tr("Restored from the trash: {name}").replace("{name}", &name);
-                    crate::notify::notify_once_in_a_while("restored", &summary, tr("Immich had this photo in its trash, and copying it in brought it back.")).await;
+                    // Translators: The body under "Restored from the trash: {name}".
+                    let body = tr("Immich had this photo in its trash, and copying it in brought it back.");
+                    crate::notify::notify_once_in_a_while("restored", &summary, body).await;
                 }
                 Uploaded::AlreadyInLibrary(_) => {
                     log::info!("{name} is already in the library");
+                    // Translators: The body under "Already in Immich: {name}".
                     let body = tr("Immich has this photo already, so nothing was added.");
+                    // Translators: The heading of a desktop notification when a file copied into Verso Drive is already
+                    // in the Immich library. {name} is the file's name, as IMG_1234.jpg.
                     let summary = tr("Already in Immich: {name}").replace("{name}", &name);
                     crate::notify::notify_once_in_a_while("already-in-library", &summary, body).await;
                 }
@@ -693,6 +709,9 @@ where
         }
         Ok(Err(error)) => {
             log::warn!("upload of {name} failed: {error}");
+            // Translators: The body under "Not uploaded: {name}" when the upload failed. {error} is what went wrong,
+            // in English from Immich or Verso (as "the Immich server is busy"); {folder} is the folder on this
+            // computer the file is kept in, as /home/ana/.local/share/verso/not-uploaded.
             let body = tr("{error}. The file is kept in {folder}.")
                 .replace("{error}", &error.to_string())
                 .replace("{folder}", &staging.kept_directory().display().to_string());
@@ -701,10 +720,16 @@ where
         }
         Err(_) if limit < UPLOAD_LIMIT => {
             log::warn!("upload of {name} stopped after {} s, the kernel's limit on one FUSE request", limit.as_secs());
+            let seconds = REQUEST_LIMIT.get().copied().flatten().map_or(0, |limit| limit.as_secs());
             crate::notify::notify_in_background(
                 tr("Not uploaded: {name}").replace("{name}", &name),
-                tr("This computer lets a file operation take at most {seconds} seconds (fs.fuse.default_request_timeout). Set it to 0 for longer uploads. The file is kept in {folder}.")
-                    .replace("{seconds}", &REQUEST_LIMIT.get().copied().flatten().map_or(0, |limit| limit.as_secs()).to_string())
+                // Translators: The body under "Not uploaded: {name}" when the system's limit on one file operation
+                // stopped the upload. {seconds} is that limit, as 120; fs.fuse.default_request_timeout is the
+                // setting's name and stays as it is; {folder} is the folder on this computer the file is kept in.
+                tr(
+                    "This computer lets a file operation take at most {seconds} seconds (fs.fuse.default_request_timeout). Set it to 0 for longer uploads. The file is kept in {folder}.",
+                )
+                .replace("{seconds}", &seconds.to_string())
                     .replace("{folder}", &staging.kept_directory().display().to_string()),
             );
             Err(libc::EIO)
@@ -713,6 +738,8 @@ where
             log::warn!("upload of {name} took longer than {} minutes", UPLOAD_LIMIT.as_secs() / 60);
             crate::notify::notify_in_background(
                 tr("Not uploaded: {name}").replace("{name}", &name),
+                // Translators: The body under "Not uploaded: {name}" when the upload ran past Verso's own time limit.
+                // {folder} is the folder on this computer the file is kept in.
                 tr("The upload took too long. The file is kept in {folder}.")
                     .replace("{folder}", &staging.kept_directory().display().to_string()),
             );
@@ -1187,7 +1214,9 @@ where
             note_folder(&uploads.folders, &folder, FolderUploads::not_uploaded);
             let name = name.clone();
             self.spawn(async move {
-                crate::notify::notify_once_in_a_while("refused", &tr("Not uploaded: {name}").replace("{name}", &name), tr("Immich takes photos and videos only.")).await;
+                let summary = tr("Not uploaded: {name}").replace("{name}", &name);
+                // Translators: The body under "Not uploaded: {name}" when the copied file is not a photo or a video.
+                crate::notify::notify_once_in_a_while("refused", &summary, tr("Immich takes photos and videos only.")).await;
             });
             return reply.error(Errno::ENOTSUP);
         }

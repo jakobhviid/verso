@@ -135,9 +135,15 @@ impl View {
     /// The first line, as the Mac's menu has it.
     pub fn status_line(&self) -> String {
         match self.state {
+            // Translators: The first line of the top bar icon's menu, a status line, while the Immich server answers.
+            // {server} is its address, as photos.example.org.
             State::Online => tr("Connected to {server}").replace("{server}", &self.host()),
+            // Translators: The first line of the top bar icon's menu, a status line, while the Immich server cannot be
+            // reached. {server} is its address, as photos.example.org.
             State::Offline => tr("{server} is not reachable").replace("{server}", &self.host()),
             State::SignedOut => tr("Signed out of Immich").to_owned(),
+            // Translators: The first line of the top bar icon's menu, a status line, while Verso is signed in and first
+            // reaches the server. {server} is its address, as photos.example.org.
             State::Connecting => tr("Signed in to {server}").replace("{server}", &self.host()),
         }
     }
@@ -147,20 +153,29 @@ impl View {
         let mut lines = vec![Line::Text(self.status_line())];
         // What the icon's pause says: Verso's drive is on, and unmounted.
         if self.unmounted && self.mount_point.is_empty() {
+            // Translators: A status line in the top bar icon's menu while Verso Drive is switched on but unmounted.
             lines.push(Line::Text(tr("Verso Drive is unmounted").to_owned()));
         }
         if !self.server_version.is_empty() {
+            // Translators: A status line in the top bar icon's menu. {version} is the Immich server's version, as
+            // 2.3.1.
             lines.push(Line::Text(tr("Server version: Immich {version}").replace("{version}", &self.server_version)));
         }
         if !self.account.is_empty() {
+            // Translators: A status line in the top bar icon's menu. {account} is the Immich account's name or email
+            // address, as ana@example.org.
             lines.push(Line::Text(tr("Signed in as: {account}").replace("{account}", &self.account)));
         }
         // The service tries again by itself every few seconds; this is for not waiting.
         if self.state == State::Offline {
+            // Translators: An item in the top bar icon's menu while the server cannot be reached: try to reach it now
+            // rather than wait for the next try.
             lines.push(Line::Action(tr("Try Again Now").to_owned(), Action::TryAgain));
         }
         lines.push(Line::Separator);
         if self.gallery.is_some() {
+            // Translators: An item in the top bar icon's menu that opens the app's window. {app} is the app's name,
+            // Verso.
             lines.push(Line::Action(tr("Open {app}").replace("{app}", self.product.name), Action::OpenGallery));
         }
         if !self.mount_point.is_empty() {
@@ -170,11 +185,15 @@ impl View {
         // so nobody has to look for it in Preferences to have it back.
         if self.product.drive {
             if !self.mount_point.is_empty() {
+                // Translators: An item in the top bar icon's menu while Verso Drive is mounted.
                 lines.push(Line::Action(tr("Unmount Verso Drive").to_owned(), Action::Unmount));
             } else if self.unmounted {
+                // Translators: An item in the top bar icon's menu while Verso Drive is switched on but unmounted.
                 lines.push(Line::Action(tr("Mount Verso Drive").to_owned(), Action::Mount));
             }
         }
+        // Translators: A menu item that opens the Preferences window: in the top bar icon's menu, and in the main
+        // window's menu.
         lines.push(Line::Action(tr("Preferences…").to_owned(), Action::OpenSettings));
         // As the Mac's menu bar icon has it, for the installs that look for releases themselves.
         if self.checks_updates && self.update.is_none() {
@@ -182,16 +201,21 @@ impl View {
         }
         if let Some(release) = &self.update {
             lines.push(Line::Separator);
+            // Translators: An item in the top bar icon's menu when a newer version is out: opens its download page.
+            // {app} is the app's name, Verso; {version} the new version, as 0.78.0.
             let get = tr("Get {app} {version}…").replace("{app}", self.product.name).replace("{version}", &release.version);
             lines.push(Line::Action(get, Action::OpenUpdate));
         }
         lines.push(Line::Separator);
         if self.state == State::SignedOut {
             // Signed out already: the way back in is the window, which asks.
+            // Translators: An item in the top bar icon's menu while signed out: opens the app's window to sign in.
             lines.push(Line::Action(tr("Sign In…").to_owned(), Action::OpenGallery));
         } else {
             lines.push(Line::Action(tr("Sign Out…").to_owned(), Action::SignOut));
         }
+        // Translators: The last item in the top bar icon's menu: quits the app and its icon. {app} is the app's name,
+        // Verso.
         lines.push(Line::Action(tr("Quit {app}").replace("{app}", self.product.name), Action::Quit));
         lines
     }

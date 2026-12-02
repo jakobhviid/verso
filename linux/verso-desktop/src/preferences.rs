@@ -45,45 +45,87 @@ const fn section(key: &'static str, title: &'static str, subtitle: Option<&'stat
 /// another from the next login (ARCHITECTURE.md, "The app icon's designs on Linux"). Not in a Flatpak, which hides both
 /// settings: its launcher is the Flatpak's to export.
 pub const APP_ICON_GROUP: Group = Group {
+    // Translators: The heading of a group on the Appearance page of Preferences, where the app's icon is chosen.
     title: Some("App Icon"),
+    // Translators: The line under the App Icon heading in Preferences. "The dash" is GNOME's row of favourite apps.
     description: Some("Verso's icon in the app grid, the dash and its windows, one for the desktop's light style and one for its dark style. The app grid shows a new one from the next login."),
-    rows: &[row("app.icon", "Light Style", None), row("app.icon_dark", "Dark Style", None)],
+    rows: &[
+        // Translators: A row under App Icon in Preferences: the icon used while the desktop is in its light style.
+        row("app.icon", "Light Style", None),
+        // Translators: A row under App Icon in Preferences: the icon used while the desktop is in its dark style.
+        row("app.icon_dark", "Dark Style", None),
+    ],
     apps: false,
 };
 
 /// The drive's General page's groups, each on its own, so Verso's window can place them: the drive's own two on the
 /// drive's page, and Updates, which is all of Verso's, on Verso's General page.
 pub const DRIVE_GROUP: Group = Group {
+    // Translators: Drive: Verso Drive, the photo library as a drive in Files. The heading of the drive's settings in
+    // Preferences, the sidebar entry of its settings page, and the row on its Status page that says whether it is
+    // mounted.
     title: Some("Drive"),
     description: None,
     rows: &[
+        // Translators: A switch in Preferences, under Drive: mount the drive each time the user logs in.
         row("mount.at_login", "Mount at Login", None),
+        // Translators: Location: a row in Preferences, under Drive, showing the folder where the drive appears; also
+        // the title of a photo's place (where it was taken) in its details, in search and in a menu's section. If your
+        // language has no one word for both, prefer the word for a place.
         row("mount.path", "Location", None),
+        // Translators: A row in Preferences, under Drive: the name the drive has in the sidebar of Files.
         row("mount.name", "Name in the Sidebar", None),
-        row("mount.unmount_button", "Bookmark Instead of Drive", Some("GVfs leaves the drive out of Files' sidebar, and a bookmark takes its place: no unmount button, but a plain folder icon.")),
+        // Translators: A switch in Preferences, under Drive: list the drive in the sidebar of Files as a bookmark
+        // rather than as a drive.
+        row("mount.unmount_button", "Bookmark Instead of Drive",
+            // Translators: The line under the switch Bookmark Instead of Drive in Preferences. GVfs is the GNOME part
+            // that lists drives in the sidebar of Files: keep the name.
+            Some("GVfs leaves the drive out of Files' sidebar, and a bookmark takes its place: no unmount button, but a plain folder icon.")),
     ],
     apps: false,
 };
 pub const STORAGE_GROUP: Group = Group {
+    // Translators: Storage: the heading of the drive's cache and thumbnails in Preferences, and the title of a row
+    // giving how much space the account's photos take on the server (the account's profile and the server's
+    // Administration page).
     title: Some("Storage"),
     description: None,
     rows: &[
-        row("cache.limit", "Cache Size", Some("Opened originals are kept on this computer up to this size.")),
-        row("thumbnails.sharp", "Sharp Thumbnails", Some("Also download larger previews, for big icon sizes. Uses more data.")),
+        // Translators: A row in Preferences, under Storage: how much space the drive's cache may take on this computer.
+        row("cache.limit", "Cache Size",
+            // Translators: The line under Cache Size in Preferences. Originals are the photos' full files.
+            Some("Opened originals are kept on this computer up to this size.")),
+        // Translators: A switch in Preferences, under Storage: sharper thumbnails of the drive's photos in Files.
+        row("thumbnails.sharp", "Sharp Thumbnails",
+            // Translators: The line under Sharp Thumbnails in Preferences.
+            Some("Also download larger previews, for big icon sizes. Uses more data.")),
     ],
     apps: false,
 };
 pub const UPDATES_GROUP: Group = Group {
+    // Translators: The heading of the update check's switch on Verso's General page in Preferences.
     title: Some("Updates"),
     description: None,
-    rows: &[row("updates.check", "Check for Updates", Some("Tell me when a new version is out."))],
+    rows: &[
+        // Translators: Check for Updates: a switch in Preferences, under Updates, that has the app tell when a new
+        // version is out; also the item of Verso's top bar menu that looks for one now.
+        row("updates.check", "Check for Updates",
+            // Translators: The line under the switch Check for Updates in Preferences.
+            Some("Tell me when a new version is out.")),
+    ],
     apps: false,
 };
 /// The Immich web app's links, on Verso's Other Apps page.
 pub const WEB_APP_GROUP: Group = Group {
+    // Translators: The heading of a group on the Other Apps page of Preferences, about Immich's own app in the web
+    // browser.
     title: Some("Immich Web App"),
     description: None,
-    rows: &[row("web.links", "Open in Immich and Copy Immich Link", None)],
+    rows: &[
+        // Translators: A switch in Preferences, under Immich Web App, and a setting's description: whether the menus
+        // offer Open in Immich (opens an item in Immich's web app) and Copy Immich Link (copies its address).
+        row("web.links", "Open in Immich and Copy Immich Link", None),
+    ],
     apps: false,
 };
 
@@ -94,6 +136,8 @@ pub const PAGES: &[Page] = &[
     Page {
         pane: Pane::General,
         id: "general",
+        // Translators: General: the title of a page of Preferences with the general settings, its entry in the
+        // window's sidebar, and the heading of the general keyboard shortcuts.
         title: "General",
         icon: "preferences-system-symbolic",
         groups: &[DRIVE_GROUP, STORAGE_GROUP, UPDATES_GROUP],
@@ -101,27 +145,55 @@ pub const PAGES: &[Page] = &[
     Page {
         pane: Pane::Folders,
         id: "folders",
+        // Translators: Folders: the page of Preferences with the drive's folders (its entry in the sidebar), and the
+        // gallery's page of the folders the server keeps photos in (its sidebar entry and heading).
         title: "Folders",
         icon: "folder-symbolic",
         groups: &[
             Group {
+                // Translators: The heading of the drive's top folders (Photos, Albums, People...) on the Folders page
+                // of Preferences, each with a switch.
                 title: Some("Sections"),
+                // Translators: The line under the heading Sections on the Folders page of Preferences.
                 description: Some("The folders the drive shows, and how each splits its photos by date."),
                 rows: &[
-                    section("sections.photos", "Photos", Some("The timeline, by year and month"), ("grouping.photos", "Day Folders")),
+                    section("sections.photos", "Photos",
+                        // Translators: The line under the drive's Photos folder (its name stays in English) on the
+                        // Folders page of Preferences: it holds the timeline, in a folder for each year and month.
+                        Some("The timeline, by year and month"),
+                        // Translators: A row inside the drive's Photos folder in Preferences: whether the month folders
+                        // hold a folder for each day, with a choice of Never, From 500 Items or Always.
+                        ("grouping.photos", "Day Folders")),
+                    // Translators: A row inside each of the drive's folders (Albums, People, Places...) in Preferences:
+                    // whether each album's, person's or place's folder splits its photos into year and month folders,
+                    // with a choice of Never, From 500 Items or Always.
                     section("sections.albums", "Albums", None, ("grouping.albums", "Year and Month Folders")),
                     section("sections.people", "People", None, ("grouping.people", "Year and Month Folders")),
                     section("sections.places", "Places", None, ("grouping.places", "Year and Month Folders")),
                     section("sections.favorites", "Favorites", None, ("grouping.favorites", "Year and Month Folders")),
                     section("sections.archive", "Archive", None, ("grouping.archive", "Year and Month Folders")),
-                    section("uploads.enabled", "Upload", Some("What is copied into it is uploaded"), ("uploads.folders", "Folders Copied Into Upload")),
+                    section("uploads.enabled", "Upload",
+                        // Translators: The line under the drive's Upload folder (its name stays in English) on the
+                        // Folders page of Preferences: what is copied into the folder is uploaded to Immich.
+                        Some("What is copied into it is uploaded"),
+                        // Translators: A row inside the drive's Upload folder in Preferences (keep Upload in English):
+                        // what to do with folders copied into it, with a choice of Ask Each Time, Timeline Only or Make
+                        // Albums.
+                        ("uploads.folders", "Folders Copied Into Upload")),
                 ],
                 apps: false,
             },
             Group {
+                // Translators: The heading of the settings for how the drive names its folders and files, on the
+                // Folders page of Preferences.
                 title: Some("Names"),
                 description: None,
-                rows: &[row("albums.layout", "Album Folders", None), row("files.naming", "File Names", None)],
+                rows: &[
+                    // Translators: A row under Names in Preferences: how the drive names its album folders.
+                    row("albums.layout", "Album Folders", None),
+                    // Translators: A row under Names in Preferences: how the drive names its photo files.
+                    row("files.naming", "File Names", None),
+                ],
                 apps: false,
             },
         ],
@@ -129,6 +201,8 @@ pub const PAGES: &[Page] = &[
     Page {
         pane: Pane::OtherApps,
         id: "other-apps",
+        // Translators: Other Apps: the page of Preferences about other apps (other apps that show the library's photos,
+        // and Immich's web app), its entry in the sidebar.
         title: "Other Apps",
         icon: "send-to-symbolic",
         groups: &[
@@ -183,6 +257,8 @@ pub fn cache_size_label(size: &str) -> String {
     if settings::CACHE_SIZES.contains(&size) {
         bytes
     } else {
+        // Translators: A cache size set by hand in the settings file to one that Preferences does not offer, as the
+        // Cache Size row shows it. {size} is the size, as "12 GB".
         tr("Custom ({size})").replace("{size}", &bytes)
     }
 }
@@ -196,11 +272,15 @@ pub const PARTICIPANTS_PAGE: &str = "https://jakob.hviid.phd/immich-crosslink/pa
 
 /// What the switches and Forget of the apps that take part do, under their list.
 pub fn apps_description() -> &'static str {
+    // Translators: The line under the list of other apps in Preferences, Other Apps. Show in is the name of a menu
+    // (Show in…) that offers these apps; Forget is a button beside an app not found.
     tr("Apps that take part are found by themselves. Turn one off to leave it out of Show in. One not found stays listed for 30 days, so it stays off if it comes back; Forget removes it now.")
 }
 
 /// The title of the list of apps under Immich Crosslink's switch, in the user's language.
 pub fn apps_heading() -> &'static str {
+    // Translators: The heading of the list of other installed apps that show photos from the same Immich library (they
+    // take part in Immich Crosslink), on the Other Apps page of Preferences.
     tr("Apps That Take Part")
 }
 
@@ -211,11 +291,20 @@ pub fn caption(setting: &Setting) -> Option<&'static str> {
         return Some(tr(subtitle));
     }
     match setting.key {
+        // Translators: The line under the switch Open in Immich and Copy Immich Link, on the Other Apps page of
+        // Preferences.
         "web.links" => Some(tr("Open photos, albums, people and places in Immich's web app in your browser, or copy their address.")),
+        // Translators: The line under the switch Smart Albums on Verso's General page of Preferences.
         "smart_albums.enabled" => Some(tr("Searches saved under a name, shown among the albums and filled again each time one opens. They are kept on this computer, not on your Immich server, so Immich's own apps don't show them.")),
+        // Translators: The line under the switch Immich Crosslink (a name, kept in English) on the Other Apps page of
+        // Preferences: other apps that take part show items from Verso, and Verso shows what they send.
         "crosslink.enabled" => Some(tr("Show photos, albums, people and places in other apps that take part, and show what they send in Verso.")),
         // Verso's own participants (`participants`), on its Other Apps page.
+        // Translators: The line under the switch Verso Gallery (Verso's name among the other apps) on the Other Apps
+        // page of Preferences.
         "crosslink.gallery" => Some(tr("Other apps can show photos, albums, people and places in the gallery.")),
+        // Translators: The line under the switch Verso Drive on the Other Apps page of Preferences: other apps can show
+        // photos, albums, people and places in Files (GNOME's file manager).
         "crosslink.drive" => Some(tr("Other apps can show them in Files, while the drive is on.")),
         _ => None,
     }
@@ -252,14 +341,23 @@ pub fn title(setting: &Setting) -> &'static str {
         "crosslink.gallery" => return verso_linux::participants::GALLERY.name,
         "crosslink.drive" => return verso_linux::participants::DRIVE.name,
         // Verso's General, under Photo Grid.
+        // Translators: A switch on Verso's General page of Preferences, under Photos: a small mark on each photo in the
+        // grids that has tags.
         "grid.tags" => return tr("Show Tags on Photos"),
         // Verso's General, under Top Bar Icon.
+        // Translators: A row on the Appearance page of Preferences, under Top Bar Icon (Verso's icon in the desktop's
+        // top bar), choosing what a double click on the icon opens.
         "tray.double_click" => return tr("Double-Click Opens"),
+        // Translators: Colour: a switch on the Appearance page of Preferences that draws Verso's top bar icon in
+        // colour; one of two toggles for the lens drawn on the app icon, Colour or Graphite; and the title of a tag's
+        // colour where a tag is edited.
         "tray.colour" => return tr("Colour"),
         // Verso's General, under App Icon (`APP_ICON_GROUP`).
         "app.icon" => return tr("Light Style"),
         "app.icon_dark" => return tr("Dark Style"),
         // Verso's General, under Albums.
+        // Translators: Smart Albums: searches saved under a name that show among the albums. A switch on Verso's
+        // General page of Preferences, a switch on the welcome pages, and the heading of their row on the Albums page.
         "smart_albums.enabled" => return tr("Smart Albums"),
         _ => {}
     }
@@ -384,6 +482,10 @@ pub fn change(key: &str, value: &str) -> Result<bool, String> {
     // The top bar icon's settings are read as they are needed, without a restart; its colour is drawn again at once.
     // Smart albums are the window's alone: it shows them or not as its albums page next shows.
     if key == "smart_albums.enabled" {
+        return Ok(false);
+    }
+    // The language takes a start of the window and the service, which the Language row asks for itself.
+    if key == "app.language" {
         return Ok(false);
     }
     if key.starts_with("tray.") {

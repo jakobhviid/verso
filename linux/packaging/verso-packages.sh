@@ -137,7 +137,9 @@ inside() {
     mkdir -p "$root/usr/lib/systemd/user" "$root/usr/share/applications"
     sed 's|@BINDIR@|/usr/bin|' linux/packaging/systemd/verso.service.in > "$root/usr/lib/systemd/user/verso.service"
     grep -qx 'ExecStart=/usr/bin/verso-service daemon' "$root/usr/lib/systemd/user/verso.service"
-    sed 's|@BINDIR@|/usr/bin|' linux/packaging/desktop/dev.hviid.Verso.desktop.in > "$root/usr/share/applications/dev.hviid.Verso.desktop"
+    # Its description and keywords in every language.
+    python3 po/i18n.py desktop linux/packaging/desktop/dev.hviid.Verso.desktop.in "$root/usr/share/applications/dev.hviid.Verso.desktop"
+    sed -i 's|@BINDIR@|/usr/bin|' "$root/usr/share/applications/dev.hviid.Verso.desktop"
     grep -qx 'Exec=/usr/bin/verso %u' "$root/usr/share/applications/dev.hviid.Verso.desktop"
     # The icon theme's icons, and the app's own, with the app icon's 27 other looks, in /usr/share/verso/icons.
     linux/packaging/icons.sh "$root/usr/share/icons/hicolor" "$root/usr/share/verso/icons"

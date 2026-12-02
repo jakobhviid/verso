@@ -7,7 +7,7 @@ use std::cell::RefCell;
 use adw::prelude::*;
 use immich_api::TimelineScope;
 use verso_desktop::library::Source;
-use verso_linux::i18n::tr;
+use verso_linux::i18n::{tr, tr_n};
 
 use crate::grid::Grid;
 use crate::window::Window;
@@ -40,8 +40,7 @@ pub fn pick_photos(window: &Window, title: &str, add: &str, chosen: impl Fn(Vec<
         if let Some(heading) = weak_heading.upgrade() {
             heading.set_subtitle(&match count {
                 0 => tr("Select Items").to_owned(),
-                1 => tr("1 Selected").to_owned(),
-                count => tr("{count} Selected").replace("{count}", &count.to_string()),
+                count => tr_n("{count} Selected", "{count} Selected", count as u64).replace("{count}", &count.to_string()),
             });
         }
         if let Some(adding) = weak_adding.upgrade() {

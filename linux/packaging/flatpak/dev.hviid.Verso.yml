@@ -65,7 +65,8 @@ modules:
       # The service's, the top bar's and Preferences' texts in the person's language, in /app/share/locale.
       - python3 po/i18n.py mo /app/share/locale
       - install -Dm755 target/release/verso-service /app/bin/verso-service
-      - install -Dm644 linux/packaging/flatpak/dev.hviid.Verso.desktop /app/share/applications/dev.hviid.Verso.desktop
+      # The launcher entry, its description and keywords in every language.
+      - python3 po/i18n.py desktop linux/packaging/flatpak/dev.hviid.Verso.desktop /app/share/applications/dev.hviid.Verso.desktop
       - |
         for size in 16 32 64 128 256 512; do
           install -Dm644 linux/packaging/icons/hicolor/$size/dev.hviid.Verso.png /app/share/icons/hicolor/${size}x${size}/apps/dev.hviid.Verso.png

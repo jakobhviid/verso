@@ -113,7 +113,10 @@ pub async fn follow(check: Check, running: &'static str, connection: Option<zbus
         let newer = check().await.filter(|release| is_newer(&release.version, running));
         if newer.is_none() && asked {
             crate::notify::notify_in_background(
+                // Translators: The heading of a desktop notification after Check for Updates in the top bar icon's
+                // menu found nothing newer. {app} is the app's name, Verso.
                 tr("{app} is up to date").replace("{app}", verso_core::product::current().name),
+                // Translators: The body under "{app} is up to date". {version} is the version running, as 0.78.0.
                 tr("{version} is the newest version.").replace("{version}", running),
             );
         }
@@ -125,7 +128,13 @@ pub async fn follow(check: Check, running: &'static str, connection: Option<zbus
             let already = std::fs::read_to_string(&told).ok().is_some_and(|version| version.trim() == release.version);
             if !already {
                 crate::notify::notify_in_background(
-                    tr("{app} {version} is available").replace("{app}", verso_core::product::current().name).replace("{version}", &release.version),
+                    // Translators: The heading of a desktop notification when a newer version of the app is out.
+                    // {app} is the app's name, Verso; {version} the new version, as 0.78.0.
+                    tr("{app} {version} is available")
+                        .replace("{app}", verso_core::product::current().name)
+                        .replace("{version}", &release.version),
+                    // Translators: The body under "{app} {version} is available": where to download it. The web
+                    // address stays as it is.
                     tr("Get it from jakob.hviid.phd/verso.").to_owned(),
                 );
                 if let Some(folder) = told.parent() {

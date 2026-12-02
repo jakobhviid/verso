@@ -29,6 +29,7 @@ mod links_page;
 mod map;
 mod map_style;
 mod memories;
+mod language;
 mod mcp;
 mod menu_actions;
 mod motion;
@@ -57,7 +58,7 @@ mod window;
 
 use adw::prelude::*;
 use gtk::{gdk, gio, glib};
-use verso_linux::i18n::tr;
+use verso_linux::i18n::{to_translate, tr};
 
 pub const APP_ID: &str = "dev.hviid.Verso";
 
@@ -67,9 +68,11 @@ pub fn drive_on() -> bool {
 }
 
 /// The non-affiliation notice (SPEC.md).
-pub const NOTICE: &str = "Verso is an independent, unofficial project. It is not affiliated with, endorsed by, or \
+// Translators: The notice that Verso is not part of the Immich project, in the About window under the app's one-line
+// description. "Immich" and "FUTO" are names and stay as they are.
+pub const NOTICE: &str = to_translate("Verso is an independent, unofficial project. It is not affiliated with, endorsed by, or \
                           sponsored by the Immich project or FUTO. “Immich” is used only to describe the server this \
-                          software works with, and remains the mark of its owner.";
+                          software works with, and remains the mark of its owner.");
 
 fn main() -> glib::ExitCode {
     if std::env::args().nth(1).as_deref() == Some("--probe") {
@@ -79,6 +82,8 @@ fn main() -> glib::ExitCode {
     // installed: a Flatpak, without what its sandbox cannot reach; an AppImage; the rpm or the deb, with the look for a
     // newer release in Preferences; or the tarball (verso_linux::installed).
     verso_core::product::set(verso_linux::installed::product());
+    // The language chosen in Preferences, and the catalogs' place for GTK, before GTK starts and a text is looked up.
+    language::prepare();
     // The stdio server an AI agent starts, between it and the window's MCP socket (`mcp`); no window of its own.
     if std::env::args().nth(1).as_deref() == Some("--mcp") {
         return mcp::pump();
@@ -167,34 +172,60 @@ fn show_app_icon(dark: bool) {
 
 /// The app's keyboard shortcuts: its action, what it does, and its keys. The dialog lists exactly these.
 pub const SHORTCUTS: &[(&str, &str, &[&str])] = &[
-    ("app.new-window", "New Window", &["<Control>n"]),
-    ("win.search", "Search", &["<Control>f"]),
-    ("win.refresh", "Refresh", &["<Control>r", "F5"]),
-    ("win.import", "Import", &["<Control><Shift>i"]),
-    ("win.toggle-info", "Show or Hide Info", &["<Control>i"]),
-    ("win.zoom-in", "Bigger Thumbnails", &["<Control>plus", "<Control>equal", "<Control>KP_Add"]),
-    ("win.zoom-out", "Smaller Thumbnails", &["<Control>minus", "<Control>KP_Subtract"]),
-    ("win.new-album", "New Album", &["<Control><Alt>n"]),
-    ("app.preferences", "Preferences", &["<Control>comma"]),
-    ("app.shortcuts", "Keyboard Shortcuts", &["<Control>question"]),
-    ("app.quit", "Quit", &["<Control>q"]),
+    // Translators: An action in the Keyboard Shortcuts dialog, beside its keys: opens another window.
+    ("app.new-window", to_translate("New Window"), &["<Control>n"]),
+    // Translators: Search: an action in the Keyboard Shortcuts dialog, the search page's title, and the placeholder
+    // and tooltip of the search fields and buttons. Title case, short.
+    ("win.search", to_translate("Search"), &["<Control>f"]),
+    ("win.refresh", to_translate("Refresh"), &["<Control>r", "F5"]),
+    // Translators: Import: an action in the Keyboard Shortcuts dialog that imports files from this computer into
+    // Immich, and the heading of the import panel. Title case, short.
+    ("win.import", to_translate("Import"), &["<Control><Shift>i"]),
+    // Translators: An action in the Keyboard Shortcuts dialog, beside its keys: shows or hides the side panel with a photo's details.
+    ("win.toggle-info", to_translate("Show or Hide Info"), &["<Control>i"]),
+    ("win.zoom-in", to_translate("Bigger Thumbnails"), &["<Control>plus", "<Control>equal", "<Control>KP_Add"]),
+    ("win.zoom-out", to_translate("Smaller Thumbnails"), &["<Control>minus", "<Control>KP_Subtract"]),
+    // Translators: New Album: an action in the Keyboard Shortcuts dialog, a tooltip on the Albums page's add button,
+    // and the heading of the dialog that names a new album. Title case.
+    ("win.new-album", to_translate("New Album"), &["<Control><Alt>n"]),
+    ("app.preferences", to_translate("Preferences"), &["<Control>comma"]),
+    // Translators: An action in the Keyboard Shortcuts dialog, beside its keys: opens this dialog, which has the same title.
+    ("app.shortcuts", to_translate("Keyboard Shortcuts"), &["<Control>question"]),
+    // Translators: An action in the Keyboard Shortcuts dialog, beside its keys: quits the app. Title case, short.
+    ("app.quit", to_translate("Quit"), &["<Control>q"]),
 ];
 
 /// Keys that work in the grid and the viewer, listed in the dialog beside the app's own.
 const VIEW_KEYS: &[(&str, &str)] = &[
-    ("Select All", "<Control>a"),
-    ("Move Between Photos", "Left Right Up Down"),
-    ("Extend the Selection", "<Shift>Left <Shift>Right"),
-    ("Open the Photo", "Return"),
-    ("Move to Trash (in Recently Deleted's grid: Delete Forever, after asking)", "Delete"),
-    ("Open the Ringed Photo, or Add It to the Selection While Selecting", "space"),
-    ("Favorite", "period"),
-    ("Info", "<Control>i"),
-    ("Previous or Next Photo in the Viewer", "Left Right"),
-    ("The Photo's Details, or Back to the Photo, in the Viewer", "Down Up"),
-    ("Zoom the Photo", "plus minus 0"),
-    ("Back", "Escape"),
-    ("Back From a Photo, or Play and Pause a Video, in the Viewer", "space"),
+    (to_translate("Select All"), "<Control>a"),
+    // Translators: An action in the Keyboard Shortcuts dialog, beside its keys: the arrow keys move between photos in the grid.
+    (to_translate("Move Between Photos"), "Left Right Up Down"),
+    // Translators: An action in the Keyboard Shortcuts dialog, beside its keys: Shift with an arrow key selects more photos.
+    (to_translate("Extend the Selection"), "<Shift>Left <Shift>Right"),
+    // Translators: An action in the Keyboard Shortcuts dialog, beside its keys: opens the photo in the grid that has the keyboard's ring around it.
+    (to_translate("Open the Photo"), "Return"),
+    // Translators: An action in the Keyboard Shortcuts dialog, beside its keys: the Delete key moves photos to the trash; on the Recently
+    // Deleted page it deletes them for good, after asking. "Recently Deleted" and "Delete Forever" name a page and a
+    // button.
+    (to_translate("Move to Trash (in Recently Deleted's grid: Delete Forever, after asking)"), "Delete"),
+    // Translators: An action in the Keyboard Shortcuts dialog, beside its keys: the space bar opens the photo with the keyboard's ring
+    // around it, or, while photos are being selected, selects it too.
+    (to_translate("Open the Ringed Photo, or Add It to the Selection While Selecting"), "space"),
+    (to_translate("Favorite"), "period"),
+    (to_translate("Info"), "<Control>i"),
+    // Translators: An action in the Keyboard Shortcuts dialog, beside its keys: the left and right arrows go to the photo before or after
+    // while one photo fills the window.
+    (to_translate("Previous or Next Photo in the Viewer"), "Left Right"),
+    // Translators: An action in the Keyboard Shortcuts dialog, beside its keys: the down arrow shows the photo's details under it, and the
+    // up arrow goes back to the photo, while one photo fills the window.
+    (to_translate("The Photo's Details, or Back to the Photo, in the Viewer"), "Down Up"),
+    // Translators: An action in the Keyboard Shortcuts dialog, beside its keys: plus, minus and 0 zoom the photo in, out and back.
+    (to_translate("Zoom the Photo"), "plus minus 0"),
+    // Translators: An action in the Keyboard Shortcuts dialog, beside its keys: Escape goes back to the page before. Title case, short.
+    (to_translate("Back"), "Escape"),
+    // Translators: An action in the Keyboard Shortcuts dialog, beside its keys: the space bar goes back from a photo to the grid, or plays
+    // and pauses a video, while one fills the window.
+    (to_translate("Back From a Photo, or Play and Pause a Video, in the Viewer"), "space"),
 ];
 
 fn show_shortcuts(application: &adw::Application) {
@@ -222,20 +253,35 @@ fn show_about(application: &adw::Application) {
         .application_icon(app_icon_name())
         .developer_name("Jakob Hviid")
         .version(verso_core::product::VERSION)
-        .comments(format!("{}\n\n{}", tr("Your Immich photos and videos, on your desktop."), tr(NOTICE)))
+        .comments(format!(
+            "{}\n\n{}",
+            // Translators: The app's one-line description in its About window, under its name.
+            tr("Your Immich photos and videos, on your desktop."),
+            tr(NOTICE)
+        ))
         .license_type(gtk::License::MitX11)
         .build();
     about.add_credit_section(
+        // Translators: The heading of a credits section in the About window, over the people who made Immich Gallery,
+        // the Mac app Verso on the Mac starts from. "Immich Gallery" is a name and stays as it is.
         Some(tr("Immich Gallery for the Mac")),
         &["Alessandro Craciun https://github.com/IGOLz/ImmichGallery", "Jakob Hviid https://github.com/jakobhviid"],
     );
+    // Translators: The heading of a credits section in the About window, over the app Verso Drive comes from.
     about.add_credit_section(Some(tr("The Drive")), &["Immich Mount https://jakob.hviid.phd/immich-mount/"]);
+    // Translators: The heading of a credits section in the About window, over the project Verso's code that talks to
+    // the Immich server comes from.
     about.add_credit_section(Some(tr("The Immich API Layer")), &["immich-rs https://github.com/boul2gom/immich-rs"]);
+    // Translators: The heading of a credits section in the About window, over the method that draws the blurred
+    // pictures shown while photos load.
     about.add_credit_section(Some(tr("Placeholders")), &["ThumbHash by Evan Wallace https://evanw.github.io/thumbhash/"]);
     about.add_legal_section(
+        // Translators: The heading of a section of the About window's Legal page that says how AI was used to make
+        // the app.
         tr("AI Disclosure"),
         None,
         gtk::License::Custom,
+        // Translators: The text of the About window's AI Disclosure section.
         Some(tr("Parts of this project were written with the assistance of AI coding agents. All changes are reviewed by the maintainer.")),
     );
     // Its icon follows the style while it is open.

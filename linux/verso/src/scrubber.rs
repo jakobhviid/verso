@@ -75,7 +75,14 @@ mod imp {
             }
             let label_height = widget.create_pango_layout(Some("2000")).pixel_size().1 as f32;
             for mark in rail.year_marks(f64::from(super::span(height)), f64::from(label_height + 2.0)) {
-                let label = if mark.now { tr("Now").to_owned() } else { mark.year.to_string() };
+                let label = if mark.now {
+                    // Translators: The label at the newest end of the date scroller beside a photo grid (its top, or
+                    // its foot when the newest photos are at the bottom), where the other marks are years ("2023").
+                    // One short word.
+                    tr("Now").to_owned()
+                } else {
+                    mark.year.to_string()
+                };
                 let layout = widget.create_pango_layout(Some(&label));
                 let (text_width, text_height) = layout.pixel_size();
                 let y = super::strip_y(height, mark.fraction);
