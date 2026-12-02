@@ -23,6 +23,12 @@ public func tr(_ text: String, _ values: KeyValuePairs<String, any CustomStringC
     Translation.fill(Translation.look(text, context: context), values)
 }
 
+/// A text marked for translation where it is written rather than here, as the core's tables of titles are (the
+/// settings' descriptions and choices, which po/i18n.py reads from the Rust): looked up where it shows.
+public func tr(marked text: String) -> String {
+    Translation.look(text, context: nil)
+}
+
 /// A text with a count in it, in the form the person's language gives `count`: `one` and `other` are English's, and
 /// `{count}` is filled in with the count as the person's locale writes numbers, along with `values`.
 public func tr(one: String, other: String, count: Int, _ values: KeyValuePairs<String, any CustomStringConvertible> = [:],
@@ -74,6 +80,18 @@ public enum Translation {
             if let newValue { UserDefaults.standard.set([newValue], forKey: "AppleLanguages") }
             else { UserDefaults.standard.removeObject(forKey: "AppleLanguages") }
         }
+    }
+
+    /// The language Verso's texts are in as it runs, which it took when it started.
+    public static var current: String {
+        Bundle.main.preferredLocalizations.first ?? "en"
+    }
+
+    /// The language Verso's texts are in when it follows the system's: the first of the system's languages it has.
+    public static var system: String {
+        let preferred = UserDefaults.standard.persistentDomain(forName: UserDefaults.globalDomain)?["AppleLanguages"]
+            as? [String] ?? Locale.preferredLanguages
+        return Bundle.preferredLocalizations(from: languages, forPreferences: preferred).first ?? "en"
     }
 
     /// A language's name in that language (Dansk, Deutsch), as a list of languages shows each.

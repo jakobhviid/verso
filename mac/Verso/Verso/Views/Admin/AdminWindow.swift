@@ -56,14 +56,14 @@ private struct AdminView: View {
                 NavigationSplitView {
                     List(selection: $model.section) {
                         ForEach(AdminModel.Section.allCases.filter { !model.unavailable.contains($0) }) { section in
-                            Label(String(localized: section.title), systemImage: section.icon).tag(section)
+                            Label(section.title, systemImage: section.icon).tag(section)
                         }
                     }
                     .navigationTitle("Administration")
                     .disabled(model.busy)
                 } detail: {
                     detail
-                        .navigationTitle(String(localized: model.section.title))
+                        .navigationTitle(model.section.title)
                         .toolbar {
                             if model.busy { ProgressView().controlSize(.small) }
                             Button("Refresh", systemImage: "arrow.clockwise") { Task { await model.refresh() } }

@@ -150,5 +150,6 @@ final class MacIntegrationLifecycle: NSObject, NSApplicationDelegate {
         MacQuickLook.shared.dismiss()
         MacTransferCache.prune()
         LockedFolderMedia.sweep()
+        MainActor.assumeIsolated { VersoRestart.openAgainIfRequested() } // Settings, General, Language
     }
 }

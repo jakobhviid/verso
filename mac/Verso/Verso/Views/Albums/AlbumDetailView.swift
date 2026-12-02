@@ -22,7 +22,8 @@ struct AlbumDetailView: View {
     var body: some View {
         Group {
             if removed {
-                ContentUnavailableView("Album Closed", systemImage: "rectangle.stack")
+                ContentUnavailableView(tr("Album Closed", comment: "Shown on an album's page for a moment after the album was deleted or left, before the page goes."),
+                                       systemImage: "rectangle.stack")
             } else if let album {
                 VStack(spacing: 0) {
                     HStack(spacing: 0) {
@@ -46,8 +47,11 @@ struct AlbumDetailView: View {
                 }
 
             } else if let error {
-                ContentUnavailableView { Label("Couldn't Load Album", systemImage: "rectangle.stack.badge.minus") }
-                description: { Text(error) } actions: { Button("Try Again") { Task { await load() } } }
+                ContentUnavailableView {
+                    Label(tr("Couldn't Load Album", comment: "The title shown on an album's page when the album could not be loaded from the server; the reason is shown under it."),
+                          systemImage: "rectangle.stack.badge.minus")
+                }
+                description: { Text(error) } actions: { Button(tr("Try Again", comment: "A button that tries a failed action again.")) { Task { await load() } } }
                 .pageToolbar("albumError")
             } else { ProgressView().pageToolbar("albumLoading") }
         }
@@ -63,7 +67,7 @@ struct AlbumDetailView: View {
         }
         .sheet(isPresented: $editing) {
             if let album {
-                AlbumNameSheet(title: "Edit Album", name: album.albumName, description: album.description ?? "") { name, description in
+                AlbumNameSheet(title: tr("Edit Album", comment: "The title of the sheet that changes an album's name and description."), name: album.albumName, description: album.description ?? "") { name, description in
                     self.album = try await session.client.updateAlbum(id, AlbumUpdate(albumName: name, description: description))
                     session.albumActions.details[id] = self.album
                     await session.reloadAlbums()
@@ -73,7 +77,8 @@ struct AlbumDetailView: View {
         .sheet(isPresented: $adding) {
             // The album's own photos are not listed in its details, so the picker dims none; adding one already
             // there is no failure.
-            PhotoPicker(title: String(localized: "Add Photos to “\(album?.albumName ?? "")”")) { ids in
+            PhotoPicker(title: tr("Add Photos to “{name}”", ["name": album?.albumName ?? ""],
+                                  comment: "The title of the sheet that picks photos from the library to add to an album; {name} is the album's name.")) { ids in
                 try await session.client.changeAlbumAssets(id, ids: ids)
                 session.invalidateAlbumGrid(id)
                 session.albumActions.revisions[id, default: 0] += 1
@@ -83,14 +88,17 @@ struct AlbumDetailView: View {
         .sheet(item: $sharing, onDismiss: { Task { await load() } }) { request in
             if let album { AlbumSharingSheet(album: album, page: request.page) }
         }
-        .confirmationDialog("Delete Album?", isPresented: $deleting, titleVisibility: .visible) {
-            Button("Delete Album", role: .destructive) { closeAlbum(leaving: false) }
-        } message: { Text("The album will be deleted for everyone. Its photos and videos stay in the library.") }
-        .confirmationDialog("Leave Album?", isPresented: $leaving, titleVisibility: .visible) {
-            Button("Leave Album", role: .destructive) { closeAlbum(leaving: true) }
-        } message: { Text("You will lose access to this album until the owner invites you again.") }
-        .alert("Album Error", isPresented: Binding(get: { album != nil && error != nil }, set: { if !$0 { error = nil } })) {
-            Button("OK") { error = nil }
+        .confirmationDialog(tr("Delete Album?", comment: "The title of the confirmation that asks before deleting the album whose page is shown."),
+                            isPresented: $deleting, titleVisibility: .visible) {
+            Button(tr("Delete Album", comment: "The button in the confirmation that deletes the album for everyone."), role: .destructive) { closeAlbum(leaving: false) }
+        } message: { Text(tr("The album will be deleted for everyone. Its photos and videos stay in the library.", comment: "The message of the confirmation that asks before deleting an album.")) }
+        .confirmationDialog(tr("Leave Album?", comment: "The title of the confirmation that asks before leaving an album another person shared with you."),
+                            isPresented: $leaving, titleVisibility: .visible) {
+            Button(tr("Leave Album", comment: "The button in the confirmation that leaves an album another person shared with you."), role: .destructive) { closeAlbum(leaving: true) }
+        } message: { Text(tr("You will lose access to this album until the owner invites you again.", comment: "The message of the confirmation that asks before leaving a shared album.")) }
+        .alert(tr("Album Error", comment: "The title of the message shown when a change to an album failed on the server; the message under it says why."),
+               isPresented: Binding(get: { album != nil && error != nil }, set: { if !$0 { error = nil } })) {
+            Button(tr("OK", comment: "A button that closes a message once it is read.")) { error = nil }
         } message: { Text(error ?? "") }
     }
 
@@ -101,22 +109,24 @@ struct AlbumDetailView: View {
         let isOwner = album.isOwner(session.user?.id)
         let isMember = album.albumUsers?.contains(where: { $0.id == session.user?.id }) == true
         return Menu {
-            Button("Download Album as ZIP…") { AssetsDownloader.start(album: album.id, session: session) }
+            Button(tr("Download Album as ZIP…", comment: "The menu item that downloads every photo and video of the album to this Mac as one ZIP file.")) {
+                AssetsDownloader.start(album: album.id, session: session)
+            }
             if isOwner, album.isActivityEnabled != nil {
-                Toggle("Comments and Likes", isOn: Binding(get: { album.isActivityEnabled == true },
+                Toggle(tr("Comments and Likes", comment: "The menu item, with a check mark, that lets the people an album is shared with comment on it and like it (Immich's activity)."), isOn: Binding(get: { album.isActivityEnabled == true },
                                                            set: { update(AlbumUpdate(isActivityEnabled: $0)) }))
             }
             if isOwner || isMember {
                 Divider()
                 if isOwner {
-                    Button("Delete Album…", role: .destructive) { deleting = true }
+                    Button(tr("Delete Album…", comment: "The menu item that asks, then deletes the album for everyone; its photos stay in the library."), role: .destructive) { deleting = true }
                 } else {
-                    Button("Leave Album…", role: .destructive) { leaving = true }
+                    Button(tr("Leave Album…", comment: "The menu item that asks, then leaves an album another person shared with you."), role: .destructive) { leaving = true }
                 }
             }
-        } label: { Label("Album", systemImage: "rectangle.stack") }
+        } label: { Label(tr("Album", comment: "The name and tooltip of the toolbar menu with an album's actions (download, comments, delete), on the album's page."), systemImage: "rectangle.stack") }
         .menuIndicator(.hidden)
-        .help("Album")
+        .help(tr("Album", comment: "The name and tooltip of the toolbar menu with an album's actions (download, comments, delete), on the album's page."))
     }
 
     /// The album's own top bar items, after the zoom in a box of their own: its order, its comments shown or not, and
@@ -130,9 +140,12 @@ struct AlbumDetailView: View {
             sortMenu(album, isOwner: isOwner)
             if comments {
                 Toggle(isOn: $showActivity.animation(.smooth(duration: 0.3))) {
-                    Label("Comments", systemImage: "bubble.left.and.bubble.right")
+                    Label(tr("Comments", comment: "The name of the toolbar button that shows or hides the panel of a shared album's comments and likes."),
+                          systemImage: "bubble.left.and.bubble.right")
                 }
-                .help(showActivity ? "Hide Comments" : "Show Comments")
+                .help(showActivity
+                      ? tr("Hide Comments", comment: "The tooltip of the toolbar button that hides the panel of a shared album's comments and likes.")
+                      : tr("Show Comments", comment: "The tooltip of the toolbar button that shows the panel of a shared album's comments and likes."))
             }
             albumMenu(album)
         }))
@@ -155,15 +168,15 @@ struct AlbumDetailView: View {
             }
         }
         return Menu {
-            Picker("Sort", selection: order) {
-                Text("Newest First").tag(AlbumOrders.newestFirst)
-                Text("Oldest First").tag(AlbumOrders.oldestFirst)
+            Picker(tr("Sort", comment: "The name of the toolbar menu that chooses the order of the photos on a page."), selection: order) {
+                Text(tr("Newest First", comment: "A choice in the Sort menu: the newest photos first.")).tag(AlbumOrders.newestFirst)
+                Text(tr("Oldest First", comment: "A choice in the Sort menu: the oldest photos first.")).tag(AlbumOrders.oldestFirst)
             }
             .pickerStyle(.inline)
             .labelsHidden()
-        } label: { Label("Sort", systemImage: "arrow.up.arrow.down") }
+        } label: { Label(tr("Sort", comment: "The name of the toolbar menu that chooses the order of the photos on a page."), systemImage: "arrow.up.arrow.down") }
         .menuIndicator(.hidden)
-        .help("Sort Photos")
+        .help(tr("Sort Photos", comment: "The tooltip of the toolbar menu that chooses the order of the photos on a page."))
     }
 
     /// What the album is, and under it a row of its statuses and actions (DESIGN.md, "The apps' interfaces"): how far it
@@ -175,16 +188,18 @@ struct AlbumDetailView: View {
             headerText(album)
             HStack(spacing: 4) {
                 Button { sharing = SharingRequest(page: nil) } label: { SharingReachLabel(reach: reach(album)) }
-                    .help("Share…")
+                    .help(tr("Share…", comment: "A menu item or button that opens the system's sharing menu for what is chosen."))
                 members(album, isOwner: isOwner)
                 Divider().frame(height: 18).padding(.horizontal, 8)
                 if album.canEdit(session.user?.id) {
-                    Button { adding = true } label: { Label("Add Photos", systemImage: "photo.badge.plus") }
-                        .help("Add Photos…")
+                    Button { adding = true } label: {
+                        Label(tr("Add Photos", comment: "The button in an album's header that opens a sheet to pick photos from the library to add to the album."), systemImage: "photo.badge.plus")
+                    }
+                    .help(tr("Add Photos…", comment: "The tooltip of the button in an album's header that opens a sheet to pick photos from the library to add to the album."))
                 }
                 if isOwner {
-                    Button { editing = true } label: { Label("Edit", systemImage: "pencil") }
-                        .help("Edit the album's name and description")
+                    Button { editing = true } label: { Label(tr("Edit", comment: "A button or menu item that starts editing the item it belongs to."), systemImage: "pencil") }
+                        .help(tr("Edit the album's name and description", comment: "The tooltip of the Edit button in an album's header."))
                 }
             }
             .buttonStyle(.headerStatus)
@@ -202,11 +217,12 @@ struct AlbumDetailView: View {
             Text(verbatim: album.albumName)
                 .font(.largeTitle.bold())
             HStack(spacing: 6) {
-                Text("\(album.assetCount) items")
+                Text(tr(one: "{count} item", other: "{count} items", count: album.assetCount,
+                        comment: "How many photos and videos an album holds, on its card or in a list of albums."))
                 if let start = album.startDate.flatMap(ImmichDate.parse) {
                     Text(verbatim: "·")
                     Text(start, style: .date)
-                    if let end = album.endDate.flatMap(ImmichDate.parse), end != start { Text("–"); Text(end, style: .date) }
+                    if let end = album.endDate.flatMap(ImmichDate.parse), end != start { Text(verbatim: "–"); Text(end, style: .date) }
                 }
             }
             .font(.callout).foregroundStyle(.secondary)
@@ -225,7 +241,9 @@ struct AlbumDetailView: View {
         return HStack(spacing: 6) {
             ForEach([owner].compactMap { $0 } + others) { user in
                 UserAvatar(user: user, size: 26)
-                    .help(user.id == owner?.id ? Text("\(user.name) (owner)") : Text(verbatim: user.name))
+                    .help(user.id == owner?.id
+                          ? Text(tr("{name} (owner)", ["name": user.name], comment: "The tooltip of the album owner's picture in an album's header; {name} is the owner's name."))
+                          : Text(verbatim: user.name))
                     .accessibilityLabel(Text(verbatim: user.name))
             }
             if isOwner {
@@ -235,8 +253,8 @@ struct AlbumDetailView: View {
                         .background(.quaternary, in: Circle())
                 }
                 .buttonStyle(.plain)
-                .help("Share with People…")
-                .accessibilityLabel("Share with People…")
+                .help(tr("Share with People…", comment: "The tooltip and spoken name of the plus button beside an album's members, which opens the sheet to share the album with other people on the server."))
+                .accessibilityLabel(tr("Share with People…", comment: "The tooltip and spoken name of the plus button beside an album's members, which opens the sheet to share the album with other people on the server."))
             }
         }
         .padding(.top, 2)

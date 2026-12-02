@@ -25,60 +25,60 @@ enum WidgetDefaults {
 }
 
 struct AlbumWidgetIntent: PhotoSourceIntent {
-    static let title: LocalizedStringResource = "Album"
-    static let description = IntentDescription("Choose the album to show.")
+    static let title: LocalizedStringResource = LocalizedStringResource("Album", table: "Verso", comment: "In the widget's settings, when the widget is edited: the choice, or the setting, of one album whose photos the widget shows.")
+    static let description = IntentDescription(LocalizedStringResource("Choose the album to show.", table: "Verso", comment: "The line under the album widget's settings, when the widget is edited."))
     static let isDiscoverable = false
-    @Parameter(title: "Album") var album: WidgetAlbum?
+    @Parameter(title: LocalizedStringResource("Album", table: "Verso", comment: "In the widget's settings, when the widget is edited: the choice, or the setting, of one album whose photos the widget shows.")) var album: WidgetAlbum?
     var feedSource: WidgetFeed.Source? { WidgetDefaults.album(album) }
 }
 
 struct PersonWidgetIntent: PhotoSourceIntent {
-    static let title: LocalizedStringResource = "Person"
-    static let description = IntentDescription("Choose the person or pet to show.")
+    static let title: LocalizedStringResource = LocalizedStringResource("Person", table: "Verso", comment: "In the widget's settings, when the widget is edited: the choice, or the setting, of one person or pet whose photos the widget shows.")
+    static let description = IntentDescription(LocalizedStringResource("Choose the person or pet to show.", table: "Verso", comment: "The line under the person widget's settings, when the widget is edited."))
     static let isDiscoverable = false
-    @Parameter(title: "Person") var person: WidgetPerson?
+    @Parameter(title: LocalizedStringResource("Person", table: "Verso", comment: "In the widget's settings, when the widget is edited: the choice, or the setting, of one person or pet whose photos the widget shows.")) var person: WidgetPerson?
     var feedSource: WidgetFeed.Source? { WidgetDefaults.person(person) }
 }
 
 struct PlaceWidgetIntent: PhotoSourceIntent {
-    static let title: LocalizedStringResource = "Place"
-    static let description = IntentDescription("Choose the place to show.")
+    static let title: LocalizedStringResource = LocalizedStringResource("Place", table: "Verso", comment: "In the widget's settings, when the widget is edited: the choice, or the setting, of one place whose photos the widget shows.")
+    static let description = IntentDescription(LocalizedStringResource("Choose the place to show.", table: "Verso", comment: "The line under the place widget's settings, when the widget is edited."))
     static let isDiscoverable = false
-    @Parameter(title: "Place") var place: WidgetPlace?
+    @Parameter(title: LocalizedStringResource("Place", table: "Verso", comment: "In the widget's settings, when the widget is edited: the choice, or the setting, of one place whose photos the widget shows.")) var place: WidgetPlace?
     var feedSource: WidgetFeed.Source? { WidgetDefaults.place(place) }
 }
 
 enum WidgetPhotoSource: String, AppEnum {
     case featured, favorites, album, person, place, chosen
 
-    static let typeDisplayRepresentation: TypeDisplayRepresentation = "Photos"
+    static let typeDisplayRepresentation: TypeDisplayRepresentation = TypeDisplayRepresentation(name: LocalizedStringResource("Photo Source", table: "Verso", comment: "In the photo mosaic widget's settings: the kind of choice that says where the widget's photos come from (featured, favorites, an album, a person, a place)."))
     static let caseDisplayRepresentations: [WidgetPhotoSource: DisplayRepresentation] = [
-        .featured: "Featured",
-        .favorites: "Favorites",
-        .album: "Album",
-        .person: "Person",
-        .place: "Place",
-        .chosen: "Chosen Photos",
+        .featured: DisplayRepresentation(title: LocalizedStringResource("Featured", table: "Verso", comment: "In the photo mosaic widget's settings, a choice of where its photos come from: today's memories and highlights of the library.")),
+        .favorites: DisplayRepresentation(title: LocalizedStringResource("Favorite Photos", table: "Verso", comment: "In the photo mosaic widget's settings, a choice of where its photos come from: the photos marked as favorites.")),
+        .album: DisplayRepresentation(title: LocalizedStringResource("Album", table: "Verso", comment: "In the widget's settings, when the widget is edited: the choice, or the setting, of one album whose photos the widget shows.")),
+        .person: DisplayRepresentation(title: LocalizedStringResource("Person", table: "Verso", comment: "In the widget's settings, when the widget is edited: the choice, or the setting, of one person or pet whose photos the widget shows.")),
+        .place: DisplayRepresentation(title: LocalizedStringResource("Place", table: "Verso", comment: "In the widget's settings, when the widget is edited: the choice, or the setting, of one place whose photos the widget shows.")),
+        .chosen: DisplayRepresentation(title: LocalizedStringResource("Chosen Photos", table: "Verso", comment: "In the photo mosaic widget's settings, a choice of where its photos come from: the photos chosen in Verso with Show in Widget. Also the name of the widget that shows only those.")),
     ]
 }
 
 /// The mosaic's settings: any source.
 struct PhotoWidgetIntent: PhotoSourceIntent {
-    static let title: LocalizedStringResource = "Photos"
-    static let description = IntentDescription("Choose which photos the widget shows.")
+    static let title: LocalizedStringResource = LocalizedStringResource("Photo Mosaic", table: "Verso", comment: "The name of the widget that shows several photos at once, in the widget gallery and in its settings.")
+    static let description = IntentDescription(LocalizedStringResource("Choose which photos the widget shows.", table: "Verso", comment: "The line under the photo mosaic widget's settings, when the widget is edited."))
     static let isDiscoverable = false
 
-    @Parameter(title: "Show", default: .featured) var source: WidgetPhotoSource
-    @Parameter(title: "Album") var album: WidgetAlbum?
-    @Parameter(title: "Person") var person: WidgetPerson?
-    @Parameter(title: "Place") var place: WidgetPlace?
+    @Parameter(title: LocalizedStringResource("Show", table: "Verso", comment: "In the photo mosaic widget's settings: the label of the choice of where its photos come from (Featured, an album, a person...). A verb, as in show these photos."), default: .featured) var source: WidgetPhotoSource
+    @Parameter(title: LocalizedStringResource("Album", table: "Verso", comment: "In the widget's settings, when the widget is edited: the choice, or the setting, of one album whose photos the widget shows.")) var album: WidgetAlbum?
+    @Parameter(title: LocalizedStringResource("Person", table: "Verso", comment: "In the widget's settings, when the widget is edited: the choice, or the setting, of one person or pet whose photos the widget shows.")) var person: WidgetPerson?
+    @Parameter(title: LocalizedStringResource("Place", table: "Verso", comment: "In the widget's settings, when the widget is edited: the choice, or the setting, of one place whose photos the widget shows.")) var place: WidgetPlace?
 
     static var parameterSummary: some ParameterSummary {
         Switch(\.$source) {
-            Case(.album) { Summary("Show \(\.$source): \(\.$album)") }
-            Case(.person) { Summary("Show \(\.$source): \(\.$person)") }
-            Case(.place) { Summary("Show \(\.$source): \(\.$place)") }
-            DefaultCase { Summary("Show \(\.$source)") }
+            Case(.album) { Summary("Show \(\.$source): \(\.$album)") } // Untranslated: the summary Shortcuts shows of an intent it does not list (isDiscoverable is false)
+            Case(.person) { Summary("Show \(\.$source): \(\.$person)") } // Untranslated: as above
+            Case(.place) { Summary("Show \(\.$source): \(\.$place)") } // Untranslated: as above
+            DefaultCase { Summary("Show \(\.$source)") } // Untranslated: as above
         }
     }
 
@@ -96,10 +96,10 @@ struct PhotoWidgetIntent: PhotoSourceIntent {
 
 /// The widget's "Next Photo" button. Runs in the widget extension; WidgetKit then reloads it.
 struct NextPhotoIntent: AppIntent {
-    static let title: LocalizedStringResource = "Next Photo"
+    static let title: LocalizedStringResource = LocalizedStringResource("Next Photo", table: "Verso", comment: "The button on a photo widget that shows the next photo; also its name for the system.")
     static let isDiscoverable = false
 
-    @Parameter(title: "Photos") var pool: String
+    @Parameter(title: "Photos") // Untranslated: the button's own parameter, which the system never shows var pool: String
 
     init() {}
     init(pool: String) { self.pool = pool }
@@ -128,7 +128,7 @@ private func byName(_ items: [WidgetFeed.Catalog.Item]) -> [WidgetFeed.Catalog.I
 struct WidgetAlbum: AppEntity {
     let id: String
     let name: String
-    static let typeDisplayRepresentation: TypeDisplayRepresentation = "Album"
+    static let typeDisplayRepresentation: TypeDisplayRepresentation = TypeDisplayRepresentation(name: LocalizedStringResource("Album", table: "Verso", comment: "In the widget's settings, when the widget is edited: the choice, or the setting, of one album whose photos the widget shows."))
     static let defaultQuery = WidgetAlbumQuery()
     var displayRepresentation: DisplayRepresentation { DisplayRepresentation(title: "\(name)") }
     init(_ item: WidgetFeed.Catalog.Item) { id = item.id; name = item.name }
@@ -147,7 +147,7 @@ struct WidgetAlbumQuery: EntityStringQuery {
 struct WidgetPerson: AppEntity {
     let id: String
     let name: String
-    static let typeDisplayRepresentation: TypeDisplayRepresentation = "Person"
+    static let typeDisplayRepresentation: TypeDisplayRepresentation = TypeDisplayRepresentation(name: LocalizedStringResource("Person", table: "Verso", comment: "In the widget's settings, when the widget is edited: the choice, or the setting, of one person or pet whose photos the widget shows."))
     static let defaultQuery = WidgetPersonQuery()
     var displayRepresentation: DisplayRepresentation { DisplayRepresentation(title: "\(name)") }
     init(_ item: WidgetFeed.Catalog.Item) { id = item.id; name = item.name }
@@ -166,7 +166,7 @@ struct WidgetPersonQuery: EntityStringQuery {
 struct WidgetPlace: AppEntity {
     let id: String
     let name: String
-    static let typeDisplayRepresentation: TypeDisplayRepresentation = "Place"
+    static let typeDisplayRepresentation: TypeDisplayRepresentation = TypeDisplayRepresentation(name: LocalizedStringResource("Place", table: "Verso", comment: "In the widget's settings, when the widget is edited: the choice, or the setting, of one place whose photos the widget shows."))
     static let defaultQuery = WidgetPlaceQuery()
     var displayRepresentation: DisplayRepresentation { DisplayRepresentation(title: "\(name)") }
     init(_ item: WidgetFeed.Catalog.Item) { id = item.id; name = item.name }

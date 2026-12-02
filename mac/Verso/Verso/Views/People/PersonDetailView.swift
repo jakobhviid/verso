@@ -24,9 +24,9 @@ struct PersonDetailView: View {
         }
         // On the photo selected, so in the top bar, after the zoom.
         .environment(\.gridPageControls, GridPageControls(key: person.id + String(busy), view: AnyView(
-            Button { useAsFacePhoto() } label: { Label("Use as Face Photo", systemImage: "person.crop.square") }
+            Button { useAsFacePhoto() } label: { Label(Self.useAsFacePhoto, systemImage: "person.crop.square") }
                 .disabled(grid.selection.count != 1 || busy)
-                .help("Use as Face Photo"))))
+                .help(Self.useAsFacePhoto))))
         .task { await reload() }
         .onReceive(NotificationCenter.default.publisher(for: .peopleChanged, object: session.services)) { _ in
             Task { await reload(); await session.gridModel(for: .person(person.id)).reload() }
@@ -35,10 +35,13 @@ struct PersonDetailView: View {
             PersonEditSheet(person: person) { person = $0; changed() }
         }
         .sheet(isPresented: $merging) {
-            PeoplePicker(title: "Merge into \(person.displayName)", excludedID: person.id) { mergeCandidate = $0 }
+            PeoplePicker(title: tr("Merge into {name}", ["name": person.displayName],
+                                   comment: "The title of the sheet that picks a person to merge into another; {name} is the name of the person merged into."),
+                         excludedID: person.id) { mergeCandidate = $0 }
         }
-        .confirmationDialog("Merge People?", isPresented: Binding(get: { mergeCandidate != nil }, set: { if !$0 { mergeCandidate = nil } }), titleVisibility: .visible) {
-            Button("Merge", role: .destructive) {
+        .confirmationDialog(tr("Merge People?", comment: "The title of the confirmation that asks before merging two people (faces Immich recognized) into one."),
+                            isPresented: Binding(get: { mergeCandidate != nil }, set: { if !$0 { mergeCandidate = nil } }), titleVisibility: .visible) {
+            Button(tr("Merge", comment: "The button in the confirmation that merges two people into one."), role: .destructive) {
                 guard let candidate = mergeCandidate else { return }
                 mergeCandidate = nil
                 busy = true
@@ -51,11 +54,26 @@ struct PersonDetailView: View {
                 }
             }
         } message: {
-            Text("All faces of \(mergeCandidate?.displayName ?? "this person") will move to \(person.displayName). This cannot be undone.")
+            if let candidate = mergeCandidate {
+                Text(tr("All faces of {source} will move to {target}. This cannot be undone.",
+                        ["source": candidate.displayName, "target": person.displayName],
+                        comment: "The message of the confirmation that asks before merging two people; {source} is the name of the person who goes, {target} the name of the one who stays."))
+            }
         }
-        .alert("People", isPresented: Binding(get: { error != nil }, set: { if !$0 { error = nil } })) {
-            Button("OK") { error = nil }
+        .alert(tr("People", context: "page", comment: "The name of the page of the people Immich recognized in the photos; also the title of a message when a change to a person failed."),
+               isPresented: Binding(get: { error != nil }, set: { if !$0 { error = nil } })) {
+            Button(tr("OK", comment: "A button that closes a message once it is read.")) { error = nil }
         } message: { Text(error ?? "") }
+    }
+
+    /// The tooltip of what opens the sheet that edits the person's name and birthday.
+    private static var editNameAndBirthday: String {
+        tr("Edit Name and Birthday…", comment: "The tooltip of the Edit button and the birthday in a person's header, which open the sheet to change the person's name and birthday.")
+    }
+
+    /// The top bar's button that makes the selected photo the person's face.
+    private static var useAsFacePhoto: String {
+        tr("Use as Face Photo", comment: "The name and tooltip of the toolbar button on a person's page that makes the one selected photo the picture of the person's face.")
     }
 
     private var grid: AssetGridModel { session.gridModel(for: .person(person.id)) }
@@ -65,21 +83,29 @@ struct PersonDetailView: View {
             PersonCell(person: person, showsName: false).frame(width: 96)
             VStack(alignment: .leading, spacing: 6) {
                 HStack(spacing: 8) {
-                    InlineEditableText(text: person.name, placeholder: "Add a Name", font: .largeTitle.bold(), enabled: !busy) { name in
+                    InlineEditableText(text: person.name,
+                                       placeholder: tr("Add a Name", comment: "Dimmed in place of the name on the page of a person Immich recognized who has no name yet; a click lets one type it."),
+                                       font: .largeTitle.bold(), enabled: !busy) { name in
                         update(PersonEdit(name: name))
                     }
                 }
                 HStack(spacing: 6) {
-                    if let count { Text("\(count) photos and videos") }
+                    if let count {
+                        Text(tr(one: "{count} photo or video", other: "{count} photos and videos", count: count,
+                                comment: "Under a person's name on their page: how many photos and videos they are in."))
+                    }
                     if let birthday = person.birthday {
                         let age = Calendar.current.dateComponents([.year], from: birthday, to: .now).year ?? 0
                         if count != nil { Text(verbatim: "·") }
-                        Text("\(birthday.formatted(date: .abbreviated, time: .omitted)) · Age \(age)")
+                        Text(tr(one: "{birthday} · Age {count}", other: "{birthday} · Age {count}", count: age,
+                                ["birthday": birthday.formatted(date: .abbreviated, time: .omitted)],
+                                comment: "Under a person's name on their page: their birthday, then how many years old they are; {birthday} is the date, {count} the age in years."))
                             .onTapGesture { editing = true }
-                            .help("Edit Name and Birthday…")
+                            .help(Self.editNameAndBirthday)
                     } else {
                         if count != nil { Text(verbatim: "·") }
-                        Button("Add Birthday") { editing = true }.buttonStyle(.link)
+                        Button(tr("Add Birthday", comment: "The link under a person's name on their page, when they have no birthday, that opens the sheet to add one.")) { editing = true }
+                            .buttonStyle(.link)
                     }
                 }
                 .font(.callout).foregroundStyle(.secondary)
@@ -88,18 +114,30 @@ struct PersonDetailView: View {
                 HStack(spacing: 4) {
                     let favorite = person.isFavorite == true
                     Button { update(PersonEdit(isFavorite: !favorite)) } label: {
-                        Label(favorite ? "Favorite" : "Not a Favorite", systemImage: favorite ? "heart.fill" : "heart")
+                        Label(favorite
+                              ? tr("Favorite", context: "noun", comment: "A status in a person's header, beside a heart: the person is a favorite. A click changes it.")
+                              : tr("Not a Favorite", comment: "A status in a person's header, beside an empty heart: the person is not a favorite. A click changes it."),
+                              systemImage: favorite ? "heart.fill" : "heart")
                     }
-                    .help(favorite ? "Click to take them out of Favorites" : "Click to make them a favorite")
+                    .help(favorite
+                          ? tr("Click to take them out of Favorites", comment: "The tooltip of the Favorite status in a person's header.")
+                          : tr("Click to make them a favorite", comment: "The tooltip of the Not a Favorite status in a person's header."))
                     Button { update(PersonEdit(isHidden: !person.isHidden)) } label: {
-                        Label(person.isHidden ? "Hidden" : "Shown", systemImage: person.isHidden ? "eye.slash" : "eye")
+                        Label(person.isHidden
+                              ? tr("Hidden", comment: "A status of a person Immich recognized: they are hidden from the People page.")
+                              : tr("Shown", comment: "A status in a person's header: the person is shown on the People page. A click hides them."),
+                              systemImage: person.isHidden ? "eye.slash" : "eye")
                     }
-                    .help(person.isHidden ? "Hidden from People. Click to show them." : "Shown in People. Click to hide them.")
+                    .help(person.isHidden
+                          ? tr("Hidden from People. Click to show them.", comment: "The tooltip of the Hidden status in a person's header; People is the page of the people Immich recognized.")
+                          : tr("Shown in People. Click to hide them.", comment: "The tooltip of the Shown status in a person's header; People is the page of the people Immich recognized."))
                     Divider().frame(height: 18).padding(.horizontal, 8)
-                    Button { merging = true } label: { Label("Merge…", systemImage: "person.2") }
-                        .help("Merge with Another Person…")
-                    Button { editing = true } label: { Label("Edit", systemImage: "pencil") }
-                        .help("Edit Name and Birthday…")
+                    Button { merging = true } label: {
+                        Label(tr("Merge…", comment: "A menu item or button that opens a sheet to choose another person to merge this person into, when both are the same person."), systemImage: "person.2")
+                    }
+                    .help(tr("Merge with Another Person…", comment: "The tooltip of the Merge button in a person's header."))
+                    Button { editing = true } label: { Label(tr("Edit", comment: "A button or menu item that starts editing the item it belongs to."), systemImage: "pencil") }
+                        .help(Self.editNameAndBirthday)
                 }
                 .buttonStyle(.headerStatus)
                 .disabled(busy)
@@ -164,15 +202,19 @@ struct PersonEditSheet: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 20) {
-            Text("Edit Person").font(.headline)
-            TextField("Name", text: $name)
-            Toggle("Birthday", isOn: $hasBirthday.animation(.smooth(duration: 0.25)))
-            if hasBirthday { DatePicker("Date of Birth", selection: $birthday, in: ...Date.now, displayedComponents: .date) }
+            Text(tr("Edit Person", comment: "The title of the sheet that changes the name and birthday of a person Immich recognized.")).font(.headline)
+            TextField(tr("Name", comment: "A label or column for an item's name."), text: $name)
+            Toggle(tr("Birthday", comment: "The switch in the sheet that edits a person, which gives the person a birthday or takes it away."),
+                   isOn: $hasBirthday.animation(.smooth(duration: 0.25)))
+            if hasBirthday {
+                DatePicker(tr("Date of Birth", comment: "The label of the date field in the sheet that edits a person: the person's birthday."),
+                           selection: $birthday, in: ...Date.now, displayedComponents: .date)
+            }
             if let error { Text(error).foregroundStyle(.red) }
             HStack {
                 Spacer()
-                Button("Cancel") { dismiss() }.keyboardShortcut(.cancelAction)
-                Button("Save") {
+                Button(tr("Cancel", comment: "A button that closes a dialog or sheet without doing anything.")) { dismiss() }.keyboardShortcut(.cancelAction)
+                Button(tr("Save", comment: "A button that saves the changes made in a sheet or form.")) {
                     busy = true
                     Task {
                         defer { busy = false }
@@ -201,14 +243,18 @@ struct InspectorPeopleList: View {
     var source: GridSource?
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
-            if people.isEmpty { Text("No people").foregroundStyle(.secondary) }
+            if people.isEmpty {
+                Text(tr("No people", comment: "Shown in the Info panel's people section when Immich recognized no one in the photo.")).foregroundStyle(.secondary)
+            }
             ForEach(people) { person in
                 Button {
                     session.showFace(of: person.id, in: assetID, shownFrom: source)
                 } label: {
                     HStack(spacing: 8) {
                         InspectorPersonFace(personID: person.id)
-                        Text(person.name.isEmpty ? "Unnamed Person" : person.name)
+                        Text(person.name.isEmpty
+                             ? tr("Unnamed Person", comment: "Shown in place of the name of a person Immich recognized who has no name yet.")
+                             : person.name)
                             .foregroundStyle(person.name.isEmpty ? .secondary : .primary)
                             .lineLimit(1)
                     }

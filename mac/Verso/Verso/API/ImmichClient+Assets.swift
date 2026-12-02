@@ -47,7 +47,7 @@ extension ImmichClient {
                 Group(duplicateId: group.id, keepAssetIds: kept, trashAssetIds: trashed)
             ]))
         }
-        if results.contains(where: { !$0.success }) { throw ImmichError.http(409, String(localized: "The duplicate group could not be resolved. Reload and try again.")) }
+        if results.contains(where: { !$0.success }) { throw ImmichError.http(409, tr("The duplicate group could not be resolved. Reload and try again.", comment: "An error shown when the Immich server did not keep and trash the photos of a group of duplicates as asked.")) }
     }
 
     // Deprecated since v3.2.0 in favor of searchAssets; retained for the v3.3.5 web utility contract.
@@ -76,7 +76,7 @@ extension ImmichClient {
 
     func assetsSetLocation(_ ids: [String], latitude: Double, longitude: Double) async throws {
         guard latitude.isFinite, longitude.isFinite, (-90...90).contains(latitude), (-180...180).contains(longitude) else {
-            throw ImmichError.http(400, String(localized: "Enter latitude from -90 to 90 and longitude from -180 to 180."))
+            throw ImmichError.http(400, tr("Enter latitude from -90 to 90 and longitude from -180 to 180.", comment: "An error shown when a location typed for photos is outside the possible coordinates, in degrees."))
         }
         if try await typedAssetChange(ids, AssetChangeSet(latitude: latitude, longitude: longitude)) { return }
         struct Body: Encodable { let ids: [String]; let latitude: Double; let longitude: Double }

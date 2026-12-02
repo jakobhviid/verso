@@ -5,7 +5,7 @@ import SwiftUI
 /// clicking away saves; Escape cancels.
 struct InlineEditableText: View {
     let text: String
-    let placeholder: LocalizedStringKey
+    let placeholder: String
     var font: Font = .body
     var axis: Axis = .horizontal
     var enabled = true

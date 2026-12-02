@@ -148,15 +148,15 @@ struct MainView: View {
     private var detail: some View {
         switch selection ?? .library {
         case .library:
-            AssetGridContainer(source: .library, title: Text("Library"))
+            AssetGridContainer(source: .library, title: Text(tr("Library", comment: "The name of the page of every photo and video in the library, in the sidebar and as the window's title.")))
         case .favorites:
-            AssetGridContainer(source: .favorites, title: Text("Favorites"))
+            AssetGridContainer(source: .favorites, title: Text(tr("Favorites", context: "page", comment: "The name of the page of the photos marked as favorites, in the sidebar and as the window's title.")))
         case .videos:
-            AssetGridContainer(source: .videos, title: Text("Videos"))
+            AssetGridContainer(source: .videos, title: Text(tr("Videos", comment: "The name of the page of every video in the library, in the sidebar and as the window's title.")))
         case .archive:
-            AssetGridContainer(source: .archive, title: Text("Archive"))
+            AssetGridContainer(source: .archive, title: Text(tr("Archive", context: "page", comment: "The name of the page of the archived photos (Immich's Archive, hidden from the library), in the sidebar and as the window's title.")))
         case .trash:
-            AssetGridContainer(source: .trash, title: Text("Recently Deleted"))
+            AssetGridContainer(source: .trash, title: Text(tr("Recently Deleted", comment: "The name of the page of the photos in Immich's Trash, in the sidebar and as the window's title.")))
         case .people:
             PeopleView()
         case .albums:
@@ -165,10 +165,10 @@ struct MainView: View {
             AlbumDetailView(id: id, onClose: { selection = .albums }) // Albums
         case .sharedLinks: SharedLinksView() // Sharing
         case .partners: PartnersView() // Sharing
-        case .partner(let id): AssetGridContainer(source: .partner(id), title: Text(session.sharing.receivedPartners.first { $0.id == id }?.name ?? "Partner Library")) // Sharing
+        case .partner(let id): AssetGridContainer(source: .partner(id), title: Text(session.sharing.receivedPartners.first { $0.id == id }?.name ?? tr("Partner Library", comment: "The title of a partner's shared library when the partner's name is not known."))) // Sharing
         case .duplicates: AssetsDuplicatesView()
-        case .largeFiles: AssetGridContainer(source: .largeFiles, title: Text("Large Files"))
-        case .geolocation: AssetGridContainer(source: .geolocation, title: Text("Assign Location"))
+        case .largeFiles: AssetGridContainer(source: .largeFiles, title: Text(tr("Large Files", comment: "The name of the page of the library's largest files, in the sidebar and as the window's title.")))
+        case .geolocation: AssetGridContainer(source: .geolocation, title: Text(tr("Assign Location", comment: "The name of the page of the photos without a location, where one can be given them, in the sidebar and as the window's title.")))
         case .explore(let page): ExploreView(page: page) // Explore
         case .search:
             SearchView(text: submittedSearch, chooseText: { search.text = $0; submittedSearch = $0 }, showFilters: $showSearchFilters)

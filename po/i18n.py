@@ -4,8 +4,9 @@ every platform: one `<language>.po` per language, made from `verso.pot`, which t
 
     po/i18n.py extract            write verso.pot from the sources, and bring every .po in line with it
     po/i18n.py check              fail when the template is stale, a text has no comment for translators, a
-                                  translation drops a placeholder, or a plural lacks its forms (CI runs it)
-    po/i18n.py unmarked           list the Swift texts a person sees that do not go through tr() yet
+                                  translation drops a placeholder, a plural lacks its forms, or a Swift text in a
+                                  folder of ENFORCED is shown without tr() (CI runs it)
+    po/i18n.py unmarked [PATH...] list the Swift texts a person sees that do not go through tr() yet, under PATHs
     po/i18n.py languages          the languages offered: those with nearly every text translated
     po/i18n.py mo DIRECTORY       compile DIRECTORY/<language>/LC_MESSAGES/verso.mo, for Linux, and
                                   DIRECTORY/verso-languages, the languages offered
@@ -21,9 +22,15 @@ translates it: what it means and where it shows. Texts are marked so:
                 `// Translators: ...` comment on the lines just above
     Swift       tr("Sign In", comment: "..."), tr("Archive", context: "verb", comment: "..."),
                 tr("Files: {count}", ["count": count], comment: "..."),
-                tr(one: "{count} photo", other: "{count} photos", count: count, comment: "...")
+                tr(one: "{count} photo", other: "{count} photos", count: count, comment: "..."), and
+                LocalizedStringResource("Open Album", table: "Verso", comment: "...") where App Intents need a
+                text they read at build time; an App Shortcut's phrases with a `// Translators: ...` comment
+                above, `\\(.applicationName)` written `${applicationName}` in the catalogs
     Blueprint   _("Sign In") and C_("verb", "Archive"), with a `/* Translators: ... */` comment above
     C, Python   dgettext(TEXT_DOMAIN, "...") and translate("..."), with a `Translators:` comment above
+
+A Swift text a person sees that stays English on purpose (a name, an example, a contract such as the AI agents'
+tools) carries `// Untranslated: why` on its line or the line above, which `unmarked` and `check` take as said.
 
 Python's standard library only, so it runs on the Mac and in every build container as it is.
 """
@@ -42,6 +49,8 @@ TEMPLATE = PO / "verso.pot"
 # English first"). The check fails on any other text without one, and on a line here whose text has one or is gone.
 UNCOMMENTED = PO / "uncommented.txt"
 DOMAIN = "verso"
+# The Apple targets' table tr() and the App Intents' LocalizedStringResource look texts up in (`apple`).
+APPLE_TABLE = "Verso"
 
 # The languages, by gettext's code, with Apple's where it differs. `pt` is Brazilian Portuguese, which both platforms
 # also offer for Portugal; `en` is the source and has no catalog.
@@ -104,7 +113,7 @@ PATTERN_SOURCES = [
 # Each kind of source: the calls that mark a text, and their arguments by name or place.
 CALLS = {
     "rust": {"tr": ["text"], "tr_in": ["context", "text"], "tr_n": ["text", "plural"], "to_translate": ["text"]},
-    "swift": {"tr": ["text"]},
+    "swift": {"tr": ["text"], "LocalizedStringResource": ["text"]},
     "blueprint": {"_": ["text"], "C_": ["context", "text"]},
     "c": {"dgettext": [None, "text"]},
     "python": {"translate": ["text"]},
@@ -161,6 +170,8 @@ class Entry:
         self.context = context
         self.comments = []
         self.places = []
+        # An App Shortcut's phrase, which goes in the AppShortcuts table as well.
+        self.phrase = False
 
     @property
     def key(self):
@@ -298,11 +309,16 @@ def extract_calls(path, kind, found, problems):
                             f"and fill them in: {raw}")
             continue
         text = unescape(raw)
-        if not re.search(r"[A-Za-z]", text) or text in UNTRANSLATED:
+        context = unescape(values["context"]) if values.get("context") else None
+        if not re.search(r"[A-Za-z]", text) or text in UNTRANSLATED and not context:
             continue
+        if kind == "swift" and match.group(1) == "LocalizedStringResource" and \
+                (dict(arguments).get("table") != APPLE_TABLE or not values.get("comment")):
+            problems.append(f"{relative}:{line}: LocalizedStringResource({raw!r}) needs table: \"{APPLE_TABLE}\", "
+                            f"where po/i18n.py apple puts its texts, and a comment:")
         comment = unescape(values["comment"]) if values.get("comment") else translators_comment(lines, line - 1)
-        add(found, problems, text, unescape(values["plural"]) if values.get("plural") else None,
-            unescape(values["context"]) if values.get("context") else None, comment, f"{relative}:{line}")
+        add(found, problems, text, unescape(values["plural"]) if values.get("plural") else None, context, comment,
+            f"{relative}:{line}")
 
 
 def add(found, problems, text, plural, context, comment, place):
@@ -316,6 +332,27 @@ def add(found, problems, text, plural, context, comment, place):
     if comment and comment not in entry.comments:
         entry.comments.append(comment)
     entry.places.append(place)
+
+
+def extract_phrases(path, found, problems):
+    """An App Shortcut's phrases, which Siri and Spotlight look up in the app's AppShortcuts table, with the comment
+    above the AppShortcut: `\\(.applicationName)` as the table writes it, `${applicationName}`, and a parameter
+    `\\(\\.$album)` as `${album}`."""
+    relative = path.relative_to(ROOT)
+    source = path.read_text(encoding="utf-8")
+    lines = source.split("\n")
+    for match in re.finditer(r"\bphrases:\s*\[", source):
+        end = source.find("]", match.end())
+        line = source.count("\n", 0, match.start()) + 1
+        for literal in re.finditer(LITERAL, source[match.end():end]):
+            text = re.sub(r"\\\(\.applicationName\)", "${applicationName}", literal.group(1))
+            text = re.sub(r"\\\(\\\.\$(\w+)\)", r"${\1}", text)
+            if "\\(" in text:
+                problems.append(f"{relative}:{line}: a phrase takes only the app's name and parameters: {text}")
+                continue
+            text = unescape(text)
+            add(found, problems, text, None, None, translators_comment(lines, line - 1), f"{relative}:{line}")
+            found[text].phrase = True
 
 
 def skipped(path):
@@ -350,6 +387,11 @@ def extract():
     for name, plist in INFO_PLISTS.items():
         for key, value in info_plist_texts(plist).items():
             add(found, problems, value, None, None, INFO_PLIST_COMMENTS[key], f"{plist.relative_to(ROOT)} ({key})")
+    for pattern, kind in CALL_SOURCES:
+        if kind == "swift":
+            for path in sorted(ROOT.glob(pattern)):
+                if not skipped(path):
+                    extract_phrases(path, found, problems)
     for name in file_provider_action_names():
         add(found, problems, name, None, None, FILE_PROVIDER_COMMENT,
             f"{FILE_PROVIDER_PLIST.relative_to(ROOT)} (NSExtensionFileProviderActionName)")
@@ -473,7 +515,7 @@ def catalogs():
 
 
 def placeholders(text):
-    return sorted(re.findall(r"\{[a-z_]+\}", text))
+    return sorted(re.findall(r"\$?\{[A-Za-z_]+\}", text))
 
 
 def read_uncommented():
@@ -523,6 +565,8 @@ def command_check():
             problems.append(f"po/uncommented.txt: {entry.text!r} has a comment now; take its line out")
     for key in allowed - set(found):
         problems.append(f"po/uncommented.txt: {key!r} is no longer a text; take its line out")
+    for path, line, code in unmarked(ENFORCED):
+        problems.append(f"{path}:{line}: a text shown without tr(), or without `{UNTRANSLATED_MARK} why`: {code[:80]}")
     for language, translations in catalogs().items():
         forms = len(plural_rule(language)[1])
         if set(translations) != set(found):
@@ -546,29 +590,76 @@ def command_check():
     return 1 if problems else 0
 
 
-# SwiftUI's views and modifiers that show a text literal as it is, unless it goes through tr().
-SWIFT_SHOWN = (r"\b(?:Text|Button|Label|Toggle|Picker|Section|Menu|LabeledContent|TextField|SecureField|Link|"
-               r"ContentUnavailableView|ProgressView|GroupBox|DisclosureGroup|Stepper|NavigationLink|ShareLink|"
-               r"navigationTitle|navigationSubtitle|help|alert|confirmationDialog|accessibilityLabel|"
-               r"accessibilityHint|String\(localized:|LocalizedStringResource|AppShortcut|IntentDescription)\(\s*")
+# Where a Swift text a person sees is written without tr(), each with a literal that holds words of its own:
+# - SwiftUI's views, scenes and modifiers given a literal, which they show as it is (or look up in a String Catalog,
+#   which Verso has none of), and Apple's own lookups, String(localized:) and a LocalizedStringResource's literal;
+# - the texts an alert, a panel, a notification or an error is given, and labelled arguments that name a text;
+# - a switch's case or a return giving a title or a sentence.
+SWIFT_SHOWN = [
+    r"\b(?:Text|Button|Label|Toggle|Picker|Section|Menu|LabeledContent|TextField|SecureField|Link|"
+    r"ContentUnavailableView|ProgressView|GroupBox|DisclosureGroup|Stepper|NavigationLink|ShareLink|ControlGroup|"
+    r"CommandMenu|WindowGroup|Window|MenuBarExtra|Tab|navigationTitle|navigationSubtitle|help|alert|"
+    r"confirmationDialog|accessibilityLabel|accessibilityHint|accessibilityValue|badge|configurationDisplayName|"
+    r"description|AppShortcut|IntentDescription|TypeDisplayRepresentation|DisplayRepresentation|Summary|"
+    r"LocalizedStringResource|LocalizedStringKey|NSLocalizedString)\(\s*" + LITERAL,
+    r"\bString\(localized:\s*" + LITERAL,
+    r"\b(?:LocalizedStringResource|TypeDisplayRepresentation|DisplayRepresentation)\s*=\s*" + LITERAL,
+    r"^\s*\.[a-z]\w*:\s*" + LITERAL,
+    r"\b(?:messageText|informativeText|prompt|message|title|subtitle|body|nameFieldLabel|toolTip|placeholderString)"
+    r"\s*=\s*" + LITERAL,
+    r"\bNSLocalizedDescriptionKey:\s*" + LITERAL,
+    r"\b(?:title|subtitle|message|label|prompt|placeholder|detail|caption|hint|summary|explanation|heading|footer|"
+    r"header|description|notice|reason|shortTitle)\s*:\s*" + LITERAL,
+    r"\b(?:case\s[^:\n]+|default):\s*" + LITERAL,
+    r"\breturn\s+" + LITERAL,
+    r"\?\?\s*" + LITERAL,
+]
+# A Swift text that stays English on purpose says so on its line or the line above.
+UNTRANSLATED_MARK = "// Untranslated:"
+# The folders whose Swift has every text a person sees through tr(): `check` fails on one that is not.
+ENFORCED = []
 
 
-def command_unmarked():
-    count = 0
+def unmarked(prefixes=None):
+    """The Swift texts a person sees without tr(), as (path, line, the code), under the paths given."""
+    found = []
     for pattern, kind in CALL_SOURCES:
         if kind != "swift":
             continue
         for path in sorted(ROOT.glob(pattern)):
-            if skipped(path):
+            relative = path.relative_to(ROOT).as_posix()
+            if skipped(path) or prefixes is not None and not any(relative.startswith(prefix) for prefix in prefixes):
                 continue
             source = path.read_text(encoding="utf-8")
-            for match in re.finditer(SWIFT_SHOWN + r'(?:localized:\s*)?' + LITERAL, source):
-                # Words of its own, not only values put in.
-                if re.search(r"[A-Za-z]", re.sub(r"\\\((?:[^()]|\([^()]*\))*\)", "", match.group(1))):
-                    line = source.count("\n", 0, match.start()) + 1
-                    print(f"{path.relative_to(ROOT)}:{line}: {match.group(0)[:100]}")
-                    count += 1
-    print(f"{count} texts shown without tr()", file=sys.stderr)
+            lines = source.split("\n")
+            seen = set()
+            for expression in SWIFT_SHOWN:
+                for match in re.finditer(expression, source, re.M):
+                    # An App Intents text in Verso's table is marked.
+                    if re.match(r'\s*,\s*table:\s*"' + APPLE_TABLE + '"', source[match.end():]):
+                        continue
+                    text = re.sub(r"\\\((?:[^()]|\([^()]*\))*\)", "", match.group(1))
+                    # Words of its own, not only values put in; for a case or a return, a title or a sentence.
+                    if not re.search(r"[A-Za-z]", text):
+                        continue
+                    if expression in SWIFT_SHOWN[-3:] and not re.match(r"[A-Z][a-z]+(?:[ ,.…?!’]|$)", text):
+                        continue
+                    line = source.count("\n", 0, match.start(1)) + 1
+                    if line in seen or any(UNTRANSLATED_MARK in lines[index] for index in (line - 1, line - 2)
+                                           if index >= 0):
+                        continue
+                    if re.match(r"\s*//", lines[line - 1]):
+                        continue
+                    seen.add(line)
+                    found.append((relative, line, lines[line - 1].strip()))
+    return sorted(found)
+
+
+def command_unmarked(*prefixes):
+    texts = unmarked(list(prefixes) or None)
+    for path, line, code in texts:
+        print(f"{path}:{line}: {code[:110]}")
+    print(f"{len(texts)} texts shown without tr()", file=sys.stderr)
     return 0
 
 
@@ -631,35 +722,35 @@ def strings_file(pairs):
 
 
 def command_apple(directory):
-    """The Apple targets' tables, in DIRECTORY:
-    - `App/<language>.lproj/Verso.strings` and `Verso.stringsdict`: every text tr() looks up, by its key (the English,
-      or its context and the English joined by U+0004), the plurals in the .stringsdict by CLDR's form names. Every
-      target that shows texts carries them. Only the languages offered get them, and English, so a device whose first
-      language is English and second one of those stays in English.
+    """The Apple targets' tables, in DIRECTORY, each in a folder a target carries whole as its resources:
+    - `App/<language>.lproj/Verso.strings` and `Verso.stringsdict`: every text tr() and the App Intents'
+      LocalizedStringResource look up, by its key (the English, or its context and the English joined by U+0004), the
+      plurals in the .stringsdict by CLDR's form names. Every target that shows texts carries them: an app's
+      localizations are its bundle's `.lproj` folders, so only the languages offered get them, and English, which keeps
+      a device whose first language is English and second one of those in English.
+    - `Shortcuts/<language>.lproj/AppShortcuts.strings`: the App Shortcuts' phrases, which Siri and Spotlight read from
+      the app's AppShortcuts table, for the languages offered.
     - `InfoPlist-<platform>/<language>.lproj/InfoPlist.strings`: the Mac's, the iPhone's and the TV's Info.plist texts,
       for the languages offered.
-    - `<language>.lproj/Localizable.strings`, the texts by their English alone, which Finder looks Verso Drive's
-      actions up in, and `InfoPlist.strings`, the Mac app's Info.plist texts: Verso Drive's extension carries them, in
-      every language that has a catalog."""
+    - `Drive/<language>.lproj/Localizable.strings`, the texts by their English alone, which Finder looks Verso Drive's
+      actions up in: Verso Drive's extension carries them, in every language that has a catalog."""
     found, _ = extract()
     root = Path(directory)
     every = catalogs()
     for language, translations in [("en", {})] + sorted(every.items()):
         apple = LANGUAGES.get(language, language)
-        folder = root / f"{apple}.lproj"
-        folder.mkdir(parents=True, exist_ok=True)
+        drive = root / "Drive" / f"{apple}.lproj"
+        drive.mkdir(parents=True, exist_ok=True)
         by_text = [(entry.text, translations[key][0]) for key, entry in found.items()
                    if not entry.context and not entry.plural and translations.get(key)]
-        (folder / "Localizable.strings").write_text(strings_file(by_text), encoding="utf-8")
-        (folder / "InfoPlist.strings").write_text(strings_file(info_plist_pairs(INFO_PLISTS["mac"], translations)),
-                                                  encoding="utf-8")
+        (drive / "Localizable.strings").write_text(strings_file(by_text), encoding="utf-8")
         if language != "en" and not offered(found, translations):
             continue
         app = root / "App" / f"{apple}.lproj"
         app.mkdir(parents=True, exist_ok=True)
         singles = [(key, translations[key][0]) for key, entry in found.items()
                    if not entry.plural and translations.get(key)]
-        (app / "Verso.strings").write_text(strings_file(singles), encoding="utf-8")
+        (app / f"{APPLE_TABLE}.strings").write_text(strings_file(singles), encoding="utf-8")
         names = plural_rule(language if language != "en" else None)[1]
         dictionary = {}
         for key, entry in found.items():
@@ -667,7 +758,12 @@ def command_apple(directory):
                 variable = {"NSStringFormatSpecTypeKey": "NSStringPluralRuleType", "NSStringFormatValueTypeKey": "d"}
                 variable.update(dict(zip(names, translations[key])))
                 dictionary[key] = {"NSStringLocalizedFormatKey": "%#@count@", "count": variable}
-        (app / "Verso.stringsdict").write_bytes(plistlib.dumps(dictionary, fmt=plistlib.FMT_XML))
+        (app / f"{APPLE_TABLE}.stringsdict").write_bytes(plistlib.dumps(dictionary, fmt=plistlib.FMT_XML))
+        shortcuts = root / "Shortcuts" / f"{apple}.lproj"
+        shortcuts.mkdir(parents=True, exist_ok=True)
+        phrases = [(entry.text, translations[key][0]) for key, entry in found.items()
+                   if entry.phrase and translations.get(key)]
+        (shortcuts / "AppShortcuts.strings").write_text(strings_file(phrases), encoding="utf-8")
         for platform, plist in INFO_PLISTS.items():
             target = root / f"InfoPlist-{platform}" / f"{apple}.lproj"
             target.mkdir(parents=True, exist_ok=True)
@@ -697,7 +793,9 @@ def main(arguments):
     commands = {"extract": (command_extract, 0), "check": (command_check, 0), "unmarked": (command_unmarked, 0),
                 "languages": (command_languages, 0), "mo": (command_mo, 1), "apple": (command_apple, 1),
                 "desktop": (command_desktop, 2)}
-    if not arguments or arguments[0] not in commands or len(arguments) - 1 != commands[arguments[0]][1]:
+    variadic = {"unmarked"}
+    if not arguments or arguments[0] not in commands or \
+            arguments[0] not in variadic and len(arguments) - 1 != commands[arguments[0]][1]:
         print(__doc__, file=sys.stderr)
         return 2
     command, _ = commands[arguments[0]]

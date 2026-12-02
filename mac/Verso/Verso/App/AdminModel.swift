@@ -5,13 +5,13 @@ import Observation
 final class AdminModel {
     enum Section: String, CaseIterable, Identifiable {
         case overview = "Server", queues = "Jobs", users = "Users", libraries = "External Libraries", settings = "Server Settings"
-        var title: LocalizedStringResource {
+        var title: String {
             switch self {
-            case .overview: "Server"
-            case .queues: "Jobs"
-            case .users: "Users"
-            case .libraries: "External Libraries"
-            case .settings: "Server Settings"
+            case .overview: tr("Server", comment: "The section of the server's administration that shows the Immich server's statistics, storage and version.")
+            case .queues: tr("Jobs", comment: "The section of the server's administration that lists Immich's background jobs (thumbnails, face detection and the like).")
+            case .users: tr("Users", comment: "The section of the server's administration that lists the server's user accounts.")
+            case .libraries: tr("External Libraries", comment: "The section of the server's administration that lists Immich's External Libraries (Immich's name for folders on the server it reads photos from).")
+            case .settings: tr("Server Settings", comment: "The section of the server's administration that shows the Immich server's own settings.")
             }
         }
         var id: String { rawValue }
@@ -56,13 +56,13 @@ final class AdminModel {
     }
 
     func checkAccess() async throws {
-        guard session.user?.isAdmin == true else { authorized = false; throw ImmichError.http(403, String(localized: "Administrator access is required.")) }
+        guard session.user?.isAdmin == true else { authorized = false; throw ImmichError.http(403, tr("Administrator access is required.", comment: "An error in the server's administration when the signed-in account is not an Immich administrator.")) }
         if let lastAccessCheck, Date().timeIntervalSince(lastAccessCheck) < 60 { return }
         let user = try await client.currentUser()
         guard user.isAdmin == true else {
             authorized = false
             users = []; libraries = []; queues = []; overview = [:]; settings = nil
-            throw ImmichError.http(403, String(localized: "Administrator access is required."))
+            throw ImmichError.http(403, tr("Administrator access is required.", comment: "An error in the server's administration when the signed-in account is not an Immich administrator."))
         }
         lastAccessCheck = Date()
     }
@@ -114,15 +114,15 @@ final class AdminModel {
         } catch {
             if polling {
                 if !(error is CancellationError) && (error as? URLError)?.code != .cancelled {
-                    pollingError = String(localized: "Automatic refresh stopped: \(error.localizedDescription) Use Refresh to retry.")
+                    pollingError = tr("Automatic refresh stopped: {error} Use Refresh to retry.", ["error": error.localizedDescription], comment: "Shown in the server's administration when refreshing its figures by itself failed. {error} is the error's own sentence; Refresh is the name of the button that refreshes.")
                 }
             } else { report(error) }
         }
     }
 
     func perform(_ operation: () async throws -> Void) async -> Bool {
-        guard authorized else { error = String(localized: "Administrator access is required."); return false }
-        guard !busy else { error = String(localized: "Another operation is running. Please try again."); return false }
+        guard authorized else { error = tr("Administrator access is required.", comment: "An error in the server's administration when the signed-in account is not an Immich administrator."); return false }
+        guard !busy else { error = tr("Another operation is running. Please try again.", comment: "An error in the server's administration when an action is asked for while another is still running."); return false }
         busy = true
         error = nil
         await refreshTask?.value

@@ -14,42 +14,42 @@ struct AISettingsView: View {
         Form {
             Section {
                 Toggle(isOn: $enabled) {
-                    Text("Let AI Agents Use Verso")
-                    Text("An AI agent you run on this Mac, Claude Code for one, can then use Verso as you do: see what it shows, go to a page, open a photo. It cannot delete or change your photos or albums.")
+                    Text(tr("Let AI Agents Use Verso", comment: "A switch in Settings, AI: lets AI agents the person runs on this Mac use Verso. Off by default."))
+                    Text(tr("An AI agent you run on this Mac, Claude Code for one, can then use Verso as you do: see what it shows, go to a page, open a photo. It cannot delete or change your photos or albums.", comment: "The line under Let AI Agents Use Verso in Settings, AI. Claude Code is the name of a program."))
                 }
             }
             if enabled {
-                Section("Connect an Agent") {
+                Section(tr("Connect an Agent", comment: "In Settings, AI: the heading of the box that says how to connect an AI agent to Verso.")) {
                     LabeledContent {
-                        Button(copied ? "Copied" : "Copy") {
+                        Button(copied ? tr("Copied", comment: "The Copy button in Settings, AI, once it has copied the command to the clipboard.") : tr("Copy", comment: "A button that copies the text beside it to the clipboard.")) {
                             NSPasteboard.general.clearContents()
                             NSPasteboard.general.setString(command, forType: .string)
                             copied = true
                         }
                     } label: {
-                        Text("Command")
+                        Text(tr("Command", comment: "In Settings, AI: the label of the command that adds Verso to an AI agent, shown under it."))
                         Text(command).font(.caption.monospaced()).textSelection(.enabled)
                     }
-                    Text("Any agent that takes MCP servers starts Verso the same way: the program, with --mcp.")
+                    Text(tr("Any agent that takes MCP servers starts Verso the same way: the program, with --mcp.", comment: "In Settings, AI, under the command that connects an agent. MCP is the Model Context Protocol; keep --mcp as it is."))
                         .font(.caption).foregroundStyle(.secondary)
-                    LabeledContent("Status") {
+                    LabeledContent(tr("Status", comment: "In Settings: the label of a row that says the state of something, here whether an AI agent is connected.")) {
                         if let failure = server.failure {
                             Text(failure).foregroundStyle(.red)
                         } else if server.connections == 0 {
-                            Text("No agent connected")
+                            Text(tr("No agent connected", comment: "In Settings, AI, the status while no AI agent uses Verso."))
                         } else {
-                            Text("^[\(server.connections) agent](inflect: true) connected")
+                            Text(tr(one: "{count} agent connected", other: "{count} agents connected", count: server.connections, comment: "In Settings, AI, the status while AI agents use Verso. {count} is how many."))
                         }
                     }
                 }
-                Section("Allow") {
+                Section(tr("Allow", comment: "In Settings, AI: the heading of the box of what an AI agent may do beyond looking and moving about. A verb.")) {
                     Toggle(isOn: $pictures) {
-                        Text("Allow Pictures of Verso's Windows")
-                        Text("The agent sees what Verso's windows show, your photos too.")
+                        Text(tr("Allow Pictures of Verso's Windows", comment: "A switch in Settings, AI: lets a connected AI agent take pictures of Verso's windows."))
+                        Text(tr("The agent sees what Verso's windows show, your photos too.", comment: "The line under Allow Pictures of Verso's Windows in Settings, AI."))
                     }
                     Toggle(isOn: $settings) {
-                        Text("Allow Changing Verso's Settings")
-                        Text("Verso's own settings on this Mac, as their switches change them; never this page's.")
+                        Text(tr("Allow Changing Verso's Settings", comment: "A switch in Settings, AI: lets a connected AI agent change Verso's own settings."))
+                        Text(tr("Verso's own settings on this Mac, as their switches change them; never this page's.", comment: "The line under Allow Changing Verso's Settings in Settings, AI. This page is the AI page of Settings."))
                     }
                 }
             }

@@ -16,7 +16,7 @@ final class AccountOperation {
         Task {
             defer { busy = false }
             do { try await work() }
-            catch ImmichError.http(404, _) where probe { unavailable = true; error = String(localized: "This feature is unavailable on this server.") }
+            catch ImmichError.http(404, _) where probe { unavailable = true; error = tr("This feature is unavailable on this server.", comment: "Shown in an account page when the Immich server does not offer the feature the page is for (an older server, say).") }
             catch { self.error = error.localizedDescription }
         }
     }

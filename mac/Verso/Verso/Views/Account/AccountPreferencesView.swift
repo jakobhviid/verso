@@ -12,35 +12,40 @@ struct AccountPreferencesView: View {
     var body: some View {
         Form {
             if loaded && !operation.unavailable {
-                AccountFeaturePreference(title: "Memories", value: $draft.memories)
-                AccountFeaturePreference(title: "Ratings", value: $draft.ratings)
-                AccountFeaturePreference(title: "Folders", value: $draft.folders)
-                AccountFeaturePreference(title: "Tags", value: $draft.tags)
-                AccountFeaturePreference(title: "People", value: $draft.people)
-                AccountFeaturePreference(title: "Shared Links", value: $draft.sharedLinks)
+                AccountFeaturePreference(title: tr("Memories", comment: "In Settings, Account, Preferences: the heading of the switches for Immich's Memories, the photos from this day in earlier years."), value: $draft.memories)
+                AccountFeaturePreference(title: tr("Ratings", comment: "In Settings, Account, Preferences: the heading of the switches for Immich's star ratings of photos."), value: $draft.ratings)
+                AccountFeaturePreference(title: tr("Folders", context: "feature", comment: "In Settings, Account, Preferences: the heading of the switches for Immich's Folders view, which shows photos by the folders they were uploaded from."), value: $draft.folders)
+                AccountFeaturePreference(title: tr("Tags", comment: "In Settings, Account, Preferences: the heading of the switches for Immich's tags on photos."), value: $draft.tags)
+                AccountFeaturePreference(title: tr("People", context: "page", comment: "In Settings, Account, Preferences: the heading of the switches for Immich's People, the faces it recognized in the photos."), value: $draft.people)
+                AccountFeaturePreference(title: tr("Shared Links", comment: "In Settings, Account, Preferences: the heading of the switches for Immich's Shared Links, web addresses that share photos with anyone."), value: $draft.sharedLinks)
                 if draft.memories?.duration != nil {
-                    Stepper("Memory Duration: \(draft.memories?.duration ?? 5) seconds", value: Binding(
+                    Stepper(tr(one: "Memory Duration: {count} second", other: "Memory Duration: {count} seconds",
+                               count: draft.memories?.duration ?? 5,
+                               comment: "In Settings, Account, Preferences: a stepper for how long each photo of a memory shows in Immich's slideshow. {count} is the number of seconds."),
+                            value: Binding(
                         get: { draft.memories?.duration ?? 5 }, set: { draft.memories?.duration = $0 }), in: 1...60)
                 }
                 if draft.people != nil {
-                    Stepper("Minimum Faces: \(draft.people?.minimumFaces ?? 1)", value: Binding(
+                    Stepper(tr("Minimum Faces: {count}", ["count": (draft.people?.minimumFaces ?? 1).formatted()],
+                               comment: "In Settings, Account, Preferences: a stepper for how many faces Immich must find of a person before it shows them in People. {count} is that number."),
+                            value: Binding(
                         get: { draft.people?.minimumFaces ?? 1 }, set: { draft.people?.minimumFaces = $0 }), in: 1...1000)
-                    Picker("People Update Strategy", selection: Binding(
+                    Picker(tr("People Update Strategy", comment: "In Settings, Account, Preferences: a choice of whose faces Immich updates when a person is changed."), selection: Binding(
                         get: { draft.people?.updateStrategy ?? "self" }, set: { draft.people?.updateStrategy = $0 })) {
-                        Text("Only This Person").tag("self")
-                        Text("Everyone").tag("everyone")
+                        Text(tr("Only This Person", comment: "A choice of People Update Strategy in Settings, Account, Preferences: a change to a person changes only that person.")).tag("self")
+                        Text(tr("Everyone", comment: "A choice of People Update Strategy in Settings, Account, Preferences: a change applies to everyone it concerns.")).tag("everyone")
                     }
                 }
                 if draft.albums != nil {
-                    Picker("Default Album Order", selection: Binding(
+                    Picker(tr("Default Album Order", comment: "In Settings, Account, Preferences: a choice of the order an album's photos show in by default."), selection: Binding(
                         get: { draft.albums?.defaultAssetOrder ?? "desc" }, set: { draft.albums?.defaultAssetOrder = $0 })) {
-                        Text("Newest First").tag("desc")
-                        Text("Oldest First").tag("asc")
+                        Text(tr("Newest First", comment: "A choice of sort order: the newest photos first.")).tag("desc")
+                        Text(tr("Oldest First", comment: "A choice of sort order: the oldest photos first.")).tag("asc")
                     }
                 }
                 if draft.download != nil {
-                    Section("Downloads") {
-                        TextField("Archive Size (GiB)", value: Binding(
+                    Section(tr("Downloads", comment: "In Settings, Account, Preferences: the heading of the settings for downloads from Immich.")) {
+                        TextField(tr("Archive Size (GiB)", comment: "In Settings, Account, Preferences: a field for the largest size of the zip files a download of many photos is split into, in gibibytes. Archive here means a zip file, not Immich's Archive."), value: Binding(
                             get: { Double(draft.download?.archiveSize ?? 4_294_967_296) / 1_073_741_824 },
                             set: { value in
                                 // Leaving the field commits the rounded number it shows; that isn't a change.

@@ -6,6 +6,7 @@ import SwiftUI
 enum VersoLaunch {
     static func main() {
         if CommandLine.arguments.contains("--mcp") { AgentBridge.run() }
+        VersoRestart.waitForThePrevious() // a restart for another language: the Verso before goes first
         VersoApp.main()
     }
 }
@@ -248,7 +249,7 @@ struct SidebarActions {
 
 extension EnvironmentValues {
     /// Replaces a grid's empty-page message with a quieter note (a folder that holds only subfolders).
-    @Entry var gridEmptyNote: LocalizedStringKey?
+    @Entry var gridEmptyNote: String?
     /// An empty album's or link's page offers Add Photos… under it, for those who may add, as on Linux.
     @Entry var gridEmptyAddPhotos: GridAddPhotos?
     /// The page's own top bar items (an album's Sort and Album menu, say), which the grid shows after its zoom, in a
