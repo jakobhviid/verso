@@ -107,7 +107,7 @@ the import panel, Change Password and the profile picture.
 3. **A native KDE frontend,** parked (below).
 4. **Partners' photos** show in the Library (`withPartners` on the gallery's own scope, so the drive's stays as it
    is); a partner's photo there is theirs, and changing it is refused by Immich, not yet kept from the menus.
-5. **Translations** of the gallery's texts, once they settle (`po/i18n.py`; the crates are not in its sources yet).
+5. **Translations** of the gallery's texts: "Translations, English first", below.
 6. **Packages:** Verso's tarball and cask are there (`linux/packaging/verso-tarball.sh`), the rpm and the deb
    (`linux/packaging/verso-packages.sh`, M9, step 6), and the Flatpak's manifest (`linux/packaging/flatpak/`), built by
    hand in the GNOME VM; AppStream data is not.
@@ -708,6 +708,66 @@ The gaps within a group, not on purpose:
 Built, from issue #26: a photo grid's Month Headings and Newest at the Bottom or at the Top on every platform, with
 Photos' defaults, and the welcome that shows them and the features people would not otherwise find (SPEC.md, "The
 welcome"; ARCHITECTURE.md, "The welcome, and the library as Photos or as Immich").
+
+## Translations, English first
+
+Planned with the maintainer: every text a person sees, on every platform, goes through translation in English first,
+each with a comment in English that says what it means and where it shows, so a translation is made in context. Then
+languages are chosen and added. ARCHITECTURE.md, "Translations", takes each part as it is built.
+
+Where things stand: the Linux service's texts, the Files extension and Finder's action names are in `po/` in 20
+languages; the gallery's texts are not. The Linux window marks about a thousand texts with `tr` and `_()` that no
+catalog holds, and binds no text domain for GTK, so its Blueprint texts would not find the tarball's catalogs. The
+Mac app's String Catalogs are a source of their own (Immich Gallery's, Italian), a couple of hundred texts behind the
+code and a few hundred stale. iOS, the Apple TV, the Messages app and the widgets on the iPhone have no catalog.
+Nothing carries a comment for translators, and every platform counts with singular and plural branches, which the
+catalogs cannot express.
+
+1. **The tools.** `po/i18n.py` reads and writes a comment for translators (`#.`), a context where one English text has
+   two meanings (`msgctxt`: Archive the action and Archive the page), and plural forms (`msgid_plural`, each
+   language's own rule). `extract` covers every source: all of Linux's crates and the Blueprint, the Swift of the Mac,
+   the iPhone and the TV, the Info.plists, the desktop entries. `check` fails on a text without a comment, a
+   placeholder dropped, and a plural without its forms; a text that stays English on purpose carries a mark that says
+   so.
+2. **One way to mark a text on each platform,** the same shape everywhere: the English, a comment, `{name}` values,
+   and a count where it has one. Rust: `tr`, with a `Translators:` comment just above it, a context form and a plural
+   form; GTK's Blueprint the same through `_()` and `C_()`. Swift: one `tr` of the app's own, with a `comment:`
+   argument, rather than SwiftUI's literals, so one extractor and one check serve every platform. A common text such
+   as Cancel needs its comment once.
+3. **`po/` the one source for Apple too:** the build writes each target's tables from it (`.strings`, `.stringsdict`
+   for the plurals, `InfoPlist.strings` for the permission prompts and the copyright, the App Shortcuts' phrases): the
+   Mac app, its widget and Verso Drive's extension; the iPhone and iPad app, its widgets, the Messages app and Verso
+   Drive there; the Apple TV and its Top Shelf. The String Catalogs go, their Italian carried into `it.po` where the
+   English matches.
+4. **The sweep, in English only,** a platform at a time: the Linux window, its Blueprint and `verso-desktop`; the Mac;
+   the iPhone and iPad (with what they share with the Mac); the TV; the extensions, widgets and Info.plists. Each text
+   gets its comment; a count becomes a plural; a sentence made of pieces (`" · "`, `Text + Text`, a title and a
+   notice joined) becomes one text with values; tables of titles are marked so the extractor sees them.
+5. **The core's sentences become kinds.** Sign-in's messages, the bridge's errors and the errors a window shows get
+   kinds that each app words, so the core stays English and holds no translation; Linux tells an offline server or an
+   untrusted certificate by its kind, not by its English text. A server's own message stays as it comes, in the
+   server's language.
+6. **Dates and numbers in the person's language:** Linux's dates (`verso-desktop`'s `text.rs`, which writes English order and
+   names) by the locale's rules; on Apple the system's formatters, without the fixed `en_US_POSIX` where a
+   person reads the result.
+7. **Linux's places:** the window binds its text domain where its catalogs are (beside the program, as the service
+   finds them), every package's desktop entries carry their translations (`po/i18n.py desktop`, which no build runs yet; the
+   Flatpak's and the AppImage's entries say what the others say), and so do the top bar icon's autostart entry and
+   AppStream's data once it is written.
+8. **How to translate:** a glossary of Verso's, Immich's and the platforms' terms (`po/glossary.md`) and a style guide
+   for each language (`po/style/<language>.md`), Danish first: the words Danes use, English ones among them (a
+   browser is a browser, an app an app), the platforms' own terms where Photos, Files or GNOME have them, and an
+   informal "du".
+9. **Then the languages,** chosen with the maintainer. An agent on the strongest model translates a language from the
+   English, its comments, the glossary and the style guide; a second checks it against them (the terms, the
+   placeholders, the length a button has room for). A translation stays marked as made by a model until someone who
+   speaks the language has read it; the people who offered (German in #19) read theirs.
+
+Staying English on purpose: the command line and the MCP server's answers (a contract), logs, Verso Drive's folder
+names (SPEC.md, "Names"), the server's own messages, TestFlight's notes and the release notes. The App Store listing
+and Verso's page in other languages come after, if at all; their screenshots stay English. Android, when it comes,
+takes its tables from `po/` the same way. Flatpak impact: none; the catalogs travel in the app's own
+`share/locale`.
 
 ## Next, in order
 
