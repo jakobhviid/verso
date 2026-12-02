@@ -1,6 +1,7 @@
 // Verso Settings on iOS, a page of the account's sheet: what Verso itself does on this device, apart from the account,
 // as the Mac's Settings have General and Appearance beside the account's tabs and Linux's Preferences their pages. Its
-// groups have the same names on every platform: Photos, Albums and Storage, then Verso Drive and the app icon.
+// groups have the same names on every platform: Photos, Albums and Storage, then Verso Drive and the app icon, then
+// Language once Verso is in more than one.
 
 import SwiftUI
 import UIKit
@@ -63,6 +64,15 @@ struct AccountVersoSettingsPage: View {
                 // The Home Screen's icon is this device's too (AccountAppIconPage).
                 AccountAppIconRow()
             }
+            if AccountLanguageRow.offered {
+                Section {
+                    AccountLanguageRow()
+                } footer: {
+                    Text(tr("Verso can show another language than the {device}. Its page in Settings has the choice.",
+                            ["device": DeviceWords.model],
+                            comment: "The footer under Language in Verso Settings, whose row opens Verso's page in the system's Settings. {device} is iPhone or iPad."))
+                }
+            }
             Section {
                 Button(tr("Welcome to Verso…", comment: "A button in Verso Settings that shows the welcome pages, met at the first sign-in, again.")) {
                     welcome = WelcomeModel(services: services,
@@ -94,5 +104,23 @@ struct AccountVersoSettingsPage: View {
         services.metadata.imageRevision += 1
         services.invalidateGrids()
         cacheSize = currentCacheSize
+    }
+}
+
+/// Language: the language Verso shows, which opens Verso's page in the system's Settings, where iOS keeps an app's
+/// language of its own (ARCHITECTURE.md, "Translations"), as Apple asks of an app rather than a list of its own.
+struct AccountLanguageRow: View {
+    /// Shown once Verso is in more than one language, as iOS's page offers a choice only then.
+    static var offered: Bool { Translation.languages.count > 1 }
+
+    var body: some View {
+        Button {
+            if let settings = URL(string: UIApplication.openSettingsURLString) { UIApplication.shared.open(settings) }
+        } label: {
+            LabeledContent(tr("Language", comment: "The setting that chooses the language Verso shows its texts in, as a settings row and a page's title."),
+                           value: Translation.name(of: Translation.current))
+        }
+        .tint(.primary)
+        .accessibilityHint(tr("Opens Verso's page in Settings", comment: "VoiceOver's hint for the Language row in Verso Settings, which opens the system's Settings."))
     }
 }

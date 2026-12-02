@@ -308,7 +308,9 @@ sections, the pages, the viewer's info), drawn with each platform's own toolkit:
   how to connect one and what it may do). On Linux, Preferences is a sidebar of these pages, as GNOME
   Settings has them, Verso Drive's Status, Drive and Folders under its heading, then Administration for an admin. On
   the Mac, they are the Settings window's tabs (a sidebar as on Linux is planned: ROADMAP.md, "Verso on the Mac"). On
-  the iPhone and the iPad, the account sheet holds the account, and Verso Settings in it the app's own. Each page
+  the iPhone and the iPad, the account sheet holds the account, and Verso Settings in it the app's own, Language
+  after Appearance as a row into the system's Settings, where iOS keeps an app's language; on the Apple TV, Language
+  is a row of its own between Appearance and Account, as tvOS's Settings list theirs. Each page
   shows only what means something on that platform, with short titles, a line under a row where its title says too
   little, and each kind of setting as the platform shows it.
 - **App Icon shows each design by its icon and its name,** drawn in the paper and lens around it, as each platform shows

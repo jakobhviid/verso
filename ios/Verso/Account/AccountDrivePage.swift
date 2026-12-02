@@ -134,11 +134,11 @@ struct AccountDrivePage: View {
         case .toggle:
             // The core's settings' descriptions and choices' labels are marked where it writes them (settings.rs); a
             // section's folder name (`title`) stays as the drive shows it.
-            Toggle(title ?? tr(preference.title, comment: "A setting of Verso Drive, from the core's table."), isOn: Binding(get: { preference.value == "true" },
+            Toggle(title ?? tr(marked: preference.title), isOn: Binding(get: { preference.value == "true" },
                                                            set: { on in change(preference, to: on ? "true" : "false") }))
         case .choice(let options):
-            Picker(title ?? tr(preference.title, comment: "A setting of Verso Drive, from the core's table."), selection: Binding(get: { preference.value }, set: { change(preference, to: $0) })) {
-                ForEach(options, id: \.value) { option in Text(tr(option.label, comment: "A choice of a setting of Verso Drive, from the core's table.")).tag(option.value) }
+            Picker(title ?? tr(marked: preference.title), selection: Binding(get: { preference.value }, set: { change(preference, to: $0) })) {
+                ForEach(options, id: \.value) { option in Text(tr(marked: option.label)).tag(option.value) }
             }
         }
     }

@@ -4041,7 +4041,10 @@ also offer to Portugal.
   views and modifiers given a literal, `String(localized:)`, alerts' and panels' texts, labelled arguments that name a
   text, a switch's titles and a ternary's), unless the line says `// Untranslated:` and why (a name, a server's or a
   person's own text, a value kept in settings, the AI agents' tools, which answer in English as the command line does).
-  The Mac app keeps no String Catalog: Immich Gallery's Italian, from the catalogs it started with, is in `it.po`
+  So do the iPhone's, the iPad's and the TV's in `ios/`: the app, Verso in Messages, backing up's Live Activity, the TV
+  app and its Top Shelf, and `check` holds `ios/` to it as it holds `mac/`. The words backing up's Live Activity
+  shows are written by the app, in its language, into the activity's state, and the widget extension lays them out;
+  only its own "3 of 12" goes through its own `tr`. iOS has no App Intents yet. The Mac app keeps no String Catalog: Immich Gallery's Italian, from the catalogs it started with, is in `it.po`
   where its English matched.
 - **Linux:** `po/i18n.py mo` compiles the catalogs into `verso.mo`; the tarball keeps them in `share/locale` beside its
   programs (`linux/packaging/verso-tarball.sh`), and the Flatpak in `/app/share/locale`. A program looks beside itself,
@@ -4097,12 +4100,27 @@ also offer to Portugal.
   choice: a language offered besides English, or one already chosen, which System undoes; with English alone, as
   long as no other language passes the bar, it does not show. The choice is the app's: its windows, menus and menu
   bar item. Its widgets and Verso Drive's extension are programs of their own with bundles of their own, which the
-  system starts in the Mac's language, and Finder names Verso Drive's actions in Finder's; the row says so. The iPhone
-  and the iPad take their per-app language from the system's Settings app.
+  system starts in the Mac's language, and Finder names Verso Drive's actions in Finder's; the row says so.
+- **The iPhone's and the iPad's language setting is the system's:** iOS gives every app with more than one
+  localization a Language row of its own on the app's page in Settings (Apps, Verso), which writes the same
+  per-app `AppleLanguages`, and Apple asks apps to send people there rather than keep a list of their own, which
+  would be a second place for one choice and miss the system's own texts in Verso. So Verso Settings has a Language
+  row under Appearance showing the language Verso is in, which opens Verso's page in Settings
+  (`UIApplication.openSettingsURLString`), with a line saying the choice is there. iOS restarts an app whose language
+  changes, so nothing more is needed. The row shows only while Verso is in more than one language, as the system's page
+  offers no choice before then.
+- **The Apple TV's language setting is Verso's own:** tvOS's Settings choose one language for the whole device and
+  none for an app, so Verso's Settings on the TV have a Language row between Appearance and Account, its value the
+  choice, which opens a page as tvOS's own Settings do: System, naming the TV's language in its own name ("System
+  (Dansk)"), then each language Verso is in, by its own name, with a tick on the one chosen. It writes Apple's per-app
+  `AppleLanguages` (`Translation.chosen`), which tvOS reads as Verso starts; a tvOS app does not quit itself, so the
+  page says the language comes the next time Verso opens. It shows when there is a choice, as on the Mac: a language
+  besides English, or one already chosen. The Top Shelf is a program of its own and follows the TV's language.
 - **Apple:** `mac/build-rust.sh` runs `po/i18n.py apple`, which writes into `mac/build/Localization` a folder for
   each kind of table, which a target takes whole as its resources (`project.yml`): `App/<language>.lproj`'s
   `Verso.strings` and `Verso.stringsdict` (the plurals, by CLDR's form names), which the Mac app, its widget and Verso
-  Drive's extension carry; `Shortcuts/<language>.lproj/AppShortcuts.strings`, the App Shortcuts' phrases, and
+  Drive's extension carry, and on iOS and tvOS every target that shows a text (the app, Verso Drive, Verso in Messages,
+  the widget extension, the TV app and its Top Shelf, and the unit tests' sources); `Shortcuts/<language>.lproj/AppShortcuts.strings`, the App Shortcuts' phrases, and
   `InfoPlist-mac/<language>.lproj/InfoPlist.strings`, the copyright and the local network question, which the app
   carries (`InfoPlist-ios` and `InfoPlist-tv` are the iPhone's and the TV's); and `Drive/<language>.lproj/Localizable.strings`,
   in every language with a catalog, where Finder looks Verso Drive's actions' names up by their English. All but

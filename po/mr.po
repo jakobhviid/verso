@@ -70,7 +70,7 @@ msgstr "चित्र"
 #: mac/Verso/Verso/Views/People/PersonDetailView.swift:206
 #: mac/Verso/Verso/Views/Search/SearchFiltersView.swift:49
 #: mac/Verso/Verso/Views/Search/SearchFiltersView.swift:63
-#: ios/TV/TVSettings.swift:62
+#: ios/TV/TVSettings.swift:70
 #: ios/Verso/Account/AccountAdministrationPage.swift:564
 #: ios/Verso/Account/AccountSecurityPage.swift:336
 #: ios/Verso/Account/AccountSheet.swift:38
@@ -96,7 +96,7 @@ msgstr ""
 #: mac/Verso/Verso/Views/Settings/SettingsView.swift:46
 #: ios/Verso/Account/AccountSheet.swift:175
 #: ios/Verso/Account/AccountSheet.swift:183
-#: ios/Verso/Account/AccountVersoSettingsPage.swift:46
+#: ios/Verso/Account/AccountVersoSettingsPage.swift:47
 #: linux/verso-desktop/src/preferences.rs:91
 msgid "Storage"
 msgstr "स्टोरेज"
@@ -510,7 +510,7 @@ msgstr ""
 #: mac/Verso/Verso/Views/Account/AccountSettingsView.swift:50
 #: mac/Verso/Verso/Views/Login/LoginView.swift:98
 #: mac/Verso/Verso/Views/Settings/VersoDriveSettingsView.swift:29
-#: ios/TV/TVSettings.swift:67
+#: ios/TV/TVSettings.swift:75
 #: ios/Verso/Account/AccountDrivePage.swift:33
 #: ios/Verso/Account/AccountSheet.swift:46
 msgid "Server"
@@ -570,7 +570,7 @@ msgstr ""
 #: mac/Verso/Widget/LibraryWidget.swift:63
 #: mac/Verso/Widget/LibraryWidget.swift:73
 #: ios/TV/TVLibrary.swift:34
-#: ios/TV/TVSettings.swift:50
+#: ios/TV/TVSettings.swift:51
 #: ios/TV/TVViews.swift:29
 #: ios/Verso/Account/AccountAdministrationPage.swift:137
 #: ios/Verso/App/LibraryTabs.swift:322
@@ -866,7 +866,7 @@ msgstr ""
 #. A shared album member's role, shown after their name when the pointer rests on their picture in the album page's header ("Anna · Can view").
 #. What this Apple TV may do, beside This Apple TV in Settings: look at the photos only.
 #: linux/verso/src/album_page.rs:331
-#: ios/TV/TVSettings.swift:71
+#: ios/TV/TVSettings.swift:79
 msgid "Can view"
 msgstr ""
 
@@ -1176,7 +1176,7 @@ msgstr ""
 #: mac/Verso/Verso/Views/Albums/AlbumsView.swift:129
 #: mac/Verso/Verso/Views/Settings/SettingsView.swift:40
 #: mac/Verso/Verso/Views/Welcome/WelcomePages.swift:242
-#: ios/Verso/Account/AccountVersoSettingsPage.swift:32
+#: ios/Verso/Account/AccountVersoSettingsPage.swift:33
 #: ios/Verso/Albums/AlbumsView.swift:321
 msgid "Smart Albums"
 msgstr ""
@@ -1889,7 +1889,7 @@ msgstr "{picture}, {paper}, {lens}"
 #. The name of the Apple TV's dark app icon, among the icons to choose in Settings.
 #: linux/verso/src/drive_preferences.rs:199
 #: mac/Verso/Verso/App/AppIconDesign.swift:42
-#: ios/TV/TVSettings.swift:229
+#: ios/TV/TVSettings.swift:237
 #: linux/verso/src/drive_preferences.rs:234
 msgid "Night"
 msgstr "रात्र"
@@ -1898,7 +1898,7 @@ msgstr "रात्र"
 #. The name of the Apple TV's light app icon, among the icons to choose in Settings.
 #: linux/verso/src/drive_preferences.rs:199
 #: mac/Verso/Verso/App/AppIconDesign.swift:41
-#: ios/TV/TVSettings.swift:228
+#: ios/TV/TVSettings.swift:236
 #: linux/verso/src/drive_preferences.rs:231
 msgid "Day"
 msgstr "दिवस"
@@ -2873,8 +2873,10 @@ msgstr ""
 
 #. The first choice of the Language row in Preferences, General: the language the system is set to, which Verso follows unless another is chosen. {language} is that language's name in itself (English, Dansk), shown so a person sees what System means.
 #. In Settings, General, the first choice of language: Verso follows the Mac's language. {language} is the language that is, in its own name, as Dansk.
+#. The first choice of Verso's language on the Apple TV: the Apple TV's own language. {language} is that language, in its own name, as Dansk.
 #: linux/verso/src/language.rs:69
 #: mac/Verso/Verso/Views/Settings/LanguagePreference.swift:16
+#: ios/TV/TVSettings.swift:278
 msgid "System ({language})"
 msgstr ""
 
@@ -2886,9 +2888,12 @@ msgstr ""
 #. The row in Preferences, General, that chooses the language Verso's window, its top bar icon and its notifications show their texts in.
 #. In Settings, General: the heading of the box with Verso's language.
 #. In Settings, General: the label of the menu of languages Verso's windows and menus can be in.
+#. The setting that chooses the language Verso shows its texts in, as a settings row and a page's title.
 #: linux/verso/src/language.rs:85
 #: mac/Verso/Verso/Views/Settings/LanguagePreference.swift:14
 #: mac/Verso/Verso/Views/Settings/LanguagePreference.swift:24
+#: ios/TV/TVSettings.swift:273
+#: ios/Verso/Account/AccountVersoSettingsPage.swift:120
 msgid "Language"
 msgstr ""
 
@@ -3605,7 +3610,7 @@ msgstr ""
 #. The AI disclosure on the About page.
 #: linux/verso/src/main.rs:285
 #: mac/Verso/Verso/App/VersoAbout.swift:62
-#: ios/TV/TVSettings.swift:178
+#: ios/TV/TVSettings.swift:186
 #: ios/Verso/Account/AccountAboutPage.swift:51
 msgid "Parts of this project were written with the assistance of AI coding agents. All changes are reviewed by the maintainer."
 msgstr ""
@@ -4867,8 +4872,8 @@ msgstr ""
 #. A group's title in Verso Settings, over the choice of the app's icon.
 #: linux/verso/src/preferences.rs:67
 #: mac/Verso/Verso/Views/Account/AccountSettingsView.swift:124
-#: ios/TV/TVSettings.swift:56
-#: ios/Verso/Account/AccountVersoSettingsPage.swift:62
+#: ios/TV/TVSettings.swift:57
+#: ios/Verso/Account/AccountVersoSettingsPage.swift:63
 msgid "Appearance"
 msgstr ""
 
@@ -4919,7 +4924,7 @@ msgstr ""
 #: linux/verso/src/preferences.rs:189
 #: linux/verso/src/preferences.rs:731
 #: linux/verso/src/window.rs:1450
-#: ios/TV/TVSettings.swift:76
+#: ios/TV/TVSettings.swift:84
 #: ios/Verso/Account/AccountButton.swift:65
 #: ios/Verso/Account/AccountSheet.swift:153
 msgid "Account"
@@ -4947,7 +4952,7 @@ msgstr ""
 #: mac/Verso/Verso/Views/Welcome/WelcomeView.swift:127
 #: ios/Verso/Account/AccountDrivePage.swift:24
 #: ios/Verso/Account/AccountDrivePage.swift:67
-#: ios/Verso/Account/AccountVersoSettingsPage.swift:56
+#: ios/Verso/Account/AccountVersoSettingsPage.swift:57
 #: shared/verso-core/src/settings.rs:414
 msgid "Verso Drive"
 msgstr "Verso Drive"
@@ -7160,8 +7165,8 @@ msgstr ""
 #: linux/verso/src/window.rs:1060
 #: mac/Verso/Verso/Views/Account/AccountSecurityView.swift:195
 #: mac/Verso/Verso/Views/Account/AccountSidebarFooter.swift:44
-#: ios/TV/TVSettings.swift:74
-#: ios/TV/TVSettings.swift:100
+#: ios/TV/TVSettings.swift:82
+#: ios/TV/TVSettings.swift:108
 #: ios/Verso/Account/AccountSecurityPage.swift:211
 #: ios/Verso/Account/AccountSecurityPage.swift:269
 #: ios/Verso/Account/AccountSheet.swift:132
@@ -7921,7 +7926,7 @@ msgstr "ड्राइव्ह चालू असताना, इतर ॲ�
 #. A switch in Verso Settings, Photos: shows the tags Immich has on a photo with its details.
 #: linux/verso-desktop/src/preferences.rs:346
 #: mac/Verso/Verso/Views/Settings/SettingsView.swift:18
-#: ios/Verso/Account/AccountVersoSettingsPage.swift:21
+#: ios/Verso/Account/AccountVersoSettingsPage.swift:22
 msgid "Show Tags on Photos"
 msgstr ""
 
@@ -8859,7 +8864,7 @@ msgstr ""
 #: linux/verso/src/window.blp:185
 #: mac/Verso/Verso/Views/Admin/AdminEditors.swift:32
 #: mac/Verso/Verso/Views/Login/LoginView.swift:155
-#: ios/TV/TVSettings.swift:64
+#: ios/TV/TVSettings.swift:72
 #: ios/Verso/Account/AccountAdministrationPage.swift:566
 #: ios/Verso/Account/AccountSheet.swift:41
 #: ios/Verso/App/SignInView.swift:290
@@ -9769,8 +9774,8 @@ msgstr ""
 #. A settings row and a page's title: the app's version, credits and notices. Keep Verso's name.
 #. The title of the About page in the account's sheet. Keep Verso's name.
 #: mac/Verso/Verso/App/VersoAbout.swift:9
-#: ios/TV/TVSettings.swift:87
-#: ios/TV/TVSettings.swift:185
+#: ios/TV/TVSettings.swift:95
+#: ios/TV/TVSettings.swift:193
 #: ios/Verso/Account/AccountAboutPage.swift:60
 #: ios/Verso/Account/AccountSheet.swift:128
 msgid "About Verso"
@@ -9779,7 +9784,7 @@ msgstr ""
 #. A Help menu item that shows the pages of Welcome to Verso again.
 #. A button in Verso Settings that shows the welcome pages, met at the first sign-in, again.
 #: mac/Verso/Verso/App/VersoAbout.swift:20
-#: ios/Verso/Account/AccountVersoSettingsPage.swift:67
+#: ios/Verso/Account/AccountVersoSettingsPage.swift:77
 msgid "Welcome to Verso…"
 msgstr ""
 
@@ -11130,7 +11135,7 @@ msgstr ""
 #: ios/TV/TVViews.swift:30
 #: ios/TVTopShelf/TVShelfData.swift:28
 #: ios/Verso/Account/AccountPreferencesPage.swift:150
-#: ios/Verso/Account/AccountVersoSettingsPage.swift:34
+#: ios/Verso/Account/AccountVersoSettingsPage.swift:35
 #: ios/Verso/Albums/AlbumsView.swift:78
 #: ios/Verso/App/TabBarChoice.swift:25
 #: ios/Verso/Collections/CollectionsLinks.swift:73
@@ -12853,8 +12858,8 @@ msgstr ""
 #. A row in Verso Settings, Appearance, and the title of the page it opens, where the app's icon on the Home Screen is chosen.
 #. The heading of a group on the Appearance page of Preferences, where the app's icon is chosen.
 #: mac/Verso/Verso/Views/Settings/AppIconChoice.swift:74
-#: ios/TV/TVSettings.swift:57
-#: ios/TV/TVSettings.swift:159
+#: ios/TV/TVSettings.swift:58
+#: ios/TV/TVSettings.swift:167
 #: ios/Verso/Account/AccountAppIconPage.swift:22
 #: ios/Verso/Account/AccountAppIconPage.swift:66
 #: linux/verso-desktop/src/preferences.rs:49
@@ -12941,7 +12946,7 @@ msgstr ""
 #. In Settings, General, Storage: the label of the space taken by the photos Verso keeps on this Mac to show them faster; the size shows under it.
 #. A row in Verso Settings, Storage, beside how much room the thumbnails and photos kept on the device take.
 #: mac/Verso/Verso/Views/Settings/SettingsView.swift:55
-#: ios/Verso/Account/AccountVersoSettingsPage.swift:40
+#: ios/Verso/Account/AccountVersoSettingsPage.swift:41
 msgid "Image Cache"
 msgstr ""
 
@@ -13994,7 +13999,7 @@ msgstr ""
 #. The Apple TV's setting that lets a photo's menu favorite, archive, move or delete it, as a settings row and a page's title.
 #: ios/TV/TVPhotoActions.swift:288
 #: ios/TV/TVPhotoActions.swift:327
-#: ios/TV/TVSettings.swift:44
+#: ios/TV/TVSettings.swift:45
 msgid "Manage Photos"
 msgstr ""
 
@@ -14089,83 +14094,88 @@ msgid "The iPhone did not send the sign-in."
 msgstr ""
 
 #. The Apple TV's Top Shelf: the row of pictures above Verso when it is in the top row of the Home Screen, as a settings row and a page's title.
-#: ios/TV/TVSettings.swift:40
-#: ios/TV/TVSettings.swift:141
+#: ios/TV/TVSettings.swift:41
+#: ios/TV/TVSettings.swift:149
 msgid "Top Shelf"
 msgstr ""
 
 #. A switch in the Apple TV's Settings that puts the Locked Folder in the sidebar's Collections.
-#: ios/TV/TVSettings.swift:41
+#: ios/TV/TVSettings.swift:42
 msgid "Show Locked Folder in Collections"
 msgstr ""
 
 #. A setting's value when it is turned off, shown beside its name.
-#: ios/TV/TVSettings.swift:46
+#: ios/TV/TVSettings.swift:47
 #: ios/TV/TVTopShelf.swift:26
-#: ios/Verso/Account/AccountVersoSettingsPage.swift:59
+#: ios/Verso/Account/AccountVersoSettingsPage.swift:60
 #: ios/Verso/Backup/BackupSettingsSection.swift:26
 #: ios/Verso/Viewer/ViewerChrome.swift:339
 msgid "Off"
 msgstr ""
 
 #. A setting's value when it is turned on, shown beside its name.
-#: ios/TV/TVSettings.swift:47
-#: ios/Verso/Account/AccountVersoSettingsPage.swift:58
+#: ios/TV/TVSettings.swift:48
+#: ios/Verso/Account/AccountVersoSettingsPage.swift:59
 #: ios/Verso/Backup/BackupSettingsSection.swift:28
 #: ios/Verso/Viewer/ViewerChrome.swift:338
 msgid "On"
 msgstr ""
 
 #. The footer of the Apple TV's Library settings group. Keep Face ID's name; Manage Photos is the setting above.
-#: ios/TV/TVSettings.swift:52
+#: ios/TV/TVSettings.swift:53
 msgid "The Locked Folder opens only from your iPhone, with Face ID or your PIN, each time. Manage Photos lets a press and hold on a photo favorite, archive, delete or lock it, once your iPhone allows it."
 msgstr ""
 
 #. A row of the Account settings group: what this Apple TV may do with the photos, shown beside it.
-#: ios/TV/TVSettings.swift:69
+#: ios/TV/TVSettings.swift:77
 msgid "This Apple TV"
 msgstr ""
 
 #. What this Apple TV may do, beside This Apple TV in Settings: look at the photos and change them (Manage Photos).
-#: ios/TV/TVSettings.swift:72
+#: ios/TV/TVSettings.swift:80
 msgid "Can view and change"
 msgstr ""
 
 #. The footer of the Apple TV's Account settings group when signed in to Immich's demo. Keep Verso's name.
-#: ios/TV/TVSettings.swift:79
+#: ios/TV/TVSettings.swift:87
 msgid "Immich's public demo, shared by everyone who tries Immich. To see your own library, sign out, then set up Verso with your iPhone."
 msgstr ""
 
 #. The footer of the Apple TV's Account settings group. A key is the Immich API key the iPhone made; Account and Apple TV name the iPhone app's pages.
-#: ios/TV/TVSettings.swift:82
+#: ios/TV/TVSettings.swift:90
 msgid "Set up from your iPhone with a key of its own. It stays in Immich until you forget this Apple TV on your iPhone (Account, Apple TV), or delete it in Immich."
 msgstr ""
 
 #. The question asked in the Apple TV's Settings before it signs out.
-#: ios/TV/TVSettings.swift:98
+#: ios/TV/TVSettings.swift:106
 msgid "Sign out of this Apple TV?"
 msgstr ""
 
 #. The message under the question before the Apple TV signs out.
-#: ios/TV/TVSettings.swift:102
+#: ios/TV/TVSettings.swift:110
 msgid "Set it up with your iPhone again to come back."
 msgstr ""
 
 #. The non-affiliation notice in About Verso. Keep the names Verso, Immich and FUTO.
 #. The copyright notice in the app's About window and the system's information about it.
-#: ios/TV/TVSettings.swift:117
+#: ios/TV/TVSettings.swift:125
 #: ios/Config/TV-Info.plist (NSHumanReadableCopyright)
 msgid "Verso is an independent, unofficial project. It is not affiliated with, endorsed by, or sponsored by the Immich project or FUTO."
 msgstr ""
 
 #. The footer under the Top Shelf's row switches in the Apple TV's Settings. Albums and People name the app's pages.
-#: ios/TV/TVSettings.swift:133
+#: ios/TV/TVSettings.swift:141
 msgid "Above Verso when it is in the top row of the Home Screen, in this order. Albums come with the newest photos first, as Albums shows them; people as People does."
 msgstr ""
 
 #. The credit in About Verso. Keep the names of the people and of Immich Gallery as they are.
-#: ios/TV/TVSettings.swift:175
+#: ios/TV/TVSettings.swift:183
 msgid "By Jakob Hviid, under the MIT license. Built from Immich Gallery for the Mac, by Alessandro Craciun, with contributions by Jakob Hviid."
+msgstr ""
+
+#. The footer of the Apple TV's Language page: a new choice takes effect when Verso is opened again.
+#: ios/TV/TVSettings.swift:299
+msgid "Verso shows the language chosen the next time it opens."
 msgstr ""
 
 #. The VoiceOver label of the mark on a Live Photo in the Apple TV's viewer. Keep Apple's name for it.
@@ -14918,7 +14928,7 @@ msgstr ""
 
 #. The title of the page in the account's sheet with what Verso itself does on this device. Keep Verso's name.
 #: ios/Verso/Account/AccountSheet.swift:120
-#: ios/Verso/Account/AccountVersoSettingsPage.swift:81
+#: ios/Verso/Account/AccountVersoSettingsPage.swift:91
 msgid "Verso Settings"
 msgstr ""
 
@@ -14969,35 +14979,45 @@ msgid "The profile picture could not be made."
 msgstr ""
 
 #. A switch in Verso Settings, Photos: asks Apple Maps for the names of the places photos were taken. Keep Apple Maps' name.
-#: ios/Verso/Account/AccountVersoSettingsPage.swift:23
+#: ios/Verso/Account/AccountVersoSettingsPage.swift:24
 msgid "Look Up Place Names with Apple Maps"
 msgstr ""
 
 #. Photos the page: the library's photos and videos by date, as a tab, title or settings group.
-#: ios/Verso/Account/AccountVersoSettingsPage.swift:26
+#: ios/Verso/Account/AccountVersoSettingsPage.swift:27
 #: ios/Verso/Collections/CollectionsLinks.swift:17
 msgctxt "page"
 msgid "Photos"
 msgstr ""
 
 #. The footer under the Look Up Place Names with Apple Maps switch in Verso Settings.
-#: ios/Verso/Account/AccountVersoSettingsPage.swift:28
+#: ios/Verso/Account/AccountVersoSettingsPage.swift:29
 msgid "Place names come from Apple Maps, which is sent the photo's location; off, from your Immich server alone."
 msgstr ""
 
 #. The footer under the Smart Albums switch in Verso Settings: what smart albums are and where they are kept.
-#: ios/Verso/Account/AccountVersoSettingsPage.swift:36
+#: ios/Verso/Account/AccountVersoSettingsPage.swift:37
 msgid "Searches saved as albums, kept in your iCloud, not on your Immich server."
 msgstr ""
 
 #. A button in Verso Settings, Storage, that deletes the thumbnails and photos kept on the device.
-#: ios/Verso/Account/AccountVersoSettingsPage.swift:42
+#: ios/Verso/Account/AccountVersoSettingsPage.swift:43
 msgid "Clear Image Cache"
 msgstr ""
 
 #. The footer of Verso Settings' Storage group: what the image cache is.
-#: ios/Verso/Account/AccountVersoSettingsPage.swift:48
+#: ios/Verso/Account/AccountVersoSettingsPage.swift:49
 msgid "Thumbnails and photos kept to show them again quickly."
+msgstr ""
+
+#. The footer under Language in Verso Settings, whose row opens Verso's page in the system's Settings. {device} is iPhone or iPad.
+#: ios/Verso/Account/AccountVersoSettingsPage.swift:71
+msgid "Verso can show another language than the {device}. Its page in Settings has the choice."
+msgstr ""
+
+#. VoiceOver's hint for the Language row in Verso Settings, which opens the system's Settings.
+#: ios/Verso/Account/AccountVersoSettingsPage.swift:124
+msgid "Opens Verso's page in Settings"
 msgstr ""
 
 #. The message of a shared album's comments and likes when it has none.

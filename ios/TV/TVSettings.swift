@@ -6,6 +6,7 @@
 //   allows it (TVManagePhotos).
 // - Appearance: the app's icon, Day or Night, as the iPhone's App Icon page offers its designs (tvOS keeps one icon in
 //   light and dark alike, so the person chooses), once the app carries its Night icon.
+// - Language: Verso's own, once it is in more than one (TVLanguagePage), as tvOS has no language for an app of its own.
 // - Account: who is signed in, to which server, what this Apple TV may do, and Sign Out.
 // - About Verso: the version, the credit, the non-affiliation notice every platform's About carries, and the AI line.
 
@@ -55,6 +56,13 @@ struct TVSettings: View {
                 if TVAppIcon.offered {
                     Section(tr("Appearance", comment: "The Apple TV's settings group for how the app looks.")) {
                         NavigationLink { TVAppIconPage(icon: $icon) } label: { LabeledContent(tr("App Icon", comment: "The setting that chooses the app's icon on the Home Screen, as a settings row and a page's title."), value: icon.title) }
+                    }
+                }
+                if TVLanguage.offered {
+                    Section {
+                        NavigationLink { TVLanguagePage() } label: {
+                            LabeledContent(TVLanguage.title, value: TVLanguage.chosenName)
+                        }
                     }
                 }
                 Section {
@@ -250,5 +258,65 @@ private struct TVAppIconChoice: View {
                 .foregroundStyle(chosen ? AnyShapeStyle(.tint) : AnyShapeStyle(.secondary))
         }
         .padding(20)
+    }
+}
+
+/// Verso's own language on the Apple TV (ARCHITECTURE.md, "Translations"): tvOS's Settings choose a language for the
+/// whole device and none for an app, so Verso's Settings offer the languages it is in, each by its own name, and write
+/// Apple's per-app setting (Translation.chosen), which the system reads as Verso starts.
+enum TVLanguage {
+    /// Shown when there is a choice, as on the Mac and Linux: a language besides English, or one already chosen, which
+    /// System undoes. With English alone there is nothing to choose.
+    static var offered: Bool { Translation.languages.count > 1 || Translation.chosen != nil }
+
+    static var title: String {
+        tr("Language", comment: "The setting that chooses the language Verso shows its texts in, as a settings row and a page's title.")
+    }
+
+    /// System, naming the language the Apple TV's own gives Verso, in its own name.
+    static var system: String {
+        tr("System ({language})", ["language": Translation.name(of: Translation.system)],
+           comment: "The first choice of Verso's language on the Apple TV: the Apple TV's own language. {language} is that language, in its own name, as Dansk.")
+    }
+
+    /// The choice made, by the language's own name, or System.
+    static var chosenName: String { Translation.chosen.map(Translation.name(of:)) ?? system }
+}
+
+/// The languages to choose from, System first, each by its own name, with a tick on the one chosen. A choice is kept
+/// at once and taken the next time Verso opens: a tvOS app does not quit itself.
+private struct TVLanguagePage: View {
+    @State private var chosen = Translation.chosen
+
+    var body: some View {
+        Form {
+            Section {
+                row(nil, name: TVLanguage.system)
+                ForEach(Translation.languages, id: \.self) { code in
+                    row(code, name: Translation.name(of: code))
+                }
+            } footer: {
+                Text(tr("Verso shows the language chosen the next time it opens.",
+                        comment: "The footer of the Apple TV's Language page: a new choice takes effect when Verso is opened again."))
+            }
+        }
+        .scrollClipDisabled()
+        // The rows in the text's colour, as on the Settings page.
+        .tint(.primary)
+        .frame(maxWidth: 1200)
+        .navigationTitle(TVLanguage.title)
+    }
+
+    private func row(_ code: String?, name: String) -> some View {
+        Button {
+            Translation.chosen = code
+            chosen = code
+        } label: {
+            HStack {
+                Text(name)
+                Spacer()
+                if chosen == code { Image(systemName: "checkmark") }
+            }
+        }
     }
 }

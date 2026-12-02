@@ -691,7 +691,7 @@ none, not there; *by design*, with the reason, where a group goes without it for
 | Immich Crosslink | *by design: iOS cannot target an app* | none | ✓ | ✓ |
 | Sign-in | ✓ (OIDC, password, API key, the demo) | from the iPhone | ✓ | ✓ |
 | Updates | the App Store, TestFlight | the App Store, TestFlight | Sparkle | the rpm and deb tell; the rest update themselves |
-| Translations | English | English | Italian alone, from Immich Gallery | partial: the window in English |
+| Translations | English, every text in `po/` | English, every text in `po/` | Italian alone, from Immich Gallery | partial: the window in English |
 
 The gaps within a group, not on purpose:
 - **Mobile:** tag editing, adding a partner, Find Similar Photos and Assign Location, which the desktop has; the share
@@ -720,8 +720,10 @@ languages; the gallery's texts are not. Every Linux text is in `po/` with its co
 sentences whole; its dates follow the language, the window binds its text domain, the packages' launcher entries carry
 their translations, and Preferences has a Language row (ARCHITECTURE.md, "Translations"). So is every text of the
 Mac's, its widget's and Verso Drive's there (`mac/`, which `check` holds to it), with its tables made from `po/`,
-the App Intents' texts and phrases among them, and a Language row in Settings. iOS, the Apple TV, the Messages app
-and the widgets on the iPhone have no tables yet, and their own texts no comments.
+the App Intents' texts and phrases among them, and a Language row in Settings; and every text of the iPhone's, the
+iPad's and the TV's, their extensions' and backing up's Live Activity (`ios/`, which `check` holds to it too), each
+target with its tables, a Language row in Verso Settings that opens the system's choice, and the TV's own Language
+row.
 
 1. **The tools.** `po/i18n.py` reads and writes a comment for translators (`#.`), a context where one English text has
    two meanings (`msgctxt`: Archive the action and Archive the page), and plural forms (`msgid_plural`, each
@@ -734,20 +736,18 @@ and the widgets on the iPhone have no tables yet, and their own texts no comment
    form; GTK's Blueprint the same through `_()` and `C_()`. Swift: one `tr` of the app's own, with a `comment:`
    argument, rather than SwiftUI's literals, so one extractor and one check serve every platform. A common text such
    as Cancel needs its comment once.
-3. **`po/` the one source for Apple too:** the build writes each target's tables from it (`.strings`, `.stringsdict`
-   for the plurals, `InfoPlist.strings` for the permission prompts and the copyright, the App Shortcuts' phrases), as
-   the Mac's targets have them: the iPhone and iPad app, its widgets, the Messages app and Verso Drive there; the
-   Apple TV and its Top Shelf.
-4. **The sweep, in English only,** a platform at a time (Linux's and the Mac's are done): the iPhone and iPad; the
-   TV; their extensions, widgets and Info.plists; then `check` holds `ios/` to it as it holds `mac/`. Each text
-   gets its comment; a count becomes a plural; a sentence made of pieces (`" · "`, `Text + Text`, a title and a
-   notice joined) becomes one text with values; tables of titles are marked so the extractor sees them.
+3. **`po/` the one source for Apple too:** done, every Apple target's tables (ARCHITECTURE.md, "Translations").
+   Left: the iPhone's Set Up Apple TV question and the TV's answer to it (`NSApplicationServiceUsageDescription`),
+   which sit below an Info.plist's top level, where `InfoPlist.strings` does not reach.
+4. **The sweep, in English only:** done on every platform. Left, on a real iPhone: that Verso Settings' Language row
+   opens Verso's own page in Settings, as `openSettingsURLString` promises; the iOS 27.2 Simulator opens Settings'
+   first page, though Verso's page there has the Language row once Verso has two languages.
 5. **The core's sentences become kinds.** Sign-in's messages, the bridge's errors and the errors a window shows get
    kinds that each app words, so the core stays English and holds no translation; Linux tells an offline server or an
    untrusted certificate by its kind, not by its English text. A server's own message stays as it comes, in the
    server's language.
-6. **Dates and numbers in the person's language** on the iPhone, the iPad and the TV: the system's formatters,
-   without the fixed `en_US_POSIX` where a person reads the result, as the Mac has them. Linux's dates follow the language; its numbers keep Western digits and no
+6. **Dates and numbers in the person's language:** done; the iPhone's, the iPad's and the TV's dates and numbers come
+   from the system's formatters, as the Mac's do, and their counts are filled in as the locale writes them. Linux's dates follow the language; its numbers keep Western digits and no
    grouping, and its times a 24-hour clock.
 7. **Linux's places:** AppStream's data carries its translations once it is written.
 8. **How to translate:** done, the glossary (`po/glossary.md`, Danish filled) and Danish's style guide

@@ -8,6 +8,8 @@ options:
     iOS: "26.1"
     tvOS: "26.0"
   createIntermediateGroups: true
+  # English is the development region, and a table of its own (ARCHITECTURE.md, "Translations").
+  developmentLanguage: en
 
 configFiles:
   Debug: Config/Base.xcconfig
