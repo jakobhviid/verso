@@ -299,7 +299,7 @@ impl ImmichSource {
     fn note_outcome<T>(&self, outcome: &Result<T, SourceError>) {
         let mut offline_until = self.offline_until.lock().expect("offline lock");
         match outcome {
-            Err(SourceError::Offline(_)) => *offline_until = Some(std::time::Instant::now() + OFFLINE_GRACE),
+            Err(SourceError::Offline(_) | SourceError::CertificateRefused(_)) => *offline_until = Some(std::time::Instant::now() + OFFLINE_GRACE),
             _ => *offline_until = None,
         }
     }
@@ -687,7 +687,7 @@ pub fn source_error(error: ApiError) -> SourceError {
         ApiError::Protocol(reason) | ApiError::LocalFile(reason) => SourceError::Protocol(reason),
         // Nothing reaches the server until the person decides about its certificate (in the window): the drive serves
         // what it holds, as while the server cannot be reached, saying why (`SourceError::is_certificate`).
-        refused @ (ApiError::UntrustedCertificate(_) | ApiError::CertificateChanged(_)) => SourceError::Offline(refused.to_string()),
+        ApiError::UntrustedCertificate(refusal) | ApiError::CertificateChanged(refusal) => SourceError::CertificateRefused(refusal),
     }
 }
 

@@ -72,10 +72,7 @@ pub fn client(server: &str, credential: Option<&Credential>, trusted: Option<Cer
         Credential::ApiKey(key) => immich_api::Credential::ApiKey(key.clone()),
         Credential::Session(token) => immich_api::Credential::Session(token.clone()),
     });
-    Client::trusting(server, credential, &user_agent(), trusted)
-        // Translators: A message on the sign-in page, or as the window starts, when the server address cannot be used
-        // at all. {error} is why, in English from the network library, as "invalid URL".
-        .map_err(|error| tr("That address cannot be used: {error}").replace("{error}", &error.to_string()))
+    Client::trusting(server, credential, &user_agent(), trusted).map_err(|error| crate::errors::signing_in(&verso_core::sign_in::SignInError::Address(error)).to_string())
 }
 
 /// The stored credential, looked for where the daemon looks: a configured `credential.file`, the default file a
@@ -85,17 +82,17 @@ async fn stored_credential(paths: &Paths, config: &Config, server: &str) -> Resu
         return match read_credential_file(&file) {
             Ok(credential) => Ok(Some(credential)),
             Err(_) if !file.exists() => Ok(None),
-            Err(error) => Err(error.to_string()),
+            Err(error) => Err(crate::errors::credential_file(&error)),
         };
     }
     let default_file = paths.default_credential_file();
     if default_file.exists() {
-        return read_credential_file(&default_file).map(Some).map_err(|error| error.to_string());
+        return read_credential_file(&default_file).map(Some).map_err(|error| crate::errors::credential_file(&error));
     }
     match keyring::load(server).await {
         Ok(credential) => Ok(credential),
         Err(KeyringError::Unavailable(_)) => Ok(None),
-        Err(error) => Err(error.to_string()),
+        Err(error) => Err(crate::errors::keyring(&error)),
     }
 }
 
@@ -107,9 +104,9 @@ pub async fn connect() -> Result<Option<Connection>, String> {
     let text = match std::fs::read_to_string(paths.config_file()) {
         Ok(text) => text,
         Err(error) if error.kind() == std::io::ErrorKind::NotFound => return Ok(None),
-        Err(error) => return Err(error.to_string()),
+        Err(error) => return Err(crate::errors::settings_not_read(&error)),
     };
-    let config = Config::from_toml(&text).map_err(|error| error.to_string())?;
+    let config = Config::from_toml(&text).map_err(|error| crate::errors::setting(&error))?;
     let Some(server) = config.server_url.clone().filter(|url| !url.trim().is_empty()) else { return Ok(None) };
     let Some(credential) = stored_credential(&paths, &config, &server).await? else { return Ok(None) };
     let client = client(&server, Some(&credential), config.server_certificate)?;

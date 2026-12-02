@@ -446,22 +446,22 @@ pub fn smart_albums_on() -> bool {
 /// Store one value, comments in `config.toml` kept. The message says why when it is refused.
 pub fn store(key: &str, value: &str) -> Result<(), String> {
     let paths = Paths::from_environment();
-    let updated = settings::set_value(&config_text(&paths), key, value).map_err(|error| error.to_string())?;
+    let updated = settings::set_value(&config_text(&paths), key, value).map_err(|error| crate::errors::setting(&error))?;
     write_config(&paths, updated)
 }
 
 /// Remove one value, so its default applies again.
 fn unset(key: &str) -> Result<(), String> {
     let paths = Paths::from_environment();
-    let updated = settings::unset_value(&config_text(&paths), key).map_err(|error| error.to_string())?;
+    let updated = settings::unset_value(&config_text(&paths), key).map_err(|error| crate::errors::setting(&error))?;
     write_config(&paths, updated)
 }
 
 fn write_config(paths: &Paths, updated: String) -> Result<(), String> {
-    std::fs::create_dir_all(&paths.config_directory).map_err(|error| error.to_string())?;
+    std::fs::create_dir_all(&paths.config_directory).map_err(|error| crate::errors::settings_not_saved(&error))?;
     let temporary = paths.config_file().with_extension("toml.tmp");
-    std::fs::write(&temporary, updated).map_err(|error| error.to_string())?;
-    std::fs::rename(&temporary, paths.config_file()).map_err(|error| error.to_string())
+    std::fs::write(&temporary, updated).map_err(|error| crate::errors::settings_not_saved(&error))?;
+    std::fs::rename(&temporary, paths.config_file()).map_err(|error| crate::errors::settings_not_saved(&error))
 }
 
 /// Store one value, and act on the one that is not read from the file: mounting at login is the user service being

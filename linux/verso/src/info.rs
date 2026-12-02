@@ -344,7 +344,7 @@ impl InfoPanel {
                 let details = client.asset_details(&id).await.map_err(|error| verso_desktop::errors::said(&error))?;
                 let filter = immich_api::AlbumFilter { containing_asset: Some(id.clone()), ..immich_api::AlbumFilter::default() };
                 let albums = client.albums_where(&filter).await.unwrap_or_default();
-                Ok::<_, String>((details, albums))
+                Ok::<_, verso_desktop::errors::Failure>((details, albums))
             },
             move |outcome| {
                 let Some(panel) = weak.upgrade() else { return };
@@ -374,7 +374,7 @@ impl InfoPanel {
                     }
                     // Translators: The heading in the info pane when the photo's details could not be read from the
                     // server; the reason shows under it.
-                    Err(message) => panel.status_page(tr("Couldn't Load Info"), &message),
+                    Err(message) => panel.status_page(tr("Couldn't Load Info"), message.text()),
                 }
             },
         );

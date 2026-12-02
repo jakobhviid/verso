@@ -86,7 +86,7 @@ pub fn memories_page(window: &Window) -> adw::NavigationPage {
                         return Ok((preferences, Vec::new()));
                     }
                     let memories = client.memories(&filter).await.map_err(|error| verso_desktop::errors::said(&error))?;
-                    Ok::<_, String>((preferences, memories))
+                    Ok::<_, verso_desktop::errors::Failure>((preferences, memories))
                 },
                 move |outcome| {
                     paging.busy.set(false);

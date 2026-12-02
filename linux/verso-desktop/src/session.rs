@@ -13,6 +13,8 @@ pub use verso_core::sign_in::SignInError;
 use verso_linux::credentials::{write_credential_file, Credential};
 use verso_linux::i18n::tr;
 use verso_linux::keyring::{self, KeyringError};
+
+use crate::errors;
 use verso_linux::mounts::{mount_state, MountState};
 use verso_linux::paths::Paths;
 
@@ -137,13 +139,12 @@ pub use verso_core::sign_in::normalised_address;
 // Every step of signing in to `url` trusts `trusted` too: the certificate the person chose to trust for that server
 // (ARCHITECTURE.md, "A certificate of the server's own"), kept with it once signed in (`store_credential`).
 
-fn client(url: &str, credential: Option<&Credential>, trusted: Option<CertificatePin>) -> Result<Client, String> {
+fn client(url: &str, credential: Option<&Credential>, trusted: Option<CertificatePin>) -> Result<Client, SignInError> {
     let credential = credential.map(|credential| match credential {
         Credential::ApiKey(key) => immich_api::Credential::ApiKey(key.clone()),
         Credential::Session(token) => immich_api::Credential::Session(token.clone()),
     });
-    Client::trusting(url, credential, &verso_core::product::user_agent(), trusted)
-        .map_err(|error| tr("That address cannot be used: {error}").replace("{error}", &error.to_string()))
+    Client::trusting(url, credential, &verso_core::product::user_agent(), trusted).map_err(SignInError::Address)
 }
 
 /// Check the server and what sign-in methods it offers. Needs no credential. A certificate the system does not trust,
@@ -153,22 +154,22 @@ pub async fn probe(url: String, trusted: Option<CertificatePin>) -> Result<Serve
 }
 
 /// Start a browser sign-in: the identity provider's address to open.
-pub async fn begin_browser_sign_in(url: String, trusted: Option<CertificatePin>, state: String, code_challenge: String) -> Result<String, String> {
+pub async fn begin_browser_sign_in(url: String, trusted: Option<CertificatePin>, state: String, code_challenge: String) -> Result<String, SignInError> {
     sign_in::begin_browser(&client(&url, None, trusted)?, &state, &code_challenge).await
 }
 
 /// Finish a browser sign-in with the address the browser was sent to.
-pub async fn finish_browser_sign_in(url: String, trusted: Option<CertificatePin>, redirect: String, attempt: BrowserSignIn) -> Result<SignedIn, String> {
+pub async fn finish_browser_sign_in(url: String, trusted: Option<CertificatePin>, redirect: String, attempt: BrowserSignIn) -> Result<SignedIn, SignInError> {
     let session = sign_in::finish_browser(&client(&url, None, trusted)?, &redirect, &attempt).await?;
     Ok(SignedIn { credential: Credential::Session(session.token), account: Some(session.account) })
 }
 
-pub async fn sign_in_with_password(url: String, trusted: Option<CertificatePin>, email: String, password: String) -> Result<SignedIn, String> {
+pub async fn sign_in_with_password(url: String, trusted: Option<CertificatePin>, email: String, password: String) -> Result<SignedIn, SignInError> {
     let session = sign_in::password_session(&client(&url, None, trusted)?, &email, &password).await?;
     Ok(SignedIn { credential: Credential::Session(session.token), account: Some(session.account) })
 }
 
-pub async fn sign_in_with_api_key(url: String, trusted: Option<CertificatePin>, key: String) -> Result<SignedIn, String> {
+pub async fn sign_in_with_api_key(url: String, trusted: Option<CertificatePin>, key: String) -> Result<SignedIn, SignInError> {
     let credential = Credential::ApiKey(key.trim().to_owned());
     sign_in::check_api_key(&client(&url, Some(&credential), trusted)?).await?;
     Ok(SignedIn { credential, account: None })
@@ -187,7 +188,7 @@ pub fn trusted_certificate_for(url: &str) -> Option<CertificatePin> {
 /// connect with it from their next start.
 pub fn trust_certificate(certificate: CertificatePin) -> Result<(), String> {
     let paths = Paths::from_environment();
-    let text = settings::set_value(&config_text(&paths)?, settings::CERTIFICATE_KEY, &certificate.to_string()).map_err(|error| error.to_string())?;
+    let text = settings::set_value(&config_text(&paths)?, settings::CERTIFICATE_KEY, &certificate.to_string()).map_err(|error| errors::setting(&error))?;
     write_config(&paths, &text)
 }
 
@@ -195,7 +196,7 @@ pub fn trust_certificate(certificate: CertificatePin) -> Result<(), String> {
 /// system trusts the server's certificate by then.
 pub fn forget_certificate() -> Result<(), String> {
     let paths = Paths::from_environment();
-    let text = settings::unset_value(&config_text(&paths)?, settings::CERTIFICATE_KEY).map_err(|error| error.to_string())?;
+    let text = settings::unset_value(&config_text(&paths)?, settings::CERTIFICATE_KEY).map_err(|error| errors::setting(&error))?;
     write_config(&paths, &text)
 }
 
@@ -336,7 +337,7 @@ pub async fn store_credential(url: String, credential: Credential, trusted: Opti
     let place = match configured_file {
         Some(file) => {
             let file = paths.expand(&file);
-            write_credential_file(&file, &credential).map_err(|error| error.to_string())?;
+            write_credential_file(&file, &credential).map_err(|error| errors::credential_file(&error))?;
             // Translators: Where the sign-in is kept on this computer, shown as the subtitle of the Sign-In row on the
             // Verso Drive page of Preferences. {file} is a file's path, as /home/ana/.config/verso/credential.
             tr("Kept in {file}").replace("{file}", &file.display().to_string())
@@ -350,7 +351,7 @@ pub async fn store_credential(url: String, credential: Credential, trusted: Opti
             }
             Err(KeyringError::Unavailable(_)) => {
                 let file = paths.default_credential_file();
-                write_credential_file(&file, &credential).map_err(|error| error.to_string())?;
+                write_credential_file(&file, &credential).map_err(|error| errors::credential_file(&error))?;
                 tr("Kept in {file}").replace("{file}", &file.display().to_string())
             }
             Err(KeyringError::Dismissed) => {
@@ -358,7 +359,7 @@ pub async fn store_credential(url: String, credential: Credential, trusted: Opti
                 // not unlocked, so the sign-in could not be kept.
                 return Err(tr("The keyring stayed locked, so nothing was saved.").to_owned());
             }
-            Err(error) => return Err(error.to_string()),
+            Err(error) => return Err(errors::keyring(&error)),
         },
     };
     remember_server(&paths, &url, trusted)?;
@@ -406,12 +407,9 @@ pub fn apply_setup(setup: &Setup) -> Result<(), String> {
         ("sections.archive", flag(setup.archive)),
         ("mount.path", setup.location.trim()),
     ] {
-        text = settings::set_value(&text, key, value).map_err(|error| error.to_string())?;
+        text = settings::set_value(&text, key, value).map_err(|error| errors::setting(&error))?;
     }
-    std::fs::create_dir_all(&paths.config_directory).map_err(|error| error.to_string())?;
-    let temporary = paths.config_file().with_extension("toml.tmp");
-    std::fs::write(&temporary, text).map_err(|error| error.to_string())?;
-    std::fs::rename(&temporary, paths.config_file()).map_err(|error| error.to_string())?;
+    write_config(&paths, &text)?;
     start_daemon()
 }
 
@@ -419,19 +417,19 @@ fn config_text(paths: &Paths) -> Result<String, String> {
     match std::fs::read_to_string(paths.config_file()) {
         Ok(text) => Ok(text),
         Err(error) if error.kind() == std::io::ErrorKind::NotFound => Ok(String::new()),
-        Err(error) => Err(error.to_string()),
+        Err(error) => Err(errors::settings_not_read(&error)),
     }
 }
 
 /// Keep the server signed in to, with the certificate trusted for it, or none: a certificate trusted for another
 /// server is never kept for this one.
 fn remember_server(paths: &Paths, url: &str, trusted: Option<CertificatePin>) -> Result<(), String> {
-    let updated = settings::set_value(&config_text(paths)?, "server.url", url).map_err(|error| error.to_string())?;
+    let updated = settings::set_value(&config_text(paths)?, "server.url", url).map_err(|error| errors::setting(&error))?;
     let updated = match trusted {
         Some(certificate) => settings::set_value(&updated, settings::CERTIFICATE_KEY, &certificate.to_string()),
         None => settings::unset_value(&updated, settings::CERTIFICATE_KEY),
     }
-    .map_err(|error| error.to_string())?;
+    .map_err(|error| errors::setting(&error))?;
     write_config(paths, &updated)
 }
 
@@ -486,9 +484,9 @@ pub fn set_drive(enabled: bool) -> Result<(), String> {
         return Err(tr("Verso Drive is not part of this version of Verso.").to_owned());
     }
     let paths = Paths::from_environment();
-    let text = settings::set_value(&config_text(&paths)?, "mount.enabled", if enabled { "true" } else { "false" }).map_err(|error| error.to_string())?;
+    let text = settings::set_value(&config_text(&paths)?, "mount.enabled", if enabled { "true" } else { "false" }).map_err(|error| errors::setting(&error))?;
     write_config(&paths, &text)?;
-    let unit = verso_linux::service::ensure_user_service(&paths).map_err(|error| error.to_string())?;
+    let unit = verso_linux::service::ensure_user_service(&paths).map_err(|error| tr("The background service did not restart: {error}").replace("{error}", &error.to_string()))?;
     // Translators: A message after Verso Drive was switched on or off in Preferences, when Verso's background service
     // did not start again. {error} is the system's reason, in English.
     restart(&unit, tr("The background service did not restart: {error}"))
@@ -526,12 +524,12 @@ pub async fn take_over_immich_mount(url: String) -> Result<String, String> {
     let product = &verso_core::product::IMMICH_MOUNT;
     let theirs = Paths::from_environment_of(product);
     let text = config_text(&theirs)?;
-    let config = Config::from_toml_for(&text, product).map_err(|error| error.to_string())?;
+    let config = Config::from_toml_for(&text, product).map_err(|error| errors::setting(&error))?;
     let credential = match immich_mount_file(&theirs, &config) {
-        Some(file) => verso_linux::credentials::read_credential_file(&file).map_err(|error| error.to_string())?,
+        Some(file) => verso_linux::credentials::read_credential_file(&file).map_err(|error| errors::credential_file(&error))?,
         None => keyring::load_of(product, &url)
             .await
-            .map_err(|error| error.to_string())?
+            .map_err(|error| errors::keyring(&error))?
             // Translators: A message on the sign-in page when taking over Immich Mount's account (an older app of the
             // same maker) and it is no longer signed in. "Immich Mount" is a name and stays as it is.
             .ok_or_else(|| tr("Immich Mount is no longer signed in.").to_owned())?,
@@ -539,11 +537,11 @@ pub async fn take_over_immich_mount(url: String) -> Result<String, String> {
     let own = match credential {
         Credential::Session(_) => {
             // Immich Mount trusts the certificates the system trusts, and no other.
-            let made = client(&url, Some(&credential), None)?.create_session("Verso", "Linux", None).await.map_err(|error| match error {
+            let made = client(&url, Some(&credential), None).map_err(|error| errors::signing_in(&error).to_string())?.create_session("Verso", "Linux", None).await.map_err(|error| match error {
                 // Translators: A message on the sign-in page when taking over Immich Mount's account (an older app of
                 // the same maker) and Immich refuses its sign-in. "Immich Mount" is a name and stays as it is.
                 immich_api::ApiError::Unauthorized => tr("Immich no longer accepts Immich Mount's sign-in; sign in instead.").to_owned(),
-                error => error.to_string(),
+                error => errors::said(&error).to_string(),
             })?;
             Credential::Session(made.token.expose().to_owned())
         }
@@ -560,19 +558,19 @@ pub async fn take_over_immich_mount(url: String) -> Result<String, String> {
 /// mount over each other. Verso Drive is switched on: whoever used Immich Mount's drive keeps one.
 fn taken_over_settings(theirs: &str, ours: &str) -> Result<String, String> {
     let mut ours = ours.to_owned();
-    for (key, value) in settings::stored_values(theirs).map_err(|error| error.to_string())? {
+    for (key, value) in settings::stored_values(theirs).map_err(|error| errors::setting(&error))? {
         if !matches!(key, "server.url" | settings::CERTIFICATE_KEY | "mount.enabled" | "mount.path" | "mount.name" | "credential.file" | "mount.at_login" | "updates.check") {
-            ours = settings::set_value(&ours, key, &value).map_err(|error| error.to_string())?;
+            ours = settings::set_value(&ours, key, &value).map_err(|error| errors::setting(&error))?;
         }
     }
-    settings::set_value(&ours, "mount.enabled", "true").map_err(|error| error.to_string())
+    settings::set_value(&ours, "mount.enabled", "true").map_err(|error| errors::setting(&error))
 }
 
 fn write_config(paths: &Paths, text: &str) -> Result<(), String> {
-    std::fs::create_dir_all(&paths.config_directory).map_err(|error| error.to_string())?;
+    std::fs::create_dir_all(&paths.config_directory).map_err(|error| errors::settings_not_saved(&error))?;
     let temporary = paths.config_file().with_extension("toml.tmp");
-    std::fs::write(&temporary, text).map_err(|error| error.to_string())?;
-    std::fs::rename(&temporary, paths.config_file()).map_err(|error| error.to_string())
+    std::fs::write(&temporary, text).map_err(|error| errors::settings_not_saved(&error))?;
+    std::fs::rename(&temporary, paths.config_file()).map_err(|error| errors::settings_not_saved(&error))
 }
 
 /// Enable `unit` and restart it; `failed` is the message, with `{error}` for systemctl's.
@@ -666,7 +664,7 @@ fn take_attempt_at(path: &std::path::Path, redirect: &str) -> Option<Redirect> {
             attempt: BrowserSignIn { state: state.to_owned(), code_verifier: code_verifier.to_owned(), code_challenge: code_challenge.to_owned() },
         }
     } else {
-        Redirect::Refused(sign_in::provider_error(redirect, state)?)
+        Redirect::Refused(errors::signing_in(&SignInError::ProviderRefused(sign_in::provider_error(redirect, state)?)).to_string())
     };
     let mine = path.with_extension(format!("claimed-{}", std::process::id()));
     std::fs::rename(path, &mine).ok()?;

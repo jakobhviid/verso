@@ -28,7 +28,8 @@ pub fn normalised_address(typed: &str) -> String {
 pub struct ServerOffer {
     pub url: String,
     pub version: String,
-    /// The text of the server's single sign-on button, when it has one.
+    /// The text of the server's single sign-on button, when it offers single sign-on: empty when the server names it no
+    /// other way, and the app then says its own ("Sign in with SSO", in the person's language).
     pub browser_button: Option<String>,
     pub password: bool,
 }
@@ -39,22 +40,41 @@ pub struct Session {
     pub account: String,
 }
 
-/// Why a server could not be checked: its certificate, which the person decides on, or a message for people.
+/// Why signing in did not go on, in kinds each app words in the person's language; the core holds no translation.
+/// Where the server or the system said why, its own words are in the `ApiError` a kind carries. The English texts
+/// (`Display`) are for logs and the command line.
 #[derive(Debug, Clone)]
 pub enum SignInError {
     /// The server's certificate is not one the system trusts, or not the one trusted for the server: the person may
     /// trust it, and the client made trusting it (`Client::trusting`) asks again (ARCHITECTURE.md, "A certificate of
     /// the server's own"). `refusal.changed()` when another one was trusted.
     Certificate(Box<immich_api::CertificateRefusal>),
-    Failed(String),
+    /// The address cannot be used at all, as typed.
+    Address(immich_api::ApiError),
+    /// No Immich server answered at the address.
+    Unreachable(immich_api::ApiError),
+    /// The server runs an Immich older than the oldest Verso works with (`immich_api::version::MINIMUM_SUPPORTED`).
+    TooOld { version: String },
+    /// The server did not start single sign-on.
+    BrowserNotStarted(immich_api::ApiError),
+    /// The address the browser came back with belongs to another sign-in attempt.
+    OtherAttempt,
+    /// The identity provider turned the sign-in down, or the person cancelled it there.
+    ProviderRefused(ProviderRefusal),
+    /// The email or the password is wrong.
+    WrongPassword,
+    /// The server does not take the API key.
+    KeyRefused,
+    /// Anything else, as the server or the connection said it.
+    Failed(immich_api::ApiError),
 }
 
 impl SignInError {
-    /// An error of the client's, with what was being done (`Could not reach …: `) before its words.
-    fn from_api(error: immich_api::ApiError, doing: &str) -> SignInError {
+    /// An error of the client's: a refused certificate, which the person decides on, or `kind` with it.
+    fn from_api(error: immich_api::ApiError, kind: fn(immich_api::ApiError) -> SignInError) -> SignInError {
         match error.certificate_refusal() {
             Some(refusal) => SignInError::Certificate(Box::new(refusal.clone())),
-            None => SignInError::Failed(format!("{doing}{error}")),
+            None => kind(error),
         }
     }
 }
@@ -64,40 +84,55 @@ impl std::fmt::Display for SignInError {
         match self {
             SignInError::Certificate(refusal) if refusal.changed() => write!(formatter, "The server's certificate is not the one trusted for it ({}).", refusal.certificate.sha256),
             SignInError::Certificate(refusal) => write!(formatter, "The server's certificate is not trusted by this system ({}; {}).", refusal.why(), refusal.certificate.sha256),
-            SignInError::Failed(message) => formatter.write_str(message),
+            SignInError::Address(error) => write!(formatter, "That address cannot be used: {error}"),
+            SignInError::Unreachable(error) => write!(formatter, "Could not reach the server: {error}"),
+            SignInError::TooOld { version } => write!(
+                formatter,
+                "This server runs Immich {version}. {} needs {} or later.",
+                crate::product::current().name,
+                immich_api::version::MINIMUM_SUPPORTED
+            ),
+            SignInError::BrowserNotStarted(error) => write!(formatter, "The server could not start single sign-on: {error}"),
+            SignInError::OtherAttempt => formatter.write_str("That sign-in belongs to another attempt. Please sign in again."),
+            SignInError::ProviderRefused(refusal) => write!(formatter, "{refusal}"),
+            SignInError::WrongPassword => formatter.write_str("Wrong email or password."),
+            SignInError::KeyRefused => formatter.write_str("The server did not accept this API key."),
+            SignInError::Failed(error) => write!(formatter, "Signing in failed: {error}"),
         }
     }
 }
 
-impl From<SignInError> for String {
-    fn from(error: SignInError) -> String {
-        error.to_string()
+impl std::error::Error for SignInError {}
+
+/// The identity provider's refusal in a redirect (RFC 6749 4.1.2.1), in its own words: its error code (`access_denied`)
+/// and, when it gave one, its description.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ProviderRefusal {
+    pub error: String,
+    pub description: Option<String>,
+}
+
+impl std::fmt::Display for ProviderRefusal {
+    fn fmt(&self, formatter: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match &self.description {
+            Some(description) => write!(formatter, "the sign-in was refused: {description} ({})", self.error),
+            None => write!(formatter, "the sign-in was refused ({})", self.error),
+        }
     }
 }
 
-impl From<String> for SignInError {
-    fn from(message: String) -> SignInError {
-        SignInError::Failed(message)
-    }
-}
-
-// Every edition's sign-in, over a client it made with its own user agent (`anonymous` has no credential). Errors are
-// messages for people.
+// Every edition's sign-in, over a client it made with its own user agent (`anonymous` has no credential).
 
 /// Check the server at `url` and what sign-in methods it offers. Needs no credential.
 pub async fn probe(anonymous: &Client, url: &str) -> Result<ServerOffer, SignInError> {
-    let version = anonymous.server_version().await.map_err(|error| SignInError::from_api(error, &format!("Could not reach {url}: ")))?;
+    let version = anonymous.server_version().await.map_err(|error| SignInError::from_api(error, SignInError::Unreachable))?;
     if !version.is_supported() {
-        return Err(SignInError::Failed(format!(
-            "This server runs Immich {version}. {} needs {} or later.",
-            crate::product::current().name,
-            immich_api::version::MINIMUM_SUPPORTED
-        )));
+        return Err(SignInError::TooOld { version: version.to_string() });
     }
-    let features = anonymous.server_features().await.map_err(|error| SignInError::from_api(error, ""))?;
+    let features = anonymous.server_features().await.map_err(|error| SignInError::from_api(error, SignInError::Failed))?;
     let browser_button = if features.oauth {
-        let config = anonymous.server_config().await.map_err(|error| SignInError::from_api(error, ""))?;
-        Some(if config.oauth_button_text.trim().is_empty() { "Sign in with SSO".to_owned() } else { config.oauth_button_text })
+        let config = anonymous.server_config().await.map_err(|error| SignInError::from_api(error, SignInError::Failed))?;
+        Some(config.oauth_button_text.trim().to_owned())
     } else {
         None
     };
@@ -105,38 +140,41 @@ pub async fn probe(anonymous: &Client, url: &str) -> Result<ServerOffer, SignInE
 }
 
 /// Start a browser sign-in: the identity provider's address to open.
-pub async fn begin_browser(anonymous: &Client, state: &str, code_challenge: &str) -> Result<String, String> {
+pub async fn begin_browser(anonymous: &Client, state: &str, code_challenge: &str) -> Result<String, SignInError> {
     anonymous
         .oauth_authorize(REDIRECT_URI, state, code_challenge)
         .await
-        .map_err(|error| format!("The server could not start single sign-on: {error}"))
+        .map_err(|error| SignInError::from_api(error, SignInError::BrowserNotStarted))
 }
 
 /// Finish a browser sign-in with the address the browser was sent to.
-pub async fn finish_browser(anonymous: &Client, redirect: &str, attempt: &BrowserSignIn) -> Result<Session, String> {
+pub async fn finish_browser(anonymous: &Client, redirect: &str, attempt: &BrowserSignIn) -> Result<Session, SignInError> {
+    if let Some(refusal) = provider_error(redirect, &attempt.state) {
+        return Err(SignInError::ProviderRefused(refusal));
+    }
     if !is_redirect_for(redirect, &attempt.state) {
-        return Err("That sign-in belongs to another attempt. Please sign in again.".to_owned());
+        return Err(SignInError::OtherAttempt);
     }
     let answer = anonymous
         .oauth_callback(redirect, &attempt.state, &attempt.code_verifier)
         .await
-        .map_err(|error| format!("Signing in failed: {error}"))?;
+        .map_err(|error| SignInError::from_api(error, SignInError::Failed))?;
     Ok(Session { token: answer.access_token, account: answer.user_email })
 }
 
-pub async fn password_session(anonymous: &Client, email: &str, password: &str) -> Result<Session, String> {
+pub async fn password_session(anonymous: &Client, email: &str, password: &str) -> Result<Session, SignInError> {
     let answer = anonymous.login_password(email, password).await.map_err(|error| match error {
-        immich_api::ApiError::Unauthorized => "Wrong email or password.".to_owned(),
-        other => format!("Signing in failed: {other}"),
+        immich_api::ApiError::Unauthorized => SignInError::WrongPassword,
+        other => SignInError::from_api(other, SignInError::Failed),
     })?;
     Ok(Session { token: answer.access_token, account: answer.user_email })
 }
 
 /// Check that the server takes the API key `with_key` carries.
-pub async fn check_api_key(with_key: &Client) -> Result<(), String> {
+pub async fn check_api_key(with_key: &Client) -> Result<(), SignInError> {
     with_key.api_key_permissions().await.map(|_| ()).map_err(|error| match error {
-        immich_api::ApiError::Unauthorized => "The server did not accept this API key.".to_owned(),
-        other => format!("Checking the key failed: {other}"),
+        immich_api::ApiError::Unauthorized => SignInError::KeyRefused,
+        other => SignInError::from_api(other, SignInError::Failed),
     })
 }
 
@@ -186,7 +224,7 @@ pub fn is_redirect_for(address: &str, state: &str) -> bool {
 
 /// The identity provider's refusal in a redirect for `state` (RFC 6749 4.1.2.1: `error`, and `error_description`
 /// when given), such as a sign-in the user cancelled. `None` when the redirect is for another attempt or is no error.
-pub fn provider_error(address: &str, state: &str) -> Option<String> {
+pub fn provider_error(address: &str, state: &str) -> Option<ProviderRefusal> {
     let (_, query) = address.split_once('?')?;
     let (mut error, mut description, mut ours) = (None, None, false);
     for pair in query.split(['&', '#']) {
@@ -198,10 +236,7 @@ pub fn provider_error(address: &str, state: &str) -> Option<String> {
         }
     }
     let error = error.filter(|_| ours)?;
-    Some(match description {
-        Some(description) if !description.is_empty() => format!("the sign-in was refused: {description} ({error})"),
-        _ => format!("the sign-in was refused ({error})"),
-    })
+    Some(ProviderRefusal { error, description: description.filter(|description| !description.is_empty()) })
 }
 
 /// A query value with its `%XX` escapes and `+` spaces undone; anything malformed is kept as it is.
@@ -265,11 +300,11 @@ mod tests {
 
     #[test]
     fn a_refusal_for_our_attempt_is_read_and_decoded() {
-        assert_eq!(
-            provider_error("app.immich:///oauth-callback?error=access_denied&error_description=User+cancelled%21&state=s1", "s1").as_deref(),
-            Some("the sign-in was refused: User cancelled! (access_denied)")
-        );
-        assert_eq!(provider_error("app.immich:///oauth-callback?error=access_denied&state=s1", "s1").as_deref(), Some("the sign-in was refused (access_denied)"));
+        let refusal = provider_error("app.immich:///oauth-callback?error=access_denied&error_description=User+cancelled%21&state=s1", "s1").unwrap();
+        assert_eq!(refusal, ProviderRefusal { error: "access_denied".to_owned(), description: Some("User cancelled!".to_owned()) });
+        assert_eq!(refusal.to_string(), "the sign-in was refused: User cancelled! (access_denied)");
+        let bare = provider_error("app.immich:///oauth-callback?error=access_denied&error_description=&state=s1", "s1").unwrap();
+        assert_eq!(bare.to_string(), "the sign-in was refused (access_denied)");
         assert_eq!(provider_error("app.immich:///oauth-callback?error=access_denied&state=other", "s1"), None);
         assert_eq!(provider_error("app.immich:///oauth-callback?code=abc&state=s1", "s1"), None);
         assert_eq!(decoded("100%"), "100%");

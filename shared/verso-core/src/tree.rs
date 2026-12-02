@@ -378,7 +378,7 @@ impl<Source: LibrarySource, Names: NameMemory> Tree<Source, Names> {
             Ok(entries) => entries,
             // Offline or busy, an older listing beats an error: the folder still opens, and the next visit tries
             // again (SPEC.md, "Errors seen by programs using the mount").
-            Err(error @ (SourceError::Offline(_) | SourceError::Busy)) if older_will_do => return self.stale_listing(node).ok_or(error),
+            Err(error @ (SourceError::Offline(_) | SourceError::CertificateRefused(_) | SourceError::Busy)) if older_will_do => return self.stale_listing(node).ok_or(error),
             Err(error) => return Err(error),
         };
         // An invalidation during the fetch means the server changed under it: answer, but do not keep it as fresh.

@@ -49,11 +49,12 @@ pub async fn import(client: &Client, path: &Path) -> Result<Imported, String> {
         // Translators: Why an item chosen to import into Immich was not imported, beside its name in the import's
         // list: it is not a file.
         .ok_or_else(|| tr("Not a file").to_owned())?;
-    let checksum = Sha1Checksum::of_file(path).await.map_err(|error| error.to_string())?;
-    let checks = client.bulk_upload_check(&[checksum.to_base64()]).await.map_err(|error| error.to_string())?;
+    let said = |error: immich_api::ApiError| crate::errors::said(&error).to_string();
+    let checksum = Sha1Checksum::of_file(path).await.map_err(said)?;
+    let checks = client.bulk_upload_check(&[checksum.to_base64()]).await.map_err(said)?;
     match checks.into_iter().next() {
         Some(UploadCheck::Duplicate { asset_id, trashed: true }) => {
-            client.restore_assets(std::slice::from_ref(&asset_id)).await.map_err(|error| error.to_string())?;
+            client.restore_assets(std::slice::from_ref(&asset_id)).await.map_err(said)?;
             return Ok(Imported::Restored(asset_id));
         }
         Some(UploadCheck::Duplicate { asset_id, trashed: false }) => return Ok(Imported::AlreadyThere(asset_id)),
@@ -61,10 +62,10 @@ pub async fn import(client: &Client, path: &Path) -> Result<Imported, String> {
         Some(UploadCheck::Accept) | None => {}
     }
     let (created, modified) = file_times(path);
-    match client.upload_asset(path, &name, created, modified).await.map_err(|error| error.to_string())? {
+    match client.upload_asset(path, &name, created, modified).await.map_err(said)? {
         UploadOutcome::Created(id) => Ok(Imported::New(id)),
         UploadOutcome::Duplicate { id, trashed: true } => {
-            client.restore_assets(std::slice::from_ref(&id)).await.map_err(|error| error.to_string())?;
+            client.restore_assets(std::slice::from_ref(&id)).await.map_err(said)?;
             Ok(Imported::Restored(id))
         }
         UploadOutcome::Duplicate { id, trashed: false } => Ok(Imported::AlreadyThere(id)),
@@ -185,9 +186,12 @@ impl State {
     }
 
     /// Why it was not imported, when it was not.
-    pub fn error(&self) -> Option<&str> {
+    pub fn error(&self) -> Option<String> {
         match self {
-            State::Done(Imported::Refused(reason)) | State::Failed(reason) => Some(reason),
+            // Translators: Why a file was not imported, after "Not imported: " in the import panel's list: Immich
+            // turned it down. {reason} is the server's own word for why, in English, as unsupported-format.
+            State::Done(Imported::Refused(reason)) => Some(tr("Immich refused it ({reason})").replace("{reason}", reason)),
+            State::Failed(reason) => Some(reason.clone()),
             _ => None,
         }
     }
@@ -400,7 +404,7 @@ impl Queue {
             .filter(|item| item.state.failed() || item.state == State::Cancelled)
             .map(|item| File {
                 name: item.path.file_name().map(|name| name.to_string_lossy().into_owned()).unwrap_or_default(),
-                reason: item.state.error().unwrap_or(item.state.title()).to_owned(),
+                reason: item.state.error().unwrap_or_else(|| item.state.title().to_owned()),
             })
             .collect();
         Outcome {

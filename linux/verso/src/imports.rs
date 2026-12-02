@@ -412,7 +412,7 @@ impl Imports {
                     Err(error) if !imports.album_refused.replace(true) => {
                         // Translators: A toast when files imported onto an album came into the library but could not
                         // join the album. {error} is the server's reason.
-                        window.toast(&tr("They could not be added to the album: {error}").replace("{error}", &error))
+                        window.toast(error.within(tr("They could not be added to the album: {error}")))
                     }
                     Err(_) => {}
                 }

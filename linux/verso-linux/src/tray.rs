@@ -573,7 +573,10 @@ fn unmount() {
         };
         log::warn!("the tray did not unmount: {refusal}");
         if let Ok(runtime) = tokio::runtime::Builder::new_current_thread().enable_all().build() {
-            runtime.block_on(crate::notify::notify(verso_core::product::current().name, &refusal));
+            // Translators: The body of a desktop notification when Unmount in the top bar icon's menu did not unmount
+            // Verso Drive. {error} is why, in English, as the service said it.
+            let body = tr("Verso Drive was not unmounted: {error}").replace("{error}", &refusal);
+            runtime.block_on(crate::notify::notify(verso_core::product::current().name, &body));
         }
     });
 }

@@ -129,12 +129,6 @@ pub fn certificate_details(der: Vec<u8>) -> ServerCertificate {
     certificate_details_of(&immich_api::CertificateDetails::from_der(&der))
 }
 
-/// A refused certificate as the app hears of it, when `error` is one.
-fn certificate_refused(error: &ApiError) -> Option<BridgeError> {
-    let refusal = error.certificate_refusal()?;
-    Some(BridgeError::UntrustedCertificate { message: error.to_string(), certificate: ServerCertificate::from(refusal) })
-}
-
 /// What the bridge tells a server it is: `verso`, with its version, as Verso's window on Linux says it.
 fn user_agent() -> String {
     let system = if cfg!(target_os = "ios") { "iOS" } else { "macOS" };
@@ -175,8 +169,6 @@ const QUESTIONS_FILE: &str = "folder-questions.json";
 const ANSWER_FILE_PREFIX: &str = "folder-answer-";
 /// What came of album work, for the app to tell, one file each (`folder-notice-<n>.json`); the app removes them.
 const NOTICE_FILE_PREFIX: &str = "folder-notice-";
-/// Why a file or folder added anywhere but Upload is refused.
-const ONLY_UPLOAD: &str = "Only the Upload folder takes new files; every other folder is a view of the library.";
 /// How long one poll lists folders again; what is left waits for the next poll, so a change's report never waits
 /// on a library-wide relisting.
 const RELIST_BUDGET: Duration = Duration::from_secs(20);
@@ -194,15 +186,24 @@ const LOCAL_NETWORK_PATIENCE: Duration = Duration::from_secs(30);
 /// requests.
 const SIGN_IN_LIMIT: Duration = Duration::from_secs(10);
 
-/// Why a request failed, in the kinds the system tells apart.
+/// Why a request failed, in the kinds the system and the apps tell apart. The core holds no translation: each app
+/// words a kind in the person's language (on the Apple platforms, `BridgeError`'s `LocalizedError` conformance in
+/// `mac/Shared/BridgeErrors.swift`), quoting only what a kind carries in the server's or the system's own words. The
+/// English texts (`Display`) are for logs.
 #[derive(Debug, Clone, PartialEq, Eq, thiserror::Error, uniffi::Error)]
 pub enum BridgeError {
     /// The credential was refused: sign in again.
     #[error("signed out of Immich")]
     NotAuthenticated,
-    /// The server cannot be reached, or is busy for now; the system tries again later.
-    #[error("the Immich server cannot be reached: {message}")]
-    ServerUnreachable { message: String },
+    /// The server cannot be reached; the system tries again later. `reason` is the system's own words on why (a
+    /// connection refused, a name that does not resolve), in English as it gives them; empty when the server did not
+    /// answer in time.
+    #[error("the Immich server cannot be reached: {reason}")]
+    ServerUnreachable { reason: String },
+    /// The server is busy or failing for now (a 5xx, a 429), after the core's own retries; the system tries again
+    /// later.
+    #[error("the Immich server is busy; try again later")]
+    Busy,
     /// No such item, or not any more.
     #[error("no such item")]
     NoSuchItem,
@@ -212,36 +213,148 @@ pub enum BridgeError {
     /// The system cancelled the request.
     #[error("cancelled")]
     Cancelled,
-    /// The credential lacks a permission the request needs.
-    #[error("{message}")]
-    NotPermitted { message: String },
-    /// Anything else: an unexpected answer, a file that cannot be written, a setting that does not parse.
-    #[error("{message}")]
-    Failed { message: String },
+    /// The credential lacks a permission the request needs: Immich's name for it (`asset.upload`), when the server
+    /// said which.
+    #[error("the credential lacks the Immich permission {}", permission.as_deref().unwrap_or("it needs"))]
+    NotPermitted { permission: Option<String> },
+    /// Anything else: an unexpected answer, a file that cannot be written, a request the bridge cannot make. `detail`
+    /// is what went wrong in the server's, the system's or the core's own words, in English.
+    #[error("{detail}")]
+    Failed { detail: String },
     /// The server turned the request down with a status of its own (a validation failure's 400, a 409) and its
-    /// reason. Only Verso's typed calls give it, so the app can tell the statuses apart as it did.
-    #[error("{message}")]
+    /// reason, in its own words; empty when it gave none. Only Verso's typed calls give it, so the app can tell the
+    /// statuses apart as it did.
+    #[error("the Immich server turned the request down (HTTP {status}): {message}")]
     Refused { status: u16, message: String },
     /// The server presented a certificate the system does not trust, and not the one trusted for the server: nothing
     /// was sent, and the person may decide to trust it (ARCHITECTURE.md, "A certificate of the server's own").
-    #[error("{message}")]
-    UntrustedCertificate { message: String, certificate: ServerCertificate },
+    #[error("the server's certificate is not trusted ({})", certificate.sha256)]
+    UntrustedCertificate { certificate: ServerCertificate },
+    /// Signing in did not go on.
+    #[error("{refusal}")]
+    SignIn { refusal: SignInRefusal },
+    /// Verso Drive does not upload the file or folder.
+    #[error("{refusal}")]
+    NotUploaded { refusal: UploadRefusal },
+}
+
+/// Why signing in did not go on (`verso_core::sign_in::SignInError`), where it is not a failure of another kind.
+#[derive(Debug, Clone, PartialEq, Eq, thiserror::Error, uniffi::Enum)]
+pub enum SignInRefusal {
+    /// The address cannot be used at all; `detail` is why, in the network library's words.
+    #[error("that address cannot be used: {detail}")]
+    Address { detail: String },
+    /// The server runs an Immich older than the oldest Verso works with.
+    #[error("the server runs Immich {version}; {minimum} or later is needed")]
+    TooOld { version: String, minimum: String },
+    /// The address the browser came back with belongs to another sign-in attempt.
+    #[error("that sign-in belongs to another attempt")]
+    OtherAttempt,
+    /// The identity provider turned the sign-in down, or the person cancelled it there: its error code
+    /// (`access_denied`) and its description, when it gave one, in its own words.
+    #[error("the sign-in was refused ({error})")]
+    ProviderRefused { error: String, description: Option<String> },
+    /// The email or the password is wrong.
+    #[error("wrong email or password")]
+    WrongPassword,
+    /// The server does not take the API key.
+    #[error("the server did not accept the API key")]
+    KeyRefused,
+}
+
+/// Why Verso Drive does not upload a file or folder.
+#[derive(Debug, Clone, PartialEq, Eq, thiserror::Error, uniffi::Enum)]
+pub enum UploadRefusal {
+    /// Added anywhere but the Upload folder, or with uploads off: every other folder is a view of the library.
+    #[error("only the Upload folder takes new files")]
+    OnlyInUpload,
+    /// A hidden folder (its name begins with a dot).
+    #[error("hidden folders are not uploaded")]
+    HiddenFolder,
+    /// Not a photo or video Immich takes, by its name.
+    #[error("{name} is not a photo or video Immich takes")]
+    NotMedia { name: String },
+    /// Not whole: its copy may have been cut short.
+    #[error("{name} is not whole")]
+    NotWhole { name: String },
+    /// The library has the same file in its trash, and the sign-in may not restore it (`asset.delete`).
+    #[error("the library has this file in its trash, and this account may not restore it")]
+    TrashedDuplicate,
+    /// The server turned the file down, in its own words (`unsupported-format`).
+    #[error("the server refused the file: {reason}")]
+    Rejected { reason: String },
 }
 
 impl From<SourceError> for BridgeError {
     fn from(error: SourceError) -> BridgeError {
         match error {
-            SourceError::Offline(_) | SourceError::Busy => BridgeError::ServerUnreachable { message: error.to_string() },
+            SourceError::Offline(reason) => BridgeError::ServerUnreachable { reason },
+            SourceError::CertificateRefused(refusal) => BridgeError::UntrustedCertificate { certificate: ServerCertificate::from(refusal.as_ref()) },
+            SourceError::Busy => BridgeError::Busy,
             SourceError::SignedOut => BridgeError::NotAuthenticated,
-            SourceError::MissingPermission(_) => BridgeError::NotPermitted { message: error.to_string() },
+            SourceError::MissingPermission(permission) => BridgeError::NotPermitted { permission },
             SourceError::NotFound => BridgeError::NoSuchItem,
-            SourceError::Protocol(_) | SourceError::Changed => BridgeError::Failed { message: error.to_string() },
+            SourceError::Protocol(detail) => BridgeError::Failed { detail },
+            SourceError::Changed => failed(error),
         }
     }
 }
 
+impl From<UploadError> for BridgeError {
+    fn from(error: UploadError) -> BridgeError {
+        match error {
+            UploadError::Source(error) => error.into(),
+            UploadError::TrashedDuplicate => BridgeError::NotUploaded { refusal: UploadRefusal::TrashedDuplicate },
+            UploadError::Rejected(reason) => BridgeError::NotUploaded { refusal: UploadRefusal::Rejected { reason } },
+            UploadError::LocalFile(detail) => BridgeError::Failed { detail },
+        }
+    }
+}
+
+impl From<ApiError> for BridgeError {
+    /// An error of the client's in the kinds the app tells apart: signed out, refused, gone, out of reach.
+    fn from(error: ApiError) -> BridgeError {
+        match error {
+            ApiError::UntrustedCertificate(refusal) | ApiError::CertificateChanged(refusal) => BridgeError::UntrustedCertificate { certificate: ServerCertificate::from(refusal.as_ref()) },
+            ApiError::Unauthorized => BridgeError::NotAuthenticated,
+            ApiError::Forbidden { missing_permission } => BridgeError::NotPermitted { permission: missing_permission },
+            ApiError::NotFound => BridgeError::NoSuchItem,
+            ApiError::Offline(reason) => BridgeError::ServerUnreachable { reason },
+            ApiError::Transient { .. } => BridgeError::Busy,
+            other => match (other.refusal(), other) {
+                (Some((status, message)), _) => BridgeError::Refused { status, message },
+                (None, ApiError::Protocol(detail) | ApiError::LocalFile(detail)) => BridgeError::Failed { detail },
+                (None, other) => failed(other),
+            },
+        }
+    }
+}
+
+impl From<sign_in::SignInError> for BridgeError {
+    fn from(error: sign_in::SignInError) -> BridgeError {
+        use sign_in::SignInError;
+        let refusal = match error {
+            SignInError::Certificate(refusal) => return BridgeError::UntrustedCertificate { certificate: ServerCertificate::from(refusal.as_ref()) },
+            SignInError::Unreachable(error) | SignInError::BrowserNotStarted(error) | SignInError::Failed(error) => return error.into(),
+            SignInError::Address(error) => SignInRefusal::Address { detail: error.to_string() },
+            SignInError::TooOld { version } => SignInRefusal::TooOld { version, minimum: immich_api::version::MINIMUM_SUPPORTED.to_string() },
+            SignInError::OtherAttempt => SignInRefusal::OtherAttempt,
+            SignInError::ProviderRefused(refusal) => SignInRefusal::ProviderRefused { error: refusal.error, description: refusal.description },
+            SignInError::WrongPassword => SignInRefusal::WrongPassword,
+            SignInError::KeyRefused => SignInRefusal::KeyRefused,
+        };
+        BridgeError::SignIn { refusal }
+    }
+}
+
+/// A failure of another kind, with its own words.
 fn failed(error: impl std::fmt::Display) -> BridgeError {
-    BridgeError::Failed { message: error.to_string() }
+    BridgeError::Failed { detail: error.to_string() }
+}
+
+/// Verso Drive does not upload it.
+fn not_uploaded(refusal: UploadRefusal) -> BridgeError {
+    BridgeError::NotUploaded { refusal }
 }
 
 /// One item, as the system sees it.
@@ -774,36 +887,33 @@ where
     {
         let folder_node = node_for(folder)?;
         if folder_node.upload_path().is_none() || !self.tree.config().uploads_enabled {
-            return Err(failed(ONLY_UPLOAD));
+            return Err(not_uploaded(UploadRefusal::OnlyInUpload));
         }
         let _running = InFlight::start(&self.folders, &folder_node);
         // Finder's own record of a folder's view is no photo, and keeps no copied folder from leaving.
         if name == ".DS_Store" {
-            return Err(failed(format!("{name} is not a photo or video Immich takes.")));
+            return Err(not_uploaded(UploadRefusal::NotMedia { name: name.to_owned() }));
         }
         self.folder_waits_for(&folder_node, name)?;
         self.folder_touched(&folder_node, None)?;
-        let refused = |message: String| {
+        let refused = |refusal: UploadRefusal| {
             self.not_uploaded(&folder_node, name)?;
-            Err(failed(message))
+            Err(not_uploaded(refusal))
         };
         let media = self.source.media_types().await.unwrap_or_default();
         if media.admission(name) != Admission::Upload {
-            return refused(format!("{name} is not a photo or video Immich takes."));
+            return refused(UploadRefusal::NotMedia { name: name.to_owned() });
         }
         let owned = path.to_owned();
         let judged = tokio::task::spawn_blocking(move || completeness(&owned)).await.map_err(failed)?;
         if matches!(judged.map_err(failed)?, Completeness::Truncated) {
-            return refused(format!("{name} is not whole: its copy may have been cut short."));
+            return refused(UploadRefusal::NotWhole { name: name.to_owned() });
         }
         let asset_id = match self.source.upload(path, name, modified.into()).await {
             Ok(uploaded) => uploaded.asset_id().to_owned(),
             Err(error) => {
                 self.not_uploaded(&folder_node, name)?;
-                return Err(match error {
-                    UploadError::Source(error) => error.into(),
-                    error => failed(error),
-                });
+                return Err(error.into());
             }
         };
         // The same bytes added twice are one Asset, so one item: the system merges the two.
@@ -914,11 +1024,11 @@ where
     /// return its item. Made again (the system reimporting), it is the one there.
     fn create_folder(&self, parent: &str, name: &str) -> Result<Item, BridgeError> {
         let parent_node = node_for(parent)?;
-        let key = parent_node.upload_child(name).filter(|_| self.tree.config().uploads_enabled).ok_or_else(|| failed(ONLY_UPLOAD))?;
+        let key = parent_node.upload_child(name).filter(|_| self.tree.config().uploads_enabled).ok_or_else(|| not_uploaded(UploadRefusal::OnlyInUpload))?;
         if name.is_empty() || name.starts_with('.') || name.contains('/') {
             // The system keeps the refused folder in its parent, so the parent stays with it.
             self.folder_waits_for(&parent_node, name)?;
-            return Err(failed("Hidden folders are not uploaded."));
+            return Err(not_uploaded(UploadRefusal::HiddenFolder));
         }
         let (identifier, now) = (key.storage_key(), seconds_since_epoch(SystemTime::now()));
         let record = self
@@ -957,7 +1067,7 @@ where
     /// folders inside it. Only these folders may be deleted: everything else is a view of the library.
     fn delete_folder(&self, identifier: &str) -> Result<(), BridgeError> {
         let Some(path) = node_for(identifier)?.upload_path().filter(|path| !path.is_empty()).map(<[String]>::to_vec) else {
-            return Err(failed(ONLY_UPLOAD));
+            return Err(not_uploaded(UploadRefusal::OnlyInUpload));
         };
         let gone = self
             .store()
@@ -1275,8 +1385,9 @@ fn leaving_upload(kept: Option<&str>) -> Vec<Leaving> {
     kept.and_then(|text| serde_json::from_str(text).ok()).unwrap_or_default()
 }
 
+/// The server did not answer in time: out of reach, with no words of the system's on why.
 fn too_slow() -> BridgeError {
-    BridgeError::ServerUnreachable { message: "the server did not answer in time".to_owned() }
+    BridgeError::ServerUnreachable { reason: String::new() }
 }
 
 /// The library behind the Finder location: one account on one server.
@@ -1668,7 +1779,7 @@ pub fn settings_panes(config: String) -> Result<SettingsPanes, BridgeError> {
         let setting = SETTINGS
             .iter()
             .find(|setting| setting.key == key)
-            .ok_or_else(|| BridgeError::Failed { message: format!("the settings table has no `{key}`") })?;
+            .ok_or_else(|| BridgeError::Failed { detail: format!("the settings table has no `{key}`") })?;
         let kind = match setting.kind {
             Kind::Bool => PreferenceKind::Toggle,
             Kind::Choice(words) => PreferenceKind::Choice {
@@ -1678,7 +1789,7 @@ pub fn settings_panes(config: String) -> Result<SettingsPanes, BridgeError> {
                     .collect(),
             },
             Kind::Text | Kind::Path | Kind::Size => {
-                return Err(BridgeError::Failed { message: format!("`{key}` is not a switch or a choice") })
+                return Err(BridgeError::Failed { detail: format!("`{key}` is not a switch or a choice") })
             }
         };
         let value = stored.get(setting.key).cloned().unwrap_or_else(|| settings::default_value(setting).to_owned());
@@ -1732,7 +1843,8 @@ pub struct ServerOffer {
     pub address: String,
     /// Immich's version, as `v3.3.5`.
     pub version: String,
-    /// The text of the server's single sign-on button, when it offers browser sign-in.
+    /// The text of the server's single sign-on button, when it offers browser sign-in: empty when it names it no other
+    /// way, and the app says its own.
     pub browser_button: Option<String>,
     /// Whether it takes a password.
     pub password: bool,
@@ -1750,9 +1862,9 @@ fn anonymous(server: &str, certificate: Option<CertificatePin>) -> Result<Client
 }
 
 /// A step of signing in, with its own limit.
-async fn in_time<Output>(step: impl Future<Output = Result<Output, String>>) -> Result<Output, BridgeError> {
+async fn in_time<Output>(step: impl Future<Output = Result<Output, sign_in::SignInError>>) -> Result<Output, BridgeError> {
     match tokio::time::timeout(SIGN_IN_LIMIT * 3, step).await {
-        Ok(result) => result.map_err(failed),
+        Ok(result) => result.map_err(BridgeError::from),
         Err(_) => Err(too_slow()),
     }
 }
@@ -1776,17 +1888,7 @@ pub async fn probe(address: String, certificate: Option<String>) -> Result<Serve
                 _ => break,
             }
         }
-        let checked = async {
-            match sign_in::probe(&client, &address).await {
-                Ok(offer) => Ok(Ok(offer)),
-                Err(sign_in::SignInError::Certificate(refusal)) => Ok(Err(BridgeError::UntrustedCertificate {
-                    message: sign_in::SignInError::Certificate(refusal.clone()).to_string(),
-                    certificate: ServerCertificate::from(refusal.as_ref()),
-                })),
-                Err(other) => Err(String::from(other)),
-            }
-        };
-        let offer = in_time(checked).await??;
+        let offer = in_time(sign_in::probe(&client, &address)).await?;
         Ok(ServerOffer { address: offer.url, version: offer.version, browser_button: offer.browser_button, password: offer.password })
     })
     .await
@@ -1848,9 +1950,6 @@ impl BrowserAttempt {
 
     /// Finish with the address the browser was sent to.
     pub async fn finish(&self, redirect: String) -> Result<SignedIn, BridgeError> {
-        if let Some(refusal) = sign_in::provider_error(&redirect, &self.secrets.state) {
-            return Err(failed(refusal));
-        }
         let (server, certificate, secrets) = (self.server.clone(), self.certificate, self.secrets.clone());
         on_runtime(async move {
             let session = in_time(sign_in::finish_browser(&anonymous(&server, certificate)?, &redirect, &secrets)).await?;
@@ -2733,7 +2832,7 @@ mod tests {
         assert!(leaving_upload(answers.store().kept_state(LEAVING_UPLOAD).as_deref()).is_empty(), "and leaves once");
         assert_eq!(answers.item(&item.identifier).await, Err(BridgeError::NoSuchItem), "and is gone after");
 
-        let refused = |result: Result<Item, BridgeError>| matches!(result, Err(BridgeError::Failed { .. }));
+        let refused = |result: Result<Item, BridgeError>| matches!(result, Err(BridgeError::NotUploaded { .. }));
         assert!(refused(answers.upload("section|Photos", "IMG_1.png", &photo, taken).await), "only Upload takes files");
         assert!(refused(answers.upload("upload", "._IMG_1.png", &photo, taken).await), "AppleDouble companions");
         assert!(refused(answers.upload("upload", "notes.txt", &photo, taken).await), "not a photo");
@@ -2830,7 +2929,8 @@ mod tests {
     fn the_kinds_of_failure_map_onto_what_the_system_tells_apart() {
         assert_eq!(BridgeError::from(SourceError::SignedOut), BridgeError::NotAuthenticated);
         assert_eq!(BridgeError::from(SourceError::NotFound), BridgeError::NoSuchItem);
-        assert!(matches!(BridgeError::from(SourceError::Busy), BridgeError::ServerUnreachable { .. }));
+        assert_eq!(BridgeError::from(SourceError::Busy), BridgeError::Busy);
+        assert!(matches!(BridgeError::from(SourceError::Offline("refused".to_owned())), BridgeError::ServerUnreachable { .. }));
         assert!(matches!(BridgeError::from(SourceError::MissingPermission(None)), BridgeError::NotPermitted { .. }));
     }
 
@@ -2947,14 +3047,13 @@ mod tests {
         let details = immich_api::CertificateDetails::from_der(b"not a certificate");
         let trusted_before = CertificatePin::of(b"the old one");
         let refusal = immich_api::CertificateRefusal { certificate: details.clone(), reason: immich_api::RefusalReason::NotValidForName, trusted: Some(trusted_before) };
-        let Some(BridgeError::UntrustedCertificate { message, certificate }) = certificate_refused(&ApiError::CertificateChanged(Box::new(refusal))) else {
+        let BridgeError::UntrustedCertificate { certificate } = BridgeError::from(ApiError::CertificateChanged(Box::new(refusal))) else {
             panic!("a refused certificate");
         };
-        assert!(immich_api::is_certificate_text(&message), "{message}");
         assert_eq!(certificate.sha256, details.sha256.to_string());
         assert!(certificate.other_name);
         assert_eq!(certificate.trusted, Some(trusted_before.to_string()));
-        assert_eq!(certificate_refused(&ApiError::Offline("down".into())), None);
+        assert!(matches!(BridgeError::from(ApiError::Offline("down".into())), BridgeError::ServerUnreachable { .. }));
         assert_eq!(certificate_details(b"not a certificate".to_vec()).sha256, details.sha256.to_string());
     }
 

@@ -156,18 +156,18 @@ pub fn stack_tiles(stack: &immich_api::Stack) -> Vec<Tile> {
 }
 
 /// The sections of a source, with the months of a timeline still to read.
-pub async fn sections(client: &Client, source: &Source) -> Result<Vec<Section>, String> {
+pub async fn sections(client: &Client, source: &Source) -> Result<Vec<Section>, crate::errors::Failure> {
     match source {
         Source::Timeline(_) | Source::Arranged(..) => {
             let (scope, options) = source.timeline().expect("a timeline");
-            let buckets = client.time_buckets_with(&scope, &options).await.map_err(|error| error.to_string())?;
+            let buckets = client.time_buckets_with(&scope, &options).await?;
             Ok(buckets.into_iter().filter(|bucket| bucket.count > 0).map(|bucket| Section { month: Some(bucket.month), count: bucket.count, tiles: None }).collect())
         }
         Source::Search(query) => {
             let mut tiles = Vec::new();
             let mut cursor: Option<String> = None;
             loop {
-                let page = client.search_details(query, 1000, cursor.as_deref()).await.map_err(|error| error.to_string())?;
+                let page = client.search_details(query, 1000, cursor.as_deref()).await?;
                 tiles.extend(page.assets.iter().filter(|details| !details.is_trashed).map(Tile::from));
                 match page.next_cursor {
                     Some(next) if tiles.len() < SEARCH_LIMIT && Some(&next) != cursor.as_ref() => cursor = Some(next),
@@ -179,7 +179,7 @@ pub async fn sections(client: &Client, source: &Source) -> Result<Vec<Section>, 
         Source::Tiles { tiles, by_month: true } => Ok(by_month(tiles.clone())),
         Source::Tiles { tiles, by_month: false } => Ok(one_section(tiles.clone())),
         Source::Folder(path) => {
-            let assets = client.folder_assets(path).await.map_err(|error| error.to_string())?;
+            let assets = client.folder_assets(path).await?;
             // What the folder's card counts (`verso_core::folders`): not the trash's photos nor the Locked Folder's.
             let shown = assets.iter().filter(|details| !verso_core::folders::FolderPhoto::from(*details).hidden);
             let mut tiles: Vec<Tile> = shown.map(Tile::from).collect();
@@ -187,12 +187,12 @@ pub async fn sections(client: &Client, source: &Source) -> Result<Vec<Section>, 
             Ok(by_month(tiles))
         }
         Source::LargeFiles { favorites_only, kind } => {
-            let assets = client.large_assets(0, Some(&immich_api::Visibility::Timeline), 250).await.map_err(|error| error.to_string())?;
+            let assets = client.large_assets(0, Some(&immich_api::Visibility::Timeline), 250).await?;
             let wanted = |details: &&AssetDetails| (!favorites_only || details.is_favorite) && kind.as_ref().is_none_or(|kind| details.kind == *kind);
             Ok(one_section(assets.iter().filter(wanted).map(Tile::from).collect()))
         }
         Source::Smart(query, order) => {
-            let mut assets = client.smart_search(query, 250).await.map_err(|error| error.to_string())?;
+            let mut assets = client.smart_search(query, 250).await?;
             assets.retain(|details| !details.is_trashed);
             let mut tiles: Vec<Tile> = assets.iter().map(Tile::from).collect();
             // A date order sorts the best matches found, as the Mac gallery does.
@@ -205,7 +205,7 @@ pub async fn sections(client: &Client, source: &Source) -> Result<Vec<Section>, 
         }
         Source::WithoutLocation { all } => {
             // Every month is read: the timeline's counts include the photos with a location.
-            let buckets = client.time_buckets(&TimelineScope::Library).await.map_err(|error| error.to_string())?;
+            let buckets = client.time_buckets(&TimelineScope::Library).await?;
             let mut tasks = tokio::task::JoinSet::new();
             let permits = std::sync::Arc::new(tokio::sync::Semaphore::new(IDS_AT_ONCE));
             for (order, bucket) in buckets.into_iter().filter(|bucket| bucket.count > 0).enumerate() {
@@ -231,7 +231,7 @@ pub async fn sections(client: &Client, source: &Source) -> Result<Vec<Section>, 
                 .collect())
         }
         Source::Stack(id) => {
-            let stack = client.stack(id).await.map_err(|error| error.to_string())?;
+            let stack = client.stack(id).await?;
             Ok(one_section(stack_tiles(&stack)))
         }
         Source::Ids(ids) => {
@@ -256,20 +256,20 @@ pub async fn sections(client: &Client, source: &Source) -> Result<Vec<Section>, 
             Ok(by_month(tiles))
         }
         Source::Text(field, text) => {
-            let assets = client.search_text(*field, text, 1000).await.map_err(|error| error.to_string())?;
+            let assets = client.search_text(*field, text, 1000).await?;
             Ok(by_month(assets.iter().filter(|details| !details.is_trashed).map(Tile::from).collect()))
         }
     }
 }
 
 /// One month of a timeline. Trashed photos stay out, unless the timeline is the trash.
-pub async fn month(client: &Client, scope: &TimelineScope, month: YearMonth) -> Result<Vec<Tile>, String> {
+pub async fn month(client: &Client, scope: &TimelineScope, month: YearMonth) -> Result<Vec<Tile>, crate::errors::Failure> {
     month_with(client, scope, &TimelineOptions::default(), month).await
 }
 
 /// One month of a timeline narrowed and ordered by `options`.
-pub async fn month_with(client: &Client, scope: &TimelineScope, options: &TimelineOptions, month: YearMonth) -> Result<Vec<Tile>, String> {
-    let assets = client.time_bucket_with(scope, month, options).await.map_err(|error| error.to_string())?;
+pub async fn month_with(client: &Client, scope: &TimelineScope, options: &TimelineOptions, month: YearMonth) -> Result<Vec<Tile>, crate::errors::Failure> {
+    let assets = client.time_bucket_with(scope, month, options).await?;
     let trash = *scope == TimelineScope::Trash;
     Ok(assets.iter().filter(|asset| trash || !asset.is_trashed).map(Tile::from).collect())
 }

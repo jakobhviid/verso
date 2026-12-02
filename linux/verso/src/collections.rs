@@ -364,7 +364,7 @@ pub fn locked_page(window: &Window) -> adw::NavigationPage {
                 status.set_description(Some(tr("Its photos and videos stay out of the library, albums and searches. Unlock it with your PIN code.")));
                 unlock.set_visible(true);
             }
-            Err(message) => status.set_description(Some(&message)),
+            Err(message) => status.set_description(Some(message.text())),
         }
     });
     let weak_window = window.downgrade();
@@ -418,7 +418,7 @@ pub fn locked_page(window: &Window) -> adw::NavigationPage {
 
 /// Lock the folder again: the session needs the PIN once more, and the folder's photos leave this computer, from
 /// memory and from the disk (pictures, videos and originals).
-fn lock_folder(window: &Window, ids: Vec<String>, then: impl FnOnce(Result<(), String>) + 'static) {
+fn lock_folder(window: &Window, ids: Vec<String>, then: impl FnOnce(Result<(), verso_desktop::errors::Failure>) + 'static) {
     let Some(session) = window.session() else { return };
     for id in &ids {
         session.textures.forget(id);

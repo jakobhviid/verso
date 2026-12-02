@@ -186,7 +186,7 @@ pub enum AlbumProgress {
 /// Whether album work that failed this way is tried again: the server unreachable or busy. Anything else (no
 /// permission, signed out, a request the server refused) ends it, and the copy stays in the timeline only.
 pub fn tried_again(error: &SourceError) -> bool {
-    matches!(error, SourceError::Offline(_) | SourceError::Busy)
+    matches!(error, SourceError::Offline(_) | SourceError::CertificateRefused(_) | SourceError::Busy)
 }
 
 impl FolderCopy {

@@ -39,10 +39,15 @@ public final class CoreConnection: Sendable {
         do {
             answer = try await connection.send(method: request.httpMethod ?? "GET", path: path, query: query,
                                                headers: headers, body: request.httpBody)
-        } catch BridgeError.ServerUnreachable(message: let message) {
-            throw URLError(.cannotConnectToHost, userInfo: [NSLocalizedDescriptionKey: message])
-        } catch BridgeError.UntrustedCertificate(message: let message, certificate: _) {
-            throw CoreError.certificateError(message, url: url)
+        } catch let error as BridgeError {
+            switch error {
+            case .ServerUnreachable, .Busy:
+                throw URLError(.cannotConnectToHost, userInfo: [NSLocalizedDescriptionKey: error.localizedDescription])
+            case .UntrustedCertificate:
+                throw CoreError.certificateError(error.localizedDescription, url: url)
+            default:
+                throw URLError(.cannotLoadFromNetwork, userInfo: [NSLocalizedDescriptionKey: error.localizedDescription])
+            }
         } catch {
             throw URLError(.cannotLoadFromNetwork, userInfo: [NSLocalizedDescriptionKey: error.localizedDescription])
         }
@@ -66,7 +71,9 @@ public final class CoreConnection: Sendable {
 // MARK: Typed calls
 
 /// Why a typed call failed, in the kinds the app tells apart: signed out, refused, gone, out of reach, turned down
-/// with a status of the server's own (a validation failure's 400) and its reason.
+/// with a status of the server's own (a validation failure's 400) and its reason. The texts the cases carry are
+/// sentences for people, in their language (the bridge's own words, mac/Shared/BridgeErrors.swift), but a refusal's
+/// message, which is the server's, empty when it gave none.
 public enum CoreError: LocalizedError, Sendable {
     case signedOut
     case notPermitted(String)
@@ -81,22 +88,21 @@ public enum CoreError: LocalizedError, Sendable {
     init(_ error: BridgeError) {
         switch error {
         case .NotAuthenticated: self = .signedOut
-        case .NotPermitted(let message): self = .notPermitted(message)
+        case .NotPermitted: self = .notPermitted(error.localizedDescription)
         case .NoSuchItem: self = .notFound
-        case .ServerUnreachable(let message): self = .unreachable(message)
+        case .ServerUnreachable, .Busy: self = .unreachable(error.localizedDescription)
         case .Refused(let status, let message): self = .refused(status: Int(status), message: message)
-        case .UntrustedCertificate(let message, let certificate): self = .untrustedCertificate(message: message, certificate: certificate)
-        case .Failed(let message): self = .failed(message)
-        case .AnchorExpired, .Cancelled: self = .failed(error.localizedDescription)
+        case .UntrustedCertificate(let certificate): self = .untrustedCertificate(message: error.localizedDescription, certificate: certificate)
+        case .Failed, .AnchorExpired, .Cancelled, .SignIn, .NotUploaded: self = .failed(error.localizedDescription)
         }
     }
 
     public var errorDescription: String? {
         switch self {
-        case .signedOut: "signed out of Immich"
-        case .notPermitted(let message), .unreachable(let message), .refused(_, let message), .failed(let message),
-             .untrustedCertificate(let message, _): message
-        case .notFound: "not found on the Immich server"
+        case .signedOut: BridgeError.NotAuthenticated.localizedDescription
+        case .notPermitted(let message), .unreachable(let message), .failed(let message), .untrustedCertificate(let message, _): message
+        case .refused(let status, let message): BridgeError.Refused(status: UInt16(clamping: status), message: message).localizedDescription
+        case .notFound: BridgeError.NoSuchItem.localizedDescription
         }
     }
 
@@ -559,10 +565,12 @@ extension CoreConnection {
     }
 
     /// Sign in with a password at this connection's server, through the core's sign-in: the
-    /// session's token. Its refusals are messages for people ("Wrong email or password.").
+    /// session's token. Its refusals are messages for people ("Wrong email or password."), in their language.
     public func gallerySignIn(email: String, password: String) async throws -> String {
         let signedIn = try await typed { try await signInWithPassword(server: apiURL.absoluteString, email: email, password: password, certificate: certificate) }
-        guard case .session(let token) = signedIn.credential else { throw CoreError.failed("the server answered without a session") }
+        guard case .session(let token) = signedIn.credential else {
+            throw CoreError.failed(tr("The server signed in without a session.", comment: "An error at sign-in when the Immich server accepted the password but gave no session to sign in with."))
+        }
         return token
     }
 

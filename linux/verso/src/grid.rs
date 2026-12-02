@@ -60,7 +60,7 @@ impl RowModel {
 
 type OpenHandler = Rc<dyn Fn(Vec<Tile>, usize)>;
 type ContextHandler = Rc<dyn Fn(&gtk::Widget, f64, f64)>;
-type MessageHandler = Rc<dyn Fn(&str)>;
+type MessageHandler = Rc<dyn Fn(&verso_desktop::errors::Failure)>;
 type WidthHandler = Box<dyn Fn(i32)>;
 type DragHandler = Rc<dyn Fn(Vec<String>) -> Option<gdk::ContentProvider>>;
 
@@ -484,7 +484,7 @@ impl Grid {
         self.state.handlers.borrow_mut().loaded = Some(Rc::new(handler));
     }
 
-    pub fn on_failed(&self, handler: impl Fn(&str) + 'static) {
+    pub fn on_failed(&self, handler: impl Fn(&verso_desktop::errors::Failure) + 'static) {
         self.state.handlers.borrow_mut().failed = Some(Rc::new(handler));
     }
 
@@ -774,7 +774,7 @@ impl State {
                     }
                 }
                 Err(message) => {
-                    state.failed.set_description(Some(&message));
+                    state.failed.set_description(Some(message.text()));
                     state.stack.set_visible_child_name("failed");
                     if let Some(failed) = state.handlers.borrow().failed.clone() {
                         failed(&message);

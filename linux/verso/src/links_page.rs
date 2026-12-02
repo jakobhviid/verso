@@ -545,7 +545,7 @@ fn link_page(window: &Window, link: SharedLink, changed: Rc<dyn Fn()>) -> adw::N
                     Ok(_) => {
                         // Translators: A toast after photos were added to a public link from its page. {count} is how
                         // many photos and videos were added.
-                        shown.toast(&tr_n("Added {count} item to the link", "Added {count} items to the link", count as u64).replace("{count}", &count.to_string()));
+                        shown.toast(tr_n("Added {count} item to the link", "Added {count} items to the link", count as u64).replace("{count}", &count.to_string()));
                         reread();
                         changed();
                     }
@@ -829,7 +829,7 @@ pub fn link_editor(window: &Window, target: LinkTarget, saved: Option<Rc<dyn Fn(
         let (server, shown, saved, weak_dialog) = (session.connection.server.clone(), window.clone(), saved.clone(), weak_dialog.clone());
         save.set_sensitive(false);
         let weak_save = save.downgrade();
-        let finish = move |outcome: Result<(SharedLink, bool), String>| match outcome {
+        let finish = move |outcome: Result<(SharedLink, bool), verso_desktop::errors::Failure>| match outcome {
             Ok((link, made)) => {
                 if let Some(dialog) = weak_dialog.upgrade() {
                     dialog.close();
@@ -938,7 +938,7 @@ pub fn add_to_link(window: &Window, ids: Vec<String>) {
             let (client, ids, shown) = (session.connection.client.clone(), ids.clone(), window.clone());
             crate::tasks::run(async move { client.add_assets_to_shared_link(&id, &ids).await.map_err(|error| verso_desktop::errors::said(&error)) }, move |outcome| match outcome {
                 // Translators: A toast after photos were added to a public link. {link} is the link's title.
-                Ok(_) => shown.toast(&tr("Added to “{link}”").replace("{link}", &name)),
+                Ok(_) => shown.toast(tr("Added to “{link}”").replace("{link}", &name)),
                 Err(message) => shown.toast(&message),
             });
         });

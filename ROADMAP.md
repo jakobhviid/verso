@@ -723,7 +723,7 @@ Mac's, its widget's and Verso Drive's there (`mac/`, which `check` holds to it),
 the App Intents' texts and phrases among them, and a Language row in Settings; and every text of the iPhone's, the
 iPad's and the TV's, their extensions' and backing up's Live Activity (`ios/`, which `check` holds to it too), each
 target with its tables, a Language row in Verso Settings that opens the system's choice, and the TV's own Language
-row.
+row. The errors the core gives are kinds that each app words in its own language.
 
 1. **The tools.** `po/i18n.py` reads and writes a comment for translators (`#.`), a context where one English text has
    two meanings (`msgctxt`: Archive the action and Archive the page), and plural forms (`msgid_plural`, each
@@ -742,10 +742,7 @@ row.
 4. **The sweep, in English only:** done on every platform. Left, on a real iPhone: that Verso Settings' Language row
    opens Verso's own page in Settings, as `openSettingsURLString` promises; the iOS 27.2 Simulator opens Settings'
    first page, though Verso's page there has the Language row once Verso has two languages.
-5. **The core's sentences become kinds.** Sign-in's messages, the bridge's errors and the errors a window shows get
-   kinds that each app words, so the core stays English and holds no translation; Linux tells an offline server or an
-   untrusted certificate by its kind, not by its English text. A server's own message stays as it comes, in the
-   server's language.
+5. **The core's sentences become kinds:** done; each app words them (ARCHITECTURE.md, "Translations").
 6. **Dates and numbers in the person's language:** done; the iPhone's, the iPad's and the TV's dates and numbers come
    from the system's formatters, as the Mac's do, and their counts are filled in as the locale writes them. Linux's dates follow the language; its numbers keep Western digits and no
    grouping, and its times a 24-hour clock.

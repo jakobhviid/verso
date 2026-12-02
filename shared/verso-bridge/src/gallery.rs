@@ -2324,19 +2324,7 @@ impl ApiConnection {
 
 /// Why a typed call failed, in the kinds the app tells apart: signed out, refused, gone, out of reach.
 fn refused(error: ApiError) -> BridgeError {
-    if let Some(certificate) = crate::certificate_refused(&error) {
-        return certificate;
-    }
-    match error {
-        ApiError::Unauthorized => BridgeError::NotAuthenticated,
-        ApiError::Forbidden { .. } => BridgeError::NotPermitted { message: error.to_string() },
-        ApiError::NotFound => BridgeError::NoSuchItem,
-        ApiError::Offline(_) | ApiError::Transient { .. } => BridgeError::ServerUnreachable { message: error.to_string() },
-        other => match other.refusal() {
-            Some((status, message)) => BridgeError::Refused { status, message: if message.is_empty() { other.to_string() } else { message } },
-            None => failed(other),
-        },
-    }
+    BridgeError::from(error)
 }
 
 fn pairs(fields: Vec<ApiField>) -> Vec<(String, String)> {
@@ -2345,11 +2333,9 @@ fn pairs(fields: Vec<ApiField>) -> Vec<(String, String)> {
 
 /// Why no answer came, in the kinds the app tells apart.
 fn unanswered(error: ApiError) -> BridgeError {
-    if let Some(certificate) = crate::certificate_refused(&error) {
-        return certificate;
-    }
     match error {
-        ApiError::Offline(message) => BridgeError::ServerUnreachable { message },
+        ApiError::Offline(reason) => BridgeError::ServerUnreachable { reason },
+        ApiError::UntrustedCertificate(_) | ApiError::CertificateChanged(_) | ApiError::Protocol(_) | ApiError::LocalFile(_) => BridgeError::from(error),
         other => failed(other),
     }
 }

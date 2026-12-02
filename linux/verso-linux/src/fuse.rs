@@ -450,7 +450,7 @@ pub fn errno_for(error: &SourceError) -> Errno {
     match error {
         SourceError::NotFound => Errno::ENOENT,
         SourceError::SignedOut | SourceError::MissingPermission(_) => Errno::EACCES,
-        SourceError::Offline(_) | SourceError::Busy | SourceError::Protocol(_) | SourceError::Changed => Errno::EIO,
+        SourceError::Offline(_) | SourceError::CertificateRefused(_) | SourceError::Busy | SourceError::Protocol(_) | SourceError::Changed => Errno::EIO,
     }
 }
 
@@ -709,11 +709,11 @@ where
         }
         Ok(Err(error)) => {
             log::warn!("upload of {name} failed: {error}");
-            // Translators: The body under "Not uploaded: {name}" when the upload failed. {error} is what went wrong,
-            // in English from Immich or Verso (as "the Immich server is busy"); {folder} is the folder on this
-            // computer the file is kept in, as /home/ana/.local/share/verso/not-uploaded.
+            // Translators: The body under "Not uploaded: {name}" when the upload failed. {error} is why, a sentence of
+            // its own without its full stop (as "Immich refused the file (unsupported-format)"); {folder} is the
+            // folder on this computer the file is kept in, as /home/ana/.local/share/verso/not-uploaded.
             let body = tr("{error}. The file is kept in {folder}.")
-                .replace("{error}", &error.to_string())
+                .replace("{error}", &crate::errors::upload(&error))
                 .replace("{folder}", &staging.kept_directory().display().to_string());
             crate::notify::notify_once_in_a_while(&format!("failed:{error}"), &tr("Not uploaded: {name}").replace("{name}", &name), &body).await;
             Err(errno_for_upload(&error).code())
@@ -990,7 +990,7 @@ where
                                 log::info!("{asset_id} is gone or changed on the server; its folder will be read again");
                                 tree.invalidate(folder);
                             }
-                            if matches!(error, SourceError::Offline(_)) {
+                            if matches!(error, SourceError::Offline(_) | SourceError::CertificateRefused(_)) {
                                 crate::notify::offline_read(&name);
                             }
                             reply.error(errno_for(&error))

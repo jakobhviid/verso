@@ -102,13 +102,13 @@ fn take_out(window: &Window, stack_id: &str, grid: &Grid) {
             for id in &selected {
                 client.remove_from_stack(&stack_id, id).await.map_err(|error| verso_desktop::errors::said(&error))?;
             }
-            Ok::<_, String>(())
+            Ok::<_, verso_desktop::errors::Failure>(())
         },
         move |outcome| {
             match outcome {
                 Ok(()) => shown.toast(
                     // Translators: A toast after photos were taken out of a stack. {count} is how many.
-                    &tr_n("Took {count} item out of the stack", "Took {count} items out of the stack", count as u64).replace("{count}", &count.to_string()),
+                    tr_n("Took {count} item out of the stack", "Took {count} items out of the stack", count as u64).replace("{count}", &count.to_string()),
                 ),
                 Err(message) => shown.toast(&message),
             }

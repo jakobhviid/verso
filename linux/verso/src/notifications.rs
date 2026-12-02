@@ -196,7 +196,7 @@ impl Bell {
                     bell.immich.borrow_mut().clear();
                 }
                 Err(error) => {
-                    bell.immich_error.replace(Some(verso_desktop::errors::said(&error)));
+                    bell.immich_error.replace(Some(verso_desktop::errors::said(&error).to_string()));
                     if again {
                         bell.delay.set((bell.delay.get() * 2).min(AT_MOST));
                     }
@@ -283,7 +283,7 @@ impl Bell {
             move |outcome| {
                 let (Some(bell), Err(error)) = (weak.upgrade(), outcome) else { return };
                 if let Some(window) = bell.window.upgrade() {
-                    window.toast(&verso_desktop::errors::said(&error));
+                    window.toast(verso_desktop::errors::said(&error));
                 }
                 bell.read(false);
             },

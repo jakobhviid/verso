@@ -331,7 +331,7 @@ pub fn partners_page(window: &Window) -> adw::NavigationPage {
                 async move {
                     let with_me = client.partners(&PartnerDirection::SharedWith).await.map_err(|error| verso_desktop::errors::said(&error))?;
                     let by_me = client.partners(&PartnerDirection::SharedBy).await.map_err(|error| verso_desktop::errors::said(&error))?;
-                    Ok::<_, String>((with_me, by_me))
+                    Ok::<_, verso_desktop::errors::Failure>((with_me, by_me))
                 },
                 move |outcome| {
                     let Some(window) = weak_window.upgrade() else { return };
@@ -457,7 +457,7 @@ fn add_partner(window: &Window, reload: Rc<dyn Fn()>) {
         async move {
             let users = client.users().await.map_err(|error| verso_desktop::errors::said(&error))?;
             let partners = client.partners(&PartnerDirection::SharedBy).await.map_err(|error| verso_desktop::errors::said(&error))?;
-            Ok::<_, String>((users, partners))
+            Ok::<_, verso_desktop::errors::Failure>((users, partners))
         },
         move |outcome| {
             let (users, partners) = match outcome {
@@ -714,7 +714,7 @@ fn duplicate_group(window: &Window, textures: &Rc<crate::textures::Textures>, ro
                     // Translators: A toast on the Duplicates page when the server could not keep or trash some photos or
                     // videos of a group. {count} is how many.
                     let message = tr_n("{count} item could not be changed", "{count} items could not be changed", failed as u64);
-                    shown.toast(&message.replace("{count}", &failed.to_string()));
+                    shown.toast(message.replace("{count}", &failed.to_string()));
                 }
                 Err(message) => shown.toast(&message),
             });

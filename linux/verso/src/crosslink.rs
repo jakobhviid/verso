@@ -100,7 +100,7 @@ fn ask_which_app(window: &Window, link: &str) {
             if let (Err(error), Some(window)) = (outcome, weak.upgrade()) {
                 // Translators: A toast after Show In > Another App… when the desktop could not be asked which app should
                 // show the photo. {error} is the system's reason, in English.
-                window.toast(&tr("No app could be asked to show it: {error}").replace("{error}", &error.to_string()));
+                window.toast(tr("No app could be asked to show it: {error}").replace("{error}", &error.to_string()));
             }
         },
     );
@@ -122,6 +122,6 @@ pub fn send(window: &Window, id: &str, link: &str) {
     if let Err(error) = app.launch_uris(&[link], Some(&context)) {
         // Translators: A toast after choosing an app in the Show In submenu, when that app could not be started. {app}
         // is the app's name, as Darktable; {error} the system's reason, in English.
-        window.toast(&tr("{app} could not be opened: {error}").replace("{app}", &app.name()).replace("{error}", &error.to_string()));
+        window.toast(tr("{app} could not be opened: {error}").replace("{app}", &app.name()).replace("{error}", &error.to_string()));
     }
 }

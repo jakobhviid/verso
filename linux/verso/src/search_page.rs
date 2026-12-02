@@ -538,7 +538,7 @@ impl SearchPage {
             let Some(window) = weak_window.upgrade() else { return };
             match search::save_smart_album(settings::shared(), &account, None, &name, rule.clone()) {
                 // Translators: A toast after a search was kept as a smart album. {name} is the name it was given.
-                Ok(_) => window.toast(&tr("“{name}” is among your albums").replace("{name}", name.trim())),
+                Ok(_) => window.toast(tr("“{name}” is among your albums").replace("{name}", name.trim())),
                 Err(why) => window.toast(refused(why)),
             }
         });

@@ -1817,8 +1817,9 @@ ROADMAP, M8, has its status and what is still to come; DESIGN.md, "The apps' int
   selecting from the start, from the page of the album or link they go to.
 - **What a failure says** (`verso_desktop::errors::said`): when Immich turns a request down with a reason of its own (a
   400 or 409, `ApiError::refusal`), the reason, as "Immich says: …", never the raw HTTP answer; a plain sentence for a
-  refused sign-in, a missing permission (named), something gone from Immich, and a busy server. An unreachable server
-  keeps its words, which the window recognises (`immich_api::is_offline_text`) to show its banner.
+  refused sign-in, a missing permission (named), something gone from Immich, and a busy server, each in the person's
+  language. A failure keeps its kind (`Failure`) in whatever sentence it goes into ("Adding to the album failed: …"), so
+  an unreachable server shows the banner and a refused certificate asks about it ("Translations").
 - **Sharing an album** has one way in and one picture (`sharing`). How far an album reaches is the widest of its people
   and its working links (`Audience`, the core's, `verso_core::sharing`, as on the Mac and the iPhone): Private (a
   padlock), People, a link with a password (the globe with a padlock) and a public link (the globe), each icon the same
@@ -4030,9 +4031,23 @@ also offer to Portugal.
   Archive, Upload) names it as the drive shows it, in a translated sentence. The extractor leaves the bare names
   out of the catalogs.
 - **The core and the command line stay English.** The core holds no translation machinery, so it stays portable; the
-  window and the service translate its texts where they show them. The command line's output is a contract (its JSON,
-  these docs, `--llm`), and English there is what a search for an error finds. Errors from the server or the system,
-  quoted in a message, stay as they come.
+  command line's output is a contract (its JSON, these docs, `--llm`), and English there is what a search for an error
+  finds.
+- **The core says what went wrong as kinds, and each app words them.** Immich's client (`ApiError`), the library
+  (`SourceError`, `UploadError`), sign-in (`verso_core::sign_in::SignInError`: an address that cannot be used, no
+  Immich answering, too old an Immich, a wrong password or API key, the identity provider's refusal, another attempt's
+  redirect, a refused certificate), the settings (`SettingError`) and the bridge (`BridgeError`, with `SignInRefusal`
+  and `UploadRefusal` for sign-in's and Verso Drive's refusals) are enums whose variants carry data, never a sentence
+  for people; their English `Display` is for logs, the command line and the MCP server. Linux words them through its
+  `tr`: the window in `verso_desktop::errors` (`said`, `signing_in`, `setting`, the keyring's and the credential
+  file's), the service's notifications in `verso_linux::errors`. The Apple apps word `BridgeError` in its
+  `LocalizedError` conformance (`mac/Shared/BridgeErrors.swift`, with `tr`), which uniffi's own is left out for
+  (`shared/verso-bridge/uniffi.toml`), so `localizedDescription` is in the person's language wherever it shows. Only
+  what a kind carries in the server's or the system's own words is quoted, inside a sentence of Verso's: a connection's
+  failure ("the Immich server cannot be reached (connection refused)"), the server's reason ("Immich says: …"), its word
+  for a refused upload, the identity provider's description, a permission's name. The window tells an unreachable
+  server and a refused certificate by the kind a failure keeps (`Failure::kind`) in whatever sentence it is put, to show
+  its banner or ask about the certificate, never by its words.
 - **The gallery's own texts:** Linux's all carry their comments (the window, its Blueprint, `verso-desktop`, the
   service, the Files extension, and the settings table's descriptions and choices), a count as a plural and a sentence
   as one text with its values, and wait for their translations. So do the Mac's: every text a person sees in `mac/`

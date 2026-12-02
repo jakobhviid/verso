@@ -865,17 +865,17 @@ impl State {
                     let partial = verso_desktop::images::partial_path(&path);
                     if let Err(error) = client.download_original(&id, &partial).await {
                         let _ = tokio::fs::remove_file(&partial).await;
-                        return Err(error.to_string());
+                        return Err(error.into());
                     }
                     verso_desktop::images::settle(&partial, &path).map_err(|error| error.to_string())?;
                 }
-                Ok::<PathBuf, String>(path)
+                Ok::<PathBuf, verso_desktop::errors::Failure>(path)
             },
             move |outcome| match outcome {
                 Ok(path) if as_file => {
                     let files = gdk::FileList::from_array(&[gio::File::for_path(&path)]);
                     if let Err(error) = window.clipboard().set_content(Some(&gdk::ContentProvider::for_value(&files.to_value()))) {
-                        return window.toast(&error.to_string());
+                        return window.toast(error.to_string());
                     }
                     // Translators: A toast after Copy as File in the photo viewer put the photo's original on the
                     // clipboard as a file.
@@ -925,7 +925,7 @@ impl State {
             Ok(media) => media,
             // Translators: A toast in the photo viewer when a video could not be opened. {error} is the reason, as the
             // system or the server gives it, often in English.
-            Err(message) => return window.toast(&tr("The video could not be played: {error}").replace("{error}", &message)),
+            Err(message) => return window.toast(tr("The video could not be played: {error}").replace("{error}", &message)),
         };
         self.spinner.set_visible(true);
         media.set_loop(settings::shared().get("viewer.videoLoop").as_deref() == Some("true") && !crate::slideshow::is_on(self));
@@ -952,7 +952,7 @@ impl State {
                 // Translators: A toast in the photo viewer when this computer lacks what a video needs to play (a
                 // codec). {error} is the player's own message, often in English. Open With is an item in the viewer's
                 // menu.
-                window.toast(&tr("This video cannot be played here ({error}). Open With plays it in another app.").replace("{error}", error.message()));
+                window.toast(tr("This video cannot be played here ({error}). Open With plays it in another app.").replace("{error}", error.message()));
             }
         });
         self.video.set_media_stream(Some(&media));
@@ -1210,7 +1210,7 @@ impl State {
                 let details = client.asset_details(&id).await.map_err(|error| verso_desktop::errors::said(&error))?;
                 let filter = immich_api::AlbumFilter { containing_asset: Some(id.clone()), ..immich_api::AlbumFilter::default() };
                 let albums = client.albums_where(&filter).await.unwrap_or_default();
-                Ok::<_, String>((details, albums))
+                Ok::<_, verso_desktop::errors::Failure>((details, albums))
             },
             move |outcome| {
                 let Some(state) = weak.upgrade() else { return };
@@ -1557,7 +1557,7 @@ fn install_actions(page: &adw::NavigationPage, state: &Rc<State>) {
         let weak_window = window.downgrade();
         crate::tasks::run(async move { actions::set_album_cover(&client, album_id, tile.id).await }, move |outcome| {
             if let Some(window) = weak_window.upgrade() {
-                window.toast(&outcome.map(|()| tr("Album cover changed").to_owned()).unwrap_or_else(|message| message));
+                window.toast(outcome.map(|()| verso_desktop::errors::Failure::from(tr("Album cover changed"))).unwrap_or_else(|message| message));
                 window.refresh_albums();
             }
         });

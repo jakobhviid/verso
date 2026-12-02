@@ -88,7 +88,7 @@ pub use composed::{Answer, ComposedRequest};
 pub use content::{PlaybackStream, RangeResponse, ThumbnailSize};
 pub use download::{DownloadPlan, DownloadSource, PlannedArchive};
 pub use duplicate::{DuplicateGroup, DuplicateResolution};
-pub use error::{is_certificate_text, is_offline_text, ApiError};
+pub use error::ApiError;
 pub use face::{Face, FaceSource, NewFace};
 pub use map::{MapMarker, MapQuery, Place};
 pub use memory::{Memory, MemoryChanges, MemoryData, MemoryFilter, MemoryKind, MemoryOrder, NewMemory};

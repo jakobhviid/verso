@@ -6,12 +6,14 @@ use immich_api::asset_info::AssetDetails;
 use immich_api::{AlbumChanges, AssetChanges, AssetEdit, Client, NewAlbum, Visibility};
 use verso_linux::i18n::tr;
 
-/// A failure's message: `text`, translated, with `{error}` filled in with why.
-fn failed(text: &str, error: immich_api::ApiError) -> String {
-    text.replace("{error}", &crate::errors::said(&error))
+use crate::errors::Failure;
+
+/// A failure's message: `text`, translated, with `{error}` filled in with why, keeping its kind.
+fn failed(text: &str, error: immich_api::ApiError) -> Failure {
+    crate::errors::said(&error).within(text)
 }
 
-pub async fn set_favorite(client: &Client, ids: Vec<String>, favorite: bool) -> Result<(), String> {
+pub async fn set_favorite(client: &Client, ids: Vec<String>, favorite: bool) -> Result<(), Failure> {
     let changes = AssetChanges { favorite: Some(favorite), ..AssetChanges::default() };
     // Translators: A message shown in a toast after photos could not be marked or unmarked as favorites. {error} is
     // why, as "Immich no longer accepts this sign-in".
@@ -19,7 +21,7 @@ pub async fn set_favorite(client: &Client, ids: Vec<String>, favorite: bool) -> 
 }
 
 /// Archive (out of the timeline), or back to the timeline.
-pub async fn set_archived(client: &Client, ids: Vec<String>, archived: bool) -> Result<(), String> {
+pub async fn set_archived(client: &Client, ids: Vec<String>, archived: bool) -> Result<(), Failure> {
     let visibility = if archived { Visibility::Archive } else { Visibility::Timeline };
     let changes = AssetChanges { visibility: Some(visibility), ..AssetChanges::default() };
     // Translators: A message shown in a toast after photos could not be moved to the Archive or back to the timeline.
@@ -28,7 +30,7 @@ pub async fn set_archived(client: &Client, ids: Vec<String>, archived: bool) -> 
 }
 
 /// Into the Locked Folder, or out of it to the timeline.
-pub async fn set_locked(client: &Client, ids: Vec<String>, locked: bool) -> Result<(), String> {
+pub async fn set_locked(client: &Client, ids: Vec<String>, locked: bool) -> Result<(), Failure> {
     let visibility = if locked { Visibility::Locked } else { Visibility::Timeline };
     let changes = AssetChanges { visibility: Some(visibility), ..AssetChanges::default() };
     // Translators: A message shown in a toast after photos could not be moved into the Locked Folder or out of it.
@@ -37,70 +39,70 @@ pub async fn set_locked(client: &Client, ids: Vec<String>, locked: bool) -> Resu
 }
 
 /// To Immich's trash, from which they can be restored until it is emptied.
-pub async fn trash(client: &Client, ids: Vec<String>) -> Result<(), String> {
+pub async fn trash(client: &Client, ids: Vec<String>) -> Result<(), Failure> {
     // Translators: A message shown in a toast after photos could not be moved to the trash, or deleted for good from
     // it. {error} is why, as "Immich no longer accepts this sign-in".
     client.delete_assets(&ids, false).await.map_err(|error| failed(tr("Deleting failed: {error}"), error))
 }
 
 /// For good: only from the trash, after asking.
-pub async fn delete_forever(client: &Client, ids: Vec<String>) -> Result<(), String> {
+pub async fn delete_forever(client: &Client, ids: Vec<String>) -> Result<(), Failure> {
     client.delete_assets(&ids, true).await.map_err(|error| failed(tr("Deleting failed: {error}"), error))
 }
 
-pub async fn restore(client: &Client, ids: Vec<String>) -> Result<u64, String> {
+pub async fn restore(client: &Client, ids: Vec<String>) -> Result<u64, Failure> {
     // Translators: A message shown in a toast after photos could not be restored from the trash. {error} is why, as
     // "Immich no longer accepts this sign-in".
     client.restore_assets(&ids).await.map_err(|error| failed(tr("Restoring failed: {error}"), error))
 }
 
-pub async fn empty_trash(client: &Client) -> Result<u64, String> {
+pub async fn empty_trash(client: &Client) -> Result<u64, Failure> {
     // Translators: A message shown in a toast after the trash could not be emptied. {error} is why, as "Immich no
     // longer accepts this sign-in".
     client.empty_trash().await.map_err(|error| failed(tr("Emptying the trash failed: {error}"), error))
 }
 
-pub async fn add_to_album(client: &Client, album_id: String, ids: Vec<String>) -> Result<usize, String> {
+pub async fn add_to_album(client: &Client, album_id: String, ids: Vec<String>) -> Result<usize, Failure> {
     // Translators: A message shown in a toast after photos could not be added to an album. {error} is why, as "Immich
     // no longer accepts this sign-in".
     let results = client.add_assets_to_album(&album_id, &ids).await.map_err(|error| failed(tr("Adding to the album failed: {error}"), error))?;
     Ok(results.iter().filter(|result| result.success).count())
 }
 
-pub async fn remove_from_album(client: &Client, album_id: String, ids: Vec<String>) -> Result<(), String> {
+pub async fn remove_from_album(client: &Client, album_id: String, ids: Vec<String>) -> Result<(), Failure> {
     // Translators: A message shown in a toast after photos could not be removed from an album. {error} is why, as
     // "Immich no longer accepts this sign-in".
     client.remove_assets_from_album(&album_id, &ids).await.map(|_| ()).map_err(|error| failed(tr("Removing from the album failed: {error}"), error))
 }
 
-pub async fn create_album(client: &Client, name: String, ids: Vec<String>) -> Result<immich_api::Album, String> {
+pub async fn create_album(client: &Client, name: String, ids: Vec<String>) -> Result<immich_api::Album, Failure> {
     let album = NewAlbum { name, asset_ids: ids, ..NewAlbum::default() };
     // Translators: A message shown in a toast after a new album could not be made. {error} is why, as "Immich no longer
     // accepts this sign-in".
     client.create_album(&album).await.map_err(|error| failed(tr("Creating the album failed: {error}"), error))
 }
 
-pub async fn rename_album(client: &Client, album_id: String, name: String) -> Result<(), String> {
+pub async fn rename_album(client: &Client, album_id: String, name: String) -> Result<(), Failure> {
     let changes = AlbumChanges { name: Some(name), ..AlbumChanges::default() };
     // Translators: A message shown in a toast after an album could not be renamed. {error} is why, as "Immich no longer
     // accepts this sign-in".
     client.update_album(&album_id, &changes).await.map(|_| ()).map_err(|error| failed(tr("Renaming the album failed: {error}"), error))
 }
 
-pub async fn set_album_cover(client: &Client, album_id: String, asset_id: String) -> Result<(), String> {
+pub async fn set_album_cover(client: &Client, album_id: String, asset_id: String) -> Result<(), Failure> {
     let changes = AlbumChanges { thumbnail_asset_id: Some(asset_id), ..AlbumChanges::default() };
     // Translators: A message shown in a toast after an album's cover photo could not be changed. {error} is why, as
     // "Immich no longer accepts this sign-in".
     client.update_album(&album_id, &changes).await.map(|_| ()).map_err(|error| failed(tr("Changing the cover failed: {error}"), error))
 }
 
-pub async fn delete_album(client: &Client, album_id: String) -> Result<(), String> {
+pub async fn delete_album(client: &Client, album_id: String) -> Result<(), Failure> {
     // Translators: A message shown in a toast after an album could not be deleted (its photos stay in the library).
     // {error} is why, as "Immich no longer accepts this sign-in".
     client.delete_album(&album_id).await.map_err(|error| failed(tr("Deleting the album failed: {error}"), error))
 }
 
-pub async fn set_description(client: &Client, id: String, description: String) -> Result<(), String> {
+pub async fn set_description(client: &Client, id: String, description: String) -> Result<(), Failure> {
     let changes = AssetChanges { description: Some(description), ..AssetChanges::default() };
     // Translators: A message shown in a toast after a photo's description could not be saved. {error} is why, as
     // "Immich no longer accepts this sign-in".
@@ -108,7 +110,7 @@ pub async fn set_description(client: &Client, id: String, description: String) -
 }
 
 /// A rating of 1 to 5 stars, or none.
-pub async fn set_rating(client: &Client, id: String, rating: Option<i8>) -> Result<(), String> {
+pub async fn set_rating(client: &Client, id: String, rating: Option<i8>) -> Result<(), Failure> {
     let changes = AssetChanges { rating: Some(rating), ..AssetChanges::default() };
     // Translators: A message shown in a toast after a photo's star rating could not be saved. {error} is why, as
     // "Immich no longer accepts this sign-in".
@@ -132,7 +134,7 @@ pub fn parse_taken(text: &str) -> Option<NaiveDateTime> {
 }
 
 /// Set when a photo was taken, on the clock where it was taken (the photo's own offset kept).
-pub async fn set_taken(client: &Client, id: String, taken: NaiveDateTime, offset: FixedOffset) -> Result<(), String> {
+pub async fn set_taken(client: &Client, id: String, taken: NaiveDateTime, offset: FixedOffset) -> Result<(), Failure> {
     // Translators: A message shown when a photo's date and time could not be changed because that time is skipped or
     // repeated on the clock where the photo was taken (when summer time starts or ends).
     let moment = offset.from_local_datetime(&taken).single().ok_or_else(|| tr("That time does not exist on the photo's clock").to_owned())?;
@@ -143,10 +145,10 @@ pub async fn set_taken(client: &Client, id: String, taken: NaiveDateTime, offset
 }
 
 /// Set where photos were taken.
-pub async fn set_place(client: &Client, ids: Vec<String>, latitude: f64, longitude: f64) -> Result<(), String> {
+pub async fn set_place(client: &Client, ids: Vec<String>, latitude: f64, longitude: f64) -> Result<(), Failure> {
     if !(-90.0..=90.0).contains(&latitude) || !(-180.0..=180.0).contains(&longitude) {
         // Translators: A message shown when the place typed for photos (a latitude and a longitude) is not on Earth.
-        return Err(tr("That place is not on the map").to_owned());
+        return Err(tr("That place is not on the map").into());
     }
     let changes = AssetChanges { latitude: Some(latitude), longitude: Some(longitude), ..AssetChanges::default() };
     // Translators: A message shown in a toast after the place photos were taken could not be changed. {error} is why,
@@ -185,7 +187,7 @@ pub fn rotated(mut edits: Vec<AssetEdit>, quarter_turns: i32) -> Vec<AssetEdit> 
 
 /// Turn a photo by quarter turns, without touching the original: Immich keeps it as an edit and makes the
 /// thumbnails again.
-pub async fn rotate(client: &Client, id: String, quarter_turns: i32) -> Result<(), String> {
+pub async fn rotate(client: &Client, id: String, quarter_turns: i32) -> Result<(), Failure> {
     // Translators: A message shown in a toast after a photo could not be turned. {error} is why, as "Immich no longer
     // accepts this sign-in".
     let edits = client.asset_edits(&id).await.map_err(|error| failed(tr("Rotating failed: {error}"), error))?;
@@ -257,7 +259,7 @@ pub fn cropped(mut edits: Vec<AssetEdit>, crop: Option<Crop>) -> Vec<AssetEdit> 
 }
 
 /// Crop a photo, or with `None` show the whole of it again, without touching the original.
-pub async fn set_crop(client: &Client, id: String, crop: Option<Crop>) -> Result<(), String> {
+pub async fn set_crop(client: &Client, id: String, crop: Option<Crop>) -> Result<(), Failure> {
     // Translators: A message shown in a toast after a photo could not be cropped, or its crop taken off. {error} is
     // why, as "Immich no longer accepts this sign-in".
     let edits = client.asset_edits(&id).await.map_err(|error| failed(tr("Cropping failed: {error}"), error))?;

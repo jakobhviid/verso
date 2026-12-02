@@ -139,7 +139,7 @@ pub fn album_page(window: &Window, id: &str, name: &str) -> adw::NavigationPage 
                         // Translators: A toast after photos and videos were added to the album shown. {count} is how
                         // many.
                         let message = tr_n("Added {count} item to the album", "Added {count} items to the album", added as u64);
-                        shown.toast(&message.replace("{count}", &added.to_string()));
+                        shown.toast(message.replace("{count}", &added.to_string()));
                         if let Some(grid) = grid_holder.borrow().as_ref().and_then(WeakGrid::upgrade) {
                             grid.set_source(album_source(&album));
                         }
@@ -473,14 +473,14 @@ fn download_album(window: &Window, album: &Album) {
                     };
                     total += client.download_archive(&archive.asset_ids, false, &target).await.map_err(|error| verso_desktop::errors::said(&error))?;
                 }
-                Ok::<_, String>(total)
+                Ok::<_, verso_desktop::errors::Failure>(total)
             },
             move |outcome| {
                 shown.toast(&match outcome {
                     // Translators: A toast once a ZIP file (of an album, or of the photos picked) has downloaded. {size}
                     // is how big it is ("1.2 GB").
                     Ok(bytes) => tr("Downloaded {size}").replace("{size}", &text::size(bytes)),
-                    Err(message) => message,
+                    Err(message) => return shown.toast(message),
                 });
             },
         );

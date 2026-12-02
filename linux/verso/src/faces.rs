@@ -112,7 +112,7 @@ pub fn manage_faces(window: &Window, asset_id: &str, changed: Rc<dyn Fn()>) {
                 async move {
                     let details = client.asset_details(&id).await.map_err(|error| verso_desktop::errors::said(&error))?;
                     let found = client.faces(&id).await.map_err(|error| verso_desktop::errors::said(&error))?;
-                    Ok::<_, String>((details.is_edited, found))
+                    Ok::<_, verso_desktop::errors::Failure>((details.is_edited, found))
                 },
                 move |outcome| {
                     let (edited, found) = match outcome {

@@ -176,7 +176,7 @@ pub fn show(window: &Window, pages: Option<Vec<Page>>) {
                     break;
                 }
             }
-            Ok::<_, String>(newest)
+            Ok::<_, verso_desktop::errors::Failure>(newest)
         },
         move |outcome| {
             let newest = outcome.unwrap_or_default();

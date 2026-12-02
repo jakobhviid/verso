@@ -318,7 +318,7 @@ pub fn person_page(window: &Window, id: &str, name: &str) -> adw::NavigationPage
                 async move {
                     let read = client.person(&id).await.map_err(|error| verso_desktop::errors::said(&error))?;
                     let count = client.person_statistics(&id).await.unwrap_or_default();
-                    Ok::<_, String>((read, count))
+                    Ok::<_, verso_desktop::errors::Failure>((read, count))
                 },
                 move |outcome| {
                     let Some(window) = weak_window.upgrade() else { return };

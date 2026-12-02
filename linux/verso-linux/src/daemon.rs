@@ -605,7 +605,7 @@ async fn follow_changes<Source, Names>(
         let previous = *state.lock().expect("state lock");
         let current = match &outcome {
             Ok(_) => State::Online,
-            Err(SourceError::Offline(_) | SourceError::Busy) => State::Offline,
+            Err(SourceError::Offline(_) | SourceError::CertificateRefused(_) | SourceError::Busy) => State::Offline,
             Err(SourceError::SignedOut) => State::SignedOut,
             Err(_) => previous,
         };

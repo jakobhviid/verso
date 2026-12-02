@@ -139,7 +139,7 @@ impl Share {
                 let album = client.album(&id).await.map_err(|error| verso_desktop::errors::said(&error))?;
                 let users = client.users().await.unwrap_or_default();
                 let links = client.shared_links(Some(&id)).await.unwrap_or_default();
-                Ok::<_, String>((album, users, links))
+                Ok::<_, verso_desktop::errors::Failure>((album, users, links))
             },
             move |outcome| {
                 let Some(share) = weak.upgrade() else { return };

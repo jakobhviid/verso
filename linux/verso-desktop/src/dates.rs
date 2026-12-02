@@ -107,7 +107,8 @@ pub async fn change_taken(client: &Client, ids: Vec<String>, change: Change) -> 
 }
 
 async fn change_one(client: &Client, id: &str, change: Change) -> Result<(), String> {
-    let details = client.asset_details(id).await.map_err(|error| error.to_string())?;
+    let said = |error: immich_api::ApiError| crate::errors::said(&error).to_string();
+    let details = client.asset_details(id).await.map_err(said)?;
     let offset: FixedOffset = offset_of(&details);
     let taken = details.local_date_time.unwrap_or_else(|| details.file_created_at.with_timezone(&offset).naive_local());
     // Translators: A message shown when a photo's date could not be changed because the new date would be past the
@@ -115,7 +116,7 @@ async fn change_one(client: &Client, id: &str, change: Change) -> Result<(), Str
     let changed = change.applied(taken).ok_or_else(|| tr("That date is beyond the calendar").to_owned())?;
     let moment = offset.from_local_datetime(&changed).single().ok_or_else(|| tr("That time does not exist on the photo's clock").to_owned())?;
     let changes = AssetChanges { date_time_original: Some(moment), ..AssetChanges::default() };
-    client.update_asset(id, &changes).await.map(|_| ()).map_err(|error| error.to_string())
+    client.update_asset(id, &changes).await.map(|_| ()).map_err(said)
 }
 
 #[cfg(test)]

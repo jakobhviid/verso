@@ -263,7 +263,7 @@ async fn make<Albums: AlbumTarget>(folders: &Mutex<FolderUploads>, file: &Path, 
         }
         Some(error) => {
             log::warn!("no albums from {}: {error}", work.folder);
-            crate::notify::notify(&not_made, &error.to_string()).await;
+            crate::notify::notify(&not_made, &crate::errors::source(&error)).await;
         }
     }
 }

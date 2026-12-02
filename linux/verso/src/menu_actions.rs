@@ -58,7 +58,7 @@ fn new_album(window: &Window, ids: Vec<String>) {
         crate::tasks::run(async move { actions::create_album(&client, name, ids).await }, move |outcome| match outcome {
             Ok(album) => {
                 // Translators: A toast after a new album was made of the photos selected. {name} is the album's name.
-                shown.toast(&tr("Made the album “{name}”").replace("{name}", &album.name));
+                shown.toast(tr("Made the album “{name}”").replace("{name}", &album.name));
                 shown.refresh_albums();
             }
             Err(message) => shown.toast(&message),
@@ -91,7 +91,7 @@ fn rotate(window: &Window, grid: &Grid, ids: Vec<String>, quarter_turns: i32) {
             for id in turning {
                 actions::rotate(&client, id, quarter_turns).await?;
             }
-            Ok::<_, String>(())
+            Ok::<_, verso_desktop::errors::Failure>(())
         },
         move |outcome| {
             if let Err(message) = outcome {
@@ -180,7 +180,7 @@ fn tag(window: &Window, ids: Vec<String>, adding: bool) {
                         Ok(()) => tr_n("Took “{tag}” off {count} item", "Took “{tag}” off {count} items", count)
                             .replace("{count}", &count.to_string())
                             .replace("{tag}", &tag_name),
-                        Err(message) => message,
+                        Err(message) => return shown.toast(message),
                     });
                 },
             );
@@ -205,7 +205,7 @@ fn zip(window: &Window, ids: Vec<String>) {
         crate::tasks::run(async move { client.download_archive(&ids, false, &path).await.map_err(|error| verso_desktop::errors::said(&error)) }, move |outcome| {
             shown.toast(&match outcome {
                 Ok(bytes) => tr("Downloaded {size}").replace("{size}", &text::size(bytes)),
-                Err(message) => message,
+                Err(message) => return shown.toast(message),
             });
         });
     });

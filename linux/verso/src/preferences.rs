@@ -889,7 +889,7 @@ fn devices_page(window: &Window, count_row: &adw::ActionRow) -> adw::NavigationP
                 }
                 let mut sessions = match outcome {
                     Ok(sessions) => sessions,
-                    Err(message) => return group.set_description(Some(&message)),
+                    Err(message) => return group.set_description(Some(message.text())),
                 };
                 sessions.sort_by_key(|session| std::cmp::Reverse(session.updated_at));
                 for device in &sessions {
@@ -930,7 +930,7 @@ fn devices_page(window: &Window, count_row: &adw::ActionRow) -> adw::NavigationP
                 crate::tasks::run(async move { client.delete_other_sessions().await.map_err(|error| verso_desktop::errors::said(&error)) }, move |outcome| {
                     let signed_out = outcome.is_ok();
                     // Translators: A brief message after every other device signed in to the account was signed out.
-                    done.toast(&outcome.map(|()| tr("The other devices are signed out").to_owned()).unwrap_or_else(|message| message));
+                    done.toast(outcome.map(|()| verso_desktop::errors::Failure::from(tr("The other devices are signed out"))).unwrap_or_else(|message| message));
                     if signed_out {
                         fill();
                         if let (Some(row), Some(session)) = (weak_count_row.upgrade(), done.session()) {

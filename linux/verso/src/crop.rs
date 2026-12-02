@@ -34,7 +34,7 @@ pub fn crop_dialog(window: &Window, id: &str, saved: impl Fn() + 'static) {
                 let (bytes, _) = client.thumbnail(&id, ThumbnailSize::Preview).await.map_err(|error| verso_desktop::errors::said(&error))?;
                 // Decoded at the size shown, so the picture and the frame drawn on it are one size.
                 let picture = verso_desktop::images::decode_within(&bytes, WIDEST as u32, TALLEST as u32)?;
-                Ok::<_, String>((details, edits, picture))
+                Ok::<_, verso_desktop::errors::Failure>((details, edits, picture))
             }
         },
         move |outcome| {

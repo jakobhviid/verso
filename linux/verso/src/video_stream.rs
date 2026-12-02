@@ -89,7 +89,7 @@ fn wait<Output>(work: impl std::future::Future<Output = Output>, cancellable: Op
 }
 
 fn failed(error: &ApiError) -> glib::Error {
-    glib::Error::new(gio::IOErrorEnum::Failed, &error.to_string())
+    glib::Error::new(gio::IOErrorEnum::Failed, verso_desktop::errors::said(error).text())
 }
 
 mod imp {

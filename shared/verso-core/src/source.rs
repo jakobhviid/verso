@@ -7,11 +7,16 @@ use std::future::Future;
 
 use crate::model::{Album, Asset, Person, YearMonth};
 
-/// Why the library could not be read. The FUSE adapter maps each kind to an error code (SPEC.md, "Errors").
+/// Why the library could not be read. The FUSE adapter maps each kind to an error code (SPEC.md, "Errors"). The texts
+/// are English, for logs and the command line; an app words each kind in the person's language.
 #[derive(Debug, Clone, thiserror::Error, PartialEq, Eq)]
 pub enum SourceError {
     #[error("the Immich server cannot be reached: {0}")]
     Offline(String),
+    /// The server's certificate is not trusted, or not the one trusted for it: nothing reaches the server until the
+    /// person decides in Verso, and the drive serves what it holds, as while the server cannot be reached.
+    #[error("{}", if .0.changed() { "the server's certificate is not the one trusted for it".to_owned() } else { format!("the server's certificate is not trusted by this system ({})", .0.why()) })]
+    CertificateRefused(Box<immich_api::CertificateRefusal>),
     #[error("signed out of Immich")]
     SignedOut,
     #[error("the credential lacks a permission{}", .0.as_deref().map(|name| format!(": {name}")).unwrap_or_default())]
@@ -29,9 +34,9 @@ pub enum SourceError {
 
 impl SourceError {
     /// Whether the server is out of reach because its certificate is not trusted, or not the one trusted for it,
-    /// rather than because it cannot be reached: the person decides in Verso (`crate::immich::source_error`).
+    /// rather than because it cannot be reached: the person decides in Verso.
     pub fn is_certificate(&self) -> bool {
-        matches!(self, SourceError::Offline(reason) if immich_api::is_certificate_text(reason))
+        matches!(self, SourceError::CertificateRefused(_))
     }
 }
 

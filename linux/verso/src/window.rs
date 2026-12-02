@@ -18,6 +18,7 @@ use verso_desktop::{albums, links, text};
 use verso_core::albums as album_view;
 use verso_core::links::ImmichItem;
 use verso_core::sign_in::BrowserSignIn;
+use verso_desktop::errors::{Failure, FailureKind};
 use verso_desktop::session::{self, ServerOffer, SignInError, SignedIn};
 use verso_linux::i18n::{to_translate, tr, tr_n};
 
@@ -465,26 +466,21 @@ impl Window {
     }
 
     /// A message at the window's foot. A failure because the server could not be reached says so once in a while,
-    /// as the banner does, rather than once per failure.
-    pub fn toast(&self, message: &str) {
-        // A refused certificate: the banner says so, and the person is asked about it once.
-        if immich_api::is_certificate_text(message) {
-            let connectivity = self.imp().connectivity.borrow().clone();
-            if let Some(connectivity) = connectivity {
-                return connectivity.failed();
-            }
-        }
-        if immich_api::is_offline_text(message) {
-            let connectivity = self.imp().connectivity.borrow().clone();
-            if let Some(connectivity) = connectivity {
+    /// as the banner does, rather than once per failure; it is told by its kind (`Failure::kind`), never its words.
+    pub fn toast(&self, message: impl Into<Failure>) {
+        let failure = message.into();
+        let connectivity = self.imp().connectivity.borrow().clone();
+        match (failure.kind(), connectivity) {
+            // A refused certificate: the banner says so, and the person is asked about it once.
+            (FailureKind::Certificate, Some(connectivity)) => connectivity.failed(),
+            (FailureKind::Unreachable, Some(connectivity)) => {
                 connectivity.failed();
                 if let Some(text) = connectivity.unreachable_toast() {
                     self.show_toast(&text);
                 }
-                return;
             }
+            _ => self.show_toast(failure.text()),
         }
-        self.show_toast(message);
     }
 
     fn show_toast(&self, message: &str) {
@@ -495,14 +491,15 @@ impl Window {
 
     /// A page could not read what it shows. When the server could not be reached, the banner says so and the page is
     /// read again once it answers; any other failure is a toast.
-    pub fn load_failed(&self, message: &str) {
-        if immich_api::is_offline_text(message) || immich_api::is_certificate_text(message) {
+    pub fn load_failed(&self, message: impl Into<Failure>) {
+        let failure = message.into();
+        if matches!(failure.kind(), FailureKind::Unreachable | FailureKind::Certificate) {
             let connectivity = self.imp().connectivity.borrow().clone();
             if let Some(connectivity) = connectivity {
                 return connectivity.failed();
             }
         }
-        self.show_toast(message);
+        self.show_toast(failure.text());
     }
 
     /// The banner under the header of the pages shown, each page once, that says when the server cannot be reached
@@ -732,7 +729,7 @@ impl Window {
                     window.imp().accepted_certificate.replace(Some((address.clone(), certificate)));
                     window.connect_to_server();
                 }),
-                Err(SignInError::Failed(message)) => window.toast(&message),
+                Err(error) => window.toast(verso_desktop::errors::signing_in(&error)),
             }
         });
     }
@@ -754,11 +751,11 @@ impl Window {
                     signing_in.finish_sign_in(outcome)
                 });
             }
-            Err(SignInError::Failed(message)) => {
+            Err(error) if !matches!(error, SignInError::Certificate(_)) => {
                 window.set_busy(false);
-                window.toast(&message);
+                window.toast(verso_desktop::errors::signing_in(&error));
             }
-            Err(SignInError::Certificate(_)) => {
+            Err(_) => {
                 window.set_busy(false);
                 // Translators: A toast when Try the Demo on the sign-in page found that Immich's public demo server's
                 // certificate could not be trusted.
@@ -870,7 +867,7 @@ impl Window {
         let Some(url) = self.server_url() else { return };
         let attempt = match BrowserSignIn::new() {
             Ok(attempt) => attempt,
-            Err(error) => return self.toast(&error.to_string()),
+            Err(error) => return self.toast(error.to_string()),
         };
         let (state, challenge) = (attempt.state.clone(), attempt.code_challenge.clone());
         self.imp().attempt.replace(Some(attempt));
@@ -883,7 +880,7 @@ impl Window {
                 // Translators: A toast after the sign-in page opened the server's sign-in in the web browser.
                 window.toast(tr("Continue in your browser"));
             }
-            Err(message) => window.toast(&message),
+            Err(error) => window.toast(verso_desktop::errors::signing_in(&error)),
         });
     }
 
@@ -933,12 +930,12 @@ impl Window {
 
     /// Keep the credential where the service looks for it, start the service (the tray, and the drive once it is on),
     /// then open the library.
-    fn finish_sign_in(&self, outcome: Result<SignedIn, String>) {
+    fn finish_sign_in(&self, outcome: Result<SignedIn, SignInError>) {
         let signed_in = match outcome {
             Ok(signed_in) => signed_in,
-            Err(message) => {
+            Err(error) => {
                 self.set_busy(false);
-                return self.toast(&message);
+                return self.toast(verso_desktop::errors::signing_in(&error));
             }
         };
         let Some(url) = self.server_url() else { return self.set_busy(false) };
@@ -1715,7 +1712,7 @@ impl Window {
             let shown = window.clone();
             crate::tasks::run(async move { client.restore_trash().await.map_err(|error| verso_desktop::errors::said(&error)) }, move |outcome| {
                 match outcome {
-                    Ok(count) => shown.toast(&tr_n("Restored {count} item", "Restored {count} items", count).replace("{count}", &count.to_string())),
+                    Ok(count) => shown.toast(tr_n("Restored {count} item", "Restored {count} items", count).replace("{count}", &count.to_string())),
                     Err(message) => shown.toast(&message),
                 }
                 shown.refresh();
@@ -1747,7 +1744,7 @@ impl Window {
                             Ok(count) => done.toast(
                                 // Translators: A toast after the trash was emptied. {count} is how many photos and
                                 // videos were deleted for good.
-                                &tr_n("Deleted {count} item for good", "Deleted {count} items for good", count)
+                                tr_n("Deleted {count} item for good", "Deleted {count} items for good", count)
                                     .replace("{count}", &count.to_string()),
                             ),
                             Err(message) => done.toast(&message),
@@ -2160,7 +2157,7 @@ impl Window {
             let client = session.connection.client.clone();
             let count = ids.len();
             // Translators: A toast while photos are downloaded to a folder. {count} is how many.
-            window.toast(&tr_n("Downloading {count} item…", "Downloading {count} items…", count as u64).replace("{count}", &count.to_string()));
+            window.toast(tr_n("Downloading {count} item…", "Downloading {count} items…", count as u64).replace("{count}", &count.to_string()));
             let shown = window.clone();
             let place = folder.clone();
             crate::tasks::run(
@@ -2169,13 +2166,13 @@ impl Window {
                     let mut failed = Vec::new();
                     for id in ids {
                         let outcome = async {
-                            let details = client.asset_details(&id).await.map_err(|error| verso_desktop::errors::said(&error))?;
+                            let details = client.asset_details(&id).await.map_err(|error| verso_desktop::errors::said(&error).to_string())?;
                             // Downloaded beside its place under a name of its own, then given the first free name:
                             // a failed download leaves nothing, and two downloads never write one file.
                             let partial = verso_desktop::images::partial_path(&folder.join(&id));
                             if let Err(error) = client.download_original(&id, &partial).await {
                                 let _ = tokio::fs::remove_file(&partial).await;
-                                return Err(error.to_string());
+                                return Err(verso_desktop::errors::said(&error).to_string());
                             }
                             for _ in 0..100 {
                                 let target = free_name(&folder, &details.original_file_name);
@@ -2260,7 +2257,7 @@ impl Window {
                         if !error.matches(gtk::DialogError::Dismissed) && !error.matches(gtk::DialogError::Cancelled) {
                             // Translators: A toast when Open With could not show the list of apps to open a photo
                             // with. {error} is why, as the system says it.
-                            shown.toast(&tr("No app could be offered to open it: {error}").replace("{error}", error.message()));
+                            shown.toast(tr("No app could be offered to open it: {error}").replace("{error}", error.message()));
                         }
                     }
                 });

@@ -1044,7 +1044,7 @@ pub fn act(window: &Window, grid: &Grid, kind: &Kind, action: &str) {
     let count = ids.len();
     let done = {
         let (weak_window, shown) = (window.downgrade(), grid.clone());
-        move |outcome: Result<String, String>, removed: Vec<String>| {
+        move |outcome: Result<String, verso_desktop::errors::Failure>, removed: Vec<String>| {
             let Some(window) = weak_window.upgrade() else { return };
             match outcome {
                 Ok(message) => {
@@ -1232,7 +1232,7 @@ pub fn act(window: &Window, grid: &Grid, kind: &Kind, action: &str) {
             crate::tasks::run(async move { actions::set_album_cover(&client, album_id, asset_id).await }, move |outcome| {
                 if let Some(window) = weak_window.upgrade() {
                     // Translators: A toast after a photo was made the cover of its album (the photo on its card).
-                    window.toast(&outcome.map(|()| tr("Album cover changed").to_owned()).unwrap_or_else(|message| message));
+                    window.toast(outcome.map(|()| verso_desktop::errors::Failure::from(tr("Album cover changed"))).unwrap_or_else(|message| message));
                     window.refresh_albums();
                 }
             });

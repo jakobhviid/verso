@@ -147,7 +147,7 @@ pub fn admin_preferences(window: &Window) -> adw::PreferencesPage {
                     crate::tasks::run(async move { client.scan_library(&id).await.map_err(|error| verso_desktop::errors::said(&error)) }, move |outcome| {
                         // Translators: A brief message after Scan was pressed for an external library: the server has
                         // started looking through it.
-                        shown.toast(&outcome.map(|()| tr("Scanning the library").to_owned()).unwrap_or_else(|message| message));
+                        shown.toast(outcome.map(|()| verso_desktop::errors::Failure::from(tr("Scanning the library"))).unwrap_or_else(|message| message));
                     });
                 });
                 library_row.add_suffix(&scan);

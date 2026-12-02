@@ -27,7 +27,7 @@ pub struct Resolver {
 
 impl Resolver {
     /// The original of one photo as a local file: the drive's path, else a download into the cache.
-    pub async fn file(&self, id: &str) -> Result<PathBuf, String> {
+    pub async fn file(&self, id: &str) -> Result<PathBuf, verso_desktop::errors::Failure> {
         let link = links::crosslink(&self.server, self.user_id.as_deref(), &links::asset(id, self.within.clone()));
         if let Some((result, path)) = verso_linux::dbus::show_link(&link, false, false).await {
             if result == "show" && std::path::Path::new(&path).is_file() {
@@ -43,7 +43,7 @@ impl Resolver {
             let partial = verso_desktop::images::partial_path(&target);
             if let Err(error) = self.client.download_original(id, &partial).await {
                 let _ = tokio::fs::remove_file(&partial).await;
-                return Err(error.to_string());
+                return Err(error.into());
             }
             verso_desktop::images::settle(&partial, &target).map_err(|error| error.to_string())?;
         }

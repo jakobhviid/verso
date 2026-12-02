@@ -112,7 +112,7 @@ extension Error {
         switch error {
         case .NotAuthenticated:
             return NSFileProviderError(.notAuthenticated)
-        case .ServerUnreachable, .UntrustedCertificate:
+        case .ServerUnreachable, .Busy, .UntrustedCertificate:
             // A refused certificate: nothing reaches the server until the person decides in the app.
             return NSFileProviderError(.serverUnreachable)
         case .NoSuchItem:
@@ -121,11 +121,11 @@ extension Error {
             return NSFileProviderError(.syncAnchorExpired)
         case .Cancelled:
             return CocoaError(.userCancelled)
-        case .NotPermitted(let message):
-            return CocoaError(.fileReadNoPermission, userInfo: [NSLocalizedDescriptionKey: message])
-        case .Failed(let message), .Refused(_, let message):
+        case .NotPermitted:
+            return CocoaError(.fileReadNoPermission, userInfo: [NSLocalizedDescriptionKey: error.localizedDescription])
+        case .Failed, .Refused, .SignIn, .NotUploaded:
             return NSError(domain: NSFileProviderErrorDomain, code: NSFileProviderError.Code.cannotSynchronize.rawValue,
-                           userInfo: [NSLocalizedDescriptionKey: message])
+                           userInfo: [NSLocalizedDescriptionKey: error.localizedDescription])
         }
     }
 }

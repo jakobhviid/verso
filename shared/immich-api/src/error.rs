@@ -15,25 +15,9 @@ use reqwest::StatusCode;
 
 use crate::certificate::CertificateRefusal;
 
-/// What [`ApiError::Offline`] says first, so an app that holds only an error's text tells an unreachable server from
-/// other failures ([`is_offline_text`]).
-const OFFLINE_TEXT: &str = "cannot reach the Immich server";
-
-/// Whether an error's text says the server could not be reached ([`ApiError::Offline`]), wherever it is quoted.
-pub fn is_offline_text(text: &str) -> bool {
-    text.contains(OFFLINE_TEXT)
-}
-
-/// What [`ApiError::UntrustedCertificate`] and [`ApiError::CertificateChanged`] say first, so an app that holds only an
-/// error's text tells a refused certificate from other failures ([`is_certificate_text`]).
-const CERTIFICATE_TEXT: &str = "the server's certificate";
-
-/// Whether an error's text says the server's certificate was refused, wherever it is quoted.
-pub fn is_certificate_text(text: &str) -> bool {
-    text.contains(CERTIFICATE_TEXT)
-}
-
-/// What went wrong talking to Immich.
+/// What went wrong talking to Immich. Its texts are English, for logs, the command line and the MCP server; an app
+/// tells the kinds apart and words each in the person's language, quoting only the server's or the system's own words
+/// (an `Offline` reason, a `Protocol` detail).
 #[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
 pub enum ApiError {
     /// The server could not be reached: connection refused, DNS, TLS (a certificate refused for a reason no person
@@ -239,14 +223,6 @@ pub(crate) fn describe(error: &dyn std::error::Error) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    #[test]
-    fn an_unreachable_server_is_told_from_its_text_wherever_it_is_quoted() {
-        let text = ApiError::Offline("refused".to_owned()).to_string();
-        assert!(is_offline_text(&text), "{text}");
-        assert!(is_offline_text(&format!("They could not be added to the album: {text}")));
-        assert!(!is_offline_text(&ApiError::Unauthorized.to_string()));
-    }
 
     fn response(status: u16, body: &str) -> ErrorResponse<'_> {
         ErrorResponse {

@@ -716,7 +716,6 @@ mod connection_tests {
         assert!(refusal.certificate.valid_until.is_some());
         assert_eq!(refusal.trusted, None);
         assert!(!refusal.changed());
-        assert!(crate::error::is_certificate_text(&error.to_string()), "{error}");
         assert_eq!(connections.load(Ordering::SeqCst), 1, "a refused certificate is not tried again");
     }
 

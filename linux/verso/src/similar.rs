@@ -330,7 +330,7 @@ impl Finder {
                         }
                     }
                     let too_many = eligible.len() > CANDIDATE_LIMIT;
-                    return Ok::<_, String>((eligible, excluded, unreadable, too_many));
+                    return Ok::<_, verso_desktop::errors::Failure>((eligible, excluded, unreadable, too_many));
                 }
                 let query = AssetQuery { taken: Some(similar::bounds(start, end)), kind: Some(AssetKind::Image), oldest_first: true, ..AssetQuery::default() };
                 let found = client.search_all_assets(&query, 1000).await.map_err(|error| verso_desktop::errors::said(&error))?;
@@ -352,7 +352,7 @@ impl Finder {
                     Err(message) => {
                         finder.phase.set(Phase::Ready);
                         finder.working(None, None);
-                        return finder.say(&message);
+                        return finder.say(message.text());
                     }
                 };
                 if too_many {
@@ -691,16 +691,16 @@ impl Finder {
                         .await
                         // Translators: Shown on a group in Find Similar Photos that became a stack whose cover could not
                         // be chosen. {error} is why, as the server or the connection said it.
-                        .map_err(|error| tr("Stacked; the cover could not be set: {error}").replace("{error}", &error.to_string()))?;
+                        .map_err(|error| verso_desktop::errors::said(&error).within(tr("Stacked; the cover could not be set: {error}")))?;
                 }
-                Ok::<String, String>(stack.id)
+                Ok::<String, verso_desktop::errors::Failure>(stack.id)
             },
             move |outcome| {
                 let Some(finder) = weak.upgrade() else { return };
                 if let Some(group) = finder.groups.borrow_mut().get_mut(index) {
                     group.status = match outcome {
                         Ok(stack_id) => Status::Stacked(stack_id),
-                        Err(message) => Status::Failed(message),
+                        Err(message) => Status::Failed(message.to_string()),
                     };
                 }
                 // Closing the sheet stops the stacking not sent yet.

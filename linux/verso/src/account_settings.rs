@@ -120,7 +120,7 @@ pub fn profile_group(window: &Window) -> adw::PreferencesGroup {
                 async move {
                     let bytes = tokio::fs::read(&path).await.map_err(|error| error.to_string())?;
                     client.set_profile_image(bytes.clone().into(), &name, mime).await.map_err(|error| verso_desktop::errors::said(&error))?;
-                    Ok::<_, String>(bytes)
+                    Ok::<_, verso_desktop::errors::Failure>(bytes)
                 },
                 move |outcome| match outcome {
                     Ok(bytes) => {
@@ -284,7 +284,7 @@ pub(crate) fn save_later(window: &Window, path: &'static [&'static str], value: 
             if let Err(message) = outcome {
                 // Translators: A brief message when a setting on the Immich Features page of Preferences could not be
                 // saved on the server. {error} is why, as the server or the connection says it.
-                shown.toast(&tr("The setting could not be saved: {error}").replace("{error}", &message));
+                shown.toast(message.within(tr("The setting could not be saved: {error}")));
             }
         });
     });

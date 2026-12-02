@@ -81,7 +81,7 @@ impl Styles {
                     Some(setting) => setting,
                     None => match client.server_config().await {
                         Ok(setting) => setting,
-                        Err(error) => return (None, Err(StyleError::Setting(verso_desktop::errors::said(&error)))),
+                        Err(error) => return (None, Err(StyleError::Setting(verso_desktop::errors::said(&error).to_string()))),
                     },
                 };
                 let style = map_style::load(look.address(&setting)).await;

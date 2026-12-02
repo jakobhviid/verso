@@ -193,7 +193,7 @@ pub fn adjust_dates(window: &Window, ids: Vec<String>, first: Option<NaiveDateTi
                 Some((message, failed)) => shown.toast(
                     // Translators: A toast when only some of the photos' dates could be changed. {changed} is how many
                     // were changed, {failed} how many were not (numbers), {message} the server's reason.
-                    &tr("Changed {changed}; {failed} could not be changed: {message}")
+                    tr("Changed {changed}; {failed} could not be changed: {message}")
                         .replace("{changed}", &outcome.changed.to_string())
                         .replace("{failed}", &failed.to_string())
                         .replace("{message}", &message),
