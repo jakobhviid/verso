@@ -42,13 +42,13 @@ private struct SearchToolbarField: View {
 
     var body: some View {
         if let model, compact, !model.expanded, model.text.isEmpty {
-            Button { model.focus() } label: { Label("Search", systemImage: "magnifyingglass") }
-                .help("Search")
+            Button { model.focus() } label: { Label(tr("Search", context: "page", comment: "The toolbar button that opens Search; also its tooltip and the title of the Search page."), systemImage: "magnifyingglass") }
+                .help(tr("Search", context: "page", comment: "The toolbar button that opens Search; also its tooltip and the title of the Search page."))
         } else if let model {
-            NativeSearchField(model: model, prompt: session.features.smartSearch ? String(localized: "Search photos") : String(localized: "Search file names"),
+            NativeSearchField(model: model, prompt: session.features.smartSearch ? tr("Search photos", comment: "The placeholder of the toolbar's search field, when the server has smart search.") : tr("Search file names", comment: "The placeholder of the toolbar's search field, when the server has no smart search."),
                               services: session.services)
                 .frame(minWidth: 140, idealWidth: 200, maxWidth: 320)
-                .help("Search")
+                .help(tr("Search", context: "page", comment: "The toolbar button that opens Search; also its tooltip and the title of the Search page."))
         }
     }
 }
@@ -255,7 +255,7 @@ struct SearchFolderSuggestions: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 2) {
-            Text("Folders")
+            Text(tr("Folders", comment: "In the toolbar's search suggestions: the heading of the folders whose names match."))
                 .font(.caption.weight(.semibold))
                 .foregroundStyle(.secondary)
                 .padding(.horizontal, 10).padding(.top, 2).padding(.bottom, 2)
@@ -316,11 +316,11 @@ extension EnvironmentValues {
 struct ToolbarModePicker<Value: Hashable>: View {
     @Binding var selection: Value
     let options: [Value]
-    let title: (Value) -> LocalizedStringResource
+    let title: (Value) -> String
     @Environment(\.toolbarCompact) private var compact
 
     var body: some View {
-        let picker = Picker("Show", selection: $selection) {
+        let picker = Picker(tr("Show", context: "filter", comment: "The hidden label of a toolbar's segmented choice of what the page shows. A verb."), selection: $selection) {
             ForEach(options, id: \.self) { Text(title($0)).tag($0) }
         }
         .labelsHidden()

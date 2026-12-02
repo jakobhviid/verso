@@ -2,15 +2,15 @@ import SwiftUI
 import VersoCore
 
 enum ExplorePage: String, CaseIterable, Hashable {
-    case map = "Map", places = "Places", memories = "Memories", tags = "Tags", folders = "Folders", locked = "Locked Folder"
-    var title: LocalizedStringResource {
+    case map = "Map", places = "Places", memories = "Memories", tags = "Tags", folders = "Folders", locked = "Locked Folder" // Untranslated: identifiers
+    var title: String {
         switch self {
-        case .map: "Map"
-        case .places: "Places"
-        case .memories: "Memories"
-        case .tags: "Tags"
-        case .folders: "Folders"
-        case .locked: "Locked Folder"
+        case .map: tr("Map", comment: "The name of the page of the map of where photos were taken, in the sidebar and as the window's title.")
+        case .places: tr("Places", context: "page", comment: "The name of the page of the places photos were taken, by city or country, in the sidebar and as the window's title.")
+        case .memories: tr("Memories", comment: "The name of the page of Immich's memories (photos from this day in years before), in the sidebar and as the window's title.")
+        case .tags: tr("Tags", comment: "The name of the page of the library's tags, in the sidebar and as the window's title.")
+        case .folders: tr("Folders", comment: "The name of the page of the folders the server keeps photos in, in the sidebar and as the window's title.")
+        case .locked: tr("Locked Folder", comment: "The name of the page of Immich's Locked Folder, photos kept apart behind a PIN code, in the sidebar and as the window's title.")
         }
     }
     var icon: String {
@@ -37,7 +37,7 @@ struct ExploreView: View {
             case .folders: ExploreFoldersView()
             case .locked: ExploreLockedView()
             }
-        }.navigationTitle(String(localized: page.title))
+        }.navigationTitle(page.title)
     }
 }
 

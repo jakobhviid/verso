@@ -95,15 +95,15 @@ private struct MapUnderBars: ViewModifier {
 enum ExploreMapDateRange: String, CaseIterable, Identifiable {
     case all, past24Hours, past7Days, past30Days, pastYear, past3Years, custom
     var id: Self { self }
-    var title: LocalizedStringResource {
+    var title: String {
         switch self {
-        case .all: "All Time"
-        case .past24Hours: "Past 24 Hours"
-        case .past7Days: "Past 7 Days"
-        case .past30Days: "Past 30 Days"
-        case .pastYear: "Past Year"
-        case .past3Years: "Past 3 Years"
-        case .custom: "Custom Range"
+        case .all: tr("All Time", comment: "On the Map page, in its settings: show photos from any time.")
+        case .past24Hours: tr("Past 24 Hours", comment: "On the Map page, in its settings: show photos from the last day.")
+        case .past7Days: tr("Past 7 Days", comment: "On the Map page, in its settings: show photos from the last week.")
+        case .past30Days: tr("Past 30 Days", comment: "On the Map page, in its settings: show photos from the last month.")
+        case .pastYear: tr("Past Year", comment: "On the Map page, in its settings: show photos from the last year.")
+        case .past3Years: tr("Past 3 Years", comment: "On the Map page, in its settings: show photos from the last three years.")
+        case .custom: tr("Custom Range", comment: "On the Map page, in its settings: show photos from the days chosen.")
         }
     }
 

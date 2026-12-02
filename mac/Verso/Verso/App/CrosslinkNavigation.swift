@@ -108,7 +108,7 @@ extension CrosslinkNavigation {
     }
 
     static var lockedMessage: String {
-        String(localized: "This item is in the Locked Folder. Open it from the Locked Folder in Verso.")
+        tr("This item is in the Locked Folder. Open it from the Locked Folder in Verso.", comment: "When a link from another app names a photo in Immich's Locked Folder, which only Verso's Locked Folder page opens.")
     }
 
     static func isCancellation(_ error: Error) -> Bool {

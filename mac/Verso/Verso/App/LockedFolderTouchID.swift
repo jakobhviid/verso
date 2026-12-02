@@ -14,7 +14,7 @@ enum LockedFolderTouchID {
     static let enabledKey = "lockedFolder.touchID"
 
     /// Replaced by the offline checks, which never reach the user's keychain.
-    static var keychain = LockedFolderKeychain(service: (Bundle.main.bundleIdentifier ?? "Verso") + ".locked-folder")
+    static var keychain = LockedFolderKeychain(service: (Bundle.main.bundleIdentifier ?? "Verso") // Untranslated: a keychain service name + ".locked-folder")
 
     /// Bumped whenever kept PINs are forgotten, so an unlock that started before can't keep its PIN afterwards, and a
     /// fingerprint read before can't give back a PIN forgotten while it was read.
@@ -56,7 +56,7 @@ enum LockedFolderTouchID {
             stored = pin
         } catch { return .failed(error.localizedDescription) }
         do {
-            guard try await context.lockedFolderEvaluate(String(localized: "unlock the Locked Folder")) else { return .cancelled }
+            guard try await context.lockedFolderEvaluate(tr("unlock the Locked Folder", comment: "The reason Touch ID shows, after the system's own words (\"Verso wants to\"): to open Immich's Locked Folder. Lower case, as the system goes on with it.")) else { return .cancelled }
         } catch { return .cancelled }
         guard !Task.isCancelled else { return .cancelled }
         guard epoch == self.epoch else { return .unavailable }
@@ -119,7 +119,7 @@ struct LockedFolderKeychain {
 
     struct Failure: LocalizedError {
         let status: OSStatus
-        var errorDescription: String? { String(localized: "The keychain couldn't handle the Locked Folder PIN for Touch ID (\(String(status))).") }
+        var errorDescription: String? { tr("The keychain couldn't handle the Locked Folder PIN for Touch ID ({status}).", ["status": String(status)], comment: "An error when the Mac's keychain could not keep or read the Locked Folder's PIN code for Touch ID. {status} is the system's error number.") }
     }
 
     private func query(_ account: String?) -> [String: Any] {

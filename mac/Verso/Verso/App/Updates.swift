@@ -39,7 +39,7 @@ final class UpdateChannel: NSObject, SPUUpdaterDelegate {
 struct QuitCommands: Commands {
     var body: some Commands {
         CommandGroup(replacing: .appTermination) {
-            Button("Quit Verso Gallery") {
+            Button(tr("Quit Verso Gallery", comment: "The Verso menu's Quit item (Command-Q): closes Verso's windows but leaves the menu bar icon and Verso Drive running.")) {
                 for window in NSApp.windows where window.isVisible && window.styleMask.contains(.titled) { window.close() }
                 // No window left: the Dock icon goes too, until a window opens again (MacIntegrationLifecycle).
                 NSApp.setActivationPolicy(.accessory)
@@ -52,7 +52,7 @@ struct QuitCommands: Commands {
 struct UpdateCommands: Commands {
     var body: some Commands {
         CommandGroup(after: .appInfo) {
-            Button("Check for Updates…") { Updates.controller.checkForUpdates(nil) }
+            Button(tr("Check for Updates…", comment: "A menu item that looks for a newer Verso.")) { Updates.controller.checkForUpdates(nil) }
                 .disabled(!Updates.enabled)
         }
     }

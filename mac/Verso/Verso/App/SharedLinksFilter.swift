@@ -9,11 +9,11 @@ enum SharedLinksFilter: String, CaseIterable, Identifiable {
     // Immich's tab names.
     case all, album, individual
     var id: Self { self }
-    var title: LocalizedStringResource {
+    var title: String {
         switch self {
-        case .all: "All Links"
-        case .album: "Album Links"
-        case .individual: "Individual Shares"
+        case .all: tr("All Links", comment: "On the Shared Links page: the choice of every link.")
+        case .album: tr("Album Links", comment: "On the Shared Links page: the choice of the links that share an album.")
+        case .individual: tr("Individual Shares", comment: "On the Shared Links page: the choice of the links that share chosen photos rather than an album.")
         }
     }
 

@@ -25,12 +25,12 @@ struct SearchView: View {
                     controls: searchScopeControls, select: selectQuery, clearHistory: history.clear)
                 .pageToolbar("searchLanding")
             } else {
-                AssetGridContainer(source: .filteredSearch(query), title: Text("Search"), scrollingHeader: folderCards) {
+                AssetGridContainer(source: .filteredSearch(query), title: Text(tr("Search", context: "page", comment: "The toolbar button that opens Search; also its tooltip and the title of the Search page.")), scrollingHeader: folderCards) {
                     searchControls
                 }
             }
         }
-        .navigationTitle("Search")
+        .navigationTitle(tr("Search", context: "page", comment: "The toolbar button that opens Search; also its tooltip and the title of the Search page."))
         .navigationSubtitle(query.text)
         .onChange(of: showFilters) { _, showing in if showing { draft = query } }
         .sheet(isPresented: $showFilters) {
@@ -76,16 +76,16 @@ struct SearchView: View {
 
     private var searchScopeControls: some View {
         HStack(spacing: 10) {
-            Text("Search by").foregroundStyle(.secondary)
-            Picker("Search mode", selection: $query.mode) {
+            Text(tr("Search by", comment: "On the Search page, before the choice of what the words are matched against (Context, File Name...).")).foregroundStyle(.secondary)
+            Picker(tr("Search mode", comment: "On the Search page: the accessibility label of the choice of what the words are matched against."), selection: $query.mode) {
                 ForEach(SearchMode.allCases.filter { ($0 != .context || session.features.smartSearch) && ($0 != .ocr || session.features.ocr) }) { mode in
                     Text(mode.title).tag(mode)
                 }
             }
             .labelsHidden().frame(width: 170)
-            .accessibilityLabel("Search mode")
+            .accessibilityLabel(tr("Search mode", comment: "On the Search page: the accessibility label of the choice of what the words are matched against."))
             Button { draft = query; showFilters = true } label: {
-                Label("Filters", systemImage: "line.3.horizontal.decrease")
+                Label(tr("Filters", comment: "On the Search page: a button that opens the sheet of search filters."), systemImage: "line.3.horizontal.decrease")
             }
         }
     }
@@ -93,7 +93,7 @@ struct SearchView: View {
     private var resultOptions: some View {
         HStack(spacing: 12) {
             Menu {
-                Picker("Sort Results", selection: $query.sort) {
+                Picker(tr("Sort Results", comment: "On the Search page: the label of the menu of the results' order."), selection: $query.sort) {
                     ForEach(SearchSort.allCases) { sort in
                         Text(sort.title).tag(sort)
                     }
@@ -103,25 +103,25 @@ struct SearchView: View {
                 Label(query.sort.title, systemImage: "arrow.up.arrow.down")
             }
             .fixedSize()
-            .accessibilityLabel("Sort Results")
-            .help("Default order uses relevance for smart search and newest first for other searches. Date sorting uses up to the 500 most relevant smart search results.")
+            .accessibilityLabel(tr("Sort Results", comment: "On the Search page: the label of the menu of the results' order."))
+            .help(tr("Default order uses relevance for smart search and newest first for other searches. Date sorting uses up to the 500 most relevant smart search results.", comment: "On the Search page: the tooltip of the menu of the results' order."))
             if smartAlbumsOn {
                 Button { savingSmart = SmartAlbumDraft(newFrom: query) } label: {
-                    Label("Save as Smart Album", systemImage: "gearshape").labelStyle(.iconOnly)
+                    Label(tr("Save as Smart Album", comment: "On the Search page: a button that keeps the search as a smart album, Verso's saved search shown among the albums; also its tooltip."), systemImage: "gearshape").labelStyle(.iconOnly)
                 }
-                .help("Save as Smart Album")
+                .help(tr("Save as Smart Album", comment: "On the Search page: a button that keeps the search as a smart album, Verso's saved search shown among the albums; also its tooltip."))
             }
             Menu {
                 ForEach(Array(history.entries.enumerated()), id: \.offset) { _, entry in
                     Button(([entry.text] + entry.chips).filter { !$0.isEmpty }.joined(separator: ", ")) { selectQuery(entry) }
                 }
                 Divider()
-                Button("Clear History", role: .destructive) { history.clear() }
+                Button(tr("Clear History", comment: "A button that forgets the searches made before."), role: .destructive) { history.clear() }
             } label: {
-                Label("Recent Searches", systemImage: "clock").labelStyle(.iconOnly)
+                Label(tr("Recent Searches", comment: "The heading of the searches made before, on Search's page and in its toolbar menu."), systemImage: "clock").labelStyle(.iconOnly)
             }
             .disabled(history.entries.isEmpty)
-            .help("Recent Searches")
+            .help(tr("Recent Searches", comment: "The heading of the searches made before, on Search's page and in its toolbar menu."))
         }
     }
 
@@ -146,11 +146,11 @@ struct SearchView: View {
                             HStack(spacing: 4) {
                                 Button(chip.title) { draft = query; showFilters = true }
                                 Button { query.remove(chip.id) } label: { Image(systemName: "xmark.circle.fill") }
-                                    .accessibilityLabel("Remove \(chip.title) filter")
+                                    .accessibilityLabel(tr("Remove {filter} filter", ["filter": chip.title], comment: "On the Search page: the accessibility label of the button on a filter's chip that removes it. {filter} is the chip's text, as Favorites."))
                             }
                             .buttonStyle(.plain).padding(6).background(.quaternary, in: Capsule())
                         }
-                        Button("Clear Filters") {
+                        Button(tr("Clear Filters", comment: "On the Search page: a button that removes every filter, keeping the words.")) {
                             let text = query.text; let mode = query.mode; let sort = query.sort
                             var cleared = SearchQuery(); cleared.text = text; cleared.mode = mode; cleared.sort = sort
                             query = cleared
@@ -159,7 +159,7 @@ struct SearchView: View {
                 }
             }
             if query.mode == .context && session.features.smartSearch && !query.text.isEmpty && query.sort != .automatic {
-                Text("Showing up to the 500 most relevant smart search results, sorted by date.")
+                Text(tr("Showing up to the 500 most relevant smart search results, sorted by date.", comment: "On the Search page, when smart search results are sorted by date."))
                     .font(.caption).foregroundStyle(.secondary).padding(.horizontal, 16).padding(.bottom, 8)
             }
             Divider()

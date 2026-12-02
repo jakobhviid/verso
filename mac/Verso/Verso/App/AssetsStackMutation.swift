@@ -8,7 +8,7 @@ import Foundation
         let current = try await client.assetsStack(stackID)
         guard isCurrent(), !Task.isCancelled else { throw CancellationError() }
         guard current.primaryAssetId == shown.primaryAssetId else {
-            throw ImmichError.http(409, String(localized: "The stack changed. Check it again before moving photos."))
+            throw ImmichError.http(409, tr("The stack changed. Check it again before moving photos.", comment: "An error when a stack of photos (Immich's stacks, photos kept as one) changed on the server meanwhile."))
         }
         let visible = Set(shown.assets.map(\.id))
         let ids = current.assets
@@ -20,7 +20,7 @@ import Foundation
         let features: Features = try await client.get("server/features")
         guard isCurrent(), !Task.isCancelled else { throw CancellationError() }
         guard features.trash else {
-            throw ImmichError.http(409, String(localized: "Recently Deleted is unavailable. No photos were removed."))
+            throw ImmichError.http(409, tr("Recently Deleted is unavailable. No photos were removed.", comment: "An error when the server has no trash, so photos taken out of a stack cannot go to Recently Deleted."))
         }
         try await client.delete(ids, force: false)
     }

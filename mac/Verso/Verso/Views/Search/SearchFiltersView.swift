@@ -36,9 +36,9 @@ struct SearchFiltersView: View {
     var body: some View {
         VStack(spacing: 0) {
             HStack {
-                Text(albumName == nil ? "Search Filters" : "Smart Album").font(.title2.bold())
+                Text(albumName == nil ? tr("Search Filters", comment: "The title of the sheet of search filters.") : tr("Smart Album", comment: "In the sheet of search filters (also the sheet that makes or edits a smart album): its title when it makes or edits a smart album, Verso's saved search shown among the albums; also the placeholder of its name.")).font(.title2.bold())
                 Spacer()
-                Button("Reset") {
+                Button(tr("Reset", comment: "In the sheet of search filters (also the sheet that makes or edits a smart album): a button that clears every filter.")) {
                     let text = query.text; let mode = query.mode; let sort = query.sort
                     query = SearchQuery(); query.text = text; query.mode = mode; query.sort = sort
                 }
@@ -46,27 +46,27 @@ struct SearchFiltersView: View {
             Form {
                 if let albumName {
                     Section {
-                        TextField("Name", text: albumName, prompt: Text("Smart Album"))
-                        TextField("Words", text: $query.text, prompt: Text("Any"))
-                        Picker("Search By", selection: $query.mode) {
+                        TextField(tr("Name", comment: "A label or column for an item's name."), text: albumName, prompt: Text(tr("Smart Album", comment: "In the sheet of search filters (also the sheet that makes or edits a smart album): its title when it makes or edits a smart album, Verso's saved search shown among the albums; also the placeholder of its name.")))
+                        TextField(tr("Words", comment: "In the sheet of search filters (also the sheet that makes or edits a smart album): the label of the field for the words to search for."), text: $query.text, prompt: Text(tr("Any", comment: "In the sheet of search filters (also the sheet that makes or edits a smart album): the placeholder of a field or the choice that leaves a filter open, anything matches.")))
+                        Picker(tr("Search By", comment: "In the sheet of search filters (also the sheet that makes or edits a smart album): the label of the choice of what the words are matched against."), selection: $query.mode) {
                             ForEach(SearchMode.allCases.filter { ($0 != .context || session.features.smartSearch) && ($0 != .ocr || session.features.ocr) }) { mode in
                                 Text(mode.title).tag(mode)
                             }
                         }
-                        Picker("Order", selection: $query.sort) {
+                        Picker(tr("Order", comment: "In the sheet of search filters (also the sheet that makes or edits a smart album): the label of the choice of the results' order."), selection: $query.sort) {
                             ForEach(SearchSort.allCases) { sort in Text(sort.title).tag(sort) }
                         }
                     }
                 }
                 if session.features.facialRecognition {
-                    Section("People") {
-                        TextField("Find a Person", text: $peopleName, prompt: Text("Name"))
+                    Section(tr("People", context: "filter", comment: "In the sheet of search filters (also the sheet that makes or edits a smart album): the heading of the people and pets the photos must show.")) {
+                        TextField(tr("Find a Person", comment: "In the sheet of search filters (also the sheet that makes or edits a smart album): the label of the field that finds a person or pet by name."), text: $peopleName, prompt: Text(tr("Name", comment: "A label or column for an item's name.")))
                             .task(id: peopleName) { await findPeople() }
                         ScrollView(.horizontal) {
                             LazyHStack {
                                 ForEach(shownPeople) { person in
                                     SearchPersonButton(person: person, selected: query.personIDs.contains(person.id)) {
-                                        query.personNames[person.id] = person.name.isEmpty ? "Unnamed Person" : person.name
+                                        query.personNames[person.id] = person.name.isEmpty ? tr("Unnamed Person", comment: "Shown for a person or pet Immich recognised that has no name yet.") : person.name
                                         if !query.personIDs.insert(person.id).inserted { query.personIDs.remove(person.id) }
                                     }
                                     .onAppear {
@@ -74,46 +74,46 @@ struct SearchFiltersView: View {
                                     }
                                 }
                                 if foundPeople == nil, !showingAllPeople, people.count > 12 || hasMorePeople {
-                                    Button("Show All") { showingAllPeople = true; Task { await loadPeople() } }
+                                    Button(tr("Show All", comment: "A button or link that shows every item of a section that shows only a few.")) { showingAllPeople = true; Task { await loadPeople() } }
                                 }
                                 if foundPeople?.isEmpty == true {
-                                    Text("No one by that name.").foregroundStyle(.secondary)
+                                    Text(tr("No one by that name.", comment: "In the sheet of search filters (also the sheet that makes or edits a smart album): no person or pet has the name typed.")).foregroundStyle(.secondary)
                                 }
                             }.padding(.vertical, 4)
                         }.frame(height: 90)
                         if let peopleError { Text(peopleError).foregroundStyle(.secondary) }
                     }
                 }
-                Section("Location") {
-                    SearchSuggestionField(title: "Country", type: "country", value: $query.country, filters: query)
-                    SearchSuggestionField(title: "State", type: "state", value: $query.state, filters: query)
-                    SearchSuggestionField(title: "City", type: "city", value: $query.city, filters: query)
+                Section(tr("Location", comment: "In the sheet of search filters (also the sheet that makes or edits a smart album): the heading of the filters by country, state and city.")) {
+                    SearchSuggestionField(title: tr("Country", comment: "In the sheet of search filters (also the sheet that makes or edits a smart album): the field for the country the photos were taken in."), type: "country", value: $query.country, filters: query)
+                    SearchSuggestionField(title: tr("State", comment: "In the sheet of search filters (also the sheet that makes or edits a smart album): the field for the state or region the photos were taken in."), type: "state", value: $query.state, filters: query)
+                    SearchSuggestionField(title: tr("City", comment: "In the sheet of search filters (also the sheet that makes or edits a smart album): the field for the city the photos were taken in."), type: "city", value: $query.city, filters: query)
                 }
-                Section("Camera") {
-                    SearchSuggestionField(title: "Make", type: "camera-make", value: $query.make, filters: query)
-                    SearchSuggestionField(title: "Model", type: "camera-model", value: $query.model, filters: query)
-                    SearchSuggestionField(title: "Lens", type: "camera-lens-model", value: $query.lensModel, filters: query)
+                Section(tr("Camera", comment: "In the sheet of search filters (also the sheet that makes or edits a smart album): the heading of the filters by camera make, model and lens.")) {
+                    SearchSuggestionField(title: tr("Make", comment: "In the sheet of search filters (also the sheet that makes or edits a smart album): the field for the camera's maker."), type: "camera-make", value: $query.make, filters: query)
+                    SearchSuggestionField(title: tr("Model", comment: "In the sheet of search filters (also the sheet that makes or edits a smart album): the field for the camera's model."), type: "camera-model", value: $query.model, filters: query)
+                    SearchSuggestionField(title: tr("Lens", comment: "In the sheet of search filters (also the sheet that makes or edits a smart album): the field for the camera's lens."), type: "camera-lens-model", value: $query.lensModel, filters: query)
                 }
-                Section("Date Taken") {
-                    SearchDateFilter(title: "After", date: $query.takenAfter)
-                    SearchDateFilter(title: "Before", date: $query.takenBefore)
-                    if !query.validDates { Text("The start date must precede the end date.").foregroundStyle(.red) }
+                Section(tr("Date Taken", comment: "In the sheet of search filters (also the sheet that makes or edits a smart album): the heading of the filters by the day the photos were taken.")) {
+                    SearchDateFilter(title: tr("After", comment: "In the sheet of search filters (also the sheet that makes or edits a smart album): the field for the day the photos were taken after."), date: $query.takenAfter)
+                    SearchDateFilter(title: tr("Before", comment: "In the sheet of search filters (also the sheet that makes or edits a smart album): the field for the day the photos were taken before."), date: $query.takenBefore)
+                    if !query.validDates { Text(tr("The start date must precede the end date.", comment: "In the sheet of search filters (also the sheet that makes or edits a smart album): when After is later than Before.")).foregroundStyle(.red) }
                 }
                 Section {
-                    Picker("Media Type", selection: $query.mediaType) {
-                        Text("All").tag(""); Text("Photos").tag("IMAGE"); Text("Videos").tag("VIDEO")
+                    Picker(tr("Media Type", comment: "In a photo grid's View Options menu: the heading of the choice of photos, videos or both."), selection: $query.mediaType) {
+                        Text(tr("All", comment: "In the sheet of search filters (also the sheet that makes or edits a smart album): the choice of photos and videos both.")).tag(""); Text(tr("Photos", context: "filter", comment: "In the sheet of search filters (also the sheet that makes or edits a smart album): the choice of photos only.")).tag("IMAGE"); Text(tr("Videos", context: "filter", comment: "In the sheet of search filters (also the sheet that makes or edits a smart album): the choice of videos only.")).tag("VIDEO")
                     }
-                    Toggle("Not in an album", isOn: $query.notInAlbum)
-                    Toggle("Archived", isOn: $query.archived)
-                    Toggle("Favorites", isOn: $query.favorites)
+                    Toggle(tr("Not in an album", comment: "In Search, a chip for a filter in use, which removes it when clicked. Only photos in no album."), isOn: $query.notInAlbum)
+                    Toggle(tr("Archived", comment: "In Search, a chip for a filter in use, which removes it when clicked. Only photos in Immich's Archive."), isOn: $query.archived)
+                    Toggle(tr("Favorites", context: "filter", comment: "In Search, a chip for a filter in use, which removes it when clicked. Only photos marked as favorites."), isOn: $query.favorites)
                     if ratingsEnabled {
-                        Picker("Rating", selection: $query.rating) {
-                            Text("Any").tag(nil as Int?)
-                            ForEach(1...5, id: \.self) { Text("\($0) stars").tag(Optional($0)) }
+                        Picker(tr("Rating", comment: "In the sheet of search filters (also the sheet that makes or edits a smart album): the label of the choice of the photos' star rating."), selection: $query.rating) {
+                            Text(tr("Any", comment: "In the sheet of search filters (also the sheet that makes or edits a smart album): the placeholder of a field or the choice that leaves a filter open, anything matches.")).tag(nil as Int?)
+                            ForEach(1...5, id: \.self) { Text(tr(one: "{count} star", other: "{count} stars", count: $0, comment: "In Search, a chip for a filter in use, which removes it when clicked. Photos rated this many stars.")).tag(Optional($0)) }
                         }
                     }
                 } header: {
-                    Text("Display")
+                    Text(tr("Display", comment: "In the sheet of search filters (also the sheet that makes or edits a smart album): the heading of the choices of how the results show."))
                 } footer: {
                     if albumName != nil {
                         Text(SmartAlbums.keptNote).font(.caption).foregroundStyle(.secondary)
@@ -123,12 +123,12 @@ struct SearchFiltersView: View {
             .formStyle(.grouped)
             HStack {
                 Spacer()
-                Button("Cancel") { dismiss() }.keyboardShortcut(.cancelAction)
+                Button(tr("Cancel", comment: "A button that closes a dialog or sheet without doing anything.")) { dismiss() }.keyboardShortcut(.cancelAction)
                 if let albumName {
-                    Button("Save", action: apply).keyboardShortcut(.defaultAction)
+                    Button(tr("Save", comment: "A button that saves the changes made in a sheet or form."), action: apply).keyboardShortcut(.defaultAction)
                         .disabled(!query.validDates || !SmartAlbums.canSave(name: albumName.wrappedValue, query: query))
                 } else {
-                    Button("Search", action: apply).keyboardShortcut(.defaultAction).disabled(!query.validDates)
+                    Button(tr("Search", context: "verb", comment: "In the sheet of search filters (also the sheet that makes or edits a smart album): the button that searches with the filters chosen."), action: apply).keyboardShortcut(.defaultAction).disabled(!query.validDates)
                 }
             }.padding()
         }
@@ -190,13 +190,13 @@ private struct SearchSuggestionField: View {
             TextField(title, text: $value)
             if !unavailable {
                 Menu {
-                    Button("Any") { value = "" }
+                    Button(tr("Any", comment: "In the sheet of search filters (also the sheet that makes or edits a smart album): the placeholder of a field or the choice that leaves a filter open, anything matches.")) { value = "" }
                     ForEach(suggestions, id: \.self) { suggestion in
                         Button(suggestion) { value = suggestion }
                     }
                     if let errorMessage { Text(errorMessage) }
                 } label: { Image(systemName: "chevron.down") }
-                .menuStyle(.borderlessButton).modifier(SuggestionMenuIndicator()).fixedSize().accessibilityLabel("\(title) suggestions")
+                .menuStyle(.borderlessButton).modifier(SuggestionMenuIndicator()).fixedSize().accessibilityLabel(tr("{field} suggestions", ["field": title], comment: "In the sheet of search filters (also the sheet that makes or edits a smart album): the accessibility label of the menu of values the server suggests for a field. {field} is the field's name, as City."))
             }
         }
         .task(id: dependencies) {
@@ -239,7 +239,7 @@ private struct SearchPersonButton: View {
                     if let image { Image(decorative: image, scale: 1).resizable().scaledToFill() }
                 }.clipShape(PersonShape()).frame(width: 48, height: 48)
                     .overlay { PersonShape().stroke(selected ? Color.accentColor : .clear, lineWidth: 3) }
-                Text(person.name.isEmpty ? "Unnamed Person" : person.name).lineLimit(1).font(.caption)
+                Text(person.name.isEmpty ? tr("Unnamed Person", comment: "Shown for a person or pet Immich recognised that has no name yet.") : person.name).lineLimit(1).font(.caption)
             }.frame(width: 85)
         }
         .buttonStyle(.plain)

@@ -3,7 +3,7 @@ import SwiftUI
 struct AdminScene: Scene {
     let app: AppModel
     var body: some Scene {
-        Window("Administration", id: "admin") { AdminWindow().environment(app) }
+        Window(tr("Administration", comment: "The title of the window that administers the Immich server, for an administrator; also its menu item."), id: "admin") { AdminWindow().environment(app) }
             .defaultSize(width: 1000, height: 700)
             .commandsRemoved()
             .defaultLaunchBehavior(.suppressed)
@@ -17,7 +17,7 @@ struct AdminCommands: Commands {
     var body: some Commands {
         CommandGroup(after: .appSettings) {
             if app.services?.user?.isAdmin == true {
-                Button("Administration…") { openWindow(id: "admin") }
+                Button(tr("Administration…", comment: "A menu item that opens the window that administers the Immich server, for an administrator.")) { openWindow(id: "admin") }
                     .keyboardShortcut("a", modifiers: [.command, .option])
             }
         }
@@ -32,7 +32,7 @@ struct AdminWindow: View {
             if let session = app.services, session.user?.isAdmin == true {
                 AdminView(session: session).id(ObjectIdentifier(session))
             } else {
-                ContentUnavailableView("Administrator Access Required", systemImage: "lock.shield")
+                ContentUnavailableView(tr("Administrator Access Required", comment: "In the server's administration window, when the signed-in account is not an Immich administrator."), systemImage: "lock.shield")
             }
         }
         .frame(minWidth: 850, minHeight: 560)
@@ -59,26 +59,26 @@ private struct AdminView: View {
                             Label(section.title, systemImage: section.icon).tag(section)
                         }
                     }
-                    .navigationTitle("Administration")
+                    .navigationTitle(tr("Administration", comment: "The title of the window that administers the Immich server, for an administrator; also its menu item."))
                     .disabled(model.busy)
                 } detail: {
                     detail
                         .navigationTitle(model.section.title)
                         .toolbar {
                             if model.busy { ProgressView().controlSize(.small) }
-                            Button("Refresh", systemImage: "arrow.clockwise") { Task { await model.refresh() } }
+                            Button(tr("Refresh", comment: "In the server's administration window: a toolbar button that reads the page again from the server."), systemImage: "arrow.clockwise") { Task { await model.refresh() } }
                                 .disabled(model.busy)
                             if model.section == .users {
-                                Button("New User", systemImage: "person.badge.plus") { model.error = nil; userEditor = .init(user: nil) }
+                                Button(tr("New User", comment: "In the server's administration window, Users: a toolbar button that adds a user account; also the title of its sheet."), systemImage: "person.badge.plus") { model.error = nil; userEditor = .init(user: nil) }
                                     .disabled(model.busy)
                             }
                             if model.section == .libraries {
-                                Button("New Library", systemImage: "plus") { model.error = nil; libraryEditor = .init(library: nil) }
+                                Button(tr("New Library", comment: "In the server's administration window, External Libraries (Immich's name for folders on the server it reads photos from): a toolbar button that adds an external library."), systemImage: "plus") { model.error = nil; libraryEditor = .init(library: nil) }
                                     .disabled(model.busy || model.users.filter { !$0.isDeleted }.isEmpty)
                             }
                         }
                 }
-            } else { ContentUnavailableView("Administrator Access Required", systemImage: "lock.shield") }
+            } else { ContentUnavailableView(tr("Administrator Access Required", comment: "In the server's administration window, when the signed-in account is not an Immich administrator."), systemImage: "lock.shield") }
         }
         .onChange(of: model.authorized) { _, value in
             if !value { dismissWindow(id: "admin") }
@@ -95,32 +95,32 @@ private struct AdminView: View {
                 HStack {
                     Text(error).foregroundStyle(.red).textSelection(.enabled)
                     Spacer()
-                    Button("Dismiss") { model.error = nil }
+                    Button(tr("Dismiss", comment: "In the server's administration window: a button that hides the error shown.")) { model.error = nil }
                 }.padding()
             }
         }
-        .confirmationDialog(pending?.title ?? "Confirm", isPresented: Binding(get: { pending != nil }, set: { if !$0 { pending = nil } }), titleVisibility: .visible) {
+        .confirmationDialog(pending?.title ?? tr("Confirm", comment: "In the server's administration window: the title of a question before an action, when it has none of its own."), isPresented: Binding(get: { pending != nil }, set: { if !$0 { pending = nil } }), titleVisibility: .visible) {
             if let action = pending {
                 Button(action.button, role: .destructive) {
                     pending = nil
                     Task { await model.perform(action.operation) }
                 }
             }
-            Button("Cancel", role: .cancel) { pending = nil }
+            Button(tr("Cancel", comment: "A button that closes a dialog or sheet without doing anything."), role: .cancel) { pending = nil }
         } message: { Text(pending?.message ?? "") }
         .sheet(item: $userEditor, onDismiss: { model.error = nil }) { item in AdminUserEditor(model: model, user: item.user) }
         .sheet(item: $libraryEditor, onDismiss: { model.error = nil }) { item in AdminLibraryEditor(model: model, library: item.library) }
         .sheet(isPresented: Binding(get: { model.notice != nil }, set: { if !$0 { model.notice = nil } })) {
             VStack(alignment: .leading, spacing: 16) {
                 ScrollView { Text(model.notice ?? "").textSelection(.enabled).frame(maxWidth: .infinity, alignment: .leading) }
-                Button("Done") { model.notice = nil }.keyboardShortcut(.defaultAction)
+                Button(tr("Done", comment: "A button that closes a sheet or ends editing, keeping what was done.")) { model.notice = nil }.keyboardShortcut(.defaultAction)
             }.padding().frame(width: 540, height: 350)
         }
     }
 
     @ViewBuilder private var detail: some View {
         if model.unavailable.contains(model.section) {
-            ContentUnavailableView("Unavailable on This Server", systemImage: "server.rack")
+            ContentUnavailableView(tr("Unavailable on This Server", comment: "In the server's administration window, when the server's version lacks the page."), systemImage: "server.rack")
         } else {
             switch model.section {
             case .overview:
@@ -132,7 +132,7 @@ private struct AdminView: View {
             case .settings:
                 Form {
                     Section {
-                        Text("Server configuration is read-only.").foregroundStyle(.secondary)
+                        Text(tr("Server configuration is read-only.", comment: "In the server's administration window, Server Settings: the settings show but cannot be changed here.")).foregroundStyle(.secondary)
                         if let settings = model.settings { AdminValueView(value: settings) }
                     }
                 }.formStyle(.grouped)
@@ -149,21 +149,21 @@ private struct AdminView: View {
                 VStack(alignment: .leading) {
                     Text(user.name).font(.headline)
                     Text(user.email).foregroundStyle(.secondary)
-                    if user.isDeleted { Text("Deleted · \(user.status ?? "pending removal")").foregroundStyle(.red) }
-                    else if user.isAdmin { Text("Administrator").foregroundStyle(.secondary) }
-                    Text("Used: \(ByteCountFormatter.string(fromByteCount: user.quotaUsageInBytes ?? 0, countStyle: .file)) · Quota: \(user.quotaSizeInBytes.map { ByteCountFormatter.string(fromByteCount: $0, countStyle: .file) } ?? "Unlimited")")
+                    if user.isDeleted { Text(tr("Deleted · {state}", ["state": user.status ?? tr("pending removal", comment: "In the server's administration window, Users: a deleted account the server has not removed yet.")], comment: "In the server's administration window, Users: under a deleted account. {state} is the server's word for its state, or pending removal.")).foregroundStyle(.red) }
+                    else if user.isAdmin { Text(tr("Administrator", comment: "In the server's administration window, Users: under an account that is an Immich administrator; also the switch that makes one.")).foregroundStyle(.secondary) }
+                    Text(tr("Used: {used} · Quota: {quota}", ["used": ByteCountFormatter.string(fromByteCount: user.quotaUsageInBytes ?? 0, countStyle: .file), "quota": user.quotaSizeInBytes.map { ByteCountFormatter.string(fromByteCount: $0, countStyle: .file) } ?? tr("Unlimited", comment: "In the server's administration window, Users: an account with no storage quota.")], comment: "In the server's administration window, Users: an account's storage. {used} is a size, as 2 GB; {quota} a size or Unlimited."))
                         .font(.caption).foregroundStyle(.secondary)
                 }
                 Spacer()
-                Menu("Actions") {
+                Menu(tr("Actions", comment: "In the server's administration window: the menu of what can be done to a user, library or job.")) {
                     if user.isDeleted {
-                        Button("Restore User") { Task { await model.perform { try await model.client.adminRestoreUser(user.id) } } }
+                        Button(tr("Restore User", comment: "In the server's administration window, Users: a menu item that brings back an account deleted but not yet removed.")) { Task { await model.perform { try await model.client.adminRestoreUser(user.id) } } }
                             .disabled(user.status == "removing")
                     } else {
-                        Button("Edit User…") { model.error = nil; userEditor = .init(user: user) }
-                        Button("Delete User…", role: .destructive) { deleteUser(user, force: false) }
+                        Button(tr("Edit User…", comment: "In the server's administration window, Users: a menu item that opens the sheet to change an account.")) { model.error = nil; userEditor = .init(user: user) }
+                        Button(tr("Delete User…", comment: "In the server's administration window, Users: a menu item that deletes an account, after asking."), role: .destructive) { deleteUser(user, force: false) }
                             .disabled(user.id == model.session.user?.id)
-                        Button("Force Delete User…", role: .destructive) { deleteUser(user, force: true) }
+                        Button(tr("Force Delete User…", comment: "In the server's administration window, Users: a menu item that deletes an account and its photos at once, after asking."), role: .destructive) { deleteUser(user, force: true) }
                             .disabled(user.id == model.session.user?.id)
                     }
                 }.disabled(model.busy)
@@ -172,40 +172,40 @@ private struct AdminView: View {
     }
 
     private func deleteUser(_ user: AdminUser, force: Bool) {
-        pending = .init(title: "Delete \(user.name)?", button: force ? "Force Delete" : "Delete User",
-                        message: force ? "Force deletion can permanently remove this user's assets. This cannot be undone once removal starts." : "This user will be scheduled for deletion. Restore is available until the server removes the account.") {
+        pending = .init(title: tr("Delete {name}?", ["name": user.name], comment: "In the server's administration window, Users: the question before deleting an account. {name} is its name."), button: force ? tr("Force Delete", comment: "In the server's administration window, Users: the button that deletes an account and its photos at once.") : tr("Delete User", comment: "In the server's administration window, Users: the button that deletes an account."),
+                        message: force ? tr("Force deletion can permanently remove this user's assets. This cannot be undone once removal starts.", comment: "In the server's administration window, Users: under the question before deleting an account at once.") : tr("This user will be scheduled for deletion. Restore is available until the server removes the account.", comment: "In the server's administration window, Users: under the question before deleting an account.")) {
             try await model.client.adminDeleteUser(user.id, force: force)
         }
     }
 
     private var libraries: some View {
         List {
-            if model.libraries.isEmpty { Text("No external libraries.").foregroundStyle(.secondary) }
+            if model.libraries.isEmpty { Text(tr("No external libraries.", comment: "In the server's administration window, External Libraries (Immich's name for folders on the server it reads photos from), when there are none.")).foregroundStyle(.secondary) }
             ForEach(model.libraries) { library in
                 HStack {
                     VStack(alignment: .leading) {
                         Text(library.name).font(.headline)
-                        Text("\(library.assetCount) assets · \(model.users.first { $0.id == library.ownerId }?.name ?? library.ownerId)")
+                        Text(tr(one: "{count} asset · {owner}", other: "{count} assets · {owner}", count: library.assetCount, ["owner": model.users.first { $0.id == library.ownerId }?.name ?? library.ownerId], comment: "In the server's administration window, External Libraries (Immich's name for folders on the server it reads photos from): under a library, its size and owner. {owner} is the owner's name."))
                             .foregroundStyle(.secondary)
                         Text(library.importPaths.joined(separator: "\n")).font(.caption)
                     }
                     Spacer()
-                    Menu("Actions") {
-                        Button("Edit Library…") { model.error = nil; libraryEditor = .init(library: library) }
-                        Button("Scan Library") {
+                    Menu(tr("Actions", comment: "In the server's administration window: the menu of what can be done to a user, library or job.")) {
+                        Button(tr("Edit Library…", comment: "In the server's administration window, External Libraries (Immich's name for folders on the server it reads photos from): a menu item that opens the sheet to change a library.")) { model.error = nil; libraryEditor = .init(library: library) }
+                        Button(tr("Scan Library", comment: "In the server's administration window, External Libraries (Immich's name for folders on the server it reads photos from): a menu item that has the server look for new files in a library.")) {
                             Task { await model.perform {
                                 try await model.client.adminScanLibrary(library.id)
-                                model.notice = String(localized: "Library scan queued. Progress is shown in Jobs.")
+                                model.notice = tr("Library scan queued. Progress is shown in Jobs.", comment: "In the server's administration window, External Libraries (Immich's name for folders on the server it reads photos from): after Scan Library. Jobs is the name of a page.")
                             } }
                         }
-                        Button("Statistics…") {
+                        Button(tr("Statistics…", comment: "In the server's administration window, External Libraries (Immich's name for folders on the server it reads photos from): a menu item that shows how many photos and videos a library has.")) {
                             Task { await model.perform {
                                 let value: AdminValue = try await model.client.get("libraries/\(library.id)/statistics")
                                 model.notice = value.readable
                             } }
                         }
-                        Button("Delete Library…", role: .destructive) {
-                            pending = .init(title: "Delete \(library.name)?", button: "Delete Library", message: "The server will remove this library's assets from Immich. Original files on disk are preserved.") {
+                        Button(tr("Delete Library…", comment: "In the server's administration window, External Libraries (Immich's name for folders on the server it reads photos from): a menu item that deletes a library, after asking."), role: .destructive) {
+                            pending = .init(title: tr("Delete {name}?", ["name": library.name], comment: "In the server's administration window, External Libraries (Immich's name for folders on the server it reads photos from): the question before deleting a library. {name} is its name."), button: tr("Delete Library", comment: "In the server's administration window, External Libraries (Immich's name for folders on the server it reads photos from): the button that deletes a library."), message: tr("The server will remove this library's assets from Immich. Original files on disk are preserved.", comment: "In the server's administration window, External Libraries (Immich's name for folders on the server it reads photos from): under the question before deleting a library.")) {
                                 try await model.client.adminDeleteLibrary(library.id)
                             }
                         }
@@ -220,39 +220,39 @@ private struct AdminView: View {
             HStack {
                 VStack(alignment: .leading, spacing: 5) {
                     Text(queue.title).font(.headline)
-                    Text(queue.isPaused ? "Paused" : "Running").foregroundStyle(.secondary)
-                    Text("Active \(queue.statistics.active) · Waiting \(queue.statistics.waiting) · Paused \(queue.statistics.paused) · Failed \(queue.statistics.failed) · Delayed \(queue.statistics.delayed) · Completed \(queue.statistics.completed)")
+                    Text(queue.isPaused ? tr("Paused", comment: "In the server's administration window, Jobs: a job that is paused.") : tr("Running", comment: "In the server's administration window, Jobs: a job that runs.")).foregroundStyle(.secondary)
+                    Text(tr("Active {active} · Waiting {waiting} · Paused {paused} · Failed {failed} · Delayed {delayed} · Completed {completed}", ["active": queue.statistics.active.formatted(), "waiting": queue.statistics.waiting.formatted(), "paused": queue.statistics.paused.formatted(), "failed": queue.statistics.failed.formatted(), "delayed": queue.statistics.delayed.formatted(), "completed": queue.statistics.completed.formatted()], comment: "In the server's administration window, Jobs: under a job, how many of its tasks are in each state. Each value is a number."))
                         .font(.caption).foregroundStyle(.secondary)
                 }
                 Spacer()
-                Menu("Actions") {
-                    Button(queue.isPaused ? "Resume" : "Pause") { queueCommand(queue, queue.isPaused ? "resume" : "pause") }
+                Menu(tr("Actions", comment: "In the server's administration window: the menu of what can be done to a user, library or job.")) {
+                    Button(queue.isPaused ? tr("Resume", comment: "In the server's administration window, Jobs: a menu item that goes on with a paused job.") : tr("Pause", comment: "In the server's administration window, Jobs: a menu item that pauses a job.")) { queueCommand(queue, queue.isPaused ? "resume" : "pause") }
                     if model.canStart(queue) {
                         Button(queue.startTitle) { queueCommand(queue, "start") }
                         if queue.name == "faceDetection" {
-                            Button("Refresh Faces") {
+                            Button(tr("Refresh Faces", comment: "In the server's administration window, Jobs: a menu item that runs face detection on photos it has not looked at.")) {
                                 Task { await model.perform { try await model.client.adminQueueCommand(queue.name, command: "start", force: nil) } }
                             }
                         }
                         if queue.canStartAll {
                             Button(queue.allTitle) {
-                                pending = .init(title: "Reprocess all assets?", button: "Process All", message: "This can take a long time. Face detection and recognition will reset existing face data; sidecar jobs will sync metadata.") {
+                                pending = .init(title: tr("Reprocess all assets?", comment: "In the server's administration window, Jobs: the question before running a job on every photo and video again."), button: tr("Process All", comment: "In the server's administration window, Jobs: the button that runs a job on every photo and video again."), message: tr("This can take a long time. Face detection and recognition will reset existing face data; sidecar jobs will sync metadata.", comment: "In the server's administration window, Jobs: under the question before running a job on every photo again.")) {
                                     try await model.client.adminQueueCommand(queue.name, command: "start", force: true)
                                 }
                             }
                         }
                     }
-                    Button("Clear Failed Jobs", role: .destructive) { queueCommand(queue, "clear-failed") }
+                    Button(tr("Clear Failed Jobs", comment: "In the server's administration window, Jobs: a menu item that removes a job's failed tasks."), role: .destructive) { queueCommand(queue, "clear-failed") }
                         .disabled(queue.statistics.failed == 0)
-                    Button("Clear Queue…", role: .destructive) {
-                        pending = .init(title: "Clear \(queue.title)?", button: "Clear Queue", message: "Waiting jobs will be removed. Failed jobs are preserved. Active jobs may finish.") {
+                    Button(tr("Clear Queue…", comment: "In the server's administration window, Jobs: a menu item that removes a job's waiting tasks, after asking."), role: .destructive) {
+                        pending = .init(title: tr("Clear {job}?", ["job": queue.title], comment: "In the server's administration window, Jobs: the question before removing a job's waiting tasks. {job} is the job's name."), button: tr("Clear Queue", comment: "In the server's administration window, Jobs: the button that removes a job's waiting tasks."), message: tr("Waiting jobs will be removed. Failed jobs are preserved. Active jobs may finish.", comment: "In the server's administration window, Jobs: under the question before removing a job's waiting tasks.")) {
                             try await model.client.adminQueueCommand(queue.name, command: "empty")
                         }
                     }
                 }.disabled(model.busy)
             }.padding(.vertical, 5)
         }
-        .safeAreaInset(edge: .bottom) { Text(model.pollingError ?? "Refreshes every 10 seconds while Jobs is open.").font(.caption).foregroundStyle(.secondary).padding(8) }
+        .safeAreaInset(edge: .bottom) { Text(model.pollingError ?? tr("Refreshes every 10 seconds while Jobs is open.", comment: "In the server's administration window, Jobs: at the foot of the page.")).font(.caption).foregroundStyle(.secondary).padding(8) }
     }
     private func queueCommand(_ queue: AdminQueue, _ command: String) {
         Task { await model.perform { try await model.client.adminQueueCommand(queue.name, command: command) } }

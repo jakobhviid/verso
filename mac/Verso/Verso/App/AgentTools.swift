@@ -56,18 +56,18 @@ private struct AgentSetting {
 @MainActor enum AgentTools {
     private static var settings: [AgentSetting] {
         [
-            AgentSetting(key: TaggedPhotos.shownKey, title: "Show Tags on Photos", kind: .bool, standard: false),
-            AgentSetting(key: HDRPhotos.enabledKey, title: "Show Photos in High Dynamic Range", kind: .bool, standard: true),
-            AgentSetting(key: GridSpaceKey.opensPhotoKey, title: "Space Opens the Photo", kind: .bool, standard: true),
-            AgentSetting(key: WheelScroll.multiplierKey, title: "Mouse Wheel Speed", kind: .number, standard: WheelScroll.defaultMultiplier,
+            AgentSetting(key: TaggedPhotos.shownKey, title: "Show Tags on Photos", kind: .bool, standard: false), // Untranslated: AI agents' tools answer in English
+            AgentSetting(key: HDRPhotos.enabledKey, title: "Show Photos in High Dynamic Range", kind: .bool, standard: true), // Untranslated: AI agents' tools answer in English
+            AgentSetting(key: GridSpaceKey.opensPhotoKey, title: "Space Opens the Photo", kind: .bool, standard: true), // Untranslated: AI agents' tools answer in English
+            AgentSetting(key: WheelScroll.multiplierKey, title: "Mouse Wheel Speed", kind: .number, standard: WheelScroll.defaultMultiplier, // Untranslated: AI agents' tools answer in English
                          range: 1...8),
-            AgentSetting(key: SmartAlbums.enabledKey, title: "Smart Albums", kind: .bool, standard: false),
-            AgentSetting(key: VersoMenuBar.colourKey, title: "Show the Menu Bar Icon in Color", kind: .bool, standard: false),
-            AgentSetting(key: gridSizeKey, title: "Grid Square Size", kind: .number, standard: GridMetrics.defaultSize,
+            AgentSetting(key: SmartAlbums.enabledKey, title: "Smart Albums", kind: .bool, standard: false), // Untranslated: AI agents' tools answer in English
+            AgentSetting(key: VersoMenuBar.colourKey, title: "Show the Menu Bar Icon in Color", kind: .bool, standard: false), // Untranslated: AI agents' tools answer in English
+            AgentSetting(key: gridSizeKey, title: "Grid Square Size", kind: .number, standard: GridMetrics.defaultSize, // Untranslated: AI agents' tools answer in English
                          range: GridMetrics.steps.first!...GridMetrics.steps.last!),
-            AgentSetting(key: AgentServer.enabledKey, title: "Let AI Agents Use Verso", kind: .bool, standard: false, changeable: false),
-            AgentSetting(key: AgentServer.picturesKey, title: "Allow Pictures of Verso's Windows", kind: .bool, standard: true, changeable: false),
-            AgentSetting(key: AgentServer.settingsKey, title: "Allow Changing Verso's Settings", kind: .bool, standard: false, changeable: false),
+            AgentSetting(key: AgentServer.enabledKey, title: "Let AI Agents Use Verso", kind: .bool, standard: false, changeable: false), // Untranslated: AI agents' tools answer in English
+            AgentSetting(key: AgentServer.picturesKey, title: "Allow Pictures of Verso's Windows", kind: .bool, standard: true, changeable: false), // Untranslated: AI agents' tools answer in English
+            AgentSetting(key: AgentServer.settingsKey, title: "Allow Changing Verso's Settings", kind: .bool, standard: false, changeable: false), // Untranslated: AI agents' tools answer in English
         ]
     }
 
@@ -241,17 +241,17 @@ private struct AgentSetting {
         guard let grid = control.grid, grid.viewerID != nil else { throw AgentRefusal("No photo is open.") }
         grid.viewerID = nil
         try await Task.sleep(for: .milliseconds(900))
-        return "The viewer closed."
+        return "The viewer closed." // Untranslated: AI agents' tools answer in English
     }
 
     private static func zoom(step: Int) async throws -> String {
         guard step == 1 || step == -1 else { throw AgentRefusal("step is 1 or -1.") }
         let size = UserDefaults.standard.object(forKey: gridSizeKey) as? Double ?? GridMetrics.defaultSize
         let next = step > 0 ? GridMetrics.zoomIn(size) : GridMetrics.zoomOut(size)
-        guard next != size else { return "The grid is at its \(step > 0 ? "largest" : "smallest") squares already." }
+        guard next != size else { return "The grid is at its \(step > 0 ? "largest" : "smallest") squares already." } // Untranslated: AI agents' tools answer in English
         UserDefaults.standard.set(next, forKey: gridSizeKey)
         try await Task.sleep(for: .milliseconds(900))
-        return "The grid's squares are \(Int(next)) points now (from \(Int(size)))."
+        return "The grid's squares are \(Int(next)) points now (from \(Int(size)))." // Untranslated: AI agents' tools answer in English
     }
 
     private static func openSettings(page: String) async throws -> String {
@@ -262,7 +262,7 @@ private struct AgentSetting {
         UserDefaults.standard.set(tab, forKey: AccountSettingsTabs.selectionKey)
         main.openSettings()
         try await Task.sleep(for: .milliseconds(600))
-        return "Settings shows \(page)."
+        return "Settings shows \(page)." // Untranslated: AI agents' tools answer in English
     }
 
     // MARK: Settings
@@ -306,7 +306,7 @@ private struct AgentSetting {
             .filter { $0.subsystem.hasPrefix("dev.hviid.Verso") }
             .suffix(lines)
             .map { "\(formatter.string(from: $0.date)) \($0.category): \($0.composedMessage)" }
-        return entries.isEmpty ? "Verso has logged nothing in this run." : entries.joined(separator: "\n")
+        return entries.isEmpty ? "Verso has logged nothing in this run." : entries.joined(separator: "\n") // Untranslated: AI agents' tools answer in English
     }
 
     // MARK: Pictures
