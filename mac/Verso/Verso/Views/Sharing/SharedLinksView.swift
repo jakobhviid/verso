@@ -31,18 +31,18 @@ struct SharedLinksView: View {
         let links = filter.links(sharing.links, hideExpired: hideExpired)
         Group {
             if !sharing.linksAvailable {
-                ContentUnavailableView("Shared Links Unavailable", systemImage: "link", description: Text("Shared links are disabled or unavailable on this server."))
+                ContentUnavailableView(tr("Shared Links Unavailable", comment: "On the Shared Links page (links that share photos and albums on the web), when the server has them off."), systemImage: "link", description: Text(tr("Shared links are disabled or unavailable on this server.", comment: "On the Shared Links page (links that share photos and albums on the web): under Shared Links Unavailable.")))
             } else if links.isEmpty && !sharing.links.isEmpty {
                 ContentUnavailableView {
-                    Label("No Matching Links", systemImage: "line.3.horizontal.decrease.circle")
+                    Label(tr("No Matching Links", comment: "On the Shared Links page (links that share photos and albums on the web), when View Options hide every link."), systemImage: "line.3.horizontal.decrease.circle")
                 } description: {
-                    Text("No links match the selected view options.")
+                    Text(tr("No links match the selected view options.", comment: "On the Shared Links page (links that share photos and albums on the web): under No Matching Links."))
                 } actions: {
-                    Button("Show All Links") { filter = .all; hideExpired = false }
+                    Button(tr("Show All Links", comment: "On the Shared Links page (links that share photos and albums on the web): a button that clears the view options.")) { filter = .all; hideExpired = false }
                 }
             } else if sharing.links.isEmpty {
-                ContentUnavailableView("No Shared Links", systemImage: "link",
-                                       description: Text("Select photos or choose an album to share with a public link."))
+                ContentUnavailableView(tr("No Shared Links", comment: "On the Shared Links page (links that share photos and albums on the web), when there are none."), systemImage: "link",
+                                       description: Text(tr("Select photos or choose an album to share with a public link.", comment: "On the Shared Links page (links that share photos and albums on the web): under No Shared Links.")))
             } else {
                 // The links as cards, as Linux shows them (ARCHITECTURE.md, "Verso on the Mac").
                 ScrollView {
@@ -50,11 +50,11 @@ struct SharedLinksView: View {
                         ForEach(links) { link in
                             SharedLinkCard(link: link, edit: { editing = link }, delete: { deleting = link })
                                 .contextMenu {
-                                    Button("Copy Link") { Task { await copy(link) } }
-                                    Button("Share…") { sharingLink = link }
-                                    Button("Edit Link…") { editing = link }
+                                    Button(tr("Copy Link", comment: "A button or menu item that copies a web address to the clipboard.")) { Task { await copy(link) } }
+                                    Button(tr("Share…", comment: "A menu item or button that opens the system's sharing menu for what is chosen.")) { sharingLink = link }
+                                    Button(tr("Edit Link…", comment: "A menu item or tooltip that opens the sheet to edit a shared link.")) { editing = link }
                                     Divider()
-                                    Button("Delete Link…", role: .destructive) { deleting = link }
+                                    Button(tr("Delete Link…", comment: "A menu item that deletes a shared link, after asking."), role: .destructive) { deleting = link }
                                 }
                                 .cardZoomItem(link.id)
                         }
@@ -65,7 +65,7 @@ struct SharedLinksView: View {
                 .cardZoom($cardSize, cardZoom)
             }
         }
-        .navigationTitle("Shared Links")
+        .navigationTitle(tr("Shared Links", comment: "The name of the page of the links that share photos and albums (Immich's Shared Links), in the sidebar and as the window's title."))
         .navigationDestination(for: SharedLinkDestination.self) { destination in
             switch destination {
             case .album(let id): AlbumDetailView(id: id)
@@ -77,7 +77,7 @@ struct SharedLinksView: View {
             CardSizeToolbarItems(size: $cardSize, zoom: cardZoom)
             ToolbarItem(id: "viewOptions") { viewOptions.disabled(!sharing.linksAvailable) }
             ToolbarItem(id: "shareAlbum") {
-                Menu("Share Album", systemImage: "link.badge.plus") {
+                Menu(tr("Share Album", comment: "On the Shared Links page (links that share photos and albums on the web): a toolbar menu of the albums, to make a link that shares one."), systemImage: "link.badge.plus") {
                     ForEach(session.albums) { album in
                         Button(album.albumName) { albumID = album.id; showCreate = true }
                     }
@@ -85,33 +85,33 @@ struct SharedLinksView: View {
                 .menuIndicator(.hidden)
                 .disabled(!sharing.linksAvailable || session.albums.isEmpty)
             }
-            ToolbarItem(id: "refresh") { Button("Refresh", systemImage: "arrow.clockwise") { Task { await sharing.reload() } } }
+            ToolbarItem(id: "refresh") { Button(tr("Refresh", comment: "On the Shared Links page (links that share photos and albums on the web): a toolbar button that reads the links again from the server."), systemImage: "arrow.clockwise") { Task { await sharing.reload() } } }
         }
         .sheet(item: $sharingLink) { SharedLinkURLSheet(link: $0) }
         .sheet(item: $editing) { SharedLinkEditor(link: $0) }
         .sheet(isPresented: $showCreate) { SharedLinkEditor(albumID: albumID) }
-        .confirmationDialog("Delete public link?", isPresented: Binding(get: { deleting != nil }, set: { if !$0 { deleting = nil } }), titleVisibility: .visible) {
-            Button("Delete Link", role: .destructive) {
+        .confirmationDialog(tr("Delete public link?", comment: "On the Shared Links page (links that share photos and albums on the web): the question before deleting a link."), isPresented: Binding(get: { deleting != nil }, set: { if !$0 { deleting = nil } }), titleVisibility: .visible) {
+            Button(tr("Delete Link", comment: "The button that deletes a shared link, in the question before."), role: .destructive) {
                 if let link = deleting { Task { await sharing.perform { try await session.client.deleteSharedLink(link.id) } } }
             }
-        } message: { Text("Anyone with this link will lose access. The photos remain in your library.") }
+        } message: { Text(tr("Anyone with this link will lose access. The photos remain in your library.", comment: "On the Shared Links page (links that share photos and albums on the web): under the question before deleting a link.")) }
         .sharingError()
         .task { await sharing.reload() }
     }
 
     private var viewOptions: some View {
         Menu {
-            Picker("Show", selection: $filter.animation(.smooth(duration: 0.35))) {
+            Picker(tr("Show", context: "filter", comment: "In a View Options menu: the heading of the choices of what shows. A verb."), selection: $filter.animation(.smooth(duration: 0.35))) {
                 ForEach(SharedLinksFilter.allCases) { Text($0.title).tag($0) }
             }
             .pickerStyle(.inline)
             Divider()
-            Toggle("Hide Expired Links", isOn: $hideExpired.animation(.smooth(duration: 0.35)))
+            Toggle(tr("Hide Expired Links", comment: "On the Shared Links page (links that share photos and albums on the web), in View Options: a switch that hides the links that no longer work."), isOn: $hideExpired.animation(.smooth(duration: 0.35)))
         } label: {
-            Label("View Options", systemImage: isFiltered ? "line.3.horizontal.decrease.circle.fill" : "line.3.horizontal.decrease")
+            Label(tr("View Options", comment: "The toolbar menu of a photo grid's choices: what shows, the order, month headings and the date scroller; also its tooltip."), systemImage: isFiltered ? "line.3.horizontal.decrease.circle.fill" : "line.3.horizontal.decrease")
         }
         .menuIndicator(.hidden)
-        .help("View Options")
+        .help(tr("View Options", comment: "The toolbar menu of a photo grid's choices: what shows, the order, month headings and the date scroller; also its tooltip."))
     }
 
     private func copy(_ link: SharedLink) async {
@@ -123,8 +123,8 @@ struct SharedLinksView: View {
 private struct SharingErrorModifier: ViewModifier {
     @Environment(LibrarySession.self) private var session
     func body(content: Content) -> some View {
-        content.alert("Sharing Failed", isPresented: Binding(get: { session.sharing.error != nil }, set: { if !$0 { session.sharing.error = nil } })) {
-            Button("OK") { session.sharing.error = nil }
+        content.alert(tr("Sharing Failed", comment: "The title of a message when sharing photos or an album failed."), isPresented: Binding(get: { session.sharing.error != nil }, set: { if !$0 { session.sharing.error = nil } })) {
+            Button(tr("OK", comment: "A button that closes a message once it is read.")) { session.sharing.error = nil }
         } message: { Text(session.sharing.error ?? "") }
     }
 }
@@ -144,12 +144,12 @@ private struct SharedLinkURLSheet: View {
             if let url {
                 Text(url.absoluteString).textSelection(.enabled)
                 HStack {
-                    Button("Copy Link") { SharingClipboard.copy(url) }
+                    Button(tr("Copy Link", comment: "A button or menu item that copies a web address to the clipboard.")) { SharingClipboard.copy(url) }
                     ShareLink(item: url)
                 }
             } else if let error { Text(error).foregroundStyle(.red) }
-            else { ProgressView("Loading Public URL…") }
-            Button("Done") { dismiss() }.keyboardShortcut(.defaultAction)
+            else { ProgressView(tr("Loading Public URL…", comment: "In the sheet of a new shared link, while its web address comes from the server.")) }
+            Button(tr("Done", comment: "A button that closes a sheet or ends editing, keeping what was done.")) { dismiss() }.keyboardShortcut(.defaultAction)
         }.padding(24).frame(width: 440)
         .task {
             do { url = try await session.client.sharingPublicURL(link) }

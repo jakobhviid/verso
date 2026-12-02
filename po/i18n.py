@@ -606,7 +606,7 @@ def command_check():
 SWIFT_SHOWN = [
     r"\b(?:Text|Button|Label|Toggle|Picker|Section|Menu|LabeledContent|TextField|SecureField|Link|"
     r"ContentUnavailableView|ProgressView|GroupBox|DisclosureGroup|Stepper|NavigationLink|ShareLink|ControlGroup|"
-    r"CommandMenu|WindowGroup|Window|MenuBarExtra|Tab|navigationTitle|navigationSubtitle|help|alert|"
+    r"CommandMenu|WindowGroup|Window|MenuBarExtra|Tab|DatePicker|Marker|Annotation|ColorPicker|Slider|navigationTitle|navigationSubtitle|help|alert|"
     r"confirmationDialog|accessibilityLabel|accessibilityHint|accessibilityValue|badge|configurationDisplayName|"
     r"description|AppShortcut|IntentDescription|TypeDisplayRepresentation|DisplayRepresentation|Summary|"
     r"LocalizedStringResource|LocalizedStringKey|NSLocalizedString)\(\s*" + LITERAL,
@@ -628,7 +628,7 @@ SWIFT_SHOWN = [
 # A Swift text that stays English on purpose says so on its line or the line above.
 UNTRANSLATED_MARK = "// Untranslated:"
 # The folders whose Swift has every text a person sees through tr(): `check` fails on one that is not.
-ENFORCED = []
+ENFORCED = ["mac/"]
 
 
 def unmarked(prefixes=None):

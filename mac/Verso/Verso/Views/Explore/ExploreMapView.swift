@@ -170,8 +170,8 @@ private struct ExploreMapFiltersForm: View {
             Toggle(tr("Include Partners", comment: "On the Map page, in its settings: also show photos partners share with the account."), isOn: $filters.partners)
             Toggle(tr("Custom Range", comment: "On the Map page, in its settings: show photos from the days chosen."), isOn: Binding(get: { filters.dateRange == .custom }, set: { filters.select($0 ? .custom : .all) }))
             if filters.dateRange == .custom {
-                DatePicker("From", selection: $filters.after, in: ...filters.before, displayedComponents: .date)
-                DatePicker("Through", selection: $filters.before, in: filters.after..., displayedComponents: .date)
+                DatePicker(tr("From", comment: "On the Map page, in its settings: the first day of the custom range."), selection: $filters.after, in: ...filters.before, displayedComponents: .date)
+                DatePicker(tr("Through", comment: "On the Map page, in its settings: the last day of the custom range."), selection: $filters.before, in: filters.after..., displayedComponents: .date)
             }
         }
         .padding().frame(width: 300)

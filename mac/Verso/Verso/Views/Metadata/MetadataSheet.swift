@@ -66,7 +66,7 @@ struct MetadataDateEditor: View {
                 TextField(tr("Offset in minutes", comment: "In the sheet that changes the date and time of the selected photos: the placeholder of the field for how many minutes to move each date."), value: $minutes, format: .number)
                 Text(tr("Positive values move dates later; negative values move them earlier.", comment: "In the sheet that changes the date and time of the selected photos, under the minutes.")).font(.caption)
             } else {
-                DatePicker("Date and time", selection: $date, displayedComponents: [.date, .hourAndMinute])
+                DatePicker(tr("Date and time", comment: "In the sheet that changes the date and time of the selected photos: the label of the date and time to give them."), selection: $date, displayedComponents: [.date, .hourAndMinute])
                     .environment(\.timeZone, timeZone)
                 if ids.count > 1 { Text(tr("All selected items will receive the same date and time.", comment: "In the sheet that changes the date and time of the selected photos, when it gives several photos one date.")).font(.caption) }
             }
@@ -143,7 +143,7 @@ struct MetadataLocationEditor: View {
             }
             MapReader { proxy in
                 Map(position: $position) {
-                    if let coordinate { Marker("Selected Location", coordinate: coordinate) }
+                    if let coordinate { Marker(tr("Selected Location", comment: "In the sheet that gives the selected photos a place on the map: the pin's label."), coordinate: coordinate) }
                 }
                 .mapControls {
                     MapZoomStepper()

@@ -25,6 +25,17 @@ struct AdminCommands: Commands {
 }
 
 struct AdminWindow: View {
+    /// The Server page's headings, by the keys the model keeps its parts under.
+    static func overviewTitle(_ key: String) -> String {
+        switch key {
+        case "Statistics": tr("Statistics", comment: "In the server's administration window, Server: the heading of how many photos, videos and users the server has.")
+        case "Storage": tr("Storage", comment: "In the server's administration window, Server: the heading of the server's disk use.")
+        case "Version": tr("Version", comment: "In the server's administration window, Server: the heading of the Immich server's version.")
+        case "Version Check": tr("Version Check", comment: "In the server's administration window, Server: the heading of whether a newer Immich is out.")
+        default: key
+        }
+    }
+
     @Environment(AppModel.self) private var app
     @Environment(\.dismissWindow) private var dismissWindow
     var body: some View {
@@ -126,7 +137,7 @@ private struct AdminView: View {
             case .overview:
                 Form {
                     ForEach(model.overview.keys.sorted(), id: \.self) { key in
-                        Section(key) { AdminValueView(value: model.overview[key]!) }
+                        Section(Self.overviewTitle(key)) { AdminValueView(value: model.overview[key]!) }
                     }
                 }.formStyle(.grouped)
             case .settings:

@@ -94,7 +94,7 @@ final class AdminModel {
             try await checkAccess()
             switch target {
             case .overview:
-                for (title, path) in [("Statistics", "server/statistics"), ("Storage", "server/storage"),
+                for (title, path) in [("Statistics", "server/statistics"), ("Storage", "server/storage"), // Untranslated: keys; AdminWindow titles them
                                       ("Version", "server/version"), ("Version Check", "server/version-check")] {
                     do { overview[title] = try await client.get(path) }
                     catch ImmichError.http(404, _) { overview.removeValue(forKey: title) }

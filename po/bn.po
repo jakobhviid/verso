@@ -64,11 +64,13 @@ msgid "Name"
 msgstr ""
 
 #. In Settings, Account: the heading of how much room the account's photos take on the server.
+#. In the server's administration window, Server: the heading of the server's disk use.
 #. In Settings, General: the heading of the box about what Verso keeps on this Mac.
 #. Storage: the heading of the drive's cache and thumbnails in Preferences, and the title of a row giving how much space the account's photos take on the server (the account's profile and the server's Administration page).
 #: linux/verso/src/account_settings.rs:36
 #: linux/verso/src/admin.rs:117
 #: mac/Verso/Verso/Views/Account/AccountSettingsView.swift:41
+#: mac/Verso/Verso/Views/Admin/AdminWindow.swift:32
 #: mac/Verso/Verso/Views/Settings/SettingsView.swift:46
 #: linux/verso-desktop/src/preferences.rs:91
 msgid "Storage"
@@ -197,7 +199,7 @@ msgstr ""
 #: mac/Verso/Verso/Views/Account/AccountSecurityView.swift:272
 #: mac/Verso/Verso/Views/Admin/AdminEditors.swift:43
 #: mac/Verso/Verso/Views/Admin/AdminEditors.swift:112
-#: mac/Verso/Verso/Views/Admin/AdminWindow.swift:109
+#: mac/Verso/Verso/Views/Admin/AdminWindow.swift:120
 #: mac/Verso/Verso/Views/Albums/AlbumActionsView.swift:90
 #: mac/Verso/Verso/Views/Albums/AlbumChooser.swift:67
 #: mac/Verso/Verso/Views/Albums/PhotoPicker.swift:52
@@ -213,6 +215,9 @@ msgstr ""
 #: mac/Verso/Verso/Views/People/PeoplePicker.swift:38
 #: mac/Verso/Verso/Views/People/PersonDetailView.swift:216
 #: mac/Verso/Verso/Views/Search/SearchFiltersView.swift:126
+#: mac/Verso/Verso/Views/Sharing/PartnersView.swift:65
+#: mac/Verso/Verso/Views/Sharing/SharedLinkEditor.swift:48
+#: mac/Verso/Verso/Views/Sharing/SharingActions.swift:325
 #: mac/Verso/Verso/Views/Upload/ImportStatusRow.swift:89
 #: mac/Verso/Verso/Views/Upload/ImportStatusRow.swift:90
 msgid "Cancel"
@@ -313,16 +318,23 @@ msgstr ""
 #: mac/Verso/Verso/Views/Grid/AssetGridView.swift:244
 #: mac/Verso/Verso/Views/Grid/AssetGridView.swift:727
 #: mac/Verso/Verso/Views/Grid/AssetGridView.swift:729
+#: mac/Verso/Verso/Views/Sharing/SharedLinkCard.swift:38
 msgid "Delete"
 msgstr ""
 
 #. A count of photos, on the Administration page of Preferences: in the server's library, or a user's. {count} is the number, as 1234.
+#. In the Find Similar Photos sheet, which finds photos taken close together that look alike and stacks them: how many photos a group has.
 #. On the Map page: a cluster of photos taken near each other, and how many.
 #. Under a memory or in its window: how many photos it holds.
+#. On a shared link's card: how many photos the link shares.
+#. On a shared link's page: how many photos the link shares.
 #: linux/verso/src/admin.rs:40
+#: mac/Verso/Verso/Views/Assets/SimilarPhotosView.swift:234
 #: mac/Verso/Verso/Views/Explore/ExploreMapView.swift:25
 #: mac/Verso/Verso/Views/Explore/ExploreMemoriesView.swift:166
 #: mac/Verso/Verso/Views/Explore/MemoryDetailView.swift:81
+#: mac/Verso/Verso/Views/Sharing/SharedLinkCard.swift:100
+#: mac/Verso/Verso/Views/Sharing/SharedLinkDetailView.swift:68
 msgid "{count} photo"
 msgid_plural "{count} photos"
 msgstr[0] ""
@@ -466,7 +478,7 @@ msgstr ""
 #. A button beside a paused queue of background work on the Administration page of Preferences: go on with its work.
 #. In the server's administration window, Jobs: a menu item that goes on with a paused job.
 #: linux/verso/src/admin.rs:227
-#: mac/Verso/Verso/Views/Admin/AdminWindow.swift:229
+#: mac/Verso/Verso/Views/Admin/AdminWindow.swift:240
 msgid "Resume"
 msgstr ""
 
@@ -478,7 +490,7 @@ msgstr ""
 #: linux/verso/src/memories.rs:426
 #: linux/verso/src/slideshow.rs:65
 #: linux/verso/src/slideshow.rs:227
-#: mac/Verso/Verso/Views/Admin/AdminWindow.swift:229
+#: mac/Verso/Verso/Views/Admin/AdminWindow.swift:240
 #: mac/Verso/Verso/Views/Explore/ExploreMemoriesView.swift:225
 #: mac/Verso/Verso/Views/Viewer/ViewerControls.swift:124
 msgid "Pause"
@@ -528,6 +540,8 @@ msgstr ""
 #: linux/verso/src/album_page.rs:41
 #: linux/verso/src/albums_page.rs:835
 #: mac/Verso/Verso/Views/Albums/AlbumDetailView.swift:191
+#: mac/Verso/Verso/Views/Sharing/SharedLinksView.swift:54
+#: mac/Verso/Verso/Views/Sharing/SharingActions.swift:43
 msgid "Share…"
 msgstr ""
 
@@ -672,11 +686,13 @@ msgstr ""
 
 #. A choice of where Search looks for the words typed (in the photos' descriptions); also the title of the description field in the editors of a shared link, an album and a photo's details.
 #. The placeholder of the field in which an album's description is typed, in the sheet that edits an album.
+#. In the sheet that makes or edits a shared link: the field for the link's description, shown to visitors.
 #: linux/verso/src/album_page.rs:414
 #: linux/verso/src/info.rs:147
 #: linux/verso/src/links_page.rs:689
 #: linux/verso/src/search_page.rs:41
 #: mac/Verso/Verso/Views/Albums/AlbumActionsView.swift:84
+#: mac/Verso/Verso/Views/Sharing/SharedLinkEditor.swift:30
 msgid "Description"
 msgstr ""
 
@@ -704,6 +720,7 @@ msgstr ""
 #: mac/Verso/Verso/Views/Metadata/MetadataCropEditor.swift:50
 #: mac/Verso/Verso/Views/People/PersonDetailView.swift:217
 #: mac/Verso/Verso/Views/Search/SearchFiltersView.swift:128
+#: mac/Verso/Verso/Views/Sharing/SharedLinkEditor.swift:51
 msgid "Save"
 msgstr ""
 
@@ -853,8 +870,8 @@ msgstr ""
 
 #. The tooltip of the button in a page's header (a photo grid, Albums, People, Folders, Shared Links, Duplicates) that opens a menu of what the page shows and in which order.
 #. The name and tooltip of the toolbar menu on the Albums page that chooses how albums are shown, grouped and sorted.
-#. The name and tooltip of the toolbar menu that sets how a page's cards or photos are ordered and shown.
 #. The toolbar menu of a photo grid's choices: what shows, the order, month headings and the date scroller; also its tooltip.
+#. The name and tooltip of the toolbar menu that sets how a page's cards or photos are ordered and shown.
 #. The name and tooltip of the toolbar menu on the People page that chooses which people are shown.
 #: linux/verso/src/albums_page.rs:74
 #: linux/verso/src/folders_page.rs:325
@@ -864,12 +881,16 @@ msgstr ""
 #: linux/verso/src/utility_pages.rs:535
 #: mac/Verso/Verso/Views/Albums/AlbumsView.swift:382
 #: mac/Verso/Verso/Views/Albums/AlbumsView.swift:386
+#: mac/Verso/Verso/Views/Assets/AssetsDuplicatesView.swift:62
+#: mac/Verso/Verso/Views/Assets/AssetsDuplicatesView.swift:65
 #: mac/Verso/Verso/Views/Explore/ExploreFoldersView.swift:60
 #: mac/Verso/Verso/Views/Explore/ExploreFoldersView.swift:63
 #: mac/Verso/Verso/Views/Grid/GridViewOptions.swift:72
 #: mac/Verso/Verso/Views/Grid/GridViewOptions.swift:74
 #: mac/Verso/Verso/Views/People/PeopleView.swift:152
 #: mac/Verso/Verso/Views/People/PeopleView.swift:156
+#: mac/Verso/Verso/Views/Sharing/SharedLinksView.swift:111
+#: mac/Verso/Verso/Views/Sharing/SharedLinksView.swift:114
 msgid "View Options"
 msgstr ""
 
@@ -1067,12 +1088,19 @@ msgstr ""
 #: linux/verso/src/links_page.rs:641
 #: linux/verso/src/sharing.rs:357
 #: mac/Verso/Verso/Views/Albums/AlbumSharingSheet.swift:177
+#: mac/Verso/Verso/Views/Sharing/SharedLinkCard.swift:33
+#: mac/Verso/Verso/Views/Sharing/SharedLinkDetailView.swift:85
+#: mac/Verso/Verso/Views/Sharing/SharedLinkEditor.swift:23
+#: mac/Verso/Verso/Views/Sharing/SharedLinksView.swift:53
+#: mac/Verso/Verso/Views/Sharing/SharedLinksView.swift:147
+#: mac/Verso/Verso/Views/Sharing/SharingActions.swift:314
 msgid "Copy Link"
 msgstr ""
 
 #. A button or menu item that opens a public link's address in the web browser: on a link's card and its page, in an album's Share dialog and menu, and in the dialog shown once a link is made.
 #. A button that closes a dialog or a panel: the dialog shown once a public link is made, and the import panel's button once its work is done.
 #. The tooltip of the button that opens a shared link in the web browser.
+#. On a shared link's card or page: a button that opens the link's web page in the browser.
 #: linux/verso/src/albums_page.rs:838
 #: linux/verso/src/links_page.rs:381
 #: linux/verso/src/links_page.rs:479
@@ -1080,6 +1108,8 @@ msgstr ""
 #: linux/verso/src/links_page.rs:904
 #: linux/verso/src/sharing.rs:366
 #: mac/Verso/Verso/Views/Albums/AlbumSharingSheet.swift:179
+#: mac/Verso/Verso/Views/Sharing/SharedLinkCard.swift:34
+#: mac/Verso/Verso/Views/Sharing/SharedLinkDetailView.swift:86
 msgid "Open Link"
 msgstr ""
 
@@ -1165,13 +1195,14 @@ msgstr ""
 
 #. A heading in a page's View Options menu (a photo grid, Albums, Duplicates) and in the menu of an album section's heading in the sidebar, over the choice of what the items are sorted by.
 #. A heading in the Albums page's View Options menu, over the choices of how albums are sorted.
-#. The heading of the choices in a View Options or Sort menu that set the order cards or photos are shown in.
 #. The label of a menu that chooses the order of a list.
+#. The heading of the choices in a View Options or Sort menu that set the order cards or photos are shown in.
 #: linux/verso/src/albums_page.rs:927
 #: linux/verso/src/pages.rs:442
 #: linux/verso/src/utility_pages.rs:534
 #: linux/verso/src/window.rs:2473
 #: mac/Verso/Verso/Views/Albums/AlbumsView.swift:365
+#: mac/Verso/Verso/Views/Assets/AssetsDuplicatesView.swift:57
 #: mac/Verso/Verso/Views/Explore/ExploreFoldersView.swift:52
 #: mac/Verso/Verso/Views/Explore/ExploreView.swift:108
 #: mac/Verso/Verso/Views/Grid/GridViewOptions.swift:48
@@ -1876,6 +1907,7 @@ msgstr ""
 #. The button on the Assign Location page that opens a map to set the place of the photos selected.
 #. A menu item that opens the sheet to give the selected photos a place on the map.
 #: linux/verso/src/explore.rs:284
+#: mac/Verso/Verso/Views/Assets/AssetsUtilities.swift:57
 #: mac/Verso/Verso/Views/Metadata/MetadataControls.swift:12
 msgid "Assign Location…"
 msgstr ""
@@ -2079,6 +2111,7 @@ msgstr[1] ""
 #: mac/Verso/Verso/Views/Grid/AssetGridView.swift:847
 #: mac/Verso/Verso/Views/Grid/AssetGridView.swift:987
 #: mac/Verso/Verso/Views/Inspector/AssetInspector.swift:30
+#: mac/Verso/Verso/Views/Sharing/SharedLinkDetailView.swift:34
 msgid "Try Again"
 msgstr ""
 
@@ -2389,12 +2422,15 @@ msgstr ""
 #: linux/verso/src/window.rs:84
 #: linux/verso-desktop/src/account_preferences.rs:86
 #: mac/Verso/Verso/Views/Account/AccountPreferencesView.swift:20
+#: mac/Verso/Verso/Views/Sharing/SharedLinksView.swift:68
 #: mac/Verso/Verso/Views/SidebarNavigationRow.swift:38
 msgid "Shared Links"
 msgstr ""
 
 #. The heading the Shared Links page shows when there are no links.
+#. On the Shared Links page (links that share photos and albums on the web), when there are none.
 #: linux/verso/src/links_page.rs:39
+#: mac/Verso/Verso/Views/Sharing/SharedLinksView.swift:44
 msgid "No Shared Links"
 msgstr ""
 
@@ -2404,12 +2440,16 @@ msgid "No public links. Select photos or choose an album to make one."
 msgstr ""
 
 #. A button on the Shared Links page when View Options hide every link: shows them all again.
+#. On the Shared Links page (links that share photos and albums on the web): a button that clears the view options.
 #: linux/verso/src/links_page.rs:54
+#: mac/Verso/Verso/Views/Sharing/SharedLinksView.swift:41
 msgid "Show All Links"
 msgstr ""
 
 #. The heading on the Shared Links page when there are links but View Options hide every one.
+#. On the Shared Links page (links that share photos and albums on the web), when View Options hide every link.
 #: linux/verso/src/links_page.rs:57
+#: mac/Verso/Verso/Views/Sharing/SharedLinksView.swift:37
 msgid "No Matching Links"
 msgstr ""
 
@@ -2454,18 +2494,22 @@ msgid "Show"
 msgstr ""
 
 #. A checkbox item in the Shared Links page's View Options menu that hides links that no longer work.
+#. On the Shared Links page (links that share photos and albums on the web), in View Options: a switch that hides the links that no longer work.
 #: linux/verso/src/links_page.rs:84
+#: mac/Verso/Verso/Views/Sharing/SharedLinksView.swift:109
 msgid "Hide Expired Links"
 msgstr ""
 
 #. An item in the More menu of a photo grid's header, and the tooltip of a page's reload button (Shared Links), that reads the page's photos from the server again.
 #. A View menu item that reads the page again from the server.
 #. In the server's administration window: a toolbar button that reads the page again from the server.
+#. On the Shared Links page (links that share photos and albums on the web): a toolbar button that reads the links again from the server.
 #: linux/verso/src/links_page.rs:88
 #: linux/verso/src/main.rs:180
 #: linux/verso/src/pages.rs:536
 #: mac/Verso/Verso/App/VersoApp.swift:377
-#: mac/Verso/Verso/Views/Admin/AdminWindow.swift:69
+#: mac/Verso/Verso/Views/Admin/AdminWindow.swift:80
+#: mac/Verso/Verso/Views/Sharing/SharedLinksView.swift:88
 msgid "Refresh"
 msgstr ""
 
@@ -2475,8 +2519,10 @@ msgid "You have no albums of your own to share"
 msgstr ""
 
 #. The title of the dialog that picks an album to make a public link to (from the Shared Links page), and of an album's Share dialog (its people and links).
+#. On the Shared Links page (links that share photos and albums on the web): a toolbar menu of the albums, to make a link that shares one.
 #: linux/verso/src/links_page.rs:185
 #: linux/verso/src/sharing.rs:103
+#: mac/Verso/Verso/Views/Sharing/SharedLinksView.swift:80
 msgid "Share Album"
 msgstr ""
 
@@ -2494,19 +2540,25 @@ msgstr ""
 
 #. The button that deletes a public link, in the question asked before it is deleted.
 #. The button in the confirmation that deletes a shared link.
+#. The button that deletes a shared link, in the question before.
 #: linux/verso/src/links_page.rs:228
 #: linux/verso/src/links_page.rs:595
 #: linux/verso/src/sharing.rs:387
 #: mac/Verso/Verso/Views/Albums/AlbumSharingSheet.swift:86
+#: mac/Verso/Verso/Views/Sharing/SharedLinkDetailView.swift:56
+#: mac/Verso/Verso/Views/Sharing/SharedLinksView.swift:94
 msgid "Delete Link"
 msgstr ""
 
 #. A public link that no longer works: its card's chip and tooltip on the Shared Links page, the line under its title on its page and in an album's Share dialog, and the button there.
 #. Under a shared link: it has expired and no longer opens.
+#. On a shared link's card or page: the link no longer works.
 #: linux/verso/src/links_page.rs:268
 #: linux/verso/src/links_page.rs:333
 #: linux/verso/src/links_page.rs:675
 #: mac/Verso/Verso/Views/Albums/AlbumSharingSheet.swift:166
+#: mac/Verso/Verso/Views/Sharing/SharedLinkCard.swift:105
+#: mac/Verso/Verso/Views/Sharing/SharedLinkDetailView.swift:71
 msgid "Expired"
 msgstr ""
 
@@ -2531,12 +2583,16 @@ msgid "Open the Link's Photos"
 msgstr ""
 
 #. A line on a public link's card (Shared Links page): who can open it.
+#. On a shared link's card: who can open a link that needs a password.
 #: linux/verso/src/links_page.rs:325
+#: mac/Verso/Verso/Views/Sharing/SharedLinkCard.swift:84
 msgid "Anyone with the link and its password"
 msgstr ""
 
 #. A line on a public link's card (Shared Links page): who can open it.
+#. On a shared link's card: who can open a link.
 #: linux/verso/src/links_page.rs:328
+#: mac/Verso/Verso/Views/Sharing/SharedLinkCard.swift:84
 msgid "Anyone with the link"
 msgstr ""
 
@@ -2558,15 +2614,20 @@ msgstr[1] ""
 #: linux/verso/src/links_page.rs:646
 #: mac/Verso/Verso/Views/Albums/AlbumDetailView.swift:201
 #: mac/Verso/Verso/Views/People/PersonDetailView.swift:139
+#: mac/Verso/Verso/Views/Sharing/SharedLinkCard.swift:37
+#: mac/Verso/Verso/Views/Sharing/SharedLinkDetailView.swift:90
 msgid "Edit"
 msgstr ""
 
 #. The tooltip of the bin button on a public link's card and in an album's Share dialog, and an item of a link's page's menu: deletes the link, after asking.
 #. The tooltip of the button that asks, then deletes a shared link.
+#. A menu item that deletes a shared link, after asking.
 #: linux/verso/src/links_page.rs:387
 #: linux/verso/src/links_page.rs:482
 #: linux/verso/src/sharing.rs:383
 #: mac/Verso/Verso/Views/Albums/AlbumSharingSheet.swift:183
+#: mac/Verso/Verso/Views/Sharing/SharedLinkDetailView.swift:105
+#: mac/Verso/Verso/Views/Sharing/SharedLinksView.swift:57
 msgid "Delete Link…"
 msgstr ""
 
@@ -2578,12 +2639,16 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. What visitors to a public link may do: the tooltip of its chip on its card (Shared Links page), and part of the line under its title on its page. This one, and those after it, name each combination of downloading, adding photos and seeing the photos' details (camera, place).
+#. On a shared link's card: the tooltip of the download mark.
 #: linux/verso/src/links_page.rs:406
+#: mac/Verso/Verso/Views/Sharing/SharedLinkCard.swift:116
 msgid "Visitors may download"
 msgstr ""
 
 #. What visitors to a public link may do (see "Visitors may download").
+#. On a shared link's card: the tooltip of the upload mark.
 #: linux/verso/src/links_page.rs:408
+#: mac/Verso/Verso/Views/Sharing/SharedLinkCard.swift:120
 msgid "Visitors may add photos"
 msgstr ""
 
@@ -2614,9 +2679,12 @@ msgstr ""
 
 #. An item of a public link's page's menu, and the tooltip of a link's edit button in an album's Share dialog: opens the link editor.
 #. The tooltip of the button that opens a sheet to change a shared link's description, expiry and password.
+#. A menu item or tooltip that opens the sheet to edit a shared link.
 #: linux/verso/src/links_page.rs:475
 #: linux/verso/src/sharing.rs:375
 #: mac/Verso/Verso/Views/Albums/AlbumSharingSheet.swift:181
+#: mac/Verso/Verso/Views/Sharing/SharedLinkDetailView.swift:83
+#: mac/Verso/Verso/Views/Sharing/SharedLinksView.swift:55
 msgid "Edit Link…"
 msgstr ""
 
@@ -2645,8 +2713,10 @@ msgstr ""
 
 #. A button at the top of a public link's page that picks photos to add to the link.
 #. The button in an album's header that opens a sheet to pick photos from the library to add to the album.
+#. On a shared link's page: a toolbar button that adds photos to the link.
 #: linux/verso/src/links_page.rs:645
 #: mac/Verso/Verso/Views/Albums/AlbumDetailView.swift:196
+#: mac/Verso/Verso/Views/Sharing/SharedLinkDetailView.swift:89
 msgid "Add Photos"
 msgstr ""
 
@@ -2671,7 +2741,9 @@ msgid "Password (Empty for None)"
 msgstr ""
 
 #. A switch in the public link editor: on, the link stops working after a last day chosen under it.
+#. In the sheet that makes or edits a shared link: a switch that gives the link an end date.
 #: linux/verso/src/links_page.rs:712
+#: mac/Verso/Verso/Views/Sharing/SharedLinkEditor.swift:38
 msgid "Expires"
 msgstr ""
 
@@ -2706,7 +2778,9 @@ msgid "Allow Upload"
 msgstr ""
 
 #. The line under Allow Upload in the public link editor.
+#. In the sheet that makes or edits a shared link: under Allow upload.
 #: linux/verso/src/links_page.rs:744
+#: mac/Verso/Verso/Views/Sharing/SharedLinkEditor.swift:44
 msgid "Visitors can upload photos to your account."
 msgstr ""
 
@@ -2716,17 +2790,23 @@ msgid "Visitors"
 msgstr ""
 
 #. The button at the top of the public link editor that makes the new link.
+#. In the sheet that makes or edits a shared link: the button that makes the link.
 #: linux/verso/src/links_page.rs:769
+#: mac/Verso/Verso/Views/Sharing/SharedLinkEditor.swift:51
 msgid "Create Link"
 msgstr ""
 
 #. The title of the public link editor when it changes a link.
+#. In the sheet that makes or edits a shared link: its title when it edits one.
 #: linux/verso/src/links_page.rs:781
+#: mac/Verso/Verso/Views/Sharing/SharedLinkEditor.swift:19
 msgid "Edit Public Link"
 msgstr ""
 
 #. The title of the public link editor when it makes a new link.
+#. In the sheet that makes or edits a shared link: its title when it makes one.
 #: linux/verso/src/links_page.rs:784
+#: mac/Verso/Verso/Views/Sharing/SharedLinkEditor.swift:19
 msgid "Create Public Link"
 msgstr ""
 
@@ -2967,8 +3047,10 @@ msgid "Map"
 msgstr ""
 
 #. A choice of Find Similar Photos' Look In row: compare the photos taken in a period chosen below.
+#. In the Find Similar Photos sheet, which finds photos taken close together that look alike and stacks them: look through the photos taken in a period.
 #: linux/verso/src/map.rs:53
 #: linux/verso/src/similar.rs:113
+#: mac/Verso/Verso/Views/Assets/SimilarPhotosView.swift:92
 msgid "Date Range"
 msgstr ""
 
@@ -2997,19 +3079,26 @@ msgstr ""
 #. On the Map page, in its settings: show photos from the days chosen.
 #: linux/verso/src/map.rs:65
 #: linux/verso/src/similar.rs:128
+#: mac/Verso/Verso/Views/Assets/SimilarPhotosView.swift:102
 #: mac/Verso/Verso/Views/Explore/ExploreMapView.swift:106
 #: mac/Verso/Verso/Views/Explore/ExploreMapView.swift:171
 msgid "Custom Range"
 msgstr ""
 
 #. A row's title with a button for a day: the first day of a range (Find Similar Photos' custom period, the map's dates).
+#. In the Find Similar Photos sheet: the first day of the period.
+#. On the Map page, in its settings: the first day of the custom range.
 #: linux/verso/src/map.rs:74
 #: linux/verso/src/similar.rs:134
+#: mac/Verso/Verso/Views/Assets/SimilarPhotosView.swift:106
+#: mac/Verso/Verso/Views/Explore/ExploreMapView.swift:173
 msgid "From"
 msgstr ""
 
 #. The title of the row in the Map page's filters with the last day of a custom date range, after From; the day itself is included.
+#. On the Map page, in its settings: the last day of the custom range.
 #: linux/verso/src/map.rs:77
+#: mac/Verso/Verso/Views/Explore/ExploreMapView.swift:174
 msgid "Through"
 msgstr ""
 
@@ -3407,7 +3496,9 @@ msgid "Download Originals…"
 msgstr ""
 
 #. An item in the right-click menu of photos (and of the Export submenu in it) that downloads them as one ZIP archive.
+#. A menu item that downloads the selected photos as ZIP archives into a folder chosen on the Mac.
 #: linux/verso/src/pages.rs:248
+#: mac/Verso/Verso/Views/Assets/AssetsUtilities.swift:110
 msgid "Download as ZIP…"
 msgstr ""
 
@@ -3460,7 +3551,9 @@ msgid "Add to Public Link…"
 msgstr ""
 
 #. A submenu in the right-click menu of photos, holding ways to share them by public link. A verb.
+#. A toolbar button that opens the system's sharing menu for the selected photos.
 #: linux/verso/src/pages.rs:312
+#: mac/Verso/Verso/Views/Sharing/SharingActions.swift:28
 msgid "Share"
 msgstr ""
 
@@ -3475,8 +3568,10 @@ msgid "Open Stack"
 msgstr ""
 
 #. An item in the right-click menu of a stack's photo, and in a stack's page's menu, that ends the stack, so each of its photos shows on its own again.
+#. In the sheet of a stack (Immich's stacks, photos kept together as one, with a cover on top): the button that breaks the stack up, in the question before.
 #: linux/verso/src/pages.rs:326
 #: linux/verso/src/stacks.rs:36
+#: mac/Verso/Verso/Views/Assets/AssetsStackBrowser.swift:89
 msgid "Unstack"
 msgstr ""
 
@@ -3493,14 +3588,18 @@ msgid "Set the Place…"
 msgstr ""
 
 #. An item in the right-click menu of photos, and in the viewer's menu, that turns them a quarter turn to the left (counterclockwise).
+#. A menu item that turns the selected photos a quarter to the left, in Immich.
 #: linux/verso/src/pages.rs:342
 #: linux/verso/src/viewer.rs:224
+#: mac/Verso/Verso/Views/Metadata/MetadataControls.swift:17
 msgid "Rotate Left"
 msgstr ""
 
 #. An item in the right-click menu of photos, and in the viewer's menu, that turns them a quarter turn to the right (clockwise).
+#. A menu item that turns the selected photos a quarter to the right, in Immich.
 #: linux/verso/src/pages.rs:345
 #: linux/verso/src/viewer.rs:225
+#: mac/Verso/Verso/Views/Metadata/MetadataControls.swift:18
 msgid "Rotate Right"
 msgstr ""
 
@@ -3533,7 +3632,9 @@ msgid "Move to the Locked Folder…"
 msgstr ""
 
 #. A submenu in the right-click menu of photos, holding the ways to download them. A verb.
+#. A submenu of the selected photos' menu with Export Unmodified Original and Download as ZIP.
 #: linux/verso/src/pages.rs:366
+#: mac/Verso/Verso/Views/Assets/AssetsUtilities.swift:108
 msgid "Export"
 msgstr ""
 
@@ -3631,7 +3732,9 @@ msgid "Select"
 msgstr ""
 
 #. An item in the More menu of a photo grid's header that finds photos that look alike (by Immich's machine learning) among the page's photos.
+#. A menu item that opens the Find Similar Photos sheet.
 #: linux/verso/src/pages.rs:547
+#: mac/Verso/Verso/Views/Assets/SimilarPhotosView.swift:6
 msgid "Find Similar Photos…"
 msgstr ""
 
@@ -4101,7 +4204,7 @@ msgstr "ড্রাইভ"
 #. The title of the window that administers the Immich server, for an administrator; also its menu item.
 #: linux/verso/src/preferences.rs:224
 #: mac/Verso/Verso/Views/Admin/AdminWindow.swift:6
-#: mac/Verso/Verso/Views/Admin/AdminWindow.swift:62
+#: mac/Verso/Verso/Views/Admin/AdminWindow.swift:73
 msgid "Administration"
 msgstr ""
 
@@ -4473,9 +4576,14 @@ msgstr ""
 #: mac/Verso/Verso/App/VersoApp.swift:167
 #: mac/Verso/Verso/Views/Account/AccountSecurityView.swift:216
 #: mac/Verso/Verso/Views/Account/AccountSecurityView.swift:254
-#: mac/Verso/Verso/Views/Admin/AdminWindow.swift:116
+#: mac/Verso/Verso/Views/Admin/AdminWindow.swift:127
 #: mac/Verso/Verso/Views/Albums/AlbumSharingSheet.swift:65
+#: mac/Verso/Verso/Views/Assets/AssetsStackBrowser.swift:50
+#: mac/Verso/Verso/Views/Assets/SimilarPhotosView.swift:46
 #: mac/Verso/Verso/Views/People/PhotoFaces.swift:163
+#: mac/Verso/Verso/Views/Sharing/SharedLinkEditor.swift:26
+#: mac/Verso/Verso/Views/Sharing/SharedLinksView.swift:152
+#: mac/Verso/Verso/Views/Sharing/SharingActions.swift:317
 #: mac/Verso/Verso/Views/SidebarEditing.swift:77
 #: mac/Verso/Verso/Views/Welcome/WelcomeView.swift:157
 #: mac/Verso/Verso/Views/Welcome/WelcomeView.swift:178
@@ -4533,8 +4641,10 @@ msgid "Words to Look For"
 msgstr ""
 
 #. A row's title, with a menu of where to look: in a smart album's filters dialog (where its words are looked for: What Photos Show, File Name...), and in Find Similar Photos (the selected photos or a date range).
+#. In the Find Similar Photos sheet, which finds photos taken close together that look alike and stacks them: the label of the choice of which photos to look through.
 #: linux/verso/src/search_page.rs:109
 #: linux/verso/src/similar.rs:111
+#: mac/Verso/Verso/Views/Assets/SimilarPhotosView.swift:90
 msgid "Look In"
 msgstr ""
 
@@ -4909,8 +5019,10 @@ msgstr ""
 
 #. A button beside the Links heading of an album's Share dialog that opens the public link editor for a new link to the album.
 #. The button in an album's Share sheet that opens a sheet to make a new shared link to the album.
+#. In the system's sharing menu: Verso's item that makes a shared link of the photos.
 #: linux/verso/src/sharing.rs:329
 #: mac/Verso/Verso/Views/Albums/AlbumSharingSheet.swift:192
+#: mac/Verso/Verso/Views/Sharing/SharingActions.swift:136
 msgid "Create Link…"
 msgstr ""
 
@@ -4920,52 +5032,72 @@ msgid "Needs its password"
 msgstr ""
 
 #. A choice of Find Similar Photos' Look In row: compare the photos selected when it was opened. {count} is how many there are.
+#. In the Find Similar Photos sheet, which finds photos taken close together that look alike and stacks them: look through the selected photos. {count} is how many.
 #: linux/verso/src/similar.rs:109
+#: mac/Verso/Verso/Views/Assets/SimilarPhotosView.swift:91
 msgid "Selected Photos ({count})"
 msgstr ""
 
 #. A row's title in Find Similar Photos: the period whose photos are compared.
+#. In the Find Similar Photos sheet, which finds photos taken close together that look alike and stacks them: the label of the choice of period.
 #: linux/verso/src/similar.rs:119
+#: mac/Verso/Verso/Views/Assets/SimilarPhotosView.swift:98
 msgid "Period"
 msgstr ""
 
 #. A choice of Find Similar Photos' Period row.
+#. In the Find Similar Photos sheet, which finds photos taken close together that look alike and stacks them: a period.
 #: linux/verso/src/similar.rs:122
+#: mac/Verso/Verso/Views/Assets/SimilarPhotosView.swift:99
 msgid "Last 30 Days"
 msgstr ""
 
 #. A choice of Find Similar Photos' Period row.
+#. In the Find Similar Photos sheet, which finds photos taken close together that look alike and stacks them: a period.
 #: linux/verso/src/similar.rs:124
+#: mac/Verso/Verso/Views/Assets/SimilarPhotosView.swift:100
 msgid "Last 3 Months"
 msgstr ""
 
 #. A choice of Find Similar Photos' Period row.
+#. In the Find Similar Photos sheet, which finds photos taken close together that look alike and stacks them: a period.
 #: linux/verso/src/similar.rs:126
+#: mac/Verso/Verso/Views/Assets/SimilarPhotosView.swift:101
 msgid "Last 12 Months"
 msgstr ""
 
 #. A row's title with a button for a day: the last day of Find Similar Photos' custom period.
+#. In the Find Similar Photos sheet: the last day of the period.
 #: linux/verso/src/similar.rs:136
+#: mac/Verso/Verso/Views/Assets/SimilarPhotosView.swift:107
 msgid "To"
 msgstr ""
 
 #. A row's title in Find Similar Photos: how alike photos must be to be grouped.
+#. In the Find Similar Photos sheet, which finds photos taken close together that look alike and stacks them: the label of how alike photos must be to be grouped.
 #: linux/verso/src/similar.rs:139
+#: mac/Verso/Verso/Views/Assets/SimilarPhotosView.swift:133
 msgid "Sensitivity"
 msgstr ""
 
 #. A choice of Find Similar Photos' Sensitivity row: only photos that look much alike.
+#. In the Find Similar Photos sheet, which finds photos taken close together that look alike and stacks them: group only near-identical shots.
 #: linux/verso/src/similar.rs:142
+#: mac/Verso/Verso/Views/Assets/SimilarPhotosView.swift:134
 msgid "Strict"
 msgstr ""
 
 #. A choice of Find Similar Photos' Sensitivity row: the usual setting.
+#. In the Find Similar Photos sheet, which finds photos taken close together that look alike and stacks them: the usual sensitivity.
 #: linux/verso/src/similar.rs:144
+#: mac/Verso/Verso/Views/Assets/SimilarPhotosView.swift:135
 msgid "Normal"
 msgstr ""
 
 #. A choice of Find Similar Photos' Sensitivity row: photos that look less alike are grouped too.
+#. In the Find Similar Photos sheet, which finds photos taken close together that look alike and stacks them: also group shots with more movement.
 #: linux/verso/src/similar.rs:146
+#: mac/Verso/Verso/Views/Assets/SimilarPhotosView.swift:136
 msgid "Loose"
 msgstr ""
 
@@ -4981,7 +5113,9 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. A row's title in Find Similar Photos: how far apart in time photos may be taken to be compared.
+#. In the Find Similar Photos sheet, which finds photos taken close together that look alike and stacks them: the label of the longest time between two photos of a group.
 #: linux/verso/src/similar.rs:157
+#: mac/Verso/Verso/Views/Assets/SimilarPhotosView.swift:140
 msgid "Time Between Shots"
 msgstr ""
 
@@ -4991,13 +5125,18 @@ msgid "Photos taken within a few seconds of each other are compared on this comp
 msgstr ""
 
 #. The title of the Find Similar Photos dialog, which groups photos that look alike to stack them, and its button that starts looking.
+#. In the Find Similar Photos sheet, which finds photos taken close together that look alike and stacks them: its title, and the button that starts looking.
 #: linux/verso/src/similar.rs:167
 #: linux/verso/src/similar.rs:201
+#: mac/Verso/Verso/Views/Assets/SimilarPhotosView.swift:44
+#: mac/Verso/Verso/Views/Assets/SimilarPhotosView.swift:122
 msgid "Find Similar Photos"
 msgstr ""
 
 #. A button beside the progress bar in Find Similar Photos that stops the comparing.
+#. In the Find Similar Photos sheet, which finds photos taken close together that look alike and stacks them: a button that stops looking.
 #: linux/verso/src/similar.rs:172
+#: mac/Verso/Verso/Views/Assets/SimilarPhotosView.swift:177
 msgid "Stop"
 msgstr ""
 
@@ -5007,7 +5146,9 @@ msgid "Stack Groups…"
 msgstr ""
 
 #. The note at the foot of Find Similar Photos, beside its Stack button.
+#. In the Find Similar Photos sheet, which finds photos taken close together that look alike and stacks them: above the groups.
 #: linux/verso/src/similar.rs:189
+#: mac/Verso/Verso/Views/Assets/SimilarPhotosView.swift:323
 msgid "Suggestions can be wrong. Click a photo to make it the cover. Nothing is deleted."
 msgstr ""
 
@@ -5047,7 +5188,9 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. A line of Find Similar Photos' summary: items it did not compare, and why. {count} is how many.
+#. In the Find Similar Photos sheet, which finds photos taken close together that look alike and stacks them: what it left out.
 #: linux/verso/src/similar.rs:461
+#: mac/Verso/Verso/Views/Assets/SimilarPhotosView.swift:192
 msgid "Skipped {count} item: videos, other people's photos, and items in a stack, Recently Deleted or the Locked Folder."
 msgid_plural "Skipped {count} items: videos, other people's photos, and items in a stack, Recently Deleted or the Locked Folder."
 msgstr[0] ""
@@ -5068,59 +5211,85 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. The last line of Find Similar Photos' summary when it found no group.
+#. In the Find Similar Photos sheet, which finds photos taken close together that look alike and stacks them: under No Similar Photos.
 #: linux/verso/src/similar.rs:482
+#: mac/Verso/Verso/Views/Assets/SimilarPhotosView.swift:213
 msgid "No photos taken close together look alike enough. Try a longer period or a looser sensitivity."
 msgstr ""
 
 #. The button at the foot of Find Similar Photos that makes the chosen groups stacks, after asking. {count} is how many groups are chosen.
+#. In the Find Similar Photos sheet, which finds photos taken close together that look alike and stacks them: the button that stacks the groups checked, after asking.
 #: linux/verso/src/similar.rs:497
+#: mac/Verso/Verso/Views/Assets/SimilarPhotosView.swift:326
 msgid "Stack {count} Group…"
 msgid_plural "Stack {count} Groups…"
 msgstr[0] ""
 msgstr[1] ""
 
 #. The tooltip of the checkbox beside a group's date in Find Similar Photos.
+#. In the Find Similar Photos sheet, which finds photos taken close together that look alike and stacks them: the tooltip of a group's checkbox.
 #: linux/verso/src/similar.rs:524
+#: mac/Verso/Verso/Views/Assets/SimilarPhotosView.swift:233
 msgid "Include this group when stacking"
 msgstr ""
 
 #. A button on a group in Find Similar Photos that puts back the photos taken out of it.
+#. In the Find Similar Photos sheet, which finds photos taken close together that look alike and stacks them: a button that puts the photos taken out of a group back.
 #: linux/verso/src/similar.rs:537
+#: mac/Verso/Verso/Views/Assets/SimilarPhotosView.swift:237
 msgid "Restore Removed Photos"
 msgstr ""
 
 #. A label on a group in Find Similar Photos once it was made a stack.
+#. In the Find Similar Photos sheet, which finds photos taken close together that look alike and stacks them: a group that is now a stack.
 #: linux/verso/src/similar.rs:553
+#: mac/Verso/Verso/Views/Assets/SimilarPhotosView.swift:306
 msgid "Stacked"
 msgstr ""
 
 #. A button on a stacked group in Find Similar Photos that closes it and opens the stack.
+#. In the Find Similar Photos sheet, which finds photos taken close together that look alike and stacks them: a button that opens the new stack's sheet.
 #: linux/verso/src/similar.rs:555
+#: mac/Verso/Verso/Views/Assets/SimilarPhotosView.swift:307
+#: mac/Verso/Verso/Views/Assets/SimilarPhotosView.swift:310
 msgid "Open Stack…"
 msgstr ""
 
 #. A note under a group in Find Similar Photos with fewer than two photos left in it.
+#. In the Find Similar Photos sheet, which finds photos taken close together that look alike and stacks them: under a group with fewer than two photos left.
 #: linux/verso/src/similar.rs:581
+#: mac/Verso/Verso/Views/Assets/SimilarPhotosView.swift:248
 msgid "A stack needs at least two photos."
 msgstr ""
 
 #. The tooltip of a photo in a group in Find Similar Photos: clicking makes it the stack's cover.
+#. In the Find Similar Photos sheet, which finds photos taken close together that look alike and stacks them: a menu item that makes the photo the stack's cover.
 #: linux/verso/src/similar.rs:599
+#: mac/Verso/Verso/Views/Assets/SimilarPhotosView.swift:296
 msgid "Make Cover"
 msgstr ""
 
 #. A badge on the photo Find Similar Photos suggests as a group's cover (the photo on top of the stack).
+#. In the Find Similar Photos sheet, which finds photos taken close together that look alike and stacks them: the badge on the photo it suggests as the stack's cover.
 #: linux/verso/src/similar.rs:612
+#: mac/Verso/Verso/Views/Assets/SimilarPhotosView.swift:270
 msgid "Suggested Cover"
 msgstr ""
 
 #. A badge on the photo chosen as a group's cover in Find Similar Photos (the photo on top of the stack).
+#. In the Find Similar Photos sheet, which finds photos taken close together that look alike and stacks them: the badge on the photo chosen as the stack's cover; also its accessibility value.
 #: linux/verso/src/similar.rs:616
+#: mac/Verso/Verso/Views/Assets/SimilarPhotosView.swift:270
+#: mac/Verso/Verso/Views/Assets/SimilarPhotosView.swift:281
 msgid "Cover"
 msgstr ""
 
 #. The tooltip of the × on a photo in a group in Find Similar Photos: takes it out of the group.
+#. In the Find Similar Photos sheet, which finds photos taken close together that look alike and stacks them: a button that takes the photo out of the group; also its tooltip.
 #: linux/verso/src/similar.rs:622
+#: mac/Verso/Verso/Views/Assets/SimilarPhotosView.swift:290
+#: mac/Verso/Verso/Views/Assets/SimilarPhotosView.swift:291
+#: mac/Verso/Verso/Views/Assets/SimilarPhotosView.swift:297
 msgid "Remove from Group"
 msgstr ""
 
@@ -5132,12 +5301,16 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. The text of the question before Find Similar Photos makes the chosen groups stacks.
+#. In the Find Similar Photos sheet, which finds photos taken close together that look alike and stacks them: under the question before stacking.
 #: linux/verso/src/similar.rs:650
+#: mac/Verso/Verso/Views/Assets/SimilarPhotosView.swift:332
 msgid "Each group becomes a stack in Immich with its cover on top. You can change the cover or unstack later. No photo is deleted."
 msgstr ""
 
 #. The button that makes the chosen groups stacks, in the question Find Similar Photos asks first.
+#. In the Find Similar Photos sheet, which finds photos taken close together that look alike and stacks them: the button that stacks the groups, in the question before.
 #: linux/verso/src/similar.rs:652
+#: mac/Verso/Verso/Views/Assets/SimilarPhotosView.swift:330
 msgid "Stack Groups"
 msgstr ""
 
@@ -5202,7 +5375,9 @@ msgid "Videos otherwise play to the end. Space pauses or resumes."
 msgstr ""
 
 #. The title of the page that shows the photos of one stack (a noun: photos Immich groups together and shows as one, such as a burst, or a photo's RAW and JPEG).
+#. In the sheet of a stack (Immich's stacks, photos kept together as one, with a cover on top): its title.
 #: linux/verso/src/stacks.rs:24
+#: mac/Verso/Verso/Views/Assets/AssetsStackBrowser.swift:48
 msgid "Stack"
 msgstr ""
 
@@ -5217,12 +5392,16 @@ msgid "Set as Primary"
 msgstr ""
 
 #. An item in a stack page's menu that takes the selected photos out of the stack; they stay in the library.
+#. In the sheet of a stack (Immich's stacks, photos kept together as one, with a cover on top): a menu item that takes the photo out of the stack.
 #: linux/verso/src/stacks.rs:32
+#: mac/Verso/Verso/Views/Assets/AssetsStackBrowser.swift:69
 msgid "Remove from Stack"
 msgstr ""
 
 #. An item in a stack page's menu that keeps the selected photo and moves the stack's other photos to Recently Deleted (the trash), after asking.
+#. In the sheet of a stack (Immich's stacks, photos kept together as one, with a cover on top): a button that keeps the cover and moves the stack's other photos to Recently Deleted, after asking.
 #: linux/verso/src/stacks.rs:35
+#: mac/Verso/Verso/Views/Assets/AssetsStackBrowser.swift:74
 msgid "Move Others to Recently Deleted…"
 msgstr ""
 
@@ -5362,7 +5541,9 @@ msgid "No Partners"
 msgstr ""
 
 #. The tooltip of the + button in the Partners page's header, which shares the user's library with another user of the server.
+#. On the Partner Sharing page (Immich's Partner Sharing: a whole library shared with another account): a toolbar button that shares the library with another account.
 #: linux/verso/src/utility_pages.rs:323
+#: mac/Verso/Verso/Views/Sharing/PartnersView.swift:45
 msgid "Add Partner…"
 msgstr ""
 
@@ -5372,12 +5553,16 @@ msgid "Partner sharing gives another user your whole library and its details, pl
 msgstr ""
 
 #. The heading of the Partners page's group of the people who share their library with the user.
+#. On the Partner Sharing page (Immich's Partner Sharing: a whole library shared with another account): the heading of the accounts that share their library with this one.
 #: linux/verso/src/utility_pages.rs:352
+#: mac/Verso/Verso/Views/Sharing/PartnersView.swift:15
 msgid "Shared with Me"
 msgstr ""
 
 #. The text under Shared with Me on the Partners page when nobody shares with the user.
+#. On the Partner Sharing page (Immich's Partner Sharing: a whole library shared with another account): when no one shares with the account.
 #: linux/verso/src/utility_pages.rs:356
+#: mac/Verso/Verso/Views/Sharing/PartnersView.swift:16
 msgid "No partners are sharing with you."
 msgstr ""
 
@@ -5387,7 +5572,9 @@ msgid "The switch shows a partner's photos in your Library too."
 msgstr ""
 
 #. The heading of the Partners page's group of the people the user shares their own library with.
+#. On the Partner Sharing page (Immich's Partner Sharing: a whole library shared with another account): the heading of the accounts this one shares its library with.
 #: linux/verso/src/utility_pages.rs:368
+#: mac/Verso/Verso/Views/Sharing/PartnersView.swift:31
 msgid "Sharing My Library With"
 msgstr ""
 
@@ -5398,8 +5585,10 @@ msgstr ""
 
 #. A button on a partner's row under Sharing My Library With that stops sharing the user's library with them, after asking.
 #. The button beside a face in the Manage Faces sheet that asks, then removes the face from the photo, leaving the photo.
+#. On the Partner Sharing page (Immich's Partner Sharing: a whole library shared with another account): a button that stops sharing the library with a partner, after asking.
 #: linux/verso/src/utility_pages.rs:379
 #: mac/Verso/Verso/Views/People/PhotoFaces.swift:158
+#: mac/Verso/Verso/Views/Sharing/PartnersView.swift:37
 msgid "Remove…"
 msgstr ""
 
@@ -5414,7 +5603,9 @@ msgid "They no longer see your photos. Nothing is deleted."
 msgstr ""
 
 #. The button that stops sharing the library with the partner, in the dialog that asks first.
+#. On the Partner Sharing page (Immich's Partner Sharing: a whole library shared with another account): the button that stops sharing, in the question before.
 #: linux/verso/src/utility_pages.rs:405
+#: mac/Verso/Verso/Views/Sharing/PartnersView.swift:69
 msgid "Remove Partner"
 msgstr ""
 
@@ -5436,7 +5627,9 @@ msgid "Everyone on this server sees your library already"
 msgstr ""
 
 #. The heading of the dialog that picks a user of the server to share the library with, from Add Partner… on the Partners page.
+#. On the Partner Sharing page (Immich's Partner Sharing: a whole library shared with another account): the title of the sheet that chooses a partner.
 #: linux/verso/src/utility_pages.rs:480
+#: mac/Verso/Verso/Views/Sharing/PartnersView.swift:55
 msgid "Share Your Library"
 msgstr ""
 
@@ -5450,12 +5643,15 @@ msgstr ""
 #. The name of the page of photos Immich found to be duplicates, in the sidebar and as the window's title.
 #: linux/verso/src/utility_pages.rs:514
 #: linux/verso/src/window.rs:97
+#: mac/Verso/Verso/Views/Assets/AssetsDuplicatesView.swift:52
 #: mac/Verso/Verso/Views/SidebarNavigationRow.swift:40
 msgid "Duplicates"
 msgstr ""
 
 #. The heading of the Duplicates page when Immich has found no look-alike photos.
+#. On the Duplicates page (photos Immich found to be duplicates), when there are none.
 #: linux/verso/src/utility_pages.rs:516
+#: mac/Verso/Verso/Views/Assets/AssetsDuplicatesView.swift:17
 msgid "No Duplicates"
 msgstr ""
 
@@ -5479,7 +5675,9 @@ msgid "Largest Size"
 msgstr ""
 
 #. The tooltip of the button in the Duplicates page's header that reads the groups from the server again.
+#. On the Duplicates page (photos Immich found to be duplicates): a toolbar button that asks the server for the duplicates again.
 #: linux/verso/src/utility_pages.rs:537
+#: mac/Verso/Verso/Views/Assets/AssetsDuplicatesView.swift:67
 msgid "Reload"
 msgstr ""
 
@@ -5498,12 +5696,16 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. A button beside a group's heading on the Duplicates page: keeps the photos whose Keep box is ticked and, after asking, moves the group's others to Recently Deleted.
+#. On the Duplicates page (photos Immich found to be duplicates): a button that keeps the photos checked and moves the others to Recently Deleted, after asking.
 #: linux/verso/src/utility_pages.rs:620
+#: mac/Verso/Verso/Views/Assets/AssetsDuplicatesView.swift:41
 msgid "Keep Selected, Trash Others…"
 msgstr ""
 
 #. A button beside a group's heading on the Duplicates page: after asking, keeps every photo in the group and tells Immich they are not duplicates.
+#. On the Duplicates page (photos Immich found to be duplicates): a button that tells Immich the group is not duplicates, after asking.
 #: linux/verso/src/utility_pages.rs:623
+#: mac/Verso/Verso/Views/Assets/AssetsDuplicatesView.swift:43
 msgid "Dismiss Group…"
 msgstr ""
 
@@ -5513,8 +5715,10 @@ msgid "Size Unavailable"
 msgstr ""
 
 #. A check box under each photo of a group on the Duplicates page: ticked, the photo is kept when the group is resolved; the others go to Recently Deleted.
+#. On the Duplicates page (photos Immich found to be duplicates): a checkbox under a photo of a group: keep this one.
 #. On the Memories page or a memory's window, Immich's memories (photos from this day in years before): a menu item or button that keeps the memory, so Immich does not remove it after 30 days.
 #: linux/verso/src/utility_pages.rs:648
+#: mac/Verso/Verso/Views/Assets/AssetsDuplicatesView.swift:32
 #: mac/Verso/Verso/Views/Explore/ExploreMemoriesView.swift:27
 #: mac/Verso/Verso/Views/Explore/ExploreMemoriesView.swift:128
 msgid "Keep"
@@ -5531,7 +5735,9 @@ msgid "The photos chosen stay in your library. The others go to Recently Deleted
 msgstr ""
 
 #. The button that keeps the photos chosen and trashes the group's others, in the dialog that asks first, on the Duplicates page.
+#. On the Duplicates page (photos Immich found to be duplicates): the button that moves the photos not checked to Recently Deleted, in the question before.
 #: linux/verso/src/utility_pages.rs:705
+#: mac/Verso/Verso/Views/Assets/AssetsDuplicatesView.swift:73
 msgid "Trash Others"
 msgstr ""
 
@@ -5553,7 +5759,9 @@ msgid "All its photos stay in your library, and Immich no longer suggests them a
 msgstr ""
 
 #. The button that dismisses the group of look-alike photos, in the dialog that asks first, on the Duplicates page.
+#. On the Duplicates page (photos Immich found to be duplicates): the button that tells Immich a group is not duplicates, in the question before.
 #: linux/verso/src/utility_pages.rs:733
+#: mac/Verso/Verso/Views/Assets/AssetsDuplicatesView.swift:73
 msgid "Dismiss Group"
 msgstr ""
 
@@ -5936,8 +6144,11 @@ msgid "Sharing"
 msgstr ""
 
 #. A heading in the window's sidebar, over pages of tools for tidying the library: Duplicates, Large Files, Assign Location, the Archive, Recently Deleted and the Locked Folder.
+#. A toolbar menu of a photo grid with tools for the page (stack, assign a location, empty trash); also its tooltip.
 #. The heading of a section of the sidebar: duplicates, large files, the archive, recently deleted and the like.
 #: linux/verso/src/window.rs:93
+#: mac/Verso/Verso/Views/Assets/AssetsUtilities.swift:63
+#: mac/Verso/Verso/Views/Assets/AssetsUtilities.swift:65
 #: mac/Verso/Verso/Views/SidebarNavigationRow.swift:10
 msgid "Utilities"
 msgstr ""
@@ -6172,12 +6383,16 @@ msgid "The Trash Is Empty"
 msgstr ""
 
 #. An item in the More menu of Recently Deleted that brings everything in the trash back.
+#. In the Utilities menu of the Recently Deleted page: the button that restores every photo, in the question before.
 #: linux/verso/src/window.rs:1704
+#: mac/Verso/Verso/Views/Assets/AssetsUtilities.swift:88
 msgid "Restore All"
 msgstr ""
 
 #. An item in the More menu of Recently Deleted that asks before deleting everything in the trash for good.
+#. In the Utilities menu of the Recently Deleted page: deletes every photo in Recently Deleted for good, after asking.
 #: linux/verso/src/window.rs:1707
+#: mac/Verso/Verso/Views/Assets/AssetsUtilities.swift:53
 msgid "Empty Trash…"
 msgstr ""
 
@@ -6192,7 +6407,9 @@ msgid "Everything in Recently Deleted is deleted from Immich for good. This cann
 msgstr ""
 
 #. The button of the dialog that asks before everything in Recently Deleted is deleted for good. A verb.
+#. In the Utilities menu of the Recently Deleted page: the button that empties it, in the question before.
 #: linux/verso/src/window.rs:1739
+#: mac/Verso/Verso/Views/Assets/AssetsUtilities.swift:88
 msgid "Empty Trash"
 msgstr ""
 
@@ -6741,7 +6958,9 @@ msgid "From {date}"
 msgstr ""
 
 #. A filter's chip above Search's results, and part of a smart album's summary on its card: only photos taken on or before a day. {date} is the day, as 2024-03-31.
+#. On a shared link's card: the day the link stops working. {date} is a short date.
 #: linux/verso-desktop/src/search.rs:94
+#: mac/Verso/Verso/Views/Sharing/SharedLinkCard.swift:107
 msgid "Until {date}"
 msgstr ""
 
@@ -7057,6 +7276,7 @@ msgstr[1] ""
 #: mac/Verso/Verso/Views/Albums/AlbumDetailView.swift:220
 #: mac/Verso/Verso/Views/Grid/AssetGridView.swift:301
 #: mac/Verso/Verso/Views/Grid/AssetGridView.swift:302
+#: mac/Verso/Verso/Views/Sharing/SharedLinkCard.swift:96
 msgid "{count} item"
 msgid_plural "{count} items"
 msgstr[0] ""
@@ -8523,6 +8743,7 @@ msgstr ""
 #: mac/Verso/Verso/Views/Account/AccountPreferencesView.swift:95
 #: mac/Verso/Verso/Views/Albums/AlbumActionsView.swift:65
 #: mac/Verso/Verso/Views/Albums/AlbumDetailView.swift:101
+#: mac/Verso/Verso/Views/Assets/AssetsDuplicatesView.swift:92
 #: mac/Verso/Verso/Views/Explore/ExploreLockedView.swift:82
 #: mac/Verso/Verso/Views/Explore/ExploreMemoriesView.swift:60
 #: mac/Verso/Verso/Views/Explore/ExploreMemoriesView.swift:260
@@ -8533,12 +8754,15 @@ msgstr ""
 #: mac/Verso/Verso/Views/Metadata/MetadataControls.swift:118
 #: mac/Verso/Verso/Views/People/PersonDetailView.swift:65
 #: mac/Verso/Verso/Views/People/PhotoFaces.swift:186
+#: mac/Verso/Verso/Views/Sharing/SharedLinkDetailView.swift:59
+#: mac/Verso/Verso/Views/Sharing/SharedLinksView.swift:127
 #: mac/Verso/Verso/Views/Viewer/ViewerControls.swift:147
 msgid "OK"
 msgstr ""
 
 #. A menu item or tooltip: saves the selected photos' original files in a folder chosen on the Mac.
 #: mac/Verso/Verso/App/VersoApp.swift:320
+#: mac/Verso/Verso/Views/Assets/AssetsUtilities.swift:109
 #: mac/Verso/Verso/Views/Grid/AssetGridView.swift:722
 msgid "Export Unmodified Original…"
 msgstr ""
@@ -8977,7 +9201,7 @@ msgstr ""
 
 #. In the server's administration window, Users: an account with no storage quota.
 #: mac/Verso/Verso/Views/Account/AccountSettingsView.swift:47
-#: mac/Verso/Verso/Views/Admin/AdminWindow.swift:154
+#: mac/Verso/Verso/Views/Admin/AdminWindow.swift:165
 msgid "Unlimited"
 msgstr ""
 
@@ -8992,7 +9216,9 @@ msgid "Address"
 msgstr ""
 
 #. In Settings, Account, Server: the label of the Immich server's version.
+#. In the server's administration window, Server: the heading of the Immich server's version.
 #: mac/Verso/Verso/Views/Account/AccountSettingsView.swift:52
+#: mac/Verso/Verso/Views/Admin/AdminWindow.swift:33
 msgid "Version"
 msgstr ""
 
@@ -9047,7 +9273,7 @@ msgstr ""
 
 #. In the server's administration window, Users: a toolbar button that adds a user account; also the title of its sheet.
 #: mac/Verso/Verso/Views/Admin/AdminEditors.swift:29
-#: mac/Verso/Verso/Views/Admin/AdminWindow.swift:72
+#: mac/Verso/Verso/Views/Admin/AdminWindow.swift:83
 msgid "New User"
 msgstr ""
 
@@ -9068,7 +9294,7 @@ msgstr ""
 
 #. In the server's administration window, Users: under an account that is an Immich administrator; also the switch that makes one.
 #: mac/Verso/Verso/Views/Admin/AdminEditors.swift:37
-#: mac/Verso/Verso/Views/Admin/AdminWindow.swift:153
+#: mac/Verso/Verso/Views/Admin/AdminWindow.swift:164
 msgid "Administrator"
 msgstr ""
 
@@ -9112,215 +9338,225 @@ msgstr ""
 msgid "Save the library before validating its paths."
 msgstr ""
 
+#. In the server's administration window, Server: the heading of how many photos, videos and users the server has.
+#: mac/Verso/Verso/Views/Admin/AdminWindow.swift:31
+msgid "Statistics"
+msgstr ""
+
+#. In the server's administration window, Server: the heading of whether a newer Immich is out.
+#: mac/Verso/Verso/Views/Admin/AdminWindow.swift:34
+msgid "Version Check"
+msgstr ""
+
 #. In the server's administration window, when the signed-in account is not an Immich administrator.
-#: mac/Verso/Verso/Views/Admin/AdminWindow.swift:35
-#: mac/Verso/Verso/Views/Admin/AdminWindow.swift:81
+#: mac/Verso/Verso/Views/Admin/AdminWindow.swift:46
+#: mac/Verso/Verso/Views/Admin/AdminWindow.swift:92
 msgid "Administrator Access Required"
 msgstr ""
 
 #. In the server's administration window, External Libraries (Immich's name for folders on the server it reads photos from): a toolbar button that adds an external library.
-#: mac/Verso/Verso/Views/Admin/AdminWindow.swift:76
+#: mac/Verso/Verso/Views/Admin/AdminWindow.swift:87
 msgid "New Library"
 msgstr ""
 
 #. In the server's administration window: a button that hides the error shown.
-#: mac/Verso/Verso/Views/Admin/AdminWindow.swift:98
+#: mac/Verso/Verso/Views/Admin/AdminWindow.swift:109
 msgid "Dismiss"
 msgstr ""
 
 #. In the server's administration window: the title of a question before an action, when it has none of its own.
-#: mac/Verso/Verso/Views/Admin/AdminWindow.swift:102
+#: mac/Verso/Verso/Views/Admin/AdminWindow.swift:113
 msgid "Confirm"
 msgstr ""
 
 #. In the server's administration window, when the server's version lacks the page.
-#: mac/Verso/Verso/Views/Admin/AdminWindow.swift:123
+#: mac/Verso/Verso/Views/Admin/AdminWindow.swift:134
 msgid "Unavailable on This Server"
 msgstr ""
 
 #. In the server's administration window, Server Settings: the settings show but cannot be changed here.
-#: mac/Verso/Verso/Views/Admin/AdminWindow.swift:135
+#: mac/Verso/Verso/Views/Admin/AdminWindow.swift:146
 msgid "Server configuration is read-only."
 msgstr ""
 
 #. In the server's administration window, Users: under a deleted account. {state} is the server's word for its state, or pending removal.
-#: mac/Verso/Verso/Views/Admin/AdminWindow.swift:152
+#: mac/Verso/Verso/Views/Admin/AdminWindow.swift:163
 msgid "Deleted · {state}"
 msgstr ""
 
 #. In the server's administration window, Users: a deleted account the server has not removed yet.
-#: mac/Verso/Verso/Views/Admin/AdminWindow.swift:152
+#: mac/Verso/Verso/Views/Admin/AdminWindow.swift:163
 msgid "pending removal"
 msgstr ""
 
 #. In the server's administration window, Users: an account's storage. {used} is a size, as 2 GB; {quota} a size or Unlimited.
-#: mac/Verso/Verso/Views/Admin/AdminWindow.swift:154
+#: mac/Verso/Verso/Views/Admin/AdminWindow.swift:165
 msgid "Used: {used} · Quota: {quota}"
 msgstr ""
 
 #. In the server's administration window: the menu of what can be done to a user, library or job.
-#: mac/Verso/Verso/Views/Admin/AdminWindow.swift:158
-#: mac/Verso/Verso/Views/Admin/AdminWindow.swift:193
-#: mac/Verso/Verso/Views/Admin/AdminWindow.swift:228
+#: mac/Verso/Verso/Views/Admin/AdminWindow.swift:169
+#: mac/Verso/Verso/Views/Admin/AdminWindow.swift:204
+#: mac/Verso/Verso/Views/Admin/AdminWindow.swift:239
 msgid "Actions"
 msgstr ""
 
 #. In the server's administration window, Users: a menu item that brings back an account deleted but not yet removed.
-#: mac/Verso/Verso/Views/Admin/AdminWindow.swift:160
+#: mac/Verso/Verso/Views/Admin/AdminWindow.swift:171
 msgid "Restore User"
 msgstr ""
 
 #. In the server's administration window, Users: a menu item that opens the sheet to change an account.
-#: mac/Verso/Verso/Views/Admin/AdminWindow.swift:163
+#: mac/Verso/Verso/Views/Admin/AdminWindow.swift:174
 msgid "Edit User…"
 msgstr ""
 
 #. In the server's administration window, Users: a menu item that deletes an account, after asking.
-#: mac/Verso/Verso/Views/Admin/AdminWindow.swift:164
+#: mac/Verso/Verso/Views/Admin/AdminWindow.swift:175
 msgid "Delete User…"
 msgstr ""
 
 #. In the server's administration window, Users: a menu item that deletes an account and its photos at once, after asking.
-#: mac/Verso/Verso/Views/Admin/AdminWindow.swift:166
+#: mac/Verso/Verso/Views/Admin/AdminWindow.swift:177
 msgid "Force Delete User…"
 msgstr ""
 
 #. In the server's administration window, Users: the question before deleting an account. {name} is its name.
 #. In the server's administration window, External Libraries (Immich's name for folders on the server it reads photos from): the question before deleting a library. {name} is its name.
-#: mac/Verso/Verso/Views/Admin/AdminWindow.swift:175
-#: mac/Verso/Verso/Views/Admin/AdminWindow.swift:208
+#: mac/Verso/Verso/Views/Admin/AdminWindow.swift:186
+#: mac/Verso/Verso/Views/Admin/AdminWindow.swift:219
 msgid "Delete {name}?"
 msgstr ""
 
 #. In the server's administration window, Users: the button that deletes an account and its photos at once.
-#: mac/Verso/Verso/Views/Admin/AdminWindow.swift:175
+#: mac/Verso/Verso/Views/Admin/AdminWindow.swift:186
 msgid "Force Delete"
 msgstr ""
 
 #. In the server's administration window, Users: the button that deletes an account.
-#: mac/Verso/Verso/Views/Admin/AdminWindow.swift:175
+#: mac/Verso/Verso/Views/Admin/AdminWindow.swift:186
 msgid "Delete User"
 msgstr ""
 
 #. In the server's administration window, Users: under the question before deleting an account at once.
-#: mac/Verso/Verso/Views/Admin/AdminWindow.swift:176
+#: mac/Verso/Verso/Views/Admin/AdminWindow.swift:187
 msgid "Force deletion can permanently remove this user's assets. This cannot be undone once removal starts."
 msgstr ""
 
 #. In the server's administration window, Users: under the question before deleting an account.
-#: mac/Verso/Verso/Views/Admin/AdminWindow.swift:176
+#: mac/Verso/Verso/Views/Admin/AdminWindow.swift:187
 msgid "This user will be scheduled for deletion. Restore is available until the server removes the account."
 msgstr ""
 
 #. In the server's administration window, External Libraries (Immich's name for folders on the server it reads photos from), when there are none.
-#: mac/Verso/Verso/Views/Admin/AdminWindow.swift:183
+#: mac/Verso/Verso/Views/Admin/AdminWindow.swift:194
 msgid "No external libraries."
 msgstr ""
 
 #. In the server's administration window, External Libraries (Immich's name for folders on the server it reads photos from): under a library, its size and owner. {owner} is the owner's name.
-#: mac/Verso/Verso/Views/Admin/AdminWindow.swift:188
+#: mac/Verso/Verso/Views/Admin/AdminWindow.swift:199
 msgid "{count} asset · {owner}"
 msgid_plural "{count} assets · {owner}"
 msgstr[0] ""
 msgstr[1] ""
 
 #. In the server's administration window, External Libraries (Immich's name for folders on the server it reads photos from): a menu item that opens the sheet to change a library.
-#: mac/Verso/Verso/Views/Admin/AdminWindow.swift:194
+#: mac/Verso/Verso/Views/Admin/AdminWindow.swift:205
 msgid "Edit Library…"
 msgstr ""
 
 #. In the server's administration window, External Libraries (Immich's name for folders on the server it reads photos from): a menu item that has the server look for new files in a library.
-#: mac/Verso/Verso/Views/Admin/AdminWindow.swift:195
+#: mac/Verso/Verso/Views/Admin/AdminWindow.swift:206
 msgid "Scan Library"
 msgstr ""
 
 #. In the server's administration window, External Libraries (Immich's name for folders on the server it reads photos from): after Scan Library. Jobs is the name of a page.
-#: mac/Verso/Verso/Views/Admin/AdminWindow.swift:198
+#: mac/Verso/Verso/Views/Admin/AdminWindow.swift:209
 msgid "Library scan queued. Progress is shown in Jobs."
 msgstr ""
 
 #. In the server's administration window, External Libraries (Immich's name for folders on the server it reads photos from): a menu item that shows how many photos and videos a library has.
-#: mac/Verso/Verso/Views/Admin/AdminWindow.swift:201
+#: mac/Verso/Verso/Views/Admin/AdminWindow.swift:212
 msgid "Statistics…"
 msgstr ""
 
 #. In the server's administration window, External Libraries (Immich's name for folders on the server it reads photos from): a menu item that deletes a library, after asking.
-#: mac/Verso/Verso/Views/Admin/AdminWindow.swift:207
+#: mac/Verso/Verso/Views/Admin/AdminWindow.swift:218
 msgid "Delete Library…"
 msgstr ""
 
 #. In the server's administration window, External Libraries (Immich's name for folders on the server it reads photos from): the button that deletes a library.
-#: mac/Verso/Verso/Views/Admin/AdminWindow.swift:208
+#: mac/Verso/Verso/Views/Admin/AdminWindow.swift:219
 msgid "Delete Library"
 msgstr ""
 
 #. In the server's administration window, External Libraries (Immich's name for folders on the server it reads photos from): under the question before deleting a library.
-#: mac/Verso/Verso/Views/Admin/AdminWindow.swift:208
+#: mac/Verso/Verso/Views/Admin/AdminWindow.swift:219
 msgid "The server will remove this library's assets from Immich. Original files on disk are preserved."
 msgstr ""
 
 #. In the server's administration window, Jobs: a job that is paused.
-#: mac/Verso/Verso/Views/Admin/AdminWindow.swift:223
+#: mac/Verso/Verso/Views/Admin/AdminWindow.swift:234
 msgid "Paused"
 msgstr ""
 
 #. In the server's administration window, Jobs: a job that runs.
-#: mac/Verso/Verso/Views/Admin/AdminWindow.swift:223
+#: mac/Verso/Verso/Views/Admin/AdminWindow.swift:234
 msgid "Running"
 msgstr ""
 
 #. In the server's administration window, Jobs: under a job, how many of its tasks are in each state. Each value is a number.
-#: mac/Verso/Verso/Views/Admin/AdminWindow.swift:224
+#: mac/Verso/Verso/Views/Admin/AdminWindow.swift:235
 msgid "Active {active} · Waiting {waiting} · Paused {paused} · Failed {failed} · Delayed {delayed} · Completed {completed}"
 msgstr ""
 
 #. In the server's administration window, Jobs: a menu item that runs face detection on photos it has not looked at.
-#: mac/Verso/Verso/Views/Admin/AdminWindow.swift:233
+#: mac/Verso/Verso/Views/Admin/AdminWindow.swift:244
 msgid "Refresh Faces"
 msgstr ""
 
 #. In the server's administration window, Jobs: the question before running a job on every photo and video again.
-#: mac/Verso/Verso/Views/Admin/AdminWindow.swift:239
+#: mac/Verso/Verso/Views/Admin/AdminWindow.swift:250
 msgid "Reprocess all assets?"
 msgstr ""
 
 #. In the server's administration window, Jobs: the button that runs a job on every photo and video again.
-#: mac/Verso/Verso/Views/Admin/AdminWindow.swift:239
+#: mac/Verso/Verso/Views/Admin/AdminWindow.swift:250
 msgid "Process All"
 msgstr ""
 
 #. In the server's administration window, Jobs: under the question before running a job on every photo again.
-#: mac/Verso/Verso/Views/Admin/AdminWindow.swift:239
+#: mac/Verso/Verso/Views/Admin/AdminWindow.swift:250
 msgid "This can take a long time. Face detection and recognition will reset existing face data; sidecar jobs will sync metadata."
 msgstr ""
 
 #. In the server's administration window, Jobs: a menu item that removes a job's failed tasks.
-#: mac/Verso/Verso/Views/Admin/AdminWindow.swift:245
+#: mac/Verso/Verso/Views/Admin/AdminWindow.swift:256
 msgid "Clear Failed Jobs"
 msgstr ""
 
 #. In the server's administration window, Jobs: a menu item that removes a job's waiting tasks, after asking.
-#: mac/Verso/Verso/Views/Admin/AdminWindow.swift:247
+#: mac/Verso/Verso/Views/Admin/AdminWindow.swift:258
 msgid "Clear Queue…"
 msgstr ""
 
 #. In the server's administration window, Jobs: the question before removing a job's waiting tasks. {job} is the job's name.
-#: mac/Verso/Verso/Views/Admin/AdminWindow.swift:248
+#: mac/Verso/Verso/Views/Admin/AdminWindow.swift:259
 msgid "Clear {job}?"
 msgstr ""
 
 #. In the server's administration window, Jobs: the button that removes a job's waiting tasks.
-#: mac/Verso/Verso/Views/Admin/AdminWindow.swift:248
+#: mac/Verso/Verso/Views/Admin/AdminWindow.swift:259
 msgid "Clear Queue"
 msgstr ""
 
 #. In the server's administration window, Jobs: under the question before removing a job's waiting tasks.
-#: mac/Verso/Verso/Views/Admin/AdminWindow.swift:248
+#: mac/Verso/Verso/Views/Admin/AdminWindow.swift:259
 msgid "Waiting jobs will be removed. Failed jobs are preserved. Active jobs may finish."
 msgstr ""
 
 #. In the server's administration window, Jobs: at the foot of the page.
-#: mac/Verso/Verso/Views/Admin/AdminWindow.swift:255
+#: mac/Verso/Verso/Views/Admin/AdminWindow.swift:266
 msgid "Refreshes every 10 seconds while Jobs is open."
 msgstr ""
 
@@ -9410,7 +9646,9 @@ msgid "Couldn't Load Album"
 msgstr ""
 
 #. The title of the sheet that picks photos from the library to add to an album; {name} is the album's name.
+#. The title of the picker that adds photos to a shared link or an album. {name} is its name.
 #: mac/Verso/Verso/Views/Albums/AlbumDetailView.swift:80
+#: mac/Verso/Verso/Views/Sharing/SharedLinkDetailView.swift:47
 msgid "Add Photos to “{name}”"
 msgstr ""
 
@@ -9489,7 +9727,9 @@ msgid "People"
 msgstr ""
 
 #. The title of the confirmation that asks before deleting a shared link to an album.
+#. On a shared link's page: the question before deleting the link.
 #: mac/Verso/Verso/Views/Albums/AlbumSharingSheet.swift:83
+#: mac/Verso/Verso/Views/Sharing/SharedLinkDetailView.swift:55
 msgid "Delete Link?"
 msgstr ""
 
@@ -9524,12 +9764,16 @@ msgid "Public link"
 msgstr ""
 
 #. Under a shared link: the last day it opens; {date} is that day.
+#. On a shared link's page: the day the link stops working.
 #: mac/Verso/Verso/Views/Albums/AlbumSharingSheet.swift:168
+#: mac/Verso/Verso/Views/Sharing/SharedLinkDetailView.swift:73
 msgid "Works until {date}"
 msgstr ""
 
 #. Under a shared link: it has no expiry date.
+#. On a shared link's page: the link has no end date.
 #: mac/Verso/Verso/Views/Albums/AlbumSharingSheet.swift:171
+#: mac/Verso/Verso/Views/Sharing/SharedLinkDetailView.swift:75
 msgid "Never expires"
 msgstr ""
 
@@ -9649,6 +9893,247 @@ msgstr ""
 #: mac/Verso/Verso/Views/Albums/SmartAlbumViews.swift:133
 msgid "This smart album was deleted."
 msgstr ""
+
+#. On the Duplicates page (photos Immich found to be duplicates): the heading of a group of duplicates, and how many it has.
+#: mac/Verso/Verso/Views/Assets/AssetsDuplicatesView.swift:23
+msgid "{count} similar item"
+msgid_plural "{count} similar items"
+msgstr[0] ""
+msgstr[1] ""
+
+#. On the Duplicates page (photos Immich found to be duplicates): under a photo whose file size the server does not say.
+#: mac/Verso/Verso/Views/Assets/AssetsDuplicatesView.swift:30
+msgid "Size unavailable"
+msgstr ""
+
+#. On the Duplicates page (photos Immich found to be duplicates): a button that keeps the photos checked and deletes the others for good, after asking.
+#: mac/Verso/Verso/Views/Assets/AssetsDuplicatesView.swift:41
+msgid "Keep Selected, Delete Others…"
+msgstr ""
+
+#. On the Duplicates page (photos Immich found to be duplicates): the question before telling Immich a group is not duplicates.
+#: mac/Verso/Verso/Views/Assets/AssetsDuplicatesView.swift:70
+msgid "Dismiss this duplicate group?"
+msgstr ""
+
+#. On the Duplicates page (photos Immich found to be duplicates): the question before moving the photos not checked to Recently Deleted.
+#: mac/Verso/Verso/Views/Assets/AssetsDuplicatesView.swift:70
+msgid "Move unselected items to Recently Deleted?"
+msgstr ""
+
+#. On the Duplicates page (photos Immich found to be duplicates): the question before deleting the photos not checked for good.
+#: mac/Verso/Verso/Views/Assets/AssetsDuplicatesView.swift:70
+msgid "Permanently delete unselected items?"
+msgstr ""
+
+#. The button in the question before deleting photos for good (from Recently Deleted or the Locked Folder).
+#: mac/Verso/Verso/Views/Assets/AssetsDuplicatesView.swift:73
+#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:244
+msgid "Delete Permanently"
+msgstr ""
+
+#. On the Duplicates page (photos Immich found to be duplicates): under the question before dismissing a group.
+#: mac/Verso/Verso/Views/Assets/AssetsDuplicatesView.swift:90
+msgid "All items remain in your library and will no longer be suggested as this duplicate group."
+msgstr ""
+
+#. On the Duplicates page (photos Immich found to be duplicates): under the question before moving the photos not checked to Recently Deleted.
+#: mac/Verso/Verso/Views/Assets/AssetsDuplicatesView.swift:90
+msgid "Selected items stay in your library. The other items are moved to Recently Deleted."
+msgstr ""
+
+#. On the Duplicates page (photos Immich found to be duplicates): under the question before deleting the photos not checked for good.
+#: mac/Verso/Verso/Views/Assets/AssetsDuplicatesView.swift:90
+msgid "Selected items stay in your library. The other items are permanently deleted. This cannot be undone."
+msgstr ""
+
+#. On the Duplicates page (photos Immich found to be duplicates): the title of a message when something failed.
+#: mac/Verso/Verso/Views/Assets/AssetsDuplicatesView.swift:91
+msgctxt "title"
+msgid "Duplicates"
+msgstr ""
+
+#. On the Duplicates page (photos Immich found to be duplicates), when the server's version has no duplicates.
+#: mac/Verso/Verso/Views/Assets/AssetsDuplicatesView.swift:101
+msgid "Duplicates are unavailable on this server."
+msgstr ""
+
+#. A button on a photo in a stack that opens the stack's sheet. {count} is how many photos the stack holds.
+#: mac/Verso/Verso/Views/Assets/AssetsStackBrowser.swift:21
+msgid "Browse Stack ({count})"
+msgstr ""
+
+#. In the sheet of a stack (Immich's stacks, photos kept together as one, with a cover on top): a menu item that makes the photo the stack's cover.
+#: mac/Verso/Verso/Views/Assets/AssetsStackBrowser.swift:67
+msgid "Set Primary"
+msgstr ""
+
+#. In the sheet of a stack (Immich's stacks, photos kept together as one, with a cover on top): a button that breaks the stack up, after asking.
+#: mac/Verso/Verso/Views/Assets/AssetsStackBrowser.swift:71
+msgid "Unstack…"
+msgstr ""
+
+#. In the sheet of a stack (Immich's stacks, photos kept together as one, with a cover on top): the question before breaking the stack up.
+#: mac/Verso/Verso/Views/Assets/AssetsStackBrowser.swift:88
+msgid "Unstack all members?"
+msgstr ""
+
+#. In the sheet of a stack (Immich's stacks, photos kept together as one, with a cover on top): under the question before breaking the stack up.
+#: mac/Verso/Verso/Views/Assets/AssetsStackBrowser.swift:90
+msgid "All photos remain in your library."
+msgstr ""
+
+#. In the sheet of a stack (Immich's stacks, photos kept together as one, with a cover on top): the question before moving the photos other than the cover to Recently Deleted.
+#: mac/Verso/Verso/Views/Assets/AssetsStackBrowser.swift:91
+msgid "Move {count} photo to Recently Deleted?"
+msgid_plural "Move {count} photos to Recently Deleted?"
+msgstr[0] ""
+msgstr[1] ""
+
+#. In the sheet of a stack (Immich's stacks, photos kept together as one, with a cover on top): the button that moves the photos other than the cover to Recently Deleted.
+#: mac/Verso/Verso/Views/Assets/AssetsStackBrowser.swift:92
+msgid "Move to Recently Deleted"
+msgstr ""
+
+#. In the sheet of a stack (Immich's stacks, photos kept together as one, with a cover on top): under the question before moving the others to Recently Deleted.
+#: mac/Verso/Verso/Views/Assets/AssetsStackBrowser.swift:93
+msgid "Only the cover stays in the stack. You can restore the others from Recently Deleted."
+msgstr ""
+
+#. In the sheet of a stack (Immich's stacks, photos kept together as one, with a cover on top): a button that plays the video.
+#: mac/Verso/Verso/Views/Assets/AssetsStackBrowser.swift:156
+msgid "Play Video"
+msgstr ""
+
+#. A menu item that makes one stack of the selected photos (Immich's stacks, photos kept together as one).
+#: mac/Verso/Verso/Views/Assets/AssetsUtilities.swift:9
+msgid "Stack Selection"
+msgstr ""
+
+#. In the Utilities menu of the Recently Deleted page: how long the server keeps deleted photos.
+#: mac/Verso/Verso/Views/Assets/AssetsUtilities.swift:51
+msgid "Items are deleted after {count} day."
+msgid_plural "Items are deleted after {count} days."
+msgstr[0] ""
+msgstr[1] ""
+
+#. In the Utilities menu of the Recently Deleted page: brings every photo back, after asking.
+#: mac/Verso/Verso/Views/Assets/AssetsUtilities.swift:52
+msgid "Restore All…"
+msgstr ""
+
+#. In the Utilities menu of the Recently Deleted page: the question before emptying it.
+#: mac/Verso/Verso/Views/Assets/AssetsUtilities.swift:85
+msgid "Permanently delete every item in Recently Deleted?"
+msgstr ""
+
+#. In the Utilities menu of the Recently Deleted page: the question before restoring every photo.
+#: mac/Verso/Verso/Views/Assets/AssetsUtilities.swift:85
+msgid "Restore every item in Recently Deleted?"
+msgstr ""
+
+#. In the Utilities menu of the Recently Deleted page: under the question before emptying it.
+#: mac/Verso/Verso/Views/Assets/AssetsUtilities.swift:100
+msgid "This cannot be undone."
+msgstr ""
+
+#. In the Utilities menu of the Recently Deleted page: under the question before restoring every photo.
+#: mac/Verso/Verso/Views/Assets/AssetsUtilities.swift:100
+msgid "This restores all trashed items, including items that are not loaded in this view."
+msgstr ""
+
+#. In the Find Similar Photos sheet, which finds photos taken close together that look alike and stacks them: under the choice, when it looks through the selected photos.
+#: mac/Verso/Verso/Views/Assets/SimilarPhotosView.swift:118
+msgid "Only the selected photos are checked. Photos that aren't selected, including ones not loaded in this view, aren't."
+msgstr ""
+
+#. In the Find Similar Photos sheet, which finds photos taken close together that look alike and stacks them: under the choice, when it looks through a period.
+#: mac/Verso/Verso/Views/Assets/SimilarPhotosView.swift:119
+msgid "Every photo of yours taken in this period is checked, including ones not loaded in this view. Videos, archived photos and photos already in a stack aren't."
+msgstr ""
+
+#. In the Find Similar Photos sheet, which finds photos taken close together that look alike and stacks them: the tooltip of Sensitivity.
+#: mac/Verso/Verso/Views/Assets/SimilarPhotosView.swift:139
+msgid "Strict groups only near-identical shots; Loose also groups shots with more movement."
+msgstr ""
+
+#. In the Find Similar Photos sheet, which finds photos taken close together that look alike and stacks them: before it starts.
+#: mac/Verso/Verso/Views/Assets/SimilarPhotosView.swift:153
+msgid "Photos taken within a few seconds of each other are compared on this Mac. Nothing changes until you stack the groups you choose."
+msgstr ""
+
+#. In the Find Similar Photos sheet, which finds photos taken close together that look alike and stacks them: while it lists the photos. {count} is how many so far.
+#: mac/Verso/Verso/Views/Assets/SimilarPhotosView.swift:156
+msgid "Looking for photos… {count} found"
+msgstr ""
+
+#. In the Find Similar Photos sheet, which finds photos taken close together that look alike and stacks them: while it compares the photos.
+#: mac/Verso/Verso/Views/Assets/SimilarPhotosView.swift:158
+msgid "Analyzing {done} of {count} photos…"
+msgstr ""
+
+#. In the Find Similar Photos sheet, which finds photos taken close together that look alike and stacks them: while it makes the stacks.
+#: mac/Verso/Verso/Views/Assets/SimilarPhotosView.swift:160
+msgid "Stacking {done} of {count} groups…"
+msgstr ""
+
+#. In the Find Similar Photos sheet, which finds photos taken close together that look alike and stacks them: when there are too many photos to compare.
+#: mac/Verso/Verso/Views/Assets/SimilarPhotosView.swift:164
+msgid "There are more than {count} photos to check. Choose a shorter period or fewer photos so every one can be compared."
+msgstr ""
+
+#. In the Find Similar Photos sheet, which finds photos taken close together that look alike and stacks them: when a stack changed meanwhile.
+#: mac/Verso/Verso/Views/Assets/SimilarPhotosView.swift:187
+msgid "A stack changed. Find similar photos again to refresh the suggestions."
+msgstr ""
+
+#. In the Find Similar Photos sheet, which finds photos taken close together that look alike and stacks them: once it has looked. {photos} is how many photos, {count} how many groups.
+#: mac/Verso/Verso/Views/Assets/SimilarPhotosView.swift:189
+msgid "Checked {photos} photos and found {count} group."
+msgid_plural "Checked {photos} photos and found {count} groups."
+msgstr[0] ""
+msgstr[1] ""
+
+#. In the Find Similar Photos sheet, which finds photos taken close together that look alike and stacks them: photos it could not read.
+#: mac/Verso/Verso/Views/Assets/SimilarPhotosView.swift:196
+msgid "{count} selected item couldn't be loaded and wasn't checked."
+msgid_plural "{count} selected items couldn't be loaded and weren't checked."
+msgstr[0] ""
+msgstr[1] ""
+
+#. In the Find Similar Photos sheet, which finds photos taken close together that look alike and stacks them: photos it could not compare.
+#: mac/Verso/Verso/Views/Assets/SimilarPhotosView.swift:200
+msgid "{count} photo couldn't be analyzed and isn't in any group."
+msgid_plural "{count} photos couldn't be analyzed and aren't in any group."
+msgstr[0] ""
+msgstr[1] ""
+
+#. In the Find Similar Photos sheet, which finds photos taken close together that look alike and stacks them: when it found no groups.
+#: mac/Verso/Verso/Views/Assets/SimilarPhotosView.swift:212
+msgid "No Similar Photos"
+msgstr ""
+
+#. In the Find Similar Photos sheet, which finds photos taken close together that look alike and stacks them: the accessibility hint of a photo of a group.
+#: mac/Verso/Verso/Views/Assets/SimilarPhotosView.swift:282
+msgid "Makes this photo the cover"
+msgstr ""
+
+#. In the Find Similar Photos sheet, which finds photos taken close together that look alike and stacks them: a group that is now a stack, without the cover chosen.
+#: mac/Verso/Verso/Views/Assets/SimilarPhotosView.swift:309
+msgid "Stacked; the cover couldn't be set"
+msgstr ""
+
+#. In the Find Similar Photos sheet, which finds photos taken close together that look alike and stacks them: a group left out because its photos changed.
+#: mac/Verso/Verso/Views/Assets/SimilarPhotosView.swift:312
+msgid "Skipped: photos changed since the scan"
+msgstr ""
+
+#. In the Find Similar Photos sheet, which finds photos taken close together that look alike and stacks them: the question before stacking the groups checked.
+#: mac/Verso/Verso/Views/Assets/SimilarPhotosView.swift:329
+msgid "Stack {count} group?"
+msgid_plural "Stack {count} groups?"
+msgstr[0] ""
+msgstr[1] ""
 
 #. The title shown on the Folders page when the server's folders could not be read; the reason is shown under it.
 #: mac/Verso/Verso/Views/Explore/ExploreFoldersView.swift:36
@@ -9947,11 +10432,6 @@ msgstr ""
 msgid "Immich removes a memory after 30 days unless it is kept. Click to keep it."
 msgstr ""
 
-#. The button in the question before deleting photos for good (from Recently Deleted or the Locked Folder).
-#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:244
-msgid "Delete Permanently"
-msgstr ""
-
 #. Under the question before deleting photos for good.
 #: mac/Verso/Verso/Views/Grid/AssetGridView.swift:250
 msgid "This can't be undone."
@@ -10160,9 +10640,11 @@ msgstr ""
 
 #. In a photo grid's View Options menu: the heading of the choices of which photos show. A verb.
 #. The hidden label of a toolbar's segmented choice of what the page shows. A verb.
+#. In a View Options menu: the heading of the choices of what shows. A verb.
 #: mac/Verso/Verso/Views/Grid/GridViewOptions.swift:28
 #: mac/Verso/Verso/Views/Grid/GridViewOptions.swift:34
 #: mac/Verso/Verso/Views/Search/SearchToolbar.swift:323
+#: mac/Verso/Verso/Views/Sharing/SharedLinksView.swift:104
 msgctxt "filter"
 msgid "Show"
 msgstr ""
@@ -10411,6 +10893,11 @@ msgstr ""
 msgid "Positive values move dates later; negative values move them earlier."
 msgstr ""
 
+#. In the sheet that changes the date and time of the selected photos: the label of the date and time to give them.
+#: mac/Verso/Verso/Views/Metadata/MetadataSheet.swift:69
+msgid "Date and time"
+msgstr ""
+
 #. In the sheet that changes the date and time of the selected photos, when it gives several photos one date.
 #: mac/Verso/Verso/Views/Metadata/MetadataSheet.swift:71
 msgid "All selected items will receive the same date and time."
@@ -10448,6 +10935,11 @@ msgstr ""
 #: mac/Verso/Verso/Views/Metadata/MetadataSheet.swift:136
 msgctxt "noun"
 msgid "Place"
+msgstr ""
+
+#. In the sheet that gives the selected photos a place on the map: the pin's label.
+#: mac/Verso/Verso/Views/Metadata/MetadataSheet.swift:146
+msgid "Selected Location"
 msgstr ""
 
 #. In the sheet that gives the selected photos a place on the map, under the map. {count} is how many photos it changes.
@@ -10926,6 +11418,232 @@ msgstr ""
 msgid "Names and Uploads"
 msgstr ""
 
+#. On the Partner Sharing page (Immich's Partner Sharing: a whole library shared with another account): at the top.
+#: mac/Verso/Verso/Views/Sharing/PartnersView.swift:13
+msgid "Partner sharing gives another user access to your library and its metadata, including locations. Sharing is one-way."
+msgstr ""
+
+#. On the Partner Sharing page (Immich's Partner Sharing: a whole library shared with another account): a switch that shows a partner's photos among the library's own.
+#: mac/Verso/Verso/Views/Sharing/PartnersView.swift:20
+msgid "Show in timeline"
+msgstr ""
+
+#. On the Partner Sharing page (Immich's Partner Sharing: a whole library shared with another account): when the account shares with no one.
+#: mac/Verso/Verso/Views/Sharing/PartnersView.swift:32
+msgid "You aren't sharing your library with anyone."
+msgstr ""
+
+#. The name of the page of the partners the library is shared with (Immich's Partner Sharing), in the sidebar and as the window's title.
+#: mac/Verso/Verso/Views/Sharing/PartnersView.swift:42
+#: mac/Verso/Verso/Views/SidebarNavigationRow.swift:39
+msgid "Partner Sharing"
+msgstr ""
+
+#. On the Partner Sharing page (Immich's Partner Sharing: a whole library shared with another account): under Share Your Library.
+#: mac/Verso/Verso/Views/Sharing/PartnersView.swift:56
+msgid "The selected user will be able to view and download your photos and their metadata."
+msgstr ""
+
+#. On the Partner Sharing page (Immich's Partner Sharing: a whole library shared with another account): the question before removing a partner.
+#: mac/Verso/Verso/Views/Sharing/PartnersView.swift:68
+msgid "Stop sharing your library?"
+msgstr ""
+
+#. On a shared link's card: the tooltip of the card when it shares an album.
+#: mac/Verso/Verso/Views/Sharing/SharedLinkCard.swift:31
+msgid "Open the album"
+msgstr ""
+
+#. On a shared link's card: the tooltip of the card when it shares chosen photos.
+#: mac/Verso/Verso/Views/Sharing/SharedLinkCard.swift:31
+msgid "Open the link's photos"
+msgstr ""
+
+#. On a shared link's card: the tooltip of Open Link.
+#: mac/Verso/Verso/Views/Sharing/SharedLinkCard.swift:35
+#: mac/Verso/Verso/Views/Sharing/SharedLinkDetailView.swift:87
+msgid "Open the link's web page"
+msgstr ""
+
+#. On a shared link's card: a link that shares an album. {count} is how many items it holds, as 12 items.
+#: mac/Verso/Verso/Views/Sharing/SharedLinkCard.swift:97
+msgid "Album · {count}"
+msgstr ""
+
+#. On a shared link's card: a link that shares chosen photos, before their number is known.
+#: mac/Verso/Verso/Views/Sharing/SharedLinkCard.swift:99
+msgid "Chosen photos"
+msgstr ""
+
+#. On a shared link's page, after it was deleted.
+#: mac/Verso/Verso/Views/Sharing/SharedLinkDetailView.swift:25
+msgid "Link Deleted"
+msgstr ""
+
+#. On a shared link's page, when it could not be loaded.
+#: mac/Verso/Verso/Views/Sharing/SharedLinkDetailView.swift:33
+msgid "Couldn't Load Link"
+msgstr ""
+
+#. On a shared link's page: under the question before deleting the link.
+#: mac/Verso/Verso/Views/Sharing/SharedLinkDetailView.swift:57
+msgid "Anyone with the link loses access to its photos. They stay in your library."
+msgstr ""
+
+#. On a shared link's page: the title of a message when something failed.
+#: mac/Verso/Verso/Views/Sharing/SharedLinkDetailView.swift:58
+msgid "Link Error"
+msgstr ""
+
+#. On a shared link's page: the toolbar menu of what can be done to the link; also its tooltip.
+#: mac/Verso/Verso/Views/Sharing/SharedLinkDetailView.swift:106
+#: mac/Verso/Verso/Views/Sharing/SharedLinkDetailView.swift:108
+msgid "Link"
+msgstr ""
+
+#. On a shared link's page: one thing visitors may do, in a list after Visitors may. Lower case.
+#: mac/Verso/Verso/Views/Sharing/SharedLinkDetailView.swift:114
+msgid "see each photo's details"
+msgstr ""
+
+#. On a shared link's page: one thing visitors may do, in a list after Visitors may. Lower case.
+#: mac/Verso/Verso/Views/Sharing/SharedLinkDetailView.swift:115
+msgctxt "ability"
+msgid "download"
+msgstr ""
+
+#. On a shared link's page: one thing visitors may do, in a list after Visitors may. Lower case.
+#: mac/Verso/Verso/Views/Sharing/SharedLinkDetailView.swift:116
+msgid "add photos"
+msgstr ""
+
+#. On a shared link's page: what visitors may do, when they may only see the photos.
+#: mac/Verso/Verso/Views/Sharing/SharedLinkDetailView.swift:117
+msgid "Visitors may only look"
+msgstr ""
+
+#. On a shared link's page: what visitors may do. {abilities} is a list, as see each photo's details and download.
+#: mac/Verso/Verso/Views/Sharing/SharedLinkDetailView.swift:118
+msgid "Visitors may {abilities}"
+msgstr ""
+
+#. In the sheet that makes or edits a shared link: the field for the end of the link's web address, chosen by the person.
+#: mac/Verso/Verso/Views/Sharing/SharedLinkEditor.swift:31
+msgid "Custom URL slug"
+msgstr ""
+
+#. In the sheet that makes or edits a shared link: a switch that keeps the link's password as it is.
+#: mac/Verso/Verso/Views/Sharing/SharedLinkEditor.swift:33
+msgid "Keep existing password"
+msgstr ""
+
+#. In the sheet that makes or edits a shared link: the field for the link's password.
+#: mac/Verso/Verso/Views/Sharing/SharedLinkEditor.swift:36
+msgid "Password (empty for none)"
+msgstr ""
+
+#. In the sheet that makes or edits a shared link: the day the link stops working.
+#: mac/Verso/Verso/Views/Sharing/SharedLinkEditor.swift:39
+msgid "Expiration"
+msgstr ""
+
+#. In the sheet that makes or edits a shared link: a switch that shows visitors the photos' details.
+#: mac/Verso/Verso/Views/Sharing/SharedLinkEditor.swift:40
+msgid "Show metadata"
+msgstr ""
+
+#. In the sheet that makes or edits a shared link: a switch that lets visitors download the photos.
+#: mac/Verso/Verso/Views/Sharing/SharedLinkEditor.swift:42
+msgid "Allow download"
+msgstr ""
+
+#. In the sheet that makes or edits a shared link: a switch that lets visitors add photos.
+#: mac/Verso/Verso/Views/Sharing/SharedLinkEditor.swift:43
+msgid "Allow upload"
+msgstr ""
+
+#. On the Shared Links page (links that share photos and albums on the web), when the server has them off.
+#: mac/Verso/Verso/Views/Sharing/SharedLinksView.swift:34
+msgid "Shared Links Unavailable"
+msgstr ""
+
+#. On the Shared Links page (links that share photos and albums on the web): under Shared Links Unavailable.
+#: mac/Verso/Verso/Views/Sharing/SharedLinksView.swift:34
+msgid "Shared links are disabled or unavailable on this server."
+msgstr ""
+
+#. On the Shared Links page (links that share photos and albums on the web): under No Matching Links.
+#: mac/Verso/Verso/Views/Sharing/SharedLinksView.swift:39
+msgid "No links match the selected view options."
+msgstr ""
+
+#. On the Shared Links page (links that share photos and albums on the web): under No Shared Links.
+#: mac/Verso/Verso/Views/Sharing/SharedLinksView.swift:45
+msgid "Select photos or choose an album to share with a public link."
+msgstr ""
+
+#. On the Shared Links page (links that share photos and albums on the web): the question before deleting a link.
+#: mac/Verso/Verso/Views/Sharing/SharedLinksView.swift:93
+msgid "Delete public link?"
+msgstr ""
+
+#. On the Shared Links page (links that share photos and albums on the web): under the question before deleting a link.
+#: mac/Verso/Verso/Views/Sharing/SharedLinksView.swift:97
+msgid "Anyone with this link will lose access. The photos remain in your library."
+msgstr ""
+
+#. The title of a message when sharing photos or an album failed.
+#: mac/Verso/Verso/Views/Sharing/SharedLinksView.swift:126
+msgid "Sharing Failed"
+msgstr ""
+
+#. In the sheet of a new shared link, while its web address comes from the server.
+#: mac/Verso/Verso/Views/Sharing/SharedLinksView.swift:151
+msgid "Loading Public URL…"
+msgstr ""
+
+#. The heading of the system's sharing menu: how many photos it shares.
+#: mac/Verso/Verso/Views/Sharing/SharingActions.swift:117
+msgid "{count} Photo"
+msgid_plural "{count} Photos"
+msgstr[0] ""
+msgstr[1] ""
+
+#. The heading of the system's sharing menu: how many videos it shares.
+#: mac/Verso/Verso/Views/Sharing/SharingActions.swift:118
+msgid "{count} Video"
+msgid_plural "{count} Videos"
+msgstr[0] ""
+msgstr[1] ""
+
+#. The heading of the system's sharing menu: how many photos and videos it shares.
+#: mac/Verso/Verso/Views/Sharing/SharingActions.swift:119
+msgid "{count} Item"
+msgid_plural "{count} Items"
+msgstr[0] ""
+msgstr[1] ""
+
+#. In the system's sharing menu: Verso's item that adds the photos to a shared link.
+#: mac/Verso/Verso/Views/Sharing/SharingActions.swift:140
+msgid "Add to Link…"
+msgstr ""
+
+#. An error when a photo's original file could not be downloaded to share it.
+#: mac/Verso/Verso/Views/Sharing/SharingActions.swift:250
+#: mac/Verso/Verso/Views/Sharing/SharingActions.swift:254
+msgid "Couldn't download an original."
+msgstr ""
+
+#. In the sheet that adds photos to a shared link: its title.
+#: mac/Verso/Verso/Views/Sharing/SharingActions.swift:310
+msgid "Add to Link"
+msgstr ""
+
+#. In the sheet that adds photos to a shared link: above the links.
+#: mac/Verso/Verso/Views/Sharing/SharingActions.swift:320
+msgid "The photos become visible to anyone who can open the link."
+msgstr ""
+
 #. The placeholder of the field that renames a section the person made in the sidebar.
 #: mac/Verso/Verso/Views/SidebarEditing.swift:23
 msgid "Section name"
@@ -10935,11 +11653,6 @@ msgstr ""
 #: mac/Verso/Verso/Views/SidebarNavigationRow.swift:6
 msgctxt "sidebar"
 msgid "Photos"
-msgstr ""
-
-#. The name of the page of the partners the library is shared with (Immich's Partner Sharing), in the sidebar and as the window's title.
-#: mac/Verso/Verso/Views/SidebarNavigationRow.swift:39
-msgid "Partner Sharing"
 msgstr ""
 
 #. A submenu of a sidebar item's menu: moves the item to another section of the sidebar.

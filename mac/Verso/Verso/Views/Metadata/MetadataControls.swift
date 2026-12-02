@@ -14,8 +14,8 @@ struct MetadataMenuItems: View {
                session.metadata.imageEligibility[id] == true, !session.metadata.unavailableEdits,
                session.version?.supportsMetadataEdits == true {
                 Divider()
-                rotateButton("Rotate Left", clockwise: false)
-                rotateButton("Rotate Right", clockwise: true)
+                rotateButton(tr("Rotate Left", comment: "A menu item that turns the selected photos a quarter to the left, in Immich."), clockwise: false)
+                rotateButton(tr("Rotate Right", comment: "A menu item that turns the selected photos a quarter to the right, in Immich."), clockwise: true)
                 Button(tr("Crop…", comment: "A menu item that opens the sheet to crop the photo.")) { session.metadata.present(.crop, ids: ids) }
             }
         }
