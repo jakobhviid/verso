@@ -4002,13 +4002,29 @@ also offer to Portugal.
 
 - **One source for every platform:** gettext catalogs, `po/<language>.po`, keyed by the English text and made from
   `po/verso.pot`, in the domain `verso`. `po/i18n.py extract` writes the template from the sources and brings every
-  catalog in line with it; it finds `tr("...")` in Rust, the Files extension's `dgettext` and `translate`, the rows of a
-  table of titles (`("grouping", "Date Folders")`), and the settings table's descriptions and choice labels, which the
-  core keeps unmarked. Catalogs are what translation platforms and translators know, and GTK reads them itself.
+  catalog in line with it: Rust's `tr`, `tr_in` and `tr_n` everywhere in `linux/` and `shared/`, and `to_translate` in
+  a table of texts translated where they show; the window's Blueprint (`_()`, `C_()`); the Files extension's
+  `dgettext` and `translate`; Swift's `tr` in `mac/` and `ios/`; the rows of a table of titles (`("grouping", "Date
+  Folders")`) and the settings table's descriptions and choice labels, which the core keeps unmarked; the Info.plists'
+  texts and the desktop entry's. Catalogs are what translation platforms and translators know, and GTK reads them
+  itself.
+- **Every text carries a comment for translators,** in English: what it means and where it shows, so it is translated
+  in context. It is written where the text is used, so it moves with the code: a `Translators:` comment on the lines
+  just above the call in Rust, Blueprint, C and Python, Swift's `comment:` argument. A text used in many places (Cancel)
+  needs it once. `po/uncommented.txt` lists the texts still without one while the sweep gives every text its comment
+  (ROADMAP.md, "Translations, English first"), and shrinks to nothing.
+- **A context tells one English text's meanings apart** (`msgctxt`; Archive the action and Archive the page), where
+  the English alone is not enough; the key is then the context and the English joined by U+0004, as gettext joins
+  them.
 - **Values are `{name}` placeholders,** filled in after the lookup, the same way on every platform, so a translation may
-  move them. No text has plural forms: those with a count are phrased around it ("Files in Upload that have not reached
-  Immich: {count}"). `po/i18n.py check` (part of the gate CI runs) fails when the template is stale or a translation
-  drops a placeholder; an untranslated text shows in English.
+  move them. A text with a count has plural forms by its language's rule (`msgid_plural`; `po/i18n.py`'s `PLURALS`
+  gives each language gettext's rule and the forms' names in Unicode's CLDR, which Apple's tables use): one form in
+  Japanese, two in Danish, three in Russian, six in Arabic. `po/i18n.py check` (part of the gate CI runs) fails when the
+  template is stale, a text has no comment and is not listed as waiting for one, a translation drops a placeholder,
+  or a plural lacks one of its forms; an untranslated text shows in English.
+- **A language is offered once nine in ten of its texts are translated** (`po/i18n.py languages`): the apps' language
+  settings list it and the Apple apps carry it as a localization, so nobody chooses a language and meets English on
+  every other screen. Linux's catalogs ship in every language they exist in, as the service's texts are translated.
 - **The drive's folders keep their names** in every language (SPEC.md, "Names"; folder names in the user's language
   are parked in the ROADMAP), so a switch or a setting that names one (Photos, Albums, People, Places, Favorites,
   Archive, Upload) names it as the drive shows it, in a translated sentence. The extractor leaves the bare names
@@ -4017,22 +4033,26 @@ also offer to Portugal.
   window and the service translate its texts where they show them. The command line's output is a contract (its JSON,
   these docs, `--llm`), and English there is what a search for an error finds. Errors from the server or the system,
   quoted in a message, stay as they come.
-- **The gallery's own texts** are not in the catalogs yet. On Linux they go through `tr` (and `_()` in the window's
-  Blueprint, under the domain `verso`) and stay out of `po/` until they settle (`po/i18n.py`'s `SOURCES` leave them
-  out); the Mac app's are its String Catalogs (`Localizable.xcstrings` and its siblings), taken from Immich Gallery with
-  their translations, in Italian, which App Icon's texts in Settings have too. The iPhone app carries no catalog yet,
-  so its texts are in English.
+- **The gallery's own texts** are being given their comments, and the Apple apps' moved from their String
+  Catalogs (`Localizable.xcstrings` and its siblings, taken from Immich Gallery with their Italian) to `tr`
+  (ROADMAP.md, "Translations, English first"); `po/i18n.py unmarked` lists the Swift texts that do not go through
+  `tr` yet. The iPhone app's texts are in English.
 - **Linux:** `po/i18n.py mo` compiles the catalogs into `verso.mo`; the tarball keeps them in `share/locale` beside its
   programs (`linux/packaging/verso-tarball.sh`), and the Flatpak in `/app/share/locale`. A program looks beside itself,
   in `share/locale` and then `../share/locale`, which also finds a Flatpak's `/app/share/locale`. `verso-linux`'s
   `i18n::tr` reads them by gettext's rules (`LANGUAGE`, unless the locale is C, then `LC_ALL`, `LC_MESSAGES`, `LANG`)
-  without the C library's gettext, so the service translates its notifications and tray with no libintl. The Files
+  without the C library's gettext, so the service translates its notifications and tray with no libintl; it picks a
+  plural's form by the catalog's own rule (its `Plural-Forms`, gettext's C expression, read once). `po/i18n.py mo`
+  also writes `verso-languages` beside the catalogs, the languages offered. The Files
   extension in Python finds the catalogs beside `verso-service`, where the tarball puts them. `po/i18n.py desktop`
   writes a launcher entry's `Comment` and `Keywords` in every language; Verso's entries are not made with it yet.
-- **macOS:** `mac/build-rust.sh` runs `po/i18n.py apple`, which writes `<language>.lproj/Localizable.strings` and
-  `InfoPlist.strings` into `mac/build/Localization`, which Verso Drive's extension carries, so Finder finds its
-  actions' names. An English table is there too, empty, so a Mac whose first language is English and second Danish
-  stays in English.
+- **Apple:** `mac/build-rust.sh` runs `po/i18n.py apple`, which writes into `mac/build/Localization`:
+  `<language>.lproj/Localizable.strings` and `InfoPlist.strings`, in every language with a catalog, which Verso
+  Drive's extension carries, so Finder finds its actions' names; and for the languages offered, `App/<language>.lproj`'s
+  `Verso.strings` and `Verso.stringsdict` (the plurals, by CLDR's form names) and each platform's Info.plist texts
+  (`InfoPlist-<platform>`). Swift's `tr` (`mac/Shared/Translation.swift`) looks a text up in the `Verso` table and
+  fills in its values. English is a table of its own, empty, so a device whose first language is English and second
+  Danish stays in English.
 - **Made by an AI model,** and disclosed in the README; corrections from native speakers come as pull requests to
   the language's `.po` file.
 - **Flatpak impact:** none. The catalogs travel in the app's own `share/locale`, which the lookup beside the program

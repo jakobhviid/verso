@@ -1,6 +1,9 @@
 //! The user's language (ARCHITECTURE.md, "Translations"): the catalogs `po/i18n.py mo` compiles, read here without
 //! the C library's gettext, so the static daemon reads them too. The language is chosen by gettext's own rules, so
 //! the GNOME app's Blueprint texts, which GTK looks up through gettext, agree with the rest.
+//!
+//! Every text marked here carries a comment for translators on the lines just above it (`// Translators: ...`), which
+//! `po/i18n.py extract` puts beside it in the catalogs.
 
 use std::collections::HashMap;
 use std::path::PathBuf;
@@ -9,19 +12,54 @@ use std::sync::OnceLock;
 /// The catalogs' name, `<locale directory>/<language>/LC_MESSAGES/verso.mo`.
 pub const DOMAIN: &str = "verso";
 
-/// A text in the user's language, or as it is when the language has no catalog or the catalog lacks the text.
-/// `{name}` placeholders are left for the caller to fill in with `replace`.
-pub fn tr(text: &str) -> &str {
-    static CATALOG: OnceLock<HashMap<String, String>> = OnceLock::new();
-    let catalog = CATALOG.get_or_init(|| {
-        let Some(directory) = locale_directory() else { return HashMap::new() };
+/// A language's translations: each text's forms by its key (the English, or its context and the English joined by
+/// U+0004, as gettext joins them), and the rule that picks a plural's form.
+#[derive(Default)]
+struct Catalog {
+    texts: HashMap<String, Vec<String>>,
+    plural: Option<Plural>,
+}
+
+fn catalog() -> &'static Catalog {
+    static CATALOG: OnceLock<Catalog> = OnceLock::new();
+    CATALOG.get_or_init(|| {
+        let Some(directory) = locale_directory() else { return Catalog::default() };
         languages(&|name| std::env::var(name).ok())
             .iter()
             .find_map(|language| std::fs::read(directory.join(language).join("LC_MESSAGES").join(format!("{DOMAIN}.mo"))).ok())
             .map(|bytes| read_mo(&bytes))
             .unwrap_or_default()
-    });
-    catalog.get(text).map_or(text, String::as_str)
+    })
+}
+
+/// A text in the user's language, or as it is when the language has no catalog or the catalog lacks the text.
+/// `{name}` placeholders are left for the caller to fill in with `replace`.
+pub fn tr(text: &str) -> &str {
+    catalog().texts.get(text).and_then(|forms| forms.first()).map_or(text, String::as_str)
+}
+
+/// A text whose English has more than one meaning, told apart by `context` (Archive the action, `"verb"`, and Archive
+/// the page): the translation of that meaning.
+pub fn tr_in<'a>(context: &str, text: &'a str) -> &'a str {
+    catalog().texts.get(&format!("{context}\u{4}{text}")).and_then(|forms| forms.first()).map_or(text, String::as_str)
+}
+
+/// A text with a count in it, in the form the user's language gives `count`: `one` and `other` are English's, as
+/// `tr_n("{count} photo", "{count} photos", count)`, and the caller fills in `{count}`.
+pub fn tr_n<'a>(one: &'a str, other: &'a str, count: u64) -> &'a str {
+    let catalog = catalog();
+    let translated = catalog.texts.get(one).filter(|forms| forms.len() > 1);
+    match (translated, &catalog.plural) {
+        (Some(forms), Some(plural)) => forms.get(plural.form(count)).or(forms.last()).map_or(other, String::as_str),
+        _ if count == 1 => one,
+        _ => other,
+    }
+}
+
+/// A text in a table, translated where it shows (with `tr` on the table's value): marks it for `po/i18n.py`, which
+/// finds it here with its comment, and gives it back as it is.
+pub const fn to_translate(text: &'static str) -> &'static str {
+    text
 }
 
 /// Where the catalogs are, beside the install's programs: `share/locale` in its folder (the tarball, which Homebrew's
@@ -56,8 +94,8 @@ pub(crate) fn languages(variable: &dyn Fn(&str) -> Option<String>) -> Vec<String
     out
 }
 
-/// The translations of a GNU `.mo` file, by text; empty when it is not one.
-fn read_mo(bytes: &[u8]) -> HashMap<String, String> {
+/// The translations of a GNU `.mo` file, and its plural rule; empty when it is not one.
+fn read_mo(bytes: &[u8]) -> Catalog {
     let word = |at: usize, big_endian: bool| -> Option<usize> {
         let field: [u8; 4] = bytes.get(at..at + 4)?.try_into().ok()?;
         Some(if big_endian { u32::from_be_bytes(field) } else { u32::from_le_bytes(field) } as usize)
@@ -65,7 +103,7 @@ fn read_mo(bytes: &[u8]) -> HashMap<String, String> {
     let big_endian = match word(0, false) {
         Some(0x950412de) => false,
         Some(0xde120495) => true,
-        _ => return HashMap::new(),
+        _ => return Catalog::default(),
     };
     let text = |table: usize, index: usize| -> Option<String> {
         let length = word(table + 8 * index, big_endian)?;
@@ -75,12 +113,179 @@ fn read_mo(bytes: &[u8]) -> HashMap<String, String> {
     let (Some(count), Some(originals), Some(translations)) =
         (word(8, big_endian), word(12, big_endian), word(16, big_endian))
     else {
-        return HashMap::new();
+        return Catalog::default();
     };
-    (0..count)
-        .filter_map(|index| Some((text(originals, index)?, text(translations, index)?)))
-        .filter(|(original, _)| !original.is_empty())
-        .collect()
+    let mut catalog = Catalog::default();
+    for index in 0..count {
+        let (Some(original), Some(translated)) = (text(originals, index), text(translations, index)) else { continue };
+        if original.is_empty() {
+            // The header: its plural rule, as `Plural-Forms: nplurals=2; plural=(n != 1);`.
+            catalog.plural = translated
+                .lines()
+                .find_map(|line| line.strip_prefix("Plural-Forms:"))
+                .and_then(|rule| rule.split("plural=").nth(1))
+                .and_then(|expression| Plural::parse(expression.trim().trim_end_matches(';')));
+            continue;
+        }
+        // A plural's original is its English singular and plural, apart by a zero byte, and its translation every
+        // form so; the singular is the key.
+        let key = original.split('\0').next().unwrap_or_default().to_owned();
+        catalog.texts.insert(key, translated.split('\0').map(str::to_owned).collect());
+    }
+    catalog
+}
+
+/// A plural rule as gettext writes it (`n%10==1 && n%100!=11 ? 0 : 1`), parsed once: C's operators on whole numbers.
+#[derive(Debug, Clone, PartialEq)]
+enum Plural {
+    Count,
+    Number(u64),
+    Not(Box<Plural>),
+    Binary(Box<Plural>, Operator, Box<Plural>),
+    Choice(Box<Plural>, Box<Plural>, Box<Plural>),
+}
+
+#[derive(Debug, Clone, Copy, PartialEq)]
+enum Operator {
+    Or,
+    And,
+    Equal,
+    NotEqual,
+    Less,
+    LessOrEqual,
+    Greater,
+    GreaterOrEqual,
+    Plus,
+    Minus,
+    Times,
+    Divided,
+    Remainder,
+}
+
+impl Plural {
+    /// The form for `count`.
+    fn form(&self, count: u64) -> usize {
+        self.value(count) as usize
+    }
+
+    fn value(&self, count: u64) -> u64 {
+        match self {
+            Plural::Count => count,
+            Plural::Number(number) => *number,
+            Plural::Not(inner) => u64::from(inner.value(count) == 0),
+            Plural::Choice(test, yes, no) => if test.value(count) != 0 { yes.value(count) } else { no.value(count) },
+            Plural::Binary(left, operator, right) => {
+                let (left, right) = (left.value(count), right.value(count));
+                match operator {
+                    Operator::Or => u64::from(left != 0 || right != 0),
+                    Operator::And => u64::from(left != 0 && right != 0),
+                    Operator::Equal => u64::from(left == right),
+                    Operator::NotEqual => u64::from(left != right),
+                    Operator::Less => u64::from(left < right),
+                    Operator::LessOrEqual => u64::from(left <= right),
+                    Operator::Greater => u64::from(left > right),
+                    Operator::GreaterOrEqual => u64::from(left >= right),
+                    Operator::Plus => left.wrapping_add(right),
+                    Operator::Minus => left.wrapping_sub(right),
+                    Operator::Times => left.wrapping_mul(right),
+                    Operator::Divided => left.checked_div(right).unwrap_or(0),
+                    Operator::Remainder => left.checked_rem(right).unwrap_or(0),
+                }
+            }
+        }
+    }
+
+    fn parse(expression: &str) -> Option<Plural> {
+        let tokens = tokens(expression)?;
+        let mut position = 0;
+        let rule = choice(&tokens, &mut position)?;
+        (position == tokens.len()).then_some(rule)
+    }
+}
+
+#[derive(Debug, Clone, PartialEq)]
+enum Token {
+    Count,
+    Number(u64),
+    Symbol(&'static str),
+}
+
+fn tokens(expression: &str) -> Option<Vec<Token>> {
+    const SYMBOLS: [&str; 18] =
+        ["||", "&&", "==", "!=", "<=", ">=", "<", ">", "+", "-", "*", "/", "%", "!", "?", ":", "(", ")"];
+    let mut out = Vec::new();
+    let mut rest = expression;
+    while let Some(first) = rest.chars().next() {
+        if first.is_whitespace() {
+            rest = &rest[first.len_utf8()..];
+        } else if first == 'n' {
+            out.push(Token::Count);
+            rest = &rest[1..];
+        } else if first.is_ascii_digit() {
+            let digits = rest.find(|character: char| !character.is_ascii_digit()).unwrap_or(rest.len());
+            out.push(Token::Number(rest[..digits].parse().ok()?));
+            rest = &rest[digits..];
+        } else {
+            let symbol = SYMBOLS.iter().find(|symbol| rest.starts_with(**symbol))?;
+            out.push(Token::Symbol(symbol));
+            rest = &rest[symbol.len()..];
+        }
+    }
+    Some(out)
+}
+
+/// `test ? yes : no`, the loosest, and right to left.
+fn choice(tokens: &[Token], position: &mut usize) -> Option<Plural> {
+    let test = binary(tokens, position, 0)?;
+    if tokens.get(*position) != Some(&Token::Symbol("?")) {
+        return Some(test);
+    }
+    *position += 1;
+    let yes = choice(tokens, position)?;
+    if tokens.get(*position) != Some(&Token::Symbol(":")) {
+        return None;
+    }
+    *position += 1;
+    let no = choice(tokens, position)?;
+    Some(Plural::Choice(Box::new(test), Box::new(yes), Box::new(no)))
+}
+
+/// C's binary operators, loosest first.
+const LEVELS: [&[(&str, Operator)]; 6] = [
+    &[("||", Operator::Or)],
+    &[("&&", Operator::And)],
+    &[("==", Operator::Equal), ("!=", Operator::NotEqual)],
+    &[("<=", Operator::LessOrEqual), (">=", Operator::GreaterOrEqual), ("<", Operator::Less), (">", Operator::Greater)],
+    &[("+", Operator::Plus), ("-", Operator::Minus)],
+    &[("*", Operator::Times), ("/", Operator::Divided), ("%", Operator::Remainder)],
+];
+
+fn binary(tokens: &[Token], position: &mut usize, level: usize) -> Option<Plural> {
+    let Some(operators) = LEVELS.get(level) else { return unary(tokens, position) };
+    let mut left = binary(tokens, position, level + 1)?;
+    while let Some(Token::Symbol(symbol)) = tokens.get(*position) {
+        let Some((_, operator)) = operators.iter().find(|(name, _)| name == symbol) else { break };
+        *position += 1;
+        let right = binary(tokens, position, level + 1)?;
+        left = Plural::Binary(Box::new(left), *operator, Box::new(right));
+    }
+    Some(left)
+}
+
+fn unary(tokens: &[Token], position: &mut usize) -> Option<Plural> {
+    let token = tokens.get(*position)?.clone();
+    *position += 1;
+    match token {
+        Token::Count => Some(Plural::Count),
+        Token::Number(number) => Some(Plural::Number(number)),
+        Token::Symbol("!") => Some(Plural::Not(Box::new(unary(tokens, position)?))),
+        Token::Symbol("(") => {
+            let inner = choice(tokens, position)?;
+            (tokens.get(*position) == Some(&Token::Symbol(")"))).then(|| *position += 1)?;
+            Some(inner)
+        }
+        Token::Symbol(_) => None,
+    }
 }
 
 #[cfg(test)]
@@ -110,25 +315,73 @@ mod tests {
         let catalog = directory.path().join("da.po");
         std::fs::write(&catalog, "msgid \"\"\nmsgstr \"Content-Type: text/plain; charset=UTF-8\\n\"\n\nmsgid \"Sign In\"\nmsgstr \"Log ind\"\n\nmsgid \"Back\"\nmsgstr \"\"\n")
             .expect("the catalog is written");
-        let compiled = compile(directory.path(), &catalog);
-        let translations = read_mo(&std::fs::read(compiled).expect("the tool compiled it"));
-        assert_eq!(translations.get("Sign In").map(String::as_str), Some("Log ind"));
+        let compiled = compile(directory.path(), &catalog, "da");
+        let translations = read_mo(&std::fs::read(compiled).expect("the tool compiled it")).texts;
+        assert_eq!(translations.get("Sign In").map(|forms| forms[0].as_str()), Some("Log ind"));
         assert_eq!(translations.len(), 1, "untranslated texts and the header are left out: {translations:?}");
-        assert!(read_mo(b"not a catalog").is_empty());
+        assert!(read_mo(b"not a catalog").texts.is_empty());
+    }
+
+    #[test]
+    fn reads_plurals_and_contexts_by_the_languages_rule() {
+        let directory = tempfile::tempdir().expect("a temporary directory");
+        let catalog = directory.path().join("ru.po");
+        std::fs::write(
+            &catalog,
+            "msgid \"\"\nmsgstr \"Content-Type: text/plain; charset=UTF-8\\n\"\n\n\
+             msgid \"{count} photo\"\nmsgid_plural \"{count} photos\"\n\
+             msgstr[0] \"{count} фотография\"\nmsgstr[1] \"{count} фотографии\"\nmsgstr[2] \"{count} фотографий\"\n\n\
+             msgctxt \"verb\"\nmsgid \"Archive\"\nmsgstr \"Архивировать\"\n",
+        )
+        .expect("the catalog is written");
+        let compiled = read_mo(&std::fs::read(compile(directory.path(), &catalog, "ru")).expect("the tool compiled it"));
+        let plural = compiled.plural.clone().expect("the header's plural rule is read");
+        let forms = &compiled.texts["{count} photo"];
+        let form = |count: u64| forms[plural.form(count)].as_str();
+        assert_eq!(form(1), "{count} фотография");
+        assert_eq!(form(3), "{count} фотографии");
+        assert_eq!(form(5), "{count} фотографий");
+        assert_eq!(form(11), "{count} фотографий");
+        assert_eq!(form(21), "{count} фотография");
+        assert_eq!(form(22), "{count} фотографии");
+        assert_eq!(compiled.texts["verb\u{4}Archive"], ["Архивировать"]);
+    }
+
+    #[test]
+    fn plural_rules_follow_c() {
+        let arabic = Plural::parse("(n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 && n%100<=10 ? 3 : n%100>=11 ? 4 : 5)")
+            .expect("Arabic's rule parses");
+        let forms: Vec<usize> = [0, 1, 2, 3, 10, 11, 99, 100, 102, 103].iter().map(|count| arabic.form(*count)).collect();
+        assert_eq!(forms, [0, 1, 2, 3, 3, 4, 4, 5, 5, 3]);
+        let french = Plural::parse("(n > 1)").expect("French's rule parses");
+        assert_eq!([0, 1, 2].map(|count| french.form(count)), [0, 0, 1]);
+        assert_eq!(Plural::parse("0").map(|rule| rule.form(7)), Some(0));
+        assert_eq!(Plural::parse("!n").map(|rule| rule.form(0)), Some(1));
+        assert!(Plural::parse("n ==").is_none());
+        assert!(Plural::parse("(n != 1").is_none());
+    }
+
+    #[test]
+    fn english_counts_without_a_catalog() {
+        assert_eq!(tr_n("{count} photo", "{count} photos", 1), "{count} photo");
+        assert_eq!(tr_n("{count} photo", "{count} photos", 0), "{count} photos");
+        assert_eq!(tr_in("verb", "Archive"), "Archive");
+        assert_eq!(to_translate("Date Folders"), "Date Folders");
     }
 
     /// Compile one catalog with `po/i18n.py`'s own compiler, by loading the tool as a module.
-    fn compile(directory: &Path, catalog: &Path) -> PathBuf {
+    fn compile(directory: &Path, catalog: &Path, language: &str) -> PathBuf {
         let tool = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../po/i18n.py");
-        let script = "import importlib.util, sys\nfrom pathlib import Path\nspec = importlib.util.spec_from_file_location('i18n', sys.argv[1])\ntool = importlib.util.module_from_spec(spec)\nspec.loader.exec_module(tool)\ntool.LANGUAGES = {'da': 'da'}\ntool.PO = Path(sys.argv[2]).parent\ntool.command_mo(sys.argv[3])\n";
+        let script = "import importlib.util, sys\nfrom pathlib import Path\nspec = importlib.util.spec_from_file_location('i18n', sys.argv[1])\ntool = importlib.util.module_from_spec(spec)\nspec.loader.exec_module(tool)\ntool.LANGUAGES = {sys.argv[4]: sys.argv[4]}\ntool.PO = Path(sys.argv[2]).parent\ntool.extract = lambda: ({}, [])\ntool.command_mo(sys.argv[3])\n";
         let status = std::process::Command::new("python3")
             .args(["-c", script])
             .arg(&tool)
             .arg(catalog)
             .arg(directory.join("locale"))
+            .arg(language)
             .status()
             .expect("python3 runs");
         assert!(status.success());
-        directory.join("locale/da/LC_MESSAGES").join(format!("{DOMAIN}.mo"))
+        directory.join("locale").join(language).join("LC_MESSAGES").join(format!("{DOMAIN}.mo"))
     }
 }

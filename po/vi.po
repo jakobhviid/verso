@@ -9,24 +9,4482 @@ msgstr ""
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=1; plural=0;\n"
 
-#: linux/verso-service/src/commands.rs:504
-#: linux/verso-linux/src/daemon.rs:524
-msgid "Verso Drive is not mounted"
-msgstr "Verso Drive chưa được gắn kết"
+#: linux/verso/src/account_settings.rs:20
+msgid "Profile"
+msgstr ""
 
-#: linux/verso-service/src/commands.rs:504
-#: linux/verso-linux/src/daemon.rs:524
-msgid "Switch it on in Verso's Preferences, then open the link again."
-msgstr "Hãy bật ổ đĩa trong Tùy thích của Verso, rồi mở lại liên kết."
+#: linux/verso/src/account_settings.rs:24
+msgid "Choose Picture…"
+msgstr ""
 
-#: linux/verso-service/src/online.rs:544
-msgid "The keyring stayed locked. Open {app}, or run “{command}”, to try again."
-msgstr "Chùm chìa khóa vẫn bị khóa. Hãy mở {app} hoặc chạy “{command}” để thử lại."
+#: linux/verso/src/account_settings.rs:25
+msgid "Remove"
+msgstr ""
 
-#: linux/verso-service/src/online.rs:545
-msgid "Immich is not mounted"
-msgstr "Immich chưa được gắn kết"
+#: linux/verso/src/account_settings.rs:26
+#: linux/verso/src/drive_preferences.rs:215
+msgid "Picture"
+msgstr "Hình ảnh"
+
+#: linux/verso/src/account_settings.rs:31
+#: linux/verso/src/album_page.rs:376
+#: linux/verso/src/dialogs.rs:96
+#: linux/verso/src/faces.rs:217
+#: linux/verso/src/menu_actions.rs:52
+#: linux/verso/src/people_page.rs:201
+#: linux/verso/src/people_page.rs:210
+#: linux/verso/src/preferences.rs:790
+#: linux/verso/src/search_page.rs:79
+#: linux/verso/src/search_page.rs:470
+#: linux/verso/src/utility_pages.rs:141
+#: linux/verso/src/utility_pages.rs:245
+#: linux/verso/src/window.rs:1241
+#: linux/verso/src/window.rs:1797
+msgid "Name"
+msgstr ""
+
+#: linux/verso/src/account_settings.rs:33
+#: linux/verso/src/admin.rs:80
+#: linux/verso-desktop/src/preferences.rs:68
+msgid "Storage"
+msgstr "Lưu trữ"
+
+#: linux/verso/src/account_settings.rs:56
+msgid "{used} of {quota}"
+msgstr ""
+
+#: linux/verso/src/account_settings.rs:57
+#: linux/verso/src/window.rs:1323
+msgid "{used} used"
+msgstr ""
+
+#: linux/verso/src/account_settings.rs:58
+msgid "Not known"
+msgstr ""
+
+#: linux/verso/src/account_settings.rs:76
+msgid "Name saved"
+msgstr ""
+
+#: linux/verso/src/account_settings.rs:86
+#: linux/verso/src/welcome.rs:561
+msgid "Pictures"
+msgstr ""
+
+#: linux/verso/src/account_settings.rs:92
+msgid "Choose a Profile Picture"
+msgstr ""
+
+#: linux/verso/src/account_settings.rs:119
+msgid "Picture changed"
+msgstr ""
+
+#: linux/verso/src/account_settings.rs:150
+#: linux/verso/src/window.blp:165
+msgid "Password"
+msgstr ""
+
+#: linux/verso/src/account_settings.rs:151
+msgid "Change Password…"
+msgstr ""
+
+#: linux/verso/src/account_settings.rs:170
+msgid "Current Password"
+msgstr ""
+
+#: linux/verso/src/account_settings.rs:171
+msgid "New Password"
+msgstr ""
+
+#: linux/verso/src/account_settings.rs:172
+msgid "Confirm New Password"
+msgstr ""
+
+#: linux/verso/src/account_settings.rs:173
+msgid "Sign Out Other Devices"
+msgstr ""
+
+#: linux/verso/src/account_settings.rs:178
+#: linux/verso/src/account_settings.rs:180
+msgid "Change Password"
+msgstr ""
+
+#: linux/verso/src/account_settings.rs:178
+msgid "Use at least 8 characters."
+msgstr ""
+
+#: linux/verso/src/account_settings.rs:180
+#: linux/verso/src/album_page.rs:383
+#: linux/verso/src/crop.rs:120
+#: linux/verso/src/dialogs.rs:12
+#: linux/verso/src/dialogs.rs:32
+#: linux/verso/src/dialogs.rs:163
+#: linux/verso/src/dialogs.rs:198
+#: linux/verso/src/imports.rs:479
+#: linux/verso/src/links_page.rs:644
+#: linux/verso/src/people_page.rs:227
+#: linux/verso/src/photo_picker.rs:22
+#: linux/verso/src/search_page.rs:741
+#: linux/verso/src/utility_pages.rs:259
+#: linux/verso-desktop/src/session.rs:246
+msgid "Cancel"
+msgstr "Hủy"
+
+#: linux/verso/src/account_settings.rs:203
+msgid "Password changed"
+msgstr ""
+
+#: linux/verso/src/account_settings.rs:212
+#: linux/verso/src/preferences.rs:170
+msgid "Immich Features"
+msgstr ""
+
+#: linux/verso/src/account_settings.rs:213
+msgid "Your account's settings in Immich, for every app that uses it."
+msgstr ""
+
+#: linux/verso/src/account_settings.rs:250
+msgid "The setting could not be saved: {error}"
+msgstr ""
+
+#: linux/verso/src/activity.rs:13
+msgid "Comments on the Photo"
+msgstr ""
+
+#: linux/verso/src/activity.rs:13
+#: linux/verso/src/album_page.rs:44
+msgid "Comments and Likes"
+msgstr ""
+
+#: linux/verso/src/activity.rs:16
+msgid "Add a comment"
+msgstr ""
+
+#: linux/verso/src/activity.rs:17
+msgid "Send"
+msgstr ""
+
+#: linux/verso/src/activity.rs:18
+#: linux/verso/src/activity.rs:122
+msgid "Like"
+msgstr ""
+
+#: linux/verso/src/activity.rs:19
+msgid "No Comments Yet"
+msgstr ""
+
+#: linux/verso/src/activity.rs:119
+msgid "Liked by {names}"
+msgstr ""
+
+#: linux/verso/src/activity.rs:122
+msgid "Unlike"
+msgstr ""
+
+#: linux/verso/src/activity.rs:133
+msgid "Delete the Comment"
+msgstr ""
+
+#: linux/verso/src/activity.rs:137
+msgid "Delete the Comment?"
+msgstr ""
+
+#: linux/verso/src/activity.rs:137
+msgid "It goes for everyone who sees the album."
+msgstr ""
+
+#: linux/verso/src/activity.rs:137
+#: linux/verso/src/albums_page.rs:736
+#: linux/verso/src/notifications.rs:412
+msgid "Delete"
+msgstr ""
+
+#: linux/verso/src/admin.rs:41
+msgid "Changing users and the server's settings stays in Immich's web app."
+msgstr ""
+
+#: linux/verso/src/admin.rs:42
+msgid "Open Administration in Immich"
+msgstr ""
+
+#: linux/verso/src/admin.rs:52
+#: linux/verso/src/preferences.rs:187
+#: linux/verso/src/preferences.rs:615
+msgid "Server"
+msgstr ""
+
+#: linux/verso/src/admin.rs:53
+msgid "Use by User"
+msgstr ""
+
+#: linux/verso/src/admin.rs:54
+msgid "Jobs"
+msgstr ""
+
+#: linux/verso/src/admin.rs:54
+msgid "Immich's background work. Run starts a queue on what is missing; Pause holds it."
+msgstr ""
+
+#: linux/verso/src/admin.rs:55
+msgid "External Libraries"
+msgstr ""
+
+#: linux/verso/src/admin.rs:56
+msgid "Users"
+msgstr ""
+
+#: linux/verso/src/admin.rs:80
+msgid "{used} of {size} used ({percent} %)"
+msgstr ""
+
+#: linux/verso/src/admin.rs:83
+#: linux/verso/src/window.rs:1510
+#: linux/verso/src/window.blp:248
+msgid "Library"
+msgstr ""
+
+#: linux/verso/src/admin.rs:83
+#: linux/verso/src/admin.rs:85
+msgid "{photos} photos, {videos} videos, {size}"
+msgstr ""
+
+#: linux/verso/src/admin.rs:87
+msgid "quota {size}"
+msgstr ""
+
+#: linux/verso/src/admin.rs:97
+msgid "Scan"
+msgstr ""
+
+#: linux/verso/src/admin.rs:104
+msgid "Scanning the library"
+msgstr ""
+
+#: linux/verso/src/admin.rs:113
+msgid "Admin"
+msgstr ""
+
+#: linux/verso/src/admin.rs:137
+msgid "{active} running, {waiting} waiting"
+msgstr ""
+
+#: linux/verso/src/admin.rs:139
+msgid "{failed} failed"
+msgstr ""
+
+#: linux/verso/src/admin.rs:142
+msgid "paused"
+msgstr ""
+
+#: linux/verso/src/admin.rs:160
+msgid "Run"
+msgstr ""
+
+#: linux/verso/src/admin.rs:161
+msgid "Resume"
+msgstr ""
+
+#: linux/verso/src/admin.rs:161
+#: linux/verso/src/memories.rs:299
+#: linux/verso/src/memories.rs:389
+#: linux/verso/src/slideshow.rs:64
+#: linux/verso/src/slideshow.rs:225
+msgid "Pause"
+msgstr ""
+
+#: linux/verso/src/album_page.rs:31
+#: linux/verso/src/links_page.rs:276
+msgid "Album"
+msgstr ""
+
+#: linux/verso/src/album_page.rs:31
+msgid "This Album Is Empty"
+msgstr ""
+
+#: linux/verso/src/album_page.rs:34
+#: linux/verso/src/album_page.rs:61
+#: linux/verso/src/links_page.rs:385
+#: linux/verso/src/pages.rs:123
+msgid "Add Photos…"
+msgstr ""
+
+#: linux/verso/src/album_page.rs:35
+msgid "Edit Album…"
+msgstr ""
+
+#: linux/verso/src/album_page.rs:36
+#: linux/verso/src/albums_page.rs:790
+msgid "Share…"
+msgstr ""
+
+#: linux/verso/src/album_page.rs:37
+msgid "Download Album as ZIP…"
+msgstr ""
+
+#: linux/verso/src/album_page.rs:40
+#: linux/verso/src/pages.rs:297
+#: linux/verso/src/search_page.rs:148
+msgid "Oldest First"
+msgstr ""
+
+#: linux/verso/src/album_page.rs:41
+#: linux/verso/src/pages.rs:297
+#: linux/verso/src/search_page.rs:148
+msgid "Newest First"
+msgstr ""
+
+#: linux/verso/src/album_page.rs:43
+msgid "Sort Photos"
+msgstr ""
+
+#: linux/verso/src/album_page.rs:45
+msgid "Show Comments…"
+msgstr ""
+
+#: linux/verso/src/album_page.rs:51
+msgid "Delete Album…"
+msgstr ""
+
+#: linux/verso/src/album_page.rs:52
+msgid "Leave Album…"
+msgstr ""
+
+#: linux/verso/src/album_page.rs:112
+msgid "Add Photos to the Album"
+msgstr ""
+
+#: linux/verso/src/album_page.rs:112
+#: linux/verso/src/links_page.rs:447
+#: linux/verso/src/sharing.rs:245
+#: linux/verso/src/window.rs:1239
+msgid "Add"
+msgstr ""
+
+#: linux/verso/src/album_page.rs:118
+msgid "Those photos are in the album already"
+msgstr ""
+
+#: linux/verso/src/album_page.rs:120
+msgid "Added {items} to the album"
+msgstr ""
+
+#: linux/verso/src/album_page.rs:166
+msgid "Comments and likes are on"
+msgstr ""
+
+#: linux/verso/src/album_page.rs:166
+msgid "Comments and likes are off"
+msgstr ""
+
+#: linux/verso/src/album_page.rs:273
+msgid "Add a description"
+msgstr ""
+
+#: linux/verso/src/album_page.rs:294
+#: linux/verso/src/albums_page.rs:844
+#: linux/verso/src/sharing.rs:186
+msgid "Owner"
+msgstr ""
+
+#: linux/verso/src/album_page.rs:295
+msgid "Can add photos"
+msgstr ""
+
+#: linux/verso/src/album_page.rs:296
+msgid "Can view"
+msgstr ""
+
+#: linux/verso/src/album_page.rs:302
+msgid "Share With People…"
+msgstr ""
+
+#: linux/verso/src/album_page.rs:377
+#: linux/verso/src/info.rs:120
+#: linux/verso/src/links_page.rs:595
+msgid "Description"
+msgstr ""
+
+#: linux/verso/src/album_page.rs:381
+msgid "Edit Album"
+msgstr ""
+
+#: linux/verso/src/album_page.rs:383
+#: linux/verso/src/crop.rs:121
+#: linux/verso/src/links_page.rs:645
+#: linux/verso/src/people_page.rs:227
+#: linux/verso/src/search_page.rs:470
+#: linux/verso/src/search_page.rs:742
+#: linux/verso/src/utility_pages.rs:259
+msgid "Save"
+msgstr ""
+
+#: linux/verso/src/album_page.rs:398
+msgid "Album changed"
+msgstr ""
+
+#: linux/verso/src/album_page.rs:411
+msgid "Download Album as ZIP"
+msgstr ""
+
+#: linux/verso/src/album_page.rs:411
+#: linux/verso/src/menu_actions.rs:174
+#: linux/verso/src/window.rs:1977
+msgid "Download"
+msgstr ""
+
+#: linux/verso/src/album_page.rs:415
+#: linux/verso/src/menu_actions.rs:178
+msgid "Downloading…"
+msgstr ""
+
+#: linux/verso/src/album_page.rs:435
+#: linux/verso/src/menu_actions.rs:182
+msgid "Downloaded {size}"
+msgstr ""
+
+#: linux/verso/src/album_page.rs:445
+msgid "Delete the Album?"
+msgstr ""
+
+#: linux/verso/src/album_page.rs:445
+msgid "The album goes; its photos and videos stay in your library."
+msgstr ""
+
+#: linux/verso/src/album_page.rs:445
+msgid "Delete Album"
+msgstr ""
+
+#: linux/verso/src/album_page.rs:451
+msgid "Album deleted"
+msgstr ""
+
+#: linux/verso/src/album_page.rs:463
+msgid "Leave the Album?"
+msgstr ""
+
+#: linux/verso/src/album_page.rs:463
+msgid "It is no longer shared with you; its owner keeps it."
+msgstr ""
+
+#: linux/verso/src/album_page.rs:463
+msgid "Leave Album"
+msgstr ""
+
+#: linux/verso/src/album_page.rs:470
+msgid "You left the album"
+msgstr ""
+
+#: linux/verso/src/albums_page.rs:57
+#: linux/verso/src/albums_page.rs:62
+#: linux/verso/src/dialogs.rs:96
+#: linux/verso/src/window.rs:1797
+msgid "New Album"
+msgstr ""
+
+#: linux/verso/src/albums_page.rs:60
+#: linux/verso/src/dialogs.rs:61
+msgid "New Album…"
+msgstr ""
+
+#: linux/verso/src/albums_page.rs:61
+msgid "New Smart Album…"
+msgstr ""
+
+#: linux/verso/src/albums_page.rs:66
+#: linux/verso/src/window.rs:2244
+msgid "All Albums"
+msgstr ""
+
+#: linux/verso/src/albums_page.rs:66
+#: linux/verso/src/albums_page.rs:333
+#: linux/verso/src/window.rs:2344
+msgid "My Albums"
+msgstr ""
+
+#: linux/verso/src/albums_page.rs:66
+#: linux/verso/src/window.rs:2345
+msgid "Shared Albums"
+msgstr ""
+
+#: linux/verso/src/albums_page.rs:70
+#: linux/verso/src/folders_page.rs:304
+#: linux/verso/src/links_page.rs:65
+#: linux/verso/src/pages.rs:362
+#: linux/verso/src/people_page.rs:44
+#: linux/verso/src/utility_pages.rs:463
+msgid "View Options"
+msgstr ""
+
+#: linux/verso/src/albums_page.rs:75
+#: linux/verso/src/albums_page.rs:251
+msgid "No Albums"
+msgstr ""
+
+#: linux/verso/src/albums_page.rs:82
+#: linux/verso/src/albums_page.rs:291
+#: linux/verso/src/welcome.rs:418
+#: linux/verso-desktop/src/preferences.rs:263
+msgid "Smart Albums"
+msgstr ""
+
+#: linux/verso/src/albums_page.rs:251
+msgid "No Matching Albums"
+msgstr ""
+
+#: linux/verso/src/albums_page.rs:253
+msgid "Show All Albums"
+msgstr ""
+
+#: linux/verso/src/albums_page.rs:292
+#: linux/verso/src/albums_page.rs:339
+msgid "1 album"
+msgstr ""
+
+#: linux/verso/src/albums_page.rs:292
+#: linux/verso/src/albums_page.rs:339
+msgid "{count} albums"
+msgstr ""
+
+#: linux/verso/src/albums_page.rs:332
+msgid "Unknown Year"
+msgstr ""
+
+#: linux/verso/src/albums_page.rs:382
+#: linux/verso/src/window.rs:2267
+msgid "Title"
+msgstr ""
+
+#: linux/verso/src/albums_page.rs:383
+msgid "Items"
+msgstr ""
+
+#: linux/verso/src/albums_page.rs:384
+#: linux/verso/src/window.rs:2269
+msgid "Date Modified"
+msgstr ""
+
+#: linux/verso/src/albums_page.rs:385
+#: linux/verso/src/window.rs:2270
+msgid "Date Created"
+msgstr ""
+
+#: linux/verso/src/albums_page.rs:386
+#: linux/verso/src/window.rs:2271
+msgid "Most Recent Photo"
+msgstr ""
+
+#: linux/verso/src/albums_page.rs:387
+#: linux/verso/src/window.rs:2272
+msgid "Oldest Photo"
+msgstr ""
+
+#: linux/verso/src/albums_page.rs:595
+msgid "{reach}: {address}. Click to copy the link."
+msgstr ""
+
+#: linux/verso/src/albums_page.rs:596
+msgid "{reach} through {count} links. Click to copy the first."
+msgstr ""
+
+#: linux/verso/src/albums_page.rs:605
+#: linux/verso/src/albums_page.rs:822
+#: linux/verso/src/collections.rs:260
+#: linux/verso/src/links_page.rs:173
+#: linux/verso/src/links_page.rs:481
+#: linux/verso/src/sharing.rs:302
+#: linux/verso/src/window.rs:2098
+#: linux/verso/src/window.rs:2105
+msgid "Link copied"
+msgstr ""
+
+#: linux/verso/src/albums_page.rs:647
+#: linux/verso/src/search_page.rs:78
+msgid "Smart Album"
+msgstr ""
+
+#: linux/verso/src/albums_page.rs:676
+#: linux/verso/src/albums_page.rs:787
+#: linux/verso/src/folders_page.rs:511
+#: linux/verso/src/pages.rs:187
+msgid "Open"
+msgstr ""
+
+#: linux/verso/src/albums_page.rs:676
+#: linux/verso/src/albums_page.rs:751
+msgid "Edit Smart Album…"
+msgstr ""
+
+#: linux/verso/src/albums_page.rs:676
+#: linux/verso/src/albums_page.rs:752
+msgid "Delete Smart Album…"
+msgstr ""
+
+#: linux/verso/src/albums_page.rs:735
+msgid "Delete “{name}”?"
+msgstr ""
+
+#: linux/verso/src/albums_page.rs:736
+msgid "The smart album goes from this computer. The photos it shows stay in your library."
+msgstr ""
+
+#: linux/verso/src/albums_page.rs:749
+msgid "No Photos Match"
+msgstr ""
+
+#: linux/verso/src/albums_page.rs:792
+#: linux/verso/src/links_page.rs:325
+#: linux/verso/src/links_page.rs:389
+#: linux/verso/src/links_page.rs:544
+#: linux/verso/src/sharing.rs:297
+msgid "Copy Link"
+msgstr ""
+
+#: linux/verso/src/albums_page.rs:793
+#: linux/verso/src/links_page.rs:328
+#: linux/verso/src/links_page.rs:390
+#: linux/verso/src/links_page.rs:545
+#: linux/verso/src/links_page.rs:762
+#: linux/verso/src/sharing.rs:306
+msgid "Open Link"
+msgstr ""
+
+#: linux/verso/src/albums_page.rs:817
+msgid "None of its links works any more"
+msgstr ""
+
+#: linux/verso/src/albums_page.rs:838
+msgid "View"
+msgstr ""
+
+#: linux/verso/src/albums_page.rs:838
+msgid "Covers"
+msgstr ""
+
+#: linux/verso/src/albums_page.rs:838
+msgid "List"
+msgstr ""
+
+#: linux/verso/src/albums_page.rs:840
+msgid "No Grouping"
+msgstr ""
+
+#: linux/verso/src/albums_page.rs:842
+msgid "Year"
+msgstr ""
+
+#: linux/verso/src/albums_page.rs:845
+msgid "Group By"
+msgstr ""
+
+#: linux/verso/src/albums_page.rs:847
+msgid "Group Order"
+msgstr ""
+
+#: linux/verso/src/albums_page.rs:847
+#: linux/verso/src/albums_page.rs:856
+msgid "Ascending"
+msgstr ""
+
+#: linux/verso/src/albums_page.rs:847
+#: linux/verso/src/albums_page.rs:856
+msgid "Descending"
+msgstr ""
+
+#: linux/verso/src/albums_page.rs:849
+msgid "Expand All Groups"
+msgstr ""
+
+#: linux/verso/src/albums_page.rs:850
+msgid "Collapse All Groups"
+msgstr ""
+
+#: linux/verso/src/albums_page.rs:855
+#: linux/verso/src/pages.rs:294
+#: linux/verso/src/utility_pages.rs:462
+#: linux/verso/src/window.rs:2255
+msgid "Sort By"
+msgstr ""
+
+#: linux/verso/src/albums_page.rs:856
+msgid "Album Order"
+msgstr ""
+
+#: linux/verso/src/cards.rs:133
+msgid "Smaller"
+msgstr ""
+
+#: linux/verso/src/cards.rs:134
+msgid "Bigger"
+msgstr ""
+
+#: linux/verso/src/cards.rs:347
+msgid "{list} and {last}"
+msgstr ""
+
+#: linux/verso/src/collections.rs:191
+#: linux/verso/src/collections.rs:202
+#: linux/verso/src/search_page.rs:141
+#: linux/verso/src/search_page.rs:141
+#: linux/verso/src/search_page.rs:200
+#: linux/verso/src/search_page.rs:742
+#: linux/verso/src/window.blp:218
+msgid "Search"
+msgstr ""
+
+#: linux/verso/src/collections.rs:289
+msgid "Merge With"
+msgstr ""
+
+#: linux/verso/src/collections.rs:289
+#: linux/verso/src/faces.rs:210
+#: linux/verso/src/utility_pages.rs:424
+msgid "Search people"
+msgstr ""
+
+#: linux/verso/src/collections.rs:291
+msgid "“{from}” becomes part of “{into}”: their faces and photos join, and “{from}” goes."
+msgstr ""
+
+#: linux/verso/src/collections.rs:293
+msgid "Merge the People?"
+msgstr ""
+
+#: linux/verso/src/collections.rs:293
+msgid "Merge"
+msgstr ""
+
+#: linux/verso/src/collections.rs:299
+msgid "Merged"
+msgstr ""
+
+#: linux/verso/src/collections.rs:314
+#: linux/verso/src/collections.rs:320
+#: linux/verso/src/collections.rs:410
+msgid "Locked Folder"
+msgstr ""
+
+#: linux/verso/src/collections.rs:315
+msgid "_Unlock…"
+msgstr ""
+
+#: linux/verso/src/collections.rs:323
+msgid "The Locked Folder opens only with a sign-in by password or single sign-on."
+msgstr ""
+
+#: linux/verso/src/collections.rs:332
+msgid "Its photos and videos stay out of the library, albums and searches. Set a PIN code to use it."
+msgstr ""
+
+#: linux/verso/src/collections.rs:333
+msgid "_Set Up…"
+msgstr ""
+
+#: linux/verso/src/collections.rs:343
+msgid "Its photos and videos stay out of the library, albums and searches. Unlock it with your PIN code."
+msgstr ""
+
+#: linux/verso/src/collections.rs:388
+msgid "That PIN code did not unlock the Locked Folder"
+msgstr ""
+
+#: linux/verso/src/collections.rs:410
+msgid "The Locked Folder Is Empty"
+msgstr ""
+
+#: linux/verso/src/collections.rs:412
+msgid "Lock"
+msgstr ""
+
+#: linux/verso/src/connectivity.rs:188
+msgid "{host}'s certificate is not trusted, so Verso does not connect to it."
+msgstr ""
+
+#: linux/verso/src/connectivity.rs:189
+msgid "Check Certificate…"
+msgstr ""
+
+#: linux/verso/src/connectivity.rs:191
+msgid "{host} is not reachable. Verso keeps trying."
+msgstr ""
+
+#: linux/verso/src/connectivity.rs:192
+msgid "Try Now"
+msgstr ""
+
+#: linux/verso/src/connectivity.rs:242
+msgid "Not possible while {host} is not reachable"
+msgstr ""
+
+#: linux/verso/src/crop.rs:46
+msgid "Only your own still photos can be cropped here"
+msgstr ""
+
+#: linux/verso/src/crop.rs:76
+msgid "The photo, with the crop drawn on it"
+msgstr ""
+
+#: linux/verso/src/crop.rs:114
+msgid "Drag a rectangle on the unedited photo. Its turns and mirrors stay as they are."
+msgstr ""
+
+#: linux/verso/src/crop.rs:119
+msgid "Reset Crop"
+msgstr ""
+
+#: linux/verso/src/crop.rs:134
+msgid "Crop"
+msgstr ""
+
+#: linux/verso/src/crosslink.rs:55
+msgid "Another App…"
+msgstr ""
+
+#: linux/verso/src/crosslink.rs:67
+#: linux/verso/src/pages.rs:194
+#: linux/verso/src/people_page.rs:171
+msgid "Show In"
+msgstr ""
+
+#. The name of an action in Finder's menu for a photo or folder in Verso Drive, in the Finder.
+#: linux/verso/src/crosslink.rs:70
+#: linux/verso/src/pages.rs:195
+#: linux/verso/src/people_page.rs:172
+#: linux/files-extension/verso-nautilus.c:276
+#: linux/files-extension/verso-nautilus.py:203
+#: mac/Verso/Config/VersoDrive-Info.plist (NSExtensionFileProviderActionName)
+msgid "Copy Immich Link"
+msgstr "Sao chép liên kết Immich"
+
+#: linux/verso/src/crosslink.rs:77
+msgid "No app could be asked to show it."
+msgstr ""
+
+#: linux/verso/src/crosslink.rs:95
+msgid "No app could be asked to show it: {error}"
+msgstr ""
+
+#: linux/verso/src/crosslink.rs:110
+msgid "That app is no longer there."
+msgstr ""
+
+#: linux/verso/src/crosslink.rs:114
+msgid "{app} could not be opened: {error}"
+msgstr ""
+
+#: linux/verso/src/dialogs.rs:58
+msgid "Add to Album"
+msgstr ""
+
+#: linux/verso/src/dialogs.rs:59
+#: linux/verso/src/links_page.rs:161
+msgid "Search albums"
+msgstr ""
+
+#: linux/verso/src/dialogs.rs:96
+#: linux/verso/src/menu_actions.rs:52
+#: linux/verso/src/preferences.rs:790
+#: linux/verso/src/utility_pages.rs:141
+#: linux/verso/src/window.rs:1797
+msgid "Create"
+msgstr ""
+
+#: linux/verso/src/dialogs.rs:158
+msgid "Unlock the Locked Folder"
+msgstr ""
+
+#: linux/verso/src/dialogs.rs:158
+msgid "Enter your PIN code."
+msgstr ""
+
+#: linux/verso/src/dialogs.rs:159
+msgid "PIN Code"
+msgstr ""
+
+#: linux/verso/src/dialogs.rs:163
+msgid "Unlock"
+msgstr ""
+
+#: linux/verso/src/dialogs.rs:191
+msgid "Set Up Locked Folder"
+msgstr ""
+
+#: linux/verso/src/dialogs.rs:191
+msgid "Choose a six-digit PIN code. It unlocks the Locked Folder here and in Immich's other apps."
+msgstr ""
+
+#: linux/verso/src/dialogs.rs:192
+msgid "Six-Digit PIN"
+msgstr ""
+
+#: linux/verso/src/dialogs.rs:193
+msgid "Confirm PIN"
+msgstr ""
+
+#: linux/verso/src/dialogs.rs:198
+msgid "Set PIN and Unlock"
+msgstr ""
+
+#: linux/verso/src/drive_preferences.rs:191
+msgid "{picture}, {paper}, {lens}"
+msgstr "{picture}, {paper}, {lens}"
+
+#: linux/verso/src/drive_preferences.rs:193
+#: linux/verso/src/drive_preferences.rs:220
+msgid "Night"
+msgstr "Đêm"
+
+#: linux/verso/src/drive_preferences.rs:193
+#: linux/verso/src/drive_preferences.rs:220
+msgid "Day"
+msgstr "Ngày"
+
+#: linux/verso/src/drive_preferences.rs:194
+#: linux/verso/src/drive_preferences.rs:223
+msgid "Graphite"
+msgstr "Than chì"
+
+#: linux/verso/src/drive_preferences.rs:194
+#: linux/verso/src/utility_pages.rs:251
+#: linux/verso-desktop/src/preferences.rs:258
+#: linux/verso/src/drive_preferences.rs:223
+msgid "Colour"
+msgstr "Màu"
+
+#: linux/verso/src/drive_preferences.rs:221
+#: shared/verso-core/src/settings.rs:251
+msgid "Paper"
+msgstr "Giấy"
+
+#: linux/verso/src/drive_preferences.rs:224
+#: linux/verso/src/info.rs:72
+#: linux/verso/src/search_page.rs:644
+msgid "Lens"
+msgstr "Ống kính"
+
+#: linux/verso/src/drive_preferences.rs:339
+#: linux/verso/src/drive_preferences.rs:343
+msgid "Choose a Folder"
+msgstr "Chọn thư mục"
+
+#: linux/verso/src/drive_preferences.rs:374
+msgid "Learn More"
+msgstr "Tìm hiểu thêm"
+
+#: linux/verso/src/drive_preferences.rs:409
+msgid "Not found"
+msgstr "Không tìm thấy"
+
+#: linux/verso/src/drive_preferences.rs:410
+#: linux/verso/src/preferences.rs:672
+msgid "Forget"
+msgstr "Quên"
+
+#: linux/verso/src/drive_preferences.rs:437
+msgid "No other app that takes part is installed."
+msgstr "Không có ứng dụng tham gia nào khác được cài đặt."
+
+#: linux/verso/src/drive_preferences.rs:438
+msgid "Find Apps That Take Part"
+msgstr "Tìm ứng dụng tham gia"
+
+#: linux/verso/src/edit.rs:24
+msgid "Adjust Date and Time"
+msgstr ""
+
+#: linux/verso/src/edit.rs:27
+msgid "Shift"
+msgstr ""
+
+#: linux/verso/src/edit.rs:28
+msgid "Set To"
+msgstr ""
+
+#: linux/verso/src/edit.rs:37
+msgid "Earlier"
+msgstr ""
+
+#: linux/verso/src/edit.rs:38
+msgid "Later"
+msgstr ""
+
+#: linux/verso/src/edit.rs:40
+msgid "Direction"
+msgstr ""
+
+#: linux/verso/src/edit.rs:48
+#: linux/verso/src/pages.rs:436
+msgid "Years"
+msgstr ""
+
+#: linux/verso/src/edit.rs:49
+#: linux/verso/src/pages.rs:436
+msgid "Months"
+msgstr ""
+
+#: linux/verso/src/edit.rs:50
+msgid "Days"
+msgstr ""
+
+#: linux/verso/src/edit.rs:51
+msgid "Hours"
+msgstr ""
+
+#: linux/verso/src/edit.rs:52
+msgid "Minutes"
+msgstr ""
+
+#: linux/verso/src/edit.rs:53
+msgid "Seconds"
+msgstr ""
+
+#: linux/verso/src/edit.rs:61
+msgid "Date and Time, as 2024-03-15 14:32"
+msgstr ""
+
+#: linux/verso/src/edit.rs:67
+msgid "The Photo"
+msgstr ""
+
+#: linux/verso/src/edit.rs:67
+msgid "The First Photo"
+msgstr ""
+
+#: linux/verso/src/edit.rs:71
+msgid "_Adjust"
+msgstr ""
+
+#: linux/verso/src/edit.rs:105
+msgid "On the clock where the photo was taken."
+msgstr ""
+
+#: linux/verso/src/edit.rs:106
+msgid "Each of the {count} photos moves by the same amount, on the clock where it was taken."
+msgstr ""
+
+#: linux/verso/src/edit.rs:107
+msgid "Each of the {count} photos gets this date and time, on the clock where it was taken."
+msgstr ""
+
+#: linux/verso/src/edit.rs:117
+#: linux/verso-desktop/src/dates.rs:113
+msgid "That date is beyond the calendar"
+msgstr ""
+
+#: linux/verso/src/edit.rs:147
+msgid "Date changed"
+msgstr ""
+
+#: linux/verso/src/edit.rs:147
+msgid "Changed the date of {count} photos"
+msgstr ""
+
+#: linux/verso/src/edit.rs:149
+msgid "Changed {changed}; {failed} could not be changed: {message}"
+msgstr ""
+
+#: linux/verso/src/edit.rs:163
+#: linux/verso/src/info.rs:91
+msgid "Set the Place"
+msgstr ""
+
+#: linux/verso/src/edit.rs:164
+msgid "Search for a place"
+msgstr ""
+
+#: linux/verso/src/edit.rs:171
+msgid "_Set"
+msgstr ""
+
+#: linux/verso/src/edit.rs:172
+msgid "Search for a place, or click on the map."
+msgstr ""
+
+#: linux/verso/src/edit.rs:246
+msgid "Place changed"
+msgstr ""
+
+#: linux/verso/src/edit.rs:253
+msgid "_Cancel"
+msgstr ""
+
+#: linux/verso/src/explore.rs:61
+#: linux/verso/src/explore.rs:196
+msgid "No Places"
+msgstr ""
+
+#: linux/verso/src/explore.rs:66
+msgid "Cities"
+msgstr ""
+
+#: linux/verso/src/explore.rs:67
+msgid "Countries"
+msgstr ""
+
+#: linux/verso/src/explore.rs:155
+msgid "Unknown Country"
+msgstr ""
+
+#: linux/verso/src/explore.rs:159
+msgid "1 place"
+msgstr ""
+
+#: linux/verso/src/explore.rs:159
+msgid "{count} places"
+msgstr ""
+
+#: linux/verso/src/explore.rs:163
+#: linux/verso/src/notifications.rs:364
+msgid "{count} more"
+msgstr ""
+
+#: linux/verso/src/explore.rs:232
+msgid "Large Files"
+msgstr ""
+
+#: linux/verso/src/explore.rs:232
+msgid "No Large Files"
+msgstr ""
+
+#: linux/verso/src/explore.rs:239
+msgid "Assign Location"
+msgstr ""
+
+#: linux/verso/src/explore.rs:239
+#: linux/verso/src/explore.rs:255
+msgid "All Items Have a Location"
+msgstr ""
+
+#: linux/verso/src/explore.rs:241
+msgid "Without Location"
+msgstr ""
+
+#: linux/verso/src/explore.rs:242
+#: linux/verso/src/pages.rs:288
+msgid "All Items"
+msgstr ""
+
+#: linux/verso/src/explore.rs:244
+#: linux/verso/src/info.rs:99
+#: linux/verso/src/info.rs:111
+#: linux/verso/src/search_page.rs:636
+#: linux/verso-desktop/src/preferences.rs:61
+#: linux/verso-desktop/src/preferences.rs:61
+#: linux/verso-desktop/src/preferences.rs:61
+msgid "Location"
+msgstr "Vị trí"
+
+#: linux/verso/src/explore.rs:255
+#: linux/verso/src/pages.rs:104
+msgid "No Photos"
+msgstr ""
+
+#: linux/verso/src/explore.rs:260
+msgid "Assign Location…"
+msgstr ""
+
+#: linux/verso/src/explore.rs:260
+msgid "Set the place of the photos selected"
+msgstr ""
+
+#: linux/verso/src/faces.rs:82
+#: linux/verso/src/faces.rs:128
+msgid "Unassigned Face"
+msgstr ""
+
+#: linux/verso/src/faces.rs:93
+msgid "Faces in This Photo"
+msgstr ""
+
+#: linux/verso/src/faces.rs:119
+msgid "No faces found."
+msgstr ""
+
+#: linux/verso/src/faces.rs:122
+msgid "Face boxes are unavailable for edited photos."
+msgstr ""
+
+#: linux/verso/src/faces.rs:132
+msgid "Assign…"
+msgstr ""
+
+#: linux/verso/src/faces.rs:134
+#: linux/verso/src/people_page.rs:250
+msgid "Use as Face Photo"
+msgstr ""
+
+#: linux/verso/src/faces.rs:135
+msgid "Remove Face…"
+msgstr ""
+
+#: linux/verso/src/faces.rs:170
+msgid "Face photo changed"
+msgstr ""
+
+#: linux/verso/src/faces.rs:180
+msgid "Remove the Face?"
+msgstr ""
+
+#: linux/verso/src/faces.rs:180
+msgid "The face leaves the photo; the photo stays."
+msgstr ""
+
+#: linux/verso/src/faces.rs:180
+msgid "Remove Face"
+msgstr ""
+
+#: linux/verso/src/faces.rs:208
+msgid "New Person…"
+msgstr ""
+
+#: linux/verso/src/faces.rs:210
+msgid "Assign Face"
+msgstr ""
+
+#: linux/verso/src/faces.rs:217
+msgid "New Person"
+msgstr ""
+
+#: linux/verso/src/faces.rs:217
+msgid "Assign"
+msgstr ""
+
+#: linux/verso/src/folders_page.rs:293
+msgid "No Folders"
+msgstr ""
+
+#: linux/verso/src/folders_page.rs:300
+msgid "Name A to Z"
+msgstr ""
+
+#: linux/verso/src/folders_page.rs:300
+msgid "Name Z to A"
+msgstr ""
+
+#: linux/verso/src/folders_page.rs:303
+#: linux/verso/src/pages.rs:297
+#: linux/verso/src/search_page.rs:89
+#: linux/verso/src/search_page.rs:151
+msgid "Order"
+msgstr ""
+
+#: linux/verso/src/folders_page.rs:367
+msgid "The first {count} of {total} folders"
+msgstr ""
+
+#: linux/verso/src/folders_page.rs:373
+msgid "Photos in This Folder"
+msgstr ""
+
+#: linux/verso/src/folders_page.rs:398
+#: linux/verso/src/search_page.rs:174
+#: linux/verso/src/search_page.rs:182
+#: linux/verso/src/welcome.rs:444
+#: linux/verso-desktop/src/preferences.rs:104
+msgid "Folders"
+msgstr "Thư mục"
+
+#: linux/verso/src/folders_page.rs:401
+msgid "The folders on the server that hold your originals, as Immich's folder view shows them."
+msgstr ""
+
+#: linux/verso/src/folders_page.rs:451
+msgid "Holds Folders"
+msgstr ""
+
+#: linux/verso/src/folders_page.rs:516
+msgid "Use Automatic Cover"
+msgstr ""
+
+#: linux/verso/src/folders_page.rs:581
+msgid "1 folder"
+msgstr ""
+
+#: linux/verso/src/folders_page.rs:582
+msgid "{count} folders"
+msgstr ""
+
+#: linux/verso/src/grid.rs:193
+msgid "Try Again"
+msgstr ""
+
+#: linux/verso/src/grid.rs:194
+msgid "Could Not Load"
+msgstr ""
+
+#: linux/verso/src/grid.rs:1718
+msgid "GPS"
+msgstr ""
+
+#: linux/verso/src/grid.rs:1719
+msgid "No GPS"
+msgstr ""
+
+#: linux/verso/src/imports.rs:78
+#: linux/verso/src/window.rs:2122
+msgid "Import"
+msgstr ""
+
+#: linux/verso/src/imports.rs:79
+msgid "Import…"
+msgstr ""
+
+#: linux/verso/src/imports.rs:80
+msgid "Folders…"
+msgstr ""
+
+#: linux/verso/src/imports.rs:88
+msgid "Choose files or folders, or drop them onto the window. Dropped on an album, in the sidebar, on its card or on its page, they join the album too."
+msgstr ""
+
+#: linux/verso/src/imports.rs:92
+msgid "Cancel All"
+msgstr ""
+
+#: linux/verso/src/imports.rs:93
+msgid "Retry Failed"
+msgstr ""
+
+#: linux/verso/src/imports.rs:94
+msgid "Clear"
+msgstr ""
+
+#: linux/verso/src/imports.rs:128
+msgid "Show Each File"
+msgstr ""
+
+#: linux/verso/src/imports.rs:149
+msgid "Retry"
+msgstr ""
+
+#: linux/verso/src/imports.rs:258
+msgid "No files were found in the selected folders."
+msgstr ""
+
+#: linux/verso/src/imports.rs:400
+msgid "They could not be added to the album: {error}"
+msgstr ""
+
+#: linux/verso/src/imports.rs:479
+#: linux/verso/src/links_page.rs:762
+msgid "Close"
+msgstr ""
+
+#: linux/verso/src/imports.rs:483
+#: linux/verso-desktop/src/uploads.rs:318
+msgid "Looking for files…"
+msgstr ""
+
+#: linux/verso/src/imports.rs:486
+msgid "{count} files Immich does not take were left out"
+msgstr ""
+
+#: linux/verso/src/imports.rs:489
+#: linux/verso-desktop/src/uploads.rs:351
+msgid "{count} could not be read"
+msgstr ""
+
+#: linux/verso/src/info.rs:41
+msgid "Taken"
+msgstr ""
+
+#: linux/verso/src/info.rs:42
+msgid "Change the Date"
+msgstr ""
+
+#: linux/verso/src/info.rs:52
+msgid "File"
+msgstr ""
+
+#: linux/verso/src/info.rs:64
+msgid "Size"
+msgstr ""
+
+#: linux/verso/src/info.rs:69
+#: linux/verso/src/search_page.rs:637
+msgid "Camera"
+msgstr ""
+
+#: linux/verso/src/info.rs:88
+msgid "Exposure"
+msgstr ""
+
+#: linux/verso/src/info.rs:99
+msgid "On the map"
+msgstr ""
+
+#: linux/verso/src/info.rs:100
+msgid "Show on a Map"
+msgstr ""
+
+#: linux/verso/src/info.rs:111
+msgid "None"
+msgstr ""
+
+#: linux/verso/src/info.rs:133
+#: linux/verso/src/search_page.rs:725
+msgid "Rating"
+msgstr ""
+
+#: linux/verso/src/info.rs:138
+#: linux/verso/src/search_page.rs:724
+msgid "{count} Stars"
+msgstr ""
+
+#: linux/verso/src/info.rs:166
+msgid "Place"
+msgstr ""
+
+#: linux/verso/src/info.rs:220
+#: linux/verso/src/pages.rs:247
+#: linux/verso/src/utility_pages.rs:105
+#: linux/verso/src/welcome.rs:445
+msgid "Tags"
+msgstr ""
+
+#: linux/verso/src/info.rs:267
+#: linux/verso/src/info.rs:282
+msgid "No Selection"
+msgstr ""
+
+#: linux/verso/src/info.rs:288
+#: linux/verso/src/pages.rs:658
+#: linux/verso/src/pages.rs:668
+#: linux/verso/src/photo_picker.rs:44
+msgid "{count} Selected"
+msgstr ""
+
+#: linux/verso/src/info.rs:288
+msgid "Select one photo to see its details."
+msgstr ""
+
+#: linux/verso/src/info.rs:338
+msgid "Couldn't Load Info"
+msgstr ""
+
+#: linux/verso/src/links_page.rs:35
+msgid "Shared Links"
+msgstr ""
+
+#: linux/verso/src/links_page.rs:35
+msgid "No Shared Links"
+msgstr ""
+
+#: linux/verso/src/links_page.rs:45
+msgid "No public links. Select photos or choose an album to make one."
+msgstr ""
+
+#: linux/verso/src/links_page.rs:46
+msgid "Show All Links"
+msgstr ""
+
+#: linux/verso/src/links_page.rs:47
+msgid "No Matching Links"
+msgstr ""
+
+#: linux/verso/src/links_page.rs:47
+msgid "No links match the View Options."
+msgstr ""
+
+#: linux/verso/src/links_page.rs:49
+msgid "Share Album…"
+msgstr ""
+
+#: linux/verso/src/links_page.rs:55
+msgid "All Links"
+msgstr ""
+
+#: linux/verso/src/links_page.rs:56
+msgid "Album Links"
+msgstr ""
+
+#: linux/verso/src/links_page.rs:57
+msgid "Individual Shares"
+msgstr ""
+
+#: linux/verso/src/links_page.rs:61
+#: linux/verso/src/pages.rs:288
+#: linux/verso/src/window.rs:2254
+msgid "Show"
+msgstr ""
+
+#: linux/verso/src/links_page.rs:63
+msgid "Hide Expired Links"
+msgstr ""
+
+#: linux/verso/src/links_page.rs:67
+#: linux/verso/src/pages.rs:344
+msgid "Refresh"
+msgstr ""
+
+#: linux/verso/src/links_page.rs:158
+msgid "You have no albums of your own to share"
+msgstr ""
+
+#: linux/verso/src/links_page.rs:161
+#: linux/verso/src/sharing.rs:82
+msgid "Share Album"
+msgstr ""
+
+#: linux/verso/src/links_page.rs:195
+msgid "Delete the Public Link?"
+msgstr ""
+
+#: linux/verso/src/links_page.rs:195
+#: linux/verso/src/links_page.rs:498
+#: linux/verso/src/sharing.rs:327
+msgid "Anyone with this link loses access. The photos stay in your library."
+msgstr ""
+
+#: linux/verso/src/links_page.rs:195
+#: linux/verso/src/links_page.rs:498
+#: linux/verso/src/sharing.rs:327
+msgid "Delete Link"
+msgstr ""
+
+#: linux/verso/src/links_page.rs:232
+#: linux/verso/src/links_page.rs:284
+#: linux/verso/src/links_page.rs:581
+msgid "Expired"
+msgstr ""
+
+#: linux/verso/src/links_page.rs:235
+msgid "Expires {date} at {time}"
+msgstr ""
+
+#: linux/verso/src/links_page.rs:237
+msgid "Never Expires"
+msgstr ""
+
+#: linux/verso/src/links_page.rs:259
+msgid "Open the Album"
+msgstr ""
+
+#: linux/verso/src/links_page.rs:268
+msgid "Open the Link's Photos"
+msgstr ""
+
+#: linux/verso/src/links_page.rs:275
+#: linux/verso/src/links_page.rs:350
+msgid "Album · {items}"
+msgstr ""
+
+#: linux/verso/src/links_page.rs:280
+msgid "Anyone with the link and its password"
+msgstr ""
+
+#: linux/verso/src/links_page.rs:280
+msgid "Anyone with the link"
+msgstr ""
+
+#: linux/verso/src/links_page.rs:291
+msgid "Today"
+msgstr ""
+
+#: linux/verso/src/links_page.rs:292
+msgid "1 day"
+msgstr ""
+
+#: linux/verso/src/links_page.rs:293
+msgid "{count} days"
+msgstr ""
+
+#: linux/verso/src/links_page.rs:302
+#: linux/verso/src/links_page.rs:565
+msgid "download"
+msgstr ""
+
+#: linux/verso/src/links_page.rs:302
+#: linux/verso/src/links_page.rs:565
+msgid "add photos"
+msgstr ""
+
+#: linux/verso/src/links_page.rs:302
+#: linux/verso/src/links_page.rs:565
+msgid "see the photos' details"
+msgstr ""
+
+#: linux/verso/src/links_page.rs:309
+#: linux/verso/src/links_page.rs:571
+msgid "Visitors may {things}"
+msgstr ""
+
+#: linux/verso/src/links_page.rs:329
+#: linux/verso/src/links_page.rs:548
+msgid "Edit"
+msgstr ""
+
+#: linux/verso/src/links_page.rs:331
+#: linux/verso/src/links_page.rs:393
+#: linux/verso/src/sharing.rs:323
+msgid "Delete Link…"
+msgstr ""
+
+#: linux/verso/src/links_page.rs:386
+#: linux/verso/src/sharing.rs:315
+msgid "Edit Link…"
+msgstr ""
+
+#: linux/verso/src/links_page.rs:401
+msgid "No Photos in This Link"
+msgstr ""
+
+#: linux/verso/src/links_page.rs:447
+msgid "Add Photos to the Link"
+msgstr ""
+
+#: linux/verso/src/links_page.rs:454
+msgid "Added {items} to the link"
+msgstr ""
+
+#: linux/verso/src/links_page.rs:498
+#: linux/verso/src/sharing.rs:327
+msgid "Delete the Link?"
+msgstr ""
+
+#: linux/verso/src/links_page.rs:547
+msgid "Add Photos"
+msgstr ""
+
+#: linux/verso/src/links_page.rs:580
+msgid "No one can open it any more"
+msgstr ""
+
+#: linux/verso/src/links_page.rs:596
+msgid "Custom URL Slug"
+msgstr ""
+
+#: linux/verso/src/links_page.rs:602
+msgid "Keep the Current Password"
+msgstr ""
+
+#: linux/verso/src/links_page.rs:603
+msgid "Password (Empty for None)"
+msgstr ""
+
+#: linux/verso/src/links_page.rs:613
+msgid "Expires"
+msgstr ""
+
+#: linux/verso/src/links_page.rs:620
+msgid "Last Day"
+msgstr ""
+
+#: linux/verso/src/links_page.rs:620
+msgid "The link works until the end of this day."
+msgstr ""
+
+#: linux/verso/src/links_page.rs:626
+msgid "Show Metadata"
+msgstr ""
+
+#: linux/verso/src/links_page.rs:626
+msgid "Camera details and places"
+msgstr ""
+
+#: linux/verso/src/links_page.rs:627
+msgid "Allow Download"
+msgstr ""
+
+#: linux/verso/src/links_page.rs:628
+msgid "Allow Upload"
+msgstr ""
+
+#: linux/verso/src/links_page.rs:628
+msgid "Visitors can upload photos to your account."
+msgstr ""
+
+#: linux/verso/src/links_page.rs:636
+msgid "Visitors"
+msgstr ""
+
+#: linux/verso/src/links_page.rs:645
+msgid "Create Link"
+msgstr ""
+
+#: linux/verso/src/links_page.rs:652
+msgid "Edit Public Link"
+msgstr ""
+
+#: linux/verso/src/links_page.rs:652
+msgid "Create Public Link"
+msgstr ""
+
+#: linux/verso/src/links_page.rs:710
+msgid "Link saved"
+msgstr ""
+
+#: linux/verso/src/links_page.rs:761
+msgid "Public Link Made"
+msgstr ""
+
+#: linux/verso/src/links_page.rs:761
+msgid ""
+"Anyone with this link can open it, and it is copied:\n"
+"{address}"
+msgstr ""
+
+#: linux/verso/src/links_page.rs:784
+msgid "No links to chosen photos yet: make one with Create Public Link…"
+msgstr ""
+
+#: linux/verso/src/links_page.rs:787
+msgid "Add to Public Link"
+msgstr ""
+
+#: linux/verso/src/links_page.rs:787
+msgid "Search links"
+msgstr ""
+
+#: linux/verso/src/links_page.rs:792
+msgid "Added to “{link}”"
+msgstr ""
+
+#: linux/verso/src/main.rs:201
+#: linux/verso-desktop/src/preferences.rs:97
+msgid "General"
+msgstr "Cài đặt chung"
+
+#: linux/verso/src/main.rs:225
+msgid "Your Immich photos and videos, on your desktop."
+msgstr ""
+
+#: linux/verso/src/main.rs:229
+msgid "Immich Gallery for the Mac"
+msgstr ""
+
+#: linux/verso/src/main.rs:232
+msgid "The Drive"
+msgstr ""
+
+#: linux/verso/src/main.rs:233
+msgid "The Immich API Layer"
+msgstr ""
+
+#: linux/verso/src/main.rs:234
+msgid "Placeholders"
+msgstr ""
+
+#: linux/verso/src/main.rs:236
+msgid "AI Disclosure"
+msgstr ""
+
+#: linux/verso/src/main.rs:239
+msgid "Parts of this project were written with the assistance of AI coding agents. All changes are reviewed by the maintainer."
+msgstr ""
+
+#: linux/verso/src/map.rs:42
+#: linux/verso/src/map.rs:84
+msgid "Map"
+msgstr ""
+
+#: linux/verso/src/map.rs:42
+msgid "The Map Cannot Be Shown"
+msgstr ""
+
+#: linux/verso/src/map.rs:51
+#: linux/verso/src/similar.rs:108
+msgid "Date Range"
+msgstr ""
+
+#: linux/verso/src/map.rs:57
+msgid "Favorites Only"
+msgstr ""
+
+#: linux/verso/src/map.rs:58
+msgid "Include Archived"
+msgstr ""
+
+#: linux/verso/src/map.rs:59
+msgid "Include Partners"
+msgstr ""
+
+#: linux/verso/src/map.rs:60
+#: linux/verso/src/similar.rs:110
+msgid "Custom Range"
+msgstr ""
+
+#: linux/verso/src/map.rs:69
+#: linux/verso/src/similar.rs:111
+msgid "From"
+msgstr ""
+
+#: linux/verso/src/map.rs:70
+msgid "Through"
+msgstr ""
+
+#: linux/verso/src/map.rs:79
+msgid "Map Filters"
+msgstr ""
+
+#: linux/verso/src/map.rs:229
+#: linux/verso/src/map.rs:252
+#: linux/verso/src/search_page.rs:724
+#: linux/verso/src/search_page.rs:808
+#: linux/verso/src/search_page.rs:821
+#: linux/verso/src/search_page.rs:873
+#: linux/verso/src/search_page.rs:900
+msgid "Any"
+msgstr ""
+
+#: linux/verso/src/map.rs:231
+#: linux/verso/src/search_page.rs:881
+msgid "Any Date"
+msgstr ""
+
+#: linux/verso/src/map_style.rs:187
+msgid "Map Unavailable"
+msgstr ""
+
+#: linux/verso/src/memories.rs:33
+msgid "1 Year Ago"
+msgstr ""
+
+#: linux/verso/src/memories.rs:34
+msgid "{count} Years Ago"
+msgstr ""
+
+#: linux/verso/src/memories.rs:54
+msgid "Memories"
+msgstr ""
+
+#: linux/verso/src/memories.rs:54
+msgid "No Memories"
+msgstr ""
+
+#: linux/verso/src/memories.rs:55
+msgid "Immich makes memories from your library each day: the same day in earlier years."
+msgstr ""
+
+#: linux/verso/src/memories.rs:100
+msgid "Memories Are Off"
+msgstr ""
+
+#: linux/verso/src/memories.rs:101
+msgid "Memories are turned off in Immich's account settings."
+msgstr ""
+
+#: linux/verso/src/memories.rs:144
+msgid "Delete the Memory?"
+msgstr ""
+
+#: linux/verso/src/memories.rs:144
+msgid "The photos in it stay in your library."
+msgstr ""
+
+#: linux/verso/src/memories.rs:144
+msgid "Delete Memory"
+msgstr ""
+
+#: linux/verso/src/memories.rs:174
+msgid "New"
+msgstr ""
+
+#: linux/verso/src/memories.rs:174
+msgid "Not opened yet"
+msgstr ""
+
+#: linux/verso/src/memories.rs:190
+msgid "with {people}"
+msgstr ""
+
+#: linux/verso/src/memories.rs:203
+msgid "Keep: Immich removes a memory after 30 days unless it is kept"
+msgstr ""
+
+#: linux/verso/src/memories.rs:258
+msgid "Delete Memory…"
+msgstr ""
+
+#: linux/verso/src/memories.rs:298
+#: linux/verso/src/slideshow.rs:63
+#: linux/verso/src/viewer.rs:127
+msgid "Previous"
+msgstr ""
+
+#: linux/verso/src/memories.rs:300
+#: linux/verso/src/slideshow.rs:65
+#: linux/verso/src/viewer.rs:128
+msgid "Next"
+msgstr ""
+
+#: linux/verso/src/memories.rs:302
+msgid "Remove from Memory"
+msgstr ""
+
+#: linux/verso/src/memories.rs:311
+msgid "Memory"
+msgstr ""
+
+#: linux/verso/src/memories.rs:389
+#: linux/verso/src/slideshow.rs:225
+msgid "Play"
+msgstr ""
+
+#: linux/verso/src/menu_actions.rs:52
+msgid "New Album with Selection"
+msgstr ""
+
+#: linux/verso/src/menu_actions.rs:58
+msgid "Made the album “{name}”"
+msgstr ""
+
+#: linux/verso/src/menu_actions.rs:133
+msgid "No tags yet: make one on the Tags page"
+msgstr ""
+
+#: linux/verso/src/menu_actions.rs:138
+msgid "Add Tag"
+msgstr ""
+
+#: linux/verso/src/menu_actions.rs:138
+msgid "Remove Tag"
+msgstr ""
+
+#: linux/verso/src/menu_actions.rs:139
+msgid "Search tags"
+msgstr ""
+
+#: linux/verso/src/menu_actions.rs:161
+msgid "Tagged {items} “{tag}”"
+msgstr ""
+
+#: linux/verso/src/menu_actions.rs:162
+msgid "Took “{tag}” off {items}"
+msgstr ""
+
+#: linux/verso/src/menu_actions.rs:174
+msgid "Download as ZIP"
+msgstr ""
+
+#: linux/verso/src/notifications.rs:115
+#: linux/verso/src/notifications.rs:312
+msgid "Notifications"
+msgstr ""
+
+#: linux/verso/src/notifications.rs:116
+msgid "Mark All Read"
+msgstr ""
+
+#: linux/verso/src/notifications.rs:122
+msgid "No Notifications"
+msgstr ""
+
+#: linux/verso/src/notifications.rs:313
+msgid "1 unread notification"
+msgstr ""
+
+#: linux/verso/src/notifications.rs:314
+msgid "{count} unread notifications"
+msgstr ""
+
+#: linux/verso/src/notifications.rs:324
+#: linux/verso/src/window.blp:7
+#: linux/verso/src/window.blp:28
+#: linux/verso/src/window.blp:45
+#: linux/verso/src/window.blp:199
+#: linux/verso/src/window.blp:209
+#: shared/verso-core/src/settings.rs:245
+#: shared/verso-core/src/settings.rs:265
+msgid "Verso"
+msgstr "Verso"
+
+#: linux/verso/src/notifications.rs:324
+msgid "On this computer"
+msgstr ""
+
+#: linux/verso/src/notifications.rs:334
+msgid "Could not be read"
+msgstr ""
+
+#: linux/verso/src/pages.rs:189
+#: linux/verso/src/slideshow.rs:66
+#: linux/verso/src/viewer.rs:218
+msgid "Show in All Photos"
+msgstr ""
+
+#: linux/verso/src/pages.rs:197
+#: linux/verso/src/pages.rs:250
+msgid "Download Originals…"
+msgstr ""
+
+#: linux/verso/src/pages.rs:197
+#: linux/verso/src/pages.rs:250
+msgid "Download as ZIP…"
+msgstr ""
+
+#: linux/verso/src/pages.rs:201
+#: linux/verso/src/viewer.rs:169
+msgid "Restore"
+msgstr ""
+
+#: linux/verso/src/pages.rs:201
+#: linux/verso/src/viewer.rs:192
+msgid "Delete Forever…"
+msgstr ""
+
+#: linux/verso/src/pages.rs:211
+#: linux/verso/src/viewer.rs:200
+msgid "Add to Album…"
+msgstr ""
+
+#: linux/verso/src/pages.rs:211
+msgid "New Album with Selection…"
+msgstr ""
+
+#: linux/verso/src/pages.rs:213
+msgid "Remove from Album"
+msgstr ""
+
+#: linux/verso/src/pages.rs:214
+#: linux/verso/src/viewer.rs:202
+msgid "Use as Album Cover"
+msgstr ""
+
+#: linux/verso/src/pages.rs:217
+msgid "Remove from Link"
+msgstr ""
+
+#: linux/verso/src/pages.rs:220
+#: linux/verso/src/viewer.rs:206
+msgid "Use as Folder Cover"
+msgstr ""
+
+#: linux/verso/src/pages.rs:226
+#: linux/verso/src/people_page.rs:139
+#: linux/verso/src/people_page.rs:163
+#: linux/verso/src/people_page.rs:251
+#: linux/verso/src/people_page.rs:347
+#: linux/verso/src/viewer.rs:166
+msgid "Favorite"
+msgstr ""
+
+#: linux/verso/src/pages.rs:228
+msgid "Share"
+msgstr ""
+
+#: linux/verso/src/pages.rs:228
+msgid "Create Public Link…"
+msgstr ""
+
+#: linux/verso/src/pages.rs:228
+msgid "Add to Public Link…"
+msgstr ""
+
+#: linux/verso/src/pages.rs:230
+msgid "Stack Together"
+msgstr ""
+
+#: linux/verso/src/pages.rs:232
+msgid "Open Stack"
+msgstr ""
+
+#: linux/verso/src/pages.rs:232
+#: linux/verso/src/stacks.rs:28
+msgid "Unstack"
+msgstr ""
+
+#: linux/verso/src/pages.rs:239
+msgid "Adjust Date and Time…"
+msgstr ""
+
+#: linux/verso/src/pages.rs:240
+msgid "Set the Place…"
+msgstr ""
+
+#: linux/verso/src/pages.rs:241
+#: linux/verso/src/viewer.rs:197
+msgid "Rotate Left"
+msgstr ""
+
+#: linux/verso/src/pages.rs:242
+#: linux/verso/src/viewer.rs:198
+msgid "Rotate Right"
+msgstr ""
+
+#: linux/verso/src/pages.rs:243
+#: linux/verso/src/viewer.rs:199
+msgid "Crop…"
+msgstr ""
+
+#: linux/verso/src/pages.rs:247
+msgid "Add Tag…"
+msgstr ""
+
+#: linux/verso/src/pages.rs:247
+msgid "Remove Tag…"
+msgstr ""
+
+#: linux/verso/src/pages.rs:248
+#: linux/verso/src/viewer.rs:209
+msgid "Move to the Locked Folder…"
+msgstr ""
+
+#: linux/verso/src/pages.rs:250
+msgid "Export"
+msgstr ""
+
+#: linux/verso/src/pages.rs:253
+#: linux/verso/src/viewer.rs:193
+msgid "Move Out of the Locked Folder"
+msgstr ""
+
+#: linux/verso/src/pages.rs:253
+#: linux/verso/src/pages.rs:254
+#: linux/verso/src/pages.rs:255
+msgid "Move to Trash…"
+msgstr ""
+
+#: linux/verso/src/pages.rs:254
+#: linux/verso/src/viewer.rs:208
+msgid "Unarchive"
+msgstr ""
+
+#: linux/verso/src/pages.rs:291
+#: linux/verso/src/search_page.rs:709
+msgid "Media Type"
+msgstr ""
+
+#: linux/verso/src/pages.rs:291
+msgid "Photos and Videos"
+msgstr ""
+
+#: linux/verso/src/pages.rs:291
+#: linux/verso/src/search_page.rs:350
+#: linux/verso/src/search_page.rs:709
+#: linux/verso/src/window.rs:1512
+msgid "Videos"
+msgstr ""
+
+#: linux/verso/src/pages.rs:294
+#: linux/verso/src/search_page.rs:702
+msgid "Date Taken"
+msgstr ""
+
+#: linux/verso/src/pages.rs:294
+msgid "Date Added"
+msgstr ""
+
+#: linux/verso/src/pages.rs:303
+msgid "Newest at the Bottom"
+msgstr ""
+
+#: linux/verso/src/pages.rs:304
+msgid "Newest at the Top"
+msgstr ""
+
+#: linux/verso/src/pages.rs:305
+msgid "Newest Photos"
+msgstr ""
+
+#: linux/verso/src/pages.rs:308
+msgid "Month Headings"
+msgstr ""
+
+#: linux/verso/src/pages.rs:328
+#: linux/verso/src/pages.rs:539
+msgid "No Matching Photos"
+msgstr ""
+
+#: linux/verso/src/pages.rs:338
+msgid "Select"
+msgstr ""
+
+#: linux/verso/src/pages.rs:343
+msgid "Select All"
+msgstr ""
+
+#: linux/verso/src/pages.rs:353
+msgid "Find Similar Photos…"
+msgstr ""
+
+#: linux/verso/src/pages.rs:356
+#: linux/verso/src/utility_pages.rs:77
+#: linux/verso/src/viewer.rs:226
+msgid "More"
+msgstr ""
+
+#: linux/verso/src/pages.rs:372
+msgid "Date Scroller"
+msgstr ""
+
+#: linux/verso/src/pages.rs:374
+msgid "Square Photos"
+msgstr ""
+
+#: linux/verso/src/pages.rs:377
+msgid "Smaller Thumbnails"
+msgstr ""
+
+#: linux/verso/src/pages.rs:378
+msgid "Bigger Thumbnails"
+msgstr ""
+
+#: linux/verso/src/pages.rs:412
+#: linux/verso/src/viewer.rs:167
+msgid "Info"
+msgstr ""
+
+#: linux/verso/src/pages.rs:436
+msgid "All Photos"
+msgstr ""
+
+#: linux/verso/src/pages.rs:656
+#: linux/verso/src/photo_picker.rs:20
+#: linux/verso/src/photo_picker.rs:42
+msgid "Select Items"
+msgstr ""
+
+#: linux/verso/src/pages.rs:657
+#: linux/verso/src/photo_picker.rs:43
+msgid "1 Selected"
+msgstr ""
+
+#: linux/verso/src/pages.rs:841
+msgid "Archived {items}"
+msgstr ""
+
+#: linux/verso/src/pages.rs:841
+msgid "Unarchived {items}"
+msgstr ""
+
+#: linux/verso/src/pages.rs:848
+#: linux/verso/src/viewer.rs:1489
+msgid "The Locked Folder needs a sign-in with a password or single sign-on."
+msgstr ""
+
+#: linux/verso/src/pages.rs:850
+msgid "Moved {items} to the Locked Folder"
+msgstr ""
+
+#: linux/verso/src/pages.rs:850
+msgid "Moved {items} out of the Locked Folder"
+msgstr ""
+
+#: linux/verso/src/pages.rs:857
+#: linux/verso/src/viewer.rs:1271
+msgid "Move to the Locked Folder?"
+msgstr ""
+
+#: linux/verso/src/pages.rs:857
+msgid "Move {items} to the Locked Folder?"
+msgstr ""
+
+#: linux/verso/src/pages.rs:858
+msgid "They leave the library, albums and searches, and show only in the Locked Folder, opened with your PIN code."
+msgstr ""
+
+#: linux/verso/src/pages.rs:859
+#: linux/verso/src/viewer.rs:1271
+#: linux/verso/src/window.rs:2310
+msgid "Move"
+msgstr ""
+
+#: linux/verso/src/pages.rs:868
+#: linux/verso/src/viewer.rs:1269
+msgid "Move to Trash?"
+msgstr ""
+
+#: linux/verso/src/pages.rs:868
+msgid "The photo taken {date} goes to Recently Deleted, where it can be restored until the trash is emptied."
+msgstr ""
+
+#: linux/verso/src/pages.rs:870
+msgid "Move {items} to Trash?"
+msgstr ""
+
+#: linux/verso/src/pages.rs:870
+msgid "They go to Recently Deleted, where they can be restored until the trash is emptied."
+msgstr ""
+
+#: linux/verso/src/pages.rs:872
+#: linux/verso/src/stacks.rs:116
+#: linux/verso/src/viewer.rs:169
+#: linux/verso/src/viewer.rs:1269
+msgid "Move to Trash"
+msgstr ""
+
+#: linux/verso/src/pages.rs:874
+msgid "Moved {items} to the trash"
+msgstr ""
+
+#: linux/verso/src/pages.rs:880
+#: linux/verso/src/viewer.rs:1270
+msgid "Delete Forever?"
+msgstr ""
+
+#: linux/verso/src/pages.rs:880
+msgid "Delete {items} Forever?"
+msgstr ""
+
+#: linux/verso/src/pages.rs:882
+msgid "The photo taken {date} is deleted from Immich for good. This cannot be undone."
+msgstr ""
+
+#: linux/verso/src/pages.rs:883
+msgid "This deletes them from Immich for good, and cannot be undone."
+msgstr ""
+
+#: linux/verso/src/pages.rs:885
+#: linux/verso/src/viewer.rs:1270
+msgid "Delete Forever"
+msgstr ""
+
+#: linux/verso/src/pages.rs:894
+#: linux/verso/src/window.rs:1563
+msgid "Restored {items}"
+msgstr ""
+
+#: linux/verso/src/pages.rs:901
+msgid "Removed {items} from the album"
+msgstr ""
+
+#: linux/verso/src/pages.rs:907
+msgid "Removed {items} from the link"
+msgstr ""
+
+#: linux/verso/src/pages.rs:919
+#: linux/verso/src/viewer.rs:1449
+msgid "Album cover changed"
+msgstr ""
+
+#: linux/verso/src/pages.rs:927
+#: linux/verso/src/viewer.rs:1457
+msgid "Folder cover changed"
+msgstr ""
+
+#: linux/verso/src/pages.rs:932
+msgid "Select two or more photos to stack them"
+msgstr ""
+
+#: linux/verso/src/pages.rs:937
+msgid "Stacked {items}"
+msgstr ""
+
+#: linux/verso/src/pages.rs:961
+#: linux/verso/src/stacks.rs:150
+msgid "Unstacked: each photo shows on its own again"
+msgstr ""
+
+#: linux/verso/src/pages.rs:1012
+msgid "Already in “{album}”"
+msgstr ""
+
+#: linux/verso/src/pages.rs:1014
+msgid "Added {items} to “{album}”"
+msgstr ""
+
+#: linux/verso/src/people_page.rs:29
+#: linux/verso/src/people_page.rs:63
+msgid "No People"
+msgstr ""
+
+#: linux/verso/src/people_page.rs:36
+msgid "All People"
+msgstr ""
+
+#: linux/verso/src/people_page.rs:36
+msgid "Hidden People"
+msgstr ""
+
+#: linux/verso/src/people_page.rs:43
+msgid "Include Hidden People"
+msgstr ""
+
+#: linux/verso/src/people_page.rs:63
+msgid "No Matching People"
+msgstr ""
+
+#: linux/verso/src/people_page.rs:136
+#: linux/verso/src/people_page.rs:245
+msgid "Unnamed"
+msgstr ""
+
+#: linux/verso/src/people_page.rs:148
+msgid "Hidden"
+msgstr ""
+
+#: linux/verso/src/people_page.rs:162
+#: linux/verso/src/window.rs:1119
+msgid "Rename…"
+msgstr ""
+
+#: linux/verso/src/people_page.rs:163
+msgid "Remove from Favorites"
+msgstr ""
+
+#: linux/verso/src/people_page.rs:164
+msgid "Show in People"
+msgstr ""
+
+#: linux/verso/src/people_page.rs:164
+#: linux/verso/src/people_page.rs:252
+msgid "Hide from People"
+msgstr ""
+
+#: linux/verso/src/people_page.rs:165
+#: linux/verso/src/people_page.rs:253
+msgid "Merge With Another Person…"
+msgstr ""
+
+#: linux/verso/src/people_page.rs:201
+#: linux/verso/src/people_page.rs:201
+#: linux/verso/src/window.rs:1239
+msgid "Rename"
+msgstr ""
+
+#: linux/verso/src/people_page.rs:211
+msgid "Birthday"
+msgstr ""
+
+#: linux/verso/src/people_page.rs:225
+msgid "Edit Name and Birthday"
+msgstr ""
+
+#: linux/verso/src/people_page.rs:249
+msgid "Edit Name and Birthday…"
+msgstr ""
+
+#: linux/verso/src/people_page.rs:308
+msgid "Select the one photo to use as the face"
+msgstr ""
+
+#: linux/verso/src/people_page.rs:317
+msgid "The face photo changed"
+msgstr ""
+
+#: linux/verso/src/people_page.rs:369
+#: linux/verso/src/people_page.rs:388
+msgid "Add a Name"
+msgstr ""
+
+#: linux/verso/src/people_page.rs:390
+msgid "1 photo or video"
+msgstr ""
+
+#: linux/verso/src/people_page.rs:390
+msgid "{count} photos and videos"
+msgstr ""
+
+#: linux/verso/src/people_page.rs:395
+msgid "Born {date} ({age})"
+msgstr ""
+
+#: linux/verso/src/people_page.rs:397
+msgid "Add Birthday"
+msgstr ""
+
+#: linux/verso/src/photo_picker.rs:18
+#: linux/verso/src/window.rs:1510
+msgid "No Photos Yet"
+msgstr ""
+
+#: linux/verso/src/preferences.rs:167
+#: linux/verso/src/preferences.rs:612
+#: linux/verso/src/window.rs:1354
+msgid "Account"
+msgstr ""
+
+#: linux/verso/src/preferences.rs:172
+msgid "AI"
+msgstr ""
+
+#: linux/verso/src/preferences.rs:175
+#: linux/verso/src/preferences.rs:177
+#: linux/verso/src/preferences.rs:434
+#: linux/verso/src/preferences.rs:449
+#: linux/verso/src/welcome.rs:530
+#: linux/verso-linux/src/notify.rs:73
+#: shared/verso-core/src/settings.rs:264
+msgid "Verso Drive"
+msgstr "Verso Drive"
+
+#: linux/verso/src/preferences.rs:177
+#: linux/verso/src/preferences.rs:452
+msgid "Status"
+msgstr ""
+
+#: linux/verso/src/preferences.rs:182
+#: linux/verso/src/preferences.rs:453
+#: linux/verso-desktop/src/preferences.rs:57
+msgid "Drive"
+msgstr "Ổ đĩa"
+
+#: linux/verso/src/preferences.rs:187
+msgid "Administration"
+msgstr ""
+
+#: linux/verso/src/preferences.rs:220
+#: linux/verso/src/preferences.rs:231
+#: shared/verso-core/src/settings.rs:247
+msgid "Preferences"
+msgstr "Tùy thích"
+
+#: linux/verso/src/preferences.rs:357
+msgid "Let AI Agents Use Verso"
+msgstr ""
+
+#: linux/verso/src/preferences.rs:358
+msgid "An AI agent you run, Claude Code for one, can use Verso's window as you do: see what it shows, go to a page, open a photo. On this computer only, and nothing it does deletes or changes your photos."
+msgstr ""
+
+#: linux/verso/src/preferences.rs:364
+msgid "Connect an Agent"
+msgstr ""
+
+#: linux/verso/src/preferences.rs:364
+msgid "Verso's MCP server: an agent starts the command, which reaches Verso while this switch is on."
+msgstr ""
+
+#: linux/verso/src/preferences.rs:366
+msgid "Claude Code"
+msgstr ""
+
+#: linux/verso/src/preferences.rs:366
+msgid "Any MCP Client"
+msgstr ""
+
+#: linux/verso/src/preferences.rs:368
+#: linux/verso/src/preferences.rs:840
+msgid "Copy"
+msgstr ""
+
+#: linux/verso/src/preferences.rs:373
+msgid "Command copied"
+msgstr ""
+
+#: linux/verso/src/preferences.rs:379
+msgid "Agents"
+msgstr ""
+
+#: linux/verso/src/preferences.rs:381
+msgid "None connected"
+msgstr ""
+
+#: linux/verso/src/preferences.rs:382
+msgid "One connected"
+msgstr ""
+
+#: linux/verso/src/preferences.rs:383
+msgid "{count} connected"
+msgstr ""
+
+#: linux/verso/src/preferences.rs:395
+msgid "Allow"
+msgstr ""
+
+#: linux/verso/src/preferences.rs:397
+msgid "Allow Pictures of Verso's Windows"
+msgstr ""
+
+#: linux/verso/src/preferences.rs:397
+msgid "An agent may see what Verso's windows show, your photos too."
+msgstr ""
+
+#: linux/verso/src/preferences.rs:398
+msgid "Allow Changing Verso's Settings"
+msgstr ""
+
+#: linux/verso/src/preferences.rs:398
+msgid "An agent may change Verso's own settings on this computer, never this page's."
+msgstr ""
+
+#: linux/verso/src/preferences.rs:435
+msgid "Installing Verso with Homebrew"
+msgstr ""
+
+#: linux/verso/src/preferences.rs:446
+msgid "Verso Drive shows your library as folders in Files and in every file dialog, so any program can open a photo. Originals download only when something opens them."
+msgstr ""
+
+#: linux/verso/src/preferences.rs:449
+msgid "Show your library in Files"
+msgstr ""
+
+#: linux/verso/src/preferences.rs:453
+msgid "Checking…"
+msgstr ""
+
+#: linux/verso/src/preferences.rs:454
+msgid "Connection"
+msgstr ""
+
+#: linux/verso/src/preferences.rs:456
+msgid "Uploads"
+msgstr ""
+
+#: linux/verso/src/preferences.rs:457
+msgid "Cache"
+msgstr ""
+
+#: linux/verso/src/preferences.rs:458
+msgid "Sign-In"
+msgstr ""
+
+#: linux/verso/src/preferences.rs:459
+#: linux/verso-linux/src/tray.rs:167
+msgid "Open in Files"
+msgstr "Mở trong Tập tin"
+
+#: linux/verso/src/preferences.rs:460
+msgid "Mount"
+msgstr ""
+
+#: linux/verso/src/preferences.rs:461
+msgid "Unmount"
+msgstr ""
+
+#: linux/verso/src/preferences.rs:496
+msgid "Mounted"
+msgstr ""
+
+#: linux/verso/src/preferences.rs:496
+msgid "Not mounted"
+msgstr ""
+
+#: linux/verso/src/preferences.rs:504
+msgid "Not set up"
+msgstr ""
+
+#: linux/verso/src/preferences.rs:574
+msgid "Mounting…"
+msgstr ""
+
+#: linux/verso/src/preferences.rs:617
+msgid "Signed In As"
+msgstr ""
+
+#: linux/verso/src/preferences.rs:619
+msgid "An API key"
+msgstr ""
+
+#: linux/verso/src/preferences.rs:619
+msgid "A session, from signing in"
+msgstr ""
+
+#: linux/verso/src/preferences.rs:620
+msgid "Signed In With"
+msgstr ""
+
+#: linux/verso/src/preferences.rs:635
+msgid "Signing out also takes Verso Drive out of Files."
+msgstr ""
+
+#: linux/verso/src/preferences.rs:637
+#: linux/verso/src/window.rs:1352
+#: linux/verso-linux/src/tray.rs:193
+msgid "Sign Out…"
+msgstr "Đăng xuất…"
+
+#: linux/verso/src/preferences.rs:656
+msgid "Trusted Certificate (SHA-256)"
+msgstr ""
+
+#: linux/verso/src/preferences.rs:661
+msgid "Forget…"
+msgstr ""
+
+#: linux/verso/src/preferences.rs:670
+msgid "Forget the Certificate?"
+msgstr ""
+
+#: linux/verso/src/preferences.rs:671
+msgid "Verso stops trusting this certificate and connects again, asking about the server's certificate, unless this computer trusts it."
+msgstr ""
+
+#: linux/verso/src/preferences.rs:690
+#: linux/verso/src/preferences.rs:727
+msgid "Devices"
+msgstr ""
+
+#: linux/verso/src/preferences.rs:690
+#: linux/verso/src/preferences.rs:719
+msgid "Where this account is signed in."
+msgstr ""
+
+#: linux/verso/src/preferences.rs:710
+msgid "{count} signed in"
+msgstr ""
+
+#: linux/verso/src/preferences.rs:720
+msgid "Sign Out Others…"
+msgstr ""
+
+#: linux/verso/src/preferences.rs:749
+msgid "This app"
+msgstr ""
+
+#: linux/verso/src/preferences.rs:751
+msgid "A device"
+msgstr ""
+
+#: linux/verso/src/preferences.rs:763
+msgid "Sign Out the Other Devices?"
+msgstr ""
+
+#: linux/verso/src/preferences.rs:763
+msgid "Every other app and browser signed in to this account signs out. This one stays signed in."
+msgstr ""
+
+#: linux/verso/src/preferences.rs:763
+msgid "Sign Out Others"
+msgstr ""
+
+#: linux/verso/src/preferences.rs:768
+msgid "The other devices are signed out"
+msgstr ""
+
+#: linux/verso/src/preferences.rs:783
+msgid "API Keys"
+msgstr ""
+
+#: linux/verso/src/preferences.rs:783
+msgid "Keys let scripts and other apps use this account."
+msgstr ""
+
+#: linux/verso/src/preferences.rs:784
+msgid "New Key…"
+msgstr ""
+
+#: linux/verso/src/preferences.rs:790
+msgid "New API Key"
+msgstr ""
+
+#: linux/verso/src/preferences.rs:808
+msgid "Made {date}"
+msgstr ""
+
+#: linux/verso/src/preferences.rs:810
+msgid "Delete the Key"
+msgstr ""
+
+#: linux/verso/src/preferences.rs:815
+msgid "Delete the Key?"
+msgstr ""
+
+#: linux/verso/src/preferences.rs:815
+msgid "Whatever uses it can no longer reach the account. If the drive or this app signed in with it, they sign out."
+msgstr ""
+
+#: linux/verso/src/preferences.rs:815
+msgid "Delete Key"
+msgstr ""
+
+#: linux/verso/src/preferences.rs:837
+msgid "Your New API Key"
+msgstr ""
+
+#: linux/verso/src/preferences.rs:837
+msgid "Copy it now: Immich shows it only once."
+msgstr ""
+
+#: linux/verso/src/preferences.rs:840
+#: linux/verso/src/welcome.rs:222
+#: linux/verso/src/window.rs:1403
+msgid "Done"
+msgstr ""
+
+#: linux/verso/src/preferences.rs:847
+msgid "Key copied"
+msgstr ""
+
+#: linux/verso/src/scrubber.rs:78
+msgid "Now"
+msgstr ""
+
+#: linux/verso/src/search_page.rs:80
+msgid "Words to Look For"
+msgstr ""
+
+#: linux/verso/src/search_page.rs:84
+#: linux/verso/src/similar.rs:108
+msgid "Look In"
+msgstr ""
+
+#: linux/verso/src/search_page.rs:102
+msgid "Give the smart album a name"
+msgstr ""
+
+#: linux/verso/src/search_page.rs:103
+msgid "A smart album needs words or a filter to look for"
+msgstr ""
+
+#: linux/verso/src/search_page.rs:104
+msgid "The smart album is gone"
+msgstr ""
+
+#: linux/verso/src/search_page.rs:143
+msgid "Search your library"
+msgstr ""
+
+#: linux/verso/src/search_page.rs:145
+msgid "Search In"
+msgstr ""
+
+#: linux/verso/src/search_page.rs:146
+msgid "Filters"
+msgstr ""
+
+#: linux/verso/src/search_page.rs:146
+#: linux/verso/src/search_page.rs:750
+msgid "Search Filters"
+msgstr ""
+
+#: linux/verso/src/search_page.rs:148
+#: linux/verso/src/utility_pages.rs:455
+msgid "Default Order"
+msgstr ""
+
+#: linux/verso/src/search_page.rs:153
+#: linux/verso/src/search_page.rs:358
+msgid "Recent Searches"
+msgstr ""
+
+#: linux/verso/src/search_page.rs:160
+msgid "Save as Smart Album…"
+msgstr ""
+
+#: linux/verso/src/search_page.rs:164
+msgid "Clear Filters"
+msgstr ""
+
+#: linux/verso/src/search_page.rs:178
+msgid "No Results"
+msgstr ""
+
+#: linux/verso/src/search_page.rs:344
+msgid "Search Your Photos"
+msgstr ""
+
+#: linux/verso/src/search_page.rs:345
+msgid "Look for what photos show, such as “a dog on a beach” (it needs machine learning on the server), or for file names, descriptions and the text in photos. Filters narrow any search, or search on their own."
+msgstr ""
+
+#: linux/verso/src/search_page.rs:359
+#: linux/verso/src/search_page.rs:524
+msgid "Clear History"
+msgstr ""
+
+#: linux/verso/src/search_page.rs:364
+msgid "Places in Your Library"
+msgstr ""
+
+#: linux/verso/src/search_page.rs:384
+msgid "Sorted by date: the best 250 matches."
+msgstr ""
+
+#: linux/verso/src/search_page.rs:470
+msgid "Save as Smart Album"
+msgstr ""
+
+#: linux/verso/src/search_page.rs:473
+msgid "“{name}” is among your albums"
+msgstr ""
+
+#: linux/verso/src/search_page.rs:495
+msgid "Remove the Filter"
+msgstr ""
+
+#: linux/verso/src/search_page.rs:596
+msgid "Filter people by name"
+msgstr ""
+
+#: linux/verso/src/search_page.rs:618
+msgid "Show Fewer"
+msgstr ""
+
+#: linux/verso/src/search_page.rs:618
+msgid "Show All {count} People"
+msgstr ""
+
+#: linux/verso/src/search_page.rs:639
+msgid "Country"
+msgstr ""
+
+#: linux/verso/src/search_page.rs:640
+msgid "State"
+msgstr ""
+
+#: linux/verso/src/search_page.rs:641
+msgid "City"
+msgstr ""
+
+#: linux/verso/src/search_page.rs:642
+msgid "Make"
+msgstr ""
+
+#: linux/verso/src/search_page.rs:643
+msgid "Model"
+msgstr ""
+
+#: linux/verso/src/search_page.rs:703
+msgid "After"
+msgstr ""
+
+#: linux/verso/src/search_page.rs:704
+msgid "Before"
+msgstr ""
+
+#: linux/verso/src/search_page.rs:708
+msgid "Display"
+msgstr ""
+
+#: linux/verso/src/search_page.rs:709
+msgid "All"
+msgstr ""
+
+#: linux/verso/src/search_page.rs:721
+msgid "Not in an Album"
+msgstr ""
+
+#: linux/verso/src/search_page.rs:722
+#: linux/verso/src/viewer.rs:1250
+msgid "Archived"
+msgstr ""
+
+#: linux/verso/src/search_page.rs:732
+msgid "Reset Filters"
+msgstr ""
+
+#: linux/verso/src/search_page.rs:751
+msgid "New Smart Album"
+msgstr ""
+
+#: linux/verso/src/search_page.rs:752
+msgid "Edit Smart Album"
+msgstr ""
+
+#: linux/verso/src/search_page.rs:777
+msgid "“After” is later than “Before”"
+msgstr ""
+
+#: linux/verso/src/sharing.rs:45
+msgid "Private"
+msgstr ""
+
+#: linux/verso/src/sharing.rs:46
+msgid "Shared with 1 person"
+msgstr ""
+
+#: linux/verso/src/sharing.rs:47
+msgid "Shared with {count} people"
+msgstr ""
+
+#: linux/verso/src/sharing.rs:48
+msgid "Shared with a password"
+msgstr ""
+
+#: linux/verso/src/sharing.rs:49
+msgid "Shared publicly"
+msgstr ""
+
+#: linux/verso/src/sharing.rs:55
+msgid "Only you can see it"
+msgstr ""
+
+#: linux/verso/src/sharing.rs:56
+msgid "The people it is shared with can see it"
+msgstr ""
+
+#: linux/verso/src/sharing.rs:57
+msgid "Anyone with the link and its password can see it"
+msgstr ""
+
+#: linux/verso/src/sharing.rs:58
+msgid "Anyone with the link can see it"
+msgstr ""
+
+#: linux/verso/src/sharing.rs:84
+#: linux/verso/src/sharing.rs:268
+msgid "Links"
+msgstr ""
+
+#: linux/verso/src/sharing.rs:163
+msgid "Share “{name}”"
+msgstr ""
+
+#: linux/verso/src/sharing.rs:174
+msgid "Not Shared With People"
+msgstr ""
+
+#: linux/verso/src/sharing.rs:177
+msgid "People on this server who see the album. Editors also add and remove photos."
+msgstr ""
+
+#: linux/verso/src/sharing.rs:177
+msgid "Only the album's owner changes who it is shared with."
+msgstr ""
+
+#: linux/verso/src/sharing.rs:213
+msgid "Stop Sharing With Them"
+msgstr ""
+
+#: linux/verso/src/sharing.rs:217
+msgid "Stop Sharing With {name}?"
+msgstr ""
+
+#: linux/verso/src/sharing.rs:218
+msgid "They no longer see the album or its photos."
+msgstr ""
+
+#: linux/verso/src/sharing.rs:218
+msgid "Stop Sharing"
+msgstr ""
+
+#: linux/verso/src/sharing.rs:239
+msgid "Add People"
+msgstr ""
+
+#: linux/verso/src/sharing.rs:241
+msgid "Everyone on this server already sees it."
+msgstr ""
+
+#: linux/verso/src/sharing.rs:269
+msgid "Not shared by link. A link lets anyone with it see the album, and only with its password where it has one."
+msgstr ""
+
+#: linux/verso/src/sharing.rs:269
+msgid "Anyone with a link sees the album, and only with its password where it has one."
+msgstr ""
+
+#: linux/verso/src/sharing.rs:272
+msgid "Create Link…"
+msgstr ""
+
+#: linux/verso/src/sharing.rs:288
+msgid "Needs its password"
+msgstr ""
+
+#: linux/verso/src/similar.rs:107
+msgid "Selected Photos ({count})"
+msgstr ""
+
+#: linux/verso/src/similar.rs:110
+msgid "Period"
+msgstr ""
+
+#: linux/verso/src/similar.rs:110
+msgid "Last 30 Days"
+msgstr ""
+
+#: linux/verso/src/similar.rs:110
+msgid "Last 3 Months"
+msgstr ""
+
+#: linux/verso/src/similar.rs:110
+msgid "Last 12 Months"
+msgstr ""
+
+#: linux/verso/src/similar.rs:112
+msgid "To"
+msgstr ""
+
+#: linux/verso/src/similar.rs:113
+msgid "Sensitivity"
+msgstr ""
+
+#: linux/verso/src/similar.rs:113
+msgid "Strict"
+msgstr ""
+
+#: linux/verso/src/similar.rs:113
+msgid "Normal"
+msgstr ""
+
+#: linux/verso/src/similar.rs:113
+msgid "Loose"
+msgstr ""
+
+#: linux/verso/src/similar.rs:114
+#: linux/verso/src/slideshow.rs:268
+msgid "{count} seconds"
+msgstr ""
+
+#: linux/verso/src/similar.rs:116
+msgid "Time Between Shots"
+msgstr ""
+
+#: linux/verso/src/similar.rs:117
+msgid "Photos taken within a few seconds of each other are compared on this computer. Nothing changes until you stack the groups you choose."
+msgstr ""
+
+#: linux/verso/src/similar.rs:121
+#: linux/verso/src/similar.rs:143
+msgid "Find Similar Photos"
+msgstr ""
+
+#: linux/verso/src/similar.rs:125
+msgid "Stop"
+msgstr ""
+
+#: linux/verso/src/similar.rs:135
+msgid "Stack Groups…"
+msgstr ""
+
+#: linux/verso/src/similar.rs:137
+msgid "Suggestions can be wrong. Click a photo to make it the cover. Nothing is deleted."
+msgstr ""
+
+#: linux/verso/src/similar.rs:243
+msgid "Looking for photos…"
+msgstr ""
+
+#: linux/verso/src/similar.rs:302
+msgid "There are more than {count} photos to check. Choose a shorter period or fewer photos so every one can be compared."
+msgstr ""
+
+#: linux/verso/src/similar.rs:329
+msgid "Comparing {done} of {total} photos…"
+msgstr ""
+
+#: linux/verso/src/similar.rs:381
+msgid "Checked {count} photos and found {groups} groups."
+msgstr ""
+
+#: linux/verso/src/similar.rs:383
+msgid "Skipped {count} items: videos, other people's photos, and items in a stack, Recently Deleted or the Locked Folder."
+msgstr ""
+
+#: linux/verso/src/similar.rs:386
+msgid "{count} selected items could not be read and were not checked."
+msgstr ""
+
+#: linux/verso/src/similar.rs:389
+msgid "{count} photos could not be compared and are in no group."
+msgstr ""
+
+#: linux/verso/src/similar.rs:392
+msgid "No photos taken close together look alike enough. Try a longer period or a looser sensitivity."
+msgstr ""
+
+#: linux/verso/src/similar.rs:405
+msgid "Stack {count} Groups…"
+msgstr ""
+
+#: linux/verso/src/similar.rs:431
+msgid "Include this group when stacking"
+msgstr ""
+
+#: linux/verso/src/similar.rs:443
+msgid "Restore Removed Photos"
+msgstr ""
+
+#: linux/verso/src/similar.rs:458
+msgid "Stacked"
+msgstr ""
+
+#: linux/verso/src/similar.rs:459
+msgid "Open Stack…"
+msgstr ""
+
+#: linux/verso/src/similar.rs:484
+msgid "A stack needs at least two photos."
+msgstr ""
+
+#: linux/verso/src/similar.rs:501
+msgid "Make Cover"
+msgstr ""
+
+#: linux/verso/src/similar.rs:511
+msgid "Suggested Cover"
+msgstr ""
+
+#: linux/verso/src/similar.rs:511
+msgid "Cover"
+msgstr ""
+
+#: linux/verso/src/similar.rs:515
+msgid "Remove from Group"
+msgstr ""
+
+#: linux/verso/src/similar.rs:539
+msgid "Stack {count} Groups?"
+msgstr ""
+
+#: linux/verso/src/similar.rs:540
+msgid "Each group becomes a stack in Immich with its cover on top. You can change the cover or unstack later. No photo is deleted."
+msgstr ""
+
+#: linux/verso/src/similar.rs:540
+msgid "Stack Groups"
+msgstr ""
+
+#: linux/verso/src/similar.rs:562
+msgid "Stacking {done} of {total} groups…"
+msgstr ""
+
+#: linux/verso/src/similar.rs:573
+msgid "Stacked; the cover could not be set: {error}"
+msgstr ""
+
+#: linux/verso/src/slideshow.rs:62
+msgid "Exit Full Screen"
+msgstr ""
+
+#: linux/verso/src/slideshow.rs:76
+msgid "Slideshow Settings"
+msgstr ""
+
+#: linux/verso/src/slideshow.rs:273
+msgid "Interval"
+msgstr ""
+
+#: linux/verso/src/slideshow.rs:275
+msgid "Shuffle"
+msgstr ""
+
+#: linux/verso/src/slideshow.rs:276
+msgid "Fade Transition"
+msgstr ""
+
+#: linux/verso/src/slideshow.rs:277
+msgid "Limit Videos to Slide Interval"
+msgstr ""
+
+#: linux/verso/src/slideshow.rs:277
+msgid "Videos otherwise play to the end. Space pauses or resumes."
+msgstr ""
+
+#: linux/verso/src/stacks.rs:23
+msgid "Stack"
+msgstr ""
+
+#: linux/verso/src/stacks.rs:23
+msgid "The Stack Is Empty"
+msgstr ""
+
+#: linux/verso/src/stacks.rs:25
+msgid "Set as Primary"
+msgstr ""
+
+#: linux/verso/src/stacks.rs:26
+msgid "Remove from Stack"
+msgstr ""
+
+#: linux/verso/src/stacks.rs:27
+msgid "Move Others to Recently Deleted…"
+msgstr ""
+
+#: linux/verso/src/stacks.rs:54
+msgid "Select the one photo the stack should show"
+msgstr ""
+
+#: linux/verso/src/stacks.rs:56
+msgid "That photo is the primary already"
+msgstr ""
+
+#: linux/verso/src/stacks.rs:62
+msgid "The stack shows that photo now"
+msgstr ""
+
+#: linux/verso/src/stacks.rs:73
+msgid "Select the photos to take out of the stack"
+msgstr ""
+
+#: linux/verso/src/stacks.rs:76
+msgid "The primary photo stays: make another one the primary first"
+msgstr ""
+
+#: linux/verso/src/stacks.rs:79
+msgid "A stack keeps two photos at least: Unstack takes them all apart"
+msgstr ""
+
+#: linux/verso/src/stacks.rs:93
+msgid "Took {items} out of the stack"
+msgstr ""
+
+#: linux/verso/src/stacks.rs:104
+msgid "Select the one photo to keep"
+msgstr ""
+
+#: linux/verso/src/stacks.rs:109
+msgid "Move {items} to Recently Deleted?"
+msgstr ""
+
+#: linux/verso/src/stacks.rs:115
+msgid "The stack keeps only the photo selected. The others can be restored from Recently Deleted until the trash is emptied."
+msgstr ""
+
+#: linux/verso/src/stacks.rs:132
+msgid "Kept one photo; the others are in Recently Deleted"
+msgstr ""
+
+#: linux/verso/src/utility_pages.rs:105
+msgid "No Tags"
+msgstr ""
+
+#: linux/verso/src/utility_pages.rs:106
+msgid "Tags label photos across albums. Make one with New Tag, or from a photo's menu."
+msgstr ""
+
+#: linux/verso/src/utility_pages.rs:107
+#: linux/verso/src/utility_pages.rs:141
+msgid "New Tag"
+msgstr ""
+
+#: linux/verso/src/utility_pages.rs:141
+msgid "To put it inside another tag, write its path: Parent/Child."
+msgstr ""
+
+#: linux/verso/src/utility_pages.rs:176
+msgid "Delete “{tag}” and the Tags Inside It?"
+msgstr ""
+
+#: linux/verso/src/utility_pages.rs:177
+msgid "The photos stay; only the tag leaves them."
+msgstr ""
+
+#: linux/verso/src/utility_pages.rs:177
+msgid "Delete Tag"
+msgstr ""
+
+#: linux/verso/src/utility_pages.rs:204
+msgid "New Tag Inside…"
+msgstr ""
+
+#: linux/verso/src/utility_pages.rs:205
+msgid "Edit Tag…"
+msgstr ""
+
+#: linux/verso/src/utility_pages.rs:206
+msgid "Delete Tag…"
+msgstr ""
+
+#: linux/verso/src/utility_pages.rs:257
+msgid "Edit Tag"
+msgstr ""
+
+#: linux/verso/src/utility_pages.rs:296
+msgid "Partners"
+msgstr ""
+
+#: linux/verso/src/utility_pages.rs:296
+msgid "No Partners"
+msgstr ""
+
+#: linux/verso/src/utility_pages.rs:297
+msgid "Add Partner…"
+msgstr ""
+
+#: linux/verso/src/utility_pages.rs:321
+msgid "Partner sharing gives another user your whole library and its details, places included. Sharing is one-way."
+msgstr ""
+
+#: linux/verso/src/utility_pages.rs:322
+msgid "Shared with Me"
+msgstr ""
+
+#: linux/verso/src/utility_pages.rs:323
+msgid "No partners are sharing with you."
+msgstr ""
+
+#: linux/verso/src/utility_pages.rs:323
+msgid "The switch shows a partner's photos in your Library too."
+msgstr ""
+
+#: linux/verso/src/utility_pages.rs:328
+msgid "Sharing My Library With"
+msgstr ""
+
+#: linux/verso/src/utility_pages.rs:330
+msgid "You are not sharing your library with anyone."
+msgstr ""
+
+#: linux/verso/src/utility_pages.rs:335
+msgid "Remove…"
+msgstr ""
+
+#: linux/verso/src/utility_pages.rs:356
+msgid "Stop Sharing Your Library?"
+msgstr ""
+
+#: linux/verso/src/utility_pages.rs:356
+msgid "They no longer see your photos. Nothing is deleted."
+msgstr ""
+
+#: linux/verso/src/utility_pages.rs:356
+msgid "Remove Partner"
+msgstr ""
+
+#: linux/verso/src/utility_pages.rs:375
+msgid "Show in Timeline"
+msgstr ""
+
+#: linux/verso/src/utility_pages.rs:391
+msgid "No Partner Photos"
+msgstr ""
+
+#: linux/verso/src/utility_pages.rs:420
+msgid "Everyone on this server sees your library already"
+msgstr ""
+
+#: linux/verso/src/utility_pages.rs:423
+msgid "They can see and download your photos and their details."
+msgstr ""
+
+#: linux/verso/src/utility_pages.rs:424
+msgid "Share Your Library"
+msgstr ""
+
+#: linux/verso/src/utility_pages.rs:450
+msgid "Duplicates"
+msgstr ""
+
+#: linux/verso/src/utility_pages.rs:450
+msgid "No Duplicates"
+msgstr ""
+
+#: linux/verso/src/utility_pages.rs:451
+msgid "Immich finds look-alike photos with machine learning; groups show here once it has."
+msgstr ""
+
+#: linux/verso/src/utility_pages.rs:456
+msgid "Most Items"
+msgstr ""
+
+#: linux/verso/src/utility_pages.rs:457
+msgid "Largest Size"
+msgstr ""
+
+#: linux/verso/src/utility_pages.rs:464
+msgid "Reload"
+msgstr ""
+
+#: linux/verso/src/utility_pages.rs:476
+msgid "The first {count} of {total} groups"
+msgstr ""
+
+#: linux/verso/src/utility_pages.rs:478
+msgid "{count} groups"
+msgstr ""
+
+#: linux/verso/src/utility_pages.rs:533
+msgid "{count} Similar Items"
+msgstr ""
+
+#: linux/verso/src/utility_pages.rs:534
+msgid "Keep Selected, Trash Others…"
+msgstr ""
+
+#: linux/verso/src/utility_pages.rs:535
+msgid "Dismiss Group…"
+msgstr ""
+
+#: linux/verso/src/utility_pages.rs:553
+msgid "Size Unavailable"
+msgstr ""
+
+#: linux/verso/src/utility_pages.rs:556
+msgid "Keep"
+msgstr ""
+
+#: linux/verso/src/utility_pages.rs:606
+msgid "Move the Others to Recently Deleted?"
+msgstr ""
+
+#: linux/verso/src/utility_pages.rs:606
+msgid "The photos chosen stay in your library. The others go to Recently Deleted, where they can be restored until the trash is emptied."
+msgstr ""
+
+#: linux/verso/src/utility_pages.rs:606
+msgid "Trash Others"
+msgstr ""
+
+#: linux/verso/src/utility_pages.rs:612
+msgid "{count} could not be changed"
+msgstr ""
+
+#: linux/verso/src/utility_pages.rs:621
+msgid "Dismiss This Group?"
+msgstr ""
+
+#: linux/verso/src/utility_pages.rs:621
+msgid "All its photos stay in your library, and Immich no longer suggests them as duplicates."
+msgstr ""
+
+#: linux/verso/src/utility_pages.rs:621
+msgid "Dismiss Group"
+msgstr ""
+
+#: linux/verso/src/viewer.rs:129
+msgid "Live"
+msgstr ""
+
+#: linux/verso/src/viewer.rs:129
+msgid "Play the Live Photo"
+msgstr ""
+
+#: linux/verso/src/viewer.rs:130
+msgid "Show the Stack's Photos"
+msgstr ""
+
+#: linux/verso/src/viewer.rs:143
+msgid "Details"
+msgstr ""
+
+#: linux/verso/src/viewer.rs:171
+msgid "Face Names"
+msgstr ""
+
+#: linux/verso/src/viewer.rs:174
+msgid "Copy Image"
+msgstr ""
+
+#: linux/verso/src/viewer.rs:177
+msgid "Copy Original Image"
+msgstr ""
+
+#: linux/verso/src/viewer.rs:178
+msgid "Copy as File"
+msgstr ""
+
+#: linux/verso/src/viewer.rs:182
+msgid "Download Original…"
+msgstr ""
+
+#: linux/verso/src/viewer.rs:183
+msgid "Open With…"
+msgstr ""
+
+#: linux/verso/src/viewer.rs:203
+msgid "Comments and Likes…"
+msgstr ""
+
+#: linux/verso/src/viewer.rs:213
+msgid "Start Slideshow"
+msgstr ""
+
+#: linux/verso/src/viewer.rs:214
+msgid "Full Screen"
+msgstr ""
+
+#: linux/verso/src/viewer.rs:215
+msgid "Rotate View Temporarily Left"
+msgstr ""
+
+#: linux/verso/src/viewer.rs:216
+msgid "Rotate View Temporarily Right"
+msgstr ""
+
+#: linux/verso/src/viewer.rs:221
+msgid "Manage Faces…"
+msgstr ""
+
+#: linux/verso/src/viewer.rs:223
+msgid "Loop Video"
+msgstr ""
+
+#: linux/verso/src/viewer.rs:238
+msgid "Photo"
+msgstr ""
+
+#: linux/verso/src/viewer.rs:656
+#: linux/verso/src/viewer.rs:997
+msgid "{index} of {count}"
+msgstr ""
+
+#: linux/verso/src/viewer.rs:662
+msgid "Stack of {count}"
+msgstr ""
+
+#: linux/verso/src/viewer.rs:781
+msgid "Image copied"
+msgstr ""
+
+#: linux/verso/src/viewer.rs:795
+msgid "Copying the original…"
+msgstr ""
+
+#: linux/verso/src/viewer.rs:826
+msgid "Copied as a file"
+msgstr ""
+
+#: linux/verso/src/viewer.rs:831
+msgid "Original copied"
+msgstr ""
+
+#: linux/verso/src/viewer.rs:833
+msgid "This original cannot be read as a picture here; Copy as File copies it whole."
+msgstr ""
+
+#: linux/verso/src/viewer.rs:866
+msgid "The video could not be played: {error}"
+msgstr ""
+
+#: linux/verso/src/viewer.rs:890
+msgid "This video cannot be played here ({error}). Open With plays it in another app."
+msgstr ""
+
+#: linux/verso/src/viewer.rs:1247
+msgid "Moved to the trash"
+msgstr ""
+
+#: linux/verso/src/viewer.rs:1248
+msgid "Restored"
+msgstr ""
+
+#: linux/verso/src/viewer.rs:1249
+msgid "Deleted for good"
+msgstr ""
+
+#: linux/verso/src/viewer.rs:1250
+msgid "Unarchived"
+msgstr ""
+
+#: linux/verso/src/viewer.rs:1251
+msgid "Moved out of the Locked Folder"
+msgstr ""
+
+#: linux/verso/src/viewer.rs:1252
+msgid "Moved to the Locked Folder"
+msgstr ""
+
+#: linux/verso/src/viewer.rs:1269
+msgid "It goes to Recently Deleted, where it can be restored until the trash is emptied."
+msgstr ""
+
+#: linux/verso/src/viewer.rs:1270
+msgid "It is deleted from Immich for good. This cannot be undone."
+msgstr ""
+
+#: linux/verso/src/viewer.rs:1271
+msgid "It leaves the library, albums and searches, and shows only in the Locked Folder, opened with your PIN code."
+msgstr ""
+
+#: linux/verso/src/welcome.rs:115
+msgid "Welcome to Verso"
+msgstr ""
+
+#: linux/verso/src/welcome.rs:210
+msgid "Page {page} of {count}"
+msgstr ""
+
+#: linux/verso/src/welcome.rs:222
+msgid "Continue"
+msgstr ""
+
+#: linux/verso/src/welcome.rs:242
+msgid "Your own mix is kept unless you choose one."
+msgstr ""
+
+#: linux/verso/src/welcome.rs:242
+msgid "Choose one to go on."
+msgstr ""
+
+#: linux/verso/src/welcome.rs:251
+msgid "Like Apple Photos"
+msgstr ""
+
+#: linux/verso/src/welcome.rs:251
+msgid "Newest at the bottom, one grid"
+msgstr ""
+
+#: linux/verso/src/welcome.rs:252
+msgid "Like Immich"
+msgstr ""
+
+#: linux/verso/src/welcome.rs:252
+msgid "Newest at the top, by month"
+msgstr ""
+
+#: linux/verso/src/welcome.rs:294
+msgid "How Should Your Library Look?"
+msgstr ""
+
+#: linux/verso/src/welcome.rs:294
+msgid "Choose the way you know. View Options changes each part of it later."
+msgstr ""
+
+#: linux/verso/src/welcome.rs:418
+msgid "Searches kept as albums, which fill themselves. They are kept on this computer, so Immich's own apps don't show them."
+msgstr ""
+
+#: linux/verso/src/welcome.rs:444
+msgid "Your photos by the folders your server keeps them in. Changed in Immich too, for all its apps."
+msgstr ""
+
+#: linux/verso/src/welcome.rs:445
+msgid "Your tags as a page of their own, and a tag on each photo that has one. Changed in Immich too, for all its apps."
+msgstr ""
+
+#: linux/verso/src/welcome.rs:469
+msgid "More in Your Library"
+msgstr ""
+
+#: linux/verso/src/welcome.rs:469
+msgid "Turn on what you would like to see. Preferences has each of these too."
+msgstr ""
+
+#: linux/verso/src/welcome.rs:495
+msgid "Verso Drive is on"
+msgstr ""
+
+#: linux/verso/src/welcome.rs:496
+msgid "Turn On Verso Drive"
+msgstr ""
+
+#: linux/verso/src/welcome.rs:497
+msgid "Not Now"
+msgstr ""
+
+#: linux/verso/src/welcome.rs:531
+msgid "Your library as a drive in Files: open photos in any app, and copy photos into its Upload folder to add them to Immich."
+msgstr ""
+
+#: linux/verso/src/welcome.rs:560
+msgid "Home"
+msgstr ""
+
+#: linux/verso/src/welcome.rs:562
+msgid "Downloads"
+msgstr ""
+
+#: linux/verso/src/window.rs:389
+msgid "Immich Mount is signed in to {server} on this computer. Verso can use that account, with a sign-in of its own, and show your library in Files as Verso Drive."
+msgstr ""
+
+#: linux/verso/src/window.rs:416
+#: linux/verso/src/window.rs:916
+msgid "Signed in, but the sign-in could not be read back"
+msgstr ""
+
+#: linux/verso/src/window.rs:653
+msgid "You can view “{album}” but not add to it"
+msgstr ""
+
+#: linux/verso/src/window.rs:720
+msgid "Immich's demo could not be reached securely"
+msgstr ""
+
+#: linux/verso/src/window.rs:838
+msgid "Continue in your browser"
+msgstr ""
+
+#: linux/verso/src/window.rs:847
+msgid "This sign-in belongs to an earlier attempt. Finish the latest one, or sign in again."
+msgstr ""
+
+#: linux/verso/src/window.rs:860
+msgid "Enter your email and password"
+msgstr ""
+
+#: linux/verso/src/window.rs:872
+msgid "Enter an API key"
+msgstr ""
+
+#: linux/verso/src/window.rs:1003
+msgid "Sign Out?"
+msgstr ""
+
+#: linux/verso/src/window.rs:1004
+msgid "Verso and its drive sign out together, and what Verso keeps on this computer (thumbnails, and the photos and videos it downloaded) is removed. Files you downloaded to a folder of your own stay. Your library on the server stays as it is."
+msgstr ""
+
+#: linux/verso/src/window.rs:1005
+msgid "Sign Out"
+msgstr ""
+
+#: linux/verso/src/window.rs:1019
+msgid "Signed out"
+msgstr ""
+
+#: linux/verso/src/window.rs:1107
+msgid "Show All"
+msgstr ""
+
+#: linux/verso/src/window.rs:1122
+#: linux/verso/src/window.rs:1146
+msgid "Move Up"
+msgstr ""
+
+#: linux/verso/src/window.rs:1123
+#: linux/verso/src/window.rs:1147
+msgid "Move Down"
+msgstr ""
+
+#: linux/verso/src/window.rs:1127
+msgid "Delete Section"
+msgstr ""
+
+#: linux/verso/src/window.rs:1155
+msgid "Move To"
+msgstr ""
+
+#: linux/verso/src/window.rs:1239
+msgid "New Section"
+msgstr ""
+
+#: linux/verso/src/window.rs:1239
+msgid "Rename Section"
+msgstr ""
+
+#: linux/verso/src/window.rs:1322
+msgid "{used} of {quota} used"
+msgstr ""
+
+#: linux/verso/src/window.rs:1345
+msgid "Account Settings…"
+msgstr ""
+
+#: linux/verso/src/window.rs:1346
+#: linux/verso-linux/src/tray.rs:178
+msgid "Preferences…"
+msgstr "Tùy thích…"
+
+#: linux/verso/src/window.rs:1348
+msgid "Administration…"
+msgstr ""
+
+#: linux/verso/src/window.rs:1365
+msgid "Immich {version}"
+msgstr ""
+
+#: linux/verso/src/window.rs:1375
+msgid "Edit Sidebar"
+msgstr ""
+
+#: linux/verso/src/window.rs:1402
+msgid "Reset Sidebar…"
+msgstr ""
+
+#: linux/verso/src/window.rs:1404
+msgid "New Section…"
+msgstr ""
+
+#: linux/verso/src/window.rs:1420
+msgid "Reset the Sidebar?"
+msgstr ""
+
+#: linux/verso/src/window.rs:1420
+msgid "Every page and section shows again, where it first was, and your own sections go."
+msgstr ""
+
+#: linux/verso/src/window.rs:1420
+msgid "Reset"
+msgstr ""
+
+#: linux/verso/src/window.rs:1511
+msgid "No Favorites"
+msgstr ""
+
+#: linux/verso/src/window.rs:1512
+msgid "No Videos"
+msgstr ""
+
+#: linux/verso/src/window.rs:1513
+msgid "Nothing Archived"
+msgstr ""
+
+#: linux/verso/src/window.rs:1543
+msgid "Not Here Yet"
+msgstr ""
+
+#: linux/verso/src/window.rs:1549
+msgid "Recently Deleted"
+msgstr ""
+
+#: linux/verso/src/window.rs:1549
+msgid "The Trash Is Empty"
+msgstr ""
+
+#: linux/verso/src/window.rs:1551
+msgid "Restore All"
+msgstr ""
+
+#: linux/verso/src/window.rs:1552
+msgid "Empty Trash…"
+msgstr ""
+
+#: linux/verso/src/window.rs:1574
+msgid "Empty the Trash?"
+msgstr ""
+
+#: linux/verso/src/window.rs:1574
+msgid "Everything in Recently Deleted is deleted from Immich for good. This cannot be undone."
+msgstr ""
+
+#: linux/verso/src/window.rs:1574
+msgid "Empty Trash"
+msgstr ""
+
+#: linux/verso/src/window.rs:1580
+msgid "Deleted {items} for good"
+msgstr ""
+
+#: linux/verso/src/window.rs:1977
+msgid "Download Originals To"
+msgstr ""
+
+#: linux/verso/src/window.rs:1983
+msgid "Downloading {items}…"
+msgstr ""
+
+#: linux/verso/src/window.rs:2012
+msgid "no free name for it in the folder"
+msgstr ""
+
+#: linux/verso/src/window.rs:2023
+msgid "Downloaded {items} to {folder}"
+msgstr ""
+
+#: linux/verso/src/window.rs:2025
+msgid "{count} failed: {error}"
+msgstr ""
+
+#: linux/verso/src/window.rs:2066
+msgid "No app could be offered to open it: {error}"
+msgstr ""
+
+#: linux/verso/src/window.rs:2119
+msgid "Import into “{album}”"
+msgstr ""
+
+#: linux/verso/src/window.rs:2120
+msgid "Import Photos and Videos"
+msgstr ""
+
+#: linux/verso/src/window.rs:2160
+msgid "A link from another app is for {server}, and Verso is signed in to another server."
+msgstr ""
+
+#: linux/verso/src/window.rs:2161
+msgid "A link from another app is for another account on this server."
+msgstr ""
+
+#: linux/verso/src/window.rs:2162
+msgid "A link from another app names something Verso cannot show."
+msgstr ""
+
+#: linux/verso/src/window.rs:2163
+msgid "A link from another app could not be read."
+msgstr ""
+
+#: linux/verso/src/window.rs:2245
+msgid "{count} Albums"
+msgstr ""
+
+#: linux/verso/src/window.rs:2256
+msgid "Show and Sort"
+msgstr ""
+
+#: linux/verso/src/window.rs:2268
+msgid "Item Count"
+msgstr ""
+
+#: linux/verso/src/window.rs:2295
+msgid "Show in Sidebar"
+msgstr ""
+
+#: linux/verso-desktop/src/actions.rs:10
+msgid "{what} failed: {error}"
+msgstr ""
+
+#: linux/verso-desktop/src/actions.rs:15
+msgid "Changing favorites"
+msgstr ""
+
+#: linux/verso-desktop/src/actions.rs:22
+msgid "Archiving"
+msgstr ""
+
+#: linux/verso-desktop/src/actions.rs:29
+msgid "Moving to the Locked Folder"
+msgstr ""
+
+#: linux/verso-desktop/src/actions.rs:34
+#: linux/verso-desktop/src/actions.rs:39
+msgid "Deleting"
+msgstr ""
+
+#: linux/verso-desktop/src/actions.rs:43
+msgid "Restoring"
+msgstr ""
+
+#: linux/verso-desktop/src/actions.rs:47
+msgid "Emptying the trash"
+msgstr ""
+
+#: linux/verso-desktop/src/actions.rs:51
+msgid "Adding to the album"
+msgstr ""
+
+#: linux/verso-desktop/src/actions.rs:56
+msgid "Removing from the album"
+msgstr ""
+
+#: linux/verso-desktop/src/actions.rs:61
+msgid "Creating the album"
+msgstr ""
+
+#: linux/verso-desktop/src/actions.rs:66
+msgid "Renaming the album"
+msgstr ""
+
+#: linux/verso-desktop/src/actions.rs:71
+msgid "Changing the cover"
+msgstr ""
+
+#: linux/verso-desktop/src/actions.rs:75
+msgid "Deleting the album"
+msgstr ""
+
+#: linux/verso-desktop/src/actions.rs:80
+msgid "Saving the description"
+msgstr ""
+
+#: linux/verso-desktop/src/actions.rs:86
+msgid "Saving the rating"
+msgstr ""
+
+#: linux/verso-desktop/src/actions.rs:107
+#: linux/verso-desktop/src/dates.rs:114
+msgid "That time does not exist on the photo's clock"
+msgstr ""
+
+#: linux/verso-desktop/src/actions.rs:109
+msgid "Changing the date"
+msgstr ""
+
+#: linux/verso-desktop/src/actions.rs:115
+msgid "That place is not on the map"
+msgstr ""
+
+#: linux/verso-desktop/src/actions.rs:118
+msgid "Changing the place"
+msgstr ""
+
+#: linux/verso-desktop/src/actions.rs:153
+#: linux/verso-desktop/src/actions.rs:156
+msgid "Rotating"
+msgstr ""
+
+#: linux/verso-desktop/src/actions.rs:223
+#: linux/verso-desktop/src/actions.rs:226
+msgid "Cropping"
+msgstr ""
+
+#: linux/verso-desktop/src/connection.rs:75
+#: linux/verso-desktop/src/session.rs:122
+msgid "That address cannot be used: {error}"
+msgstr "Không thể dùng địa chỉ này: {error}"
+
+#: linux/verso-desktop/src/connection.rs:116
+msgid "The server refused the stored sign-in. Sign in again."
+msgstr ""
+
+#: linux/verso-desktop/src/errors.rs:15
+msgid "Immich no longer accepts this sign-in"
+msgstr ""
+
+#: linux/verso-desktop/src/errors.rs:16
+msgid "this sign-in may not do that in Immich (it needs the permission {permission})"
+msgstr ""
+
+#: linux/verso-desktop/src/errors.rs:17
+msgid "this sign-in may not do that in Immich"
+msgstr ""
+
+#: linux/verso-desktop/src/errors.rs:18
+msgid "Immich no longer has it, or this sign-in cannot see it"
+msgstr ""
+
+#: linux/verso-desktop/src/errors.rs:19
+msgid "the Immich server is busy; try again in a moment"
+msgstr ""
+
+#: linux/verso-desktop/src/errors.rs:21
+msgid "Immich says: {reason}"
+msgstr ""
+
+#: linux/verso-desktop/src/errors.rs:22
+msgid "Immich turned it down (HTTP {status})"
+msgstr ""
+
+#: linux/verso-desktop/src/errors.rs:23
+msgid "Immich's answer could not be read ({detail})"
+msgstr ""
+
+#: linux/verso-desktop/src/map_style.rs:86
+msgid "The Immich server's map setting names no map style."
+msgstr ""
+
+#: linux/verso-desktop/src/map_style.rs:87
+msgid "The Immich server's map setting could not be read: {reason}."
+msgstr ""
+
+#: linux/verso-desktop/src/map_style.rs:88
+msgid "The map could not be loaded from {host}: {reason}."
+msgstr ""
+
+#: linux/verso-desktop/src/map_style.rs:89
+msgid "The map's style from {host} could not be read: {reason}."
+msgstr ""
+
+#: linux/verso-desktop/src/map_style.rs:90
+msgid "The map's style from {host} cannot be drawn here: {reason}."
+msgstr ""
+
+#: linux/verso-desktop/src/map_style.rs:100
+msgid "Some of the map could not be loaded: {reason}."
+msgstr ""
+
+#: linux/verso-desktop/src/map_style.rs:102
+msgid "Some of the map could not be loaded from {host}: {reason}."
+msgstr ""
+
+#: linux/verso-desktop/src/map_style.rs:160
+msgid "it took too long"
+msgstr ""
+
+#: linux/verso-desktop/src/map_style.rs:195
+msgid "it names no tiles"
+msgstr ""
+
+#: linux/verso-desktop/src/map_style.rs:202
+msgid "it has no vector tiles, and libshumate draws only those"
+msgstr ""
+
+#: linux/verso-desktop/src/map_style.rs:212
+#: linux/verso-desktop/src/map_style.rs:240
+msgid "its tiles have no address"
+msgstr ""
+
+#: linux/verso-desktop/src/map_style.rs:216
+msgid "its tiles are at a {scheme} address, which libshumate cannot read"
+msgstr ""
+
+#: linux/verso-desktop/src/map_style.rs:243
+msgid "its tiles are not at a web address"
+msgstr ""
+
+#: linux/verso-desktop/src/map_style.rs:246
+msgid "its tiles are numbered from the south (TMS), which libshumate does not read"
+msgstr ""
+
+#: linux/verso-desktop/src/preferences.rs:186
+msgid "Custom ({size})"
+msgstr "Tùy chỉnh ({size})"
+
+#: linux/verso-desktop/src/preferences.rs:199
+msgid "Apps that take part are found by themselves. Turn one off to leave it out of Show in. One not found stays listed for 30 days, so it stays off if it comes back; Forget removes it now."
+msgstr "Các ứng dụng tham gia được tự động tìm thấy. Tắt một ứng dụng để loại nó khỏi Hiện trong. Ứng dụng không tìm thấy vẫn nằm trong danh sách 30 ngày, để vẫn tắt nếu quay lại; Quên sẽ gỡ nó ngay."
+
+#: linux/verso-desktop/src/preferences.rs:204
+msgid "Apps That Take Part"
+msgstr "Ứng dụng tham gia"
+
+#: linux/verso-desktop/src/preferences.rs:214
+msgid "Open photos, albums, people and places in Immich's web app in your browser, or copy their address."
+msgstr "Mở ảnh, album, người và địa điểm trong ứng dụng web Immich trên trình duyệt, hoặc sao chép địa chỉ của chúng."
+
+#: linux/verso-desktop/src/preferences.rs:215
+msgid "Searches saved under a name, shown among the albums and filled again each time one opens. They are kept on this computer, not on your Immich server, so Immich's own apps don't show them."
+msgstr ""
+
+#: linux/verso-desktop/src/preferences.rs:216
+msgid "Show photos, albums, people and places in other apps that take part, and show what they send in Verso."
+msgstr "Hiện ảnh, album, người và địa điểm trong các ứng dụng tham gia khác, và hiện những gì chúng gửi trong Verso."
+
+#: linux/verso-desktop/src/preferences.rs:218
+msgid "Other apps can show photos, albums, people and places in the gallery."
+msgstr "Ứng dụng khác có thể hiện ảnh, album, người và địa điểm trong thư viện ảnh."
+
+#: linux/verso-desktop/src/preferences.rs:219
+msgid "Other apps can show them in Files, while the drive is on."
+msgstr "Ứng dụng khác có thể hiện chúng trong Tập tin khi ổ đĩa đang bật."
+
+#: linux/verso-desktop/src/preferences.rs:255
+msgid "Show Tags on Photos"
+msgstr ""
+
+#: linux/verso-desktop/src/preferences.rs:257
+msgid "Double-Click Opens"
+msgstr "Bấm đúp sẽ mở"
+
+#: linux/verso-desktop/src/preferences.rs:260
+#: linux/verso-desktop/src/preferences.rs:50
+#: linux/verso-desktop/src/preferences.rs:50
+#: linux/verso-desktop/src/preferences.rs:50
+msgid "Light Style"
+msgstr "Kiểu sáng"
+
+#: linux/verso-desktop/src/preferences.rs:261
+#: linux/verso-desktop/src/preferences.rs:50
+#: linux/verso-desktop/src/preferences.rs:50
+msgid "Dark Style"
+msgstr "Kiểu tối"
+
+#: linux/verso-desktop/src/session.rs:61
+msgid "Online"
+msgstr "Trực tuyến"
+
+#: linux/verso-desktop/src/session.rs:62
+msgid "Server unreachable; files you opened before stay available"
+msgstr "Không thể kết nối máy chủ; các tập tin đã mở trước đó vẫn dùng được"
+
+#: linux/verso-desktop/src/session.rs:63
+msgid "Signed out; sign in again"
+msgstr "Đã đăng xuất; hãy đăng nhập lại"
+
+#: linux/verso-desktop/src/session.rs:65
+#: linux/verso-desktop/src/session.rs:75
+msgid "Not running"
+msgstr "Không chạy"
+
+#: linux/verso-desktop/src/session.rs:72
+msgid "{used} of {limit}"
+msgstr "{used} / {limit}"
+
+#: linux/verso-desktop/src/session.rs:89
+msgid "writing"
+msgstr "đang ghi"
+
+#: linux/verso-desktop/src/session.rs:89
+msgid "uploading"
+msgstr "đang tải lên"
+
+#: linux/verso-desktop/src/session.rs:90
+msgid "{name}, {phase}"
+msgstr "{name}, {phase}"
+
+#: linux/verso-desktop/src/session.rs:93
+msgid "{name} and {count} more"
+msgstr "{name} và {count} tập tin khác"
+
+#: linux/verso-desktop/src/session.rs:207
+msgid "Trust it only if this fingerprint is your server's: on the server, “openssl x509 -noout -fingerprint -sha256 -in” with its certificate file shows it."
+msgstr "Chỉ tin cậy nếu dấu vân tay này là của máy chủ của bạn: trên máy chủ, “openssl x509 -noout -fingerprint -sha256 -in” cùng tệp chứng chỉ của nó sẽ hiển thị dấu vân tay."
+
+#: linux/verso-desktop/src/session.rs:210
+msgid "The Server's Certificate Changed"
+msgstr "Chứng chỉ của máy chủ đã thay đổi"
+
+#: linux/verso-desktop/src/session.rs:211
+msgid "{host} presented another certificate than the one you trusted for it. If its certificate was renewed or replaced, that is expected; if not, someone between Verso and the server may be pretending to be it. Verso sends nothing to it until you decide."
+msgstr "{host} đã đưa ra một chứng chỉ khác với chứng chỉ bạn đã tin cậy cho nó. Nếu chứng chỉ đã được gia hạn hoặc thay thế thì đó là điều bình thường; nếu không, có thể ai đó giữa Verso và máy chủ đang giả mạo máy chủ. Verso không gửi gì tới nó cho đến khi bạn quyết định."
+
+#: linux/verso-desktop/src/session.rs:215
+msgid "Trust This Server's Certificate?"
+msgstr "Tin cậy chứng chỉ của máy chủ này?"
+
+#: linux/verso-desktop/src/session.rs:216
+msgid "The certificate {host} presented is not one this computer trusts. A server at home often has a certificate of its own, but anyone between Verso and the server could also be pretending to be it."
+msgstr "Chứng chỉ mà {host} đưa ra không nằm trong số các chứng chỉ máy tính này tin cậy. Máy chủ tại nhà thường có chứng chỉ riêng, nhưng bất kỳ ai giữa Verso và máy chủ cũng có thể đang giả mạo máy chủ."
+
+#: linux/verso-desktop/src/session.rs:222
+msgid "It expired on {date}."
+msgstr "Chứng chỉ đã hết hạn vào {date}."
+
+#: linux/verso-desktop/src/session.rs:223
+msgid "It is not valid before {date}."
+msgstr "Chứng chỉ chưa có hiệu lực trước {date}."
+
+#: linux/verso-desktop/src/session.rs:224
+msgid "It was not made for {host}."
+msgstr "Chứng chỉ không được cấp cho {host}."
+
+#: linux/verso-desktop/src/session.rs:231
+msgid "Not stated"
+msgstr "Không ghi rõ"
+
+#: linux/verso-desktop/src/session.rs:237
+msgid "Fingerprint (SHA-256)"
+msgstr "Dấu vân tay (SHA-256)"
+
+#: linux/verso-desktop/src/session.rs:238
+msgid "Issued To"
+msgstr "Cấp cho"
+
+#: linux/verso-desktop/src/session.rs:239
+msgid "Issued By"
+msgstr "Cấp bởi"
+
+#: linux/verso-desktop/src/session.rs:239
+msgid "Itself (self-signed)"
+msgstr "Chính nó (tự ký)"
+
+#: linux/verso-desktop/src/session.rs:240
+msgid "Valid From"
+msgstr "Có hiệu lực từ"
+
+#: linux/verso-desktop/src/session.rs:241
+msgid "Valid Until"
+msgstr "Có hiệu lực đến"
+
+#: linux/verso-desktop/src/session.rs:244
+msgid "Trusted Until Now"
+msgstr "Đã tin cậy trước đây"
+
+#: linux/verso-desktop/src/session.rs:246
+msgid "Trust This Certificate"
+msgstr "Tin cậy chứng chỉ này"
+
+#: linux/verso-desktop/src/session.rs:268
+#: linux/verso-desktop/src/session.rs:278
+#: linux/verso-desktop/src/session.rs:618
+#: linux/verso-desktop/src/session.rs:621
+msgid "Kept in {file}"
+msgstr "Lưu trong {file}"
+
+#: linux/verso-desktop/src/session.rs:273
+#: linux/verso-desktop/src/session.rs:623
+msgid "Kept in the keyring"
+msgstr "Lưu trong chùm chìa khóa"
+
+#: linux/verso-desktop/src/session.rs:280
+msgid "The keyring stayed locked, so nothing was saved."
+msgstr "Chùm chìa khóa vẫn bị khóa, nên không có gì được lưu."
+
+#: linux/verso-desktop/src/session.rs:362
+msgid "Verso shows its icon in the top bar while you are signed in."
+msgstr "Verso hiện biểu tượng trên thanh trên cùng khi bạn đã đăng nhập."
+
+#: linux/verso-desktop/src/session.rs:363
+#: linux/verso-desktop/src/session.rs:367
+msgid "Signed in, but the background service did not start: {error}"
+msgstr "Đã đăng nhập, nhưng dịch vụ nền không khởi động: {error}"
+
+#: linux/verso-desktop/src/session.rs:366
+msgid "Signed in, but the background service cannot start: {error}."
+msgstr "Đã đăng nhập, nhưng không thể khởi động dịch vụ nền: {error}."
+
+#: linux/verso-desktop/src/session.rs:397
+msgid "Verso Drive is not part of this version of Verso."
+msgstr "Verso Drive không có trong phiên bản Verso này."
+
+#: linux/verso-desktop/src/session.rs:403
+msgid "The background service did not restart: {error}"
+msgstr "Dịch vụ nền không khởi động lại: {error}"
+
+#: linux/verso-desktop/src/session.rs:444
+msgid "Immich Mount is no longer signed in."
+msgstr "Immich Mount không còn đăng nhập."
+
+#: linux/verso-desktop/src/session.rs:450
+msgid "Immich no longer accepts Immich Mount's sign-in; sign in instead."
+msgstr "Immich không còn chấp nhận lần đăng nhập của Immich Mount; hãy tự đăng nhập."
+
+#: linux/verso-desktop/src/session.rs:499
+msgid "Signed in, but the mount cannot start: {error}."
+msgstr "Đã đăng nhập, nhưng không thể bắt đầu gắn kết: {error}."
+
+#: linux/verso-desktop/src/session.rs:503
+msgid "Signed in, but the mount did not start: {error}"
+msgstr "Đã đăng nhập, nhưng việc gắn kết không bắt đầu: {error}"
+
+#: linux/verso-desktop/src/shared_links.rs:39
+msgid "Shared Photos"
+msgstr ""
+
+#: linux/verso-desktop/src/text.rs:57
+msgid "Just now"
+msgstr ""
+
+#: linux/verso-desktop/src/text.rs:59
+msgid "1 minute ago"
+msgstr ""
+
+#: linux/verso-desktop/src/text.rs:61
+msgid "{count} minutes ago"
+msgstr ""
+
+#: linux/verso-desktop/src/text.rs:63
+msgid "1 hour ago"
+msgstr ""
+
+#: linux/verso-desktop/src/text.rs:65
+msgid "{count} hours ago"
+msgstr ""
+
+#: linux/verso-desktop/src/text.rs:67
+msgid "Yesterday"
+msgstr ""
+
+#: linux/verso-desktop/src/text.rs:69
+msgid "{count} days ago"
+msgstr ""
+
+#: linux/verso-desktop/src/text.rs:94
+msgid "1 item"
+msgstr ""
+
+#: linux/verso-desktop/src/text.rs:96
+msgid "{count} items"
+msgstr ""
+
+#: linux/verso-desktop/src/uploads.rs:46
+msgid "Not a file"
+msgstr ""
+
+#: linux/verso-desktop/src/uploads.rs:135
+#: linux/verso-desktop/src/uploads.rs:353
+msgid "Imported {count}"
+msgstr ""
+
+#: linux/verso-desktop/src/uploads.rs:137
+#: linux/verso-desktop/src/uploads.rs:347
+msgid "{count} already in the library"
+msgstr ""
+
+#: linux/verso-desktop/src/uploads.rs:140
+#: linux/verso-desktop/src/uploads.rs:348
+msgid "{count} not imported"
+msgstr ""
+
+#: linux/verso-desktop/src/uploads.rs:158
+msgid "Waiting"
+msgstr ""
+
+#: linux/verso-desktop/src/uploads.rs:159
+msgid "Importing…"
+msgstr ""
+
+#: linux/verso-desktop/src/uploads.rs:160
+msgid "Imported"
+msgstr ""
+
+#: linux/verso-desktop/src/uploads.rs:161
+msgid "Already in the library"
+msgstr ""
+
+#: linux/verso-desktop/src/uploads.rs:162
+msgid "Back from Recently Deleted"
+msgstr ""
+
+#: linux/verso-desktop/src/uploads.rs:163
+msgid "Not imported"
+msgstr ""
+
+#: linux/verso-desktop/src/uploads.rs:164
+msgid "Cancelled"
+msgstr ""
+
+#: linux/verso-desktop/src/uploads.rs:304
+#: linux/verso-desktop/src/uploads.rs:349
+msgid "{count} cancelled"
+msgstr ""
+
+#: linux/verso-desktop/src/uploads.rs:307
+msgid "{done} of {total} done"
+msgstr ""
+
+#: linux/verso-desktop/src/uploads.rs:321
+msgid "Importing {done} of {total}"
+msgstr ""
+
+#: linux/verso-desktop/src/uploads.rs:334
+#: linux/verso-desktop/src/uploads.rs:357
+msgid "Nothing imported"
+msgstr ""
+
+#: linux/verso-desktop/src/uploads.rs:350
+msgid "{count} not photos or videos"
+msgstr ""
+
+#: linux/verso-desktop/src/uploads.rs:355
+msgid "Nothing new"
+msgstr ""
 
 #: linux/verso-linux/src/daemon.rs:523
 msgid "Links from other apps are off"
@@ -35,6 +4493,16 @@ msgstr "Liên kết từ ứng dụng khác đang tắt"
 #: linux/verso-linux/src/daemon.rs:523
 msgid "Turn on Immich Crosslink in Verso's settings to show what other apps link to."
 msgstr "Bật Immich Crosslink trong cài đặt của Verso để hiện những gì ứng dụng khác liên kết tới."
+
+#: linux/verso-linux/src/daemon.rs:524
+#: linux/verso-service/src/commands.rs:504
+msgid "Verso Drive is not mounted"
+msgstr "Verso Drive chưa được gắn kết"
+
+#: linux/verso-linux/src/daemon.rs:524
+#: linux/verso-service/src/commands.rs:504
+msgid "Switch it on in Verso's Preferences, then open the link again."
+msgstr "Hãy bật ổ đĩa trong Tùy thích của Verso, rồi mở lại liên kết."
 
 #: linux/verso-linux/src/daemon.rs:525
 msgid "A link from another app cannot be opened"
@@ -205,11 +4673,6 @@ msgstr "Không thể kết nối máy chủ Immich nên lúc này không thể t
 msgid "{drive} cannot open “{name}”"
 msgstr "{drive} không thể mở “{name}”"
 
-#: linux/verso-linux/src/notify.rs:73
-#: shared/verso-core/src/settings.rs:264
-msgid "Verso Drive"
-msgstr "Verso Drive"
-
 #: linux/verso-linux/src/tray.rs:138
 msgid "Connected to {server}"
 msgstr "Đã kết nối tới {server}"
@@ -242,10 +4705,6 @@ msgstr "Thử lại ngay"
 msgid "Open {app}"
 msgstr "Mở {app}"
 
-#: linux/verso-linux/src/tray.rs:167
-msgid "Open in Files"
-msgstr "Mở trong Tập tin"
-
 #: linux/verso-linux/src/tray.rs:173
 msgid "Unmount Verso Drive"
 msgstr "Bỏ gắn kết Verso Drive"
@@ -253,10 +4712,6 @@ msgstr "Bỏ gắn kết Verso Drive"
 #: linux/verso-linux/src/tray.rs:175
 msgid "Mount Verso Drive"
 msgstr "Gắn kết Verso Drive"
-
-#: linux/verso-linux/src/tray.rs:178
-msgid "Preferences…"
-msgstr "Tùy thích…"
 
 #: linux/verso-linux/src/tray.rs:181
 #: linux/verso-desktop/src/preferences.rs:79
@@ -272,10 +4727,6 @@ msgstr "Tải {app} {version}…"
 #: linux/verso-linux/src/tray.rs:191
 msgid "Sign In…"
 msgstr "Đăng nhập…"
-
-#: linux/verso-linux/src/tray.rs:193
-msgid "Sign Out…"
-msgstr "Đăng xuất…"
 
 #: linux/verso-linux/src/tray.rs:195
 msgid "Quit {app}"
@@ -297,74 +4748,148 @@ msgstr "Đã có {app} {version}"
 msgid "Get it from jakob.hviid.phd/verso."
 msgstr "Tải về tại jakob.hviid.phd/verso."
 
-#: linux/verso-desktop/src/preferences.rs:186
-msgid "Custom ({size})"
-msgstr "Tùy chỉnh ({size})"
+#: linux/verso-service/src/online.rs:544
+msgid "The keyring stayed locked. Open {app}, or run “{command}”, to try again."
+msgstr "Chùm chìa khóa vẫn bị khóa. Hãy mở {app} hoặc chạy “{command}” để thử lại."
 
-#: linux/verso-desktop/src/preferences.rs:199
-msgid "Apps that take part are found by themselves. Turn one off to leave it out of Show in. One not found stays listed for 30 days, so it stays off if it comes back; Forget removes it now."
-msgstr "Các ứng dụng tham gia được tự động tìm thấy. Tắt một ứng dụng để loại nó khỏi Hiện trong. Ứng dụng không tìm thấy vẫn nằm trong danh sách 30 ngày, để vẫn tắt nếu quay lại; Quên sẽ gỡ nó ngay."
+#: linux/verso-service/src/online.rs:545
+msgid "Immich is not mounted"
+msgstr "Immich chưa được gắn kết"
 
-#: linux/verso-desktop/src/preferences.rs:204
-msgid "Apps That Take Part"
-msgstr "Ứng dụng tham gia"
-
-#: linux/verso-desktop/src/preferences.rs:214
-msgid "Open photos, albums, people and places in Immich's web app in your browser, or copy their address."
-msgstr "Mở ảnh, album, người và địa điểm trong ứng dụng web Immich trên trình duyệt, hoặc sao chép địa chỉ của chúng."
-
-#: linux/verso-desktop/src/preferences.rs:215
-msgid "Searches saved under a name, shown among the albums and filled again each time one opens. They are kept on this computer, not on your Immich server, so Immich's own apps don't show them."
+#: linux/verso/src/window.blp:54
+#: linux/verso/src/window.blp:226
+msgid "Main Menu"
 msgstr ""
 
-#: linux/verso-desktop/src/preferences.rs:216
-msgid "Show photos, albums, people and places in other apps that take part, and show what they send in Verso."
-msgstr "Hiện ảnh, album, người và địa điểm trong các ứng dụng tham gia khác, và hiện những gì chúng gửi trong Verso."
-
-#: linux/verso-desktop/src/preferences.rs:218
-msgid "Other apps can show photos, albums, people and places in the gallery."
-msgstr "Ứng dụng khác có thể hiện ảnh, album, người và địa điểm trong thư viện ảnh."
-
-#: linux/verso-desktop/src/preferences.rs:219
-msgid "Other apps can show them in Files, while the drive is on."
-msgstr "Ứng dụng khác có thể hiện chúng trong Tập tin khi ổ đĩa đang bật."
-
-#: linux/verso-desktop/src/preferences.rs:255
-msgid "Show Tags on Photos"
+#: linux/verso/src/window.blp:61
+msgid "Your Immich Library"
 msgstr ""
 
-#: linux/verso-desktop/src/preferences.rs:257
-msgid "Double-Click Opens"
-msgstr "Bấm đúp sẽ mở"
-
-#: linux/verso-desktop/src/preferences.rs:258
-#: linux/verso/src/drive_preferences.rs:194
-#: linux/verso/src/drive_preferences.rs:223
-msgid "Colour"
-msgstr "Màu"
-
-#: linux/verso-desktop/src/preferences.rs:260
-#: linux/verso-desktop/src/preferences.rs:50
-#: linux/verso-desktop/src/preferences.rs:50
-#: linux/verso-desktop/src/preferences.rs:50
-msgid "Light Style"
-msgstr "Kiểu sáng"
-
-#: linux/verso-desktop/src/preferences.rs:261
-#: linux/verso-desktop/src/preferences.rs:50
-#: linux/verso-desktop/src/preferences.rs:50
-msgid "Dark Style"
-msgstr "Kiểu tối"
-
-#: linux/verso-desktop/src/preferences.rs:263
-msgid "Smart Albums"
+#: linux/verso/src/window.blp:62
+msgid "Browse, search and organise your photos and videos. Sign in to your Immich server to begin."
 msgstr ""
 
-#: linux/verso-desktop/src/preferences.rs:61
-#: linux/verso-desktop/src/preferences.rs:61
-#: linux/verso-desktop/src/preferences.rs:61
-msgid "Location"
-msgstr "Vị trí"
+#: linux/verso/src/window.blp:73
+msgid "Server Address"
+msgstr ""
+
+#: linux/verso/src/window.blp:80
+msgid "_Continue"
+msgstr ""
+
+#: linux/verso/src/window.blp:96
+msgid "Verso shows the photos on an Immich server: one you run yourself, or one from a hosting provider. No server yet? Try Verso on Immich's public demo."
+msgstr ""
+
+#: linux/verso/src/window.blp:106
+msgid "_Try the Demo"
+msgstr ""
+
+#: linux/verso/src/window.blp:119
+msgid "Immich Mount Is Signed In"
+msgstr ""
+
+#: linux/verso/src/window.blp:122
+msgid "Use Immich Mount's Account"
+msgstr ""
+
+#: linux/verso/src/window.blp:134
+msgid "Sign In"
+msgstr ""
+
+#: linux/verso/src/window.blp:142
+msgid "Opens your browser, where you sign in as usual, with a passkey or a password manager."
+msgstr ""
+
+#: linux/verso/src/window.blp:156
+msgid "Email and Password"
+msgstr ""
+
+#: linux/verso/src/window.blp:157
+msgid "For two-factor sign-in, use your server's single sign-on instead."
+msgstr ""
+
+#: linux/verso/src/window.blp:160
+msgid "Email"
+msgstr ""
+
+#: linux/verso/src/window.blp:170
+msgid "Sign _In"
+msgstr ""
+
+#: linux/verso/src/window.blp:178
+msgid "Use an API Key Instead"
+msgstr ""
+
+#: linux/verso/src/window.blp:179
+msgid "Its permissions limit what the gallery can change"
+msgstr ""
+
+#: linux/verso/src/window.blp:182
+msgid "API Key"
+msgstr ""
+
+#: linux/verso/src/window.blp:187
+msgid "Sign In With _Key"
+msgstr ""
+
+#: linux/verso/src/window.blp:268
+msgid "_New Window"
+msgstr ""
+
+#: linux/verso/src/window.blp:273
+msgid "New _Album…"
+msgstr ""
+
+#: linux/verso/src/window.blp:278
+msgid "_Import…"
+msgstr ""
+
+#: linux/verso/src/window.blp:283
+msgid "Import _Folders…"
+msgstr ""
+
+#: linux/verso/src/window.blp:288
+msgid "_Edit Sidebar"
+msgstr ""
+
+#: linux/verso/src/window.blp:295
+msgid "_Preferences"
+msgstr ""
+
+#: linux/verso/src/window.blp:300
+#: linux/verso/src/window.blp:319
+msgid "_Keyboard Shortcuts"
+msgstr ""
+
+#: linux/verso/src/window.blp:305
+msgid "_Welcome to Verso…"
+msgstr ""
+
+#: linux/verso/src/window.blp:310
+#: linux/verso/src/window.blp:324
+msgid "_About Verso"
+msgstr ""
+
+#: linux/files-extension/verso-nautilus.c:232
+#: linux/files-extension/verso-nautilus.py:177
+msgid "Show in {app}"
+msgstr "Hiện trong {app}"
+
+#. The name of an action in Finder's menu for a photo or folder in Verso Drive, in the Finder.
+#: linux/files-extension/verso-nautilus.c:273
+#: linux/files-extension/verso-nautilus.py:201
+#: mac/Verso/Config/VersoDrive-Info.plist (NSExtensionFileProviderActionName)
+msgid "Open in Immich"
+msgstr "Mở trong Immich"
+
+#: linux/files-extension/verso-nautilus.py:160
+msgid "{app} is no longer installed."
+msgstr "{app} không còn được cài đặt."
+
+#: linux/files-extension/verso-nautilus.py:169
+msgid "Verso could not open {app}: {error}"
+msgstr "Verso không thể mở {app}: {error}"
 
 #: linux/verso-desktop/src/preferences.rs:62
 #: linux/verso-desktop/src/preferences.rs:62
@@ -426,180 +4951,6 @@ msgstr "Thư mục album"
 msgid "File Names"
 msgstr "Tên tập tin"
 
-#: linux/verso-desktop/src/session.rs:61
-msgid "Online"
-msgstr "Trực tuyến"
-
-#: linux/verso-desktop/src/session.rs:62
-msgid "Server unreachable; files you opened before stay available"
-msgstr "Không thể kết nối máy chủ; các tập tin đã mở trước đó vẫn dùng được"
-
-#: linux/verso-desktop/src/session.rs:63
-msgid "Signed out; sign in again"
-msgstr "Đã đăng xuất; hãy đăng nhập lại"
-
-#: linux/verso-desktop/src/session.rs:65
-#: linux/verso-desktop/src/session.rs:75
-msgid "Not running"
-msgstr "Không chạy"
-
-#: linux/verso-desktop/src/session.rs:72
-msgid "{used} of {limit}"
-msgstr "{used} / {limit}"
-
-#: linux/verso-desktop/src/session.rs:89
-msgid "writing"
-msgstr "đang ghi"
-
-#: linux/verso-desktop/src/session.rs:89
-msgid "uploading"
-msgstr "đang tải lên"
-
-#: linux/verso-desktop/src/session.rs:90
-msgid "{name}, {phase}"
-msgstr "{name}, {phase}"
-
-#: linux/verso-desktop/src/session.rs:93
-msgid "{name} and {count} more"
-msgstr "{name} và {count} tập tin khác"
-
-#: linux/verso-desktop/src/session.rs:122
-msgid "That address cannot be used: {error}"
-msgstr "Không thể dùng địa chỉ này: {error}"
-
-#: linux/verso-desktop/src/session.rs:207
-msgid "Trust it only if this fingerprint is your server's: on the server, “openssl x509 -noout -fingerprint -sha256 -in” with its certificate file shows it."
-msgstr "Chỉ tin cậy nếu dấu vân tay này là của máy chủ của bạn: trên máy chủ, “openssl x509 -noout -fingerprint -sha256 -in” cùng tệp chứng chỉ của nó sẽ hiển thị dấu vân tay."
-
-#: linux/verso-desktop/src/session.rs:210
-msgid "The Server's Certificate Changed"
-msgstr "Chứng chỉ của máy chủ đã thay đổi"
-
-#: linux/verso-desktop/src/session.rs:211
-msgid "{host} presented another certificate than the one you trusted for it. If its certificate was renewed or replaced, that is expected; if not, someone between Verso and the server may be pretending to be it. Verso sends nothing to it until you decide."
-msgstr "{host} đã đưa ra một chứng chỉ khác với chứng chỉ bạn đã tin cậy cho nó. Nếu chứng chỉ đã được gia hạn hoặc thay thế thì đó là điều bình thường; nếu không, có thể ai đó giữa Verso và máy chủ đang giả mạo máy chủ. Verso không gửi gì tới nó cho đến khi bạn quyết định."
-
-#: linux/verso-desktop/src/session.rs:215
-msgid "Trust This Server's Certificate?"
-msgstr "Tin cậy chứng chỉ của máy chủ này?"
-
-#: linux/verso-desktop/src/session.rs:216
-msgid "The certificate {host} presented is not one this computer trusts. A server at home often has a certificate of its own, but anyone between Verso and the server could also be pretending to be it."
-msgstr "Chứng chỉ mà {host} đưa ra không nằm trong số các chứng chỉ máy tính này tin cậy. Máy chủ tại nhà thường có chứng chỉ riêng, nhưng bất kỳ ai giữa Verso và máy chủ cũng có thể đang giả mạo máy chủ."
-
-#: linux/verso-desktop/src/session.rs:222
-msgid "It expired on {date}."
-msgstr "Chứng chỉ đã hết hạn vào {date}."
-
-#: linux/verso-desktop/src/session.rs:223
-msgid "It is not valid before {date}."
-msgstr "Chứng chỉ chưa có hiệu lực trước {date}."
-
-#: linux/verso-desktop/src/session.rs:224
-msgid "It was not made for {host}."
-msgstr "Chứng chỉ không được cấp cho {host}."
-
-#: linux/verso-desktop/src/session.rs:231
-msgid "Not stated"
-msgstr "Không ghi rõ"
-
-#: linux/verso-desktop/src/session.rs:237
-msgid "Fingerprint (SHA-256)"
-msgstr "Dấu vân tay (SHA-256)"
-
-#: linux/verso-desktop/src/session.rs:238
-msgid "Issued To"
-msgstr "Cấp cho"
-
-#: linux/verso-desktop/src/session.rs:239
-msgid "Issued By"
-msgstr "Cấp bởi"
-
-#: linux/verso-desktop/src/session.rs:239
-msgid "Itself (self-signed)"
-msgstr "Chính nó (tự ký)"
-
-#: linux/verso-desktop/src/session.rs:240
-msgid "Valid From"
-msgstr "Có hiệu lực từ"
-
-#: linux/verso-desktop/src/session.rs:241
-msgid "Valid Until"
-msgstr "Có hiệu lực đến"
-
-#: linux/verso-desktop/src/session.rs:244
-msgid "Trusted Until Now"
-msgstr "Đã tin cậy trước đây"
-
-#: linux/verso-desktop/src/session.rs:246
-msgid "Cancel"
-msgstr "Hủy"
-
-#: linux/verso-desktop/src/session.rs:246
-msgid "Trust This Certificate"
-msgstr "Tin cậy chứng chỉ này"
-
-#: linux/verso-desktop/src/session.rs:268
-#: linux/verso-desktop/src/session.rs:278
-#: linux/verso-desktop/src/session.rs:618
-#: linux/verso-desktop/src/session.rs:621
-msgid "Kept in {file}"
-msgstr "Lưu trong {file}"
-
-#: linux/verso-desktop/src/session.rs:273
-#: linux/verso-desktop/src/session.rs:623
-msgid "Kept in the keyring"
-msgstr "Lưu trong chùm chìa khóa"
-
-#: linux/verso-desktop/src/session.rs:280
-msgid "The keyring stayed locked, so nothing was saved."
-msgstr "Chùm chìa khóa vẫn bị khóa, nên không có gì được lưu."
-
-#: linux/verso-desktop/src/session.rs:362
-msgid "Verso shows its icon in the top bar while you are signed in."
-msgstr "Verso hiện biểu tượng trên thanh trên cùng khi bạn đã đăng nhập."
-
-#: linux/verso-desktop/src/session.rs:363
-#: linux/verso-desktop/src/session.rs:367
-msgid "Signed in, but the background service did not start: {error}"
-msgstr "Đã đăng nhập, nhưng dịch vụ nền không khởi động: {error}"
-
-#: linux/verso-desktop/src/session.rs:366
-msgid "Signed in, but the background service cannot start: {error}."
-msgstr "Đã đăng nhập, nhưng không thể khởi động dịch vụ nền: {error}."
-
-#: linux/verso-desktop/src/session.rs:397
-msgid "Verso Drive is not part of this version of Verso."
-msgstr "Verso Drive không có trong phiên bản Verso này."
-
-#: linux/verso-desktop/src/session.rs:403
-msgid "The background service did not restart: {error}"
-msgstr "Dịch vụ nền không khởi động lại: {error}"
-
-#: linux/verso-desktop/src/session.rs:444
-msgid "Immich Mount is no longer signed in."
-msgstr "Immich Mount không còn đăng nhập."
-
-#: linux/verso-desktop/src/session.rs:450
-msgid "Immich no longer accepts Immich Mount's sign-in; sign in instead."
-msgstr "Immich không còn chấp nhận lần đăng nhập của Immich Mount; hãy tự đăng nhập."
-
-#: linux/verso-desktop/src/session.rs:499
-msgid "Signed in, but the mount cannot start: {error}."
-msgstr "Đã đăng nhập, nhưng không thể bắt đầu gắn kết: {error}."
-
-#: linux/verso-desktop/src/session.rs:503
-msgid "Signed in, but the mount did not start: {error}"
-msgstr "Đã đăng nhập, nhưng việc gắn kết không bắt đầu: {error}"
-
-#: linux/verso-desktop/src/preferences.rs:97
-msgid "General"
-msgstr "Cài đặt chung"
-
-#: linux/verso-desktop/src/preferences.rs:104
-msgid "Folders"
-msgstr "Thư mục"
-
 #: linux/verso-desktop/src/preferences.rs:132
 msgid "Other Apps"
 msgstr "Ứng dụng khác"
@@ -612,17 +4963,9 @@ msgstr "Biểu tượng ứng dụng"
 msgid "Verso's icon in the app grid, the dash and its windows, one for the desktop's light style and one for its dark style. The app grid shows a new one from the next login."
 msgstr "Biểu tượng Verso trong lưới ứng dụng, dash và các cửa sổ của Verso, một cho kiểu sáng của màn hình nền và một cho kiểu tối. Lưới ứng dụng hiển thị biểu tượng mới từ lần đăng nhập tiếp theo."
 
-#: linux/verso-desktop/src/preferences.rs:57
-msgid "Drive"
-msgstr "Ổ đĩa"
-
 #: linux/verso-desktop/src/preferences.rs:63
 msgid "GVfs leaves the drive out of Files' sidebar, and a bookmark takes its place: no unmount button, but a plain folder icon."
 msgstr "GVfs không đưa ổ đĩa vào thanh bên của Tập tin mà thay bằng một dấu trang: không có nút bỏ gắn kết, nhưng có biểu tượng thư mục đơn giản."
-
-#: linux/verso-desktop/src/preferences.rs:68
-msgid "Storage"
-msgstr "Lưu trữ"
 
 #: linux/verso-desktop/src/preferences.rs:71
 msgid "Opened originals are kept on this computer up to this size."
@@ -673,88 +5016,6 @@ msgstr "Gắn kết khi đăng nhập"
 #: linux/verso-desktop/src/preferences.rs:63
 msgid "Bookmark Instead of Drive"
 msgstr "Dấu trang thay cho ổ đĩa"
-
-#: linux/verso/src/drive_preferences.rs:191
-msgid "{picture}, {paper}, {lens}"
-msgstr "{picture}, {paper}, {lens}"
-
-#: linux/verso/src/drive_preferences.rs:193
-#: linux/verso/src/drive_preferences.rs:220
-msgid "Night"
-msgstr "Đêm"
-
-#: linux/verso/src/drive_preferences.rs:193
-#: linux/verso/src/drive_preferences.rs:220
-msgid "Day"
-msgstr "Ngày"
-
-#: linux/verso/src/drive_preferences.rs:194
-#: linux/verso/src/drive_preferences.rs:223
-msgid "Graphite"
-msgstr "Than chì"
-
-#: linux/verso/src/drive_preferences.rs:215
-msgid "Picture"
-msgstr "Hình ảnh"
-
-#: linux/verso/src/drive_preferences.rs:221
-#: shared/verso-core/src/settings.rs:251
-msgid "Paper"
-msgstr "Giấy"
-
-#: linux/verso/src/drive_preferences.rs:224
-msgid "Lens"
-msgstr "Ống kính"
-
-#: linux/verso/src/drive_preferences.rs:339
-#: linux/verso/src/drive_preferences.rs:343
-msgid "Choose a Folder"
-msgstr "Chọn thư mục"
-
-#: linux/verso/src/drive_preferences.rs:374
-msgid "Learn More"
-msgstr "Tìm hiểu thêm"
-
-#: linux/verso/src/drive_preferences.rs:409
-msgid "Not found"
-msgstr "Không tìm thấy"
-
-#: linux/verso/src/drive_preferences.rs:410
-msgid "Forget"
-msgstr "Quên"
-
-#: linux/verso/src/drive_preferences.rs:437
-msgid "No other app that takes part is installed."
-msgstr "Không có ứng dụng tham gia nào khác được cài đặt."
-
-#: linux/verso/src/drive_preferences.rs:438
-msgid "Find Apps That Take Part"
-msgstr "Tìm ứng dụng tham gia"
-
-#: linux/files-extension/verso-nautilus.c:232
-#: linux/files-extension/verso-nautilus.py:177
-msgid "Show in {app}"
-msgstr "Hiện trong {app}"
-
-#: linux/files-extension/verso-nautilus.c:273
-#: linux/files-extension/verso-nautilus.py:201
-#: mac/Verso/Config/VersoDrive-Info.plist (NSExtensionFileProviderActionName)
-msgid "Open in Immich"
-msgstr "Mở trong Immich"
-
-#: linux/files-extension/verso-nautilus.c:276
-#: linux/files-extension/verso-nautilus.py:203
-#: mac/Verso/Config/VersoDrive-Info.plist (NSExtensionFileProviderActionName)
-msgid "Copy Immich Link"
-msgstr "Sao chép liên kết Immich"
-
-#: linux/files-extension/verso-nautilus.py:160
-msgid "{app} is no longer installed."
-msgstr "{app} không còn được cài đặt."
-
-#: linux/files-extension/verso-nautilus.py:169
-msgid "Verso could not open {app}: {error}"
-msgstr "Verso không thể mở {app}: {error}"
 
 #: shared/verso-core/src/settings.rs:110
 msgid "The Immich server; /api is added"
@@ -956,18 +5217,9 @@ msgstr "Tên tập tin gốc"
 msgid "Ask Each Time"
 msgstr "Hỏi mỗi lần"
 
-#: shared/verso-core/src/settings.rs:245
-#: shared/verso-core/src/settings.rs:265
-msgid "Verso"
-msgstr "Verso"
-
 #: shared/verso-core/src/settings.rs:246
 msgid "Verso Drive in Files"
 msgstr "Verso Drive trong Tập tin"
-
-#: shared/verso-core/src/settings.rs:247
-msgid "Preferences"
-msgstr "Tùy thích"
 
 #: shared/verso-core/src/settings.rs:248
 msgid "Mist"
@@ -993,26 +5245,55 @@ msgstr "Đá phiến"
 msgid "Sky"
 msgstr "Bầu trời"
 
+#. The app's one-line description in the desktop's list of apps and its search, under the name Verso.
 #: linux/packaging/desktop/dev.hviid.Verso.desktop.in (Comment)
 msgid "Browse, search and organise your Immich photos and videos, with your library as a drive in Files"
 msgstr ""
 
+#. Words the desktop's app search finds Verso by. Keep the semicolons: each ends one word or phrase.
 #: linux/packaging/desktop/dev.hviid.Verso.desktop.in (Keywords)
 msgid "Immich;photos;videos;gallery;albums;people;drive;"
 msgstr ""
 
+#. The copyright notice in the app's About window and the system's information about it.
 #: mac/Verso/Config/Info.plist (NSHumanReadableCopyright)
+#: ios/Config/Info.plist (NSHumanReadableCopyright)
 msgid "Verso is an independent, unofficial project. It is not affiliated with, endorsed by, or sponsored by the Immich project or FUTO. “Immich” is used only to describe the server this software works with, and remains the mark of its owner."
 msgstr ""
 
+#. The system's question whether Verso may reach devices on the local network, where an Immich server at home often is. Says why Verso asks.
 #: mac/Verso/Config/Info.plist (NSLocalNetworkUsageDescription)
+#: ios/Config/Info.plist (NSLocalNetworkUsageDescription)
+#: ios/Config/TV-Info.plist (NSLocalNetworkUsageDescription)
 msgid "Verso connects to your Immich server, which may be on your local network."
 msgstr ""
 
+#. The system's question whether Verso may use Face ID, to open the Locked Folder.
+#: ios/Config/Info.plist (NSFaceIDUsageDescription)
+msgid "Verso uses Face ID to open your Locked Folder again without its PIN."
+msgstr ""
+
+#. The system's question whether Verso may add photos to the phone's Photos library, as Save to Photos does.
+#: ios/Config/Info.plist (NSPhotoLibraryAddUsageDescription)
+msgid "Verso saves the photos and videos you choose from Immich into your photo library."
+msgstr ""
+
+#. The system's question whether Verso may read the phone's Photos library, to back it up to Immich.
+#: ios/Config/Info.plist (NSPhotoLibraryUsageDescription)
+msgid "Verso reads the photos and videos you choose to import them into your Immich library, and, when you switch backing up on, all of them to back them up there."
+msgstr ""
+
+#. The copyright notice in the app's About window and the system's information about it.
+#: ios/Config/TV-Info.plist (NSHumanReadableCopyright)
+msgid "Verso is an independent, unofficial project. It is not affiliated with, endorsed by, or sponsored by the Immich project or FUTO."
+msgstr ""
+
+#. The name of an action in Finder's menu for a photo or folder in Verso Drive, in the Finder.
 #: mac/Verso/Config/VersoDrive-Info.plist (NSExtensionFileProviderActionName)
 msgid "Show in Verso"
 msgstr ""
 
+#. The name of an action in Finder's menu for a photo or folder in Verso Drive, in the Finder.
 #: mac/Verso/Config/VersoDrive-Info.plist (NSExtensionFileProviderActionName)
 msgid "Show in Another App…"
 msgstr ""

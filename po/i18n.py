@@ -1,17 +1,34 @@
 #!/usr/bin/env python3
-"""The translations' one tool (ARCHITECTURE.md, "Translations"). The catalogs in this folder are the single source:
-one `<language>.po` per language, made from `verso.pot`, which this tool extracts from the sources.
+"""The translations' one tool (ARCHITECTURE.md, "Translations"). The catalogs in this folder are the single source for
+every platform: one `<language>.po` per language, made from `verso.pot`, which this tool extracts from the sources.
 
     po/i18n.py extract            write verso.pot from the sources, and bring every .po in line with it
-    po/i18n.py check              fail when the template is stale or a translation drops a placeholder (CI runs it)
-    po/i18n.py mo DIRECTORY       compile DIRECTORY/<language>/LC_MESSAGES/verso.mo, for Linux
-    po/i18n.py apple DIRECTORY    write DIRECTORY/<language>.lproj/Localizable.strings, for the Mac app and its extension
+    po/i18n.py check              fail when the template is stale, a text has no comment for translators, a
+                                  translation drops a placeholder, or a plural lacks its forms (CI runs it)
+    po/i18n.py unmarked           list the Swift texts a person sees that do not go through tr() yet
+    po/i18n.py languages          the languages offered: those with nearly every text translated
+    po/i18n.py mo DIRECTORY       compile DIRECTORY/<language>/LC_MESSAGES/verso.mo, for Linux, and
+                                  DIRECTORY/verso-languages, the languages offered
+    po/i18n.py apple DIRECTORY    write the Apple targets' tables into DIRECTORY (`apple_tables` says which)
     po/i18n.py desktop IN OUT     write the desktop entry IN with its Comment and Keywords in every language, as OUT
 
-The text in English is the key (gettext's msgid) on every platform, and `{name}` marks a value filled in at run
-time. Python's standard library only, so it runs on the Mac and in every build container as it is.
+The text in English is the key (gettext's msgid) on every platform, with a context where one English text has two
+meanings, and `{name}` marks a value filled in at run time. Every text carries a comment in English for whoever
+translates it: what it means and where it shows. Texts are marked so:
+
+    Rust        tr("Sign In"), tr_in("verb", "Archive"), tr_n("{count} photo", "{count} photos", count), and
+                to_translate("...") in a table of texts translated where they show, each with a
+                `// Translators: ...` comment on the lines just above
+    Swift       tr("Sign In", comment: "..."), tr("Archive", context: "verb", comment: "..."),
+                tr("Files: {count}", ["count": count], comment: "..."),
+                tr(one: "{count} photo", other: "{count} photos", count: count, comment: "...")
+    Blueprint   _("Sign In") and C_("verb", "Archive"), with a `/* Translators: ... */` comment above
+    C, Python   dgettext(TEXT_DOMAIN, "...") and translate("..."), with a `Translators:` comment above
+
+Python's standard library only, so it runs on the Mac and in every build container as it is.
 """
 
+import json
 import plistlib
 import re
 import struct
@@ -21,38 +38,79 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 PO = ROOT / "po"
 TEMPLATE = PO / "verso.pot"
+# The texts that have no comment for translators yet, while the sweep gives every text one (ROADMAP.md, "Translations,
+# English first"). The check fails on any other text without one, and on a line here whose text has one or is gone.
+UNCOMMENTED = PO / "uncommented.txt"
 DOMAIN = "verso"
 
-# The languages, by gettext's code, with the Mac's where it differs. `pt` is Brazilian Portuguese, which both
-# platforms also offer for Portugal; `en` is the source and has no catalog.
+# The languages, by gettext's code, with Apple's where it differs. `pt` is Brazilian Portuguese, which both platforms
+# also offer for Portugal; `en` is the source and has no catalog.
 LANGUAGES = {
     "ar": "ar", "bn": "bn", "da": "da", "de": "de", "es": "es", "fr": "fr", "hi": "hi", "id": "id", "it": "it",
     "ja": "ja", "ko": "ko", "mr": "mr", "pt": "pt", "ru": "ru", "ta": "ta", "te": "te", "tr": "tr", "ur": "ur",
     "vi": "vi", "zh_CN": "zh-Hans",
 }
 
-LITERAL = r'"((?:[^"\\]|\\.)*)"'
+# Each language's plural rule as gettext writes it, and the forms in its order by CLDR's names, which Apple's
+# .stringsdict uses: the rule for whole numbers, which is what Verso counts.
+ONE_OTHER = ("nplurals=2; plural=(n != 1);", ["one", "other"])
+ZERO_AND_ONE = ("nplurals=2; plural=(n > 1);", ["one", "other"])
+ONLY_OTHER = ("nplurals=1; plural=0;", ["other"])
+PLURALS = {
+    "en": ONE_OTHER,
+    "ar": ("nplurals=6; plural=(n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 && n%100<=10 ? 3 : n%100>=11 ? 4 : 5);",
+           ["zero", "one", "two", "few", "many", "other"]),
+    "bn": ZERO_AND_ONE, "da": ONE_OTHER, "de": ONE_OTHER, "es": ONE_OTHER, "fr": ZERO_AND_ONE, "hi": ZERO_AND_ONE,
+    "id": ONLY_OTHER, "it": ONE_OTHER, "ja": ONLY_OTHER, "ko": ONLY_OTHER, "mr": ONE_OTHER, "pt": ZERO_AND_ONE,
+    "ru": ("nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<12 || n%100>14) ? 1 : 2);",
+           ["one", "few", "many"]),
+    "ta": ONE_OTHER, "te": ONE_OTHER, "tr": ONE_OTHER, "ur": ONE_OTHER, "vi": ONLY_OTHER, "zh_CN": ONLY_OTHER,
+}
 
-TR = r"\btr\(\s*" + LITERAL
+# A language is offered (in the apps' language settings, and as an Apple localization) once this share of its texts
+# is translated, so nobody chooses a language and meets English on every other screen.
+OFFERED_SHARE = 0.9
+
+LITERAL = r'"((?:[^"\\]|\\.)*)"'
 # A row of a table of titles: a key in lower case, then its title in English, which the app translates where it
 # shows it, as `("grouping", "Date Folders")`.
 TITLE_ROW = r'\("[a-z.]+", ' + LITERAL
 
-# Where translatable text is, and how it is marked: tr("...") in Rust, _("...") in Blueprint, a row of a table of
-# titles, and the texts of the settings table, which the core keeps unmarked.
-SOURCES = [
-    ("linux/verso-service/src/*.rs", [TR]),
-    ("linux/verso-linux/src/*.rs", [TR]),
-    # The drive's and the sign-in's texts; the gallery's (the rest of the crate) are not translated yet.
-    *[(f"linux/verso-desktop/src/{name}.rs", [TR, TITLE_ROW]) for name in ("lib", "preferences", "instance", "session")],
+# Where the marked texts are: Rust, Swift, Blueprint, C and Python, read call by call.
+CALL_SOURCES = [
+    ("linux/**/*.rs", "rust"),
+    ("shared/**/*.rs", "rust"),
+    ("linux/verso/src/*.blp", "blueprint"),
+    ("linux/files-extension/*.c", "c"),
+    ("linux/files-extension/*.py", "python"),
+    ("mac/**/*.swift", "swift"),
+    ("ios/**/*.swift", "swift"),
+]
+# Tests, tools and walks hold no texts anyone sees.
+SKIPPED = ("/tests/", "Tests/", "/tools/", "/build/", "/target/", "/.build/")
+
+# Texts in tables that are not calls: rows of titles, and the settings table, which the core keeps unmarked.
+PATTERN_SOURCES = [
+    *[(f"linux/verso-desktop/src/{name}.rs", [TITLE_ROW]) for name in ("lib", "preferences", "instance", "session")],
     # The settings pages' layout: each page's and group's title, and the lines under rows.
-    ("linux/verso-desktop/src/preferences.rs", [r"\btitle: " + LITERAL, r"\bSome\(\s*" + LITERAL, r'\b(?:row|section)\(\s*"[a-z._]+",\s*' + LITERAL, r'\("[a-z._]+", ' + LITERAL]),
-    ("linux/verso/src/drive_preferences.rs", [TR, TITLE_ROW]),
-    ("linux/files-extension/*.c", [r"\bdgettext\(\s*TEXT_DOMAIN,\s*" + LITERAL]),
-    ("linux/files-extension/*.py", [r"\btranslate\(\s*" + LITERAL]),
+    ("linux/verso-desktop/src/preferences.rs", [r"\btitle: " + LITERAL, r"\bSome\(\s*" + LITERAL,
+                                                r'\b(?:row|section)\(\s*"[a-z._]+",\s*' + LITERAL,
+                                                r'\("[a-z._]+", ' + LITERAL]),
+    ("linux/verso/src/drive_preferences.rs", [TITLE_ROW]),
     ("shared/verso-core/src/settings.rs", [r"description: " + LITERAL, r'"[A-Za-z0-9-]+" => ' + LITERAL]),
     ("shared/verso-bridge/src/lib.rs", [TITLE_ROW]),
 ]
+
+# Each kind of source: the calls that mark a text, and their arguments by name or place.
+CALLS = {
+    "rust": {"tr": ["text"], "tr_in": ["context", "text"], "tr_n": ["text", "plural"], "to_translate": ["text"]},
+    "swift": {"tr": ["text"]},
+    "blueprint": {"_": ["text"], "C_": ["context", "text"]},
+    "c": {"dgettext": [None, "text"]},
+    "python": {"translate": ["text"]},
+}
+# Swift's named arguments, as the catalog names them.
+SWIFT_LABELS = {"context": "context", "comment": "comment", "one": "text", "other": "plural"}
 
 # Names and examples, never translated: the drive's own folders among them, which keep their names in every
 # language (SPEC.md, "Names"), so a switch or a setting that names one names it as the drive shows it.
@@ -61,16 +119,56 @@ UNTRANSLATED = {
     "Photos", "Albums", "People", "Places", "Favorites", "Archive", "Upload",
 }
 
-DESKTOP_ENTRY_KEYS = ("Comment", "Keywords")
+DESKTOP_ENTRY = ROOT / "linux/packaging/desktop/dev.hviid.Verso.desktop.in"
+DESKTOP_ENTRY_COMMENTS = {
+    "Comment": "The app's one-line description in the desktop's list of apps and its search, under the name Verso.",
+    "Keywords": "Words the desktop's app search finds Verso by. Keep the semicolons: each ends one word or phrase.",
+}
 
-# The Mac app's texts the system shows from its Info.plist: the About panel's notice, and the Local Network prompt.
-INFO_PLIST = ROOT / "mac/Verso/Config/Info.plist"
-INFO_PLIST_KEYS = ("NSHumanReadableCopyright", "NSLocalNetworkUsageDescription")
+# The texts the system shows from an Info.plist, by key (the top level's only: the system looks no deeper), and what
+# each is, for whoever translates it. The Mac app's table goes beside the others; each other plist's in a folder of
+# its own (`apple_tables`).
+INFO_PLIST_COMMENTS = {
+    "NSHumanReadableCopyright": "The copyright notice in the app's About window and the system's information about it.",
+    "NSLocalNetworkUsageDescription": "The system's question whether Verso may reach devices on the local network, "
+                                      "where an Immich server at home often is. Says why Verso asks.",
+    "NSFaceIDUsageDescription": "The system's question whether Verso may use Face ID, to open the Locked Folder.",
+    "NSPhotoLibraryAddUsageDescription": "The system's question whether Verso may add photos to the phone's Photos "
+                                         "library, as Save to Photos does.",
+    "NSPhotoLibraryUsageDescription": "The system's question whether Verso may read the phone's Photos library, to "
+                                      "back it up to Immich.",
+}
+INFO_PLISTS = {
+    "mac": ROOT / "mac/Verso/Config/Info.plist",
+    "ios": ROOT / "ios/Config/Info.plist",
+    "tv": ROOT / "ios/Config/TV-Info.plist",
+}
 
 # The File Provider extension's actions, which Finder names from its Info.plist. Finder looks their names up in the
 # extension's Localizable.strings, by the English name, rather than in InfoPlist.strings; the extension carries the
 # app's tables for that.
 FILE_PROVIDER_PLIST = ROOT / "mac/Verso/Config/VersoDrive-Info.plist"
+FILE_PROVIDER_COMMENT = "The name of an action in Finder's menu for a photo or folder in Verso Drive, in the Finder."
+
+
+class Entry:
+    """A text to translate: its English, its plural in English, its context, the comments for translators, and where
+    it is used."""
+
+    def __init__(self, text, plural=None, context=None):
+        self.text = text
+        self.plural = plural
+        self.context = context
+        self.comments = []
+        self.places = []
+
+    @property
+    def key(self):
+        return entry_key(self.context, self.text)
+
+
+def entry_key(context, text):
+    return f"{context}\x04{text}" if context else text
 
 
 def unescape(text):
@@ -87,42 +185,181 @@ def unescape_one(match):
     return {"n": "\n", "t": "\t"}.get(escape, escape)
 
 
+def translators_comment(lines, line_index):
+    """The comment for translators just above a line, or at its end: a `Translators:` comment, and the comment lines
+    that follow it down to the line."""
+    trailing = re.search(r"(?://|#|/\*)\s*Translators:\s*(.*?)\s*(?:\*/)?\s*$", lines[line_index])
+    if trailing:
+        return trailing.group(1)
+    block = []
+    index = line_index - 1
+    while index >= 0:
+        stripped = lines[index].strip()
+        if not re.match(r"(//|#(?!\[)|/\*|\*)", stripped):
+            break
+        block.insert(0, re.sub(r"^(?:///?|#|/\*+|\*+/?)\s?", "", stripped).removesuffix("*/").strip())
+        index -= 1
+    text = " ".join(part for part in block if part)
+    found = text.find("Translators:")
+    return text[found + len("Translators:"):].strip() if found >= 0 else None
+
+
+def string_at(source, index):
+    """The string literal starting at `index` (a quote), and the index past it; None when there is no literal."""
+    if source.startswith('"""', index):
+        return None
+    if index >= len(source) or source[index] != '"':
+        return None
+    position = index + 1
+    while position < len(source):
+        character = source[position]
+        if character == "\\":
+            position += 2
+            continue
+        if character == '"':
+            return source[index + 1:position], position + 1
+        position += 1
+    return None
+
+
+def call_arguments(source, start):
+    """The arguments of the call whose opening parenthesis is at `start`, each as (label, literal or None): the label
+    a Swift argument is given, and the string literal raw as written when the argument is one literal alone; None when
+    the call does not close."""
+    spans = []
+    depth = 0
+    position = start + 1
+    begin = position
+    while position < len(source):
+        character = source[position]
+        if character == '"':
+            found = string_at(source, position)
+            if not found:
+                return None
+            position = found[1]
+            continue
+        if character in "([{":
+            depth += 1
+        elif character in ")]}":
+            if depth == 0:
+                spans.append(source[begin:position])
+                break
+            depth -= 1
+        elif character == "," and depth == 0:
+            spans.append(source[begin:position])
+            begin = position + 1
+        position += 1
+    else:
+        return None
+    arguments = []
+    for span in spans:
+        labelled = re.match(r"\s*([A-Za-z_]\w*)\s*:(?!:)", span)
+        label = labelled.group(1) if labelled else None
+        rest = span[labelled.end():] if labelled else span
+        literal = re.fullmatch(r"\s*" + LITERAL + r"\s*", rest, re.S)
+        arguments.append((label, literal.group(1) if literal else None))
+    return arguments
+
+
+def extract_calls(path, kind, found, problems):
+    relative = path.relative_to(ROOT)
+    source = path.read_text(encoding="utf-8")
+    if kind == "rust":
+        source = source.split("\n#[cfg(test)]", 1)[0]
+    lines = source.split("\n")
+    names = "|".join(re.escape(name) for name in CALLS[kind])
+    for match in re.finditer(rf"(?<![\w.])({names})\(", source):
+        before = source[max(0, match.start() - 8):match.start()]
+        if re.search(r"\b(fn|func|def)\s+$", before):
+            continue
+        line_start = source.rfind("\n", 0, match.start()) + 1
+        if re.search(r"(//|^\s*#|^\s*\*)", source[line_start:match.start()]):
+            continue
+        line = source.count("\n", 0, match.start()) + 1
+        arguments = call_arguments(source, match.end() - 1)
+        if arguments is None:
+            continue
+        values = {}
+        if kind == "swift":
+            for index, (label, literal) in enumerate(arguments):
+                name = SWIFT_LABELS.get(label) if label else ("text" if index == 0 else None)
+                if name:
+                    values[name] = literal
+        else:
+            for name, (_, literal) in zip(CALLS[kind][match.group(1)], arguments):
+                if name:
+                    values[name] = literal
+        if values.get("text") is None:
+            # A variable: the text is marked where it is written (a table, `to_translate`), or it is not a text at all.
+            continue
+        raw = values["text"]
+        if "\\(" in raw or "\\(" in (values.get("plural") or ""):
+            problems.append(f"{relative}:{line}: an interpolated text cannot be looked up; use {{name}} placeholders "
+                            f"and fill them in: {raw}")
+            continue
+        text = unescape(raw)
+        if not re.search(r"[A-Za-z]", text) or text in UNTRANSLATED:
+            continue
+        comment = unescape(values["comment"]) if values.get("comment") else translators_comment(lines, line - 1)
+        add(found, problems, text, unescape(values["plural"]) if values.get("plural") else None,
+            unescape(values["context"]) if values.get("context") else None, comment, f"{relative}:{line}")
+
+
+def add(found, problems, text, plural, context, comment, place):
+    key = entry_key(context, text)
+    entry = found.get(key)
+    if entry is None:
+        entry = found[key] = Entry(text, plural, context)
+    elif (entry.plural or None) != (plural or None):
+        problems.append(f"{place}: {text!r} is used with and without the same plural ({entry.plural!r}, {plural!r}); "
+                        f"give one of them a context")
+    if comment and comment not in entry.comments:
+        entry.comments.append(comment)
+    entry.places.append(place)
+
+
+def skipped(path):
+    text = "/" + path.relative_to(ROOT).as_posix()
+    return any(part in text for part in SKIPPED)
+
+
 def extract():
-    """Every translatable text, in the order first seen, with where it is used."""
+    """Every translatable text, in the order first seen, by key."""
     found = {}
     problems = []
-    for pattern, expressions in SOURCES:
+    for pattern, kind in CALL_SOURCES:
         for path in sorted(ROOT.glob(pattern)):
-            source = path.read_text(encoding="utf-8")
-            if path.suffix == ".rs":
-                # Tests hold no texts anyone sees.
-                source = source.split("\n#[cfg(test)]", 1)[0]
+            if not skipped(path):
+                extract_calls(path, kind, found, problems)
+    for pattern, expressions in PATTERN_SOURCES:
+        for path in sorted(ROOT.glob(pattern)):
+            source = path.read_text(encoding="utf-8").split("\n#[cfg(test)]", 1)[0]
+            lines = source.split("\n")
             relative = path.relative_to(ROOT)
             for expression in expressions:
                 for match in re.finditer(expression, source):
                     text = unescape(match.group(1))
                     line = source.count("\n", 0, match.start()) + 1
-                    if "\\(" in match.group(1):
-                        problems.append(f"{relative}:{line}: an interpolated text cannot be looked up; use tr() with "
-                                        f"{{name}} placeholders: {match.group(1)}")
-                        continue
                     if not re.search(r"[A-Za-z]", text) or text in UNTRANSLATED:
                         continue
-                    found.setdefault(text, []).append(f"{relative}:{line}")
-    for line in desktop_entry_lines(ROOT / "linux/packaging/desktop/dev.hviid.Verso.desktop.in"):
+                    add(found, problems, text, None, None, translators_comment(lines, line - 1), f"{relative}:{line}")
+    for line in desktop_entry_lines(DESKTOP_ENTRY):
         key, _, value = line.partition("=")
-        found.setdefault(value, []).append(f"linux/packaging/desktop/dev.hviid.Verso.desktop.in ({key})")
-    for key, value in info_plist_texts().items():
-        found.setdefault(value, []).append(f"mac/Verso/Config/Info.plist ({key})")
+        add(found, problems, value, None, None, DESKTOP_ENTRY_COMMENTS[key],
+            f"{DESKTOP_ENTRY.relative_to(ROOT)} ({key})")
+    for name, plist in INFO_PLISTS.items():
+        for key, value in info_plist_texts(plist).items():
+            add(found, problems, value, None, None, INFO_PLIST_COMMENTS[key], f"{plist.relative_to(ROOT)} ({key})")
     for name in file_provider_action_names():
-        found.setdefault(name, []).append("mac/Verso/Config/VersoDrive-Info.plist (NSExtensionFileProviderActionName)")
+        add(found, problems, name, None, None, FILE_PROVIDER_COMMENT,
+            f"{FILE_PROVIDER_PLIST.relative_to(ROOT)} (NSExtensionFileProviderActionName)")
     return found, problems
 
 
-def info_plist_texts():
-    with INFO_PLIST.open("rb") as file:
+def info_plist_texts(plist):
+    with plist.open("rb") as file:
         values = plistlib.load(file)
-    return {key: values[key] for key in INFO_PLIST_KEYS if key in values}
+    return {key: values[key] for key in INFO_PLIST_COMMENTS if isinstance(values.get(key), str)}
 
 
 def file_provider_action_names():
@@ -134,16 +371,22 @@ def file_provider_action_names():
 
 
 def desktop_entry_lines(path):
-    return [line for line in path.read_text(encoding="utf-8").splitlines() if line.split("=")[0] in DESKTOP_ENTRY_KEYS]
+    return [line for line in path.read_text(encoding="utf-8").splitlines() if line.split("=")[0] in DESKTOP_ENTRY_COMMENTS]
 
+
+# The catalogs on disk.
 
 def quote(text):
     escaped = text.replace("\\", "\\\\").replace('"', '\\"').replace("\t", "\\t")
     if "\n" not in escaped:
-        return '"' + escaped.replace("\n", "\\n") + '"'
+        return '"' + escaped + '"'
     parts = escaped.split("\n")
     lines = [part + "\\n" for part in parts[:-1]] + ([parts[-1]] if parts[-1] else [])
     return '""\n' + "\n".join('"' + line + '"' for line in lines)
+
+
+def plural_rule(language):
+    return PLURALS[language or "en"]
 
 
 def header(language):
@@ -154,46 +397,69 @@ def header(language):
         "MIME-Version: 1.0",
         "Content-Type: text/plain; charset=UTF-8",
         "Content-Transfer-Encoding: 8bit",
+        f"Plural-Forms: {plural_rule(language)[0]}",
     ]
     return "".join(line + "\n" for line in lines)
 
 
-def write_catalog(path, entries, language, title):
-    """Write a template or a catalog: (text, translation, places) in order, the header first."""
+def write_catalog(path, entries, translations, language, title):
+    """Write a template (no language) or a catalog: the entries in order, each with its translation, the header
+    first."""
+    forms = len(plural_rule(language)[1]) if language else 2
     out = [f"# {title}", "# This file is part of Verso, under the MIT license. Made by po/i18n.py.", "#",
            'msgid ""', "msgstr " + quote(header(language)), ""]
-    for text, translation, places in entries:
-        out += [f"#: {place}" for place in places]
-        out += ["msgid " + quote(text), "msgstr " + quote(translation), ""]
+    for entry in entries:
+        out += [f"#. {comment}" for comment in entry.comments]
+        out += [f"#: {place}" for place in entry.places]
+        if entry.context:
+            out.append("msgctxt " + quote(entry.context))
+        out.append("msgid " + quote(entry.text))
+        translated = translations.get(entry.key, [])
+        if entry.plural:
+            out.append("msgid_plural " + quote(entry.plural))
+            out += [f"msgstr[{index}] " + quote(translated[index] if index < len(translated) else "")
+                    for index in range(forms)]
+        else:
+            out.append("msgstr " + quote(translated[0] if translated else ""))
+        out.append("")
     path.write_text("\n".join(out), encoding="utf-8")
 
 
 def read_catalog(path):
-    """The translations of a .po file, by text, the header left out."""
+    """The translations of a .po file by key, each a list of forms (one, or a plural's), empty when untranslated, the
+    header left out; and the entries' plurals by key."""
     translations = {}
-    field = None
+    plurals = {}
     current = {}
+    field = None
 
     def flush():
-        if "msgid" in current and current["msgid"]:
-            translations[current["msgid"]] = current.get("msgstr", "")
+        if current.get("msgid"):
+            key = entry_key(current.get("msgctxt"), current["msgid"])
+            forms = [current[name] for name in sorted(name for name in current if name.startswith("msgstr"))]
+            translations[key] = forms if any(forms) else []
+            if "msgid_plural" in current:
+                plurals[key] = current["msgid_plural"]
 
     for line in path.read_text(encoding="utf-8").splitlines():
         line = line.strip()
-        if line.startswith("msgid "):
-            flush()
-            current = {}
-            field = "msgid"
-            current[field] = unescape_po(line[6:])
-        elif line.startswith("msgstr "):
-            field = "msgstr"
-            current[field] = unescape_po(line[7:])
+        keyword = re.match(r"(msgctxt|msgid_plural|msgid|msgstr(?:\[\d+\])?) ", line)
+        if keyword:
+            name = keyword.group(1)
+            # An entry starts at its context, or at its text when it has none.
+            if name == "msgctxt" or name == "msgid" and "msgid" in current:
+                flush()
+                current = {}
+            if name.startswith("msgstr["):
+                name = f"msgstr[{int(name[7:-1]):03d}]"
+            field = name
+            current[field] = unescape_po(line[keyword.end():])
         elif line.startswith('"') and field:
             current[field] += unescape_po(line)
         elif not line or line.startswith("#"):
-            field = None if not line else field
+            field = None
     flush()
-    return translations
+    return translations, plurals
 
 
 def unescape_po(quoted):
@@ -202,44 +468,77 @@ def unescape_po(quoted):
 
 
 def catalogs():
-    return {language: read_catalog(PO / f"{language}.po") for language in LANGUAGES if (PO / f"{language}.po").exists()}
+    return {language: read_catalog(PO / f"{language}.po")[0]
+            for language in LANGUAGES if (PO / f"{language}.po").exists()}
 
 
 def placeholders(text):
     return sorted(re.findall(r"\{[a-z_]+\}", text))
 
 
+def read_uncommented():
+    if not UNCOMMENTED.exists():
+        return []
+    return [tuple(json.loads(line)) for line in UNCOMMENTED.read_text(encoding="utf-8").splitlines()
+            if line.strip() and not line.startswith("#")]
+
+
+def offered(found, translations):
+    """Whether a language is offered: nearly every text translated."""
+    if not found:
+        return False
+    done = sum(1 for key in found if translations.get(key))
+    return done / len(found) >= OFFERED_SHARE
+
+
+# The commands.
+
 def command_extract():
     found, problems = extract()
     for problem in problems:
         print(problem, file=sys.stderr)
-    write_catalog(TEMPLATE, [(text, "", places) for text, places in found.items()], None,
-                  "The texts of Verso to translate.")
+    write_catalog(TEMPLATE, found.values(), {}, None, "The texts of Verso to translate.")
     for language in LANGUAGES:
         path = PO / f"{language}.po"
-        existing = read_catalog(path) if path.exists() else {}
-        dropped = [text for text in existing if text not in found]
-        write_catalog(path, [(text, existing.get(text, ""), places) for text, places in found.items()], language,
-                      f"Verso in {language}.")
-        missing = sum(1 for text in found if not existing.get(text))
+        existing = read_catalog(path)[0] if path.exists() else {}
+        dropped = [key for key in existing if key not in found]
+        write_catalog(path, found.values(), existing, language, f"Verso in {language}.")
+        missing = sum(1 for key in found if not existing.get(key))
         print(f"{language}: {len(found) - missing} of {len(found)} translated, {len(dropped)} dropped")
     return 1 if problems else 0
 
 
 def command_check():
     found, problems = extract()
-    stale = TEMPLATE.exists() and set(read_catalog(TEMPLATE)) != set(found) or not TEMPLATE.exists()
-    if stale:
+    template, template_plurals = read_catalog(TEMPLATE) if TEMPLATE.exists() else ({}, {})
+    if set(template) != set(found) or template_plurals != {key: entry.plural for key, entry in found.items()
+                                                           if entry.plural}:
         problems.append("po/verso.pot is out of date: run po/i18n.py extract")
+    allowed = {entry_key(context or None, text) for context, text in read_uncommented()}
+    for key, entry in found.items():
+        if not entry.comments and key not in allowed:
+            problems.append(f"{entry.places[0]}: {entry.text!r} has no comment for translators "
+                            f"(a `Translators:` comment, or Swift's `comment:`)")
+        if entry.comments and key in allowed:
+            problems.append(f"po/uncommented.txt: {entry.text!r} has a comment now; take its line out")
+    for key in allowed - set(found):
+        problems.append(f"po/uncommented.txt: {key!r} is no longer a text; take its line out")
     for language, translations in catalogs().items():
+        forms = len(plural_rule(language)[1])
         if set(translations) != set(found):
             problems.append(f"po/{language}.po does not match the template: run po/i18n.py extract")
-        for text, translation in translations.items():
-            if translation and placeholders(translation) != placeholders(text):
-                problems.append(f"po/{language}.po: the placeholders of {text!r} differ in {translation!r}")
-            if translation and translation.endswith("\n") != text.endswith("\n"):
-                problems.append(f"po/{language}.po: {text!r} and its translation end differently")
-        untranslated = sum(1 for text in found if not translations.get(text))
+        for key, translated in translations.items():
+            entry = found.get(key)
+            if not entry or not translated:
+                continue
+            if entry.plural and (len(translated) != forms or not all(translated)):
+                problems.append(f"po/{language}.po: {entry.text!r} needs all {forms} of its plural forms")
+            for form in translated:
+                if form and placeholders(form) != placeholders(entry.text):
+                    problems.append(f"po/{language}.po: the placeholders of {entry.text!r} differ in {form!r}")
+                if form and form.endswith("\n") != entry.text.endswith("\n"):
+                    problems.append(f"po/{language}.po: {entry.text!r} and its translation end differently")
+        untranslated = sum(1 for key in found if not translations.get(key))
         if untranslated:
             print(f"{language}: {untranslated} of {len(found)} texts untranslated, shown in English")
     for problem in problems:
@@ -247,9 +546,50 @@ def command_check():
     return 1 if problems else 0
 
 
+# SwiftUI's views and modifiers that show a text literal as it is, unless it goes through tr().
+SWIFT_SHOWN = (r"\b(?:Text|Button|Label|Toggle|Picker|Section|Menu|LabeledContent|TextField|SecureField|Link|"
+               r"ContentUnavailableView|ProgressView|GroupBox|DisclosureGroup|Stepper|NavigationLink|ShareLink|"
+               r"navigationTitle|navigationSubtitle|help|alert|confirmationDialog|accessibilityLabel|"
+               r"accessibilityHint|String\(localized:|LocalizedStringResource|AppShortcut|IntentDescription)\(\s*")
+
+
+def command_unmarked():
+    count = 0
+    for pattern, kind in CALL_SOURCES:
+        if kind != "swift":
+            continue
+        for path in sorted(ROOT.glob(pattern)):
+            if skipped(path):
+                continue
+            source = path.read_text(encoding="utf-8")
+            for match in re.finditer(SWIFT_SHOWN + r'(?:localized:\s*)?' + LITERAL, source):
+                # Words of its own, not only values put in.
+                if re.search(r"[A-Za-z]", re.sub(r"\\\((?:[^()]|\([^()]*\))*\)", "", match.group(1))):
+                    line = source.count("\n", 0, match.start()) + 1
+                    print(f"{path.relative_to(ROOT)}:{line}: {match.group(0)[:100]}")
+                    count += 1
+    print(f"{count} texts shown without tr()", file=sys.stderr)
+    return 0
+
+
+def command_languages():
+    found, _ = extract()
+    for language, translations in sorted(catalogs().items()):
+        if offered(found, translations):
+            print(language)
+    return 0
+
+
 def command_mo(directory):
+    found, _ = extract()
     for language, translations in catalogs().items():
-        entries = {text: translation for text, translation in translations.items() if translation}
+        _, plurals = read_catalog(PO / f"{language}.po")
+        entries = {}
+        for key, translated in translations.items():
+            if not translated:
+                continue
+            original = key + ("\0" + plurals[key] if key in plurals else "")
+            entries[original] = "\0".join(translated)
         entries[""] = header(language)
         keys = sorted(entries, key=lambda text: text.encode("utf-8"))
         ids = b""
@@ -272,29 +612,72 @@ def command_mo(directory):
         target = Path(directory) / language / "LC_MESSAGES" / f"{DOMAIN}.mo"
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_bytes(out + original_table + translation_table + ids + strings)
+    languages = [language for language, translations in sorted(catalogs().items()) if offered(found, translations)]
+    Path(directory).mkdir(parents=True, exist_ok=True)
+    (Path(directory) / "verso-languages").write_text("".join(language + "\n" for language in languages),
+                                                     encoding="utf-8")
     return 0
 
 
 def apple_quote(text):
-    return '"' + text.replace("\\", "\\\\").replace('"', '\\"').replace("\n", "\\n") + '"'
+    escaped = text.replace("\\", "\\\\").replace('"', '\\"').replace("\n", "\\n")
+    # Other control characters, as the context's U+0004, as the format's own escape.
+    return '"' + re.sub(r"[\x00-\x1f]", lambda match: f"\\U{ord(match.group(0)):04x}", escaped) + '"'
+
+
+def strings_file(pairs):
+    return "/* Made by po/i18n.py from po/. */\n" + "".join(f"{apple_quote(key)} = {apple_quote(value)};\n"
+                                                          for key, value in pairs)
 
 
 def command_apple(directory):
-    # English is a localization of its own, so a Mac set to English, then another language, stays in English.
-    tables = {"en": {}}
-    for language, translations in catalogs().items():
-        tables[LANGUAGES[language]] = translations
-    for language, translations in tables.items():
-        lines = [f"{apple_quote(text)} = {apple_quote(translation)};"
-                 for text, translation in translations.items() if translation]
-        target = Path(directory) / f"{language}.lproj" / "Localizable.strings"
-        target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_text("/* Made by po/i18n.py from po/. */\n" + "\n".join(lines) + "\n", encoding="utf-8")
-        keys = [f"{apple_quote(key)} = {apple_quote(translations[value])};"
-                for key, value in info_plist_texts().items() if translations.get(value)]
-        (target.parent / "InfoPlist.strings").write_text("/* Made by po/i18n.py from po/. */\n" + "\n".join(keys) + "\n",
-                                                          encoding="utf-8")
+    """The Apple targets' tables, in DIRECTORY:
+    - `App/<language>.lproj/Verso.strings` and `Verso.stringsdict`: every text tr() looks up, by its key (the English,
+      or its context and the English joined by U+0004), the plurals in the .stringsdict by CLDR's form names. Every
+      target that shows texts carries them. Only the languages offered get them, and English, so a device whose first
+      language is English and second one of those stays in English.
+    - `InfoPlist-<platform>/<language>.lproj/InfoPlist.strings`: the Mac's, the iPhone's and the TV's Info.plist texts,
+      for the languages offered.
+    - `<language>.lproj/Localizable.strings`, the texts by their English alone, which Finder looks Verso Drive's
+      actions up in, and `InfoPlist.strings`, the Mac app's Info.plist texts: Verso Drive's extension carries them, in
+      every language that has a catalog."""
+    found, _ = extract()
+    root = Path(directory)
+    every = catalogs()
+    for language, translations in [("en", {})] + sorted(every.items()):
+        apple = LANGUAGES.get(language, language)
+        folder = root / f"{apple}.lproj"
+        folder.mkdir(parents=True, exist_ok=True)
+        by_text = [(entry.text, translations[key][0]) for key, entry in found.items()
+                   if not entry.context and not entry.plural and translations.get(key)]
+        (folder / "Localizable.strings").write_text(strings_file(by_text), encoding="utf-8")
+        (folder / "InfoPlist.strings").write_text(strings_file(info_plist_pairs(INFO_PLISTS["mac"], translations)),
+                                                  encoding="utf-8")
+        if language != "en" and not offered(found, translations):
+            continue
+        app = root / "App" / f"{apple}.lproj"
+        app.mkdir(parents=True, exist_ok=True)
+        singles = [(key, translations[key][0]) for key, entry in found.items()
+                   if not entry.plural and translations.get(key)]
+        (app / "Verso.strings").write_text(strings_file(singles), encoding="utf-8")
+        names = plural_rule(language if language != "en" else None)[1]
+        dictionary = {}
+        for key, entry in found.items():
+            if entry.plural and translations.get(key):
+                variable = {"NSStringFormatSpecTypeKey": "NSStringPluralRuleType", "NSStringFormatValueTypeKey": "d"}
+                variable.update(dict(zip(names, translations[key])))
+                dictionary[key] = {"NSStringLocalizedFormatKey": "%#@count@", "count": variable}
+        (app / "Verso.stringsdict").write_bytes(plistlib.dumps(dictionary, fmt=plistlib.FMT_XML))
+        for platform, plist in INFO_PLISTS.items():
+            target = root / f"InfoPlist-{platform}" / f"{apple}.lproj"
+            target.mkdir(parents=True, exist_ok=True)
+            (target / "InfoPlist.strings").write_text(strings_file(info_plist_pairs(plist, translations)),
+                                                      encoding="utf-8")
     return 0
+
+
+def info_plist_pairs(plist, translations):
+    return [(name, translations[value][0]) for name, value in info_plist_texts(plist).items() if translations.get(value)]
 
 
 def command_desktop(source, target):
@@ -303,16 +686,17 @@ def command_desktop(source, target):
     for line in Path(source).read_text(encoding="utf-8").splitlines():
         out.append(line)
         key, _, value = line.partition("=")
-        if key in DESKTOP_ENTRY_KEYS:
-            out += [f"{key}[{language}]={translations[value]}"
+        if key in DESKTOP_ENTRY_COMMENTS:
+            out += [f"{key}[{language}]={translations[value][0]}"
                     for language, translations in sorted(translated.items()) if translations.get(value)]
     Path(target).write_text("\n".join(out) + "\n", encoding="utf-8")
     return 0
 
 
 def main(arguments):
-    commands = {"extract": (command_extract, 0), "check": (command_check, 0), "mo": (command_mo, 1),
-                "apple": (command_apple, 1), "desktop": (command_desktop, 2)}
+    commands = {"extract": (command_extract, 0), "check": (command_check, 0), "unmarked": (command_unmarked, 0),
+                "languages": (command_languages, 0), "mo": (command_mo, 1), "apple": (command_apple, 1),
+                "desktop": (command_desktop, 2)}
     if not arguments or arguments[0] not in commands or len(arguments) - 1 != commands[arguments[0]][1]:
         print(__doc__, file=sys.stderr)
         return 2
