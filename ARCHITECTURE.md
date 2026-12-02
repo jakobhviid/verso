@@ -4089,6 +4089,13 @@ also offer to Portugal.
   (`InfoPlist-<platform>`). Swift's `tr` (`mac/Shared/Translation.swift`) looks a text up in the `Verso` table and
   fills in its values. English is a table of its own, empty, so a device whose first language is English and second
   Danish stays in English.
+- **A glossary and a style guide for each language** make the translations consistent: `po/glossary.md` holds
+  Verso's, Immich's and the platforms' terms with a column per language, and `po/style/<language>.md` the language's
+  voice, loanwords, punctuation, placeholders, plurals and length, each choice grounded in what the platforms' own
+  translations and Immich's show in that language. A text is translated from its English, its comment, the glossary
+  and the guide (`po/style/README.md`), never from another language. Danish is first: the words Danes see in their
+  phones and desktops, English ones among them (an app is an app, a link a link), the platforms' own names for their
+  places (Arkiver, Filer, Finder), and "du".
 - **Made by an AI model,** and disclosed in the README; corrections from native speakers come as pull requests to
   the language's `.po` file.
 - **Flatpak impact:** the catalogs travel in the app's own `share/locale`, which the lookup beside the program and

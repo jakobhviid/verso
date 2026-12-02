@@ -750,10 +750,8 @@ The Apple apps' texts carry no comment for translators yet, and count with singu
    where a person reads the result. Linux's dates follow the language; its numbers keep Western digits and no
    grouping, and its times a 24-hour clock.
 7. **Linux's places:** AppStream's data carries its translations once it is written.
-8. **How to translate:** a glossary of Verso's, Immich's and the platforms' terms (`po/glossary.md`) and a style guide
-   for each language (`po/style/<language>.md`), Danish first: the words Danes use, English ones among them (a
-   browser is a browser, an app an app), the platforms' own terms where Photos, Files or GNOME have them, and an
-   informal "du".
+8. **How to translate:** done, the glossary (`po/glossary.md`, Danish filled) and Danish's style guide
+   (`po/style/da.md`); ARCHITECTURE.md, "Translations".
 9. **Then the languages,** chosen with the maintainer. An agent on the strongest model translates a language from the
    English, its comments, the glossary and the style guide; a second checks it against them (the terms, the
    placeholders, the length a button has room for). A translation stays marked as made by a model until someone who
