@@ -22,7 +22,7 @@ Needs an Immich server, v3.2 or later. Every platform has two channels: stable, 
 
 - **Linux** (x86_64, GNOME 49's libraries or newer: Fedora 43+, Ubuntu 25.10 and 26.04 LTS, Debian 14, Arch): `brew install jakobhviid/tap/verso` (the beta: `brew install --cask jakobhviid/tap/verso@beta`), or the tarball, and the Flatpak and AppImage test builds (without Verso Drive, for older systems such as Ubuntu 24.04) from the releases: https://github.com/jakobhviid/verso/releases/latest
 - **Mac** (macOS 15 or later): a signed and notarized disk image from this page, or `brew install --cask jakobhviid/tap/verso` (the beta: `jakobhviid/tap/verso@beta`); it updates itself with Sparkle, a beta's on the beta channel.
-- **iPhone, iPad and Apple TV** (iOS and iPadOS 26.1, tvOS 26 or later): the stable channel in the App Store, https://apps.apple.com/app/verso-for-immich/id6839208206 (the Apple TV's once Apple has approved it); the beta channel through TestFlight, https://testflight.apple.com/join/7z1ppMM8.
+- **iPhone, iPad and Apple TV** (iOS and iPadOS 26.1, tvOS 26 or later): the stable channel in the App Store, https://apps.apple.com/app/verso-for-immich/id6839208206; the beta channel through TestFlight, https://testflight.apple.com/join/7z1ppMM8.
 
 ## Privacy
 
