@@ -6,6 +6,7 @@ import SwiftUI
 enum VersoLaunch {
     static func main() {
         if CommandLine.arguments.contains("--mcp") { AgentBridge.run() }
+        VersoRestart.waitForThePrevious() // a restart for another language: the Verso before goes first
         VersoApp.main()
     }
 }
@@ -31,6 +32,7 @@ struct VersoApp: App {
     }
 
     var body: some Scene {
+        // Untranslated: the app's name
         WindowGroup("Verso", id: "main", for: MacWindowRoute.self) { route in
             MacWindowRoot(app: app, route: route.wrappedValue, photoOpened: { route.wrappedValue?.photoID = nil })
                 .environment(app)
@@ -152,8 +154,8 @@ struct AccountPasswordBanner: ViewModifier {
         content.safeAreaInset(edge: .top, spacing: 0) {
             if app.services?.requiresPasswordChange == true {
                 HStack {
-                    Text("Your server asks you to change your password.")
-                    Button("Change Password…") { changingPassword = true }
+                    Text(tr("Your server asks you to change your password.", comment: "A banner over the library when the Immich server requires a new password."))
+                    Button(tr("Change Password…", comment: "A button or menu item that opens the sheet to change the account's password.")) { changingPassword = true }
                 }.padding(8).frame(maxWidth: .infinity).background(.bar)
             }
         }
@@ -162,7 +164,7 @@ struct AccountPasswordBanner: ViewModifier {
             if let services = app.services {
                 VStack {
                     AccountSecurityView(session: services)
-                    Button("Done") { changingPassword = false }.padding()
+                    Button(tr("Done", comment: "A button that closes a sheet or ends editing, keeping what was done.")) { changingPassword = false }.padding()
                 }.frame(width: 640, height: 650)
             }
         }
@@ -181,17 +183,17 @@ struct ServerUnreachableBanner: ViewModifier {
             if let services = app.services, let refused = services.refusedCertificate {
                 HStack(spacing: 10) {
                     Image(systemName: "lock.trianglebadge.exclamationmark").foregroundStyle(.secondary)
-                    Text("\(refused.host)'s certificate is not trusted, so Verso does not connect to it.")
-                    Button("Check Certificate…") { services.certificateRefused(asked: true) }
+                    Text(tr("{server}'s certificate is not trusted, so Verso does not connect to it.", ["server": refused.host], comment: "A banner over the library when the server's certificate was turned down. {server} is the server's address, as photos.example.org."))
+                    Button(tr("Check Certificate…", comment: "A button on the banner about an untrusted certificate: shows the question about it again.")) { services.certificateRefused(asked: true) }
                 }
                 .padding(8).frame(maxWidth: .infinity).background(.bar)
             } else if let services = app.services, let reason = services.unreachable {
                 HStack(spacing: 10) {
                     Image(systemName: "wifi.exclamationmark").foregroundStyle(.secondary)
-                    Text("Can't reach \(services.client.serverURL.host() ?? "the server"). What's shown may be out of date.")
+                    Text(tr("Can't reach {server}. What's shown may be out of date.", ["server": services.client.serverURL.host() ?? services.client.serverURL.absoluteString], comment: "A banner over the library while the Immich server does not answer. {server} is the server's address, as photos.example.org."))
                         .help(reason)
                     if services.checkingReach { ProgressView().controlSize(.small) }
-                    Button("Try Now") { Task { await services.checkReach() } }
+                    Button(tr("Try Now", comment: "A button on the banner while the server does not answer: tries to reach it again at once.")) { Task { await services.checkReach() } }
                         .disabled(services.checkingReach)
                 }
                 .padding(8).frame(maxWidth: .infinity).background(.bar)
@@ -229,8 +231,8 @@ struct AccountChrome: ViewModifier {
     @Environment(AppModel.self) private var app
     func body(content: Content) -> some View {
         content
-            .alert("Account Error", isPresented: Binding(get: { app.accountError != nil }, set: { if !$0 { app.accountError = nil } })) {
-                Button("OK") { app.accountError = nil }
+            .alert(tr("Account Error", comment: "The title of a message when something about the account failed (signing in or out, say)."), isPresented: Binding(get: { app.accountError != nil }, set: { if !$0 { app.accountError = nil } })) {
+                Button(tr("OK", comment: "A button that closes a message once it is read.")) { app.accountError = nil }
             } message: { Text(app.accountError ?? "") }
     }
 }
@@ -248,7 +250,7 @@ struct SidebarActions {
 
 extension EnvironmentValues {
     /// Replaces a grid's empty-page message with a quieter note (a folder that holds only subfolders).
-    @Entry var gridEmptyNote: LocalizedStringKey?
+    @Entry var gridEmptyNote: String?
     /// An empty album's or link's page offers Add Photos… under it, for those who may add, as on Linux.
     @Entry var gridEmptyAddPhotos: GridAddPhotos?
     /// The page's own top bar items (an album's Sort and Album menu, say), which the grid shows after its zoom, in a
@@ -304,18 +306,18 @@ struct AppCommands: Commands {
     var body: some Commands {
         CommandGroup(after: .appSettings) {
             if session != nil {
-                Button("Sign Out…") { Task { await app.signOut() } }
+                Button(tr("Sign Out…", comment: "A menu item that signs out of the Immich server, after asking.")) { Task { await app.signOut() } }
             }
         }
 
         CommandGroup(after: .newItem) {
-            Button("New Album…") { session?.albumActions.newAlbum() }
+            Button(tr("New Album…", comment: "A File menu item and button that makes a new album, asking for its name.")) { session?.albumActions.newAlbum() }
                 .keyboardShortcut("n", modifiers: [.command, .option])
                 .disabled(session == nil)
         } // Albums
 
         CommandGroup(after: .importExport) {
-            Button("Export Unmodified Original…") {
+            Button(tr("Export Unmodified Original…", comment: "A menu item or tooltip: saves the selected photos' original files in a folder chosen on the Mac.")) {
                 if let grid { Exporter.exportOriginals(grid.selectedItems.map(\.id), session: grid.session ?? session) }
             }
             .keyboardShortcut("e", modifiers: [.command, .shift])
@@ -323,25 +325,25 @@ struct AppCommands: Commands {
         }
 
         CommandGroup(after: .textEditing) {
-            Button("Find") { searchActions?.find() }
+            Button(tr("Find", comment: "An Edit menu item (Command-F) that goes to the search field.")) { searchActions?.find() }
                 .keyboardShortcut("f", modifiers: .command)
                 .disabled(searchActions == nil)
-            Button("Search Filters…") { searchActions?.filters() }
+            Button(tr("Search Filters…", comment: "An Edit menu item that opens the sheet of search filters.")) { searchActions?.filters() }
                 .keyboardShortcut("f", modifiers: [.command, .option])
                 .disabled(searchActions == nil)
         }
 
         CommandGroup(after: .pasteboard) {
-            Button("Select All Photos") { grid?.selectAll() }
+            Button(tr("Select All Photos", comment: "An Edit menu item that selects every photo in the grid.")) { grid?.selectAll() }
                 .keyboardShortcut("a", modifiers: .command)
                 .disabled(grid == nil || grid?.viewerID != nil || overviewShown)
-            Button("Deselect All") { grid?.selection = [] }
+            Button(tr("Deselect All", comment: "An Edit menu item that clears the selection.")) { grid?.selection = [] }
                 .keyboardShortcut("a", modifiers: [.command, .shift])
                 .disabled(overviewShown || (grid.map { $0.selection.isEmpty || $0.viewerID != nil } ?? true))
         }
 
         CommandGroup(after: .sidebar) {
-            Toggle("Edit Sidebar", isOn: sidebarActions?.editing ?? .constant(false))
+            Toggle(tr("Edit Sidebar", comment: "A button or menu item that starts editing the sidebar: which items and sections show, and their order."), isOn: sidebarActions?.editing ?? .constant(false))
                 .disabled(sidebarActions == nil)
         }
 
@@ -354,25 +356,25 @@ struct AppCommands: Commands {
             // With a photo open, the photo zooms, as in Photos; the grid behind it doesn't. Not with a video open.
             // On a card page, the next size that changes how many cards fit in a line, as its − and + (`CardSize`).
             let cards = grid == nil && photoZoom == nil ? cardSize : nil
-            Button("Zoom In") {
+            Button(tr("Zoom In", comment: "In a photo grid's toolbar: shows larger photos, fewer of them.")) {
                 if let photoZoom { photoZoom.zoom(.zoomIn) }
                 else if let cards { if let larger = cards.larger { cards.size.wrappedValue = larger } }
                 else { thumbnailSize = GridMetrics.zoomIn(thumbnailSize) }
             }
                 .keyboardShortcut("+", modifiers: .command)
                 .disabled(grid?.viewerID != nil && photoZoom == nil || cards != nil && cards?.larger == nil)
-            Button("Zoom Out") {
+            Button(tr("Zoom Out", comment: "In a photo grid's toolbar: shows smaller photos, more of them.")) {
                 if let photoZoom { photoZoom.zoom(.zoomOut) }
                 else if let cards { if let smaller = cards.smaller { cards.size.wrappedValue = smaller } }
                 else { thumbnailSize = GridMetrics.zoomOut(thumbnailSize) }
             }
                 .keyboardShortcut("-", modifiers: .command)
                 .disabled(grid?.viewerID != nil && photoZoom == nil || cards != nil && cards?.smaller == nil)
-            Button(aspectRatio ? "Show Square Photos" : "Show Aspect Ratio") { aspectRatio.toggle() }
-            Button(monthHeadings ? "Hide Month Headings" : "Show Month Headings") { monthHeadings.toggle() }
-            Button(showsDateScroller ? "Hide Date Scroller" : "Show Date Scroller") { showsDateScroller.toggle() }
+            Button(aspectRatio ? tr("Show Square Photos", comment: "A toolbar button and its tooltip: shows the grid's photos as squares, cropped.") : tr("Show Aspect Ratio", comment: "A toolbar button and its tooltip: shows the grid's photos whole, in their own shapes.")) { aspectRatio.toggle() }
+            Button(monthHeadings ? tr("Hide Month Headings", comment: "A View menu item that stops starting each month on a row of its own.") : tr("Show Month Headings", comment: "A View menu item that starts each month of a photo grid on a row of its own under its name.")) { monthHeadings.toggle() }
+            Button(showsDateScroller ? tr("Hide Date Scroller", comment: "The tooltip of the Date Scroller switch while it is on.") : tr("Show Date Scroller", comment: "The tooltip of the Date Scroller switch while it is off; also a menu item in the View menu.")) { showsDateScroller.toggle() }
             Divider()
-            Button("Refresh") {
+            Button(tr("Refresh", comment: "A View menu item that reads the page again from the server.")) {
                 if let session = session {
                     session.metadata.revision += 1
                     session.invalidateGrids()
@@ -383,14 +385,14 @@ struct AppCommands: Commands {
                 .keyboardShortcut("r", modifiers: .command)
                 .disabled(grid == nil)
             Divider()
-            Button(faceNamesShown ? "Hide Face Names" : "Show Face Names") { faceNamesShown.toggle() } // Photos' View menu
+            Button(faceNamesShown ? tr("Hide Face Names", comment: "A View menu item that hides the names on the faces in the viewer.") : tr("Show Face Names", comment: "A View menu item that shows names on the faces in the viewer, as Photos has it.")) { faceNamesShown.toggle() } // Photos' View menu
                 .disabled(faceNamesAvailable != true)
-            Button(showInspector ? "Hide Info" : "Show Info") { showInspector.toggle() }
+            Button(showInspector ? tr("Hide Info", comment: "A View menu item that hides the panel of the photo's details.") : tr("Show Info", comment: "A View menu item that shows the panel of the photo's details.")) { showInspector.toggle() }
                 .keyboardShortcut("i", modifiers: .command)
             Divider()
         }
 
-        CommandMenu("Image") {
+        CommandMenu(tr("Image", comment: "The name of a menu in the menu bar with what can be done to the selected photos, as Photos has an Image menu.")) {
             // A Locked Folder grid has its own session, with its own client.
             if let session = grid?.session ?? session {
                 let metadataIDs = grid?.viewerID.map { [$0] } ?? Array(grid?.selection ?? [])
@@ -401,23 +403,23 @@ struct AppCommands: Commands {
             }
             let ids = grid?.viewerID.map { [$0] } ?? grid?.selectedItems.map(\.id) ?? []
             if grid?.source == .locked {
-                Button("Remove from Locked Folder") { if let grid { Task { await grid.removeFromLockedFolder(ids) } } }
+                Button(tr("Remove from Locked Folder", comment: "A menu item that moves photos out of Immich's Locked Folder, back into the library.")) { if let grid { Task { await grid.removeFromLockedFolder(ids) } } }
                     .disabled(grid?.canMutate(ids) != true) // Explore
             } else {
                 if let session = session { AlbumSelectionMenu(session: session, model: grid, ids: ids, menuBarShortcuts: true) } // Albums
                 if session != nil, grid?.source != .trash { WidgetChosenMenuItem(ids: ids) } // Widget
-                Button("Move to Locked Folder") { if let grid { Task { await grid.moveToLockedFolder(ids) } } }
+                Button(tr("Move to Locked Folder", comment: "A menu item that moves the photo into Immich's Locked Folder, which only a PIN code opens.")) { if let grid { Task { await grid.moveToLockedFolder(ids) } } }
                     .disabled(ids.isEmpty || grid?.canMutate(ids) != true) // Explore
             }
             // "." and ⌘⌫ are handled by the grid/viewer so they don't steal keys from text fields.
-            Button("Favorite (.)") { if let grid { Task { await grid.toggleFavorite(ids) } } }
+            Button(tr("Favorite (.)", comment: "An Image menu item that marks the selected photos as favorites, or unmarks them. Keep (.), the key that does it.")) { if let grid { Task { await grid.toggleFavorite(ids) } } }
                 .disabled(grid?.canMutate(ids) != true)
             if grid?.source == .archive {
-                Button("Unarchive") { if let grid { Task { await grid.setArchived(ids, false) } } }
+                Button(tr("Unarchive", comment: "A menu item that takes photos out of Immich's Archive, back into the library.")) { if let grid { Task { await grid.setArchived(ids, false) } } }
                     .keyboardShortcut("l", modifiers: .command)
                     .disabled(grid?.canMutate(ids) != true)
             } else if grid?.source != .locked {
-                Button(String(localized: "Archive Selected Photos")) { if let grid { Task { await grid.setArchived(ids, true) } } }
+                Button(tr("Archive Selected Photos", comment: "A menu item that moves the selected photos into Immich's Archive, hidden from the library.")) { if let grid { Task { await grid.setArchived(ids, true) } } }
                     .keyboardShortcut("l", modifiers: .command) // Photos' Hide
                     .disabled(ids.isEmpty || grid?.canMutate(ids) != true)
             }

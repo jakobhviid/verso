@@ -70,12 +70,18 @@ struct PeopleFaceToolbarItems: CustomizableToolbarContent {
 
     var body: some CustomizableToolbarContent {
         ToolbarItem(id: "manageFaces") {
-            Button { showingList = true } label: { Label("Manage Faces", systemImage: "person.2") }
+            Button { showingList = true } label: {
+                Label(tr("Manage Faces", comment: "The toolbar button of an open photo that opens a sheet listing the faces Immich found in it, to assign or remove them."), systemImage: "person.2")
+            }
                 .disabled(!isEnabled)
         }
         ToolbarItem(id: "showFaces") {
-            Toggle(isOn: $shown) { Label("Face Names", systemImage: "person.crop.rectangle") }
-                .help(shown ? "Hide Face Names" : "Show Face Names")
+            Toggle(isOn: $shown) {
+                Label(tr("Face Names", comment: "The toolbar button of an open photo that shows or hides a box and a name on each face Immich found in it."), systemImage: "person.crop.rectangle")
+            }
+                .help(shown
+                      ? tr("Hide Face Names", comment: "The tooltip of the toolbar button that hides the boxes and names on the faces in an open photo.")
+                      : tr("Show Face Names", comment: "The tooltip of the toolbar button that shows a box and a name on each face Immich found in an open photo."))
                 .disabled(!isEnabled)
         }
     }
@@ -93,7 +99,7 @@ struct PhotoFaceBoxes: View {
         GeometryReader { geo in
             ForEach(faces) { face in
                 let rect = face.rect(in: geo.size)
-                let name = face.person?.displayName ?? "Unassigned Face"
+                let name = face.person?.displayName ?? PhotoFacesSheets.unassignedFace
                 Rectangle()
                     .strokeBorder(.white, lineWidth: 2 / zoom)
                     .frame(width: rect.width, height: rect.height)
@@ -127,48 +133,62 @@ struct PhotoFacesSheets: ViewModifier {
         content
             .sheet(isPresented: $showingList) {
                 VStack(spacing: 16) {
-                    Text("Faces in This Photo").font(.headline)
+                    Text(tr("Faces in This Photo", comment: "The title of the Manage Faces sheet, which lists the faces Immich found in the open photo.")).font(.headline)
                     if let assetID, faces.assetID == assetID, !faces.coordinatesMatch {
-                        Text("Face boxes are unavailable for edited photos.").foregroundStyle(.secondary)
+                        Text(tr("Face boxes are unavailable for edited photos.", comment: "Shown in the Manage Faces sheet for an edited photo, on which Verso draws no boxes around the faces."))
+                            .foregroundStyle(.secondary)
                     }
                     let shown = faces.assetID == assetID ? faces.faces : []
-                    if shown.isEmpty { Text("No faces found.").foregroundStyle(.secondary) }
+                    if shown.isEmpty {
+                        Text(tr("No faces found.", comment: "Shown in the Manage Faces sheet when Immich found no faces in the photo.")).foregroundStyle(.secondary)
+                    }
                     List(shown) { face in
                         HStack {
-                            Text(face.person?.displayName ?? "Unassigned Face")
+                            Text(face.person?.displayName ?? Self.unassignedFace)
                             Spacer()
-                            Button("Assign…") { showingList = false; assigning = face }
+                            Button(tr("Assign…", comment: "The button beside a face in the Manage Faces sheet that opens a sheet to choose the person the face belongs to.")) {
+                                showingList = false; assigning = face
+                            }
                             if let person = face.person, let assetID {
-                                Button("Use as Featured Photo") {
+                                Button(tr("Use as Featured Photo", comment: "The button beside a face in the Manage Faces sheet that makes this photo the picture of the person's face.")) {
                                     faces.perform(on: assetID, session: session) {
                                         try await faces.setFeaturedPhoto(person.id, assetID: assetID, session: session)
                                     }
                                 }
-                                Button("Remove…", role: .destructive) { showingList = false; removing = face }
+                                Button(tr("Remove…", comment: "The button beside a face in the Manage Faces sheet that asks, then removes the face from the photo, leaving the photo."),
+                                       role: .destructive) { showingList = false; removing = face }
                             }
                         }.disabled(faces.busy)
                     }
-                    Button("Done") { showingList = false }.keyboardShortcut(.cancelAction)
+                    Button(tr("Done", comment: "A button that closes a sheet or ends editing, keeping what was done.")) { showingList = false }.keyboardShortcut(.cancelAction)
                 }.padding(20).frame(width: 600, height: 360)
                     .task { if let assetID { await faces.load(assetID, session: session) } }
             }
             .sheet(item: $assigning) { face in
-                PeoplePicker(title: "Assign Face", excludedID: face.person?.id, allowsCreation: true) { person in
+                PeoplePicker(title: tr("Assign Face", comment: "The title of the sheet that chooses the person a face in a photo belongs to, or makes a new one."),
+                             excludedID: face.person?.id, allowsCreation: true) { person in
                     _ = try await session.client.reassignFace(face.id, to: person.id)
                     if let assetID { await faces.load(assetID, session: session) }
                     session.invalidateGrids()
                     NotificationCenter.default.post(name: .peopleChanged, object: session.services)
                 }
             }
-            .confirmationDialog("Remove Face?", isPresented: Binding(get: { removing != nil }, set: { if !$0 { removing = nil } }), titleVisibility: .visible) {
-                Button("Remove Face", role: .destructive) {
+            .confirmationDialog(tr("Remove Face?", comment: "The title of the confirmation that asks before removing a face Immich found from a photo."),
+                                isPresented: Binding(get: { removing != nil }, set: { if !$0 { removing = nil } }), titleVisibility: .visible) {
+                Button(tr("Remove Face", comment: "The button in the confirmation that removes a face from a photo, leaving the photo."), role: .destructive) {
                     guard let face = removing, let assetID else { return }
                     removing = nil
                     faces.perform(on: assetID, session: session) { try await session.client.removeFace(face.id) }
                 }
-            } message: { Text("Remove this face from the photo. The photo itself will be kept.") }
-            .alert("Faces", isPresented: Binding(get: { faces.error != nil }, set: { if !$0 { faces.error = nil } })) {
-                Button("OK") { faces.error = nil }
+            } message: { Text(tr("Remove this face from the photo. The photo itself will be kept.", comment: "The message of the confirmation that asks before removing a face from a photo.")) }
+            .alert(tr("Faces", comment: "The title of the message shown when loading or changing the faces in a photo failed; the message under it says why."),
+                   isPresented: Binding(get: { faces.error != nil }, set: { if !$0 { faces.error = nil } })) {
+                Button(tr("OK", comment: "A button that closes a message once it is read.")) { faces.error = nil }
             } message: { Text(faces.error ?? "") }
+    }
+
+    /// The name shown for a face Immich found that belongs to no person yet.
+    static var unassignedFace: String {
+        tr("Unassigned Face", comment: "Shown in place of a name for a face in a photo that is not assigned to any person yet.")
     }
 }

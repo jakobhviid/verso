@@ -6,7 +6,15 @@ struct LoginView: View {
     @Environment(\.webAuthenticationSession) private var webAuthenticationSession
 
     private enum Step { case server, credentials(ImmichClient, ServerFeatures, ServerVersion?) }
-    private enum Method: String, CaseIterable { case password = "Email & Password", apiKey = "API Key" }
+    private enum Method: String, CaseIterable {
+        case password = "Email & Password", apiKey = "API Key" // Untranslated: identifiers; the titles are below
+        var title: String {
+            switch self {
+            case .password: tr("Email & Password", comment: "In the sign-in window, the choice of signing in with the account's email address and password.")
+            case .apiKey: tr("API Key", comment: "The placeholder of the sign-in window's field for an Immich API key; also the choice of signing in with one.")
+            }
+        }
+    }
 
     @State private var step = Step.server
     private var isServerStep: Bool { if case .server = step { true } else { false } }
@@ -38,7 +46,7 @@ struct LoginView: View {
                 Image(nsImage: NSApp.applicationIconImage)
                     .resizable()
                     .frame(width: 96, height: 96)
-                Text(Bundle.main.object(forInfoDictionaryKey: "CFBundleDisplayName") as? String ?? "Verso")
+                Text(Bundle.main.object(forInfoDictionaryKey: "CFBundleDisplayName") as? String ?? "Verso") // Untranslated: the app's name
                     .font(.largeTitle.weight(.semibold))
                 Text(subtitle)
                     .foregroundStyle(.secondary)
@@ -80,19 +88,19 @@ struct LoginView: View {
 
     private var subtitle: String {
         switch step {
-        case .server: String(localized: "Enter the address of your Immich server.")
-        case .credentials(let client, _, _): String(localized: "Sign in to \(client.serverURL.host() ?? client.serverURL.absoluteString)")
+        case .server: tr("Enter the address of your Immich server.", comment: "Under the title of the sign-in window, at its first step.")
+        case .credentials(let client, _, _): tr("Sign in to {server}", ["server": client.serverURL.host() ?? client.serverURL.absoluteString], comment: "Under the title of the sign-in window, once the server is found. {server} is the server's address, as photos.example.org.")
         }
     }
 
     private var serverForm: some View {
         VStack(spacing: 14) {
-            TextField("Server", text: $serverText, prompt: Text("https://photos.example.com"))
+            TextField(tr("Server", comment: "The label of the sign-in window's field for the Immich server's address."), text: $serverText, prompt: Text(verbatim: "https://photos.example.com"))
                 .textFieldStyle(.roundedBorder)
                 .controlSize(.large)
                 .focused($focused, equals: .server)
                 .onSubmit(connect)
-            primaryButton("Continue", action: connect)
+            primaryButton(tr("Continue", comment: "A button that goes on to the next step."), action: connect)
                 .disabled(serverText.trimmingCharacters(in: .whitespaces).isEmpty)
             demoOffer
         }
@@ -101,14 +109,14 @@ struct LoginView: View {
     /// What Verso needs, and a way to look around without it, as the iPhone's welcome has them.
     private var demoOffer: some View {
         VStack(spacing: 10) {
-            Text("Verso shows the photos on an Immich server: one you run yourself, or one from a hosting provider. No server yet? Try Verso on Immich's public demo.")
+            Text(tr("Verso shows the photos on an Immich server: one you run yourself, or one from a hosting provider. No server yet? Try Verso on Immich's public demo.", comment: "In the sign-in window, above Try the Demo: what Verso needs, for someone without a server."))
                 .font(.callout)
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
             Button(action: tryDemo) {
                 ZStack {
-                    Label("Try the Demo", systemImage: "play.circle").opacity(tryingDemo ? 0 : 1)
+                    Label(tr("Try the Demo", comment: "A button in the sign-in window that signs in to Immich's public demo server, to look around."), systemImage: "play.circle").opacity(tryingDemo ? 0 : 1)
                     if tryingDemo { ProgressView().controlSize(.small) }
                 }
                 .frame(maxWidth: .infinity)
@@ -130,51 +138,51 @@ struct LoginView: View {
 
                 HStack {
                     VStack { Divider() }
-                    Text("or").font(.caption).foregroundStyle(.secondary)
+                    Text(tr("or", comment: "In the sign-in window, between the button that signs in with the server's own sign-in page and the fields for an email and password or an API key.")).font(.caption).foregroundStyle(.secondary)
                     VStack { Divider() }
                 }
             }
 
             if features.passwordLogin {
-                Picker("Method", selection: $method.animation(.smooth(duration: 0.25))) {
-                    ForEach(Method.allCases, id: \.self) { Text(LocalizedStringKey($0.rawValue)).tag($0) }
+                Picker(tr("Method", comment: "The label of the sign-in window's choice between an email and password and an API key. Hidden, read by VoiceOver."), selection: $method.animation(.smooth(duration: 0.25))) {
+                    ForEach(Method.allCases, id: \.self) { Text($0.title).tag($0) }
                 }
                 .pickerStyle(.segmented)
                 .labelsHidden()
             }
 
             if method == .password && features.passwordLogin {
-                TextField("Email", text: $email)
+                TextField(tr("Email", comment: "The placeholder of the sign-in window's field for the account's email address."), text: $email)
                     .textContentType(.username)
                     .focused($focused, equals: .email)
                     .onSubmit { focused = .password }
-                SecureField("Password", text: $password)
+                SecureField(tr("Password", comment: "The placeholder of the sign-in window's field for the account's password."), text: $password)
                     .textContentType(.password)
                     .focused($focused, equals: .password)
                     .onSubmit { signIn(client) }
             } else {
-                SecureField("API Key", text: $apiKey)
+                SecureField(tr("API Key", comment: "The placeholder of the sign-in window's field for an Immich API key; also the choice of signing in with one."), text: $apiKey)
                     .focused($focused, equals: .apiKey)
                     .onSubmit { signIn(client) }
-                Text("Create an API key in Immich under Account Settings → API Keys.")
+                Text(tr("Create an API key in Immich under Account Settings → API Keys.", comment: "In the sign-in window, under the API key field. Account Settings and API Keys are the names of pages in Immich's web app."))
                     .font(.caption)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
             }
 
-            primaryButton("Sign In") { signIn(client) }
+            primaryButton(tr("Sign In", comment: "The button that signs in to the server with what was typed above it.")) { signIn(client) }
 
             HStack {
-                Button("Change Server") {
+                Button(tr("Change Server", comment: "A link-style button in the sign-in window that goes back to typing another server's address.")) {
                     errorMessage = nil
                     step = .server
                 }
                 .buttonStyle(.link)
                 Spacer()
                 if let version {
-                    Text("Immich \(version.description)")
+                    Text(verbatim: "Immich \(version.description)")
                         .foregroundStyle(version.isSupported ? Color.secondary : Color.orange)
-                        .help(version.isSupported ? "" : String(localized: "This server is older than Immich 3.2 and may not work correctly."))
+                        .help(version.isSupported ? "" : tr("This server is older than Immich 3.2 and may not work correctly.", comment: "The tooltip of the server's version in the sign-in window, when the server is older than Verso supports."))
                 }
             }
             .font(.caption)
@@ -183,7 +191,7 @@ struct LoginView: View {
         .controlSize(.large)
     }
 
-    private func primaryButton(_ title: LocalizedStringKey, action: @escaping () -> Void) -> some View {
+    private func primaryButton(_ title: String, action: @escaping () -> Void) -> some View {
         Button(action: action) {
             ZStack {
                 Text(title).opacity(isWorking && !tryingDemo ? 0 : 1)

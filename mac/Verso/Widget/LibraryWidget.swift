@@ -7,8 +7,8 @@ struct LibraryWidget: Widget {
         StaticConfiguration(kind: WidgetFeed.libraryKind, provider: LibraryProvider()) { entry in
             LibraryWidgetView(stats: entry.stats)
         }
-        .configurationDisplayName("Library")
-        .description("How many photos and videos you have, and how full the server is.")
+        .configurationDisplayName(tr("Library", comment: "The name of the widget that shows the library at a glance (how many photos, videos, albums and people, and the server's storage), in the widget gallery and as the widget's heading."))
+        .description(tr("How many photos and videos you have, and how full the server is.", comment: "The description of the Library widget in the widget gallery."))
         .supportedFamilies([.systemSmall, .systemMedium])
     }
 }
@@ -46,7 +46,7 @@ struct LibraryWidgetView: View {
             } else {
                 VStack(spacing: 8) {
                     Image(systemName: "photo.stack").font(.title2)
-                    Text("Open Verso to see your library here.")
+                    Text(tr("Open Verso to see your library here.", comment: "Shown in the Library widget before Verso has given it any numbers, as when Verso has not been opened since it was signed in."))
                         .font(.caption)
                         .multilineTextAlignment(.center)
                 }
@@ -60,33 +60,33 @@ struct LibraryWidgetView: View {
 
     private func small(_ stats: WidgetFeed.Stats) -> some View {
         VStack(alignment: .leading, spacing: 6) {
-            Label("Library", systemImage: "photo.stack").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+            Label(tr("Library", comment: "The name of the widget that shows the library at a glance (how many photos, videos, albums and people, and the server's storage), in the widget gallery and as the widget's heading."), systemImage: "photo.stack").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
             Spacer(minLength: 0)
-            count(stats.photos, "Photos", large: true)
-            count(stats.videos, "Videos", large: false)
+            count(stats.photos, tr("Photos", context: "noun", comment: "In the Library widget, under the number of photos in the library."), large: true)
+            count(stats.videos, tr("Videos", context: "noun", comment: "In the Library widget, under the number of videos in the library."), large: false)
             if let storage = storage(stats) { storageBar(storage, compact: true) }
         }
     }
 
     private func medium(_ stats: WidgetFeed.Stats) -> some View {
         VStack(alignment: .leading, spacing: 10) {
-            Label("Library", systemImage: "photo.stack").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
+            Label(tr("Library", comment: "The name of the widget that shows the library at a glance (how many photos, videos, albums and people, and the server's storage), in the widget gallery and as the widget's heading."), systemImage: "photo.stack").font(.caption.weight(.semibold)).foregroundStyle(.secondary)
             HStack(alignment: .firstTextBaseline, spacing: 18) {
-                count(stats.photos, "Photos", large: true)
-                count(stats.videos, "Videos", large: true)
-                count(stats.albums, "Albums", large: true)
-                if let people = stats.people { count(people, "People", large: true) }
+                count(stats.photos, tr("Photos", context: "noun", comment: "In the Library widget, under the number of photos in the library."), large: true)
+                count(stats.videos, tr("Videos", context: "noun", comment: "In the Library widget, under the number of videos in the library."), large: true)
+                count(stats.albums, tr("Albums", context: "noun", comment: "In the Library widget, under the number of albums in the library."), large: true)
+                if let people = stats.people { count(people, tr("People", context: "noun", comment: "In the Library widget, under the number of people and pets Immich has recognised."), large: true) }
             }
             Spacer(minLength: 0)
             if let storage = storage(stats) { storageBar(storage, compact: false) }
             if let bytes = stats.libraryBytes {
-                Text("Your library: \(bytes.formatted(.byteCount(style: .file)))")
+                Text(tr("Your library: {size}", ["size": bytes.formatted(.byteCount(style: .file))], comment: "In the Library widget: how much room the library's own files take on the server. {size} is a size, as 96 GB."))
                     .font(.caption2).foregroundStyle(.secondary)
             }
         }
     }
 
-    private func count(_ value: Int, _ label: LocalizedStringKey, large: Bool) -> some View {
+    private func count(_ value: Int, _ label: String, large: Bool) -> some View {
         VStack(alignment: .leading, spacing: 0) {
             Text(value, format: .number)
                 .font(large ? .title2.weight(.semibold) : .headline)
@@ -105,8 +105,11 @@ struct LibraryWidgetView: View {
         VStack(alignment: .leading, spacing: 3) {
             ProgressView(value: Double(storage.used), total: Double(storage.size))
                 .tint(Double(storage.used) / Double(storage.size) > 0.9 ? .red : .accentColor)
-            Text(compact ? "Server \(storage.used.formatted(.byteCount(style: .file)))"
-                         : "Server storage: \(storage.used.formatted(.byteCount(style: .file))) of \(storage.size.formatted(.byteCount(style: .file)))")
+            Text(compact ? tr("Server {used}", ["used": storage.used.formatted(.byteCount(style: .file))],
+                              comment: "In the small Library widget, under a bar: how much of the server's disk is used. {used} is a size, as 410 GB. Keep it short.")
+                         : tr("Server storage: {used} of {size}", ["used": storage.used.formatted(.byteCount(style: .file)),
+                                                                   "size": storage.size.formatted(.byteCount(style: .file))],
+                              comment: "In the Library widget, under a bar: how much of the server's disk is used. {used} and {size} are sizes, as 410 GB and 1 TB."))
                 .font(.caption2).foregroundStyle(.secondary)
                 .lineLimit(1)
                 .minimumScaleFactor(0.8)

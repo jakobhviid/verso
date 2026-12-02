@@ -16,7 +16,7 @@ struct SharedLink: Decodable, Identifiable, Sendable {
 
     var hasPassword: Bool { !(password ?? "").isEmpty }
 
-    var title: String { description.flatMap { $0.isEmpty ? nil : $0 } ?? album?.albumName ?? "Shared Photos" }
+    var title: String { description.flatMap { $0.isEmpty ? nil : $0 } ?? album?.albumName ?? tr("Shared Photos", comment: "The title of a shared link that shares single photos and has no description of its own.") }
 }
 
 struct SharingPartner: Decodable, Identifiable, Sendable {

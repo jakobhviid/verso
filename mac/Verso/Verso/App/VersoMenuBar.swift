@@ -49,30 +49,30 @@ private struct VersoMenu: View {
     var body: some View {
         let drive = VersoDrive.shared
         Text(statusLine)
-        Button("Open Verso") { openVerso() }
+        Button(tr("Open Verso", comment: "An item of the menu bar icon's menu: opens Verso's window.")) { openVerso() }
         Divider()
         if app.services != nil {
             if drive.isOn {
-                Button("Show Verso Drive in Finder") { Task { await drive.showInFinder() } }
-                Button("Turn Off Verso Drive") { Task { await drive.setOn(false) } }
+                Button(tr("Show Verso Drive in Finder", comment: "An item of the menu bar icon's menu: opens a Finder window at Verso Drive.")) { Task { await drive.showInFinder() } }
+                Button(tr("Turn Off Verso Drive", comment: "An item of the menu bar icon's menu: switches Verso Drive off.")) { Task { await drive.setOn(false) } }
             } else {
-                Button("Turn On Verso Drive") { Task { await drive.setOn(true) } }
+                Button(tr("Turn On Verso Drive", comment: "The button on the Verso Drive page of Welcome to Verso that switches Verso Drive on.")) { Task { await drive.setOn(true) } }
             }
             Divider()
         }
-        SettingsLink { Text("Settings…") }
-        Button("Check for Updates…") { Updates.controller.checkForUpdates(nil) }
+        SettingsLink { Text(tr("Settings…", comment: "An item of the menu bar icon's menu: opens Verso's Settings window.")) }
+        Button(tr("Check for Updates…", comment: "A menu item that looks for a newer Verso.")) { Updates.controller.checkForUpdates(nil) }
             .disabled(!Updates.enabled)
         Divider()
-        Button("Quit Verso") { NSApp.terminate(nil) }
+        Button(tr("Quit Verso", comment: "An item of the menu bar icon's menu: quits Verso, its menu bar icon and Verso Drive's connection with it.")) { NSApp.terminate(nil) }
             .keyboardShortcut("q")
     }
 
     private var statusLine: String {
-        guard let services = app.services else { return String(localized: "Signed out") }
+        guard let services = app.services else { return tr("Signed out", comment: "A toast after Verso signed out.") }
         let host = services.client.serverURL.host() ?? services.client.serverURL.absoluteString
-        guard VersoDrive.shared.isOn, let status = VersoDrive.shared.status else { return String(localized: "Signed in to \(host)") }
-        return status.online ? String(localized: "Connected to \(host)") : String(localized: "\(host) is not reachable")
+        guard VersoDrive.shared.isOn, let status = VersoDrive.shared.status else { return tr("Signed in to {server}", ["server": host], comment: "The first line of the menu bar icon's menu while Verso Drive is off. {server} is the server's address, as photos.example.org.") }
+        return status.online ? tr("Connected to {server}", ["server": host], comment: "The first line of the top bar icon's menu, a status line, while the Immich server answers. {server} is its address, as photos.example.org.") : tr("{server} is not reachable", ["server": host], comment: "The first line of the top bar icon's menu, a status line, while the Immich server cannot be reached. {server} is its address, as photos.example.org.")
     }
 
     /// The library window in front, or a new one when none is open.

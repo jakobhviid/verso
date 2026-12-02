@@ -39,13 +39,16 @@ struct AlbumSharingSheet: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
             HStack(alignment: .firstTextBaseline) {
-                Text("Share “\(album.albumName)”").font(.title2.bold()).lineLimit(1)
+                Text(tr("Share “{name}”", ["name": album.albumName], comment: "The title of the sheet that shares an album with people on the server and by links; {name} is the album's name."))
+                    .font(.title2.bold()).lineLimit(1)
                 Spacer()
                 SharingReachLabel(reach: reach).font(.callout).foregroundStyle(.secondary)
             }
-            Picker("Page", selection: $page) {
-                Text("People").tag(Page.people)
-                Text("Links").tag(Page.links)
+            Picker(tr("Page", comment: "The hidden name of the switch between the People and Links pages of an album's Share sheet, read by VoiceOver."), selection: $page) {
+                Text(tr("People", context: "noun", comment: "A tab of an album's Share sheet: the accounts on the server the album is shared with."))
+                    .tag(Page.people)
+                Text(tr("Links", comment: "A tab of an album's Share sheet: the shared links to the album (Immich's Shared Links)."))
+                    .tag(Page.links)
             }
             .pickerStyle(.segmented)
             .labelsHidden()
@@ -59,7 +62,7 @@ struct AlbumSharingSheet: View {
             HStack {
                 if busy { ProgressView().controlSize(.small) }
                 Spacer()
-                Button("Done") { dismiss() }.keyboardShortcut(.defaultAction)
+                Button(tr("Done", comment: "A button that closes a sheet or ends editing, keeping what was done.")) { dismiss() }.keyboardShortcut(.defaultAction)
             }
         }
         .padding(24).frame(width: 580).disabled(busy)
@@ -77,13 +80,14 @@ struct AlbumSharingSheet: View {
         .sheet(isPresented: $creatingLink, onDismiss: { Task { await session.sharing.reload() } }) {
             SharedLinkEditor(albumID: album.id)
         }
-        .confirmationDialog("Delete Link?", isPresented: Binding(get: { deletingLink != nil }, set: { if !$0 { deletingLink = nil } }),
+        .confirmationDialog(tr("Delete Link?", comment: "The title of the confirmation that asks before deleting a shared link to an album."),
+                            isPresented: Binding(get: { deletingLink != nil }, set: { if !$0 { deletingLink = nil } }),
                             titleVisibility: .visible) {
-            Button("Delete Link", role: .destructive) {
+            Button(tr("Delete Link", comment: "The button in the confirmation that deletes a shared link."), role: .destructive) {
                 guard let link = deletingLink else { return }
                 mutate { try await session.client.deleteSharedLink(link.id) }
             }
-        } message: { Text("Anyone with the link loses access to the album.") }
+        } message: { Text(tr("Anyone with the link loses access to the album.", comment: "The message of the confirmation that asks before deleting a shared link to an album.")) }
     }
 
     // MARK: People
@@ -96,7 +100,8 @@ struct AlbumSharingSheet: View {
                         UserAvatar(user: owner, size: 28)
                         VStack(alignment: .leading) { Text(owner.name); Text(owner.email).font(.caption).foregroundStyle(.secondary) }
                         Spacer()
-                        Text("Owner").foregroundStyle(.secondary)
+                        Text(tr("Owner", comment: "Beside the album's owner in the People page of an album's Share sheet: their role in the album."))
+                            .foregroundStyle(.secondary)
                     }
                 }
                 ForEach((album.albumUsers ?? []).filter { $0.role != "owner" }) { member in
@@ -105,29 +110,30 @@ struct AlbumSharingSheet: View {
                         VStack(alignment: .leading) { Text(member.user.name); Text(member.user.email).font(.caption).foregroundStyle(.secondary) }
                         Spacer()
                         if owner {
-                            Picker("Role", selection: Binding(get: { member.role }, set: { role in
+                            Picker(Self.roleLabel, selection: Binding(get: { member.role }, set: { role in
                                 mutate { try await session.client.updateAlbumUser(album.id, userID: member.id, role: role) }
                             })) {
-                                Text("Viewer").tag("viewer")
-                                Text("Editor").tag("editor")
+                                Text(Self.roleName("viewer")).tag("viewer")
+                                Text(Self.roleName("editor")).tag("editor")
                             }.labelsHidden().frame(width: 105)
-                            Button("Stop Sharing", role: .destructive) {
+                            Button(tr("Stop Sharing", comment: "The button beside a person in an album's Share sheet that stops sharing the album with them."), role: .destructive) {
                                 mutate { try await session.client.removeAlbumUser(album.id, userID: member.id) }
                             }
-                        } else { Text(member.role.capitalized).foregroundStyle(.secondary) }
+                        } else { Text(Self.roleName(member.role)).foregroundStyle(.secondary) }
                     }
                 }
             }
             .frame(height: 220)
             if owner && !unavailable {
                 HStack {
-                    Picker("Add People", selection: $selectedUser) {
-                        Text("Choose Someone").tag("")
-                        ForEach(candidates) { Text("\($0.name) (\($0.email))").tag($0.id) }
+                    Picker(tr("Add People", comment: "The label of the menu in an album's Share sheet that chooses an account on the server to share the album with."), selection: $selectedUser) {
+                        Text(tr("Choose Someone", comment: "The first choice of the Add People menu in an album's Share sheet, before an account is chosen."))
+                            .tag("")
+                        ForEach(candidates) { Text(verbatim: "\($0.name) (\($0.email))").tag($0.id) }
                     }
-                    Picker("Role", selection: $role) { Text("Viewer").tag("viewer"); Text("Editor").tag("editor") }
+                    Picker(Self.roleLabel, selection: $role) { Text(Self.roleName("viewer")).tag("viewer"); Text(Self.roleName("editor")).tag("editor") }
                         .labelsHidden().frame(width: 105)
-                    Button("Add") {
+                    Button(tr("Add", comment: "A button that adds what was typed or chosen.")) {
                         mutate {
                             try await session.client.addAlbumUser(album.id, userID: selectedUser, role: role)
                             selectedUser = ""
@@ -144,26 +150,37 @@ struct AlbumSharingSheet: View {
         VStack(alignment: .leading, spacing: 12) {
             List {
                 if links.isEmpty {
-                    Text(owner ? "No links yet. Create one to share the album with anyone who has it." : "You have no links to this album.")
+                    Text(owner
+                         ? tr("No links yet. Create one to share the album with anyone who has it.", comment: "Shown in the Links page of an album's Share sheet, for the album's owner, when the album has no shared links.")
+                         : tr("You have no links to this album.", comment: "Shown in the Links page of an album's Share sheet, for someone the album is shared with, when they made no shared links to it."))
                         .foregroundStyle(.secondary)
                 }
                 ForEach(links) { link in
                     HStack(spacing: 10) {
                         SharingReachIcon(reach: .link(link)).frame(width: 22).foregroundStyle(.secondary)
                         VStack(alignment: .leading, spacing: 2) {
-                            Text(link.description.flatMap { $0.isEmpty ? nil : $0 } ?? (link.hasPassword ? String(localized: "Link with a password") : String(localized: "Public link")))
+                            Text(link.description.flatMap { $0.isEmpty ? nil : $0 } ?? (link.hasPassword
+                                ? tr("Link with a password", comment: "The name of a shared link that has no description of its own and needs a password to open.")
+                                : tr("Public link", comment: "The name of a shared link that has no description of its own and opens for anyone who has it.")))
                             Group {
-                                if link.isExpired { Text("Expired").foregroundStyle(.red) }
-                                else if let date = link.expiresAt.flatMap(ImmichDate.parse) { Text("Works until \(date.formatted(date: .abbreviated, time: .omitted))") }
-                                else { Text("Never expires") }
+                                if link.isExpired { Text(tr("Expired", comment: "Under a shared link: it has expired and no longer opens.")).foregroundStyle(.red) }
+                                else if let date = link.expiresAt.flatMap(ImmichDate.parse) {
+                                    Text(tr("Works until {date}", ["date": date.formatted(date: .abbreviated, time: .omitted)],
+                                            comment: "Under a shared link: the last day it opens; {date} is that day."))
+                                }
+                                else { Text(tr("Never expires", comment: "Under a shared link: it has no expiry date.")) }
                             }
                             .font(.caption).foregroundStyle(.secondary)
                         }
                         Spacer()
-                        Button { Task { await copy(link) } } label: { Image(systemName: "doc.on.doc") }.help("Copy Link")
-                        Button { Task { await open(link) } } label: { Image(systemName: "safari") }.help("Open Link")
-                        Button { editingLink = link } label: { Image(systemName: "pencil") }.help("Edit Link…")
-                        Button(role: .destructive) { deletingLink = link } label: { Image(systemName: "trash") }.help("Delete Link…")
+                        Button { Task { await copy(link) } } label: { Image(systemName: "doc.on.doc") }
+                            .help(tr("Copy Link", comment: "A button or menu item that copies a web address to the clipboard."))
+                        Button { Task { await open(link) } } label: { Image(systemName: "safari") }
+                            .help(tr("Open Link", comment: "The tooltip of the button that opens a shared link in the web browser."))
+                        Button { editingLink = link } label: { Image(systemName: "pencil") }
+                            .help(tr("Edit Link…", comment: "The tooltip of the button that opens a sheet to change a shared link's description, expiry and password."))
+                        Button(role: .destructive) { deletingLink = link } label: { Image(systemName: "trash") }
+                            .help(tr("Delete Link…", comment: "The tooltip of the button that asks, then deletes a shared link."))
                     }
                     .buttonStyle(.borderless)
                     .padding(.vertical, 2)
@@ -171,8 +188,24 @@ struct AlbumSharingSheet: View {
             }
             .frame(height: 220)
             if owner && session.sharing.linksAvailable {
-                Button { creatingLink = true } label: { Label("Create Link…", systemImage: "plus") }
+                Button { creatingLink = true } label: {
+                    Label(tr("Create Link…", comment: "The button in an album's Share sheet that opens a sheet to make a new shared link to the album."), systemImage: "plus")
+                }
             }
+        }
+    }
+
+    /// The hidden name of a menu of roles, read by VoiceOver.
+    private static var roleLabel: String {
+        tr("Role", comment: "The hidden name of the menu that chooses whether a person may only view a shared album or also add to it.")
+    }
+
+    /// An album member's role by its name in Immich: viewer or editor.
+    private static func roleName(_ role: String) -> String {
+        switch role {
+        case "viewer": tr("Viewer", comment: "A role in a shared album: the person may see its photos but not add or remove any.")
+        case "editor": tr("Editor", comment: "A role in a shared album: the person may also add photos to it.")
+        default: role.capitalized // Untranslated: a role Immich added after this version, by its name on the server.
         }
     }
 

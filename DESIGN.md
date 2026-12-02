@@ -300,7 +300,8 @@ sections, the pages, the viewer's info), drawn with each platform's own toolkit:
   version: ...", "Signed in as: ..."); the menu bar item's menu on the Mac, its first line the state; and Verso
   Drive's Status page in Preferences on Linux.
 - **Settings as each platform has them, the same pages by the same names:** General (Verso's own settings, a few to
-  a box: Photos, Albums, and on the Mac Notifications and Storage), Appearance (the app icon, the menu bar or top bar
+  a box: Language first on Linux and the Mac, when it offers a choice, then Photos, Albums, and on the Mac
+  Notifications and Storage), Appearance (the app icon, the menu bar or top bar
   icon), Account (the profile, the server, the password and security, API keys, and the devices signed in as a count
   that opens their list, a level of its own, as an account may have hundreds), Immich Features (the account's
   settings in Immich), Verso Drive, Other Apps and AI (whether AI agents may use Verso, off by default, and once on,

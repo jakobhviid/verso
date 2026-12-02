@@ -57,10 +57,8 @@ struct ExploreFolderNode: Identifiable, Hashable {
     /// folder without photos of its own.
     static func facts(subfolders: Int, items: Int?) -> String {
         var facts: [String] = []
-        if subfolders == 1 { facts.append(String(localized: "1 folder")) }
-        else if subfolders > 1 { facts.append(String(localized: "\(subfolders) folders")) }
-        if let items, items == 1 { facts.append(String(localized: "1 item")) }
-        else if let items, items > 1 { facts.append(String(localized: "\(items) items")) }
+        if subfolders > 0 { facts.append(tr(one: "{count} folder", other: "{count} folders", count: subfolders, comment: "How many folders a folder holds, on its card, beside how many items it holds (\"3 folders · 120 items\"). {count} is the number.")) }
+        if let items, items > 0 { facts.append(tr(one: "{count} item", other: "{count} items", count: items, comment: "A count of photos and videos together, under an album, a shared link, a map's cluster or a group of similar photos, and inside sentences such as \"Added {items} to the album\". {count} is the number.")) }
         return facts.joined(separator: " · ")
     }
 }
@@ -109,10 +107,10 @@ enum FolderOrder: String, CaseIterable, Identifiable {
 
     var id: Self { self }
 
-    var title: LocalizedStringResource {
+    var title: String {
         switch self {
-        case .name: "Name A to Z"
-        case .nameReversed: "Name Z to A"
+        case .name: tr("Name A to Z", comment: "On the Folders page, in View Options: folders in alphabetical order.")
+        case .nameReversed: tr("Name Z to A", comment: "On the Folders page, in View Options: folders in reverse alphabetical order.")
         }
     }
 }

@@ -30,21 +30,21 @@ struct AccountPasswordSection: View {
 
     var body: some View {
         if session.features.passwordLogin {
-            Section("Change Password") {
-                SecureField("Current Password", text: $password)
-                SecureField("New Password", text: $newPassword)
-                SecureField("Confirm New Password", text: $confirmPassword)
-                Toggle("Sign Out Other Devices", isOn: $invalidateSessions)
-                Button("Change Password") {
+            Section(tr("Change Password", comment: "In Settings, Account: the heading of the fields that change the account's password, and their button.")) {
+                SecureField(tr("Current Password", comment: "In Settings, Account: the field for the password now."), text: $password)
+                SecureField(tr("New Password", comment: "In Settings, Account: the field for the new password."), text: $newPassword)
+                SecureField(tr("Confirm New Password", comment: "In Settings, Account: the field for the new password again."), text: $confirmPassword)
+                Toggle(tr("Sign Out Other Devices", comment: "In Settings, Account: a switch that signs the account out everywhere else when the password changes."), isOn: $invalidateSessions)
+                Button(tr("Change Password", comment: "In Settings, Account: the heading of the fields that change the account's password, and their button.")) {
                     operation.run {
                         try await session.client.changeAccountPassword(current: password, new: newPassword, invalidateSessions: invalidateSessions)
                         password = ""; newPassword = ""; confirmPassword = ""
                         try? await session.refreshAccountUser()
                         changed()
-                        operation.message = String(localized: "Password changed.")
+                        operation.message = tr("Password changed.", comment: "In Settings, Account: after the password was changed.")
                     }
                 }.disabled(password.isEmpty || newPassword.count < 8 || newPassword != confirmPassword || operation.busy)
-                Text("Use at least 8 characters.").font(.caption).foregroundStyle(.secondary)
+                Text(tr("Use at least 8 characters.", comment: "In Settings, Account: under the fields for a new password.")).font(.caption).foregroundStyle(.secondary)
                 AccountOperationStatus(operation: operation)
             }
         }
@@ -59,8 +59,8 @@ struct LockedFolderUnlockSection: View {
 
     var body: some View {
         if session.client.exploreSupportsLockedFolder {
-            Section("Locked Folder") {
-                Toggle("Unlock with Touch ID", isOn: $touchIDEnabled)
+            Section(tr("Locked Folder", context: "settings", comment: "In Settings, Account: the heading of the settings of Immich's Locked Folder.")) {
+                Toggle(tr("Unlock with Touch ID", comment: "In Settings, Account, Locked Folder: a switch that opens the Locked Folder with Touch ID rather than the PIN code."), isOn: $touchIDEnabled)
                     .disabled(!LockedFolderTouchID.isAvailable && !touchIDEnabled)
                     .onChange(of: touchIDEnabled) { _, enabled in
                         // Either way, kept PINs are forgotten: turned on again, the PIN is asked once more.
@@ -72,8 +72,8 @@ struct LockedFolderUnlockSection: View {
                         }
                     }
                 Text(LockedFolderTouchID.isAvailable
-                     ? "After you unlock the Locked Folder with your PIN once, Touch ID unlocks it. The PIN is kept in your login keychain on this Mac and given back by the app only after Touch ID. It's forgotten when you turn this off, sign out, or add or remove a fingerprint."
-                     : "This Mac doesn't have Touch ID set up.")
+                     ? tr("After you unlock the Locked Folder with your PIN once, Touch ID unlocks it. The PIN is kept in your login keychain on this Mac and given back by the app only after Touch ID. It's forgotten when you turn this off, sign out, or add or remove a fingerprint.", comment: "In Settings, Account: the line under Unlock with Touch ID.")
+                     : tr("This Mac doesn't have Touch ID set up.", comment: "In Settings, Account: the line under Unlock with Touch ID, on a Mac without Touch ID."))
                     .font(.caption).foregroundStyle(.secondary)
                 if let error { Text(error).foregroundStyle(.red).textSelection(.enabled) }
             }
@@ -93,7 +93,7 @@ struct AccountKeysSection: View {
 
     var body: some View {
         if !unavailable {
-            Section("API Keys") {
+            Section(tr("API Keys", comment: "In Settings, Account: the heading of the account's API keys, which let other programs use it.")) {
                 ForEach(keys) { key in
                     HStack {
                         VStack(alignment: .leading) {
@@ -101,11 +101,11 @@ struct AccountKeysSection: View {
                             Text(key.permissions.joined(separator: ", ")).font(.caption).foregroundStyle(.secondary).lineLimit(2)
                         }
                         Spacer()
-                        Button("Rename") { editingKey = key; showingKey = true }
-                        Button("Delete", role: .destructive) { deleting = key }
+                        Button(tr("Rename", comment: "In Settings, Account: a button that renames an API key.")) { editingKey = key; showingKey = true }
+                        Button(tr("Delete", comment: "A button or menu item that deletes the item it belongs to, after any question the app asks first."), role: .destructive) { deleting = key }
                     }
                 }
-                Button("Create API Key…") { editingKey = nil; showingKey = true }
+                Button(tr("Create API Key…", comment: "In Settings, Account: a button that opens the sheet to make an API key.")) { editingKey = nil; showingKey = true }
                 AccountOperationStatus(operation: operation)
             }
             .disabled(operation.busy)
@@ -119,15 +119,15 @@ struct AccountKeysSection: View {
                     keys = try await session.client.accountKeys()
                 }
             }
-            .confirmationDialog("This will revoke access. Continue?", isPresented: Binding(get: { deleting != nil }, set: { if !$0 { deleting = nil } }),
+            .confirmationDialog(tr("This will revoke access. Continue?", comment: "In Settings, Account: the question before deleting an API key or signing a device out."), isPresented: Binding(get: { deleting != nil }, set: { if !$0 { deleting = nil } }),
                                 titleVisibility: .visible, presenting: deleting) { key in
-                Button("Revoke Access", role: .destructive) {
+                Button(tr("Revoke Access", comment: "In Settings, Account: the button that deletes an API key or signs a device out, in the question before."), role: .destructive) {
                     operation.run {
                         try await session.client.deleteAccountKey(key.id)
                         keys = try await session.client.accountKeys()
                     }
                 }
-                Button("Cancel", role: .cancel) {}
+                Button(tr("Cancel", comment: "A button that closes a dialog or sheet without doing anything."), role: .cancel) {}
             }
         }
     }
@@ -145,12 +145,12 @@ struct AccountDevicesSection: View {
 
     var body: some View {
         if !unavailable {
-            Section("Devices") {
+            Section(tr("Devices", comment: "In Settings, Account: the heading of the devices the account is signed in on; also the title of their sheet.")) {
                 LabeledContent {
-                    Button("Show Devices…") { showingDevices = true }
+                    Button(tr("Show Devices…", comment: "In Settings, Account: a button that opens the list of the devices the account is signed in on.")) { showingDevices = true }
                 } label: {
-                    Text("Signed In")
-                    Text("^[\(devices.count) device](inflect: true)")
+                    Text(tr("Signed In", comment: "In Settings, Account, Devices: the label of how many devices the account is signed in on."))
+                    Text(tr(one: "{count} device", other: "{count} devices", count: devices.count, comment: "In Settings, Account, Devices: how many devices the account is signed in on."))
                 }
                 if let error { Text(error).foregroundStyle(.red).textSelection(.enabled) }
             }
@@ -180,19 +180,19 @@ private struct AccountDevicesSheet: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("Devices").font(.title2)
-            Text("Where your account is signed in.").foregroundStyle(.secondary)
+            Text(tr("Devices", comment: "In Settings, Account: the heading of the devices the account is signed in on; also the title of their sheet.")).font(.title2)
+            Text(tr("Where your account is signed in.", comment: "In Settings, Account, in the sheet of the devices the account is signed in on: under its title.")).foregroundStyle(.secondary)
             List(devices.sorted { ($0.current ? 1 : 0, $0.updatedAt) > ($1.current ? 1 : 0, $1.updatedAt) }) { device in
                 HStack {
                     VStack(alignment: .leading) {
                         let title = [device.deviceType, device.deviceOS, device.appVersion ?? ""].map { $0.trimmingCharacters(in: .whitespacesAndNewlines) }.filter { !$0.isEmpty }.joined(separator: " · ")
-                        Text(title.isEmpty ? String(localized: "Unknown device") : title)
-                        Text("Last active: \(accountDate(device.updatedAt))").font(.caption).foregroundStyle(.secondary)
+                        Text(title.isEmpty ? tr("Unknown device", comment: "In Settings, Account, in the sheet of the devices the account is signed in on: a device that did not say what it is.") : title)
+                        Text(tr("Last active: {date}", ["date": accountDate(device.updatedAt)], comment: "In Settings, Account, in the sheet of the devices the account is signed in on: when a device last used the account. {date} is a date.")).font(.caption).foregroundStyle(.secondary)
                     }
                     Spacer()
-                    if device.current { Text("This device").foregroundStyle(.secondary) }
+                    if device.current { Text(tr("This device", comment: "In Settings, Account, in the sheet of the devices the account is signed in on: beside the device Verso runs on.")).foregroundStyle(.secondary) }
                     else {
-                        Button("Sign Out", role: .destructive) {
+                        Button(tr("Sign Out", comment: "In Settings, Account, in the sheet of the devices the account is signed in on: a button that signs one device out."), role: .destructive) {
                             confirm {
                                 try await session.client.deleteAccountDevice(device.id)
                                 devices = try await session.client.accountDevices()
@@ -205,7 +205,7 @@ private struct AccountDevicesSheet: View {
             AccountOperationStatus(operation: operation)
             HStack {
                 if case .accessToken = session.client.credential {
-                    Button("Sign Out Other Devices…", role: .destructive) {
+                    Button(tr("Sign Out Other Devices…", comment: "In Settings, Account, in the sheet of the devices the account is signed in on: a button that signs every other device out, after asking."), role: .destructive) {
                         confirm {
                             try await session.client.deleteOtherAccountDevices()
                             devices = try await session.client.accountDevices()
@@ -213,17 +213,17 @@ private struct AccountDevicesSheet: View {
                     }.disabled(!devices.contains { !$0.current })
                 }
                 Spacer()
-                Button("Done") { dismiss() }.keyboardShortcut(.defaultAction)
+                Button(tr("Done", comment: "A button that closes a sheet or ends editing, keeping what was done.")) { dismiss() }.keyboardShortcut(.defaultAction)
             }
         }
         .padding(24).frame(width: 520, height: 480)
         .disabled(operation.busy)
-        .confirmationDialog("This will revoke access. Continue?", isPresented: $confirming, titleVisibility: .visible) {
-            Button("Revoke Access", role: .destructive) {
+        .confirmationDialog(tr("This will revoke access. Continue?", comment: "In Settings, Account: the question before deleting an API key or signing a device out."), isPresented: $confirming, titleVisibility: .visible) {
+            Button(tr("Revoke Access", comment: "In Settings, Account: the button that deletes an API key or signs a device out, in the question before."), role: .destructive) {
                 if let action = pendingAction { operation.run(action) }
                 pendingAction = nil
             }
-            Button("Cancel", role: .cancel) { pendingAction = nil }
+            Button(tr("Cancel", comment: "A button that closes a dialog or sheet without doing anything."), role: .cancel) { pendingAction = nil }
         }
     }
 
@@ -246,17 +246,17 @@ private struct AccountKeyEditor: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
-            Text(key == nil ? "Create API Key" : "Rename API Key").font(.title2)
+            Text(key == nil ? tr("Create API Key", comment: "In Settings, Account, in the sheet that makes or renames an API key: its title when it makes one.") : tr("Rename API Key", comment: "In Settings, Account, in the sheet that makes or renames an API key: its title when it renames one.")).font(.title2)
             if let secret {
-                Text("Copy this key now. It cannot be shown again.")
+                Text(tr("Copy this key now. It cannot be shown again.", comment: "In Settings, Account, in the sheet that makes or renames an API key: once the key is made, above it."))
                 Text(secret).font(.system(.body, design: .monospaced)).textSelection(.enabled)
-                Button("Copy Key") { NSPasteboard.general.clearContents(); NSPasteboard.general.setString(secret, forType: .string) }
-                Button("Done") { self.secret = nil; dismiss() }.keyboardShortcut(.defaultAction)
+                Button(tr("Copy Key", comment: "In Settings, Account, in the sheet that makes or renames an API key: a button that copies the new key to the clipboard.")) { NSPasteboard.general.clearContents(); NSPasteboard.general.setString(secret, forType: .string) }
+                Button(tr("Done", comment: "A button that closes a sheet or ends editing, keeping what was done.")) { self.secret = nil; dismiss() }.keyboardShortcut(.defaultAction)
             } else {
-                TextField("Name", text: $name).textFieldStyle(.roundedBorder)
+                TextField(tr("Name", comment: "A label or column for an item's name."), text: $name).textFieldStyle(.roundedBorder)
                 if key == nil {
-                    Text("Choose only the permissions this key needs.").foregroundStyle(.secondary)
-                    TextField("Filter permissions", text: $search).textFieldStyle(.roundedBorder)
+                    Text(tr("Choose only the permissions this key needs.", comment: "In Settings, Account, in the sheet that makes or renames an API key: above the list of permissions.")).foregroundStyle(.secondary)
+                    TextField(tr("Filter permissions", comment: "In Settings, Account, in the sheet that makes or renames an API key: the placeholder of the field that narrows the list of permissions."), text: $search).textFieldStyle(.roundedBorder)
                     ScrollView {
                         LazyVStack(alignment: .leading) {
                             ForEach(AccountPermissions.all.filter { search.isEmpty || $0.localizedCaseInsensitiveContains(search) }, id: \.self) { permission in
@@ -269,9 +269,9 @@ private struct AccountKeyEditor: View {
                 }
                 AccountOperationStatus(operation: operation)
                 HStack {
-                    Button("Cancel") { dismiss() }.keyboardShortcut(.cancelAction)
+                    Button(tr("Cancel", comment: "A button that closes a dialog or sheet without doing anything.")) { dismiss() }.keyboardShortcut(.cancelAction)
                     Spacer()
-                    Button(key == nil ? "Create" : "Save") {
+                    Button(key == nil ? tr("Create", comment: "In Settings, Account, in the sheet that makes or renames an API key: the button that makes the key.") : tr("Save", comment: "A button that saves the changes made in a sheet or form.")) {
                         operation.run {
                             if let key {
                                 try await session.client.renameAccountKey(id: key.id, name: name.trimmingCharacters(in: .whitespacesAndNewlines))

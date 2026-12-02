@@ -24,7 +24,7 @@ enum AccountVault {
     }
     /// The app's bundle identifier, in the app and in an extension of it alike.
     private static let service = Bundle.main.object(forInfoDictionaryKey: "VersoAppIdentity") as? String
-        ?? Bundle.main.bundleIdentifier ?? "Verso"
+        ?? Bundle.main.bundleIdentifier ?? "Verso" // Untranslated: a keychain service name
     private static var query: [String: Any] {
         [kSecClass as String: kSecClassGenericPassword,
          kSecAttrService as String: service,
@@ -106,7 +106,7 @@ enum AccountVault {
         }
         guard status == errSecSuccess else {
             throw NSError(domain: NSOSStatusErrorDomain, code: Int(status),
-                          userInfo: [NSLocalizedDescriptionKey: "Could not save the account to Keychain (\(status))."])
+                          userInfo: [NSLocalizedDescriptionKey: tr("Could not save the account to Keychain ({status}).", ["status": status], comment: "An error when the account could not be kept in the Keychain. {status} is the system's error number.")])
         }
         // The account's certificate alone: one trusted for another server as the person signed in is not kept.
         ServerTrust.forgetAll()
@@ -123,7 +123,7 @@ enum AccountVault {
         let status = SecItemDelete(query as CFDictionary)
         guard status == errSecSuccess || status == errSecItemNotFound else {
             throw NSError(domain: NSOSStatusErrorDomain, code: Int(status),
-                          userInfo: [NSLocalizedDescriptionKey: "Could not remove the account from Keychain (\(status))."])
+                          userInfo: [NSLocalizedDescriptionKey: tr("Could not remove the account from Keychain ({status}).", ["status": status], comment: "An error when the account could not be taken out of the Keychain. {status} is the system's error number.")])
         }
     }
 }

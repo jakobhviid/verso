@@ -110,7 +110,7 @@ final class SimilarPhotosModel {
         needsRescan = false
         assets = [:]
         coverage = Coverage(scope: scope)
-        guard !userID.isEmpty else { phase = .failed(String(localized: "Your account isn't loaded yet. Try again in a moment.")); return }
+        guard !userID.isEmpty else { phase = .failed(tr("Your account isn't loaded yet. Try again in a moment.", comment: "An error on the Similar Photos page when the account is not known yet.")); return }
         phase = .collecting(found: 0)
         task = Task { await run(scope, options: options, generation: generation) }
     }
@@ -169,7 +169,7 @@ final class SimilarPhotosModel {
             else { break }
             // A server repeating a page would otherwise loop forever.
             guard !result.items.isEmpty, seenPages.insert("\(next.page ?? -1)|\(next.cursor ?? "")").inserted else {
-                throw ImmichError.http(500, String(localized: "The server returned the same page twice. Try again."))
+                throw ImmichError.http(500, tr("The server returned the same page twice. Try again.", comment: "An error on the Similar Photos page when the server's answers repeat."))
             }
             page = next
         }

@@ -718,9 +718,10 @@ languages are chosen and added. ARCHITECTURE.md, "Translations", takes each part
 Where things stand: the Linux service's texts, the Files extension and Finder's action names are in `po/` in 20
 languages; the gallery's texts are not. Every Linux text is in `po/` with its comment, its counts as plurals and its
 sentences whole; its dates follow the language, the window binds its text domain, the packages' launcher entries carry
-their translations, and Preferences has a Language row (ARCHITECTURE.md, "Translations"). The Mac app's String Catalogs are a source of their own (Immich Gallery's, Italian), a couple of hundred texts behind the
-code and a few hundred stale. iOS, the Apple TV, the Messages app and the widgets on the iPhone have no catalog.
-The Apple apps' texts carry no comment for translators yet, and count with singular and plural branches.
+their translations, and Preferences has a Language row (ARCHITECTURE.md, "Translations"). So is every text of the
+Mac's, its widget's and Verso Drive's there (`mac/`, which `check` holds to it), with its tables made from `po/`,
+the App Intents' texts and phrases among them, and a Language row in Settings. iOS, the Apple TV, the Messages app
+and the widgets on the iPhone have no tables yet, and their own texts no comments.
 
 1. **The tools.** `po/i18n.py` reads and writes a comment for translators (`#.`), a context where one English text has
    two meanings (`msgctxt`: Archive the action and Archive the page), and plural forms (`msgid_plural`, each
@@ -734,20 +735,19 @@ The Apple apps' texts carry no comment for translators yet, and count with singu
    argument, rather than SwiftUI's literals, so one extractor and one check serve every platform. A common text such
    as Cancel needs its comment once.
 3. **`po/` the one source for Apple too:** the build writes each target's tables from it (`.strings`, `.stringsdict`
-   for the plurals, `InfoPlist.strings` for the permission prompts and the copyright, the App Shortcuts' phrases): the
-   Mac app, its widget and Verso Drive's extension; the iPhone and iPad app, its widgets, the Messages app and Verso
-   Drive there; the Apple TV and its Top Shelf. The String Catalogs go, their Italian carried into `it.po` where the
-   English matches.
-4. **The sweep, in English only,** a platform at a time (Linux's is done): the Mac;
-   the iPhone and iPad (with what they share with the Mac); the TV; the extensions, widgets and Info.plists. Each text
+   for the plurals, `InfoPlist.strings` for the permission prompts and the copyright, the App Shortcuts' phrases), as
+   the Mac's targets have them: the iPhone and iPad app, its widgets, the Messages app and Verso Drive there; the
+   Apple TV and its Top Shelf.
+4. **The sweep, in English only,** a platform at a time (Linux's and the Mac's are done): the iPhone and iPad; the
+   TV; their extensions, widgets and Info.plists; then `check` holds `ios/` to it as it holds `mac/`. Each text
    gets its comment; a count becomes a plural; a sentence made of pieces (`" · "`, `Text + Text`, a title and a
    notice joined) becomes one text with values; tables of titles are marked so the extractor sees them.
 5. **The core's sentences become kinds.** Sign-in's messages, the bridge's errors and the errors a window shows get
    kinds that each app words, so the core stays English and holds no translation; Linux tells an offline server or an
    untrusted certificate by its kind, not by its English text. A server's own message stays as it comes, in the
    server's language.
-6. **Dates and numbers in the person's language** on Apple: the system's formatters, without the fixed `en_US_POSIX`
-   where a person reads the result. Linux's dates follow the language; its numbers keep Western digits and no
+6. **Dates and numbers in the person's language** on the iPhone, the iPad and the TV: the system's formatters,
+   without the fixed `en_US_POSIX` where a person reads the result, as the Mac has them. Linux's dates follow the language; its numbers keep Western digits and no
    grouping, and its times a 24-hour clock.
 7. **Linux's places:** AppStream's data carries its translations once it is written.
 8. **How to translate:** done, the glossary (`po/glossary.md`, Danish filled) and Danish's style guide

@@ -46,10 +46,16 @@ private struct CardSizeButton: View {
         Button {
             if let next { size = next }
         } label: {
-            if step > 0 { Label("Zoom In", systemImage: "plus") } else { Label("Zoom Out", systemImage: "minus") }
+            if step > 0 {
+                Label(tr("Zoom In", comment: "The name of the toolbar button with a plus that makes the cards on a page of albums, people or places larger."), systemImage: "plus")
+            } else {
+                Label(tr("Zoom Out", comment: "The name of the toolbar button with a minus that makes the cards on a page of albums, people or places smaller."), systemImage: "minus")
+            }
         }
         .disabled(next == nil)
-        .help(step > 0 ? "Larger" : "Smaller")
+        .help(step > 0
+              ? tr("Larger", comment: "The tooltip of the toolbar button that makes the cards on a page of albums, people or places larger.")
+              : tr("Smaller", comment: "The tooltip of the toolbar button that makes the cards on a page of albums, people or places smaller."))
     }
 }
 

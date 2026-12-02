@@ -28,14 +28,14 @@ struct SharedLinkCard: View {
                     .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .help(link.type == "ALBUM" ? "Open the album" : "Open the link's photos")
+            .help(link.type == "ALBUM" ? tr("Open the album", comment: "On a shared link's card: the tooltip of the card when it shares an album.") : tr("Open the link's photos", comment: "On a shared link's card: the tooltip of the card when it shares chosen photos."))
             HStack(spacing: 4) {
-                Button { Task { await copy() } } label: { Label("Copy Link", systemImage: "doc.on.doc") }
-                Button { Task { await open() } } label: { Label("Open Link", systemImage: "safari") }
-                    .help("Open the link's web page")
+                Button { Task { await copy() } } label: { Label(tr("Copy Link", comment: "A button or menu item that copies a web address to the clipboard."), systemImage: "doc.on.doc") }
+                Button { Task { await open() } } label: { Label(tr("Open Link", comment: "On a shared link's card or page: a button that opens the link's web page in the browser."), systemImage: "safari") }
+                    .help(tr("Open the link's web page", comment: "On a shared link's card: the tooltip of Open Link."))
                 Spacer(minLength: 0)
-                Button(action: edit) { Label("Edit", systemImage: "pencil") }
-                Button(role: .destructive, action: delete) { Label("Delete", systemImage: "trash") }
+                Button(action: edit) { Label(tr("Edit", comment: "A button or menu item that starts editing the item it belongs to."), systemImage: "pencil") }
+                Button(role: .destructive, action: delete) { Label(tr("Delete", comment: "A button or menu item that deletes the item it belongs to, after any question the app asks first."), systemImage: "trash") }
             }
             .labelStyle(.iconOnly)
             .buttonStyle(.borderless)
@@ -81,7 +81,7 @@ struct SharedLinkCard: View {
         VStack(alignment: .leading, spacing: 2) {
             Text(link.title).font(.headline).lineLimit(1)
             Text(what).font(.caption).opacity(0.9).lineLimit(1)
-            Text(link.hasPassword ? String(localized: "Anyone with the link and its password") : String(localized: "Anyone with the link"))
+            Text(link.hasPassword ? tr("Anyone with the link and its password", comment: "On a shared link's card: who can open a link that needs a password.") : tr("Anyone with the link", comment: "On a shared link's card: who can open a link."))
                 .font(.caption).opacity(0.8).lineLimit(1)
         }
         .foregroundStyle(.white)
@@ -93,18 +93,18 @@ struct SharedLinkCard: View {
     /// An album and its count, or how many photos.
     private var what: String {
         if let album {
-            let count = album.assetCount == 1 ? String(localized: "1 item") : String(localized: "\(album.assetCount) items")
-            return String(localized: "Album · \(count)")
+            let count = tr(one: "{count} item", other: "{count} items", count: album.assetCount, comment: "A count of photos and videos together, under an album, a shared link, a map's cluster or a group of similar photos, and inside sentences such as \"Added {items} to the album\". {count} is the number.")
+            return tr("Album · {count}", ["count": count], comment: "On a shared link's card: a link that shares an album. {count} is how many items it holds, as 12 items.")
         }
-        guard let count = session.services.linkPreviews.count(of: link) else { return String(localized: "Chosen photos") }
-        return count == 1 ? String(localized: "1 photo") : String(localized: "\(count) photos")
+        guard let count = session.services.linkPreviews.count(of: link) else { return tr("Chosen photos", comment: "On a shared link's card: a link that shares chosen photos, before their number is known.") }
+        return tr(one: "{count} photo", other: "{count} photos", count: count, comment: "On a shared link's card: how many photos the link shares.")
     }
 
     @ViewBuilder private var expiry: some View {
         if link.isExpired {
-            chip(Text("Expired").foregroundStyle(.white), background: .red)
+            chip(Text(tr("Expired", comment: "On a shared link's card or page: the link no longer works.")).foregroundStyle(.white), background: .red)
         } else if let date = link.expiresAt.flatMap(ImmichDate.parse) {
-            chip(Text("Until \(date.formatted(.dateTime.day().month(.abbreviated)))").foregroundStyle(.white), background: .black.opacity(0.45))
+            chip(Text(tr("Until {date}", ["date": date.formatted(.dateTime.day().month(.abbreviated))], comment: "On a shared link's card: the day the link stops working. {date} is a short date.")).foregroundStyle(.white), background: .black.opacity(0.45))
         }
     }
 
@@ -113,11 +113,11 @@ struct SharedLinkCard: View {
         HStack(spacing: 4) {
             if link.allowDownload {
                 chip(Image(systemName: "arrow.down.circle").foregroundStyle(.white), background: .black.opacity(0.45))
-                    .help("Visitors may download")
+                    .help(tr("Visitors may download", comment: "On a shared link's card: the tooltip of the download mark."))
             }
             if link.allowUpload {
                 chip(Image(systemName: "arrow.up.circle").foregroundStyle(.white), background: .black.opacity(0.45))
-                    .help("Visitors may add photos")
+                    .help(tr("Visitors may add photos", comment: "On a shared link's card: the tooltip of the upload mark."))
             }
             chip(SharingReachIcon(reach: .link(link)).foregroundStyle(.white), background: .black.opacity(0.45))
                 .help(SharingReach.link(link).title)

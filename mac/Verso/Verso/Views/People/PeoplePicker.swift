@@ -19,21 +19,26 @@ struct PeoplePicker: View {
     var body: some View {
         VStack(spacing: 12) {
             Text(title).font(.headline)
-            TextField("Search People", text: $query)
+            TextField(tr("Search People", comment: "The placeholder of the search field that narrows the list of people (faces Immich recognized) by name, in the sheet that picks a person."), text: $query)
             List {
                 ForEach(people.filter { $0.id != excludedID }) { person in
                     Button { choose(person) } label: {
                         HStack { PersonCell(person: person, showsName: false).frame(width: 52); Text(person.displayName); Spacer() }
                     }.buttonStyle(.plain)
                 }
-                if more { Button("Load More") { Task { await load() } }.disabled(loading) }
+                if more {
+                    Button(tr("Load More", comment: "The button at the end of the list of people in the sheet that picks a person, which loads the next people from the server.")) {
+                        Task { await load() }
+                    }
+                    .disabled(loading)
+                }
             }
             if let error { Text(error).foregroundStyle(.red) }
             HStack {
-                Button("Cancel") { dismiss() }.keyboardShortcut(.cancelAction)
+                Button(tr("Cancel", comment: "A button that closes a dialog or sheet without doing anything.")) { dismiss() }.keyboardShortcut(.cancelAction)
                 Spacer()
                 if allowsCreation {
-                    Button("Create Person") {
+                    Button(tr("Create Person", comment: "The button in the sheet that picks a person for a face, which makes a new person with the name typed in the search field.")) {
                         busy = true
                         Task {
                             defer { busy = false }

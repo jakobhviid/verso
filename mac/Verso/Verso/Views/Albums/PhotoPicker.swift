@@ -24,7 +24,8 @@ struct PhotoPicker: View {
                 Text(title).font(.headline).lineLimit(1)
                 Spacer()
                 if !chosen.isEmpty {
-                    Text(chosen.count == 1 ? String(localized: "1 photo chosen") : String(localized: "\(chosen.count) photos chosen"))
+                    Text(tr(one: "{count} photo chosen", other: "{count} photos chosen", count: chosen.count,
+                            comment: "At the top of the sheet that picks photos to add to an album or a link: how many photos are chosen so far."))
                         .foregroundStyle(.secondary)
                 }
             }
@@ -39,7 +40,8 @@ struct PhotoPicker: View {
                 .padding(8)
                 if loading { ProgressView().controlSize(.small).padding() }
                 if photos.isEmpty && !loading && nextPage == nil {
-                    Text("No photos in the library.").foregroundStyle(.secondary).padding(40)
+                    Text(tr("No photos in the library.", comment: "Shown in the sheet that picks photos to add to an album or a link when the library has none."))
+                        .foregroundStyle(.secondary).padding(40)
                 }
             }
             Divider()
@@ -47,8 +49,13 @@ struct PhotoPicker: View {
                 if let error { Text(error).foregroundStyle(.red).lineLimit(2).textSelection(.enabled) }
                 Spacer()
                 if busy { ProgressView().controlSize(.small) }
-                Button("Cancel") { dismiss() }.keyboardShortcut(.cancelAction)
-                Button(chosen.isEmpty ? String(localized: "Add") : String(localized: "Add \(chosen.count)")) { Task { await addChosen() } }
+                Button(tr("Cancel", comment: "A button that closes a dialog or sheet without doing anything.")) { dismiss() }.keyboardShortcut(.cancelAction)
+                Button(chosen.isEmpty
+                       ? tr("Add", comment: "A button that adds what was typed or chosen.")
+                       : tr(one: "Add {count}", other: "Add {count}", count: chosen.count,
+                            comment: "The button that adds the chosen photos to the album or link, in the sheet that picks them; {count} is how many are chosen.")) {
+                    Task { await addChosen() }
+                }
                     .keyboardShortcut(.defaultAction)
                     .disabled(chosen.isEmpty || busy)
             }
@@ -79,7 +86,7 @@ struct PhotoPicker: View {
                 guard !isPresent else { return }
                 if let index = chosen.firstIndex(of: photo.id) { chosen.remove(at: index) } else { chosen.append(photo.id) }
             }
-            .help(isPresent ? String(localized: "Already added") : photo.originalFileName)
+            .help(isPresent ? tr("Already added", comment: "The tooltip of a dimmed photo in the sheet that picks photos to add: it is already in the album or link.") : photo.originalFileName)
             .accessibilityAddTraits(isChosen ? [.isButton, .isSelected] : .isButton)
     }
 

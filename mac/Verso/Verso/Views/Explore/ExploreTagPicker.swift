@@ -25,8 +25,8 @@ struct ExploreTagPicker: View {
     var body: some View {
         let matches = matchingTags
         return VStack(alignment: .leading, spacing: 16) {
-            Text(removing ? "Remove Tag" : "Add Tag").font(.title2.bold())
-            TextField("Search Tags", text: $query).textFieldStyle(.roundedBorder).focused($searchFocused)
+            Text(removing ? tr("Remove Tag", comment: "On the Tags page or in the tag menu of selected photos: the title of the sheet that takes a tag off the photos.") : tr("Add Tag", comment: "On the Tags page or in the tag menu of selected photos: the title of the sheet that puts a tag on the photos.")).font(.title2.bold())
+            TextField(tr("Search Tags", comment: "On the Tags page or in the tag menu of selected photos: the placeholder of the field that finds a tag."), text: $query).textFieldStyle(.roundedBorder).focused($searchFocused)
             List(matches) { tag in
                 Button {
                     guard !busy else { return }
@@ -43,19 +43,19 @@ struct ExploreTagPicker: View {
                 .disabled(busy)
             }
             .overlay {
-                if matches.isEmpty { ContentUnavailableView("No Results", systemImage: "tag") }
+                if matches.isEmpty { ContentUnavailableView(tr("No Results", comment: "Shown in a photo grid with no photos: a search that found nothing."), systemImage: "tag") }
             }
             HStack {
                 if busy { ProgressView().controlSize(.small) }
                 Spacer()
-                Button("Cancel") { dismiss() }.keyboardShortcut(.cancelAction).disabled(busy)
+                Button(tr("Cancel", comment: "A button that closes a dialog or sheet without doing anything.")) { dismiss() }.keyboardShortcut(.cancelAction).disabled(busy)
             }
         }
         .padding(24).frame(width: 440, height: 440)
         .interactiveDismissDisabled(busy)
         .onAppear { searchFocused = true }
-        .alert("Tags", isPresented: Binding(get: { error != nil }, set: { if !$0 { error = nil } })) {
-            Button("OK") { error = nil }
+        .alert(tr("Tags", context: "title", comment: "On the Tags page or in the tag menu of selected photos: the title of a message when something failed."), isPresented: Binding(get: { error != nil }, set: { if !$0 { error = nil } })) {
+            Button(tr("OK", comment: "A button that closes a message once it is read.")) { error = nil }
         } message: { Text(error ?? "") }
     }
 }

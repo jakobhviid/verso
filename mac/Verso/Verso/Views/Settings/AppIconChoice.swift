@@ -68,12 +68,12 @@ struct AppIconChoiceSection: View {
 
     var body: some View {
         Section {
-            AppIconLookRow(title: "Light Mode", look: $light, picture: picture)
-            AppIconLookRow(title: "Dark Mode", look: $dark, picture: picture)
+            AppIconLookRow(title: tr("Light Mode", comment: "In Settings, Appearance, App Icon: the label of the row that chooses the app icon's look while the Mac is in light mode."), look: $light, picture: picture)
+            AppIconLookRow(title: tr("Dark Mode", comment: "In Settings, Appearance, App Icon: the label of the row that chooses the app icon's look while the Mac is in dark mode."), look: $dark, picture: picture)
         } header: {
-            Text("App Icon")
+            Text(tr("App Icon", comment: "In Settings, Appearance: the heading of the choice of Verso's app icon."))
         } footer: {
-            Text("The Dock and the app switcher show them while Verso runs, as the Mac is in light or dark mode. Finder and Launchpad keep Mist.")
+            Text(tr("The Dock and the app switcher show them while Verso runs, as the Mac is in light or dark mode. Finder and Launchpad keep Mist.", comment: "The line under App Icon in Settings, Appearance. Mist is the name of the app icon's first design."))
                 .font(.caption)
                 .foregroundStyle(.secondary)
         }
@@ -84,7 +84,7 @@ struct AppIconChoiceSection: View {
 
 /// One mode's look: the seven designs in its paper and lens, and its paper and lens as two small segmented controls.
 private struct AppIconLookRow: View {
-    let title: LocalizedStringKey
+    let title: String
     @Binding var look: AppIconLook
     let picture: (AppIconLook) -> NSImage?
 
@@ -100,10 +100,10 @@ private struct AppIconLookRow: View {
                     }
                 }
                 HStack(spacing: 8) {
-                    Picker("Paper", selection: $look.paper) {
+                    Picker(tr("Paper", comment: "In Settings, Appearance, App Icon: the label of the choice of the icon's paper, Day or Night. Hidden, read by VoiceOver."), selection: $look.paper) {
                         ForEach(AppIconPaper.allCases) { Text($0.title).tag($0) }
                     }
-                    Picker("Lens", selection: $look.lens) {
+                    Picker(tr("Lens", comment: "In Settings, Appearance, App Icon: the label of the choice of the icon's lens, in color or graphite. Hidden, read by VoiceOver."), selection: $look.lens) {
                         ForEach(AppIconLens.allCases) { Text($0.title).tag($0) }
                     }
                 }

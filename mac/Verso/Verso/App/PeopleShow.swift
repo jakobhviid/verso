@@ -10,11 +10,11 @@ import VersoCore
 enum PeopleShow: String, CaseIterable, Identifiable {
     case all = "All", favorites = "Favorites", hidden = "Hidden"
     var id: Self { self }
-    var title: LocalizedStringResource {
+    var title: String {
         switch self {
-        case .all: "All People"
-        case .favorites: "Favorites"
-        case .hidden: "Hidden People"
+        case .all: tr("All People", comment: "On the People page: the choice of every person and pet but the hidden ones.")
+        case .favorites: tr("Favorites", context: "filter", comment: "On the People page: the choice of the people and pets marked as favorites.")
+        case .hidden: tr("Hidden People", comment: "On the People page: the choice of the people and pets hidden from it.")
         }
     }
 }

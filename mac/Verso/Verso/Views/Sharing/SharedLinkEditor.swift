@@ -16,39 +16,39 @@ struct SharedLinkEditor: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
-            Text(link == nil ? "Create Public Link" : "Edit Public Link").font(.title2.bold())
+            Text(link == nil ? tr("Create Public Link", comment: "In the sheet that makes or edits a shared link: its title when it makes one.") : tr("Edit Public Link", comment: "In the sheet that makes or edits a shared link: its title when it edits one.")).font(.title2.bold())
             if let resultURL {
                 Text(resultURL.absoluteString).textSelection(.enabled)
                 HStack {
-                    Button("Copy Link") { SharingClipboard.copy(resultURL) }
+                    Button(tr("Copy Link", comment: "A button or menu item that copies a web address to the clipboard.")) { SharingClipboard.copy(resultURL) }
                     ShareLink(item: resultURL)
                     Spacer()
-                    Button("Done") { dismiss() }.keyboardShortcut(.defaultAction)
+                    Button(tr("Done", comment: "A button that closes a sheet or ends editing, keeping what was done.")) { dismiss() }.keyboardShortcut(.defaultAction)
                 }
             } else {
                 Form {
-                    TextField("Description", text: $options.description)
-                    TextField("Custom URL slug", text: $options.slug)
+                    TextField(tr("Description", comment: "In the sheet that makes or edits a shared link: the field for the link's description, shown to visitors."), text: $options.description)
+                    TextField(tr("Custom URL slug", comment: "In the sheet that makes or edits a shared link: the field for the end of the link's web address, chosen by the person."), text: $options.slug)
                     if link?.hasPassword == true {
-                        Toggle("Keep existing password", isOn: $preservePassword.animation(.smooth(duration: 0.25)))
+                        Toggle(tr("Keep existing password", comment: "In the sheet that makes or edits a shared link: a switch that keeps the link's password as it is."), isOn: $preservePassword.animation(.smooth(duration: 0.25)))
                     }
                     if link?.hasPassword != true || !preservePassword {
-                        SecureField("Password (empty for none)", text: $options.password)
+                        SecureField(tr("Password (empty for none)", comment: "In the sheet that makes or edits a shared link: the field for the link's password."), text: $options.password)
                     }
-                    Toggle("Expires", isOn: $expires.animation(.smooth(duration: 0.25)))
-                    if expires { DatePicker("Expiration", selection: $expiry, in: min(Date(), expiry)...) }
-                    Toggle("Show metadata", isOn: $options.showMetadata)
+                    Toggle(tr("Expires", comment: "In the sheet that makes or edits a shared link: a switch that gives the link an end date."), isOn: $expires.animation(.smooth(duration: 0.25)))
+                    if expires { DatePicker(tr("Expiration", comment: "In the sheet that makes or edits a shared link: the day the link stops working."), selection: $expiry, in: min(Date(), expiry)...) }
+                    Toggle(tr("Show metadata", comment: "In the sheet that makes or edits a shared link: a switch that shows visitors the photos' details."), isOn: $options.showMetadata)
                         .onChange(of: options.showMetadata) { _, value in if !value { options.allowDownload = false } }
-                    Toggle("Allow download", isOn: $options.allowDownload).disabled(!options.showMetadata)
-                    Toggle("Allow upload", isOn: $options.allowUpload.animation(.smooth(duration: 0.25)))
-                    if options.allowUpload { Text("Visitors can upload photos to your account.").font(.caption).foregroundStyle(.secondary) }
+                    Toggle(tr("Allow download", comment: "In the sheet that makes or edits a shared link: a switch that lets visitors download the photos."), isOn: $options.allowDownload).disabled(!options.showMetadata)
+                    Toggle(tr("Allow upload", comment: "In the sheet that makes or edits a shared link: a switch that lets visitors add photos."), isOn: $options.allowUpload.animation(.smooth(duration: 0.25)))
+                    if options.allowUpload { Text(tr("Visitors can upload photos to your account.", comment: "In the sheet that makes or edits a shared link: under Allow upload.")).font(.caption).foregroundStyle(.secondary) }
                 }.formStyle(.grouped)
                 if let error { Text(error).foregroundStyle(.red).textSelection(.enabled) }
                 HStack {
-                    Button("Cancel") { dismiss() }.keyboardShortcut(.cancelAction)
+                    Button(tr("Cancel", comment: "A button that closes a dialog or sheet without doing anything.")) { dismiss() }.keyboardShortcut(.cancelAction)
                     Spacer()
                     if busy { ProgressView().controlSize(.small) }
-                    Button(link == nil ? "Create Link" : "Save") { Task { await save() } }
+                    Button(link == nil ? tr("Create Link", comment: "In the sheet that makes or edits a shared link: the button that makes the link.") : tr("Save", comment: "A button that saves the changes made in a sheet or form.")) { Task { await save() } }
                         .keyboardShortcut(.defaultAction).disabled(busy)
                 }
             }

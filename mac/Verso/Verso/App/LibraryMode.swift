@@ -5,11 +5,11 @@ import Foundation
 enum LibraryMode: String, CaseIterable, Identifiable {
     case years, months, all
     var id: Self { self }
-    var title: LocalizedStringResource {
+    var title: String {
         switch self {
-        case .years: "Years"
-        case .months: "Months"
-        case .all: "All Photos"
+        case .years: tr("Years", comment: "In the Library's toolbar: the choice that shows the library by year.")
+        case .months: tr("Months", comment: "In the Library's toolbar: the choice that shows the library by month.")
+        case .all: tr("All Photos", comment: "In the Library's toolbar: the choice that shows every photo in one grid.")
         }
     }
 }

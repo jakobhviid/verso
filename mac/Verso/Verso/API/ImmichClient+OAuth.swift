@@ -70,13 +70,13 @@ enum OAuthError: LocalizedError {
     var errorDescription: String? {
         switch self {
         case .noRandomness:
-            String(localized: "Couldn't start single sign-on. Please try again.")
+            tr("Couldn't start single sign-on. Please try again.", comment: "An error while signing in with single sign-on (the server's own sign-in page, often OAuth).")
         case .invalidProviderURL:
-            String(localized: "The server sent a sign-in address that can't be opened.")
+            tr("The server sent a sign-in address that can't be opened.", comment: "An error while signing in with single sign-on (the server's own sign-in page, often OAuth).")
         case .refused(let message):
-            String(localized: "The sign-in provider refused: \(message)")
+            tr("The sign-in provider refused: {reason}", ["reason": message], comment: "An error while signing in with single sign-on (the server's own sign-in page, often OAuth). {reason} is the provider's own words.")
         case .otherAttempt:
-            String(localized: "That sign-in belongs to another attempt. Please sign in again.")
+            tr("That sign-in belongs to another attempt. Please sign in again.", comment: "An error while signing in with single sign-on (the server's own sign-in page, often OAuth).")
         }
     }
 }
@@ -87,7 +87,7 @@ extension ImmichClient {
         struct Config: Decodable { var oauthButtonText: String? }
         let config: Config? = try? await get("server/config")
         let text = config?.oauthButtonText?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-        return text.isEmpty ? String(localized: "Sign in with SSO") : text
+        return text.isEmpty ? tr("Sign in with SSO", comment: "The button in the sign-in window that signs in with the server's own sign-in page, when the server names it no other way. SSO is single sign-on.") : text
     }
 
     /// Starts browser sign-in: the identity provider's address to open.

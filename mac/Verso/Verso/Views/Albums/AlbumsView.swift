@@ -38,15 +38,16 @@ struct AlbumsView: View {
                 covers(groups, smart: smart)
             } else if groups.isEmpty && !session.albums.isEmpty {
                 ContentUnavailableView {
-                    Label("No Matching Albums", systemImage: "line.3.horizontal.decrease.circle")
+                    Label(tr("No Matching Albums", comment: "The title shown on the Albums page when the filter in its toolbar (such as Shared with Me) leaves no album to show."),
+                          systemImage: "line.3.horizontal.decrease.circle")
                 } description: {
-                    Text("No albums match the selected filter.")
+                    Text(tr("No albums match the selected filter.", comment: "Shown on the Albums page under No Matching Albums."))
                 } actions: {
-                    Button("Show All Albums") { filter = .all }
+                    Button(tr("Show All Albums", comment: "The button on the Albums page that sets its filter back to all albums, when the filter left none to show.")) { filter = .all }
                 }
             } else if groups.isEmpty {
-                ContentUnavailableView("No Albums", systemImage: "rectangle.stack",
-                                       description: Text("Albums you create or that are shared with you appear here."))
+                ContentUnavailableView(tr("No Albums", comment: "The title shown on the Albums page when the account has no albums."), systemImage: "rectangle.stack",
+                                       description: Text(tr("Albums you create or that are shared with you appear here.", comment: "Shown on the Albums page under No Albums.")))
             } else if viewMode == .list {
                 VStack(spacing: 0) {
                     smartStrip(smart)
@@ -56,7 +57,7 @@ struct AlbumsView: View {
                 covers(groups, smart: smart)
             }
         }
-        .navigationTitle("Albums")
+        .navigationTitle(tr("Albums", context: "page", comment: "The name of the page of every album, in the sidebar and as the window's title."))
         .navigationDestination(for: Album.self) { album in
             AlbumDetailView(id: album.id)
         }
@@ -68,10 +69,13 @@ struct AlbumsView: View {
                 if draft.albumID == nil { navigation.open(SmartAlbumLink(id: saved.id)) }
             }
         }
-        .confirmationDialog("Delete “\(deletingSmart?.name ?? "")”?", isPresented: deletingSmartShown, titleVisibility: .visible, presenting: deletingSmart) { album in
-            Button("Delete Smart Album", role: .destructive) { session.services.smartAlbums.delete(album.id) }
+        .confirmationDialog(tr("Delete “{name}”?", ["name": deletingSmart?.name ?? ""],
+                               comment: "The title of the confirmation that asks before deleting a smart album; {name} is the smart album's name."),
+                            isPresented: deletingSmartShown, titleVisibility: .visible, presenting: deletingSmart) { album in
+            Button(tr("Delete Smart Album", comment: "The button in the confirmation that deletes a smart album, an album Verso fills by rules and keeps on the person's Apple devices."),
+                   role: .destructive) { session.services.smartAlbums.delete(album.id) }
         } message: { _ in
-            Text("The smart album goes from your Apple devices. The photos it shows stay in your library.")
+            Text(tr("The smart album goes from your Apple devices. The photos it shows stay in your library.", comment: "The message of the confirmation that asks before deleting a smart album."))
         }
         .pageToolbar("albums") {
             ToolbarItem(id: "show", placement: .principal) {
@@ -85,20 +89,27 @@ struct AlbumsView: View {
             ToolbarItem(id: "newAlbum") {
                 if smartAlbumsOn {
                     Menu {
-                        Button("New Album…") { session.albumActions.newAlbum() }
-                        Button("New Smart Album…") { smartDraft = SmartAlbumDraft() }
+                        Button(tr("New Album…", comment: "The menu item that opens a sheet to name a new, empty album on the server.")) { session.albumActions.newAlbum() }
+                        Button(tr("New Smart Album…", comment: "The menu item that opens a sheet to make a smart album, an album Verso fills by rules and keeps on the person's Apple devices.")) {
+                            smartDraft = SmartAlbumDraft()
+                        }
                     } label: {
-                        Label("New Album", systemImage: "rectangle.stack.badge.plus")
+                        Label(Self.newAlbum, systemImage: "rectangle.stack.badge.plus")
                     }
-                    .help("New Album")
+                    .help(Self.newAlbum)
                 } else {
-                    Button { session.albumActions.newAlbum() } label: { Label("New Album", systemImage: "rectangle.stack.badge.plus") }
-                        .help("New Album")
+                    Button { session.albumActions.newAlbum() } label: { Label(Self.newAlbum, systemImage: "rectangle.stack.badge.plus") }
+                        .help(Self.newAlbum)
                 }
             }
         }
         .cardSizeCommands(viewMode == .cover ? $cardSize : nil, zoom: cardZoom)
         .task { await session.reloadAlbums() }
+    }
+
+    /// The toolbar's button, or menu, for a new album.
+    private static var newAlbum: String {
+        tr("New Album", comment: "The title of the sheet that names a new album, and the name of the toolbar button that opens it.")
     }
 
     private var deletingSmartShown: Binding<Bool> {
@@ -107,10 +118,15 @@ struct AlbumsView: View {
 
     /// A smart album's menu, on its card and its button: open it, edit its name and rules, or delete it.
     @ViewBuilder private func smartMenu(_ album: SmartAlbum) -> some View {
-        Button("Open") { navigation.open(SmartAlbumLink(id: album.id)) }
-        Button("Edit Smart Album…") { smartDraft = SmartAlbumDraft(editing: album) }
+        Button(tr("Open", comment: "A button or menu item that opens the chosen item.")) { navigation.open(SmartAlbumLink(id: album.id)) }
+        Button(tr("Edit Smart Album…", comment: "A menu item or button that opens a sheet to change a smart album's name and rules.")) { smartDraft = SmartAlbumDraft(editing: album) }
         Divider()
-        Button("Delete Smart Album…", role: .destructive) { deletingSmart = album }
+        Button(tr("Delete Smart Album…", comment: "A menu item or button that asks, then deletes a smart album; the photos it shows stay in the library."), role: .destructive) { deletingSmart = album }
+    }
+
+    /// The heading over the smart albums, in either view.
+    private static var smartAlbums: String {
+        tr("Smart Albums", comment: "The heading over the smart albums on the Albums page: albums Verso fills by rules and keeps on the person's Apple devices.")
     }
 
     /// The list's smart albums, above it: a button each, as the list has no cards.
@@ -118,7 +134,7 @@ struct AlbumsView: View {
         if !smart.isEmpty {
             ScrollView(.horizontal) {
                 HStack(spacing: 8) {
-                    Text("Smart Albums").font(.headline)
+                    Text(Self.smartAlbums).font(.headline)
                     ForEach(smart) { album in
                         Button { navigation.open(SmartAlbumLink(id: album.id)) } label: { Label(album.name, systemImage: "gearshape") }
                             .buttonStyle(.bordered)
@@ -149,7 +165,7 @@ struct AlbumsView: View {
                                 .contextMenu { smartMenu(album) }
                         }
                     } header: {
-                        SectionHeader(title: String(localized: "Smart Albums"), count: smart.count)
+                        SectionHeader(title: Self.smartAlbums, count: smart.count)
                             .padding(.horizontal, -10)
                     }
                 }
@@ -188,7 +204,9 @@ struct AlbumsView: View {
                             }
                             .buttonStyle(.plain)
                             .padding(.horizontal, -10)
-                            .accessibilityHint(isCollapsed ? Text("Shows the albums in this group") : Text("Hides the albums in this group"))
+                            .accessibilityHint(isCollapsed
+                                ? Text(tr("Shows the albums in this group", comment: "What VoiceOver says a collapsed group's heading on the Albums page does when clicked."))
+                                : Text(tr("Hides the albums in this group", comment: "What VoiceOver says an expanded group's heading on the Albums page does when clicked.")))
                         }
                     }
                 }
@@ -202,21 +220,34 @@ struct AlbumsView: View {
 
     private func list(_ groups: [AlbumsGroup]) -> some View {
         Table(of: Album.self, selection: $listSelection, sortOrder: tableSort) {
-            TableColumn("Title", value: \Album.albumName, comparator: .localizedStandard) { album in
+            TableColumn(tr("Title", comment: "A column of the Albums page's list: each album's name."), value: \Album.albumName, comparator: .localizedStandard) { album in
                 HStack(spacing: 8) {
                     RemoteThumbnail(pipeline: session.pipeline, assetID: album.albumThumbnailAssetId)
                         .frame(width: 28, height: 28)
                         .clipShape(.rect(cornerRadius: 4))
                     Text(album.albumName).lineLimit(1)
-                    if album.shared { Image(systemName: "person.2.fill").foregroundStyle(.secondary).help("Shared") }
+                    if album.shared {
+                        Image(systemName: "person.2.fill").foregroundStyle(.secondary)
+                            .help(tr("Shared", comment: "The tooltip of the icon beside an album's name in the Albums page's list: the album is shared with other people."))
+                    }
                 }
             }
-            TableColumn("Item Count", value: \Album.assetCount) { Text($0.assetCount, format: .number) }
+            TableColumn(tr("Item Count", comment: "A column of the Albums page's list: how many photos and videos each album holds."), value: \Album.assetCount) {
+                Text($0.assetCount, format: .number)
+            }
                 .width(min: 60, ideal: 80)
-            TableColumn("Date Modified", value: \Album.listDateModified) { Text(Self.instant($0.updatedAt)) }
-            TableColumn("Date Created", value: \Album.listDateCreated) { Text(Self.instant($0.createdAt)) }
-            TableColumn("Most Recent Photo", value: \Album.listMostRecentPhoto) { Text(Self.photoDay($0.endDate)) }
-            TableColumn("Oldest Photo", value: \Album.listOldestPhoto) { Text(Self.photoDay($0.startDate)) }
+            TableColumn(tr("Date Modified", comment: "A column of the Albums page's list: when each album was last changed."), value: \Album.listDateModified) {
+                Text(Self.instant($0.updatedAt))
+            }
+            TableColumn(tr("Date Created", comment: "A column of the Albums page's list: when each album was made."), value: \Album.listDateCreated) {
+                Text(Self.instant($0.createdAt))
+            }
+            TableColumn(tr("Most Recent Photo", comment: "A column of the Albums page's list: the date of each album's newest photo."), value: \Album.listMostRecentPhoto) {
+                Text(Self.photoDay($0.endDate))
+            }
+            TableColumn(tr("Oldest Photo", comment: "A column of the Albums page's list: the date of each album's oldest photo."), value: \Album.listOldestPhoto) {
+                Text(Self.photoDay($0.startDate))
+            }
         } rows: {
             // Files dropped on an album's row join it, as on its cover.
             ForEach(groups) { group in
@@ -246,7 +277,8 @@ struct AlbumsView: View {
         let files = urls.filter(\.isFileURL)
         guard !files.isEmpty, !UploadDropPolicy.isInternal([]) else { return }
         guard album.canEdit(session.user?.id) else {
-            session.upload.lastError = String(localized: "You can view “\(album.albumName)” but not add to it.")
+            session.upload.lastError = tr("You can view “{name}” but not add to it.", ["name": album.albumName],
+                                          comment: "Shown when files are dropped on a shared album the person may only view; {name} is the album's name.")
             return
         }
         session.upload.enqueue(files, albumID: album.id)
@@ -292,13 +324,13 @@ struct AlbumsView: View {
 
     private var viewOptions: some View {
         Menu {
-            Picker("View", selection: $viewMode) {
+            Picker(tr("View", context: "noun", comment: "A heading in the Albums page's View Options menu, over the choice between album covers and a list."), selection: $viewMode) {
                 ForEach(AlbumsViewMode.allCases) { Text($0.title).tag($0) }
             }
             .pickerStyle(.inline)
             // No Section around these: an inline picker in a menu already shows its label as the heading.
             Group {
-                Picker("Group By", selection: Binding(
+                Picker(tr("Group By", comment: "A heading in the Albums page's View Options menu, over the choices of how albums are grouped (by year, by owner)."), selection: Binding(
                     get: { arrangement.effectiveGroupBy },
                     set: { option in
                         guard groupBy != option else { return }
@@ -313,15 +345,15 @@ struct AlbumsView: View {
                     }
                 }
                 .pickerStyle(.inline)
-                orderPicker("Group Order", $groupOrder.animation(.smooth(duration: 0.35))).disabled(arrangement.effectiveGroupBy == .none)
+                orderPicker(tr("Group Order", comment: "A heading in the Albums page's View Options menu, over the choice of ascending or descending order of the groups."), $groupOrder.animation(.smooth(duration: 0.35))).disabled(arrangement.effectiveGroupBy == .none)
                 if viewMode == .cover {
                     let groupBy = arrangement.effectiveGroupBy
-                    Button("Expand All Groups") {
+                    Button(tr("Expand All Groups", comment: "The menu item in the Albums page's View Options menu that opens every group of albums.")) {
                         let expanded = albumsCollapsedSet(stored: collapsedGroups, groupIds: [], groupBy: groupBy.rawValue)
                         withAnimation(.smooth(duration: 0.3)) { collapsedGroups = expanded }
                     }
                     .disabled(groupBy == .none)
-                    Button("Collapse All Groups") {
+                    Button(tr("Collapse All Groups", comment: "The menu item in the Albums page's View Options menu that closes every group of albums, leaving their headings.")) {
                         let ids = arrangement.groups(session.albums, userID: session.user?.id).map(\.id)
                         let collapsed = albumsCollapsedSet(stored: collapsedGroups, groupIds: ids, groupBy: groupBy.rawValue)
                         withAnimation(.smooth(duration: 0.3)) { collapsedGroups = collapsed }
@@ -330,7 +362,7 @@ struct AlbumsView: View {
                 }
             }
             Group {
-                Picker("Sort By", selection: Binding(
+                Picker(tr("Sort By", comment: "A heading in the Albums page's View Options menu, over the choices of how albums are sorted."), selection: Binding(
                     get: { sortBy },
                     set: { option in
                         guard sortBy != option else { return }
@@ -343,16 +375,18 @@ struct AlbumsView: View {
                     ForEach(AlbumsSortBy.allCases) { Text($0.title).tag($0) }
                 }
                 .pickerStyle(.inline)
-                orderPicker("Album Order", $sortOrder.animation(.smooth(duration: 0.35)))
+                orderPicker(tr("Album Order", comment: "A heading in the Albums page's View Options menu, over the choice of ascending or descending order of the albums."),
+                            $sortOrder.animation(.smooth(duration: 0.35)))
             }
         } label: {
-            Label("View Options", systemImage: "line.3.horizontal.decrease")
+            Label(tr("View Options", comment: "The name and tooltip of the toolbar menu on the Albums page that chooses how albums are shown, grouped and sorted."),
+                  systemImage: "line.3.horizontal.decrease")
         }
         .menuIndicator(.hidden)
-        .help("View Options")
+        .help(tr("View Options", comment: "The name and tooltip of the toolbar menu on the Albums page that chooses how albums are shown, grouped and sorted."))
     }
 
-    private func orderPicker(_ title: LocalizedStringKey, _ order: Binding<AlbumsSortOrder>) -> some View {
+    private func orderPicker(_ title: String, _ order: Binding<AlbumsSortOrder>) -> some View {
         Picker(title, selection: order) {
             ForEach(AlbumsSortOrder.allCases) { Text($0.title).tag($0) }
         }
@@ -361,8 +395,8 @@ struct AlbumsView: View {
     private func title(_ header: AlbumsGroup.Header) -> String {
         switch header {
         case .year(let year): String(year)
-        case .unknownYear: String(localized: "Unknown Year")
-        case .mine: String(localized: "My Albums")
+        case .unknownYear: tr("Unknown Year", comment: "The heading of the group of albums whose photos have no date, on the Albums page grouped by year.")
+        case .mine: tr("My Albums", comment: "The heading of the group of the person's own albums, on the Albums page grouped by owner.")
         case .owner(let name): name
         }
     }
@@ -396,7 +430,8 @@ struct AlbumReachChip: View {
                     Task { if let url = try? await session.client.sharingPublicURL(link) { SharingClipboard.copy(url) } }
                 } label: { chip }
                 .buttonStyle(.plain)
-                .help(String(localized: "\(reach.title). Click to copy the link."))
+                .help(tr("{reach}. Click to copy the link.", ["reach": reach.title],
+                         comment: "The tooltip of the sharing badge in the corner of an album's cover; {reach} names how far the album is shared, such as Shared publicly."))
             } else {
                 chip.help(reach.title)
             }

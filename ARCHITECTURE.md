@@ -4035,10 +4035,14 @@ also offer to Portugal.
   quoted in a message, stay as they come.
 - **The gallery's own texts:** Linux's all carry their comments (the window, its Blueprint, `verso-desktop`, the
   service, the Files extension, and the settings table's descriptions and choices), a count as a plural and a sentence
-  as one text with its values, and wait for their translations. The Apple apps' are being given theirs, and moved
-  from their String Catalogs (`Localizable.xcstrings` and its siblings, taken from Immich Gallery with their Italian) to `tr`
-  (ROADMAP.md, "Translations, English first"); `po/i18n.py unmarked` lists the Swift texts that do not go through
-  `tr` yet. The iPhone app's texts are in English.
+  as one text with its values, and wait for their translations. So do the Mac's: every text a person sees in `mac/`
+  (the app, its widget, Verso Drive's extension, and the Swift the iPhone, the iPad and the TV share with it) goes
+  through `tr` with its comment, and `po/i18n.py check` fails on one that does not (`unmarked` finds them: SwiftUI's
+  views and modifiers given a literal, `String(localized:)`, alerts' and panels' texts, labelled arguments that name a
+  text, a switch's titles and a ternary's), unless the line says `// Untranslated:` and why (a name, a server's or a
+  person's own text, a value kept in settings, the AI agents' tools, which answer in English as the command line does).
+  The Mac app keeps no String Catalog: Immich Gallery's Italian, from the catalogs it started with, is in `it.po`
+  where its English matched.
 - **Linux:** `po/i18n.py mo` compiles the catalogs into `verso.mo`; the tarball keeps them in `share/locale` beside its
   programs (`linux/packaging/verso-tarball.sh`), and the Flatpak in `/app/share/locale`. A program looks beside itself,
   in `share/locale` and then `../share/locale`, which also finds a Flatpak's `/app/share/locale`. `verso-linux`'s
@@ -4080,15 +4084,44 @@ also offer to Portugal.
   shows only when it offers a choice: a language offered besides English, a system in a language of Verso's other than
   English (English is then a choice), or a language already chosen (System is then one); a desktop in English, with
   no language offered, does not see it. A system in the C locale stays in English, as gettext ignores `LANGUAGE`
-  there. The Files extension runs inside Files and follows Files' language; the command line stays English. The Mac,
-  the iPhone and the iPad have the system's own language per app, so the setting is Linux's.
-- **Apple:** `mac/build-rust.sh` runs `po/i18n.py apple`, which writes into `mac/build/Localization`:
-  `<language>.lproj/Localizable.strings` and `InfoPlist.strings`, in every language with a catalog, which Verso
-  Drive's extension carries, so Finder finds its actions' names; and for the languages offered, `App/<language>.lproj`'s
-  `Verso.strings` and `Verso.stringsdict` (the plurals, by CLDR's form names) and each platform's Info.plist texts
-  (`InfoPlist-<platform>`). Swift's `tr` (`mac/Shared/Translation.swift`) looks a text up in the `Verso` table and
-  fills in its values. English is a table of its own, empty, so a device whose first language is English and second
-  Danish stays in English.
+  there. The Files extension runs inside Files and follows Files' language; the command line stays English.
+- **The Mac's language setting:** macOS has a language per app (System Settings, General, Language & Region,
+  Applications), but few find it there, and it lists only apps with more than one localization. Verso's Settings,
+  General, has the same Language row as Linux's Preferences, first on the page: System, naming the language the Mac's
+  own list gives Verso in its own name ("System (Dansk)"), then each language Verso has, by its own name. It writes
+  Apple's own per-app setting, `AppleLanguages` in Verso's defaults (`Translation.chosen`), so it and System Settings
+  are one choice and the system's own texts in Verso (its menus' standard items, its panels) follow it too. The Mac
+  takes the setting as an app starts, so a change shows Restart Verso, which quits Verso as Quit Verso does, Verso
+  Drive's disconnection first, and opens it again: the new Verso, started with the old one's process id, waits until
+  that one has gone before it starts (`VersoRestart`), so the two never run at once. The row shows when there is a
+  choice: a language offered besides English, or one already chosen, which System undoes; with English alone, as
+  long as no other language passes the bar, it does not show. The choice is the app's: its windows, menus and menu
+  bar item. Its widgets and Verso Drive's extension are programs of their own with bundles of their own, which the
+  system starts in the Mac's language, and Finder names Verso Drive's actions in Finder's; the row says so. The iPhone
+  and the iPad take their per-app language from the system's Settings app.
+- **Apple:** `mac/build-rust.sh` runs `po/i18n.py apple`, which writes into `mac/build/Localization` a folder for
+  each kind of table, which a target takes whole as its resources (`project.yml`): `App/<language>.lproj`'s
+  `Verso.strings` and `Verso.stringsdict` (the plurals, by CLDR's form names), which the Mac app, its widget and Verso
+  Drive's extension carry; `Shortcuts/<language>.lproj/AppShortcuts.strings`, the App Shortcuts' phrases, and
+  `InfoPlist-mac/<language>.lproj/InfoPlist.strings`, the copyright and the local network question, which the app
+  carries (`InfoPlist-ios` and `InfoPlist-tv` are the iPhone's and the TV's); and `Drive/<language>.lproj/Localizable.strings`,
+  in every language with a catalog, where Finder looks Verso Drive's actions' names up by their English. All but
+  Drive's are written for the languages offered and English, as an app's localizations are its bundle's `.lproj`
+  folders: English is a table of its own, empty, so a device whose first language is English and second Danish stays
+  in English, and the development region is English (`developmentLanguage` in `project.yml`). Swift's `tr`
+  (`mac/Shared/Translation.swift`) looks a text up in the `Verso` table and fills in its values; the app and the
+  widget compile the file into their own module, as the iPhone's and the TV's targets do, so a file needs no import
+  for it, and `tr(marked:)` looks up a text the core keeps in a table of its own (the drive's settings' titles and
+  choices). `mac/release.sh` checks that every bundle carries its tables.
+- **App Intents** (the Shortcuts actions, the widgets' settings) need their texts at build time: Xcode reads each
+  `LocalizedStringResource` literal into the app's App Intents metadata, and the system looks it up when it shows it,
+  in the table the metadata names. So they are written `LocalizedStringResource("Open Album", table: "Verso",
+  comment: "...")`, which the metadata keeps with its table (`"table": "Verso"` in `extract.actionsdata`), and
+  `po/i18n.py` extracts like a `tr`; a `tr()` there would be a value computed at run time, which the metadata cannot
+  hold. A phrase Siri hears (`"Open album in \(.applicationName)"`) can only come from the app's AppShortcuts table,
+  so the extractor writes it into the catalogs as `Open album in ${applicationName}`, with the `Translators:` comment
+  above it, and `apple` writes that table. An App Intents text cannot take a context: where one English word has two
+  meanings, the intent's own text is worded apart ("Favorite Photos").
 - **A glossary and a style guide for each language** make the translations consistent: `po/glossary.md` holds
   Verso's, Immich's and the platforms' terms with a column per language, and `po/style/<language>.md` the language's
   voice, loanwords, punctuation, placeholders, plurals and length, each choice grounded in what the platforms' own
@@ -4103,7 +4136,8 @@ also offer to Portugal.
   language setting works there as elsewhere (`LANGUAGE` reaches the sandbox's programs, and the setting is in the
   app's own `config.toml`), but for the restart, which the person does.
 - **Not chosen:** Fluent (Rust-native, but foreign to GTK, Apple and the translation platforms); an Xcode String
-  Catalog as the source of the shared texts (one format per platform, kept in step by hand); the `gettext-rs` crate
+  Catalog as the source of the shared texts (one format per platform, kept in step by hand), and SwiftUI's own
+  literals, which look a text up in such a catalog, with no comment the extractor reads and no `{name}` values; the `gettext-rs` crate
   (it links libintl into the service; the window, which links the C library's gettext through GTK anyway, declares
   the two functions it calls); a language that changes without a restart (every window and menu would have to be
   built again, GTK's own texts included, for a choice made once).

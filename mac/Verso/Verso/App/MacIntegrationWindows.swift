@@ -65,8 +65,8 @@ struct MacAlbumWindowMenu: View {
     let albumID: String
 
     var body: some View {
-        Button("Open Album in New Window") { openWindow(id: "main", value: MacWindowRoute(albumID: albumID)) }
-        Button("Open in New Tab") { openWindow(id: "main", value: MacWindowRoute(albumID: albumID, asTab: true)) }
+        Button(tr("Open Album in New Window", comment: "An album's menu item that opens it in a new window.")) { openWindow(id: "main", value: MacWindowRoute(albumID: albumID)) }
+        Button(tr("Open in New Tab", comment: "An album's menu item that opens it in a new tab of the window.")) { openWindow(id: "main", value: MacWindowRoute(albumID: albumID, asTab: true)) }
     }
 }
 
@@ -74,13 +74,13 @@ struct MacIntegrationCommands: Commands {
     @Environment(\.openWindow) private var openWindow
     var body: some Commands {
         CommandGroup(replacing: .newItem) {
-            Button("New Window") { openWindow(id: "main", value: MacWindowRoute()) }
+            Button(tr("New Window", comment: "A File menu item that opens another Verso window.")) { openWindow(id: "main", value: MacWindowRoute()) }
                 .keyboardShortcut("n", modifiers: .command)
-            Button("New Tab") { openWindow(id: "main", value: MacWindowRoute(asTab: true)) }
+            Button(tr("New Tab", comment: "A File menu item that opens another tab in the window.")) { openWindow(id: "main", value: MacWindowRoute(asTab: true)) }
                 .keyboardShortcut("t", modifiers: .command)
         }
         CommandGroup(after: .windowArrangement) {
-            Button("Show Tab Bar") { NSApp.keyWindow?.toggleTabBar(nil) }
+            Button(tr("Show Tab Bar", comment: "A Window menu item that shows the window's tab bar.")) { NSApp.keyWindow?.toggleTabBar(nil) }
         }
     }
 }
@@ -150,5 +150,6 @@ final class MacIntegrationLifecycle: NSObject, NSApplicationDelegate {
         MacQuickLook.shared.dismiss()
         MacTransferCache.prune()
         LockedFolderMedia.sweep()
+        MainActor.assumeIsolated { VersoRestart.openAgainIfRequested() } // Settings, General, Language
     }
 }

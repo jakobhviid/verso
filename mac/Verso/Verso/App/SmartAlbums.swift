@@ -112,7 +112,7 @@ final class SmartAlbums {
     /// Settings: whether the albums show smart albums and Search saves them. Off by default.
     static let enabledKey = "albums.smart"
     /// Where they are kept, said where one is made.
-    static let keptNote: LocalizedStringResource = "Smart albums are kept in your iCloud, on your Apple devices, not on your Immich server, so Immich's own apps don't show them."
+    static var keptNote: String { tr("Smart albums are kept in your iCloud, on your Apple devices, not on your Immich server, so Immich's own apps don't show them.", comment: "Under the sheet that makes or edits a smart album, Verso's saved search shown among the albums.") }
 
     private(set) var albums: [SmartAlbum] = []
     /// The first photos each album's search finds, by album id, for its card.

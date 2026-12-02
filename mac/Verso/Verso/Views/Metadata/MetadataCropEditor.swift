@@ -16,8 +16,8 @@ struct MetadataCropEditor: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("Crop").font(.title2)
-            Text("Drag a rectangle on the unedited preview. Existing rotation and mirror edits are preserved.").font(.caption)
+            Text(tr("Crop", comment: "The title of the sheet that crops a photo.")).font(.title2)
+            Text(tr("Drag a rectangle on the unedited preview. Existing rotation and mirror edits are preserved.", comment: "Under the title of the sheet that crops a photo.")).font(.caption)
             if let image {
                 let ratio = CGFloat(image.width) / CGFloat(image.height)
                 GeometryReader { geo in
@@ -43,11 +43,11 @@ struct MetadataCropEditor: View {
             } else if !loaded { ProgressView() }
             if let error { Text(error).foregroundStyle(.red) }
             HStack {
-                Button("Reset Crop") { crop = MetadataEditList.wholePicture }
+                Button(tr("Reset Crop", comment: "A button in the crop sheet that puts the crop back to the whole picture.")) { crop = MetadataEditList.wholePicture }
                 Spacer()
                 if session.metadata.busy { ProgressView().controlSize(.small) }
-                Button("Cancel") { dismiss() }.keyboardShortcut(.cancelAction)
-                Button("Save") { save() }.keyboardShortcut(.defaultAction)
+                Button(tr("Cancel", comment: "A button that closes a dialog or sheet without doing anything.")) { dismiss() }.keyboardShortcut(.cancelAction)
+                Button(tr("Save", comment: "A button that saves the changes made in a sheet or form.")) { save() }.keyboardShortcut(.defaultAction)
                     .disabled(!loaded || image == nil || width < 1 || height < 1 || crop.width * Double(width) < 1 || crop.height * Double(height) < 1)
             }
         }
@@ -58,8 +58,8 @@ struct MetadataCropEditor: View {
                 image = await session.pipeline.thumbnail(asset.id, size: .preview, edited: false)
                 crop = MetadataEditList.crop(in: edits, width: width, height: height)
                 initialCrop = crop
-                if width == 0 || height == 0 { error = String(localized: "Original dimensions are unavailable for cropping.") }
-                if image == nil { error = String(localized: "Couldn't load the unedited preview.") }
+                if width == 0 || height == 0 { error = tr("Original dimensions are unavailable for cropping.", comment: "An error in the crop sheet when the server does not say the photo's size.") }
+                if image == nil { error = tr("Couldn't load the unedited preview.", comment: "An error in the crop sheet when the photo's picture could not be loaded.") }
             } catch {
                 self.error = error.localizedDescription
             }

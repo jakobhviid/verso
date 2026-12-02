@@ -5,7 +5,7 @@ import SwiftUI
 /// clicking away saves; Escape cancels.
 struct InlineEditableText: View {
     let text: String
-    let placeholder: LocalizedStringKey
+    let placeholder: String
     var font: Font = .body
     var axis: Axis = .horizontal
     var enabled = true
@@ -41,7 +41,7 @@ struct InlineEditableText: View {
             .buttonStyle(.plain)
             .accessibilityLabel(Text(placeholder))
             .accessibilityValue(Text(verbatim: text))
-            .help("Click to edit")
+            .help(tr("Click to edit", comment: "The tooltip of a text that can be edited in place, as an album's name."))
         } else if !text.isEmpty {
             Text(verbatim: text).font(font)
         }

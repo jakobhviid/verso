@@ -24,7 +24,7 @@ extension ImmichClient {
             results = try await send("PUT", "albums/\(albumID)/assets", body: Body(ids: [assetID]))
         }
         guard let result = results.first, result.success || result.error == "duplicate" else {
-            throw ImmichError.http(400, results.first?.errorMessage ?? String(localized: "Could not add the imported item to the album."))
+            throw ImmichError.http(400, results.first?.errorMessage ?? tr("Could not add the imported item to the album.", comment: "An error when an uploaded file could not be added to the album it was dropped on."))
         }
     }
 

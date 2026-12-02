@@ -43,7 +43,7 @@ final class MetadataState {
             }
             let skipped = update.ids.count - owned.ids.count
             guard !owned.ids.isEmpty else {
-                error = String(localized: "Only assets you own can be updated. No items were changed.")
+                error = tr("Only assets you own can be updated. No items were changed.", comment: "An error when the photos chosen to change (date, place, description) all belong to someone else.")
                 return false
             }
             try await session.client.updateMetadata(owned)
@@ -51,7 +51,7 @@ final class MetadataState {
             if let latitude = update.latitude, let longitude = update.longitude {
                 session.setLocationInGrids(owned.ids, latitude: latitude, longitude: longitude)
             }
-            if skipped > 0 { error = String(localized: "Updated \(owned.ids.count) items. Skipped \(skipped) items you do not own.") }
+            if skipped > 0 { error = tr(one: "Updated {count} item. Skipped {skipped} you do not own.", other: "Updated {count} items. Skipped {skipped} you do not own.", count: owned.ids.count, ["skipped": skipped.formatted()], comment: "After changing photos' dates, places or descriptions when some belong to someone else. {count} is how many were changed, {skipped} how many were left.") }
             return true
         } catch is CancellationError {
             return false
@@ -89,7 +89,7 @@ final class MetadataState {
         do {
             let before = try await session.client.asset(id)
             guard before.canEditMetadataImage(userID: session.user?.id) else {
-                error = String(localized: "This asset cannot be edited. Only owned, non-panorama still images with dimensions are supported.")
+                error = tr("This asset cannot be edited. Only owned, non-panorama still images with dimensions are supported.", comment: "An error when a photo cannot be cropped.")
                 return false
             }
             let existing = try await loadEdits(id, session: session).edits

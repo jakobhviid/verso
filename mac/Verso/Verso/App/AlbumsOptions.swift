@@ -9,29 +9,29 @@ import VersoCore
 enum AlbumsSortOrder: String, CaseIterable, Identifiable {
     case ascending = "asc", descending = "desc"
     var id: Self { self }
-    var title: LocalizedStringResource { self == .ascending ? "Ascending" : "Descending" }
+    var title: String { self == .ascending ? tr("Ascending", comment: "On the Albums page, in View Options: a choice of order, A to Z or oldest first.") : tr("Descending", comment: "On the Albums page, in View Options: a choice of order, Z to A or newest first.") }
 }
 
 enum AlbumsFilter: String, CaseIterable, Identifiable {
-    case all = "All", owned = "Owned", shared = "Shared"
+    case all = "All", owned = "Owned", shared = "Shared" // Untranslated: kept in settings; the titles are below
     var id: Self { self }
-    var title: LocalizedStringResource {
+    var title: String {
         switch self {
-        case .all: "All Albums"
-        case .owned: "My Albums"
-        case .shared: "Shared Albums"
+        case .all: tr("All Albums", comment: "On the Albums page: the choice of every album, the account's and those shared with it.")
+        case .owned: tr("My Albums", comment: "On the Albums page: the choice of the albums the account owns; also a sidebar section.")
+        case .shared: tr("Shared Albums", comment: "On the Albums page: the choice of the albums others share with the account; also a sidebar section.")
         }
     }
 }
 
 enum AlbumsGroupBy: String, CaseIterable, Identifiable {
-    case none = "None", year = "Year", owner = "Owner"
+    case none = "None", year = "Year", owner = "Owner" // Untranslated: kept in settings; the titles are below
     var id: Self { self }
-    var title: LocalizedStringResource {
+    var title: String {
         switch self {
-        case .none: "No Grouping"
-        case .year: "Year"
-        case .owner: "Owner"
+        case .none: tr("No Grouping", comment: "On the Albums page, in View Options: albums in one list, not grouped.")
+        case .year: tr("Year", comment: "On the Albums page, in View Options: albums grouped by year.")
+        case .owner: tr("Owner", comment: "On the Albums page, in View Options: albums grouped by their owner.")
         }
     }
     /// The group order the grouping takes when chosen: the newest year first, owners A to Z.
@@ -39,17 +39,17 @@ enum AlbumsGroupBy: String, CaseIterable, Identifiable {
 }
 
 enum AlbumsSortBy: String, CaseIterable, Identifiable {
-    case title = "Title", itemCount = "ItemCount", dateModified = "DateModified", dateCreated = "DateCreated"
+    case title = "Title", itemCount = "ItemCount", dateModified = "DateModified", dateCreated = "DateCreated" // Untranslated: kept in settings
     case mostRecentPhoto = "MostRecentPhoto", oldestPhoto = "OldestPhoto"
     var id: Self { self }
-    var title: LocalizedStringResource {
+    var title: String {
         switch self {
-        case .title: "Title"
-        case .itemCount: "Item Count"
-        case .dateModified: "Date Modified"
-        case .dateCreated: "Date Created"
-        case .mostRecentPhoto: "Most Recent Photo"
-        case .oldestPhoto: "Oldest Photo"
+        case .title: tr("Title", comment: "On the Albums page, in View Options, and the sidebar's album sections: sort albums by their names.")
+        case .itemCount: tr("Item Count", comment: "On the Albums page, in View Options, and the sidebar's album sections: sort albums by how many photos they hold.")
+        case .dateModified: tr("Date Modified", comment: "On the Albums page, in View Options, and the sidebar's album sections: sort albums by when they last changed.")
+        case .dateCreated: tr("Date Created", comment: "On the Albums page, in View Options, and the sidebar's album sections: sort albums by when they were made.")
+        case .mostRecentPhoto: tr("Most Recent Photo", comment: "On the Albums page, in View Options, and the sidebar's album sections: sort albums by their newest photo.")
+        case .oldestPhoto: tr("Oldest Photo", comment: "On the Albums page, in View Options, and the sidebar's album sections: sort albums by their oldest photo.")
         }
     }
     /// The album order the key takes when chosen: titles A to Z, counts and dates largest and newest first.
@@ -64,9 +64,9 @@ enum AlbumsSortBy: String, CaseIterable, Identifiable {
 
 /// Immich's Cover and List views.
 enum AlbumsViewMode: String, CaseIterable, Identifiable {
-    case cover = "Cover", list = "List"
+    case cover = "Cover", list = "List" // Untranslated: kept in settings
     var id: Self { self }
-    var title: LocalizedStringResource { self == .cover ? "Covers" : "List" }
+    var title: String { self == .cover ? tr("Covers", comment: "On the Albums page, in View Options: show the albums as cards with their covers.") : tr("List", comment: "On the Albums page, in View Options: show the albums as a list.") }
 }
 
 struct AlbumsGroup: Identifiable {

@@ -1,13 +1,13 @@
 import Foundation
 
 enum SearchMode: String, Codable, CaseIterable, Identifiable {
-    case context = "Context", fileName = "File Name", description = "Description", ocr = "Text in Images"
-    var title: LocalizedStringResource {
+    case context = "Context", fileName = "File Name", description = "Description", ocr = "Text in Images" // Untranslated: kept in search history; the titles are below
+    var title: String {
         switch self {
-        case .context: "Context"
-        case .fileName: "File Name"
-        case .description: "Description"
-        case .ocr: "Text in Images"
+        case .context: tr("Context", comment: "In Search: a choice of what the words typed are matched against. Context is Immich's smart search, which finds photos by what they show.")
+        case .fileName: tr("File Name", comment: "In Search: a choice of what the words typed are matched against.")
+        case .description: tr("Description", context: "search", comment: "In Search: a choice of what the words typed are matched against. The photos' descriptions.")
+        case .ocr: tr("Text in Images", comment: "In Search: a choice of what the words typed are matched against. The text Immich read in the photos.")
         }
     }
     var id: Self { self }
@@ -16,11 +16,11 @@ enum SearchMode: String, Codable, CaseIterable, Identifiable {
 enum SearchSort: String, Codable, CaseIterable, Identifiable {
     case automatic, newest, oldest
     var id: Self { self }
-    var title: LocalizedStringResource {
+    var title: String {
         switch self {
-        case .automatic: "Default Order"
-        case .newest: "Newest First"
-        case .oldest: "Oldest First"
+        case .automatic: tr("Default Order", comment: "In Search: a choice of the order of the results. The order the server gives.")
+        case .newest: tr("Newest First", comment: "A choice of order: the newest photos first.")
+        case .oldest: tr("Oldest First", comment: "A choice of order: the oldest photos first.")
         }
     }
 }
@@ -55,18 +55,18 @@ struct SearchQuery: Codable, Hashable, Sendable {
         var values: [(id: Filter, title: String)] = []
         for (field, value) in [(Filter.country, country), (.state, state), (.city, city),
                                (.make, make), (.model, model), (.lensModel, lensModel),
-                               (.mediaType, mediaType == "IMAGE" ? "Photos" : mediaType == "VIDEO" ? "Videos" : "")] where !value.isEmpty {
+                               (.mediaType, mediaType == "IMAGE" ? tr("Photos", context: "filter", comment: "In Search, a chip for a filter in use, which removes it when clicked. Only photos.") : mediaType == "VIDEO" ? tr("Videos", context: "filter", comment: "In Search, a chip for a filter in use, which removes it when clicked. Only videos.") : "")] where !value.isEmpty {
             values.append((field, value))
         }
         if !personIDs.isEmpty {
-            values.append((.people, personIDs.sorted().map { personNames[$0] ?? "Unnamed Person" }.joined(separator: ", ")))
+            values.append((.people, personIDs.sorted().map { personNames[$0] ?? tr("Unnamed Person", comment: "Shown for a person or pet Immich recognised that has no name yet.") }.joined(separator: ", ")))
         }
-        if let takenAfter { values.append((.takenAfter, "After \(takenAfter.formatted(date: .abbreviated, time: .omitted))")) }
-        if let takenBefore { values.append((.takenBefore, "Before \(takenBefore.formatted(date: .abbreviated, time: .omitted))")) }
-        if archived { values.append((.archived, "Archived")) }
-        if favorites { values.append((.favorites, "Favorites")) }
-        if notInAlbum { values.append((.notInAlbum, "Not in an album")) }
-        if let rating { values.append((.rating, "\(rating) stars")) }
+        if let takenAfter { values.append((.takenAfter, tr("After {date}", ["date": takenAfter.formatted(date: .abbreviated, time: .omitted)], comment: "In Search, a chip for a filter in use, which removes it when clicked. Photos taken after a day; {date} is the day."))) }
+        if let takenBefore { values.append((.takenBefore, tr("Before {date}", ["date": takenBefore.formatted(date: .abbreviated, time: .omitted)], comment: "In Search, a chip for a filter in use, which removes it when clicked. Photos taken before a day; {date} is the day."))) }
+        if archived { values.append((.archived, tr("Archived", comment: "In Search, a chip for a filter in use, which removes it when clicked. Only photos in Immich's Archive."))) }
+        if favorites { values.append((.favorites, tr("Favorites", context: "filter", comment: "In Search, a chip for a filter in use, which removes it when clicked. Only photos marked as favorites."))) }
+        if notInAlbum { values.append((.notInAlbum, tr("Not in an album", comment: "In Search, a chip for a filter in use, which removes it when clicked. Only photos in no album."))) }
+        if let rating { values.append((.rating, tr(one: "{count} star", other: "{count} stars", count: rating, comment: "In Search, a chip for a filter in use, which removes it when clicked. Photos rated this many stars."))) }
         return values
     }
 

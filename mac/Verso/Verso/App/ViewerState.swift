@@ -26,7 +26,7 @@ final class ViewerState: NSObject, NSWindowDelegate {
 
     private func updateActivity() {
         if slideshow && !paused && activity == nil {
-            activity = ProcessInfo.processInfo.beginActivity(options: .idleDisplaySleepDisabled, reason: "Playing a slideshow")
+            activity = ProcessInfo.processInfo.beginActivity(options: .idleDisplaySleepDisabled, reason: "Playing a slideshow") // Untranslated: the system's log of what keeps the display awake
         } else if (!slideshow || paused), let activity {
             ProcessInfo.processInfo.endActivity(activity)
             self.activity = nil
@@ -76,7 +76,7 @@ final class ViewerState: NSObject, NSWindowDelegate {
             guard window == nil else { return }
             let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 1100, height: 760),
                                   styleMask: [.titled, .closable, .resizable, .miniaturizable], backing: .buffered, defer: false)
-            window.title = String(localized: "Viewer")
+            window.title = tr("Viewer", context: "window", comment: "The title of the full-screen viewer's window.")
             window.collectionBehavior = [.fullScreenPrimary]
             window.isReleasedWhenClosed = false
             window.delegate = self
@@ -225,8 +225,8 @@ final class ViewerState: NSObject, NSWindowDelegate {
                 try await library.loadForReveal(asset)
                 guard library.item(id) != nil else {
                     model.lastError = library.arrangement?.isFiltered == true
-                        ? String(localized: "This item isn't shown in All Photos with its current view options. Choose All Items in View Options to find it.")
-                        : String(localized: "This item isn't in All Photos. It may be archived, hidden, trashed, or part of a stack.")
+                        ? tr("This item isn't shown in All Photos with its current view options. Choose All Items in View Options to find it.", comment: "When Show in All Photos cannot find the photo, because View Options hide it. All Items and View Options are names in the menu.")
+                        : tr("This item isn't in All Photos. It may be archived, hidden, trashed, or part of a stack.", comment: "When Show in All Photos cannot find the photo in the library's grid.")
                     return
                 }
                 close()

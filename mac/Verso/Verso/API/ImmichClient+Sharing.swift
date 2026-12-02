@@ -47,7 +47,7 @@ extension ImmichClient {
             let results: [SharingAssetResult] = try await send(adding ? "PUT" : "DELETE", "shared-links/\(id)/assets", body: Body(assetIds: assetIDs))
             failures = results.map { ($0.success, $0.error) }.filter { !$0.success && $0.error != "duplicate" }
         }
-        if !failures.isEmpty { throw ImmichError.http(400, String(localized: "\(failures.count) photos couldn't be updated in the link.")) }
+        if !failures.isEmpty { throw ImmichError.http(400, tr(one: "{count} photo couldn't be updated in the link.", other: "{count} photos couldn't be updated in the link.", count: failures.count, comment: "An error when photos could not be added to or taken out of a shared link. {count} is how many.")) }
     }
     func sharingPartners(direction: String) async throws -> [SharingPartner] {
         if let typed = try await Self.core?(apiURL, credential)?.sharingPartners(direction: direction) { return typed }

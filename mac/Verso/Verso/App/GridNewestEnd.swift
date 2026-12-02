@@ -12,10 +12,10 @@ enum GridNewestEnd: String, CaseIterable, Identifiable {
 
     var id: Self { self }
 
-    var title: LocalizedStringResource {
+    var title: String {
         switch self {
-        case .bottom: "Newest at the Bottom"
-        case .top: "Newest at the Top"
+        case .bottom: tr("Newest at the Bottom", comment: "In a photo grid's View Options menu: the newest photos at the end, as Apple's Photos has them.")
+        case .top: tr("Newest at the Top", comment: "In a photo grid's View Options menu: the newest photos first, as Immich has them.")
         }
     }
 

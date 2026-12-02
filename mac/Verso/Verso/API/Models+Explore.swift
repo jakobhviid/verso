@@ -34,9 +34,9 @@ struct ExploreMemory: Decodable, Identifiable, Sendable {
     /// Kept by the user, so Immich's cleanup leaves it (it removes a memory after 30 days otherwise).
     var isSaved: Bool?
     var title: String {
-        if type == "birthday" { return "\(data.personName ?? "Birthday") • \(data.year)" }
+        if type == "birthday" { return "\(data.personName ?? tr("Birthday", comment: "The title of one of Immich's birthday memories, before the year, when the person has no name.")) • \(data.year)" }
         let years = max(0, Calendar.current.component(.year, from: Date()) - data.year)
-        return years == 1 ? String(localized: "1 year ago") : String(localized: "\(years) years ago")
+        return tr(one: "{count} year ago", other: "{count} years ago", count: years, comment: "The title of one of Immich's memories: photos from this day so many years ago.")
     }
 }
 

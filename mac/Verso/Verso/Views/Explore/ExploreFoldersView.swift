@@ -33,7 +33,7 @@ struct ExploreFoldersView: View {
             CardSizeToolbarItems(size: $cardSize, zoom: cardZoom)
             ToolbarItem(id: "viewOptions") { FolderViewOptions() }
         }
-        .overlay { if let error { ContentUnavailableView("Folders Unavailable", systemImage: "folder", description: Text(error)) } }
+        .overlay { if let error { ContentUnavailableView(tr("Folders Unavailable", comment: "The title shown on the Folders page when the server's folders could not be read; the reason is shown under it."), systemImage: "folder", description: Text(error)) } }
         .task(id: session.services.reconnections) {
             do { try await session.services.folderPreviews.readTree(client: session.client); error = nil }
             catch { self.error = error.localizedDescription }
@@ -49,7 +49,7 @@ struct FolderViewOptions: View {
 
     var body: some View {
         Menu {
-            Picker("Sort By", selection: Binding(get: { order }, set: { chosen in
+            Picker(tr("Sort By", comment: "The heading of the choices in a View Options or Sort menu that set the order cards or photos are shown in."), selection: Binding(get: { order }, set: { chosen in
                 order = chosen
                 session.services.folderPreviews.arrange(chosen)
             })) {
@@ -57,10 +57,10 @@ struct FolderViewOptions: View {
             }
             .pickerStyle(.inline)
         } label: {
-            Label("View Options", systemImage: "line.3.horizontal.decrease")
+            Label(tr("View Options", comment: "The name and tooltip of the toolbar menu that sets how a page's cards or photos are ordered and shown."), systemImage: "line.3.horizontal.decrease")
         }
         .menuIndicator(.hidden)
-        .help("View Options")
+        .help(tr("View Options", comment: "The name and tooltip of the toolbar menu that sets how a page's cards or photos are ordered and shown."))
     }
 }
 
@@ -84,7 +84,7 @@ struct ExploreFolderView: View {
             header
         }
         // The subfolders are what a folder without photos of its own holds, so its empty page only says so quietly.
-        .environment(\.gridEmptyNote, node.children == nil ? nil : "No photos directly in this folder")
+        .environment(\.gridEmptyNote, node.children == nil ? nil : tr("No photos directly in this folder", comment: "A quiet note on the page of a server folder that holds only subfolders and no photos of its own, under the subfolders' cards."))
         // The subfolders' order, beside the photos' own buttons.
         .environment(\.gridPageControls, node.children == nil ? nil : GridPageControls(key: "folders", view: AnyView(FolderViewOptions())))
     }
@@ -147,7 +147,7 @@ struct ExploreFolderCard: View {
             .help(node.id)
             .contextMenu {
                 if covers.cover(of: node.id) != nil {
-                    Button("Use Automatic Cover") { covers.useAutomatic(for: node.id) }
+                    Button(tr("Use Automatic Cover", comment: "A card's menu item that drops the cover photo the person chose, so the card shows its newest photos again.")) { covers.useAutomatic(for: node.id) }
                 }
             }
             // Again when the order changes which subfolders it takes its photos from; those read before are kept.
@@ -200,7 +200,7 @@ struct SearchFolderCards: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
-            Text("Folders").font(.headline).accessibilityAddTraits(.isHeader)
+            Text(tr("Folders", context: "page", comment: "The name of the page of the server's folders (Immich's Folders), in the sidebar, as its title, and as the heading of the folder cards above a search's results.")).font(.headline).accessibilityAddTraits(.isHeader)
             ScrollView(.horizontal) {
                 LazyHStack(spacing: 14) {
                     ForEach(folders) { node in

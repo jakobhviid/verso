@@ -73,7 +73,7 @@ struct TimelineRail: View {
             // By place, not month: Now and a year of one month so far share their month, and SwiftUI kept one of the
             // two labels by a month alone.
             ForEach(Array(marks.enumerated()), id: \.offset) { _, mark in
-                Text(mark.now ? String(localized: "Now") : String(mark.year))
+                Text(mark.now ? tr("Now", comment: "On the date scroller beside a photo grid: the mark for today, at the newest end.") : String(mark.year))
                     .font(.caption.weight(.medium).monospacedDigit())
                     .foregroundStyle(.secondary)
                     .position(x: size.width / 2 - 5, y: labelY(mark, height: height))
@@ -116,7 +116,7 @@ struct TimelineRail: View {
                 }
         )
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text("Date Scroller"))
+        .accessibilityLabel(Text(tr("Date Scroller", comment: "A switch that shows the strip of years beside a photo grid, to scroll by date; also its accessibility label.")))
         .accessibilityValue(Text(title(rail, at: mark) ?? ""))
         .accessibilityAdjustableAction { direction in
             // A year at a time, down the grid or back up.

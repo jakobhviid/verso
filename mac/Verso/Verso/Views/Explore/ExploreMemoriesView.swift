@@ -24,16 +24,16 @@ struct ExploreMemoriesView: View {
                     .accessibilityAddTraits(.isButton)
                     .accessibilityAction { open(memory.id) }
                     .contextMenu {
-                        Button(memory.isSaved == true ? "Don't Keep" : "Keep") { setKept(memory.id, memory.isSaved != true) }
+                        Button(memory.isSaved == true ? tr("Don't Keep", comment: "On the Memories page or a memory's window, Immich's memories (photos from this day in years before): a menu item that lets Immich remove the memory after 30 days.") : tr("Keep", comment: "On the Memories page or a memory's window, Immich's memories (photos from this day in years before): a menu item or button that keeps the memory, so Immich does not remove it after 30 days.")) { setKept(memory.id, memory.isSaved != true) }
                         Divider()
-                        Button("Delete Memory…", role: .destructive) { deleting = memory }
+                        Button(tr("Delete Memory…", comment: "On the Memories page or a memory's window, Immich's memories (photos from this day in years before): a menu item that deletes the memory, after asking."), role: .destructive) { deleting = memory }
                     }
                     .cardZoomItem(memory.id)
                 }
             }
             .cardGrid(Self.cards)
             .padding()
-            if hasMore { Button("Load More") { Task { await load() } }.disabled(busy) }
+            if hasMore { Button(tr("Load More", comment: "On the Memories page: a button that loads more memories.")) { Task { await load() } }.disabled(busy) }
         }
         .cardZoom($cardSize, cardZoom)
         // A memory opens as a gallery, as an album does (MemoryDetailView).
@@ -44,20 +44,20 @@ struct ExploreMemoriesView: View {
             memories = []; page = 1; hasMore = false
             do {
                 let preferences = try await session.client.explorePreferences()
-                guard preferences.memories?.enabled == true else { error = String(localized: "Memories are disabled in Immich Account Settings."); hasMore = false; return }
+                guard preferences.memories?.enabled == true else { error = tr("Memories are disabled in Immich Account Settings.", comment: "When the account has Memories turned off in Immich. Account Settings is the name of a page in Immich's web app."); hasMore = false; return }
                 await load()
             } catch { self.error = error.localizedDescription }
         }
-        .confirmationDialog("Delete Memory?", isPresented: Binding(get: { deleting != nil }, set: { if !$0 { deleting = nil } }), titleVisibility: .visible) {
-            Button("Delete Memory", role: .destructive) {
+        .confirmationDialog(tr("Delete Memory?", comment: "On the Memories page or a memory's window, Immich's memories (photos from this day in years before): the question before deleting a memory."), isPresented: Binding(get: { deleting != nil }, set: { if !$0 { deleting = nil } }), titleVisibility: .visible) {
+            Button(tr("Delete Memory", comment: "On the Memories page or a memory's window, Immich's memories (photos from this day in years before): the button that deletes the memory, in the question before; also a toolbar button."), role: .destructive) {
                 guard let memory = deleting else { return }
                 Task {
                     do { try await session.client.exploreDeleteMemory(memory.id); withAnimation(.smooth(duration: 0.35)) { memories.removeAll { $0.id == memory.id } } }
                     catch { self.error = error.localizedDescription }
                 }
             }
-        } message: { Text("The photos in this memory are kept.") }
-        .alert("Memories", isPresented: Binding(get: { error != nil }, set: { if !$0 { error = nil } })) { Button("OK") {} } message: { Text(error ?? "") }
+        } message: { Text(tr("The photos in this memory are kept.", comment: "On the Memories page or a memory's window, Immich's memories (photos from this day in years before): under the question before deleting a memory.")) }
+        .alert(tr("Memories", context: "title", comment: "On the Memories page: the title of a message when something failed."), isPresented: Binding(get: { error != nil }, set: { if !$0 { error = nil } })) { Button(tr("OK", comment: "A button that closes a message once it is read.")) {} } message: { Text(error ?? "") }
     }
     /// Open a memory as a gallery; it is New until opened, as on Linux, and its page marks it seen on the server.
     private func open(_ id: String) {
@@ -108,7 +108,7 @@ struct MemoryCard: View {
             .clipShape(.rect(cornerRadius: 12))
             .overlay(alignment: .topLeading) {
                 if memory.seenAt == nil {
-                    Text("New").font(.caption.weight(.semibold)).foregroundStyle(.white)
+                    Text(tr("New", comment: "On the Memories page: a badge on a memory not seen yet.")).font(.caption.weight(.semibold)).foregroundStyle(.white)
                         .padding(.horizontal, 8).padding(.vertical, 3)
                         .background(Color.accentColor, in: Capsule())
                         .padding(8)
@@ -125,7 +125,7 @@ struct MemoryCard: View {
                 .buttonStyle(.plain)
                 .padding(8)
                 .help(kept ? "Kept: Immich won't remove it. Click to let it go." : "Keep: Immich removes a memory after 30 days unless it is kept.")
-                .accessibilityLabel(kept ? "Kept" : "Keep")
+                .accessibilityLabel(kept ? tr("Kept", comment: "On the Memories page or a memory's window, Immich's memories (photos from this day in years before): the memory is kept, so Immich does not remove it.") : tr("Keep", comment: "On the Memories page or a memory's window, Immich's memories (photos from this day in years before): a menu item or button that keeps the memory, so Immich does not remove it after 30 days."))
             }
     }
 
@@ -163,7 +163,7 @@ struct MemoryCard: View {
 
     /// The day it recalls, and how many.
     private var dayLine: String {
-        let count = memory.assets.count == 1 ? String(localized: "1 photo") : String(localized: "\(memory.assets.count) photos")
+        let count = tr(one: "{count} photo", other: "{count} photos", count: memory.assets.count, comment: "Under a memory or in its window: how many photos it holds.")
         guard let day = memory.memoryAt.flatMap(ImmichDate.parse) else { return count }
         // Immich keeps the day as its UTC midnight, so it is read in UTC, or west of it shows the day before.
         var style = Date.FormatStyle(date: .long, time: .omitted)
@@ -217,15 +217,15 @@ struct ExploreMemoryPlayer: View {
                 HStack {
                     Text(memory.title)
                     Spacer()
-                    Button("Close") { if let close { close() } else { dismiss() } }.keyboardShortcut(.cancelAction)
+                    Button(tr("Close", comment: "A button or menu item that closes the window, panel or sheet it is in.")) { if let close { close() } else { dismiss() } }.keyboardShortcut(.cancelAction)
                 }
                 Spacer()
                 HStack {
-                    Button("Previous", systemImage: "backward.fill") { step(-1) }.keyboardShortcut(.leftArrow, modifiers: [])
-                    Button(paused ? "Play" : "Pause", systemImage: paused ? "play.fill" : "pause.fill") { paused.toggle() }.keyboardShortcut(.space, modifiers: [])
-                    Button("Next", systemImage: "forward.fill") { step(1) }.keyboardShortcut(.rightArrow, modifiers: [])
+                    Button(tr("Previous", comment: "In a memory's slideshow: the button that shows the photo before."), systemImage: "backward.fill") { step(-1) }.keyboardShortcut(.leftArrow, modifiers: [])
+                    Button(paused ? tr("Play", comment: "In the slideshow: the button that goes on playing it.") : tr("Pause", comment: "In the slideshow: the button that stops it on the photo shown."), systemImage: paused ? "play.fill" : "pause.fill") { paused.toggle() }.keyboardShortcut(.space, modifiers: [])
+                    Button(tr("Next", comment: "In a memory's slideshow: the button that shows the next photo."), systemImage: "forward.fill") { step(1) }.keyboardShortcut(.rightArrow, modifiers: [])
                     Text("\(memory.assets.isEmpty ? 0 : index + 1) / \(memory.assets.count)")
-                    Button("Remove from Memory") {
+                    Button(tr("Remove from Memory", comment: "The button in the question before taking photos out of one of Immich's memories.")) {
                         guard let asset else { return }
                         Task {
                             do {
@@ -257,7 +257,7 @@ struct ExploreMemoryPlayer: View {
             guard !paused else { return }
             do { try await Task.sleep(for: .seconds(duration)); if index + 1 < memory.assets.count { step(1) } else { paused = true } } catch {}
         }
-        .alert("Memory", isPresented: Binding(get: { error != nil }, set: { if !$0 { error = nil } })) { Button("OK") {} } message: { Text(error ?? "") }
+        .alert(tr("Memory", context: "title", comment: "In a memory's window: the title of a message when something failed."), isPresented: Binding(get: { error != nil }, set: { if !$0 { error = nil } })) { Button(tr("OK", comment: "A button that closes a message once it is read.")) {} } message: { Text(error ?? "") }
     }
     private func step(_ delta: Int) { index = min(max(index + delta, 0), max(memory.assets.count - 1, 0)) }
 }

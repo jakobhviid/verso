@@ -32,16 +32,16 @@ struct AccountMenu: View {
                 if let storage = AccountMenu.storageText(user) { Text(storage) }
             }
             Text(services.client.serverURL.absoluteString)
-            if let serverVersion { Text("Immich \(serverVersion)") }
+            if let serverVersion { Text(verbatim: "Immich \(serverVersion)") }
             Divider()
-            Button("Account Settings…") { settingsTab = "account"; openSettings() }
+            Button(tr("Account Settings…", comment: "In the account menu at the foot of the sidebar: opens Settings at the Account tab.")) { settingsTab = "account"; openSettings() }
             // The app's Settings, also in the app menu (⌘,), found with the account's own.
-            Button("Settings…") { openSettings() }
+            Button(tr("Settings…", comment: "An item of the menu bar icon's menu: opens Verso's Settings window.")) { openSettings() }
             if services.user?.isAdmin == true {
-                Button("Administration…") { openWindow(id: "admin") } // Admin
+                Button(tr("Administration…", comment: "A menu item that opens the window that administers the Immich server, for an administrator.")) { openWindow(id: "admin") } // Admin
             }
             Divider()
-            Button("Sign Out", role: .destructive) { Task { await app.signOut() } }.disabled(app.switching)
+            Button(tr("Sign Out", comment: "A button or menu item that signs out of the Immich server in Verso on this device."), role: .destructive) { Task { await app.signOut() } }.disabled(app.switching)
         } label: {
             AccountMenuLabel(services: services)
         }
@@ -49,7 +49,7 @@ struct AccountMenu: View {
         .buttonStyle(.plain)
         .menuIndicator(.hidden)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .help("Account")
+        .help(tr("Account", context: "settings", comment: "The name of the Account tab of Verso's Settings window; also the account menu's tooltip."))
         .task(id: services.client.serverURL) {
             if let version = try? await services.client.serverVersion() { serverVersion = version.description }
         }
@@ -60,9 +60,9 @@ struct AccountMenu: View {
         guard let used = user.quotaUsageInBytes else { return nil }
         let usedText = used.formatted(.byteCount(style: .file))
         if let quota = user.quotaSizeInBytes, quota > 0 {
-            return String(localized: "\(usedText) of \(quota.formatted(.byteCount(style: .file))) used")
+            return tr("{used} of {quota} used", ["used": usedText, "quota": quota.formatted(.byteCount(style: .file))], comment: "In the account menu at the foot of the sidebar: the account's storage. {used} and {quota} are sizes, as 2 GB and 10 GB.")
         }
-        return String(localized: "\(usedText) used")
+        return tr("{used} used", ["used": usedText], comment: "In the account menu at the foot of the sidebar: the account's storage, with no quota. {used} is a size, as 2 GB.")
     }
 }
 
@@ -88,7 +88,7 @@ private struct AccountMenuLabel: View {
     }
 
     private var displayName: String {
-        guard let user = services.user else { return String(localized: "Account") }
+        guard let user = services.user else { return tr("Account", context: "settings", comment: "The name of the Account tab of Verso's Settings window; also the account menu's tooltip.") }
         return user.name.isEmpty ? user.email : user.name
     }
 }

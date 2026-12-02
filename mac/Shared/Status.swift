@@ -29,15 +29,15 @@ struct Status: Codable {
 func describe(_ error: Error) -> String {
     switch error as? BridgeError {
     case .NotAuthenticated?:
-        return "The server did not accept the sign-in; sign in again."
+        return tr("The server did not accept the sign-in; sign in again.", comment: "Verso Drive's state when the Immich server turned down the saved sign-in, shown on Verso Drive's page in Settings and in Finder.")
     case .ServerUnreachable(let message)?:
-        return "The server could not be reached: \(message)"
+        return tr("The server could not be reached: {reason}", ["reason": message], comment: "Verso Drive's state when the Immich server did not answer, shown on Verso Drive's page in Settings and in Finder. {reason} is the system's own explanation, often in English.")
     case .NoSuchItem?:
-        return "No Immich server answers at this address."
+        return tr("No Immich server answers at this address.", comment: "Verso Drive's state when the saved server address does not lead to an Immich server.")
     case .AnchorExpired?:
-        return "Finder asked for changes the app no longer has; it reads the library again."
+        return tr("Finder asked for changes the app no longer has; it reads the library again.", comment: "Verso Drive's state after Finder asked for changes older than Verso keeps; Verso Drive then reads the whole library again, which is harmless.")
     case .Cancelled?:
-        return "Cancelled."
+        return tr("Cancelled.", comment: "Verso Drive's state after an operation was cancelled, by Finder or the person.")
     case .NotPermitted(let message)?, .Failed(let message)?, .Refused(_, let message)?, .UntrustedCertificate(let message, _)?:
         return message
     case nil:

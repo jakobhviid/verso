@@ -120,14 +120,14 @@ struct WelcomeView: View {
         }
     }
 
-    private var title: LocalizedStringKey {
+    private var title: String {
         switch model.page {
-        case .look: "How Should Your Library Look?"
-        case .more: "More in Your Library"
-        case .drive: "Verso Drive"
+        case .look: tr("How Should Your Library Look?", comment: "The title of the page of Welcome to Verso, the pages shown once on each device after the first sign-in that offers Like Apple Photos or Like Immich.")
+        case .more: tr("More in Your Library", comment: "The title of the page of Welcome to Verso, the pages shown once on each device after the first sign-in that offers folders, tags and smart albums.")
+        case .drive: tr("Verso Drive", comment: "Verso Drive, Verso's name for the library as files in Finder or the Files app, as a switch, a tab, a menu item or a title. A name: keep it unless your language writes names in another script.")
         case .backup:
             #if os(iOS)
-            "Back Up This \(DeviceWords.model)"
+            tr("Back Up This {device}", ["device": DeviceWords.model], comment: "The title of the page of Welcome to Verso, the pages shown once on each device after the first sign-in about backing up the phone's photos. {device} is iPhone or iPad.")
             #else
             ""
             #endif
@@ -135,16 +135,16 @@ struct WelcomeView: View {
         }
     }
 
-    private var line: LocalizedStringKey {
+    private var line: String {
         switch model.page {
-        case .look: "Choose the way you know. View Options changes each part of it later."
-        case .more: "Turn on what you would like to see. Settings has each of these too."
+        case .look: tr("Choose the way you know. View Options changes each part of it later.", comment: "Under the title of the page of Welcome to Verso, the pages shown once on each device after the first sign-in that offers Like Apple Photos or Like Immich. View Options is the name of a menu in Verso.")
+        case .more: tr("Turn on what you would like to see. Settings has each of these too.", comment: "Under the title of the page of Welcome to Verso, the pages shown once on each device after the first sign-in that offers folders, tags and smart albums.")
         #if os(iOS)
-        case .drive: "Your library as a place in the Files app: open photos in any app, and copy photos into its Upload folder to add them to Immich."
+        case .drive: tr("Your library as a place in the Files app: open photos in any app, and copy photos into its Upload folder to add them to Immich.", comment: "Under the title of the page of Welcome to Verso, the pages shown once on each device after the first sign-in about Verso Drive, on the iPhone and the iPad. Upload is the name of a folder and stays as it is.")
         #else
-        case .drive: "Your library as a drive in Finder: open photos in any app, and copy photos into its Upload folder to add them to Immich."
+        case .drive: tr("Your library as a drive in Finder: open photos in any app, and copy photos into its Upload folder to add them to Immich.", comment: "Under the title of the page of Welcome to Verso, the pages shown once on each device after the first sign-in about Verso Drive, on the Mac. Upload is the name of a folder and stays as it is.")
         #endif
-        case .backup: "Send your photos and videos to Immich. Nothing goes until you have seen what is already there."
+        case .backup: tr("Send your photos and videos to Immich. Nothing goes until you have seen what is already there.", comment: "Under the title of the page of Welcome to Verso, the pages shown once on each device after the first sign-in about backing up the phone's photos.")
         case nil: ""
         }
     }
@@ -154,7 +154,7 @@ struct WelcomeView: View {
         VStack(spacing: 12) {
             pageDots
             Button { goOn() } label: {
-                Text(model.isLast ? "Done" : "Continue")
+                Text(model.isLast ? tr("Done", comment: "A button that closes a sheet or ends editing, keeping what was done.") : tr("Continue", comment: "A button that goes on to the next step."))
                     .font(.headline)
                     .frame(maxWidth: .infinity)
             }
@@ -162,20 +162,20 @@ struct WelcomeView: View {
             .controlSize(.large)
             .disabled(!model.canContinue)
             if model.index > 0 {
-                Button("Back") { model.index -= 1 }
+                Button(tr("Back", comment: "A button that goes back to the previous page, here of Welcome to Verso.")) { model.index -= 1 }
             }
         }
         .padding(.horizontal, 20)
         .padding(.bottom, 16)
         #else
         HStack {
-            Button("Back") { model.index -= 1 }
+            Button(tr("Back", comment: "A button that goes back to the previous page, here of Welcome to Verso.")) { model.index -= 1 }
                 .opacity(model.index > 0 ? 1 : 0)
                 .disabled(model.index == 0)
             Spacer()
             pageDots
             Spacer()
-            Button(model.isLast ? "Done" : "Continue") { goOn() }
+            Button(model.isLast ? tr("Done", comment: "A button that closes a sheet or ends editing, keeping what was done.") : tr("Continue", comment: "A button that goes on to the next step.")) { goOn() }
                 .keyboardShortcut(.defaultAction)
                 .disabled(!model.canContinue)
         }
@@ -194,7 +194,7 @@ struct WelcomeView: View {
         }
         .opacity(model.pages.count > 1 ? 1 : 0)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text("Page \(model.index + 1) of \(model.pages.count)"))
+        .accessibilityLabel(Text(tr("Page {page} of {count}", ["page": (model.index + 1).formatted(), "count": model.pages.count.formatted()], comment: "The accessibility label of the dots that show which page of Welcome to Verso is shown.")))
     }
 
     private func goOn() {

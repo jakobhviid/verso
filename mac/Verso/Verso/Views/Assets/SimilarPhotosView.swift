@@ -3,7 +3,7 @@ import SwiftUI
 /// Find Similar Photos (#41): the grid utilities entry. The caller owns `isPresented` and attaches `similarPhotosSheet`.
 struct SimilarPhotosMenuButton: View {
     @Binding var isPresented: Bool
-    var body: some View { Button("Find Similar Photos…") { isPresented = true } }
+    var body: some View { Button(tr("Find Similar Photos…", comment: "A menu item that opens the Find Similar Photos sheet.")) { isPresented = true } }
 
     /// Pages showing the user's own photos. A date-range scan always covers the whole library, whatever page opened it.
     static func isAvailable(_ source: GridSource) -> Bool {
@@ -41,9 +41,9 @@ struct SimilarPhotosSheet: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 14) {
             HStack {
-                Text("Find Similar Photos").font(.title2)
+                Text(tr("Find Similar Photos", comment: "In the Find Similar Photos sheet, which finds photos taken close together that look alike and stacks them: its title, and the button that starts looking.")).font(.title2)
                 Spacer()
-                Button("Done") { dismiss() }.keyboardShortcut(.cancelAction)
+                Button(tr("Done", comment: "A button that closes a sheet or ends editing, keeping what was done.")) { dismiss() }.keyboardShortcut(.cancelAction)
             }
             if let model {
                 settings(model)
@@ -87,24 +87,24 @@ struct SimilarPhotosSheet: View {
     @ViewBuilder private func settings(_ model: SimilarPhotosModel) -> some View {
         VStack(alignment: .leading, spacing: 10) {
             if selection.count >= 2 {
-                Picker("Look In", selection: $useSelection) {
-                    Text("Selected Photos (\(selection.count))").tag(true)
-                    Text("Date Range").tag(false)
+                Picker(tr("Look In", comment: "In the Find Similar Photos sheet, which finds photos taken close together that look alike and stacks them: the label of the choice of which photos to look through."), selection: $useSelection) {
+                    Text(tr("Selected Photos ({count})", ["count": selection.count.formatted()], comment: "In the Find Similar Photos sheet, which finds photos taken close together that look alike and stacks them: look through the selected photos. {count} is how many.")).tag(true)
+                    Text(tr("Date Range", comment: "In the Find Similar Photos sheet, which finds photos taken close together that look alike and stacks them: look through the photos taken in a period.")).tag(false)
                 }
                 .pickerStyle(.segmented).fixedSize()
             }
             if !useSelection || selection.count < 2 {
                 HStack {
-                    Picker("Period", selection: $period) {
-                        Text("Last 30 Days").tag(Period.days(30))
-                        Text("Last 3 Months").tag(Period.days(91))
-                        Text("Last 12 Months").tag(Period.days(365))
-                        Text("Custom Range").tag(Period.custom)
+                    Picker(tr("Period", comment: "In the Find Similar Photos sheet, which finds photos taken close together that look alike and stacks them: the label of the choice of period."), selection: $period) {
+                        Text(tr("Last 30 Days", comment: "In the Find Similar Photos sheet, which finds photos taken close together that look alike and stacks them: a period.")).tag(Period.days(30))
+                        Text(tr("Last 3 Months", comment: "In the Find Similar Photos sheet, which finds photos taken close together that look alike and stacks them: a period.")).tag(Period.days(91))
+                        Text(tr("Last 12 Months", comment: "In the Find Similar Photos sheet, which finds photos taken close together that look alike and stacks them: a period.")).tag(Period.days(365))
+                        Text(tr("Custom Range", comment: "On the Map page, in its settings: show photos from the days chosen.")).tag(Period.custom)
                     }
                     .fixedSize()
                     if period == .custom {
-                        DatePicker("From", selection: $start, in: ...end, displayedComponents: .date).fixedSize()
-                        DatePicker("To", selection: $end, in: start..., displayedComponents: .date).fixedSize()
+                        DatePicker(tr("From", comment: "In the Find Similar Photos sheet: the first day of the period."), selection: $start, in: ...end, displayedComponents: .date).fixedSize()
+                        DatePicker(tr("To", comment: "In the Find Similar Photos sheet: the last day of the period."), selection: $end, in: start..., displayedComponents: .date).fixedSize()
                     }
                 }
             }
@@ -115,11 +115,11 @@ struct SimilarPhotosSheet: View {
             }
             HStack(alignment: .firstTextBaseline) {
                 Text(useSelection && selection.count >= 2
-                     ? "Only the selected photos are checked. Photos that aren't selected, including ones not loaded in this view, aren't."
-                     : "Every photo of yours taken in this period is checked, including ones not loaded in this view. Videos, archived photos and photos already in a stack aren't.")
+                     ? tr("Only the selected photos are checked. Photos that aren't selected, including ones not loaded in this view, aren't.", comment: "In the Find Similar Photos sheet, which finds photos taken close together that look alike and stacks them: under the choice, when it looks through the selected photos.")
+                     : tr("Every photo of yours taken in this period is checked, including ones not loaded in this view. Videos, archived photos and photos already in a stack aren't.", comment: "In the Find Similar Photos sheet, which finds photos taken close together that look alike and stacks them: under the choice, when it looks through a period."))
                     .font(.caption).foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
                 Spacer()
-                Button("Find Similar Photos") {
+                Button(tr("Find Similar Photos", comment: "In the Find Similar Photos sheet, which finds photos taken close together that look alike and stacks them: its title, and the button that starts looking.")) {
                     model.scan(useSelection && selection.count >= 2 ? .selection(selection) : .range(range), options: options)
                 }
                 .keyboardShortcut(.defaultAction)
@@ -130,14 +130,14 @@ struct SimilarPhotosSheet: View {
     }
 
     @ViewBuilder private var matchingPickers: some View {
-        Picker("Sensitivity", selection: $options.sensitivity) {
-            Text("Strict").tag(SimilarPhotos.Sensitivity.strict)
-            Text("Normal").tag(SimilarPhotos.Sensitivity.normal)
-            Text("Loose").tag(SimilarPhotos.Sensitivity.loose)
+        Picker(tr("Sensitivity", comment: "In the Find Similar Photos sheet, which finds photos taken close together that look alike and stacks them: the label of how alike photos must be to be grouped."), selection: $options.sensitivity) {
+            Text(tr("Strict", comment: "In the Find Similar Photos sheet, which finds photos taken close together that look alike and stacks them: group only near-identical shots.")).tag(SimilarPhotos.Sensitivity.strict)
+            Text(tr("Normal", comment: "In the Find Similar Photos sheet, which finds photos taken close together that look alike and stacks them: the usual sensitivity.")).tag(SimilarPhotos.Sensitivity.normal)
+            Text(tr("Loose", comment: "In the Find Similar Photos sheet, which finds photos taken close together that look alike and stacks them: also group shots with more movement.")).tag(SimilarPhotos.Sensitivity.loose)
         }
         .fixedSize()
-        .help("Strict groups only near-identical shots; Loose also groups shots with more movement.")
-        Picker("Time Between Shots", selection: $options.maxGap) {
+        .help(tr("Strict groups only near-identical shots; Loose also groups shots with more movement.", comment: "In the Find Similar Photos sheet, which finds photos taken close together that look alike and stacks them: the tooltip of Sensitivity."))
+        Picker(tr("Time Between Shots", comment: "In the Find Similar Photos sheet, which finds photos taken close together that look alike and stacks them: the label of the longest time between two photos of a group."), selection: $options.maxGap) {
             ForEach(SimilarPhotos.gapChoices, id: \.self) { gap in
                 Text(verbatim: "≤ " + Duration.seconds(gap).formatted(.units(allowed: [.seconds], width: .wide))).tag(gap)
             }
@@ -150,18 +150,18 @@ struct SimilarPhotosSheet: View {
     @ViewBuilder private func status(_ model: SimilarPhotosModel) -> some View {
         switch model.phase {
         case .idle:
-            Text("Photos taken within a few seconds of each other are compared on this Mac. Nothing changes until you stack the groups you choose.")
+            Text(tr("Photos taken within a few seconds of each other are compared on this Mac. Nothing changes until you stack the groups you choose.", comment: "In the Find Similar Photos sheet, which finds photos taken close together that look alike and stacks them: before it starts."))
                 .foregroundStyle(.secondary).fixedSize(horizontal: false, vertical: true)
         case .collecting(let found):
-            progress(Text("Looking for photos… \(found) found"), value: nil, model: model)
+            progress(Text(tr("Looking for photos… {count} found", ["count": found.formatted()], comment: "In the Find Similar Photos sheet, which finds photos taken close together that look alike and stacks them: while it lists the photos. {count} is how many so far.")), value: nil, model: model)
         case .analyzing(let done, let total):
-            progress(Text("Analyzing \(done) of \(total) photos…"), value: total > 0 ? Double(done) / Double(total) : nil, model: model)
+            progress(Text(tr("Analyzing {done} of {count} photos…", ["done": done.formatted(), "count": total.formatted()], comment: "In the Find Similar Photos sheet, which finds photos taken close together that look alike and stacks them: while it compares the photos.")), value: total > 0 ? Double(done) / Double(total) : nil, model: model)
         case .applying(let done, let total):
-            progress(Text("Stacking \(done) of \(total) groups…"), value: total > 0 ? Double(done) / Double(total) : nil, model: model)
+            progress(Text(tr("Stacking {done} of {count} groups…", ["done": done.formatted(), "count": total.formatted()], comment: "In the Find Similar Photos sheet, which finds photos taken close together that look alike and stacks them: while it makes the stacks.")), value: total > 0 ? Double(done) / Double(total) : nil, model: model)
         case .ready:
             coverage(model)
         case .tooMany:
-            Label("There are more than \(SimilarPhotos.candidateLimit) photos to check. Choose a shorter period or fewer photos so every one can be compared.",
+            Label(tr("There are more than {count} photos to check. Choose a shorter period or fewer photos so every one can be compared.", ["count": SimilarPhotos.candidateLimit.formatted()], comment: "In the Find Similar Photos sheet, which finds photos taken close together that look alike and stacks them: when there are too many photos to compare."),
                   systemImage: "exclamationmark.triangle")
                 .foregroundStyle(.orange).fixedSize(horizontal: false, vertical: true)
         case .failed(let message):
@@ -174,7 +174,7 @@ struct SimilarPhotosSheet: View {
             if let value { ProgressView(value: value).frame(maxWidth: 240) } else { ProgressView().controlSize(.small) }
             text.monospacedDigit()
             Spacer()
-            Button("Stop") { model.cancel() }
+            Button(tr("Stop", comment: "In the Find Similar Photos sheet, which finds photos taken close together that look alike and stacks them: a button that stops looking.")) { model.cancel() }
         }
         .accessibilityElement(children: .combine)
     }
@@ -184,20 +184,20 @@ struct SimilarPhotosSheet: View {
         let excluded = coverage.excluded.values.reduce(0, +)
         VStack(alignment: .leading, spacing: 4) {
             if model.needsRescan {
-                Text("A stack changed. Find similar photos again to refresh the suggestions.").foregroundStyle(.secondary)
+                Text(tr("A stack changed. Find similar photos again to refresh the suggestions.", comment: "In the Find Similar Photos sheet, which finds photos taken close together that look alike and stacks them: when a stack changed meanwhile.")).foregroundStyle(.secondary)
             } else {
-                Text("Checked \(coverage.eligible) photos and found \(model.groups.count) groups.")
+                Text(tr(one: "Checked {photos} photos and found {count} group.", other: "Checked {photos} photos and found {count} groups.", count: model.groups.count, ["photos": coverage.eligible.formatted()], comment: "In the Find Similar Photos sheet, which finds photos taken close together that look alike and stacks them: once it has looked. {photos} is how many photos, {count} how many groups."))
             }
             if excluded > 0 {
-                Text("Skipped \(excluded) items: videos, other people's photos, and items in a stack, Recently Deleted or the Locked Folder.")
+                Text(tr(one: "Skipped {count} item: videos, other people's photos, and items in a stack, Recently Deleted or the Locked Folder.", other: "Skipped {count} items: videos, other people's photos, and items in a stack, Recently Deleted or the Locked Folder.", count: excluded, comment: "In the Find Similar Photos sheet, which finds photos taken close together that look alike and stacks them: what it left out."))
                     .foregroundStyle(.secondary)
             }
             if coverage.unreadable > 0 {
-                Label("\(coverage.unreadable) selected items couldn't be loaded and weren't checked.", systemImage: "exclamationmark.triangle")
+                Label(tr(one: "{count} selected item couldn't be loaded and wasn't checked.", other: "{count} selected items couldn't be loaded and weren't checked.", count: coverage.unreadable, comment: "In the Find Similar Photos sheet, which finds photos taken close together that look alike and stacks them: photos it could not read."), systemImage: "exclamationmark.triangle")
                     .foregroundStyle(.orange)
             }
             if coverage.analysisFailures > 0 {
-                Label("\(coverage.analysisFailures) photos couldn't be analyzed and aren't in any group.", systemImage: "exclamationmark.triangle")
+                Label(tr(one: "{count} photo couldn't be analyzed and isn't in any group.", other: "{count} photos couldn't be analyzed and aren't in any group.", count: coverage.analysisFailures, comment: "In the Find Similar Photos sheet, which finds photos taken close together that look alike and stacks them: photos it could not compare."), systemImage: "exclamationmark.triangle")
                     .foregroundStyle(.orange)
             }
         }
@@ -209,8 +209,8 @@ struct SimilarPhotosSheet: View {
     @ViewBuilder private func results(_ model: SimilarPhotosModel) -> some View {
         if model.groups.isEmpty {
             if model.phase == .ready && !model.needsRescan {
-                ContentUnavailableView("No Similar Photos", systemImage: "square.stack.3d.up.slash",
-                                       description: Text("No photos taken close together look alike enough. Try a longer period or a looser sensitivity."))
+                ContentUnavailableView(tr("No Similar Photos", comment: "In the Find Similar Photos sheet, which finds photos taken close together that look alike and stacks them: when it found no groups."), systemImage: "square.stack.3d.up.slash",
+                                       description: Text(tr("No photos taken close together look alike enough. Try a longer period or a looser sensitivity.", comment: "In the Find Similar Photos sheet, which finds photos taken close together that look alike and stacks them: under No Similar Photos.")))
             } else { Spacer(minLength: 0) }
         } else {
             ScrollView {
@@ -230,11 +230,11 @@ struct SimilarPhotosSheet: View {
                 }
                 .toggleStyle(.checkbox)
                 .disabled(!editable)
-                .help("Include this group when stacking")
-                Text("\(group.activeMembers.count) photos").foregroundStyle(.secondary)
+                .help(tr("Include this group when stacking", comment: "In the Find Similar Photos sheet, which finds photos taken close together that look alike and stacks them: the tooltip of a group's checkbox."))
+                Text(tr(one: "{count} photo", other: "{count} photos", count: group.activeMembers.count, comment: "In the Find Similar Photos sheet, which finds photos taken close together that look alike and stacks them: how many photos a group has.")).foregroundStyle(.secondary)
                 Spacer()
                 if editable && !group.removed.isEmpty {
-                    Button("Restore Removed Photos") { model.restoreMembers(of: group.id) }
+                    Button(tr("Restore Removed Photos", comment: "In the Find Similar Photos sheet, which finds photos taken close together that look alike and stacks them: a button that puts the photos taken out of a group back.")) { model.restoreMembers(of: group.id) }
                 }
                 statusLabel(group)
             }
@@ -245,7 +245,7 @@ struct SimilarPhotosSheet: View {
                 .padding(.bottom, 4)
             }
             if group.activeMembers.count < SimilarPhotos.minMembers {
-                Text("A stack needs at least two photos.").font(.caption).foregroundStyle(.secondary)
+                Text(tr("A stack needs at least two photos.", comment: "In the Find Similar Photos sheet, which finds photos taken close together that look alike and stacks them: under a group with fewer than two photos left.")).font(.caption).foregroundStyle(.secondary)
             }
         }
         .padding(12)
@@ -267,7 +267,7 @@ struct SimilarPhotosSheet: View {
                 .clipShape(.rect(cornerRadius: 6))
                 .overlay(alignment: .topLeading) {
                     if isCover {
-                        Label(member.id == group.suggestedCover ? "Suggested Cover" : "Cover", systemImage: "star.fill")
+                        Label(member.id == group.suggestedCover ? tr("Suggested Cover", comment: "In the Find Similar Photos sheet, which finds photos taken close together that look alike and stacks them: the badge on the photo it suggests as the stack's cover.") : tr("Cover", comment: "In the Find Similar Photos sheet, which finds photos taken close together that look alike and stacks them: the badge on the photo chosen as the stack's cover; also its accessibility value."), systemImage: "star.fill")
                             .font(.caption2.weight(.semibold)).foregroundStyle(.white)
                             .padding(.horizontal, 6).padding(.vertical, 3)
                             .background(.black.opacity(0.65), in: .capsule).padding(5)
@@ -278,8 +278,8 @@ struct SimilarPhotosSheet: View {
         .disabled(!editable)
         .help(asset?.originalFileName ?? "")
         .accessibilityLabel(Text(asset?.originalFileName ?? ""))
-        .accessibilityValue(isCover ? Text("Cover") : Text(verbatim: ""))
-        .accessibilityHint(editable ? Text("Makes this photo the cover") : Text(verbatim: ""))
+        .accessibilityValue(isCover ? Text(tr("Cover", comment: "In the Find Similar Photos sheet, which finds photos taken close together that look alike and stacks them: the badge on the photo chosen as the stack's cover; also its accessibility value.")) : Text(verbatim: ""))
+        .accessibilityHint(editable ? Text(tr("Makes this photo the cover", comment: "In the Find Similar Photos sheet, which finds photos taken close together that look alike and stacks them: the accessibility hint of a photo of a group.")) : Text(verbatim: ""))
         .overlay(alignment: .topTrailing) {
             if editable {
                 Button { model.remove(member.id, from: group.id) } label: {
@@ -287,14 +287,14 @@ struct SimilarPhotosSheet: View {
                         .symbolRenderingMode(.palette).foregroundStyle(.white, .black.opacity(0.6))
                 }
                 .buttonStyle(.plain).padding(4)
-                .help("Remove from Group")
-                .accessibilityLabel("Remove from Group")
+                .help(tr("Remove from Group", comment: "In the Find Similar Photos sheet, which finds photos taken close together that look alike and stacks them: a button that takes the photo out of the group; also its tooltip."))
+                .accessibilityLabel(tr("Remove from Group", comment: "In the Find Similar Photos sheet, which finds photos taken close together that look alike and stacks them: a button that takes the photo out of the group; also its tooltip."))
             }
         }
         .contextMenu {
             if editable {
-                Button("Make Cover") { model.setCover(member.id, in: group.id) }.disabled(isCover)
-                Button("Remove from Group") { model.remove(member.id, from: group.id) }
+                Button(tr("Make Cover", comment: "In the Find Similar Photos sheet, which finds photos taken close together that look alike and stacks them: a menu item that makes the photo the stack's cover.")) { model.setCover(member.id, in: group.id) }.disabled(isCover)
+                Button(tr("Remove from Group", comment: "In the Find Similar Photos sheet, which finds photos taken close together that look alike and stacks them: a button that takes the photo out of the group; also its tooltip.")) { model.remove(member.id, from: group.id) }
             }
         }
     }
@@ -303,13 +303,13 @@ struct SimilarPhotosSheet: View {
         switch group.status {
         case .pending: EmptyView()
         case .stacked(let stackID):
-            Label("Stacked", systemImage: "checkmark.circle.fill").foregroundStyle(.green)
-            Button("Open Stack…") { browsing = StackRef(id: stackID) }
+            Label(tr("Stacked", comment: "In the Find Similar Photos sheet, which finds photos taken close together that look alike and stacks them: a group that is now a stack."), systemImage: "checkmark.circle.fill").foregroundStyle(.green)
+            Button(tr("Open Stack…", comment: "In the Find Similar Photos sheet, which finds photos taken close together that look alike and stacks them: a button that opens the new stack's sheet.")) { browsing = StackRef(id: stackID) }
         case .coverNotSet(let stackID):
-            Label("Stacked; the cover couldn't be set", systemImage: "exclamationmark.triangle").foregroundStyle(.orange)
-            Button("Open Stack…") { browsing = StackRef(id: stackID) }
+            Label(tr("Stacked; the cover couldn't be set", comment: "In the Find Similar Photos sheet, which finds photos taken close together that look alike and stacks them: a group that is now a stack, without the cover chosen."), systemImage: "exclamationmark.triangle").foregroundStyle(.orange)
+            Button(tr("Open Stack…", comment: "In the Find Similar Photos sheet, which finds photos taken close together that look alike and stacks them: a button that opens the new stack's sheet.")) { browsing = StackRef(id: stackID) }
         case .changed:
-            Label("Skipped: photos changed since the scan", systemImage: "arrow.triangle.2.circlepath").foregroundStyle(.orange)
+            Label(tr("Skipped: photos changed since the scan", comment: "In the Find Similar Photos sheet, which finds photos taken close together that look alike and stacks them: a group left out because its photos changed."), systemImage: "arrow.triangle.2.circlepath").foregroundStyle(.orange)
         case .failed(let message):
             Label(message, systemImage: "xmark.octagon").foregroundStyle(.red).lineLimit(2).help(message)
         }
@@ -320,16 +320,16 @@ struct SimilarPhotosSheet: View {
     private func footer(_ model: SimilarPhotosModel) -> some View {
         let count = model.stackableGroups.count
         return HStack {
-            Text("Suggestions can be wrong. Click a photo to make it the cover. Nothing is deleted.")
+            Text(tr("Suggestions can be wrong. Click a photo to make it the cover. Nothing is deleted.", comment: "In the Find Similar Photos sheet, which finds photos taken close together that look alike and stacks them: above the groups."))
                 .font(.caption).foregroundStyle(.secondary)
             Spacer()
-            Button("Stack \(count) Groups…") { confirming = true }
+            Button(tr(one: "Stack {count} Group…", other: "Stack {count} Groups…", count: count, comment: "In the Find Similar Photos sheet, which finds photos taken close together that look alike and stacks them: the button that stacks the groups checked, after asking.")) { confirming = true }
                 .disabled(count == 0 || model.phase != .ready)
         }
-        .confirmationDialog("Stack \(count) groups?", isPresented: $confirming, titleVisibility: .visible) {
-            Button("Stack Groups") { Task { await model.apply() } }
+        .confirmationDialog(tr(one: "Stack {count} group?", other: "Stack {count} groups?", count: count, comment: "In the Find Similar Photos sheet, which finds photos taken close together that look alike and stacks them: the question before stacking the groups checked."), isPresented: $confirming, titleVisibility: .visible) {
+            Button(tr("Stack Groups", comment: "In the Find Similar Photos sheet, which finds photos taken close together that look alike and stacks them: the button that stacks the groups, in the question before.")) { Task { await model.apply() } }
         } message: {
-            Text("Each group becomes a stack in Immich with its cover on top. You can change the cover or unstack later. No photo is deleted.")
+            Text(tr("Each group becomes a stack in Immich with its cover on top. You can change the cover or unstack later. No photo is deleted.", comment: "In the Find Similar Photos sheet, which finds photos taken close together that look alike and stacks them: under the question before stacking."))
         }
     }
 }

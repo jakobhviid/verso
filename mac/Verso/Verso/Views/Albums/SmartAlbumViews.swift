@@ -24,7 +24,7 @@ struct SmartAlbumCard: View {
                     .frame(width: 24, height: 24)
                     .background(.black.opacity(0.45), in: Circle())
                     .padding(8)
-                    .help("Smart Album")
+                    .help(tr("Smart Album", comment: "The tooltip of the symbol in the corner of a smart album's card: an album Verso fills by rules and keeps on the person's Apple devices."))
             }
             .contentShape(Rectangle())
             .task(id: album.query) {
@@ -97,12 +97,14 @@ struct SmartAlbumView: View {
                     Image(systemName: "gearshape")
                     Text(album.summary).lineLimit(1)
                     Spacer()
-                    Button("Edit Smart Album…", systemImage: "slider.horizontal.3") { editing = SmartAlbumDraft(editing: album) }
+                    Button(tr("Edit Smart Album…", comment: "A menu item or button that opens a sheet to change a smart album's name and rules."),
+                           systemImage: "slider.horizontal.3") { editing = SmartAlbumDraft(editing: album) }
                         .labelStyle(.iconOnly)
-                        .help("Edit Smart Album")
-                    Button("Delete Smart Album…", systemImage: "trash") { deleting = true }
+                        .help(tr("Edit Smart Album", comment: "The tooltip of the button on a smart album's page that opens a sheet to change its name and rules."))
+                    Button(tr("Delete Smart Album…", comment: "A menu item or button that asks, then deletes a smart album; the photos it shows stay in the library."),
+                           systemImage: "trash") { deleting = true }
                         .labelStyle(.iconOnly)
-                        .help("Delete Smart Album")
+                        .help(tr("Delete Smart Album", comment: "The tooltip of the button on a smart album's page that asks, then deletes the smart album."))
                 }
                 .buttonStyle(.borderless)
                 .foregroundStyle(.secondary)
@@ -115,16 +117,20 @@ struct SmartAlbumView: View {
                 if model.state == .loaded { await model.reload() }
             }
             .sheet(item: $editing) { draft in SmartAlbumEditor(draft: draft) }
-            .confirmationDialog("Delete “\(album.name)”?", isPresented: $deleting, titleVisibility: .visible) {
-                Button("Delete Smart Album", role: .destructive) {
+            .confirmationDialog(tr("Delete “{name}”?", ["name": album.name],
+                                   comment: "The title of the confirmation that asks before deleting a smart album; {name} is the smart album's name."),
+                                isPresented: $deleting, titleVisibility: .visible) {
+                Button(tr("Delete Smart Album", comment: "The button in the confirmation that deletes a smart album, an album Verso fills by rules and keeps on the person's Apple devices."),
+                       role: .destructive) {
                     session.services.smartAlbums.delete(id)
                     dismiss()
                 }
             } message: {
-                Text("The smart album goes from your Apple devices. The photos it shows stay in your library.")
+                Text(tr("The smart album goes from your Apple devices. The photos it shows stay in your library.", comment: "The message of the confirmation that asks before deleting a smart album."))
             }
         } else {
-            ContentUnavailableView("No Smart Album", systemImage: "gearshape", description: Text("This smart album was deleted."))
+            ContentUnavailableView(tr("No Smart Album", comment: "The title shown on a smart album's page when the smart album no longer exists."), systemImage: "gearshape",
+                                   description: Text(tr("This smart album was deleted.", comment: "Shown on a smart album's page under No Smart Album.")))
         }
     }
 }

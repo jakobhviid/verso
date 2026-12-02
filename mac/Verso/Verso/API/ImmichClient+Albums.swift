@@ -29,7 +29,7 @@ extension ImmichClient {
         else { results = try await send(removing ? "DELETE" : "PUT", "albums/\(id)/assets", body: Body(ids: ids)) }
         let failures = results.filter { !$0.success && $0.error != "duplicate" }
         if !failures.isEmpty {
-            throw ImmichError.http(400, removing ? String(localized: "\(failures.count) items could not be removed: \(failures.compactMap(\.error).joined(separator: ", ")).") : String(localized: "\(failures.count) items could not be added: \(failures.compactMap(\.error).joined(separator: ", "))."))
+            throw ImmichError.http(400, removing ? tr(one: "{count} item could not be removed: {reasons}.", other: "{count} items could not be removed: {reasons}.", count: failures.count, ["reasons": failures.compactMap(\.error).joined(separator: ", ")], comment: "An error when photos could not be taken out of an album. {count} is how many; {reasons} are the server's reasons, in English.") : tr(one: "{count} item could not be added: {reasons}.", other: "{count} items could not be added: {reasons}.", count: failures.count, ["reasons": failures.compactMap(\.error).joined(separator: ", ")], comment: "An error when photos could not be added to an album. {count} is how many; {reasons} are the server's reasons, in English."))
         }
     }
 

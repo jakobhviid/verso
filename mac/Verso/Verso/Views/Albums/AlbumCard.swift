@@ -57,7 +57,8 @@ struct AlbumCard: View {
 
     /// How many, and the years they span.
     private var facts: String {
-        let count = album.assetCount == 1 ? String(localized: "1 item") : String(localized: "\(album.assetCount) items")
+        let count = tr(one: "{count} item", other: "{count} items", count: album.assetCount,
+                       comment: "How many photos and videos an album holds, on its card or in a list of albums.")
         let years = [album.startDate, album.endDate].compactMap { $0.flatMap(ImmichDate.parse) }
             .map { Calendar.current.component(.year, from: $0) }
         guard let first = years.min(), let last = years.max() else { return count }

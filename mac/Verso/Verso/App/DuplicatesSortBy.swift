@@ -9,11 +9,11 @@ import VersoCore
 enum DuplicatesSortBy: String, CaseIterable, Identifiable {
     case server = "Default", itemCount = "ItemCount", totalSize = "TotalSize"
     var id: Self { self }
-    var title: LocalizedStringResource {
+    var title: String {
         switch self {
-        case .server: "Default Order"
-        case .itemCount: "Most Items"
-        case .totalSize: "Largest Size"
+        case .server: tr("Default Order", comment: "On the Duplicates page: the order the server gives.")
+        case .itemCount: tr("Most Items", comment: "On the Duplicates page: groups with the most duplicates first.")
+        case .totalSize: tr("Largest Size", comment: "On the Duplicates page: groups that take the most room first.")
         }
     }
 

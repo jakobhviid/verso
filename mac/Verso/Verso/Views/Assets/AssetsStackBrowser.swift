@@ -18,7 +18,7 @@ struct AssetsStackButton: View {
                         presented = stack != nil
                     } catch { session.handle(error); model.lastError = error.localizedDescription }
                 }
-            } label: { Label("Browse Stack (\(count))", systemImage: "square.stack.3d.up") }
+            } label: { Label(tr("Browse Stack ({count})", ["count": count.formatted()], comment: "A button on a photo in a stack that opens the stack's sheet. {count} is how many photos the stack holds."), systemImage: "square.stack.3d.up") }
                 .disabled(loading)
                 .buttonStyle(.bordered).padding()
                 .sheet(isPresented: $presented) {
@@ -45,9 +45,9 @@ struct AssetsStackBrowser: View {
     var body: some View {
         VStack(spacing: 16) {
             HStack {
-                Text("Stack").font(.title2)
+                Text(tr("Stack", comment: "In the sheet of a stack (Immich's stacks, photos kept together as one, with a cover on top): its title.")).font(.title2)
                 Spacer()
-                Button("Done") { dismiss() }.keyboardShortcut(.cancelAction)
+                Button(tr("Done", comment: "A button that closes a sheet or ends editing, keeping what was done.")) { dismiss() }.keyboardShortcut(.cancelAction)
             }
             if let stack, let asset = stack.assets.first(where: { $0.id == selected }) {
                 AssetsPreview(asset: asset).frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -64,14 +64,14 @@ struct AssetsStackBrowser: View {
                 HStack {
                     Text(asset.originalFileName).lineLimit(1)
                     Spacer()
-                    Button("Set Primary") { perform { _ = try await session.client.assetsSetPrimary(stack: stackID, asset: asset.id) } }
+                    Button(tr("Set Primary", comment: "In the sheet of a stack (Immich's stacks, photos kept together as one, with a cover on top): a menu item that makes the photo the stack's cover.")) { perform { _ = try await session.client.assetsSetPrimary(stack: stackID, asset: asset.id) } }
                         .disabled(asset.id == stack.primaryAssetId)
-                    Button("Remove from Stack") { perform { try await session.client.assetsRemoveFromStack(stackID, asset: asset.id) } }
+                    Button(tr("Remove from Stack", comment: "In the sheet of a stack (Immich's stacks, photos kept together as one, with a cover on top): a menu item that takes the photo out of the stack.")) { perform { try await session.client.assetsRemoveFromStack(stackID, asset: asset.id) } }
                         .disabled(asset.id == stack.primaryAssetId)
-                    Button("Unstack…") { unstack = true }
+                    Button(tr("Unstack…", comment: "In the sheet of a stack (Immich's stacks, photos kept together as one, with a cover on top): a button that breaks the stack up, after asking.")) { unstack = true }
                     // Find Similar Photos (#41): keep the cover, move the rest to Recently Deleted. Never permanent.
                     if session.features.trash && model.source != .locked && model.source != .trash {
-                        Button("Move Others to Recently Deleted…") { trashOthers = true }.disabled(stack.assets.count < 2)
+                        Button(tr("Move Others to Recently Deleted…", comment: "In the sheet of a stack (Immich's stacks, photos kept together as one, with a cover on top): a button that keeps the cover and moves the stack's other photos to Recently Deleted, after asking.")) { trashOthers = true }.disabled(stack.assets.count < 2)
                     }
                 }.disabled(busy || model.source == .trash || stack.assets.contains { $0.ownerId != session.user?.id })
             } else if error == nil { ProgressView() }
@@ -85,12 +85,12 @@ struct AssetsStackBrowser: View {
             mutationTask = nil
             Task { await model.reload() }
         }
-        .confirmationDialog("Unstack all members?", isPresented: $unstack, titleVisibility: .visible) {
-            Button("Unstack") { perform { try await session.client.assetsUnstack(stackID); dismiss() } }
-        } message: { Text("All photos remain in your library.") }
-        .confirmationDialog("Move \(max((stack?.assets.count ?? 1) - 1, 0)) photos to Recently Deleted?", isPresented: $trashOthers, titleVisibility: .visible) {
-            Button("Move to Recently Deleted", role: .destructive) { perform { try await self.trashOthersThanCover() } }
-        } message: { Text("Only the cover stays in the stack. You can restore the others from Recently Deleted.") }
+        .confirmationDialog(tr("Unstack all members?", comment: "In the sheet of a stack (Immich's stacks, photos kept together as one, with a cover on top): the question before breaking the stack up."), isPresented: $unstack, titleVisibility: .visible) {
+            Button(tr("Unstack", comment: "In the sheet of a stack (Immich's stacks, photos kept together as one, with a cover on top): the button that breaks the stack up, in the question before.")) { perform { try await session.client.assetsUnstack(stackID); dismiss() } }
+        } message: { Text(tr("All photos remain in your library.", comment: "In the sheet of a stack (Immich's stacks, photos kept together as one, with a cover on top): under the question before breaking the stack up.")) }
+        .confirmationDialog(tr(one: "Move {count} photo to Recently Deleted?", other: "Move {count} photos to Recently Deleted?", count: max((stack?.assets.count ?? 1) - 1, 0), comment: "In the sheet of a stack (Immich's stacks, photos kept together as one, with a cover on top): the question before moving the photos other than the cover to Recently Deleted."), isPresented: $trashOthers, titleVisibility: .visible) {
+            Button(tr("Move to Recently Deleted", comment: "In the sheet of a stack (Immich's stacks, photos kept together as one, with a cover on top): the button that moves the photos other than the cover to Recently Deleted."), role: .destructive) { perform { try await self.trashOthersThanCover() } }
+        } message: { Text(tr("Only the cover stays in the stack. You can restore the others from Recently Deleted.", comment: "In the sheet of a stack (Immich's stacks, photos kept together as one, with a cover on top): under the question before moving the others to Recently Deleted.")) }
     }
     private func load() async {
         do {
@@ -153,7 +153,7 @@ struct AssetsPreview: View {
         }
         .overlay {
             if clickToPlay && asset.type == .video && !playing {
-                Button { playing = true } label: { Label("Play Video", systemImage: "play.circle.fill") }.buttonStyle(.borderedProminent)
+                Button { playing = true } label: { Label(tr("Play Video", comment: "In the sheet of a stack (Immich's stacks, photos kept together as one, with a cover on top): a button that plays the video."), systemImage: "play.circle.fill") }.buttonStyle(.borderedProminent)
             }
         }
         .task(id: "\(asset.id)-\(session.metadata.imageRevision)") {

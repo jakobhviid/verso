@@ -30,9 +30,15 @@ private struct AccountNotificationBellLabel: View {
             if unreadCount > 0 { Text(unreadCount.formatted()).monospacedDigit() }
         }
         .modifier(NeedsLookTint(needsLook: needsLook))
-        .accessibilityLabel("Notifications, \(unreadCount) unread")
-        .help(needsLook ? Text("\(unreadCount) unread notifications, and one asks something of you")
-              : Text("\(unreadCount) unread notifications"))
+        .accessibilityLabel(tr(one: "Notifications, {count} unread", other: "Notifications, {count} unread",
+                               count: unreadCount,
+                               comment: "The spoken name of the notifications bell at the foot of the sidebar. {count} is how many notifications are unread."))
+        .help(needsLook
+              ? tr(one: "{count} unread notification, and one asks something of you",
+                   other: "{count} unread notifications, and one asks something of you", count: unreadCount,
+                   comment: "The tooltip of the notifications bell while a notification needs the person to look at it or answer. {count} is how many are unread.")
+              : tr(one: "{count} unread notification", other: "{count} unread notifications", count: unreadCount,
+                   comment: "The tooltip of the notifications bell at the foot of the sidebar. {count} is how many notifications are unread."))
     }
 }
 

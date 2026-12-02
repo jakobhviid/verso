@@ -6,6 +6,8 @@ options:
   deploymentTarget:
     macOS: "15.0"
   createIntermediateGroups: true
+  # English is the texts' own language; the others come from po/ (ARCHITECTURE.md, "Translations").
+  developmentLanguage: en
 
 # Sparkle (MIT) updates the release in place from the appcast on Verso's page (ARCHITECTURE.md, "Verso on the Mac").
 packages:
@@ -84,6 +86,16 @@ targets:
         buildPhase: resources
         optional: true
       - Shared
+      # tr(), in the app's own module, so every file has it without importing VersoCore.
+      - ../Shared/Translation.swift
+      # The texts in each language offered, made from po/ by mac/build-rust.sh: tr()'s tables, the App Shortcuts'
+      # phrases and the Info.plist's texts. The .lproj folders in them are the app's localizations.
+      - path: ../build/Localization/App
+        buildPhase: resources
+      - path: ../build/Localization/Shortcuts
+        buildPhase: resources
+      - path: ../build/Localization/InfoPlist-mac
+        buildPhase: resources
       - path: ../../THIRD-PARTY-NOTICES.md
         buildPhase: resources
     settings:
@@ -127,8 +139,11 @@ targets:
       - ../build/Generated
       # Finder's sidebar symbol, and the app's icon for System Settings' list of file providers.
       - Verso/Assets.xcassets
-      # The names of Finder's actions, which Finder looks up in the extension's Localizable.strings.
-      - path: ../build/Localization
+      # The names of Finder's actions, which Finder looks up in the extension's Localizable.strings, in every
+      # language po/ has; and tr()'s tables, for the texts the extension gives Finder.
+      - path: ../build/Localization/Drive
+        buildPhase: resources
+      - path: ../build/Localization/App
         buildPhase: resources
     settings:
       base:
@@ -155,6 +170,9 @@ targets:
     sources:
       - Widget
       - Shared
+      - ../Shared/Translation.swift
+      - path: ../build/Localization/App
+        buildPhase: resources
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: $(VERSO_IDENTITY).Widget
