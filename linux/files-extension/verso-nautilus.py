@@ -157,6 +157,8 @@ def show_in_app(item, app, crosslink, provider):
     # The menu may be older than the app's removal: an app gone since says so, rather than starting from memory.
     entry = app.get_filename()
     if entry and not os.path.exists(entry):
+        # Translators: A desktop notification after "Show in {app}" in Files' right-click menu, when that app was
+        # removed since the menu was made. {app} is the app's name, as Darktable.
         notify(translate("{app} is no longer installed.").replace("{app}", app.get_name()))
         # Files keeps a selection's items until it changes: have it read the apps again.
         provider.emit_items_updated_signal()
@@ -166,6 +168,8 @@ def show_in_app(item, app, crosslink, provider):
     try:
         app.launch_uris([crosslink], context)
     except GLib.Error as error:
+        # Translators: A desktop notification after "Show in {app}" in Files' right-click menu, when that app could not
+        # be started. {app} is the app's name, as Darktable; {error} the system's reason, often in English.
         message = translate("Verso could not open {app}: {error}")
         notify(message.replace("{app}", app.get_name()).replace("{error}", error.message))
         provider.emit_items_updated_signal()
@@ -174,6 +178,8 @@ def show_in_app(item, app, crosslink, provider):
 def show_in_item(app, crosslink, provider):
     icon = app.get_icon()
     item = Nautilus.MenuItem(name=f"Verso::ShowIn::{app.get_id()}",
+                             # Translators: An item in Files' right-click menu on a photo in Verso Drive, one for
+                             # each other app that can show it (Immich Crosslink). {app} is that app's name.
                              label=translate("Show in {app}").replace("{app}", app.get_name()),
                              icon=icon.to_string() if icon else None)
     item.connect("activate", show_in_app, app, crosslink, provider)

@@ -14,7 +14,7 @@ use gtk::{gio, glib};
 use verso_desktop::actions;
 use verso_desktop::library::{Source, Tile};
 use verso_core::links::ImmichItem;
-use verso_linux::i18n::tr;
+use verso_linux::i18n::{to_translate, tr, tr_n};
 
 use crate::dialogs::{self, AlbumChoice};
 use crate::grid::{Grid, Move};
@@ -101,7 +101,20 @@ pub struct Spec {
 
 impl Spec {
     pub fn new(title: &str, source: Source, kind: Kind) -> Spec {
-        Spec { title: title.to_owned(), source, kind, empty_title: tr("No Photos").to_owned(), empty_icon: "image-x-generic-symbolic", menu: None, actions: Vec::new(), page: None, buttons: Vec::new(), above: None, empty_child: None }
+        Spec {
+            title: title.to_owned(),
+            source,
+            kind,
+            // Translators: The heading a page of photos (a photo grid) shows when it has no photos at all.
+            empty_title: tr("No Photos").to_owned(),
+            empty_icon: "image-x-generic-symbolic",
+            menu: None,
+            actions: Vec::new(),
+            page: None,
+            buttons: Vec::new(),
+            above: None,
+            empty_child: None,
+        }
     }
 
     /// The page offers view options, remembered as `page`'s.
@@ -120,7 +133,14 @@ impl Spec {
 /// An empty album's or link's Add Photos: a pill under the empty page's title (`page.add-photos`).
 pub fn add_photos_button() -> gtk::Button {
     gtk::Button::builder()
-        .child(&adw::ButtonContent::builder().icon_name("verso-add-photos-symbolic").label(tr("Add Photos…")).build())
+        .child(
+            &adw::ButtonContent::builder()
+                .icon_name("verso-add-photos-symbolic")
+                // Translators: The button on an empty album's or shared link's page, and the item in its menu and the
+                // tooltip of its header button, that opens a picker to add photos to it.
+                .label(tr("Add Photos…"))
+                .build(),
+        )
         .action_name("page.add-photos")
         .halign(gtk::Align::Center)
         .css_classes(["pill", "suggested-action"])
@@ -128,38 +148,66 @@ pub fn add_photos_button() -> gtk::Button {
 }
 
 /// The selection's actions for a kind of page: (action, label, icon), in the action bar's order.
+/// The labels are the buttons' tooltips, translated where they show.
 fn selection_actions(kind: &Kind) -> Vec<(&'static str, &'static str, &'static str)> {
     match kind {
-        Kind::Trash => vec![("restore", "Restore", "edit-undo-symbolic"), ("delete-forever", "Delete Forever", "user-trash-full-symbolic")],
-        Kind::Partner => vec![("download", "Download", "folder-download-symbolic")],
-        Kind::Locked => vec![("unlock", "Move Out of the Locked Folder", "changes-allow-symbolic"), ("download", "Download", "folder-download-symbolic"), ("trash", "Move to Trash", "user-trash-symbolic")],
+        Kind::Trash => vec![
+            // Translators: The tooltip of a button in the bar at the foot of Recently Deleted while photos are
+            // selected, and the item in their right-click menu, that brings them back out of the trash.
+            ("restore", to_translate("Restore"), "edit-undo-symbolic"),
+            // Translators: The tooltip of a button in the bar at the foot of Recently Deleted while photos are
+            // selected, and the button of the dialog that asks before deleting photos from Immich for good.
+            ("delete-forever", to_translate("Delete Forever"), "user-trash-full-symbolic"),
+        ],
+        // Translators: The tooltip of a button in the bar at the foot of a photo grid while photos are selected, which
+        // downloads their originals; also the button of the dialog where one picks the folder to download them to.
+        Kind::Partner => vec![("download", to_translate("Download"), "folder-download-symbolic")],
+        Kind::Locked => vec![
+            // Translators: The tooltip of a button in the bar at the foot of the Locked Folder while photos are
+            // selected, and the item in their right-click menu, that puts them back in the library.
+            ("unlock", to_translate("Move Out of the Locked Folder"), "changes-allow-symbolic"),
+            ("download", to_translate("Download"), "folder-download-symbolic"),
+            // Translators: The tooltip of a button in the bar at the foot of a photo grid while photos are selected,
+            // and the button of the dialog that asks before moving photos to Recently Deleted.
+            ("trash", to_translate("Move to Trash"), "user-trash-symbolic"),
+        ],
         Kind::Archive => vec![
-            ("favorite", "Favorite", "verso-heart-symbolic"),
-            ("add-to-album", "Add to Album", "list-add-symbolic"),
-            ("unarchive", "Unarchive", "mail-send-receive-symbolic"),
-            ("download", "Download", "folder-download-symbolic"),
-            ("trash", "Move to Trash", "user-trash-symbolic"),
+            // Translators: The tooltip of the heart button in the bar at the foot of a photo grid while photos are
+            // selected, and the item in their right-click menu, which makes them favorites (or not, when ticked).
+            ("favorite", to_translate("Favorite"), "verso-heart-symbolic"),
+            // Translators: The tooltip of a button in the bar at the foot of a photo grid while photos are selected,
+            // which asks for an album and adds the photos to it.
+            ("add-to-album", to_translate("Add to Album"), "list-add-symbolic"),
+            // Translators: The tooltip of a button in the bar at the foot of the Archive while photos are selected,
+            // and the item in their right-click menu, that bring them back from the Archive to the library. A verb.
+            ("unarchive", to_translate("Unarchive"), "mail-send-receive-symbolic"),
+            ("download", to_translate("Download"), "folder-download-symbolic"),
+            ("trash", to_translate("Move to Trash"), "user-trash-symbolic"),
         ],
         Kind::Album { .. } => vec![
-            ("favorite", "Favorite", "verso-heart-symbolic"),
-            ("add-to-album", "Add to Album", "list-add-symbolic"),
-            ("remove-from-album", "Remove from Album", "list-remove-symbolic"),
-            ("download", "Download", "folder-download-symbolic"),
-            ("trash", "Move to Trash", "user-trash-symbolic"),
+            ("favorite", to_translate("Favorite"), "verso-heart-symbolic"),
+            ("add-to-album", to_translate("Add to Album"), "list-add-symbolic"),
+            // Translators: The tooltip of a button in the bar at the foot of an album's page while photos are
+            // selected, and the item in their right-click menu, that take them out of the album (not the library).
+            ("remove-from-album", to_translate("Remove from Album"), "list-remove-symbolic"),
+            ("download", to_translate("Download"), "folder-download-symbolic"),
+            ("trash", to_translate("Move to Trash"), "user-trash-symbolic"),
         ],
         // A link's photos are the library's: taken out of the link, never trashed from it.
         Kind::Link { .. } => vec![
-            ("favorite", "Favorite", "verso-heart-symbolic"),
-            ("add-to-album", "Add to Album", "list-add-symbolic"),
-            ("remove-from-link", "Remove from Link", "list-remove-symbolic"),
-            ("download", "Download", "folder-download-symbolic"),
+            ("favorite", to_translate("Favorite"), "verso-heart-symbolic"),
+            ("add-to-album", to_translate("Add to Album"), "list-add-symbolic"),
+            // Translators: The tooltip of a button in the bar at the foot of a shared link's page while photos are
+            // selected, and the item in their right-click menu, that take them out of the public link.
+            ("remove-from-link", to_translate("Remove from Link"), "list-remove-symbolic"),
+            ("download", to_translate("Download"), "folder-download-symbolic"),
         ],
         _ => vec![
-            ("favorite", "Favorite", "verso-heart-symbolic"),
-            ("add-to-album", "Add to Album", "list-add-symbolic"),
-            ("archive", "Archive", "folder-symbolic"),
-            ("download", "Download", "folder-download-symbolic"),
-            ("trash", "Move to Trash", "user-trash-symbolic"),
+            ("favorite", to_translate("Favorite"), "verso-heart-symbolic"),
+            ("add-to-album", to_translate("Add to Album"), "list-add-symbolic"),
+            ("archive", to_translate("Archive"), "folder-symbolic"),
+            ("download", to_translate("Download"), "folder-download-symbolic"),
+            ("trash", to_translate("Move to Trash"), "user-trash-symbolic"),
         ],
     }
 }
@@ -186,19 +234,33 @@ fn context_menu(kind: &Kind) -> gio::Menu {
     // No Info here, as on the Mac: the viewer's Info button and Ctrl+I open it.
     let mut looking = vec![(tr("Open"), "open")];
     if !matches!(kind, Kind::Library | Kind::Partner) {
+        // Translators: An item in the right-click menu of a photo on a page other than the Library (an album, a
+        // search), and in the viewer's menu and the slideshow's buttons, that shows the photo where it is among all
+        // the library's photos (the All Photos view).
         looking.push((tr("Show in All Photos"), "show-in-library"));
     }
     section(&looking);
+    // Translators: An item in the right-click menu of photos (and of the Export submenu in it) that downloads their
+    // original files to a folder the user picks.
+    let download_originals = tr("Download Originals…");
+    // Translators: An item in the right-click menu of photos (and of the Export submenu in it) that downloads them
+    // as one ZIP archive.
+    let download_zip = tr("Download as ZIP…");
     if *kind == Kind::Partner {
         let links = gio::Menu::new();
         links.append_item(&submenu(tr("Show In"), &[(tr("Immich"), "open-in-immich")]));
         links.append(Some(tr("Copy Immich Link")), Some("selection.copy-link"));
         menu.append_section(None, &links);
-        section(&[(tr("Download Originals…"), "download"), (tr("Download as ZIP…"), "zip")]);
+        section(&[(download_originals, "download"), (download_zip, "zip")]);
         return menu;
     }
     if *kind == Kind::Trash {
-        section(&[(tr("Restore"), "restore"), (tr("Delete Forever…"), "delete-forever")]);
+        section(&[
+            (tr("Restore"), "restore"),
+            // Translators: An item in the right-click menu of photos in Recently Deleted, and in the viewer's menu
+            // there, that asks before deleting them from Immich for good.
+            (tr("Delete Forever…"), "delete-forever"),
+        ]);
         return menu;
     }
     let links = gio::Menu::new();
@@ -208,15 +270,26 @@ fn context_menu(kind: &Kind) -> gio::Menu {
     }
     let locked = *kind == Kind::Locked;
     if !locked {
-        let mut albums = vec![(tr("Add to Album…"), "add-to-album"), (tr("New Album with Selection…"), "new-album")];
+        let mut albums = vec![
+            // Translators: An item in the right-click menu of photos, and in the viewer's menu, that asks for an
+            // album and adds the photos to it.
+            (tr("Add to Album…"), "add-to-album"),
+            // Translators: An item in the right-click menu of photos that makes a new album holding the photos
+            // selected, after asking for its name.
+            (tr("New Album with Selection…"), "new-album"),
+        ];
         if matches!(kind, Kind::Album { .. }) {
             albums.push((tr("Remove from Album"), "remove-from-album"));
+            // Translators: An item in the right-click menu of a photo on an album's page that makes it the photo on
+            // the album's card.
             albums.push((tr("Use as Album Cover"), "cover"));
         }
         if matches!(kind, Kind::Link { .. }) {
             albums.push((tr("Remove from Link"), "remove-from-link"));
         }
         if matches!(kind, Kind::Folder { .. }) {
+            // Translators: An item in the right-click menu of a photo on a folder's page that makes it the photo on
+            // the folder's card.
             albums.push((tr("Use as Folder Cover"), "folder-cover"));
         }
         section(&albums);
@@ -225,34 +298,81 @@ fn context_menu(kind: &Kind) -> gio::Menu {
     // One item, ticked when every photo selected is a favorite, as the bar's heart (`favorited`).
     sharing.append(Some(tr("Favorite")), Some("selection.favorited"));
     if !locked {
-        sharing.append_item(&submenu(tr("Share"), &[(tr("Create Public Link…"), "share-link"), (tr("Add to Public Link…"), "add-to-link")]));
+        let share_items = [
+            // Translators: An item in the Share submenu of photos' right-click menu that makes a new public link to
+            // the photos, which anyone with the link can open.
+            (tr("Create Public Link…"), "share-link"),
+            // Translators: An item in the Share submenu of photos' right-click menu that adds the photos to a public
+            // link made before, after asking which.
+            (tr("Add to Public Link…"), "add-to-link"),
+        ];
+        sharing.append_item(&submenu(
+            // Translators: A submenu in the right-click menu of photos, holding ways to share them by public link.
+            // A verb.
+            tr("Share"),
+            &share_items,
+        ));
     }
+    // Translators: An item in the right-click menu of two or more photos that stacks them: they show as one photo,
+    // the first on top, as in Immich.
     sharing.append(Some(tr("Stack Together")), Some("selection.stack"));
     // A stack's cover, alone selected: its photos, or each photo on its own again, as the Mac's Browse Stack.
-    for (label, action) in [(tr("Open Stack"), "open-stack"), (tr("Unstack"), "unstack")] {
+    let stack_items = [
+        // Translators: An item in the right-click menu of a stack's photo (the one that shows for the stack) that
+        // shows every photo in the stack.
+        (tr("Open Stack"), "open-stack"),
+        // Translators: An item in the right-click menu of a stack's photo, and in a stack's page's menu, that ends
+        // the stack, so each of its photos shows on its own again.
+        (tr("Unstack"), "unstack"),
+    ];
+    for (label, action) in stack_items {
         let item = gio::MenuItem::new(Some(label), Some(&format!("selection.{action}")));
         item.set_attribute_value("hidden-when", Some(&"action-disabled".to_variant()));
         sharing.append_item(&item);
     }
     menu.append_section(None, &sharing);
     section(&[
+        // Translators: An item in the right-click menu of photos that opens a dialog to change or shift when they
+        // were taken.
         (tr("Adjust Date and Time…"), "date"),
+        // Translators: An item in the right-click menu of photos that opens a map to set where they were taken.
         (tr("Set the Place…"), "place"),
+        // Translators: An item in the right-click menu of photos, and in the viewer's menu, that turns them a
+        // quarter turn to the left (counterclockwise).
         (tr("Rotate Left"), "rotate-left"),
+        // Translators: An item in the right-click menu of photos, and in the viewer's menu, that turns them a
+        // quarter turn to the right (clockwise).
         (tr("Rotate Right"), "rotate-right"),
+        // Translators: An item in the right-click menu of a photo, and in the viewer's menu, that opens the photo to
+        // cut it to a smaller frame.
         (tr("Crop…"), "crop"),
     ]);
     let keeping = gio::Menu::new();
     if !locked {
-        keeping.append_item(&submenu(tr("Tags"), &[(tr("Add Tag…"), "add-tag"), (tr("Remove Tag…"), "remove-tag")]));
+        let tag_items = [
+            // Translators: An item in the Tags submenu of photos' right-click menu that asks for a tag and puts it on
+            // the photos.
+            (tr("Add Tag…"), "add-tag"),
+            // Translators: An item in the Tags submenu of photos' right-click menu that asks for a tag and takes it
+            // off the photos.
+            (tr("Remove Tag…"), "remove-tag"),
+        ];
+        keeping.append_item(&submenu(tr("Tags"), &tag_items));
+        // Translators: An item in the right-click menu of photos that asks before moving them to the Locked Folder,
+        // which hides them behind a PIN code.
         keeping.append(Some(tr("Move to the Locked Folder…")), Some("selection.lock"));
     }
-    keeping.append_item(&submenu(tr("Export"), &[(tr("Download Originals…"), "download"), (tr("Download as ZIP…"), "zip")]));
+    // Translators: A submenu in the right-click menu of photos, holding the ways to download them. A verb.
+    let export = tr("Export");
+    keeping.append_item(&submenu(export, &[(download_originals, "download"), (download_zip, "zip")]));
     menu.append_section(None, &keeping);
+    // Translators: The last item in the right-click menu of photos, which asks before
+    // moving them to Recently Deleted.
+    let trash = tr("Move to Trash…");
     let last = match kind {
-        Kind::Locked => vec![(tr("Move Out of the Locked Folder"), "unlock"), (tr("Move to Trash…"), "trash")],
-        Kind::Archive => vec![(tr("Unarchive"), "unarchive"), (tr("Move to Trash…"), "trash")],
-        _ => vec![(tr("Archive"), "archive"), (tr("Move to Trash…"), "trash")],
+        Kind::Locked => vec![(tr("Move Out of the Locked Folder"), "unlock"), (trash, "trash")],
+        Kind::Archive => vec![(tr("Unarchive"), "unarchive"), (trash, "trash")],
+        _ => vec![(tr("Archive"), "archive"), (trash, "trash")],
     };
     section(&last);
     menu
@@ -285,26 +405,88 @@ fn view_options_menu(page: Option<GridPage>, arrangement: &Arrangement, newest_e
     };
     if let Some(page) = page {
         if page.offers_favorites() {
-            section(tr("Show"), "show", &[(tr("All Items"), Show::All.code()), (tr("Favorites"), Show::Favorites.code())]);
+            section(
+                // Translators: A heading in a page's View Options menu (a photo grid, Shared Links) and in the menu of
+                // an album section's heading in the sidebar, over the choice of what shows: everything, or only some
+                // (favorites, say; or how many albums). A verb.
+                tr("Show"),
+                "show",
+                &[
+                    // Translators: An item under Show in a photo grid's View Options menu: every photo and video, not
+                    // only the favorites.
+                    (tr("All Items"), Show::All.code()),
+                    (tr("Favorites"), Show::Favorites.code()),
+                ],
+            );
         }
         if page.offers_media_type() {
-            section(tr("Media Type"), "media", &[(tr("Photos and Videos"), MediaType::All.code()), (tr("Photos"), MediaType::Photos.code()), (tr("Videos"), MediaType::Videos.code())]);
+            section(
+                // Translators: A heading in a photo grid's View Options menu, and a search filter's title, over the
+                // choice of photos, videos or both.
+                tr("Media Type"),
+                "media",
+                &[
+                    // Translators: An item under Media Type in a photo grid's View Options menu: both kinds shown.
+                    (tr("Photos and Videos"), MediaType::All.code()),
+                    (tr("Photos"), MediaType::Photos.code()),
+                    // Translators: Videos: an item under Media Type in a photo grid's View Options menu and a search
+                    // filter, and the title of the sidebar's page of the library's videos.
+                    (tr("Videos"), MediaType::Videos.code()),
+                ],
+            );
         }
         if page.offers_sort_by() && arrangement.media_type == MediaType::All {
-            section(tr("Sort By"), "sort-by", &[(tr("Date Taken"), SortBy::DateTaken.code()), (tr("Date Added"), SortBy::DateAdded.code())]);
+            section(
+                // Translators: A heading in a page's View Options menu (a photo grid, Albums, Duplicates) and in the
+                // menu of an album section's heading in the sidebar, over the choice of what the items are sorted by.
+                tr("Sort By"),
+                "sort-by",
+                &[
+                    // Translators: An item under Sort By in a photo grid's View Options menu: photos sorted by when
+                    // they were taken; also the title of a search's group of filters by that date.
+                    (tr("Date Taken"), SortBy::DateTaken.code()),
+                    // Translators: An item under Sort By in a photo grid's View Options menu: photos sorted by when
+                    // they were added to Immich.
+                    (tr("Date Added"), SortBy::DateAdded.code()),
+                ],
+            );
         }
         if page.offers_order() && !newest_end {
-            section(tr("Order"), "order", &[(tr("Newest First"), Order::NewestFirst.code()), (tr("Oldest First"), Order::OldestFirst.code())]);
+            section(
+                tr("Order"),
+                "order",
+                &[
+                    // Translators: An item under Order in a page's View Options menu (a photo grid, an album, a
+                    // search): the newest photos first.
+                    (tr("Newest First"), Order::NewestFirst.code()),
+                    // Translators: An item under Order in a page's View Options menu (a photo grid, an album, a
+                    // search): the oldest photos first.
+                    (tr("Oldest First"), Order::OldestFirst.code()),
+                ],
+            );
         }
     }
     // Every page that opens at its newest photos alike, as one setting of the window's (`win.newest-end`).
     if newest_end {
         let part = gio::Menu::new();
-        part.append(Some(tr("Newest at the Bottom")), Some(&format!("win.newest-end::{}", NewestEnd::Bottom.code())));
-        part.append(Some(tr("Newest at the Top")), Some(&format!("win.newest-end::{}", NewestEnd::Top.code())));
+        part.append(
+            // Translators: An item under Newest Photos in a photo grid's View Options menu: the grid opens at the
+            // bottom, with the newest photos last, as in Photos.
+            Some(tr("Newest at the Bottom")),
+            Some(&format!("win.newest-end::{}", NewestEnd::Bottom.code())),
+        );
+        part.append(
+            // Translators: An item under Newest Photos in a photo grid's View Options menu: the grid opens at the
+            // top, with the newest photos first.
+            Some(tr("Newest at the Top")),
+            Some(&format!("win.newest-end::{}", NewestEnd::Top.code())),
+        );
+        // Translators: A heading in a photo grid's View Options menu, over where the newest photos are: at the top or
+        // at the bottom.
         menu.append_section(Some(tr("Newest Photos")), &part);
     }
     let headings = gio::Menu::new();
+    // Translators: A check item in a photo grid's View Options menu that shows a heading over each month's photos.
     headings.append(Some(tr("Month Headings")), Some("win.month-headings"));
     menu.append_section(None, &headings);
     menu
@@ -325,6 +507,8 @@ pub fn grid_page(window: &Window, spec: Spec) -> (adw::NavigationPage, Option<Gr
         grid.follow_newest_end(source_oldest_first);
     }
     if arrangement.get().is_filtered() {
+        // Translators: The heading a photo grid shows in place of its photos when none match its View Options (only
+        // favorites, only videos).
         grid.set_empty_title(tr("No Matching Photos"));
     }
     if let Some(child) = &spec.empty_child {
@@ -335,12 +519,20 @@ pub fn grid_page(window: &Window, spec: Spec) -> (adw::NavigationPage, Option<Gr
     // The Library's subtitle, where its header's middle holds Years, Months and All Photos: after the thumbnails' sizes.
     let library_line = gtk::Label::builder().ellipsize(gtk::pango::EllipsizeMode::End).margin_start(6).css_classes(["dim-label", "numeric"]).visible(false).build();
 
-    let select_button = gtk::ToggleButton::builder().icon_name("selection-mode-symbolic").tooltip_text(tr("Select")).build();
+    let select_button = gtk::ToggleButton::builder()
+        .icon_name("selection-mode-symbolic")
+        // Translators: The tooltip of the button in a photo grid's header that starts (or ends) selecting photos. A
+        // verb.
+        .tooltip_text(tr("Select"))
+        .build();
     let view_menu = gio::Menu::new();
     // The photos shown: selecting them all and reading them again, the same on every page; the view (size, squares,
     // the Date Scroller, Info) is the toolbar's buttons. Then what is the page's own.
     let photos = gio::Menu::new();
+    // Translators: An item in the More menu of a photo grid's header that selects every photo on the page.
     photos.append(Some(tr("Select All")), Some("win.select-all"));
+    // Translators: An item in the More menu of a photo grid's header, and the tooltip of a page's reload button
+    // (Shared Links), that reads the page's photos from the server again.
     photos.append(Some(tr("Refresh")), Some("win.refresh"));
     view_menu.append_section(None, &photos);
     if let Some(menu) = &spec.menu {
@@ -350,10 +542,19 @@ pub fn grid_page(window: &Window, spec: Spec) -> (adw::NavigationPage, Option<Gr
     let offers_similar = matches!(spec.page, Some(GridPage::Library | GridPage::Favorites | GridPage::Archive | GridPage::Person | GridPage::LargeFiles));
     if offers_similar {
         let utilities = gio::Menu::new();
+        // Translators: An item in the More menu of a photo grid's header that finds photos that look alike (by
+        // Immich's machine learning) among the page's photos.
         utilities.append(Some(tr("Find Similar Photos…")), Some("page.similar"));
         view_menu.append_section(None, &utilities);
     }
-    let menu_button = gtk::MenuButton::builder().icon_name("view-more-symbolic").tooltip_text(tr("More")).menu_model(&view_menu).visible(view_menu.n_items() > 0).build();
+    let menu_button = gtk::MenuButton::builder()
+        .icon_name("view-more-symbolic")
+        // Translators: The tooltip of the three-dot button in a photo grid's header, and in the viewer's, that opens
+        // a menu of more actions.
+        .tooltip_text(tr("More"))
+        .menu_model(&view_menu)
+        .visible(view_menu.n_items() > 0)
+        .build();
     header.pack_end(&menu_button);
     for button in &spec.buttons {
         header.pack_end(button);
@@ -369,13 +570,36 @@ pub fn grid_page(window: &Window, spec: Spec) -> (adw::NavigationPage, Option<Gr
     header.pack_end(&select_button);
     // The Date Scroller and square thumbnails, shown or not on every grid, as the Mac gallery's toolbar toggles: the
     // window's switches (`win.date-scroller`, `win.squares`), so the main menu's checks follow.
-    let scroller = gtk::ToggleButton::builder().icon_name("verso-date-scroller-symbolic").tooltip_text(tr("Date Scroller")).action_name("win.date-scroller").visible(false).build();
+    let scroller = gtk::ToggleButton::builder()
+        .icon_name("verso-date-scroller-symbolic")
+        // Translators: The tooltip of a toggle button in a photo grid's header that shows or hides the date scroller,
+        // the strip of years along the grid's edge to drag through the photos by date.
+        .tooltip_text(tr("Date Scroller"))
+        .action_name("win.date-scroller")
+        .visible(false)
+        .build();
     header.pack_end(&scroller);
-    let squares = gtk::ToggleButton::builder().icon_name("verso-aspect-ratio-symbolic").tooltip_text(tr("Square Photos")).action_name("win.squares").build();
+    let squares = gtk::ToggleButton::builder()
+        .icon_name("verso-aspect-ratio-symbolic")
+        // Translators: The tooltip of a toggle button in a photo grid's header that shows the thumbnails cut to
+        // squares, rather than in their own shape.
+        .tooltip_text(tr("Square Photos"))
+        .action_name("win.squares")
+        .build();
     header.pack_end(&squares);
     // Smaller and bigger thumbnails, every grid alike, as one pair as on the Mac, at the start of the toolbar.
-    let zoom_out = gtk::Button::builder().icon_name("list-remove-symbolic").tooltip_text(tr("Smaller Thumbnails")).action_name("win.zoom-out").build();
-    let zoom_in = gtk::Button::builder().icon_name("list-add-symbolic").tooltip_text(tr("Bigger Thumbnails")).action_name("win.zoom-in").build();
+    let zoom_out = gtk::Button::builder()
+        .icon_name("list-remove-symbolic")
+        // Translators: The tooltip of the minus button in a photo grid's header, which makes the thumbnails smaller.
+        .tooltip_text(tr("Smaller Thumbnails"))
+        .action_name("win.zoom-out")
+        .build();
+    let zoom_in = gtk::Button::builder()
+        .icon_name("list-add-symbolic")
+        // Translators: The tooltip of the plus button in a photo grid's header, which makes the thumbnails bigger.
+        .tooltip_text(tr("Bigger Thumbnails"))
+        .action_name("win.zoom-in")
+        .build();
     let zoom = gtk::Box::builder().css_classes(["linked"]).valign(gtk::Align::Center).build();
     zoom.append(&zoom_out);
     zoom.append(&zoom_in);
@@ -409,7 +633,12 @@ pub fn grid_page(window: &Window, spec: Spec) -> (adw::NavigationPage, Option<Gr
     let info = crate::info::InfoPanel::new(window);
     let split = adw::OverlaySplitView::builder().sidebar_position(gtk::PackType::End).sidebar(info.widget()).min_sidebar_width(260.0).max_sidebar_width(420.0).build();
     split.set_show_sidebar(settings::shared().get("grid.showInfo").as_deref() == Some("true"));
-    let info_button = gtk::ToggleButton::builder().icon_name("help-about-symbolic").tooltip_text(tr("Info")).build();
+    let info_button = gtk::ToggleButton::builder()
+        .icon_name("help-about-symbolic")
+        // Translators: The tooltip of the button in a photo grid's header, and in the viewer's, that shows or hides
+        // the panel of the photo's details (date, place, camera). Short for information.
+        .tooltip_text(tr("Info"))
+        .build();
     split.bind_property("show-sidebar", &info_button, "active").bidirectional().sync_create().build();
     let (weak_grid, shown_info) = (grid.downgrade(), info.clone());
     split.connect_show_sidebar_notify(move |split| {
@@ -433,7 +662,17 @@ pub fn grid_page(window: &Window, spec: Spec) -> (adw::NavigationPage, Option<Gr
             content.set_visible_child_name("all");
             split.set_content(Some(&content));
             let toggles = adw::ToggleGroup::new();
-            for (name, label) in [("years", tr("Years")), ("months", tr("Months")), ("all", tr("All Photos"))] {
+            let views = [
+                // Translators: A part of the switch in the middle of the Library's header: the photos summed up by
+                // year. Also the title of a row in the Adjust Date and Time dialog, of how many years to shift by.
+                ("years", tr("Years")),
+                // Translators: A part of the switch in the middle of the Library's header: the photos summed up by
+                // month. Also the title of a row in the Adjust Date and Time dialog, of how many months to shift by.
+                ("months", tr("Months")),
+                // Translators: A part of the switch in the middle of the Library's header: every photo in a grid.
+                ("all", tr("All Photos")),
+            ];
+            for (name, label) in views {
                 toggles.add(adw::Toggle::builder().name(name).label(label).build());
             }
             toggles.set_active_name(Some("all"));
@@ -653,9 +892,10 @@ pub fn grid_page(window: &Window, spec: Spec) -> (adw::NavigationPage, Option<Gr
         }
         if let Some(label) = weak_label.upgrade() {
             label.set_label(&match count {
+                // Translators: The label at the start of the bar at the foot of a photo grid in selection mode, while
+                // nothing is selected yet.
                 0 => tr("Select Items").to_owned(),
-                1 => tr("1 Selected").to_owned(),
-                count => tr("{count} Selected").replace("{count}", &count.to_string()),
+                count => selected_count(count),
             });
         }
         if let Some(button) = weak_button.upgrade() {
@@ -665,7 +905,7 @@ pub fn grid_page(window: &Window, spec: Spec) -> (adw::NavigationPage, Option<Gr
         }
         if let Some(title) = weak_title.upgrade() {
             if shown.selecting() {
-                title.set_title(&tr("{count} Selected").replace("{count}", &count.to_string()));
+                title.set_title(&selected_count(count));
             } else {
                 title.set_title(&total_title);
             }
@@ -786,6 +1026,13 @@ pub fn grid_page(window: &Window, spec: Spec) -> (adw::NavigationPage, Option<Gr
     (page, Some(grid))
 }
 
+/// How many photos are selected, as the selection's bar and the page's title say it.
+fn selected_count(count: usize) -> String {
+    // Translators: How many photos are selected, at the start of the bar at the foot of a photo grid in selection
+    // mode and as the page's title. {count} is the number (3).
+    tr_n("{count} Selected", "{count} Selected", count as u64).replace("{count}", &count.to_string())
+}
+
 /// Do a selection action on the grid's selected photos.
 pub fn act(window: &Window, grid: &Grid, kind: &Kind, action: &str) {
     let ids = grid.selected_ids();
@@ -811,7 +1058,6 @@ pub fn act(window: &Window, grid: &Grid, kind: &Kind, action: &str) {
             }
         }
     };
-    let items = |count: usize| verso_desktop::text::items(count as u64);
     if action == "info" {
         let _ = WidgetExt::activate_action(grid.widget(), "page.toggle-info", None);
         return;
@@ -838,24 +1084,55 @@ pub fn act(window: &Window, grid: &Grid, kind: &Kind, action: &str) {
         }
         "archive" | "unarchive" => {
             let archived = action == "archive";
-            let message = if archived { tr("Archived {items}") } else { tr("Unarchived {items}") }.replace("{items}", &items(count));
+            let message = if archived {
+                // Translators: A toast after photos were moved to the Archive. {count} is how many.
+                tr_n("Archived {count} item", "Archived {count} items", count as u64)
+            } else {
+                // Translators: A toast after photos were brought back from the Archive. {count} is how many.
+                tr_n("Unarchived {count} item", "Unarchived {count} items", count as u64)
+            }
+            .replace("{count}", &count.to_string());
             let removed = ids.clone();
             crate::tasks::run(async move { actions::set_archived(&client, ids, archived).await.map(|()| message) }, move |outcome| done(outcome, removed));
         }
         "lock" | "unlock" => {
             let locked = action == "lock";
             if session.connection.with_api_key {
+                // Translators: A toast when photos are to be moved in or out of the Locked Folder while Verso is
+                // signed in with an API key, which Immich does not let open the Locked Folder.
                 return window.toast(tr("The Locked Folder needs a sign-in with a password or single sign-on."));
             }
-            let message = if locked { tr("Moved {items} to the Locked Folder") } else { tr("Moved {items} out of the Locked Folder") }.replace("{items}", &items(count));
+            let message = if locked {
+                // Translators: A toast after photos were moved to the Locked Folder. {count} is how many.
+                tr_n("Moved {count} item to the Locked Folder", "Moved {count} items to the Locked Folder", count as u64)
+            } else {
+                // Translators: A toast after photos were moved out of the Locked Folder, back to the library. {count}
+                // is how many.
+                tr_n("Moved {count} item out of the Locked Folder", "Moved {count} items out of the Locked Folder", count as u64)
+            }
+            .replace("{count}", &count.to_string());
             let run = move || {
                 let (client, ids, done, message) = (client.clone(), ids.clone(), done.clone(), message.clone());
                 let removed = ids.clone();
                 crate::tasks::run(async move { actions::set_locked(&client, ids, locked).await.map(|()| message) }, move |outcome| done(outcome, removed));
             };
             if locked {
-                let heading = if count == 1 { tr("Move to the Locked Folder?").to_owned() } else { tr("Move {items} to the Locked Folder?").replace("{items}", &items(count)) };
+                let heading = if count == 1 {
+                    // Translators: The heading of the dialog that asks before one photo is moved to the Locked Folder
+                    // (from a grid, or from the viewer).
+                    tr("Move to the Locked Folder?").to_owned()
+                } else {
+                    // Translators: The heading of the dialog that asks before photos are moved to the Locked Folder.
+                    // {count} is how many.
+                    tr_n("Move {count} item to the Locked Folder?", "Move {count} items to the Locked Folder?", count as u64)
+                        .replace("{count}", &count.to_string())
+                };
+                // Translators: The text of the dialog that asks before photos are moved to the Locked Folder, under
+                // its heading.
                 let body = tr("They leave the library, albums and searches, and show only in the Locked Folder, opened with your PIN code.");
+                // Translators: The button of the dialog that asks before photos are moved to the Locked Folder, and
+                // the tooltip of the menu button on a row of the sidebar while it is edited, which moves the row. A
+                // verb.
                 dialogs::confirm(window, &heading, body, tr("Move"), false, run);
             } else {
                 run();
@@ -865,21 +1142,49 @@ pub fn act(window: &Window, grid: &Grid, kind: &Kind, action: &str) {
             let (heading, body) = if count == 1 {
                 // Name the photo, by when it was taken: the one selected may be off screen.
                 let taken = grid.selected_tiles().first().map(|tile| verso_desktop::text::taken(tile.taken)).unwrap_or_default();
-                (tr("Move to Trash?").to_owned(), tr("The photo taken {date} goes to Recently Deleted, where it can be restored until the trash is emptied.").replace("{date}", &taken))
+                (
+                    // Translators: The heading of the dialog that asks before one photo is moved to the trash (from a
+                    // grid, or from the viewer).
+                    tr("Move to Trash?").to_owned(),
+                    // Translators: The text of the dialog that asks before one photo is moved to the trash. {date} is
+                    // when it was taken, as "17 November 2018 13:04".
+                    tr("The photo taken {date} goes to Recently Deleted, where it can be restored until the trash is emptied.")
+                        .replace("{date}", &taken),
+                )
             } else {
-                (tr("Move {items} to Trash?").replace("{items}", &items(count)), tr("They go to Recently Deleted, where they can be restored until the trash is emptied.").to_owned())
+                (
+                    // Translators: The heading of the dialog that asks before photos are moved to the trash. {count}
+                    // is how many.
+                    tr_n("Move {count} item to Trash?", "Move {count} items to Trash?", count as u64).replace("{count}", &count.to_string()),
+                    // Translators: The text of the dialog that asks before several photos are moved to the trash.
+                    tr("They go to Recently Deleted, where they can be restored until the trash is emptied.").to_owned(),
+                )
             };
             dialogs::confirm(window, &heading, &body, tr("Move to Trash"), true, move || {
                 let (client, ids, done) = (client.clone(), ids.clone(), done.clone());
-                let message = tr("Moved {items} to the trash").replace("{items}", &items(count));
+                // Translators: A toast after photos were moved to the trash (Recently Deleted). {count} is how many.
+                let message = tr_n("Moved {count} item to the trash", "Moved {count} items to the trash", count as u64)
+                    .replace("{count}", &count.to_string());
                 let removed = ids.clone();
                 crate::tasks::run(async move { actions::trash(&client, ids).await.map(|()| message) }, move |outcome| done(outcome, removed));
             });
         }
         "delete-forever" => {
-            let heading = if count == 1 { tr("Delete Forever?").to_owned() } else { tr("Delete {items} Forever?").replace("{items}", &items(count)) };
+            let heading = if count == 1 {
+                // Translators: The heading of the dialog that asks before one photo in Recently Deleted is deleted
+                // from Immich for good (from a grid, or from the viewer).
+                tr("Delete Forever?").to_owned()
+            } else {
+                // Translators: The heading of the dialog that asks before photos in Recently Deleted are deleted from
+                // Immich for good. {count} is how many.
+                tr_n("Delete {count} item Forever?", "Delete {count} items Forever?", count as u64).replace("{count}", &count.to_string())
+            };
             let body = match grid.selected_tiles().first().filter(|_| count == 1) {
-                Some(tile) => tr("The photo taken {date} is deleted from Immich for good. This cannot be undone.").replace("{date}", &verso_desktop::text::taken(tile.taken)),
+                // Translators: The text of the dialog that asks before one photo is deleted for good. {date} is when it
+                // was taken, as "17 November 2018 13:04".
+                Some(tile) => tr("The photo taken {date} is deleted from Immich for good. This cannot be undone.")
+                    .replace("{date}", &verso_desktop::text::taken(tile.taken)),
+                // Translators: The text of the dialog that asks before several photos are deleted for good.
                 None => tr("This deletes them from Immich for good, and cannot be undone.").to_owned(),
             };
             dialogs::confirm(window, &heading, &body, tr("Delete Forever"), true, move || {
@@ -891,20 +1196,30 @@ pub fn act(window: &Window, grid: &Grid, kind: &Kind, action: &str) {
         "restore" => {
             let removed = ids.clone();
             crate::tasks::run(
-                async move { actions::restore(&client, ids).await.map(|restored| tr("Restored {items}").replace("{items}", &items(restored as usize))) },
+                async move {
+                    actions::restore(&client, ids).await.map(|restored| {
+                        // Translators: A toast after photos were brought back out of the trash, one by one or all at
+                        // once (Restore All). {count} is how many.
+                        tr_n("Restored {count} item", "Restored {count} items", restored).replace("{count}", &restored.to_string())
+                    })
+                },
                 move |outcome| done(outcome, removed),
             );
         }
         "remove-from-album" => {
             let Some(album_id) = kind.album_id().map(str::to_owned) else { return };
             let removed = ids.clone();
-            let message = tr("Removed {items} from the album").replace("{items}", &items(count));
+            // Translators: A toast after photos were taken out of an album. {count} is how many.
+            let message = tr_n("Removed {count} item from the album", "Removed {count} items from the album", count as u64)
+                .replace("{count}", &count.to_string());
             crate::tasks::run(async move { actions::remove_from_album(&client, album_id, ids).await.map(|()| message) }, move |outcome| done(outcome, removed));
         }
         "remove-from-link" => {
             let Some(link_id) = kind.link_id().map(str::to_owned) else { return };
             let removed = ids.clone();
-            let message = tr("Removed {items} from the link").replace("{items}", &items(count));
+            // Translators: A toast after photos were taken out of a public shared link. {count} is how many.
+            let message = tr_n("Removed {count} item from the link", "Removed {count} items from the link", count as u64)
+                .replace("{count}", &count.to_string());
             crate::tasks::run(
                 async move { client.remove_assets_from_shared_link(&link_id, &ids).await.map(|_| message).map_err(|error| verso_desktop::errors::said(&error)) },
                 move |outcome| done(outcome, removed),
@@ -916,6 +1231,7 @@ pub fn act(window: &Window, grid: &Grid, kind: &Kind, action: &str) {
             let weak_window = window.downgrade();
             crate::tasks::run(async move { actions::set_album_cover(&client, album_id, asset_id).await }, move |outcome| {
                 if let Some(window) = weak_window.upgrade() {
+                    // Translators: A toast after a photo was made the cover of its album (the photo on its card).
                     window.toast(&outcome.map(|()| tr("Album cover changed").to_owned()).unwrap_or_else(|message| message));
                     window.refresh_albums();
                 }
@@ -924,17 +1240,20 @@ pub fn act(window: &Window, grid: &Grid, kind: &Kind, action: &str) {
         "folder-cover" => {
             let Some(path) = kind.folder_path() else { return };
             session.folders.set_cover(path, Some(&ids[0]));
+            // Translators: A toast after a photo was made the cover of its folder (the photo on its card).
             window.toast(tr("Folder cover changed"));
         }
         "add-to-album" => add_to_album(window, ids, Some(grid.clone())),
         "stack" => {
             if count < 2 {
+                // Translators: A toast when Stack Together is chosen with only one photo selected.
                 return window.toast(tr("Select two or more photos to stack them"));
             }
             // The first in the grid's order heads the stack, as Immich makes the first id given the primary.
             // Only the Library shows a stack as one photo; elsewhere (an album, say) every photo stays where it is.
             let removed: Vec<String> = if *kind == Kind::Library { ids.iter().skip(1).cloned().collect() } else { Vec::new() };
-            let message = tr("Stacked {items}").replace("{items}", &items(count));
+            // Translators: A toast after photos were stacked together. {count} is how many.
+            let message = tr_n("Stacked {count} item", "Stacked {count} items", count as u64).replace("{count}", &count.to_string());
             let shown = grid.clone();
             crate::tasks::run(async move { client.create_stack(&ids).await.map_err(|error| verso_desktop::errors::said(&error)) }, move |outcome| {
                 // The photo that heads the stack knows it at once: its badge shows, and the viewer offers its photos.
@@ -958,6 +1277,7 @@ pub fn act(window: &Window, grid: &Grid, kind: &Kind, action: &str) {
                 let Some(window) = weak_window.upgrade() else { return };
                 match outcome {
                     Ok(()) => {
+                        // Translators: A toast after a stack was ended (Unstack).
                         window.toast(tr("Unstacked: each photo shows on its own again"));
                         shown.update(std::slice::from_ref(&cover), |tile| tile.stack = None);
                         shown.reread_month_of(&cover);
@@ -1009,9 +1329,15 @@ pub fn add_to_album(window: &Window, ids: Vec<String>, grid: Option<Grid>) {
                 match outcome {
                     Ok((name, added)) => {
                         let message = if added == 0 {
+                            // Translators: A toast after Add to Album, when every photo chosen was in the album
+                            // already. {album} is the album's name. Keep the quotation marks your language uses.
                             tr("Already in “{album}”").replace("{album}", &name)
                         } else {
-                            tr("Added {items} to “{album}”").replace("{items}", &verso_desktop::text::items(added as u64)).replace("{album}", &name)
+                            // Translators: A toast after photos were added to an album. {count} is how many,
+                            // {album} the album's name. Keep the quotation marks your language uses.
+                            tr_n("Added {count} item to “{album}”", "Added {count} items to “{album}”", added as u64)
+                                .replace("{count}", &added.to_string())
+                                .replace("{album}", &name)
                         };
                         window.toast(&message);
                         window.refresh_albums();

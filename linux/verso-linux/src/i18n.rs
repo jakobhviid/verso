@@ -18,6 +18,8 @@ pub const DOMAIN: &str = "verso";
 struct Catalog {
     texts: HashMap<String, Vec<String>>,
     plural: Option<Plural>,
+    /// The language it is, as its folder is named (`da`, `pt_BR`).
+    language: Option<String>,
 }
 
 fn catalog() -> &'static Catalog {
@@ -25,11 +27,108 @@ fn catalog() -> &'static Catalog {
     CATALOG.get_or_init(|| {
         let Some(directory) = locale_directory() else { return Catalog::default() };
         languages(&|name| std::env::var(name).ok())
-            .iter()
-            .find_map(|language| std::fs::read(directory.join(language).join("LC_MESSAGES").join(format!("{DOMAIN}.mo"))).ok())
-            .map(|bytes| read_mo(&bytes))
+            .into_iter()
+            .find_map(|language| {
+                let bytes = std::fs::read(directory.join(&language).join("LC_MESSAGES").join(format!("{DOMAIN}.mo"))).ok()?;
+                Some(Catalog { language: Some(language), ..read_mo(&bytes) })
+            })
             .unwrap_or_default()
     })
+}
+
+/// The language the texts are in, as its catalog is named (`da`, `zh_CN`); `None` for English, which has no catalog.
+/// Dates take the month's and the day's names in it (`verso_desktop::text`).
+pub fn language() -> Option<&'static str> {
+    catalog().language.as_deref()
+}
+
+/// The languages Verso can be set to (`app.language`), by their catalogs' names, each named in itself, as a list of
+/// languages names them so that a person who reads only that one finds it: never translated. The same as
+/// `po/i18n.py`'s `LANGUAGES`, and English.
+pub const LANGUAGE_NAMES: &[(&str, &str)] = &[
+    ("en", "English"),
+    ("ar", "العربية"),
+    ("bn", "বাংলা"),
+    ("da", "Dansk"),
+    ("de", "Deutsch"),
+    ("es", "Español"),
+    ("fr", "Français"),
+    ("hi", "हिन्दी"),
+    ("id", "Bahasa Indonesia"),
+    ("it", "Italiano"),
+    ("ja", "日本語"),
+    ("ko", "한국어"),
+    ("mr", "मराठी"),
+    ("pt", "Português (Brasil)"),
+    ("ru", "Русский"),
+    ("ta", "தமிழ்"),
+    ("te", "తెలుగు"),
+    ("tr", "Türkçe"),
+    ("ur", "اردو"),
+    ("vi", "Tiếng Việt"),
+    ("zh_CN", "简体中文"),
+];
+
+/// A language's own name ([`LANGUAGE_NAMES`]).
+pub fn language_name(language: &str) -> Option<&'static str> {
+    LANGUAGE_NAMES.iter().find(|(known, _)| *known == language).map(|(_, name)| *name)
+}
+
+/// Where the person's own `LANGUAGE` is kept while Verso's setting stands in for it, empty where it was not set, so a
+/// program Verso starts (the service, the window opened again) begins from the system's language, not the choice it
+/// inherited.
+const SYSTEM_LANGUAGE: &str = "VERSO_SYSTEM_LANGUAGE";
+
+/// Show Verso's texts in `chosen` (`app.language`: a language of [`LANGUAGE_NAMES`], or `system`) rather than in the
+/// system's language, by putting it first in `LANGUAGE`, which gettext, GTK and [`tr`] follow. Called first thing,
+/// before a text is looked up and before GTK starts, while the program runs on one thread.
+pub fn use_language(chosen: &str) {
+    if let Some(system) = std::env::var_os(SYSTEM_LANGUAGE) {
+        if system.is_empty() {
+            std::env::remove_var("LANGUAGE");
+        } else {
+            std::env::set_var("LANGUAGE", system);
+        }
+        std::env::remove_var(SYSTEM_LANGUAGE);
+    }
+    if language_name(chosen).is_none() {
+        return;
+    }
+    std::env::set_var(SYSTEM_LANGUAGE, std::env::var_os("LANGUAGE").unwrap_or_default());
+    std::env::set_var("LANGUAGE", chosen);
+}
+
+/// [`use_language`] with the language chosen in `config.toml` (`app.language`); the system's where it cannot be read.
+pub fn use_chosen_language(paths: &crate::paths::Paths) {
+    let chosen = std::fs::read_to_string(paths.config_file())
+        .ok()
+        .and_then(|text| verso_core::settings::Config::from_toml(&text).ok())
+        .map_or("system", |config| config.app_language);
+    use_language(chosen);
+}
+
+/// The system's language among those Verso can be set to, as the person's settings give it before Verso's own
+/// ([`use_language`]): what "System" stands for in Preferences. `None` when it is none of them (Verso is then in
+/// English).
+pub fn system_language() -> Option<&'static str> {
+    let kept = std::env::var(SYSTEM_LANGUAGE).ok();
+    let variable = |name: &str| match (&kept, name) {
+        (Some(kept), "LANGUAGE") => Some(kept.clone()),
+        _ => std::env::var(name).ok(),
+    };
+    known_language(&languages(&variable))
+}
+
+/// The first of `wanted` (gettext's list, `da_DK` then `da`) that Verso can be set to.
+fn known_language(wanted: &[String]) -> Option<&'static str> {
+    wanted.iter().find_map(|language| LANGUAGE_NAMES.iter().find(|(known, _)| known == language).map(|(known, _)| *known))
+}
+
+/// The languages offered (`verso-languages` beside the catalogs, which `po/i18n.py mo` writes): those with nearly
+/// every text translated, which Preferences lets a person choose.
+pub fn offered_languages() -> Vec<&'static str> {
+    let listed = locale_directory().and_then(|directory| std::fs::read_to_string(directory.join("verso-languages")).ok()).unwrap_or_default();
+    listed.lines().filter_map(|line| LANGUAGE_NAMES.iter().find(|(known, _)| *known == line.trim()).map(|(known, _)| *known)).collect()
 }
 
 /// A text in the user's language, or as it is when the language has no catalog or the catalog lacks the text.
@@ -307,6 +406,26 @@ mod tests {
         // LANGUAGE is ignored under the C locale, as gettext ignores it.
         assert!(languages(&environment(&[("LANG", "C.UTF-8"), ("LANGUAGE", "da")])).is_empty());
         assert!(languages(&environment(&[])).is_empty());
+    }
+
+    #[test]
+    fn the_systems_language_is_the_first_verso_can_be_set_to() {
+        let known = |pairs: &[(&str, &str)]| known_language(&languages(&environment(pairs)));
+        assert_eq!(known(&[("LANG", "da_DK.UTF-8")]), Some("da"));
+        assert_eq!(known(&[("LANG", "zh_CN.UTF-8")]), Some("zh_CN"));
+        assert_eq!(known(&[("LANG", "en_US.UTF-8")]), Some("en"));
+        assert_eq!(known(&[("LANG", "sv_SE.UTF-8"), ("LANGUAGE", "sv:de")]), Some("de"));
+        assert_eq!(known(&[("LANG", "sv_SE.UTF-8")]), None);
+    }
+
+    #[test]
+    fn every_catalog_has_a_name_in_its_own_language() {
+        let tool = std::fs::read_to_string(Path::new(env!("CARGO_MANIFEST_DIR")).join("../../po/i18n.py")).expect("po/i18n.py is read");
+        let start = tool.find("LANGUAGES = {").expect("po/i18n.py names its languages");
+        let table = &tool[start..start + tool[start..].find('}').expect("the table ends")];
+        let catalogs: Vec<&str> = table.split('"').skip(1).step_by(4).collect();
+        let named: Vec<&str> = LANGUAGE_NAMES.iter().map(|(language, _)| *language).filter(|language| *language != "en").collect();
+        assert_eq!(catalogs, named);
     }
 
     #[test]

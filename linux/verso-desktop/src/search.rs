@@ -13,6 +13,7 @@ use verso_core::smart_albums::{self, Refused, SmartAlbum};
 pub use verso_core::recent_searches::{Mode, Words};
 use crate::library::Source;
 use crate::settings::Settings;
+use verso_linux::i18n::{to_translate, tr_n};
 
 /// The results' order: as found (smart search's best first, otherwise newest first), or by date.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
@@ -82,17 +83,30 @@ impl Filters {
         add(Chip::Make, self.make.clone());
         add(Chip::Model, self.model.clone());
         add(Chip::Lens, self.lens.clone());
-        add(Chip::TakenAfter, self.taken_after.map(|date| text("From {date}").replace("{date}", &date.format("%Y-%m-%d").to_string())));
-        add(Chip::TakenBefore, self.taken_before.map(|date| text("Until {date}").replace("{date}", &date.format("%Y-%m-%d").to_string())));
+        add(Chip::TakenAfter, self.taken_after.map(|date| {
+            // Translators: A filter's chip above Search's results, and part of a smart album's summary on its card:
+            // only photos taken on or after a day. {date} is the day, as 2024-03-31.
+            text(to_translate("From {date}")).replace("{date}", &date.format("%Y-%m-%d").to_string())
+        }));
+        add(Chip::TakenBefore, self.taken_before.map(|date| {
+            // Translators: A filter's chip above Search's results, and part of a smart album's summary on its card:
+            // only photos taken on or before a day. {date} is the day, as 2024-03-31.
+            text(to_translate("Until {date}")).replace("{date}", &date.format("%Y-%m-%d").to_string())
+        }));
         add(Chip::MediaType, match self.media_type {
             MediaType::All => None,
-            MediaType::Photos => Some(text("Photos")),
-            MediaType::Videos => Some(text("Videos")),
+            MediaType::Photos => Some(text(to_translate("Photos"))),
+            MediaType::Videos => Some(text(to_translate("Videos"))),
         });
-        add(Chip::NotInAlbum, self.not_in_album.then(|| text("Not in an Album")));
-        add(Chip::Archived, self.archived.then(|| text("Archived")));
-        add(Chip::Favorites, self.favorites.then(|| text("Favorites")));
-        add(Chip::Rating, self.rating.map(|stars| text("{count} Stars").replace("{count}", &stars.to_string())));
+        add(Chip::NotInAlbum, self.not_in_album.then(|| text(to_translate("Not in an Album"))));
+        add(Chip::Archived, self.archived.then(|| text(to_translate("Archived"))));
+        add(Chip::Favorites, self.favorites.then(|| text(to_translate("Favorites"))));
+        // A count takes its language's plural form, which `text` cannot give, so it is looked up here.
+        add(Chip::Rating, self.rating.map(|stars| {
+            // Translators: How many stars a photo is rated: a choice of the Rating row in Search's filters, and the
+            // filter's chip above the results. {count} is from 1 to 5.
+            tr_n("{count} Star", "{count} Stars", u64::from(stars)).replace("{count}", &stars.to_string())
+        }));
         chips
     }
 

@@ -286,16 +286,27 @@ pub fn merge_person(window: &Window, id: String, name: String) {
         };
         let choices: Vec<(String, String)> = people.into_iter().filter(|person| person.id != id && !person.name.is_empty()).map(|person| (person.id, person.name)).collect();
         let (weak_window, merged) = (shown.downgrade(), id.clone());
-        crate::dialogs::choose_item(&shown, tr("Merge With"), tr("Search people"), choices, move |target, target_name| {
+        // Translators: The title of the dialog that picks the person to merge a person into, from a searchable list.
+        let title = tr("Merge With");
+        crate::dialogs::choose_item(&shown, title, tr("Search people"), choices, move |target, target_name| {
             let Some(window) = weak_window.upgrade() else { return };
-            let body = tr("“{from}” becomes part of “{into}”: their faces and photos join, and “{from}” goes.").replace("{from}", &name).replace("{into}", &target_name);
+            // Translators: The body of the dialog that asks before merging two people. {from} is the name of the person
+            // merged away, {into} the name of the person who stays, as "Anna" and "Anna B.".
+            let body = tr("“{from}” becomes part of “{into}”: their faces and photos join, and “{from}” goes.")
+                .replace("{from}", &name)
+                .replace("{into}", &target_name);
             let (weak_window, merged) = (window.downgrade(), merged.clone());
-            crate::dialogs::confirm(&window, tr("Merge the People?"), &body, tr("Merge"), true, move || {
+            // Translators: The heading of the dialog that asks before merging one person into another.
+            let heading = tr("Merge the People?");
+            // Translators: The button that merges the two people, in the dialog that asks first (a verb).
+            let yes = tr("Merge");
+            crate::dialogs::confirm(&window, heading, &body, yes, true, move || {
                 let Some(window) = weak_window.upgrade() else { return };
                 let Some(session) = window.session() else { return };
                 let (client, into, target, target_name, merged, shown) = (session.connection.client.clone(), target.clone(), target.clone(), target_name.clone(), merged.clone(), window.clone());
                 crate::tasks::run(async move { client.merge_people(&into, &[merged]).await.map_err(|error| verso_desktop::errors::said(&error)) }, move |outcome| match outcome {
                     Ok(_) => {
+                        // Translators: A toast after one person was merged into another.
                         shown.toast(tr("Merged"));
                         shown.select_section("people");
                         shown.open_person(&target, &target_name);
@@ -311,7 +322,11 @@ pub fn merge_person(window: &Window, id: String, name: String) {
 
 /// The Locked Folder: opened with the PIN code, which elevates the session for a while; Lock closes it again.
 pub fn locked_page(window: &Window) -> adw::NavigationPage {
+    // Translators: The name of Immich's Locked Folder, a place for private photos that opens with a PIN code: its entry
+    // in the sidebar, its page's title and heading.
     let status = adw::StatusPage::builder().icon_name("system-lock-screen-symbolic").title(tr("Locked Folder")).build();
+    // Translators: The button on the Locked Folder's page that asks for its PIN code and opens it. The underscore marks
+    // the letter that, with Alt, presses it.
     let unlock = gtk::Button::builder().label(tr("_Unlock…")).use_underline(true).halign(gtk::Align::Center).css_classes(["pill", "suggested-action"]).visible(false).build();
     status.set_child(Some(&unlock));
     let toolbar = adw::ToolbarView::new();
@@ -320,6 +335,8 @@ pub fn locked_page(window: &Window) -> adw::NavigationPage {
     let page = adw::NavigationPage::builder().title(tr("Locked Folder")).child(&toolbar).build();
     let Some(session) = window.session() else { return page };
     if session.connection.with_api_key {
+        // Translators: The text on the Locked Folder's page when Verso signed in with an API key, with which Immich does
+        // not open the Locked Folder.
         status.set_description(Some(tr("The Locked Folder opens only with a sign-in by password or single sign-on.")));
         return page;
     }
@@ -329,7 +346,10 @@ pub fn locked_page(window: &Window) -> adw::NavigationPage {
         let (Some(window), Some(status), Some(unlock)) = (weak_window.upgrade(), weak_status.upgrade(), weak_unlock.upgrade()) else { return };
         match outcome {
             Ok(auth) if !auth.pin_code => {
+                // Translators: The text on the Locked Folder's page before the account has a PIN code for it.
                 status.set_description(Some(tr("Its photos and videos stay out of the library, albums and searches. Set a PIN code to use it.")));
+                // Translators: The button on the Locked Folder's page that chooses its PIN code, the first time. The
+                // underscore marks the letter that, with Alt, presses it.
                 unlock.set_label(tr("_Set Up…"));
                 unlock.set_widget_name("set-up");
                 unlock.set_visible(true);
@@ -340,6 +360,7 @@ pub fn locked_page(window: &Window) -> adw::NavigationPage {
                 }
             }
             Ok(_) => {
+                // Translators: The text on the Locked Folder's page while it is locked, above the Unlock button.
                 status.set_description(Some(tr("Its photos and videos stay out of the library, albums and searches. Unlock it with your PIN code.")));
                 unlock.set_visible(true);
             }
@@ -385,7 +406,10 @@ pub fn locked_page(window: &Window) -> adw::NavigationPage {
                         show_locked_photos(&shown);
                     }
                 }
-                Err(_) => shown.toast(tr("That PIN code did not unlock the Locked Folder")),
+                Err(_) => {
+                    // Translators: A toast when the PIN code typed did not open the Locked Folder.
+                    shown.toast(tr("That PIN code did not unlock the Locked Folder"))
+                }
             });
         });
     });
@@ -407,8 +431,11 @@ fn lock_folder(window: &Window, ids: Vec<String>, then: impl FnOnce(Result<(), S
 
 /// The Locked Folder's photos, with Lock in the menu. Leaving the page locks it too.
 fn show_locked_photos(window: &Window) {
-    let mut spec = Spec::new(tr("Locked Folder"), Source::Timeline(TimelineScope::Locked), Kind::Locked).arranged(GridPage::Locked).empty(tr("The Locked Folder Is Empty"), "system-lock-screen-symbolic");
+    let title = tr("Locked Folder");
+    // Translators: The heading on the Locked Folder's page, once it is open, when nothing is in it.
+    let mut spec = Spec::new(title, Source::Timeline(TimelineScope::Locked), Kind::Locked).arranged(GridPage::Locked).empty(tr("The Locked Folder Is Empty"), "system-lock-screen-symbolic");
     let menu = gio::Menu::new();
+    // Translators: An item in the open Locked Folder's menu that locks it again (a verb).
     menu.append(Some(tr("Lock")), Some("page.lock"));
     spec.menu = Some(menu);
     let lock = gio::SimpleAction::new("lock", None);

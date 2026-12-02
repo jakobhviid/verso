@@ -12,7 +12,7 @@ use immich_api::asset_info::AssetDetails;
 use verso_desktop::images::Kind as ImageKind;
 use verso_desktop::{actions, text};
 use shumate::prelude::*;
-use verso_linux::i18n::tr;
+use verso_linux::i18n::{tr, tr_n};
 
 use crate::window::Window;
 
@@ -38,7 +38,10 @@ pub fn info_groups(window: &Window, details: &AssetDetails, albums: &[immich_api
     };
     let when = details.local_date_time.unwrap_or_else(|| details.file_created_at.naive_utc());
     let zone = details.exif.as_ref().and_then(|exif| exif.time_zone.clone()).unwrap_or_default();
+    // Translators: The title of the row in a photo's info pane with the date and time it was taken.
     let taken_row = row(tr("Taken"), format!("{} {}", text::taken(when), zone).trim());
+    // Translators: The tooltip of the edit button beside the date in a photo's info pane, which opens the Adjust Date
+    // and Time dialog.
     let edit_taken = gtk::Button::builder().icon_name("document-edit-symbolic").tooltip_text(tr("Change the Date")).valign(gtk::Align::Center).css_classes(["flat"]).build();
     let (weak_window, shown_details, again) = (window.downgrade(), details.clone(), reload.clone());
     edit_taken.connect_clicked(move |_| {
@@ -49,6 +52,7 @@ pub fn info_groups(window: &Window, details: &AssetDetails, albums: &[immich_api
     });
     taken_row.add_suffix(&edit_taken);
     about.add(&taken_row);
+    // Translators: The title of the row in a photo's info pane with its file's name (a noun).
     about.add(&row(tr("File"), &details.original_file_name));
     let mut size = Vec::new();
     if let (Some(width), Some(height)) = (details.width, details.height) {
@@ -61,6 +65,8 @@ pub fn info_groups(window: &Window, details: &AssetDetails, albums: &[immich_api
         size.push(text::duration(duration));
     }
     if !size.is_empty() {
+        // Translators: The title of the row in a photo's info pane with its size: its width and height in pixels, its
+        // file's size and, for a video, its length.
         about.add(&row(tr("Size"), &size.join(" · ")));
     }
     if let Some(exif) = &details.exif {
@@ -85,6 +91,8 @@ pub fn info_groups(window: &Window, details: &AssetDetails, albums: &[immich_api
             exposure.push(format!("ISO {iso}"));
         }
         if !exposure.is_empty() {
+            // Translators: The title of the row in a photo's info pane with the camera's settings when it was taken:
+            // aperture, shutter time, focal length and ISO.
             about.add(&row(tr("Exposure"), &exposure.join(" · ")));
         }
         let place = [exif.city.as_deref(), exif.state.as_deref(), exif.country.as_deref()].into_iter().flatten().collect::<Vec<_>>().join(", ");
@@ -96,7 +104,18 @@ pub fn info_groups(window: &Window, details: &AssetDetails, albums: &[immich_api
             crate::edit::edit_place(&window, vec![id.clone()], start, move || again());
         });
         if let (Some(latitude), Some(longitude)) = (exif.latitude, exif.longitude) {
-            let place_row = row(tr("Location"), if place.is_empty() { tr("On the map") } else { &place });
+            let place_row = row(
+                tr("Location"),
+                if place.is_empty() {
+                    // Translators: The value of the Location row in a photo's info pane when the photo has a place on
+                    // the map but no city or country named.
+                    tr("On the map")
+                } else {
+                    &place
+                },
+            );
+            // Translators: The tooltip of the button beside the place in a photo's info pane that opens it in the
+            // desktop's map app.
             let map = gtk::Button::builder().icon_name("mark-location-symbolic").tooltip_text(tr("Show on a Map")).valign(gtk::Align::Center).css_classes(["flat"]).build();
             let weak_window = window.downgrade();
             map.connect_clicked(move |_| {
@@ -108,7 +127,15 @@ pub fn info_groups(window: &Window, details: &AssetDetails, albums: &[immich_api
             place_row.add_suffix(&edit_place);
             about.add(&place_row);
         } else {
-            let place_row = row(tr("Location"), if place.is_empty() { tr("None") } else { &place });
+            let place_row = row(
+                tr("Location"),
+                if place.is_empty() {
+                    // Translators: The value of the Location row in a photo's info pane when the photo has no place.
+                    tr("None")
+                } else {
+                    &place
+                },
+            );
             place_row.add_suffix(&edit_place);
             about.add(&place_row);
         }
@@ -135,7 +162,11 @@ pub fn info_groups(window: &Window, details: &AssetDetails, albums: &[immich_api
     let current = rating_of(details);
     let buttons: Rc<RefCell<Vec<gtk::Button>>> = Rc::default();
     for star in 1..=5i8 {
-        let button = gtk::Button::builder().icon_name(if current.is_some_and(|rating| rating >= star) { "starred-symbolic" } else { "non-starred-symbolic" }).css_classes(["flat", "circular"]).tooltip_text(tr("{count} Stars").replace("{count}", &star.to_string())).build();
+        let button = gtk::Button::builder()
+            .icon_name(if current.is_some_and(|rating| rating >= star) { "starred-symbolic" } else { "non-starred-symbolic" })
+            .css_classes(["flat", "circular"])
+            .tooltip_text(tr_n("{count} Star", "{count} Stars", star as u64).replace("{count}", &star.to_string()))
+            .build();
         let (weak_window, id, all) = (window.downgrade(), details.id.clone(), buttons.clone());
         button.connect_clicked(move |_| {
             let Some(session) = weak_window.upgrade().and_then(|window| window.session()) else { return };
@@ -163,6 +194,7 @@ pub fn info_groups(window: &Window, details: &AssetDetails, albums: &[immich_api
     // Where it was taken, on a map.
     if let Some((latitude, longitude)) = details.exif.as_ref().and_then(|exif| exif.latitude.zip(exif.longitude)) {
         if let Some(map) = place_map(window, latitude, longitude) {
+            // Translators: The heading over the small map in a photo's info pane that shows where it was taken.
             let group = adw::PreferencesGroup::builder().title(tr("Place")).build();
             group.add(&map);
             if below_photo {
@@ -264,6 +296,7 @@ pub struct InfoPanel {
 
 impl InfoPanel {
     pub fn new(window: &Window) -> Rc<InfoPanel> {
+        // Translators: The heading in the info pane when no photo is selected.
         let status = adw::StatusPage::builder().icon_name("image-x-generic-symbolic").title(tr("No Selection")).css_classes(["compact"]).build();
         let holder = gtk::ScrolledWindow::builder().hscrollbar_policy(gtk::PolicyType::Never).vexpand(true).build();
         let stack = gtk::Stack::builder().width_request(280).build();
@@ -285,7 +318,11 @@ impl InfoPanel {
                     self.load(id.clone());
                 }
             }
-            many => self.status_page(&tr("{count} Selected").replace("{count}", &many.len().to_string()), tr("Select one photo to see its details.")),
+            many => self.status_page(
+                &tr_n("{count} Selected", "{count} Selected", many.len() as u64).replace("{count}", &many.len().to_string()),
+                // Translators: The text in the info pane when several photos are selected: it shows one photo's details.
+                tr("Select one photo to see its details."),
+            ),
         }
     }
 
@@ -335,6 +372,8 @@ impl InfoPanel {
                         panel.holder.set_child(Some(&info_page(&window, &details, &albums, reload)));
                         panel.stack.set_visible_child_name("details");
                     }
+                    // Translators: The heading in the info pane when the photo's details could not be read from the
+                    // server; the reason shows under it.
                     Err(message) => panel.status_page(tr("Couldn't Load Info"), &message),
                 }
             },

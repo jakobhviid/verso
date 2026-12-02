@@ -18,7 +18,7 @@ use verso_desktop::library::Source;
 use verso_desktop::settings;
 use verso_core::links::ImmichItem;
 use verso_core::people::{Arrangement, Show};
-use verso_linux::i18n::tr;
+use verso_linux::i18n::{tr, tr_n};
 
 use crate::collections::{card_page, item_actions, SquareFrame};
 use crate::grid::{Grid, WeakGrid};
@@ -26,20 +26,34 @@ use crate::pages::{self, Kind, Spec};
 use crate::window::Window;
 
 pub fn people_page(window: &Window) -> adw::NavigationPage {
-    let cards = card_page(tr("People"), tr("No People"), "system-users-symbolic");
+    let cards = card_page(
+        tr("People"),
+        // Translators: The heading on the People page when Immich knows no people (faces it has grouped and named).
+        tr("No People"),
+        "system-users-symbolic",
+    );
     // Faces at the cards' zoom, as many on a line as fit.
     cards.page.add_css_class("verso-card-page");
     cards.header.pack_start(&crate::cards::zoom_buttons());
     cards.flow.set_max_children_per_line(20);
     cards.flow.add_css_class("verso-faces");
     let shows = adw::ToggleGroup::new();
-    for (show, label) in [(Show::All, tr("All People")), (Show::Favorites, tr("Favorites")), (Show::Hidden, tr("Hidden People"))] {
+    let choices = [
+        // Translators: One of three toggles at the top of the People page: show every person. The others are
+        // Favorites and Hidden People.
+        (Show::All, tr("All People")),
+        (Show::Favorites, tr("Favorites")),
+        // Translators: One of three toggles at the top of the People page: show only the people hidden from it.
+        (Show::Hidden, tr("Hidden People")),
+    ];
+    for (show, label) in choices {
         shows.add(adw::Toggle::builder().name(show.code()).label(label).build());
     }
     shows.set_active_name(Some(settings::shared().get("people.show").as_deref().unwrap_or(Show::All.code())));
     cards.header.set_title_widget(Some(&shows));
     let include_hidden = gio::SimpleAction::new_stateful("include-hidden", None, &(settings::shared().get("people.includeHidden").as_deref() == Some("true")).to_variant());
     let options = gio::Menu::new();
+    // Translators: A check item in the People page's view options: show the hidden people among the others too.
     options.append(Some(tr("Include Hidden People")), Some("people.include-hidden"));
     cards.header.pack_end(&gtk::MenuButton::builder().icon_name("view-sort-descending-symbolic").tooltip_text(tr("View Options")).menu_model(&options).build());
 
@@ -60,7 +74,12 @@ pub fn people_page(window: &Window) -> adw::NavigationPage {
             let mut shown: Vec<Person> = people.borrow().iter().filter(|person| arrangement.includes(person.is_favorite, person.is_hidden)).cloned().collect();
             // Favorites first, then named people as Immich lists them, then the unnamed.
             shown.sort_by_key(|person| (!person.is_favorite, person.name.is_empty()));
-            empty.set_title(if people.borrow().is_empty() { tr("No People") } else { tr("No Matching People") });
+            empty.set_title(if people.borrow().is_empty() {
+                tr("No People")
+            } else {
+                // Translators: The heading on the People page when no person fits the toggle and options chosen.
+                tr("No Matching People")
+            });
             stack.set_visible_child_name(if shown.is_empty() { "empty" } else { "cards" });
             for person in shown.into_iter().take(1000) {
                 let card = face_tile(&session.textures, &person);
@@ -133,7 +152,13 @@ pub fn people_page(window: &Window) -> adw::NavigationPage {
 /// apart): their name on a fade at its foot, a heart for a favorite, faded when hidden; at the cards' zoom.
 fn face_tile(textures: &Rc<crate::textures::Textures>, person: &Person) -> gtk::Box {
     let picture = crate::cards::picture(textures, ImageKind::Person, &person.id);
-    let name = if person.name.is_empty() { tr("Unnamed") } else { &person.name };
+    let name = if person.name.is_empty() {
+        // Translators: The name shown for a person who has no name yet: on their face on the People page, and as their
+        // page's title.
+        tr("Unnamed")
+    } else {
+        &person.name
+    };
     let (tile, area) = crate::cards::square_tile(&picture, name, None);
     if person.is_favorite {
         let star = crate::cards::chip(Some("verso-heart-symbolic"), None, tr("Favorite"));
@@ -145,6 +170,7 @@ fn face_tile(textures: &Rc<crate::textures::Textures>, person: &Person) -> gtk::
     }
     if person.is_hidden {
         tile.add_css_class("hidden");
+        // Translators: The tooltip of a hidden person's face on the People page (an adjective: hidden from People).
         tile.set_tooltip_text(Some(tr("Hidden")));
     }
     tile
@@ -160,8 +186,24 @@ fn attach_menu(card: &gtk::Box, person: &Person) {
     };
     let changing = gio::Menu::new();
     item(&changing, tr("Rename…"), "rename");
-    item(&changing, if person.is_favorite { tr("Remove from Favorites") } else { tr("Favorite") }, if person.is_favorite { "unfavorite" } else { "favorite" });
-    item(&changing, if person.is_hidden { tr("Show in People") } else { tr("Hide from People") }, if person.is_hidden { "unhide" } else { "hide" });
+    let favorite = if person.is_favorite {
+        // Translators: An item in a favorite person's menu, on the People page, that makes them a favorite no more.
+        tr("Remove from Favorites")
+    } else {
+        tr("Favorite")
+    };
+    item(&changing, favorite, if person.is_favorite { "unfavorite" } else { "favorite" });
+    let hiding = if person.is_hidden {
+        // Translators: An item in a hidden person's menu, on the People page, that shows them on it again.
+        tr("Show in People")
+    } else {
+        // Translators: An item in a person's menu, on the People page and on their own page, that hides them from the
+        // People page.
+        tr("Hide from People")
+    };
+    item(&changing, hiding, if person.is_hidden { "unhide" } else { "hide" });
+    // Translators: An item in a person's menu, on the People page and on their own page, that merges them into another
+    // person, chosen next.
     item(&changing, tr("Merge With Another Person…"), "merge");
     menu.append_section(None, &changing);
     // As every right-click (crosslink::append): Show In, with Immich, and Copy Immich Link beside it.
@@ -208,6 +250,8 @@ fn rename_person(window: &Window, person: &Person, done: impl Fn() + 'static) {
 /// Edit Name and Birthday: both in one dialog; the birthday can be taken away.
 fn edit_person(window: &Window, person: &Person, done: impl Fn() + 'static) {
     let name = adw::EntryRow::builder().title(tr("Name")).text(&person.name).build();
+    // Translators: A switch in the Edit Name and Birthday dialog: the person has a birthday, chosen on the calendar
+    // under it.
     let has_birthday = adw::SwitchRow::builder().title(tr("Birthday")).active(person.birth_date.is_some()).build();
     let calendar = gtk::Calendar::builder().visible(person.birth_date.is_some()).build();
     if let Some(date) = person.birth_date {
@@ -222,6 +266,7 @@ fn edit_person(window: &Window, person: &Person, done: impl Fn() + 'static) {
     let content = gtk::Box::builder().orientation(gtk::Orientation::Vertical).spacing(12).build();
     content.append(&group);
     content.append(&calendar);
+    // Translators: The heading of the dialog that changes a person's name and birthday.
     let dialog = adw::AlertDialog::new(Some(tr("Edit Name and Birthday")), None);
     dialog.set_extra_child(Some(&content));
     dialog.add_responses(&[("cancel", tr("Cancel")), ("save", tr("Save"))]);
@@ -246,6 +291,7 @@ pub fn person_page(window: &Window, id: &str, name: &str) -> adw::NavigationPage
     let mut spec = Spec::new(title, Source::Timeline(TimelineScope::Person(id.to_owned())), Kind::Person { id: id.to_owned() }).arranged(GridPage::Person);
     let menu = gio::Menu::new();
     let changing = gio::Menu::new();
+    // Translators: An item in a person's page menu that opens the Edit Name and Birthday dialog.
     changing.append(Some(tr("Edit Name and Birthday…")), Some("page.edit"));
     changing.append(Some(tr("Use as Face Photo")), Some("page.face-photo"));
     changing.append(Some(tr("Favorite")), Some("page.favorite"));
@@ -305,6 +351,7 @@ pub fn person_page(window: &Window, id: &str, name: &str) -> adw::NavigationPage
         "face-photo",
         Box::new(move |window, person, refresh| {
             let selected = grid_holder.borrow().as_ref().and_then(WeakGrid::upgrade).map(|grid| grid.selected_ids()).unwrap_or_default();
+            // Translators: A toast when Use as Face Photo is chosen on a person's page without exactly one photo selected.
             let [photo] = selected.as_slice() else { return window.toast(tr("Select the one photo to use as the face")) };
             let changes = PersonChanges { feature_face_asset_id: Some(photo.clone()), ..PersonChanges::default() };
             let shown = window.clone();
@@ -314,6 +361,8 @@ pub fn person_page(window: &Window, id: &str, name: &str) -> adw::NavigationPage
                     session.textures.forget(&id);
                     session.textures.cache().forget_pictures(std::slice::from_ref(&id));
                 }
+                // Translators: A toast after Use as Face Photo on a person's page: the selected photo is their picture
+                // from then on.
                 shown.toast(tr("The face photo changed"));
                 refresh();
             });
@@ -385,15 +434,27 @@ impl PersonHeader {
                 }
             });
         }
-        self.name.set_text(if person.name.is_empty() { tr("Add a Name") } else { &person.name });
+        self.name.set_text(if person.name.is_empty() {
+            // Translators: The name at the top of an unnamed person's page, which can be clicked and typed over to name
+            // them.
+            tr("Add a Name")
+        } else {
+            &person.name
+        });
         self.star.set_icon_name(if person.is_favorite { "verso-heart-symbolic" } else { "verso-heart-outline-symbolic" });
-        self.facts.set_label(&if count == 1 { tr("1 photo or video").to_owned() } else { tr("{count} photos and videos").replace("{count}", &count.to_string()) });
+        // Translators: The line under a person's name on their page: how many photos and videos they are in. {count} is
+        // the number.
+        self.facts.set_label(&tr_n("{count} photo or video", "{count} photos and videos", count).replace("{count}", &count.to_string()));
         self.birthday.set_label(&match person.birth_date {
             Some(born) => {
                 let today = chrono::Local::now().date_naive();
                 let age = today.year() - born.year() - i32::from((today.month(), today.day()) < (born.month(), born.day()));
+                // Translators: A button under a person's name on their page, which edits it: their birthday and age.
+                // {date} is the day they were born, as "12 Mar 1990", {age} their age in years, as 34.
                 tr("Born {date} ({age})").replace("{date}", &verso_desktop::text::short_day(born)).replace("{age}", &age.to_string())
             }
+            // Translators: A button under a person's name on their page, when they have no birthday: it opens the Edit
+            // Name and Birthday dialog.
             None => tr("Add Birthday").to_owned(),
         });
         self.shown.replace(Some((person.id.clone(), person.name.clone())));

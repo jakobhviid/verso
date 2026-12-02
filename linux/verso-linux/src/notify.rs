@@ -65,12 +65,21 @@ pub fn offline_read(name: &str) {
     if OFFLINE_READ_TOLD.swap(true, std::sync::atomic::Ordering::Relaxed) {
         return;
     }
-    notify_in_background(offline_read_summary(name), crate::i18n::tr("The Immich server is not reachable, so it cannot be downloaded now. What you opened before still opens.").to_owned());
+    notify_in_background(
+        offline_read_summary(name),
+        // Translators: The body of a desktop notification when a program could not open a file on Verso Drive because
+        // the Immich server cannot be reached; files opened before are kept on this computer.
+        crate::i18n::tr("The Immich server is not reachable, so it cannot be downloaded now. What you opened before still opens.").to_owned(),
+    );
 }
 
 /// The drive's name and the file, for [`offline_read`].
 fn offline_read_summary(name: &str) -> String {
-    crate::i18n::tr("{drive} cannot open “{name}”").replace("{drive}", crate::i18n::tr("Verso Drive")).replace("{name}", name)
+    // Translators: The heading of a desktop notification when a program could not open a file on the drive while the
+    // Immich server cannot be reached. {drive} is the drive's name, Verso Drive; {name} the file's, as IMG_1234.jpg.
+    crate::i18n::tr("{drive} cannot open “{name}”")
+        .replace("{drive}", crate::i18n::tr("Verso Drive"))
+        .replace("{name}", name)
 }
 
 /// The server answers again: the next outage's first failed read is told again.

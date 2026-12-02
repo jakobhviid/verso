@@ -131,6 +131,8 @@ fn main() -> ExitCode {
     let arguments: Vec<String> = std::env::args().collect();
     // As it was installed, as the window tells it (verso_linux::installed).
     verso_core::product::set(verso_linux::installed::product());
+    // The language chosen in Verso's Preferences (`app.language`), for the top bar's menu and the notifications.
+    verso_linux::i18n::use_chosen_language(&Paths::from_environment());
     if is_leading_flag(&arguments, "--man") {
         return finish(completions::print_man());
     }

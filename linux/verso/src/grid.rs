@@ -190,8 +190,20 @@ impl Grid {
         stack.add_named(&spinner, Some("loading"));
         stack.add_named(&with_scrubber, Some("grid"));
         stack.add_named(&empty, Some("empty"));
-        let try_again = gtk::Button::builder().label(tr("Try Again")).halign(gtk::Align::Center).css_classes(["pill"]).build();
-        let failed = adw::StatusPage::builder().title(tr("Could Not Load")).icon_name("network-error-symbolic").child(&try_again).build();
+        let try_again = gtk::Button::builder()
+            // Translators: The button under "Could Not Load" on a photo grid whose photos could not be loaded from
+            // the server, which loads them again.
+            .label(tr("Try Again"))
+            .halign(gtk::Align::Center)
+            .css_classes(["pill"])
+            .build();
+        let failed = adw::StatusPage::builder()
+            // Translators: The heading a photo grid shows in place of its photos when they could not be loaded from
+            // the server, above a Try Again button.
+            .title(tr("Could Not Load"))
+            .icon_name("network-error-symbolic")
+            .child(&try_again)
+            .build();
         stack.add_named(&failed, Some("failed"));
         stack.set_visible_child_name("loading");
         let host = GridHost::new(&stack);
@@ -1715,7 +1727,11 @@ impl TileWidgets {
         if state.place_badges.get() {
             self.place.set_label(&match (tile.located, &tile.city) {
                 (_, Some(city)) => city.clone(),
+                // Translators: A small badge on a photo's thumbnail on the Assign Location page, for a photo that
+                // has coordinates but no city. Keep it as short as the abbreviation.
                 (Some(true), None) => tr("GPS").to_owned(),
+                // Translators: A small badge on a photo's thumbnail on the Assign Location page, for a photo with no
+                // coordinates. Keep it short.
                 _ => tr("No GPS").to_owned(),
             });
         }

@@ -21,7 +21,7 @@ use verso_desktop::images::Kind as ImageKind;
 use verso_desktop::library::{Source, Tile};
 use verso_desktop::search::{self, Filters, Mode, Order, Words};
 use verso_desktop::settings;
-use verso_linux::i18n::tr;
+use verso_linux::i18n::{to_translate, tr, tr_n};
 
 use crate::collections::card;
 use crate::folders_page::{self, CardRow, SEARCH_CARDS, SEARCH_SUGGESTIONS};
@@ -29,13 +29,34 @@ use crate::grid::Grid;
 use crate::pages::{self, Kind};
 use crate::window::Window;
 
-const MODES: [(Mode, &str); 4] = [(Mode::Context, "What Photos Show"), (Mode::FileName, "File Name"), (Mode::Description, "Description"), (Mode::Text, "Text in Photos")];
+/// Where the words are looked for: the menu at the start of Search's header, and the Look In row of a smart album.
+const MODES: [(Mode, &str); 4] = [
+    // Translators: A choice of where Search looks for the words typed (the menu at the start of Search's header, and a
+    // smart album's Look In row): in what the photos show, found by the server's machine learning.
+    (Mode::Context, to_translate("What Photos Show")),
+    // Translators: A choice of where Search looks for the words typed: in the photos' file names.
+    (Mode::FileName, to_translate("File Name")),
+    // Translators: A choice of where Search looks for the words typed (in the photos' descriptions); also the title of
+    // the description field in the editors of a shared link, an album and a photo's details.
+    (Mode::Description, to_translate("Description")),
+    // Translators: A choice of where Search looks for the words typed: in the text that shows in the photos (signs,
+    // documents), read by the server.
+    (Mode::Text, to_translate("Text in Photos")),
+];
 
 /// A smart album's orders: newest first unless its rule says otherwise.
-const ORDERS: [(Order, &str); 3] = [(Order::NewestFirst, "Newest First"), (Order::OldestFirst, "Oldest First"), (Order::Default, "Default Order")];
+const ORDERS: [(Order, &str); 3] = [
+    (Order::NewestFirst, to_translate("Newest First")),
+    (Order::OldestFirst, to_translate("Oldest First")),
+    // Translators: An order for Search's results, in its Order menu and a smart album's Order row: as the server
+    // finds them (best matches first for what photos show, else newest first).
+    (Order::Default, to_translate("Default Order")),
+];
 
 /// Where smart albums are kept, said where one is made.
-pub const KEPT_HERE: &str = "Smart albums are kept on this computer, not on your Immich server, so Immich's own apps don't show them.";
+// Translators: The note where a smart album is made or edited (under the name asked for by Save as Smart Album, and at
+// the foot of the smart album's filters dialog).
+pub const KEPT_HERE: &str = to_translate("Smart albums are kept on this computer, not on your Immich server, so Immich's own apps don't show them.");
 
 /// What `filters_dialog` does with the filters chosen, and with a smart album's rule; true closes the dialog.
 pub type Apply = Rc<dyn Fn(Filters, Option<SmartRule>) -> bool>;
@@ -75,12 +96,16 @@ impl SmartRows {
 
 /// A smart album's name, words, where they are looked for and order, first on the filters dialog's page.
 fn smart_rule_rows(page: &adw::PreferencesPage, rule: &SmartRule) -> SmartRows {
+    // Translators: The heading of the first group in a smart album's filters dialog, over its name, words and order.
     let group = adw::PreferencesGroup::builder().title(tr("Smart Album")).build();
     let name = adw::EntryRow::builder().title(tr("Name")).text(&rule.name).build();
+    // Translators: A field's title in a smart album's filters dialog: the words its search looks for.
     let text = adw::EntryRow::builder().title(tr("Words to Look For")).text(&rule.text).build();
     let mode = gtk::DropDown::from_strings(&MODES.iter().map(|(_, title)| tr(title)).collect::<Vec<_>>());
     mode.set_selected(MODES.iter().position(|(known, _)| *known == rule.mode).unwrap_or(0) as u32);
     mode.set_valign(gtk::Align::Center);
+    // Translators: A row's title, with a menu of where to look: in a smart album's filters dialog (where its words are
+    // looked for: What Photos Show, File Name...), and in Find Similar Photos (the selected photos or a date range).
     let mode_row = adw::ActionRow::builder().title(tr("Look In")).build();
     mode_row.add_suffix(&mode);
     let order = gtk::DropDown::from_strings(&ORDERS.iter().map(|(_, title)| tr(title)).collect::<Vec<_>>());
@@ -99,8 +124,11 @@ fn smart_rule_rows(page: &adw::PreferencesPage, rule: &SmartRule) -> SmartRows {
 /// Why a smart album was not saved, as a toast says it.
 pub fn refused(why: Refused) -> &'static str {
     match why {
+        // Translators: A toast when a smart album is saved without a name.
         Refused::NoName => tr("Give the smart album a name"),
+        // Translators: A toast when a smart album is saved with neither words nor a filter.
         Refused::NothingToLookFor => tr("A smart album needs words or a filter to look for"),
+        // Translators: A toast when a smart album being saved was deleted meanwhile.
         Refused::Unknown => tr("The smart album is gone"),
     }
 }
@@ -140,16 +168,25 @@ struct SearchPage {
 pub fn search_page(window: &Window) -> adw::NavigationPage {
     let Some(session) = window.session() else { return pages::message_page(tr("Search"), tr("Search"), "", "system-search-symbolic") };
     let account = account_key(&session);
+    // Translators: The placeholder in Search's search field, in the middle of its header.
     let entry = gtk::SearchEntry::builder().placeholder_text(tr("Search your library")).hexpand(true).build();
     let modes = gtk::DropDown::from_strings(&MODES.iter().map(|(_, title)| tr(title)).collect::<Vec<_>>());
+    // Translators: The tooltip of the menu at the start of Search's header that chooses where the words are looked for.
     modes.set_tooltip_text(Some(tr("Search In")));
-    let filters_button = gtk::Button::builder().label(tr("Filters")).tooltip_text(tr("Search Filters")).build();
+    let filters_button = gtk::Button::builder()
+        // Translators: The button in Search's header that opens the filters dialog (people, place, camera, dates...).
+        .label(tr("Filters"))
+        // Translators: The tooltip of Search's Filters button, and the title of the dialog it opens.
+        .tooltip_text(tr("Search Filters"))
+        .build();
     let order_menu = gio::Menu::new();
     for (label, target) in [(tr("Default Order"), "default"), (tr("Newest First"), "newest"), (tr("Oldest First"), "oldest")] {
         order_menu.append(Some(label), Some(&format!("search.order::{target}")));
     }
     let order_button = gtk::MenuButton::builder().icon_name("view-sort-descending-symbolic").tooltip_text(tr("Order")).menu_model(&order_menu).build();
     let recent_menu = gio::Menu::new();
+    // Translators: The tooltip of the menu button in Search's header that lists the recent searches, and the heading
+    // over them on Search's landing page.
     let recent_button = gtk::MenuButton::builder().icon_name("document-open-recent-symbolic").tooltip_text(tr("Recent Searches")).menu_model(&recent_menu).build();
     let clamp = adw::Clamp::builder().maximum_size(560).child(&entry).build();
     let header = adw::HeaderBar::builder().title_widget(&clamp).build();
@@ -157,10 +194,13 @@ pub fn search_page(window: &Window) -> adw::NavigationPage {
     header.pack_end(&recent_button);
     header.pack_end(&order_button);
     header.pack_end(&filters_button);
+    // Translators: The tooltip of a button in Search's header that keeps the search shown as a smart album, under a name
+    // asked for next.
     let save = gtk::Button::builder().icon_name(crate::albums_page::SMART_ICON).tooltip_text(tr("Save as Smart Album…")).visible(false).build();
     header.pack_end(&save);
 
     let chips = gtk::FlowBox::builder().selection_mode(gtk::SelectionMode::None).column_spacing(6).row_spacing(6).max_children_per_line(30).halign(gtk::Align::Start).hexpand(true).build();
+    // Translators: A button at the end of the row of filter chips above Search's results, that takes every filter away.
     let clear = gtk::Button::builder().label(tr("Clear Filters")).css_classes(["flat"]).valign(gtk::Align::Center).build();
     let bar = gtk::Box::builder().spacing(6).margin_top(6).margin_bottom(6).margin_start(12).margin_end(12).build();
     bar.append(&chips);
@@ -175,7 +215,15 @@ pub fn search_page(window: &Window) -> adw::NavigationPage {
     folder_bar.append(&folder_pills);
     let note = gtk::Label::builder().css_classes(["dim-label", "caption"]).margin_top(6).margin_start(12).xalign(0.0).visible(false).build();
 
-    let grid = Grid::new(session.connection.client.clone(), session.textures.clone(), session.tag_marks.clone(), Source::Tiles { tiles: Vec::new(), by_month: false }, tr("No Results"), "system-search-symbolic");
+    let grid = Grid::new(
+        session.connection.client.clone(),
+        session.textures.clone(),
+        session.tag_marks.clone(),
+        Source::Tiles { tiles: Vec::new(), by_month: false },
+        // Translators: The heading Search shows when a search finds nothing.
+        tr("No Results"),
+        "system-search-symbolic",
+    );
     let (landing, recent_box, recent_group, places_flow, quick) = landing_page();
     let folder_row = CardRow::new();
     let folder_strip = gtk::Box::builder().orientation(gtk::Orientation::Vertical).spacing(6).margin_top(6).visible(false).build();
@@ -341,8 +389,17 @@ type QuickFilter = (gtk::Button, fn(&mut Filters));
 /// The landing page: a heading, quick filters, the recent searches, the places.
 fn landing_page() -> (gtk::ScrolledWindow, gtk::FlowBox, gtk::Box, gtk::FlowBox, Vec<QuickFilter>) {
     let column = gtk::Box::builder().orientation(gtk::Orientation::Vertical).spacing(18).margin_top(24).margin_bottom(24).margin_start(24).margin_end(24).build();
+    // Translators: The large heading of Search's landing page, shown before anything is searched for.
     column.append(&gtk::Label::builder().label(tr("Search Your Photos")).css_classes(["title-1"]).build());
-    column.append(&gtk::Label::builder().label(tr("Look for what photos show, such as “a dog on a beach” (it needs machine learning on the server), or for file names, descriptions and the text in photos. Filters narrow any search, or search on their own.")).wrap(true).justify(gtk::Justification::Center).css_classes(["dim-label"]).build());
+    column.append(
+        &gtk::Label::builder()
+            // Translators: The text under the heading of Search's landing page. Translate the example in quotes too.
+            .label(tr("Look for what photos show, such as “a dog on a beach” (it needs machine learning on the server), or for file names, descriptions and the text in photos. Filters narrow any search, or search on their own."))
+            .wrap(true)
+            .justify(gtk::Justification::Center)
+            .css_classes(["dim-label"])
+            .build(),
+    );
     let quick_row = gtk::Box::builder().spacing(12).halign(gtk::Align::Center).build();
     let quick: Vec<QuickFilter> = vec![
         (gtk::Button::builder().label(tr("Favorites")).css_classes(["pill"]).build(), |filters: &mut Filters| filters.favorites = true),
@@ -356,11 +413,14 @@ fn landing_page() -> (gtk::ScrolledWindow, gtk::FlowBox, gtk::Box, gtk::FlowBox,
     let recent_group = gtk::Box::builder().orientation(gtk::Orientation::Vertical).spacing(6).build();
     let recent_heading = gtk::Box::builder().spacing(6).build();
     recent_heading.append(&gtk::Label::builder().label(tr("Recent Searches")).xalign(0.0).hexpand(true).css_classes(["heading"]).build());
+    // Translators: A button beside the Recent Searches heading on Search's landing page, and the last item of the Recent
+    // Searches menu: forgets every recent search.
     recent_heading.append(&gtk::Button::builder().label(tr("Clear History")).action_name("search.clear-history").css_classes(["flat"]).build());
     recent_group.append(&recent_heading);
     let recent_box = gtk::FlowBox::builder().selection_mode(gtk::SelectionMode::None).column_spacing(6).row_spacing(6).max_children_per_line(6).build();
     recent_group.append(&recent_box);
     column.append(&recent_group);
+    // Translators: A heading on Search's landing page, over cards of cities the library's photos were taken in.
     let places_heading = gtk::Label::builder().label(tr("Places in Your Library")).xalign(0.0).css_classes(["heading"]).build();
     column.append(&places_heading);
     let places_flow = gtk::FlowBox::builder().selection_mode(gtk::SelectionMode::None).activate_on_single_click(true).homogeneous(true).row_spacing(12).column_spacing(12).max_children_per_line(6).build();
@@ -381,6 +441,8 @@ impl SearchPage {
         self.show_chips(&filters);
         let order = self.order.get();
         self.note.set_visible(order != Order::Default && self.mode() == Mode::Context && !text.is_empty());
+        // Translators: A note above Search's results when a search for what photos show is sorted by date: the server
+        // finds its 250 best matches, which are shown in date order.
         self.note.set_label(tr("Sorted by date: the best 250 matches."));
         let source = search::source(self.mode(), &text, &filters, order);
         self.save.set_visible(source.is_some() && verso_desktop::preferences::smart_albums_on());
@@ -467,9 +529,15 @@ impl SearchPage {
         };
         let rule = search::rule(self.mode(), &self.entry.text(), &self.filters.borrow(), order);
         let (account, weak_window) = (self.account.clone(), window.downgrade());
-        crate::dialogs::ask_text_explained(&window, tr("Save as Smart Album"), Some(tr(KEPT_HERE)), tr("Name"), "", tr("Save"), move |name| {
+        // Translators: The heading of the dialog that asks for a name to keep a search under as a smart album.
+        let heading = tr("Save as Smart Album");
+        // Translators: A button that keeps what was typed or chosen in a dialog or editor: a smart album's name or
+        // filters, a shared link, an album, a tag, a person's name and birthday, a crop.
+        let save = tr("Save");
+        crate::dialogs::ask_text_explained(&window, heading, Some(tr(KEPT_HERE)), tr("Name"), "", save, move |name| {
             let Some(window) = weak_window.upgrade() else { return };
             match search::save_smart_album(settings::shared(), &account, None, &name, rule.clone()) {
+                // Translators: A toast after a search was kept as a smart album. {name} is the name it was given.
                 Ok(_) => window.toast(&tr("“{name}” is among your albums").replace("{name}", name.trim())),
                 Err(why) => window.toast(refused(why)),
             }
@@ -492,6 +560,7 @@ impl SearchPage {
             let content = gtk::Box::builder().spacing(4).build();
             content.append(&gtk::Label::new(Some(&label)));
             content.append(&gtk::Image::from_icon_name("window-close-symbolic"));
+            // Translators: The tooltip of a filter's chip above Search's results: clicking it takes the filter away.
             let button = gtk::Button::builder().child(&content).css_classes(["pill", "small"]).tooltip_text(tr("Remove the Filter")).build();
             let weak = Rc::downgrade(self);
             button.connect_clicked(move |_| {
@@ -593,6 +662,7 @@ pub fn filters_dialog(window: &Window, filters: Filters, smart: Option<SmartRule
     // order (favorites, then those in the most photos), with any already picked, and Show All unfolds the rest;
     // a name typed finds anyone. Only the faces shown are made, so their pictures are read as they show.
     let people_group = adw::PreferencesGroup::builder().title(tr("People")).build();
+    // Translators: The placeholder of the field over the faces in Search's filters dialog, which narrows them by name.
     let people_filter = gtk::SearchEntry::builder().placeholder_text(tr("Filter people by name")).build();
     let people = gtk::FlowBox::builder().selection_mode(gtk::SelectionMode::None).max_children_per_line(8).column_spacing(6).row_spacing(6).build();
     let more = gtk::Button::builder().css_classes(["flat"]).halign(gtk::Align::Center).margin_top(6).visible(false).build();
@@ -615,7 +685,15 @@ pub fn filters_dialog(window: &Window, filters: Filters, smart: Option<SmartRule
                 people.append(&person_toggle(person, &chosen, &textures));
             }
             more.set_visible(wanted.is_empty() && everyone.len() > FIRST_PEOPLE);
-            more.set_label(&if unfolded.get() { tr("Show Fewer").to_owned() } else { tr("Show All {count} People").replace("{count}", &everyone.len().to_string()) });
+            more.set_label(&if unfolded.get() {
+                // Translators: A button under the faces in Search's filters dialog, once all are shown: shows the
+                // first twelve again.
+                tr("Show Fewer").to_owned()
+            } else {
+                // Translators: A button under the first twelve faces in Search's filters dialog that shows every
+                // named person. {count} is how many there are (more than twelve).
+                tr_n("Show All {count} Person", "Show All {count} People", everyone.len() as u64).replace("{count}", &everyone.len().to_string())
+            });
         })
     };
     let again = show_people.clone();
@@ -634,12 +712,20 @@ pub fn filters_dialog(window: &Window, filters: Filters, smart: Option<SmartRule
 
     // Place and camera: each list narrowed by the one above it.
     let place = adw::PreferencesGroup::builder().title(tr("Location")).build();
+    // Translators: The heading over the camera filters (make, model, lens) in Search's filters dialog, and a row's title
+    // in a photo's details, beside the camera it was taken with.
     let camera = adw::PreferencesGroup::builder().title(tr("Camera")).build();
     let rows: Vec<(adw::ComboRow, SuggestionKind)> = vec![
+        // Translators: A row's title in Search's filters dialog, under Location: the country photos were taken in.
         (combo(tr("Country")), SuggestionKind::Country),
+        // Translators: A row's title in Search's filters dialog, under Location: the state or region photos were taken
+        // in (a part of a country, not a condition).
         (combo(tr("State")), SuggestionKind::State),
+        // Translators: A row's title in Search's filters dialog, under Location: the city photos were taken in.
         (combo(tr("City")), SuggestionKind::City),
+        // Translators: A row's title in Search's filters dialog, under Camera: the camera's maker (Canon, Apple).
         (combo(tr("Make")), SuggestionKind::CameraMake),
+        // Translators: A row's title in Search's filters dialog, under Camera: the camera's model (EOS R6, iPhone 15).
         (combo(tr("Model")), SuggestionKind::CameraModel),
         (combo(tr("Lens")), SuggestionKind::LensModel),
     ];
@@ -700,13 +786,24 @@ pub fn filters_dialog(window: &Window, filters: Filters, smart: Option<SmartRule
 
     // Dates.
     let dates = adw::PreferencesGroup::builder().title(tr("Date Taken")).build();
+    // Translators: A row's title in Search's filters dialog, under Date Taken, with a button for a day: only photos taken
+    // on or after it. The toast "“After” is later than “Before”" names this row.
     dates.add(&date_row(tr("After"), draft.clone(), |filters| &mut filters.taken_after));
+    // Translators: A row's title in Search's filters dialog, under Date Taken, with a button for a day: only photos taken
+    // on or before it. The toast "“After” is later than “Before”" names this row.
     dates.add(&date_row(tr("Before"), draft.clone(), |filters| &mut filters.taken_before));
     page.add(&dates);
 
     // What to show.
+    // Translators: A heading in Search's filters dialog, over the filters of which items to show (media type, not in an
+    // album, archived, favorites, rating).
     let display = adw::PreferencesGroup::builder().title(tr("Display")).build();
-    let media = adw::ComboRow::builder().title(tr("Media Type")).model(&gtk::StringList::new(&[tr("All"), tr("Photos"), tr("Videos")])).build();
+    let media = adw::ComboRow::builder()
+        .title(tr("Media Type"))
+        // Translators: A choice in Search's filters dialog, Media Type row: photos and videos alike. Also the first of
+        // the map's date ranges, for photos of any date.
+        .model(&gtk::StringList::new(&[tr("All"), tr("Photos"), tr("Videos")]))
+        .build();
     media.set_selected(MediaType::ALL.iter().position(|kind| *kind == draft.borrow().media_type).unwrap_or(0) as u32);
     let chosen = draft.clone();
     media.connect_selected_notify(move |row| chosen.borrow_mut().media_type = MediaType::ALL.get(row.selected() as usize).copied().unwrap_or_default());
@@ -718,10 +815,18 @@ pub fn filters_dialog(window: &Window, filters: Filters, smart: Option<SmartRule
         row
     };
     let current = draft.borrow().clone();
+    // Translators: A switch in Search's filters dialog, and its chip above the results: only photos that are in no
+    // album.
     display.add(&switch(tr("Not in an Album"), current.not_in_album, |filters, on| filters.not_in_album = on));
+    // Translators: A switch in Search's filters dialog, and its chip above the results: only archived photos. Also a
+    // toast in the photo viewer after a photo was archived.
     display.add(&switch(tr("Archived"), current.archived, |filters, on| filters.archived = on));
     display.add(&switch(tr("Favorites"), current.favorites, |filters, on| filters.favorites = on));
-    let stars: Vec<String> = std::iter::once(tr("Any").to_owned()).chain((1..=5).map(|count| tr("{count} Stars").replace("{count}", &count.to_string()))).collect();
+    let stars: Vec<String> = std::iter::once(tr("Any").to_owned())
+        .chain((1..=5).map(|count| tr_n("{count} Star", "{count} Stars", count).replace("{count}", &count.to_string())))
+        .collect();
+    // Translators: A row's title in Search's filters dialog, with a choice of how many stars photos are rated; also a
+    // row's title in a photo's details, with its stars.
     let rating = adw::ComboRow::builder().title(tr("Rating")).model(&gtk::StringList::new(&stars.iter().map(String::as_str).collect::<Vec<_>>())).build();
     rating.set_selected(u32::from(current.rating.unwrap_or(0)));
     let chosen = draft.clone();
@@ -729,6 +834,7 @@ pub fn filters_dialog(window: &Window, filters: Filters, smart: Option<SmartRule
     display.add(&rating);
     page.add(&display);
 
+    // Translators: A button row at the foot of Search's filters dialog that clears every filter in it.
     let reset = adw::ButtonRow::builder().title(tr("Reset Filters")).build();
     let reset_group = adw::PreferencesGroup::new();
     reset_group.add(&reset);
@@ -748,7 +854,9 @@ pub fn filters_dialog(window: &Window, filters: Filters, smart: Option<SmartRule
     toolbar.set_content(Some(&page));
     let title = match &smart {
         None => tr("Search Filters"),
+        // Translators: The title of the dialog that makes a smart album: its name, words and filters.
         Some(rule) if rule.id.is_none() => tr("New Smart Album"),
+        // Translators: The title of the dialog that changes a smart album's name, words and filters.
         Some(_) => tr("Edit Smart Album"),
     };
     let dialog = adw::Dialog::builder().title(title).content_width(560).content_height(720).child(&toolbar).build();
@@ -774,6 +882,8 @@ pub fn filters_dialog(window: &Window, filters: Filters, smart: Option<SmartRule
         let chosen = draft.borrow().clone();
         if let (Some(after), Some(before)) = (chosen.taken_after, chosen.taken_before) {
             if after > before {
+                // Translators: A toast when Search's filters are applied with the After day later than the Before day.
+                // The quoted words are the two rows' titles, so translate them as those are.
                 window.toast(tr("“After” is later than “Before”"));
                 return;
             }
@@ -818,6 +928,8 @@ fn fill_suggestions(window: &Window, rows: &Rc<Vec<(adw::ComboRow, SuggestionKin
 }
 
 fn combo(title: &str) -> adw::ComboRow {
+    // Translators: The first choice of a row in Search's filters dialog and the map's filters: no filter on it (any
+    // country, camera, rating or date); also the label of a date's button while no date is chosen.
     adw::ComboRow::builder().title(title).model(&gtk::StringList::new(&[tr("Any")])).enable_search(true).build()
 }
 
@@ -878,6 +990,8 @@ fn date_row(title: &str, draft: Rc<RefCell<Filters>>, field: fn(&mut Filters) ->
             calendar.select_day(&date);
         }
     }
+    // Translators: A button under the calendar of a date filter (in Search's filters dialog and the map's) that takes
+    // the chosen day away.
     let clear = gtk::Button::builder().label(tr("Any Date")).css_classes(["flat"]).build();
     let content = gtk::Box::builder().orientation(gtk::Orientation::Vertical).spacing(6).build();
     content.append(&calendar);

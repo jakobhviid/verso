@@ -19,7 +19,7 @@ use verso_core::albums as album_view;
 use verso_core::links::ImmichItem;
 use verso_core::sign_in::BrowserSignIn;
 use verso_desktop::session::{self, ServerOffer, SignInError, SignedIn};
-use verso_linux::i18n::tr;
+use verso_linux::i18n::{to_translate, tr, tr_n};
 
 use crate::grid::Grid;
 use verso_core::welcome::NewestEnd;
@@ -41,40 +41,72 @@ pub struct Session {
     pub tag_marks: Rc<crate::tag_marks::TagMarks>,
 }
 
-/// A sidebar page: its id, title and icon.
+/// A sidebar page: its id, title and icon. The title is in English, translated where it shows.
 type Entry = (&'static str, &'static str, &'static str);
 
-/// The sidebar: headings, each with its pages.
+/// The sidebar: headings, each with its pages. A heading in English is also its section's id, kept in the settings,
+/// and translated where it shows (`section_title`).
 const SIDEBAR: &[(&str, &[Entry])] = &[
     (
-        "Photos",
+        to_translate("Photos"),
         &[
-            ("library", "Library", "image-x-generic-symbolic"),
-            ("favorites", "Favorites", "verso-heart-symbolic"),
-            ("videos", "Videos", "video-x-generic-symbolic"),
+            ("library", to_translate("Library"), "image-x-generic-symbolic"),
+            ("favorites", to_translate("Favorites"), "verso-heart-symbolic"),
+            ("videos", to_translate("Videos"), "video-x-generic-symbolic"),
         ],
     ),
     (
-        "Explore",
+        // Translators: A heading in the window's sidebar, over the pages that explore the library: the Map, Places,
+        // Memories, Tags and Folders.
+        to_translate("Explore"),
         &[
-            ("map", "Map", "find-location-symbolic"),
-            ("places", "Places", "mark-location-symbolic"),
-            ("memories", "Memories", "document-open-recent-symbolic"),
-            ("tags", "Tags", "bookmark-new-symbolic"),
-            ("folders", "Folders", "folder-symbolic"),
+            // Translators: A page in the window's sidebar, and its title: the photos on a world map.
+            ("map", to_translate("Map"), "find-location-symbolic"),
+            ("places", to_translate("Places"), "mark-location-symbolic"),
+            // Translators: A page in the window's sidebar, and its title: the photos of this day in earlier years,
+            // as Immich gathers them.
+            ("memories", to_translate("Memories"), "document-open-recent-symbolic"),
+            ("tags", to_translate("Tags"), "bookmark-new-symbolic"),
+            ("folders", to_translate("Folders"), "folder-symbolic"),
         ],
     ),
-    ("Collections", &[("albums", "Albums", "folder-pictures-symbolic"), ("people", "People", "system-users-symbolic")]),
-    ("Sharing", &[("shared-links", "Shared Links", "verso-share-symbolic"), ("partners", "Partners", "avatar-default-symbolic")]),
     (
-        "Utilities",
+        // Translators: A heading in the window's sidebar, over the Albums and People pages.
+        to_translate("Collections"),
+        &[("albums", to_translate("Albums"), "folder-pictures-symbolic"), ("people", to_translate("People"), "system-users-symbolic")],
+    ),
+    (
+        // Translators: A heading in the window's sidebar, over the Shared Links and Partners pages. A noun.
+        to_translate("Sharing"),
         &[
-            ("duplicates", "Duplicates", "edit-copy-symbolic"),
-            ("large-files", "Large Files", "drive-harddisk-symbolic"),
-            ("assign-location", "Assign Location", "mark-location-symbolic"),
-            ("archive", "Archive", "package-x-generic-symbolic"),
-            ("trash", "Recently Deleted", "user-trash-symbolic"),
-            ("locked", "Locked Folder", "system-lock-screen-symbolic"),
+            // Translators: A page in the window's sidebar, and its title: the public links to albums and photos made
+            // on the server, which anyone with the link can open.
+            ("shared-links", to_translate("Shared Links"), "verso-share-symbolic"),
+            // Translators: A page in the window's sidebar, and its title: the people who share their whole library
+            // with this account, or whom it shares its library with (Immich's partner sharing).
+            ("partners", to_translate("Partners"), "avatar-default-symbolic"),
+        ],
+    ),
+    (
+        // Translators: A heading in the window's sidebar, over pages of tools for tidying the library: Duplicates,
+        // Large Files, Assign Location, the Archive, Recently Deleted and the Locked Folder.
+        to_translate("Utilities"),
+        &[
+            // Translators: A page in the window's sidebar, and its title: groups of photos that look alike, which
+            // Immich found, to keep one of each.
+            ("duplicates", to_translate("Duplicates"), "edit-copy-symbolic"),
+            // Translators: A page in the window's sidebar, and its title: the library's largest photos and videos.
+            ("large-files", to_translate("Large Files"), "drive-harddisk-symbolic"),
+            // Translators: A page in the window's sidebar, and its title: the photos without a place, to set one.
+            // Also the page's button that sets it ("Assign Location…").
+            ("assign-location", to_translate("Assign Location"), "mark-location-symbolic"),
+            ("archive", to_translate("Archive"), "package-x-generic-symbolic"),
+            // Translators: A page in the window's sidebar, and its title: the trash, where deleted photos stay until
+            // it is emptied.
+            ("trash", to_translate("Recently Deleted"), "user-trash-symbolic"),
+            // Translators: A page in the window's sidebar, and its title: the photos hidden from the library behind
+            // a PIN code (Immich's Locked Folder).
+            ("locked", to_translate("Locked Folder"), "system-lock-screen-symbolic"),
         ],
     ),
 ];
@@ -386,7 +418,13 @@ impl Window {
             let group = &window.imp().takeover_group;
             group.set_visible(server.is_some());
             if let Some(server) = &server {
-                group.set_description(Some(&tr("Immich Mount is signed in to {server} on this computer. Verso can use that account, with a sign-in of its own, and show your library in Files as Verso Drive.").replace("{server}", server)));
+                group.set_description(Some(
+                    // Translators: The text under "Immich Mount Is Signed In" on the sign-in page, when Immich Mount
+                    // (an older app) is signed in on this computer. {server} is its server's address, as
+                    // "https://photos.example.org". Verso Drive is the name of Verso's drive in Files.
+                    &tr("Immich Mount is signed in to {server} on this computer. Verso can use that account, with a sign-in of its own, and show your library in Files as Verso Drive.")
+                        .replace("{server}", server),
+                ));
             }
             window.imp().immich_mount_server.replace(server);
         });
@@ -413,6 +451,8 @@ impl Window {
                         crate::welcome::signed_in_anew();
                         window.start_session(connection);
                     }
+                    // Translators: A toast when signing in worked but the sign-in Verso just kept could not be read
+                    // back to open the library.
                     Ok((None, _)) => window.toast(tr("Signed in, but the sign-in could not be read back")),
                     Err(message) => window.toast(&message),
                 }
@@ -650,6 +690,9 @@ impl Window {
         }
         if !self.may_add_to(id) {
             let name = self.imp().albums.borrow().iter().find(|album| album.id == id).map(|album| album.name.clone()).unwrap_or_default();
+            // Translators: Said at the import in the sidebar's foot, or in a toast, when photos are dropped on an album
+            // shared with this account only to view. {album} is the album's name. Keep the quotation marks your
+            // language uses.
             let message = tr("You can view “{album}” but not add to it").replace("{album}", &name);
             let imports = self.imp().imports.borrow().clone();
             let said = imports.is_some_and(|imports| imports.stopped(&message));
@@ -717,6 +760,8 @@ impl Window {
             }
             Err(SignInError::Certificate(_)) => {
                 window.set_busy(false);
+                // Translators: A toast when Try the Demo on the sign-in page found that Immich's public demo server's
+                // certificate could not be trusted.
                 window.toast(tr("Immich's demo could not be reached securely"));
             }
         });
@@ -835,6 +880,7 @@ impl Window {
             Ok(address) => {
                 claim_redirect();
                 gtk::UriLauncher::new(&address).launch(Some(&window), gio::Cancellable::NONE, |_| {});
+                // Translators: A toast after the sign-in page opened the server's sign-in in the web browser.
                 window.toast(tr("Continue in your browser"));
             }
             Err(message) => window.toast(&message),
@@ -844,6 +890,8 @@ impl Window {
     fn handle_redirect(&self, address: &str) {
         let belongs = self.imp().attempt.borrow().as_ref().is_some_and(|attempt| verso_core::sign_in::is_redirect_for(address, &attempt.state));
         let (Some(url), true, Some(attempt)) = (self.server_url(), belongs, if belongs { self.imp().attempt.take() } else { None }) else {
+            // Translators: A toast when the web browser comes back with a sign-in that is not the one Verso is waiting
+            // for (one started before the latest).
             return self.toast(tr("This sign-in belongs to an earlier attempt. Finish the latest one, or sign in again."));
         };
         let window = self.clone();
@@ -857,6 +905,7 @@ impl Window {
         let imp = self.imp();
         let (email, password) = (imp.email_row.text().to_string(), imp.password_row.text().to_string());
         if email.trim().is_empty() || password.is_empty() {
+            // Translators: A toast when Sign In on the sign-in page is pressed with the email or password left empty.
             return self.toast(tr("Enter your email and password"));
         }
         self.set_busy(true);
@@ -869,6 +918,7 @@ impl Window {
         let Some(url) = self.server_url() else { return };
         let key = self.imp().api_key_row.text().to_string();
         if key.trim().is_empty() {
+            // Translators: A toast when Sign In With Key on the sign-in page is pressed with the API key left empty.
             return self.toast(tr("Enter an API key"));
         }
         self.set_busy(true);
@@ -1000,8 +1050,13 @@ impl Window {
         let parent: gtk::Widget = self.preferences_window().map_or_else(|| self.clone().upcast(), |preferences| preferences.upcast());
         crate::dialogs::confirm(
             &parent,
+            // Translators: The heading of the dialog that asks before signing out (from the account menu, Preferences
+            // or the top bar's menu).
             tr("Sign Out?"),
+            // Translators: The text of the dialog that asks before signing out. Verso's drive is Verso Drive, its
+            // folder in Files.
             tr("Verso and its drive sign out together, and what Verso keeps on this computer (thumbnails, and the photos and videos it downloaded) is removed. Files you downloaded to a folder of your own stay. Your library on the server stays as it is."),
+            // Translators: The button of the dialog that asks before signing out, which signs out. A verb.
             tr("Sign Out"),
             true,
             move || {
@@ -1016,6 +1071,7 @@ impl Window {
                         for window in windows {
                             window.signed_out();
                         }
+                        // Translators: A toast after Verso signed out.
                         shown.toast(tr("Signed out"));
                     }
                     Err(message) => shown.toast(&message),
@@ -1104,7 +1160,13 @@ impl Window {
             sidebar.append(&self.album_row(album));
         }
         if cut {
-            let row = entry_row(&format!("albums-filter:{}", filter.code()), tr("Show All"), "view-more-horizontal-symbolic");
+            let row = entry_row(
+                &format!("albums-filter:{}", filter.code()),
+                // Translators: The last row of an album section in the window's sidebar (My Albums, Shared Albums),
+                // when it lists only some of them, which opens the Albums page with them all.
+                tr("Show All"),
+                "view-more-horizontal-symbolic",
+            );
             row.add_css_class("dim-label");
             sidebar.append(&row);
         }
@@ -1116,14 +1178,22 @@ impl Window {
         let menu = gio::Menu::new();
         let target = |op: &str| format!("win.sidebar-edit::{op}:{}", section.id);
         if section.is_custom() {
+            // Translators: An item in a menu that renames something, after asking for the new name: a section of
+            // the sidebar the user made (while the sidebar is edited), a person on the People page.
             menu.append(Some(tr("Rename…")), Some(&target("section-rename")));
         }
         let moving = gio::Menu::new();
+        // Translators: An item in the menu of a row while the window's sidebar is edited, which moves the page or
+        // section one place up.
         moving.append(Some(tr("Move Up")), Some(&target("section-up")));
+        // Translators: An item in the menu of a row while the window's sidebar is edited, which moves the page or
+        // section one place down.
         moving.append(Some(tr("Move Down")), Some(&target("section-down")));
         menu.append_section(None, &moving);
         if section.is_custom() {
             let leaving = gio::Menu::new();
+            // Translators: An item in the menu of a section the user made, while the window's sidebar is edited, that
+            // deletes the section (its pages move to another).
             leaving.append(Some(tr("Delete Section")), Some(&target("section-delete")));
             menu.append_section(None, &leaving);
         }
@@ -1152,6 +1222,8 @@ impl Window {
             to.append(Some(&section_title(section)), Some(&format!("win.sidebar-edit::page-to:{id}:{}", section.id)));
         }
         if to.n_items() > 0 {
+            // Translators: A submenu in the menu of a page's row while the window's sidebar is edited, listing the
+            // sections the page can be moved to.
             menu.append_submenu(Some(tr("Move To")), &to);
         }
         let row = editing_row(id, title, Some(icon), shown, Some(&menu));
@@ -1236,7 +1308,25 @@ impl Window {
             "section-delete" => layout.remove_section(rest),
             "section-rename" | "section-new" => {
                 let current = layout.section(rest).and_then(|section| section.name.clone()).unwrap_or_default();
-                let (heading, yes) = if op == "section-new" { (tr("New Section"), tr("Add")) } else { (tr("Rename Section"), tr("Rename")) };
+                let (heading, yes) = if op == "section-new" {
+                    (
+                        // Translators: The heading of the dialog that asks for the name of a new section of the
+                        // window's sidebar.
+                        tr("New Section"),
+                        // Translators: The button of a dialog that adds what it names or picks: a new section of the
+                        // sidebar, the photos picked for an album or a shared link, a person to share with. A verb.
+                        tr("Add"),
+                    )
+                } else {
+                    (
+                        // Translators: The heading of the dialog that asks for a new name for a section of the
+                        // window's sidebar the user made.
+                        tr("Rename Section"),
+                        // Translators: The button of a dialog that renames something (a section of the sidebar, a
+                        // person), and the heading of the dialog that renames a person. A verb.
+                        tr("Rename"),
+                    )
+                };
                 let (weak, id, new) = (self.downgrade(), rest.to_owned(), op == "section-new");
                 crate::dialogs::ask_text(self, heading, tr("Name"), &current, yes, move |name| {
                     let Some(window) = weak.upgrade() else { return };
@@ -1319,6 +1409,8 @@ impl Window {
         let avatar = adw::Avatar::new(28, Some(&name), true);
         let host = host_of(&session.connection.server);
         let used = account.quota_usage_in_bytes.map(|used| match account.quota_size_in_bytes.filter(|quota| *quota > 0) {
+            // Translators: The storage the account uses on the server, under its name at the foot of the window's
+            // sidebar and in the account's menu. {used} and {quota} are sizes, as "12.3 GB" and "100 GB".
             Some(quota) => tr("{used} of {quota} used").replace("{used}", &text::size(used)).replace("{quota}", &text::size(quota)),
             None => tr("{used} used").replace("{used}", &text::size(used)),
         });
@@ -1342,9 +1434,13 @@ impl Window {
         who.append_item(&card);
         menu.append_section(None, &who);
         let settings = gio::Menu::new();
+        // Translators: An item in the account's menu at the foot of the window's sidebar that opens the account's
+        // settings on the server (name, password, its features).
         settings.append(Some(tr("Account Settings…")), Some("win.account-settings"));
         settings.append(Some(tr("Preferences…")), Some("app.preferences"));
         if session.connection.is_admin() {
+            // Translators: An item in the account's menu at the foot of the window's sidebar, for the server's
+            // administrators, that opens the server's administration.
             settings.append(Some(tr("Administration…")), Some("win.administration"));
         }
         menu.append_section(None, &settings);
@@ -1362,6 +1458,8 @@ impl Window {
             let weak_details = details.downgrade();
             crate::tasks::run(async move { client.server_about().await.ok() }, move |about| {
                 if let (Some(details), Some(about)) = (weak_details.upgrade(), about) {
+                    // Translators: A line in the account's menu at the foot of the window's sidebar: the version of
+                    // Immich the server runs. {version} is the version, as "v2.3.1".
                     let version = tr("Immich {version}").replace("{version}", &about.version);
                     details.append(&gtk::Label::builder().label(&version).xalign(0.0).css_classes(["caption", "dim-label"]).build());
                 }
@@ -1372,7 +1470,15 @@ impl Window {
         if let Some(bell) = self.imp().bell.borrow().as_ref() {
             footer.append(&bell.button);
         }
-        let edit = gtk::ToggleButton::builder().icon_name("document-edit-symbolic").tooltip_text(tr("Edit Sidebar")).active(self.imp().editing_sidebar.get()).valign(gtk::Align::Center).css_classes(["flat"]).build();
+        let edit = gtk::ToggleButton::builder()
+            .icon_name("document-edit-symbolic")
+            // Translators: The tooltip of the pencil button at the foot of the window's sidebar, which turns editing
+            // the sidebar on or off: which pages and sections show, and in which order.
+            .tooltip_text(tr("Edit Sidebar"))
+            .active(self.imp().editing_sidebar.get())
+            .valign(gtk::Align::Center)
+            .css_classes(["flat"])
+            .build();
         let weak = self.downgrade();
         edit.connect_toggled(move |edit| {
             if let Some(window) = weak.upgrade().filter(|window| window.imp().editing_sidebar.get() != edit.is_active()) {
@@ -1399,9 +1505,18 @@ impl Window {
             edit.set_active(on);
         }
         if self.imp().sidebar_bar.borrow().is_none() {
+            // Translators: A button at the foot of the window's sidebar while it is edited, which asks before
+            // putting the sidebar back as it first was.
             let reset = gtk::Button::builder().label(tr("Reset Sidebar…")).build();
             let done = gtk::Button::builder().label(tr("Done")).css_classes(["suggested-action"]).build();
-            let add = gtk::Button::builder().icon_name("list-add-symbolic").tooltip_text(tr("New Section…")).action_name("win.sidebar-edit").action_target(&"section-new:".to_variant()).build();
+            let add = gtk::Button::builder()
+                .icon_name("list-add-symbolic")
+                // Translators: The tooltip of the plus button at the foot of the window's sidebar while it is edited,
+                // which asks for the name of a new section.
+                .tooltip_text(tr("New Section…"))
+                .action_name("win.sidebar-edit")
+                .action_target(&"section-new:".to_variant())
+                .build();
             let bar = gtk::ActionBar::new();
             bar.pack_start(&reset);
             bar.pack_end(&done);
@@ -1417,12 +1532,25 @@ impl Window {
             reset.connect_clicked(move |_| {
                 let Some(window) = weak.upgrade() else { return };
                 let again = window.downgrade();
-                crate::dialogs::confirm(&window, tr("Reset the Sidebar?"), tr("Every page and section shows again, where it first was, and your own sections go."), tr("Reset"), false, move || {
-                    if let Some(window) = again.upgrade() {
-                        verso_desktop::sidebar::reset(verso_desktop::settings::shared());
-                        window.fill_sidebar();
-                    }
-                });
+                crate::dialogs::confirm(
+                    &window,
+                    // Translators: The heading of the dialog that asks before the window's sidebar is put back as it
+                    // first was.
+                    tr("Reset the Sidebar?"),
+                    // Translators: The text of the dialog that asks before the window's sidebar is put back as it
+                    // first was. "Your own sections" are those the user made.
+                    tr("Every page and section shows again, where it first was, and your own sections go."),
+                    // Translators: The button of the dialog that asks before the window's sidebar is put back as it
+                    // first was. A verb.
+                    tr("Reset"),
+                    false,
+                    move || {
+                        if let Some(window) = again.upgrade() {
+                            verso_desktop::sidebar::reset(verso_desktop::settings::shared());
+                            window.fill_sidebar();
+                        }
+                    },
+                );
             });
             self.imp().sidebar_bar.replace(Some(bar));
         }
@@ -1507,10 +1635,30 @@ impl Window {
     fn section_page(&self, id: &str) -> adw::NavigationPage {
         let grid_page = |spec: Spec| pages::grid_page(self, spec).0;
         match id {
-            "library" => grid_page(Spec::new(tr("Library"), Source::Timeline(TimelineScope::LibraryStacked), Kind::Library).arranged(GridPage::Library).empty(tr("No Photos Yet"), "image-x-generic-symbolic")),
-            "favorites" => grid_page(Spec::new(tr("Favorites"), Source::Timeline(TimelineScope::Favorites), Kind::Favorites).arranged(GridPage::Favorites).empty(tr("No Favorites"), "verso-heart-symbolic")),
-            "videos" => grid_page(Spec::new(tr("Videos"), Source::Search(Box::new(library::videos_query())), Kind::Plain).arranged(GridPage::Videos).empty(tr("No Videos"), "video-x-generic-symbolic")),
-            "archive" => grid_page(Spec::new(tr("Archive"), Source::Timeline(TimelineScope::Archive), Kind::Archive).arranged(GridPage::Archive).empty(tr("Nothing Archived"), "package-x-generic-symbolic")),
+            "library" => grid_page(
+                Spec::new(tr("Library"), Source::Timeline(TimelineScope::LibraryStacked), Kind::Library)
+                    .arranged(GridPage::Library)
+                    // Translators: The heading the Library shows when the account has no photos or videos at all.
+                    .empty(tr("No Photos Yet"), "image-x-generic-symbolic"),
+            ),
+            "favorites" => grid_page(
+                Spec::new(tr("Favorites"), Source::Timeline(TimelineScope::Favorites), Kind::Favorites)
+                    .arranged(GridPage::Favorites)
+                    // Translators: The heading the Favorites page shows when no photo is a favorite.
+                    .empty(tr("No Favorites"), "verso-heart-symbolic"),
+            ),
+            "videos" => grid_page(
+                Spec::new(tr("Videos"), Source::Search(Box::new(library::videos_query())), Kind::Plain)
+                    .arranged(GridPage::Videos)
+                    // Translators: The heading the Videos page shows when the library has no videos.
+                    .empty(tr("No Videos"), "video-x-generic-symbolic"),
+            ),
+            "archive" => grid_page(
+                Spec::new(tr("Archive"), Source::Timeline(TimelineScope::Archive), Kind::Archive)
+                    .arranged(GridPage::Archive)
+                    // Translators: The heading the Archive page shows when no photo is archived.
+                    .empty(tr("Nothing Archived"), "package-x-generic-symbolic"),
+            ),
             "trash" => grid_page(self.trash_spec()),
             "locked" => crate::collections::locked_page(self),
             "albums" => crate::albums_page::albums_page(self),
@@ -1540,15 +1688,22 @@ impl Window {
                     let name = self.imp().albums.borrow().iter().find(|album| album.id == album_id).map(|album| album.name.clone()).unwrap_or_default();
                     crate::album_page::album_page(self, album_id, &name)
                 }
+                // Translators: The heading of a page the window cannot show yet (a page a newer Verso added to the
+                // sidebar).
                 None => pages::message_page(other, tr("Not Here Yet"), "", "dialog-question-symbolic"),
             },
         }
     }
 
     fn trash_spec(&self) -> Spec {
-        let mut spec = Spec::new(tr("Recently Deleted"), Source::Timeline(TimelineScope::Trash), Kind::Trash).empty(tr("The Trash Is Empty"), "user-trash-symbolic");
+        let mut spec = Spec::new(tr("Recently Deleted"), Source::Timeline(TimelineScope::Trash), Kind::Trash)
+            // Translators: The heading Recently Deleted shows when nothing is in the trash.
+            .empty(tr("The Trash Is Empty"), "user-trash-symbolic");
         let menu = gio::Menu::new();
+        // Translators: An item in the More menu of Recently Deleted that brings everything in the trash back.
         menu.append(Some(tr("Restore All")), Some("page.restore-all"));
+        // Translators: An item in the More menu of Recently Deleted that asks before deleting everything in the
+        // trash for good.
         menu.append(Some(tr("Empty Trash…")), Some("page.empty-trash"));
         spec.menu = Some(menu);
         let restore = gio::SimpleAction::new("restore-all", None);
@@ -1560,7 +1715,7 @@ impl Window {
             let shown = window.clone();
             crate::tasks::run(async move { client.restore_trash().await.map_err(|error| verso_desktop::errors::said(&error)) }, move |outcome| {
                 match outcome {
-                    Ok(count) => shown.toast(&tr("Restored {items}").replace("{items}", &text::items(count))),
+                    Ok(count) => shown.toast(&tr_n("Restored {count} item", "Restored {count} items", count).replace("{count}", &count.to_string())),
                     Err(message) => shown.toast(&message),
                 }
                 shown.refresh();
@@ -1571,18 +1726,36 @@ impl Window {
         empty.connect_activate(move |_, _| {
             let Some(window) = weak.upgrade() else { return };
             let shown = window.clone();
-            crate::dialogs::confirm(&window, tr("Empty the Trash?"), tr("Everything in Recently Deleted is deleted from Immich for good. This cannot be undone."), tr("Empty Trash"), true, move || {
-                let Some(session) = shown.session() else { return };
-                let client = session.connection.client.clone();
-                let done = shown.clone();
-                crate::tasks::run(async move { verso_desktop::actions::empty_trash(&client).await }, move |outcome| {
-                    match outcome {
-                        Ok(count) => done.toast(&tr("Deleted {items} for good").replace("{items}", &text::items(count))),
-                        Err(message) => done.toast(&message),
-                    }
-                    done.refresh();
-                });
-            });
+            crate::dialogs::confirm(
+                &window,
+                // Translators: The heading of the dialog that asks before everything in Recently Deleted is deleted
+                // for good.
+                tr("Empty the Trash?"),
+                // Translators: The text of the dialog that asks before everything in Recently Deleted is deleted for
+                // good.
+                tr("Everything in Recently Deleted is deleted from Immich for good. This cannot be undone."),
+                // Translators: The button of the dialog that asks before everything in Recently Deleted is deleted
+                // for good. A verb.
+                tr("Empty Trash"),
+                true,
+                move || {
+                    let Some(session) = shown.session() else { return };
+                    let client = session.connection.client.clone();
+                    let done = shown.clone();
+                    crate::tasks::run(async move { verso_desktop::actions::empty_trash(&client).await }, move |outcome| {
+                        match outcome {
+                            Ok(count) => done.toast(
+                                // Translators: A toast after the trash was emptied. {count} is how many photos and
+                                // videos were deleted for good.
+                                &tr_n("Deleted {count} item for good", "Deleted {count} items for good", count)
+                                    .replace("{count}", &count.to_string()),
+                            ),
+                            Err(message) => done.toast(&message),
+                        }
+                        done.refresh();
+                    });
+                },
+            );
         });
         spec.actions = vec![restore, empty];
         spec
@@ -1794,6 +1967,8 @@ impl Window {
 
     fn new_album(&self) {
         let weak = self.downgrade();
+        // Translators: The heading of the dialog that asks for a new album's name, and the tooltip of the Albums
+        // page's plus button that opens it.
         crate::dialogs::ask_text(self, tr("New Album"), tr("Name"), "", tr("Create"), move |name| {
             let Some(window) = weak.upgrade() else { return };
             let Some(session) = window.session() else { return };
@@ -1974,13 +2149,18 @@ impl Window {
     /// Download the originals of `ids`, unchanged, into a folder the user picks.
     pub fn download(&self, ids: Vec<String>) {
         let Some(session) = self.session() else { return };
-        let dialog = gtk::FileDialog::builder().title(tr("Download Originals To")).accept_label(tr("Download")).build();
+        let dialog = gtk::FileDialog::builder()
+            // Translators: The title of the file chooser that asks which folder to download photos' originals to.
+            .title(tr("Download Originals To"))
+            .accept_label(tr("Download"))
+            .build();
         let window = self.clone();
         dialog.select_folder(Some(self), gio::Cancellable::NONE, move |chosen| {
             let Some(folder) = chosen.ok().and_then(|folder| folder.path()) else { return };
             let client = session.connection.client.clone();
             let count = ids.len();
-            window.toast(&tr("Downloading {items}…").replace("{items}", &text::items(count as u64)));
+            // Translators: A toast while photos are downloaded to a folder. {count} is how many.
+            window.toast(&tr_n("Downloading {count} item…", "Downloading {count} items…", count as u64).replace("{count}", &count.to_string()));
             let shown = window.clone();
             let place = folder.clone();
             crate::tasks::run(
@@ -2009,6 +2189,8 @@ impl Window {
                                 }
                             }
                             let _ = std::fs::remove_file(&partial);
+                            // Translators: Why a photo could not be downloaded, after "{count} failed:" in the toast
+                            // after a download: every name tried for its file was taken. Lower case, no full stop.
                             Err(tr("no free name for it in the folder").to_owned())
                         }
                         .await;
@@ -2020,10 +2202,23 @@ impl Window {
                     (done, failed)
                 },
                 move |(done, failed)| {
-                    let mut message = tr("Downloaded {items} to {folder}").replace("{items}", &text::items(done)).replace("{folder}", &place.display().to_string());
-                    if let Some(first) = failed.first() {
-                        message.push_str(&format!(". {}", tr("{count} failed: {error}").replace("{count}", &failed.len().to_string()).replace("{error}", first)));
+                    let message = match failed.first() {
+                        // Translators: A toast after photos were downloaded. {count} is how many, {folder} the folder
+                        // they went to, as "/home/anna/Pictures".
+                        None => tr_n("Downloaded {count} item to {folder}", "Downloaded {count} items to {folder}", done),
+                        // Translators: A toast after photos were downloaded and some could not be. {count} is how
+                        // many were downloaded, {folder} the folder they went to, {failed} how many failed, {error}
+                        // why the first failed. Phrase "{failed} failed" so it reads for any number.
+                        Some(_) => tr_n(
+                            "Downloaded {count} item to {folder}. {failed} failed: {error}",
+                            "Downloaded {count} items to {folder}. {failed} failed: {error}",
+                            done,
+                        ),
                     }
+                    .replace("{count}", &done.to_string())
+                    .replace("{folder}", &place.display().to_string())
+                    .replace("{failed}", &failed.len().to_string())
+                    .replace("{error}", failed.first().map_or("", String::as_str));
                     shown.toast(&message);
                 },
             );
@@ -2063,6 +2258,8 @@ impl Window {
                 launcher.launch(Some(&window), gio::Cancellable::NONE, move |outcome| {
                     if let Err(error) = outcome {
                         if !error.matches(gtk::DialogError::Dismissed) && !error.matches(gtk::DialogError::Cancelled) {
+                            // Translators: A toast when Open With could not show the list of apps to open a photo
+                            // with. {error} is why, as the system says it.
                             shown.toast(&tr("No app could be offered to open it: {error}").replace("{error}", error.message()));
                         }
                     }
@@ -2095,6 +2292,8 @@ impl Window {
     pub fn copy_item_link(&self, item: ImmichItem) {
         let Some(session) = self.session() else { return };
         self.clipboard().set_text(&links::web_address(&session.connection.server, &item));
+        // Translators: A toast after a link (to a photo, an album or a person in Immich, or a public shared link) was
+        // copied to the clipboard.
         self.toast(tr("Link copied"));
     }
 
@@ -2116,10 +2315,18 @@ impl Window {
         let album = self.current_album().filter(|id| self.may_add_to(id));
         let name = album.as_ref().and_then(|id| self.imp().albums.borrow().iter().find(|known| known.id == *id).map(|known| known.name.clone()));
         let title = match name {
+            // Translators: The title of the file chooser of Import, on an album's page, whose files go into the album.
+            // {album} is the album's name. Keep the quotation marks your language uses.
             Some(name) => tr("Import into “{album}”").replace("{album}", &name),
+            // Translators: The title of the file chooser of Import, which uploads files from this computer to Immich.
             None => tr("Import Photos and Videos").to_owned(),
         };
-        let dialog = gtk::FileDialog::builder().title(title).accept_label(tr("Import")).build();
+        let dialog = gtk::FileDialog::builder()
+            .title(title)
+            // Translators: The button of Import's file chooser, which uploads the files chosen to Immich; also the
+            // heading of the import's progress at the foot of the window's sidebar. A verb.
+            .accept_label(tr("Import"))
+            .build();
         let window = self.clone();
         let chosen = move |chosen: Result<gio::ListModel, glib::Error>| {
             let Ok(files) = chosen else { return };
@@ -2157,9 +2364,16 @@ impl Window {
         match item {
             Ok(item) => self.show_item(item),
             Err(refusal) => self.toast(&match refusal {
-                verso_core::links::Refusal::OtherServer(host) => tr("A link from another app is for {server}, and Verso is signed in to another server.").replace("{server}", &host),
+                verso_core::links::Refusal::OtherServer(host) => {
+                    // Translators: A toast when another app (Files, say) asked Verso to show a photo on another
+                    // server. {server} is that server's name, as "photos.example.org".
+                    tr("A link from another app is for {server}, and Verso is signed in to another server.").replace("{server}", &host)
+                }
+                // Translators: A toast when another app (Files, say) asked Verso to show a photo of another account.
                 verso_core::links::Refusal::OtherUser => tr("A link from another app is for another account on this server.").to_owned(),
+                // Translators: A toast when another app (Files, say) asked Verso to show something it has no page for.
                 verso_core::links::Refusal::CannotShow => tr("A link from another app names something Verso cannot show.").to_owned(),
+                // Translators: A toast when another app asked Verso to show something with a link Verso cannot read.
                 verso_core::links::Refusal::Invalid => tr("A link from another app could not be read.").to_owned(),
             }),
         }
@@ -2241,8 +2455,12 @@ fn album_heading_row(title: &str, section: albums::Section) -> gtk::ListBoxRow {
     let show = gio::Menu::new();
     for limit in albums::SHOW_COUNTS {
         let (label, target) = match limit {
+            // Translators: An item under Show in the menu of an album section's heading in the window's sidebar (My
+            // Albums, Shared Albums): list every album; and on the Albums page, the choice of every album.
             None => (tr("All Albums").to_owned(), "all".to_owned()),
-            Some(count) => (tr("{count} Albums").replace("{count}", &count.to_string()), count.to_string()),
+            // Translators: An item under Show in the menu of an album section's heading in the window's sidebar: list
+            // this many albums at most. {count} is the number (5, 10, 20). Title case, as a menu item.
+            Some(count) => (tr_n("{count} Album", "{count} Albums", count as u64).replace("{count}", &count.to_string()), count.to_string()),
         };
         show.append(Some(&label), Some(&format!("win.{name}-show::{target}")));
     }
@@ -2253,7 +2471,15 @@ fn album_heading_row(title: &str, section: albums::Section) -> gtk::ListBoxRow {
     let menu = gio::Menu::new();
     menu.append_section(Some(tr("Show")), &show);
     menu.append_section(Some(tr("Sort By")), &sort);
-    let button = gtk::MenuButton::builder().icon_name("view-more-horizontal-symbolic").menu_model(&menu).css_classes(["flat", "gallery-sidebar-menu"]).tooltip_text(tr("Show and Sort")).valign(gtk::Align::Center).build();
+    let button = gtk::MenuButton::builder()
+        .icon_name("view-more-horizontal-symbolic")
+        .menu_model(&menu)
+        .css_classes(["flat", "gallery-sidebar-menu"])
+        // Translators: The tooltip of the button beside an album section's heading in the window's sidebar, which
+        // opens a menu of how many albums it lists and in which order.
+        .tooltip_text(tr("Show and Sort"))
+        .valign(gtk::Align::Center)
+        .build();
     let label = gtk::Label::builder().label(title).xalign(0.0).hexpand(true).css_classes(["dim-label", "gallery-sidebar-heading"]).build();
     let content = gtk::Box::builder().build();
     content.append(&label);
@@ -2264,11 +2490,23 @@ fn album_heading_row(title: &str, section: albums::Section) -> gtk::ListBoxRow {
 /// The albums' sort keys with their labels, as Immich names them.
 pub fn sort_labels() -> [(album_view::SortBy, &'static str); 6] {
     [
+        // Translators: An order of albums under Sort By, in the Albums page's View Options and an album section's
+        // menu in the sidebar, and a column of the Albums page's list: by the album's name.
         (album_view::SortBy::Title, tr("Title")),
+        // Translators: An order of albums under Sort By, in the Albums page's View Options and an album section's
+        // menu in the sidebar: by how many photos and videos each holds.
         (album_view::SortBy::ItemCount, tr("Item Count")),
+        // Translators: An order of albums under Sort By, in the Albums page's View Options and an album section's
+        // menu in the sidebar, and a column of the Albums page's list: by when each was last changed.
         (album_view::SortBy::DateModified, tr("Date Modified")),
+        // Translators: An order of albums under Sort By, in the Albums page's View Options and an album section's
+        // menu in the sidebar, and a column of the Albums page's list: by when each was made.
         (album_view::SortBy::DateCreated, tr("Date Created")),
+        // Translators: An order of albums under Sort By, in the Albums page's View Options and an album section's
+        // menu in the sidebar, and a column of the Albums page's list: by when each one's newest photo was taken.
         (album_view::SortBy::MostRecentPhoto, tr("Most Recent Photo")),
+        // Translators: An order of albums under Sort By, in the Albums page's View Options and an album section's
+        // menu in the sidebar, and a column of the Albums page's list: by when each one's oldest photo was taken.
         (album_view::SortBy::OldestPhoto, tr("Oldest Photo")),
     ]
 }
@@ -2292,7 +2530,13 @@ fn editing_row(id: &str, title: &str, icon: Option<&str>, shown: Option<bool>, m
     }
     content.append(&label);
     if let Some(shown) = shown {
-        let switch = gtk::Switch::builder().active(shown).valign(gtk::Align::Center).tooltip_text(tr("Show in Sidebar")).build();
+        let switch = gtk::Switch::builder()
+            .active(shown)
+            .valign(gtk::Align::Center)
+            // Translators: The tooltip of the switch on each row while the window's sidebar is edited, which shows
+            // or hides that page or section in the sidebar.
+            .tooltip_text(tr("Show in Sidebar"))
+            .build();
         let id = id.to_owned();
         switch.connect_active_notify(move |switch| {
             let mut layout = sidebar_layout();
@@ -2341,7 +2585,11 @@ fn page_entry(id: &str) -> Option<&'static Entry> {
 fn section_title(section: &verso_desktop::sidebar::Section) -> String {
     match (section.name.as_deref(), section.id.as_str()) {
         (Some(name), _) => name.to_owned(),
+        // Translators: A heading in the window's sidebar, over the albums the account owns; also a choice on the
+        // Albums page of which albums it shows, and the heading over them there.
         (None, "my-albums") => tr("My Albums").to_owned(),
+        // Translators: A heading in the window's sidebar, over the albums others share with the account; also a
+        // choice on the Albums page of which albums it shows, and the heading over them there.
         (None, "shared-albums") => tr("Shared Albums").to_owned(),
         (None, id) => tr(id).to_owned(),
     }

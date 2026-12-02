@@ -11,7 +11,7 @@ use adw::prelude::*;
 use gtk::glib;
 use verso_desktop::presentation::{self, Slideshow, INTERVALS, VIDEO_PATIENCE};
 use verso_desktop::settings;
-use verso_linux::i18n::tr;
+use verso_linux::i18n::{tr, tr_n};
 
 use crate::pages::Kind;
 use crate::viewer::State;
@@ -59,6 +59,7 @@ pub fn start(state: &Rc<State>, slideshow: bool) {
     let order = presentation::order(state.tiles.borrow().len(), state.index.get(), settings.shuffle, seed);
     let controls = gtk::Box::builder().spacing(6).halign(gtk::Align::Center).valign(gtk::Align::End).margin_bottom(24).css_classes(["toolbar", "osd", "gallery-presentation-controls"]).build();
     let button = |icon: &str, tooltip: &str| gtk::Button::builder().icon_name(icon).tooltip_text(tooltip).css_classes(["circular"]).build();
+    // Translators: The tooltip of the button in the slideshow's controls that leaves full screen and the slideshow.
     let exit = button("view-restore-symbolic", tr("Exit Full Screen"));
     let previous = button("media-skip-backward-symbolic", tr("Previous"));
     let play = button("media-playback-pause-symbolic", tr("Pause"));
@@ -73,6 +74,7 @@ pub fn start(state: &Rc<State>, slideshow: bool) {
     if !matches!(state.kind, Kind::Library | Kind::Locked | Kind::Partner) {
         controls.append(&library);
     }
+    // Translators: The tooltip of the button in the slideshow's controls that opens its settings.
     let settings_button = gtk::MenuButton::builder().icon_name("emblem-system-symbolic").tooltip_text(tr("Slideshow Settings")).css_classes(["circular"]).build();
     if slideshow {
         controls.append(&settings_button);
@@ -265,16 +267,28 @@ fn tick(weak: &Weak<State>) -> glib::ControlFlow {
 /// The slideshow's settings: the interval, shuffle, fade, and whether videos keep to the interval.
 fn settings_popover(state: &Rc<State>, shown: &Rc<Presentation>) -> gtk::Popover {
     let current = Slideshow::load(settings::shared());
-    let labels: Vec<String> = INTERVALS.iter().map(|seconds| tr("{count} seconds").replace("{count}", &seconds.to_string())).collect();
+    // Translators: A choice of the Interval row in the slideshow's settings: how long each photo shows. {count} is a
+    // number of seconds (3, 5, 10).
+    let labels: Vec<String> = INTERVALS.iter().map(|seconds| tr_n("{count} second", "{count} seconds", u64::from(*seconds)).replace("{count}", &seconds.to_string())).collect();
     let names: Vec<&str> = labels.iter().map(String::as_str).collect();
     let interval = gtk::DropDown::from_strings(&names);
     interval.set_valign(gtk::Align::Center);
     interval.set_selected(INTERVALS.iter().position(|seconds| f64::from(*seconds) == current.interval).unwrap_or(2) as u32);
+    // Translators: The title of the row in the slideshow's settings that chooses how long each photo shows.
     let interval_row = adw::ActionRow::builder().title(tr("Interval")).build();
     interval_row.add_suffix(&interval);
+    // Translators: A switch in the slideshow's settings: show the photos in a random order.
     let shuffle = adw::SwitchRow::builder().title(tr("Shuffle")).active(current.shuffle).build();
+    // Translators: A switch in the slideshow's settings: fade from one photo to the next.
     let fade = adw::SwitchRow::builder().title(tr("Fade Transition")).active(current.fade).build();
-    let limit = adw::SwitchRow::builder().title(tr("Limit Videos to Slide Interval")).subtitle(tr("Videos otherwise play to the end. Space pauses or resumes.")).active(current.limit_videos).build();
+    let limit = adw::SwitchRow::builder()
+        // Translators: A switch in the slideshow's settings: a video moves on after the interval, like a photo.
+        .title(tr("Limit Videos to Slide Interval"))
+        // Translators: The line under the Limit Videos to Slide Interval switch in the slideshow's settings. Space is
+        // the keyboard key.
+        .subtitle(tr("Videos otherwise play to the end. Space pauses or resumes."))
+        .active(current.limit_videos)
+        .build();
     let list = gtk::ListBox::builder().selection_mode(gtk::SelectionMode::None).css_classes(["boxed-list"]).width_request(340).build();
     for row in [interval_row.upcast_ref::<gtk::Widget>(), shuffle.upcast_ref(), fade.upcast_ref(), limit.upcast_ref()] {
         list.append(row);

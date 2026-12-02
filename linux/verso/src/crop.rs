@@ -43,6 +43,8 @@ pub fn crop_dialog(window: &Window, id: &str, saved: impl Fn() + 'static) {
                 Err(message) => return shown.toast(&message),
             };
             if !actions::can_edit_picture(&details, me.as_deref()) {
+                // Translators: A toast when Crop is chosen for a photo that cannot be cropped: a video, or someone
+                // else's photo.
                 return shown.toast(tr("Only your own still photos can be cropped here"));
             }
             let Some((width, height)) = actions::upright_size(&details) else { return };
@@ -73,6 +75,7 @@ fn present(window: &Window, id: String, size: (u32, u32), texture: gtk::gdk::Tex
     let canvas = gtk::DrawingArea::new();
     let overlay = gtk::Overlay::builder().child(&picture).halign(gtk::Align::Center).valign(gtk::Align::Center).build();
     overlay.add_overlay(&canvas);
+    // Translators: What a screen reader says for the picture in the crop dialog, with the crop's frame drawn over it.
     overlay.update_property(&[gtk::accessible::Property::Label(tr("The photo, with the crop drawn on it"))]);
 
     // The crop: a white frame over a light veil, as the Mac gallery draws it, the rest dimmed.
@@ -111,11 +114,14 @@ fn present(window: &Window, id: String, size: (u32, u32), texture: gtk::gdk::Tex
     canvas.add_controller(drag);
 
     let caption = gtk::Label::builder()
+        // Translators: The line at the top of the crop dialog that says how to crop. Turns and mirrors are the photo's
+        // rotation and flips, which cropping leaves as they are.
         .label(tr("Drag a rectangle on the unedited photo. Its turns and mirrors stay as they are."))
         .wrap(true)
         .xalign(0.0)
         .css_classes(["dim-label"])
         .build();
+    // Translators: The button in the crop dialog that sets the crop back to the whole photo.
     let reset = gtk::Button::with_label(tr("Reset Crop"));
     let cancel = gtk::Button::with_label(tr("Cancel"));
     let save = gtk::Button::builder().label(tr("Save")).css_classes(["suggested-action"]).build();
@@ -131,6 +137,7 @@ fn present(window: &Window, id: String, size: (u32, u32), texture: gtk::gdk::Tex
     let toolbar = adw::ToolbarView::new();
     toolbar.add_top_bar(&adw::HeaderBar::builder().show_end_title_buttons(false).build());
     toolbar.set_content(Some(&content));
+    // Translators: The title of the dialog that crops a photo.
     let dialog = adw::Dialog::builder().title(tr("Crop")).child(&toolbar).build();
     dialog.set_default_widget(Some(&save));
 

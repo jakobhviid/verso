@@ -5,6 +5,7 @@
 
 use std::path::{Path, PathBuf};
 
+use crate::i18n::{to_translate, tr};
 use crate::paths::Paths;
 
 /// The entry's file name, in `~/.config/autostart`.
@@ -43,10 +44,19 @@ fn exec_quoted(program: &Path) -> String {
     quoted
 }
 
-/// The entry that runs the AppImage `file`'s service.
+/// The entry's comment in English, as the desktop shows it in a list of what starts at login.
+// Translators: The description of the AppImage's entry that starts Verso's service at login, which the desktop shows
+// in its list of apps that start at login (GNOME Tweaks' Startup Applications), under the name Verso.
+const COMMENT: &str = to_translate("Verso's icon in the top bar, while you are signed in");
+
+/// The entry that runs the AppImage `file`'s service, its comment in English and in the language Verso's texts are in.
 fn text(file: &Path) -> String {
+    let translated = match (crate::i18n::language(), tr(COMMENT)) {
+        (Some(language), translated) if translated != COMMENT => format!("Comment[{language}]={translated}\n"),
+        _ => String::new(),
+    };
     format!(
-        "[Desktop Entry]\nType=Application\nName=Verso\nComment=Verso's icon in the top bar, while you are signed in\n\
+        "[Desktop Entry]\nType=Application\nName=Verso\nComment={COMMENT}\n{translated}\
          Exec={} verso-service daemon\nIcon=dev.hviid.Verso\nNoDisplay=true\nX-GNOME-Autostart-enabled=true\n",
         exec_quoted(file)
     )

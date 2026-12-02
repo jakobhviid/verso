@@ -17,11 +17,14 @@ use crate::window::Window;
 
 /// The profile: the picture (Choose Picture, Remove), the name, and the storage used.
 pub fn profile_group(window: &Window) -> adw::PreferencesGroup {
+    // Translators: A heading on the Account page of Preferences, over the account's picture, name and storage used.
     let group = adw::PreferencesGroup::builder().title(tr("Profile")).build();
     let Some(session) = window.session() else { return group };
     let Some(account) = session.connection.account.clone() else { return group };
     let avatar = adw::Avatar::new(64, Some(&account.name), true);
+    // Translators: A button beside the account's profile picture in Preferences; it opens a file chooser.
     let choose = gtk::Button::builder().label(tr("Choose Picture…")).valign(gtk::Align::Center).build();
+    // Translators: A button beside the account's profile picture in Preferences that removes the picture.
     let remove = gtk::Button::builder().label(tr("Remove")).valign(gtk::Align::Center).css_classes(["flat"]).build();
     let picture_row = adw::ActionRow::builder().title(tr("Picture")).build();
     picture_row.add_prefix(&avatar);
@@ -53,8 +56,14 @@ pub fn profile_group(window: &Window) -> adw::PreferencesGroup {
             if let (Some(storage), Some(me)) = (weak_storage.upgrade(), me) {
                 let used = me.quota_usage_in_bytes.map(text::size);
                 let subtitle = match (used, me.quota_size_in_bytes.filter(|quota| *quota > 0)) {
+                    // Translators: Under Storage in the account's profile in Preferences: the space the account's photos
+                    // take on the server, of its quota. {used} and {quota} are sizes, as "12 GB" and "100 GB".
                     (Some(used), Some(quota)) => tr("{used} of {quota}").replace("{used}", &used).replace("{quota}", &text::size(quota)),
+                    // Translators: Under Storage in the account's profile in Preferences, for an account without a
+                    // quota: the space its photos take on the server. {used} is a size, as "12 GB".
                     (Some(used), None) => tr("{used} used").replace("{used}", &used),
+                    // Translators: Under Storage in the account's profile in Preferences, when the server does not say
+                    // how much space the account uses.
                     (None, _) => tr("Not known").to_owned(),
                 };
                 storage.set_subtitle(&subtitle);
@@ -73,6 +82,7 @@ pub fn profile_group(window: &Window) -> adw::PreferencesGroup {
         let (client, shown) = (session.connection.client.clone(), window.clone());
         crate::tasks::run(async move { client.update_me(&changes).await.map_err(|error| verso_desktop::errors::said(&error)) }, move |outcome| match outcome {
             Ok(_) => {
+                // Translators: A brief message after the account's name was changed in Preferences.
                 shown.toast(tr("Name saved"));
                 shown.fill_account_footer();
             }
@@ -83,12 +93,16 @@ pub fn profile_group(window: &Window) -> adw::PreferencesGroup {
     choose.connect_clicked(move |_| {
         let Some(window) = weak_window.upgrade() else { return };
         let filter = gtk::FileFilter::new();
+        // Translators: Pictures: the name of the file chooser's filter for picture files, when choosing a profile
+        // picture; also the Pictures folder in the sidebar of a drawn picture of Files on the welcome pages, named as
+        // Files names it.
         filter.set_name(Some(tr("Pictures")));
         filter.add_mime_type("image/jpeg");
         filter.add_mime_type("image/png");
         filter.add_mime_type("image/webp");
         let filters = gio::ListStore::new::<gtk::FileFilter>();
         filters.append(&filter);
+        // Translators: The title of the file chooser that picks the account's profile picture, from Preferences.
         let dialog = gtk::FileDialog::builder().title(tr("Choose a Profile Picture")).filters(&filters).build();
         let (weak_window, weak_avatar, weak_remove) = (window.downgrade(), weak_avatar.clone(), weak_remove.clone());
         dialog.open(Some(&window), gio::Cancellable::NONE, move |chosen| {
@@ -116,6 +130,7 @@ pub fn profile_group(window: &Window) -> adw::PreferencesGroup {
                         if let Some(remove) = weak_remove.upgrade() {
                             remove.set_visible(true);
                         }
+                        // Translators: A brief message after the account's profile picture was changed in Preferences.
                         shown.toast(tr("Picture changed"));
                         shown.fill_account_footer();
                     }
@@ -147,7 +162,9 @@ pub fn profile_group(window: &Window) -> adw::PreferencesGroup {
 
 /// Change Password, for an account that has one (single sign-on alone has none).
 pub fn password_group(window: &Window) -> adw::PreferencesGroup {
+    // Translators: A heading on the Account page of Preferences, over the button that changes the account's password.
     let group = adw::PreferencesGroup::builder().title(tr("Password")).visible(false).build();
+    // Translators: A button on the Account page of Preferences; it opens a dialog to change the account's password.
     let change = adw::ButtonRow::builder().title(tr("Change Password…")).build();
     group.add(&change);
     let Some(session) = window.session() else { return group };
@@ -167,17 +184,32 @@ pub fn password_group(window: &Window) -> adw::PreferencesGroup {
 }
 
 fn change_password(window: &Window) {
+    // Translators: A field of the dialog Change Password, for the account's password as it is now.
     let current = adw::PasswordEntryRow::builder().title(tr("Current Password")).build();
+    // Translators: A field of the dialog Change Password, for the password to change to.
     let new = adw::PasswordEntryRow::builder().title(tr("New Password")).build();
+    // Translators: A field of the dialog Change Password, for the new password typed again.
     let confirm = adw::PasswordEntryRow::builder().title(tr("Confirm New Password")).activates_default(true).build();
+    // Translators: A switch in the dialog Change Password: also sign out every other device signed in to the account.
     let others = adw::SwitchRow::builder().title(tr("Sign Out Other Devices")).build();
     let list = gtk::ListBox::builder().selection_mode(gtk::SelectionMode::None).css_classes(["boxed-list"]).build();
     for row in [current.upcast_ref::<gtk::Widget>(), new.upcast_ref(), confirm.upcast_ref(), others.upcast_ref()] {
         list.append(row);
     }
-    let dialog = adw::AlertDialog::new(Some(tr("Change Password")), Some(tr("Use at least 8 characters.")));
+    let dialog = adw::AlertDialog::new(
+        // Translators: Change Password: the title of the dialog that changes the account's password, from Preferences,
+        // and its button that changes it.
+        Some(tr("Change Password")),
+        // Translators: The text of the dialog Change Password: the new password's least length.
+        Some(tr("Use at least 8 characters.")),
+    );
     dialog.set_extra_child(Some(&list));
-    dialog.add_responses(&[("cancel", tr("Cancel")), ("change", tr("Change Password"))]);
+    dialog.add_responses(&[
+        // Translators: Cancel: the button that closes a dialog or stops an action without doing anything, in every
+        // dialog that asks (change the password, save, confirm, crop, choose photos and more).
+        ("cancel", tr("Cancel")),
+        ("change", tr("Change Password")),
+    ]);
     dialog.set_response_appearance("change", adw::ResponseAppearance::Suggested);
     dialog.set_default_response(Some("change"));
     dialog.set_close_response("cancel");
@@ -200,6 +232,7 @@ fn change_password(window: &Window) {
         let (old, chosen, sign_out) = (current.text().to_string(), new.text().to_string(), others.is_active());
         let (client, shown) = (session.connection.client.clone(), window.clone());
         crate::tasks::run(async move { client.change_password(&old, &chosen, sign_out).await.map_err(|error| verso_desktop::errors::said(&error)) }, move |outcome| match outcome {
+            // Translators: A brief message after the account's password was changed in Preferences.
             Ok(_) => shown.toast(tr("Password changed")),
             Err(message) => shown.toast(&message),
         });
@@ -210,6 +243,8 @@ fn change_password(window: &Window) {
 /// Features: the account's preferences in Immich, saved as each changes.
 pub fn features_page(window: &Window) -> adw::PreferencesPage {
     let page = adw::PreferencesPage::builder().title(tr("Immich Features")).icon_name("application-x-addon-symbolic").name("features").build();
+    // Translators: At the top of the Immich Features page of Preferences: these settings are kept in the account on the
+    // Immich server, so they apply in every app that uses the account.
     let note = adw::PreferencesGroup::builder().description(tr("Your account's settings in Immich, for every app that uses it.")).build();
     page.add(&note);
     let Some(session) = window.session() else { return page };
@@ -247,6 +282,8 @@ pub(crate) fn save_later(window: &Window, path: &'static [&'static str], value: 
         let (client, shown, patch) = (session.connection.client.clone(), window.clone(), account_preferences::patch(path, value));
         crate::tasks::run(async move { client.update_preferences(&patch).await.map(|_| ()).map_err(|error| verso_desktop::errors::said(&error)) }, move |outcome| {
             if let Err(message) = outcome {
+                // Translators: A brief message when a setting on the Immich Features page of Preferences could not be
+                // saved on the server. {error} is why, as the server or the connection says it.
                 shown.toast(&tr("The setting could not be saved: {error}").replace("{error}", &message));
             }
         });

@@ -18,7 +18,7 @@ use adw::prelude::*;
 use gtk::glib;
 use verso_desktop::notifications::Notification;
 use verso_desktop::uploads::{self, Imported, Phase, Queue, State};
-use verso_linux::i18n::tr;
+use verso_linux::i18n::{tr, tr_n};
 
 use crate::notifications::{Badge, Sign};
 use crate::window::Window;
@@ -76,7 +76,10 @@ impl Imports {
 
     pub fn new(window: &Window) -> Rc<Imports> {
         let title = gtk::Label::builder().label(tr("Import")).xalign(0.0).hexpand(true).css_classes(["heading"]).build();
+        // Translators: A button in the import panel's header that chooses files to import into Immich; beside it,
+        // Folders… chooses whole folders.
         let choose = gtk::Button::builder().label(tr("Import…")).action_name("win.import").build();
+        // Translators: A button in the import panel's header, beside Import…, that chooses folders to import into Immich.
         let folders = gtk::Button::builder().label(tr("Folders…")).action_name("win.import-folders").build();
         let choices = gtk::Box::builder().css_classes(["linked"]).build();
         choices.append(&choose);
@@ -85,12 +88,17 @@ impl Imports {
         header.append(&title);
         header.append(&choices);
         let notes = gtk::Label::builder().xalign(0.0).wrap(true).visible(false).css_classes(["caption", "warning"]).build();
+        // Translators: The hint in the import panel on how to import. Dropped files land on an album when they are
+        // dropped on its row in the sidebar, its card or its page.
         let hint = gtk::Label::builder().label(tr("Choose files or folders, or drop them onto the window. Dropped on an album, in the sidebar, on its card or on its page, they join the album too.")).xalign(0.0).wrap(true).css_classes(["dim-label"]).build();
         let summary = gtk::Label::builder().xalign(0.0).wrap(true).visible(false).css_classes(["dim-label"]).build();
         let list = gtk::ListBox::builder().selection_mode(gtk::SelectionMode::None).css_classes(["boxed-list"]).build();
         let scroller = gtk::ScrolledWindow::builder().child(&list).hscrollbar_policy(gtk::PolicyType::Never).max_content_height(320).propagate_natural_height(true).visible(false).build();
+        // Translators: A button at the foot of the import panel that stops every import still waiting or running.
         let cancel = gtk::Button::builder().label(tr("Cancel All")).build();
+        // Translators: A button at the foot of the import panel that tries the files that failed to import again.
         let retry = gtk::Button::builder().label(tr("Retry Failed")).build();
+        // Translators: A button at the foot of the import panel that empties its list of finished imports (a verb).
         let clear = gtk::Button::builder().label(tr("Clear")).halign(gtk::Align::End).hexpand(true).build();
         let buttons = gtk::Box::builder().spacing(6).build();
         buttons.append(&cancel);
@@ -125,6 +133,8 @@ impl Imports {
         row.append(&labels);
         // A toggle that opens the list beside it, not a menu button: a menu button measures its height for one width
         // only, which cut off the line under the title once it wrapped.
+        // Translators: The tooltip of the import's progress at the foot of the sidebar, which opens the list of the files
+        // being imported.
         let status_button = gtk::ToggleButton::builder().child(&row).hexpand(true).css_classes(["verso-import"]).tooltip_text(tr("Show Each File")).build();
         details.set_parent(&status_button);
         details.set_position(gtk::PositionType::Right);
@@ -146,6 +156,7 @@ impl Imports {
                 popover.unparent();
             }
         });
+        // Translators: The tooltip of the button beside the import's progress that tries the failed files again (a verb).
         let retry_button = gtk::Button::builder().icon_name("view-refresh-symbolic").tooltip_text(tr("Retry")).valign(gtk::Align::Center).css_classes(["flat"]).build();
         let stop_button = gtk::Button::builder().icon_name("window-close-symbolic").valign(gtk::Align::Center).css_classes(["flat", "circular"]).build();
         let line = gtk::Box::builder().spacing(6).margin_top(6).margin_bottom(6).margin_start(6).margin_end(6).build();
@@ -255,6 +266,7 @@ impl Imports {
                 if imports.generation.get() == generation {
                     let mut queue = imports.queue.borrow_mut();
                     if found.files.is_empty() && found.unreadable == 0 && queue.items.is_empty() && imports.scanning.get() == 0 {
+                        // Translators: A note in the import panel when the folders chosen to import held no files.
                         imports.error.replace(Some(tr("No files were found in the selected folders.").to_owned()));
                     }
                     queue.unreadable += found.unreadable;
@@ -397,7 +409,11 @@ impl Imports {
                 match outcome {
                     Ok(_) => imports.refresh_soon(),
                     // Once per import: the same refusal would come for every file.
-                    Err(error) if !imports.album_refused.replace(true) => window.toast(&tr("They could not be added to the album: {error}").replace("{error}", &error)),
+                    Err(error) if !imports.album_refused.replace(true) => {
+                        // Translators: A toast when files imported onto an album came into the library but could not
+                        // join the album. {error} is the server's reason.
+                        window.toast(&tr("They could not be added to the album: {error}").replace("{error}", &error))
+                    }
                     Err(_) => {}
                 }
             });
@@ -483,10 +499,15 @@ impl Imports {
             notes.push(tr("Looking for files…").to_owned());
         }
         if queue.unsupported > 0 {
-            notes.push(tr("{count} files Immich does not take were left out").replace("{count}", &queue.unsupported.to_string()));
+            notes.push(
+                // Translators: A note in the import panel: files of a kind Immich does not accept were not imported.
+                // {count} is how many.
+                tr_n("{count} file Immich does not take was left out", "{count} files Immich does not take were left out", queue.unsupported as u64)
+                    .replace("{count}", &queue.unsupported.to_string()),
+            );
         }
         if queue.unreadable > 0 {
-            notes.push(tr("{count} could not be read").replace("{count}", &queue.unreadable.to_string()));
+            notes.push(tr_n("{count} could not be read", "{count} could not be read", queue.unreadable as u64).replace("{count}", &queue.unreadable.to_string()));
         }
         if let Some(error) = self.error.borrow().as_deref() {
             notes.push(error.to_owned());

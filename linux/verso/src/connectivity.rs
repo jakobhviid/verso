@@ -185,10 +185,17 @@ impl Connectivity {
     /// A banner's words for the server's state: not reachable, or its certificate not trusted.
     fn word_banner(&self, banner: &adw::Banner) {
         if self.refused.borrow().is_some() {
+            // Translators: A banner across the top of the window when the Immich server's certificate is not trusted.
+            // {host} is the server's address, as photos.example.org.
             banner.set_title(&tr("{host}'s certificate is not trusted, so Verso does not connect to it.").replace("{host}", &self.host));
+            // Translators: The button on the banner that says the server's certificate is not trusted: opens a
+            // dialog with the certificate's details, asking whether to trust it.
             banner.set_button_label(Some(tr("Check Certificate…")));
         } else {
+            // Translators: A banner across the top of the window while the Immich server cannot be reached. {host} is
+            // the server's address, as photos.example.org.
             banner.set_title(&tr("{host} is not reachable. Verso keeps trying.").replace("{host}", &self.host));
+            // Translators: The button on the banner that says the server is not reachable: tries to reach it now.
             banner.set_button_label(Some(tr("Try Now")));
         }
     }
@@ -239,6 +246,8 @@ impl Connectivity {
             return None;
         }
         self.last_toast.set(Some(now));
+        // Translators: A toast when something could not be done because the Immich server cannot be reached. {host} is
+        // the server's address, as photos.example.org.
         Some(tr("Not possible while {host} is not reachable").replace("{host}", &self.host))
     }
 

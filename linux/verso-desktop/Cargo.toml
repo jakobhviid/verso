@@ -10,6 +10,8 @@ repository.workspace = true
 [dependencies]
 base64 = "0.22"
 chrono = { version = "0.4", default-features = false, features = ["std", "clock", "serde"] }
+# The names of the months and days in the person's language, from the C library's locale data in pure Rust (src/text.rs).
+pure-rust-locales = "0.8"
 image = { version = "0.25", default-features = false, features = ["webp", "jpeg", "png"] }
 immich-api = { path = "../../shared/immich-api" }
 verso-core = { path = "../../shared/verso-core" }

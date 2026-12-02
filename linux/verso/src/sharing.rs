@@ -12,11 +12,19 @@ use chrono::Utc;
 use gtk::{gio, glib};
 use immich_api::{Album, AlbumRole, NewMember, SharedLink, User};
 use verso_desktop::shared_links;
-use verso_linux::i18n::tr;
+use verso_linux::i18n::{to_translate, tr, tr_n};
 
 use crate::window::Window;
 
-const ROLES: [(AlbumRole, &str); 2] = [(AlbumRole::Viewer, "Can View"), (AlbumRole::Editor, "Can Edit")];
+/// What a person an album is shared with may do, as the Share dialog's People page names it.
+const ROLES: [(AlbumRole, &str); 2] = [
+    // Translators: A role in an album's Share dialog, People page, beside a person it is shared with: they see the
+    // album's photos.
+    (AlbumRole::Viewer, to_translate("Can View")),
+    // Translators: A role in an album's Share dialog, People page, beside a person it is shared with: they also add
+    // and remove photos.
+    (AlbumRole::Editor, to_translate("Can Edit")),
+];
 
 pub use verso_core::sharing::Audience;
 
@@ -42,19 +50,32 @@ impl AudienceLook for Audience {
 
     fn label(self, others: usize) -> String {
         match self {
+            // Translators: How far an album reaches, beside its icon at the top of the album's page: shared with no one.
             Audience::Private => tr("Private").to_owned(),
-            Audience::People if others == 1 => tr("Shared with 1 person").to_owned(),
-            Audience::People => tr("Shared with {count} people").replace("{count}", &others.to_string()),
+            // Translators: How far an album reaches, beside its icon at the top of the album's page, and the heading of
+            // its Share dialog's People page. {count} is how many people on the server it is shared with.
+            Audience::People => tr_n("Shared with {count} person", "Shared with {count} people", others as u64).replace("{count}", &others.to_string()),
+            // Translators: How far an album or link reaches, beside its icon (an album's page, a link's page): by a
+            // public link that needs a password.
             Audience::Password => tr("Shared with a password").to_owned(),
+            // Translators: How far an album or link reaches, beside its icon (an album's page, a link's page): by a
+            // public link anyone can open.
             Audience::Public => tr("Shared publicly").to_owned(),
         }
     }
 
     fn meaning(self) -> &'static str {
         match self {
+            // Translators: The tooltip of the icon that shows how far an album reaches (its page, its card): shared
+            // with no one.
             Audience::Private => tr("Only you can see it"),
+            // Translators: The tooltip of the icon that shows how far an album reaches: shared with people on the server.
             Audience::People => tr("The people it is shared with can see it"),
+            // Translators: The tooltip of the icon that shows how far an album or a public link reaches: by a link that
+            // needs a password.
             Audience::Password => tr("Anyone with the link and its password can see it"),
+            // Translators: The tooltip of the icon that shows how far an album or a public link reaches: by a link
+            // anyone can open.
             Audience::Public => tr("Anyone with the link can see it"),
         }
     }
@@ -81,6 +102,8 @@ impl SharePage {
 pub fn share_album(window: &Window, album_id: &str, page: SharePage, changed: Option<Rc<dyn Fn()>>) {
     let dialog = adw::PreferencesDialog::builder().title(tr("Share Album")).build();
     let people = adw::PreferencesPage::builder().name(SharePage::People.name()).title(tr("People")).icon_name(Audience::People.icon()).build();
+    // Translators: The title of an album's Share dialog's second page, and the heading on it, over the album's public
+    // links.
     let links = adw::PreferencesPage::builder().name(SharePage::Links.name()).title(tr("Links")).icon_name(Audience::Public.icon()).build();
     dialog.add(&people);
     dialog.add(&links);
@@ -160,6 +183,7 @@ impl Share {
         let owner = album.owner().map(|owner| owner.id.clone());
         let mine = owner.is_some() && owner == me;
         let others = album.members.iter().filter(|member| member.role != AlbumRole::Owner).count();
+        // Translators: The title of an album's Share dialog once the album is read. {name} is the album's name.
         self.dialog.set_title(&tr("Share “{name}”").replace("{name}", &album.name));
         let refresh = self.again();
         self.fill_people(window, &album, users, mine, &me, &refresh, others);
@@ -171,10 +195,22 @@ impl Share {
     #[allow(clippy::too_many_arguments)]
     fn fill_people(&self, window: &Window, album: &Album, users: Vec<User>, mine: bool, me: &Option<String>, refresh: &Rc<dyn Fn()>, others: usize) {
         let reach = if others > 0 { Audience::People } else { Audience::Private };
-        let heading = if others > 0 { reach.label(others) } else { tr("Not Shared With People").to_owned() };
+        let heading = if others > 0 {
+            reach.label(others)
+        } else {
+            // Translators: The heading of an album's Share dialog's People page when it is shared with no one.
+            tr("Not Shared With People").to_owned()
+        };
         let members = adw::PreferencesGroup::builder()
             .title(glib::markup_escape_text(&heading))
-            .description(if mine { tr("People on this server who see the album. Editors also add and remove photos.") } else { tr("Only the album's owner changes who it is shared with.") })
+            .description(if mine {
+                // Translators: The text under the heading of an album's Share dialog's People page, for its owner.
+                tr("People on this server who see the album. Editors also add and remove photos.")
+            } else {
+                // Translators: The text under the heading of an album's Share dialog's People page, for anyone but its
+                // owner.
+                tr("Only the album's owner changes who it is shared with.")
+            })
             .build();
         members.set_header_suffix(Some(&gtk::Image::from_icon_name(reach.icon())));
         for member in &album.members {
@@ -183,6 +219,8 @@ impl Share {
                     row.add_prefix(&crate::avatars::avatar(&session.connection.client, &member.user, 32));
                 }
             if member.role == AlbumRole::Owner {
+                // Translators: The role of an album's owner, beside their name in its Share dialog and among its people
+                // on the album's page; also a choice of how the Albums page groups albums (by their owner).
                 row.add_suffix(&gtk::Label::builder().label(tr("Owner")).css_classes(["dim-label"]).build());
             } else if mine {
                 let roles = gtk::DropDown::from_strings(&ROLES.iter().map(|(_, label)| tr(label)).collect::<Vec<_>>());
@@ -210,12 +248,19 @@ impl Share {
                         }
                     });
                 });
+                // Translators: The tooltip of the bin button beside a person in an album's Share dialog.
                 let remove = gtk::Button::builder().icon_name("user-trash-symbolic").tooltip_text(tr("Stop Sharing With Them")).valign(gtk::Align::Center).css_classes(["flat"]).build();
                 let (weak_window, album_id, user_id, name, again) = (window.downgrade(), album.id.clone(), member.user.id.clone(), member.user.name.clone(), refresh.clone());
                 remove.connect_clicked(move |button| {
                     let (weak_window, album_id, user_id, again) = (weak_window.clone(), album_id.clone(), user_id.clone(), again.clone());
+                    // Translators: The heading of the question before an album stops being shared with a person. {name}
+                    // is the person's name.
                     let heading = tr("Stop Sharing With {name}?").replace("{name}", &name);
-                    crate::dialogs::confirm(button, &heading, tr("They no longer see the album or its photos."), tr("Stop Sharing"), true, move || {
+                    // Translators: The text of the question before an album stops being shared with a person.
+                    let body = tr("They no longer see the album or its photos.");
+                    // Translators: The button that stops sharing an album with a person, in the question asked first.
+                    let stop = tr("Stop Sharing");
+                    crate::dialogs::confirm(button, &heading, body, stop, true, move || {
                         let Some(window) = weak_window.upgrade() else { return };
                         let Some(session) = window.session() else { return };
                         let (client, album_id, user_id, shown, again) = (session.connection.client.clone(), album_id.clone(), user_id.clone(), window.clone(), again.clone());
@@ -236,8 +281,12 @@ impl Share {
         self.show(&self.people, members);
         if mine {
             let others: Vec<User> = users.into_iter().filter(|user| Some(&user.id) != me.as_ref() && !album.members.iter().any(|member| member.user.id == user.id)).collect();
+            // Translators: A heading in an album's Share dialog, People page, over the server's other people, each with
+            // an Add button.
             let add = adw::PreferencesGroup::builder().title(tr("Add People")).build();
             if others.is_empty() {
+                // Translators: The text under Add People in an album's Share dialog when the album is shared with
+                // everyone on the server already.
                 add.set_description(Some(tr("Everyone on this server already sees it.")));
             }
             for user in others {
@@ -266,10 +315,19 @@ impl Share {
     fn fill_links(&self, window: &Window, album: &Album, links: &[SharedLink], mine: bool, me: &Option<String>, refresh: &Rc<dyn Fn()>) {
         let group = adw::PreferencesGroup::builder()
             .title(tr("Links"))
-            .description(if links.is_empty() { tr("Not shared by link. A link lets anyone with it see the album, and only with its password where it has one.") } else { tr("Anyone with a link sees the album, and only with its password where it has one.") })
+            .description(if links.is_empty() {
+                // Translators: The text under the Links heading of an album's Share dialog when the album has no link.
+                tr("Not shared by link. A link lets anyone with it see the album, and only with its password where it has one.")
+            } else {
+                // Translators: The text under the Links heading of an album's Share dialog, over its links.
+                tr("Anyone with a link sees the album, and only with its password where it has one.")
+            })
             .build();
         if mine {
-            let create = gtk::Button::builder().child(&adw::ButtonContent::builder().icon_name("list-add-symbolic").label(tr("Create Link…")).build()).valign(gtk::Align::Center).css_classes(["flat"]).build();
+            // Translators: A button beside the Links heading of an album's Share dialog that opens the public link
+            // editor for a new link to the album.
+            let create_label = tr("Create Link…");
+            let create = gtk::Button::builder().child(&adw::ButtonContent::builder().icon_name("list-add-symbolic").label(create_label).build()).valign(gtk::Align::Center).css_classes(["flat"]).build();
             let (weak_window, id, again) = (window.downgrade(), album.id.clone(), refresh.clone());
             create.connect_clicked(move |_| {
                 if let Some(window) = weak_window.upgrade() {
@@ -285,6 +343,8 @@ impl Share {
             let reach = Audience::of_working_link(link, now);
             let mut facts = vec![crate::links_page::expiry(link)];
             if link.password.is_some() {
+                // Translators: Part of the line under a link in an album's Share dialog, after when it expires: the link
+                // opens only with its password.
                 facts.push(tr("Needs its password").to_owned());
             }
             let row = adw::ActionRow::builder().title(glib::markup_escape_text(&shared_links::title(link))).subtitle(glib::markup_escape_text(&facts.join(" · "))).tooltip_text(&address).build();

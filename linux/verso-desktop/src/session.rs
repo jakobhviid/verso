@@ -58,10 +58,18 @@ impl Status {
     /// The connection line of a status page, in the user's language.
     pub fn connection_text(&self) -> String {
         match self.daemon.as_ref().map(|report| report.state.as_str()) {
+            // Translators: The subtitle of the Connection row on the Verso Drive page of Preferences: the drive's
+            // service reaches the Immich server.
             Some("online") => tr("Online").to_owned(),
+            // Translators: The subtitle of the Connection row on the Verso Drive page of Preferences while the Immich
+            // server cannot be reached.
             Some("offline") => tr("Server unreachable; files you opened before stay available").to_owned(),
+            // Translators: The subtitle of the Connection row on the Verso Drive page of Preferences when Immich no
+            // longer accepts the sign-in.
             Some("signed-out") => tr("Signed out; sign in again").to_owned(),
             Some(other) => other.to_owned(),
+            // Translators: The subtitle of the Connection and Cache rows on the Verso Drive page of Preferences while
+            // the drive's background service is not running.
             None => tr("Not running").to_owned(),
         }
     }
@@ -69,6 +77,8 @@ impl Status {
     /// The cache line of a status page, its sizes written by the app's own `format_size`.
     pub fn cache_text(&self, format_size: impl Fn(u64) -> String) -> String {
         match &self.daemon {
+            // Translators: The subtitle of the Cache row on the Verso Drive page of Preferences: how much of the space
+            // set aside for downloaded originals is used. {used} and {limit} are sizes, as 1.2 GB and 10 GB.
             Some(report) => tr("{used} of {limit}")
                 .replace("{used}", &format_size(report.cache_used))
                 .replace("{limit}", &format_size(report.cache_limit)),
@@ -86,11 +96,24 @@ impl Status {
         match self.daemon.as_ref().map(|report| report.uploads.as_slice()).unwrap_or_default() {
             [] => None,
             [(name, phase, _)] => {
-                let phase = if phase == "writing" { tr("writing") } else { tr("uploading") };
+                let phase = if phase == "writing" {
+                    // Translators: What an upload into Verso Drive is doing, as {phase} in "{name}, {phase}": the file
+                    // is still being copied in. Lower case.
+                    tr("writing")
+                } else {
+                    // Translators: What an upload into Verso Drive is doing, as {phase} in "{name}, {phase}": the file
+                    // is being sent to Immich. Lower case.
+                    tr("uploading")
+                };
+                // Translators: The subtitle of the Uploads row on the Verso Drive page of Preferences, while one file
+                // is being uploaded. {name} is the file's name, as IMG_1234.jpg; {phase} is "writing" or "uploading".
                 Some(tr("{name}, {phase}").replace("{name}", name).replace("{phase}", phase))
             }
             [(name, _, _), rest @ ..] => {
-                Some(tr("{name} and {count} more").replace("{name}", name).replace("{count}", &rest.len().to_string()))
+                // Translators: The subtitle of the Uploads row on the Verso Drive page of Preferences, while several
+                // files are being uploaded. {name} is the first file's name, as IMG_1234.jpg; {count} how many others.
+                let text = tr("{name} and {count} more");
+                Some(text.replace("{name}", name).replace("{count}", &rest.len().to_string()))
             }
         }
     }
@@ -119,7 +142,8 @@ fn client(url: &str, credential: Option<&Credential>, trusted: Option<Certificat
         Credential::ApiKey(key) => immich_api::Credential::ApiKey(key.clone()),
         Credential::Session(token) => immich_api::Credential::Session(token.clone()),
     });
-    Client::trusting(url, credential, &verso_core::product::user_agent(), trusted).map_err(|error| tr("That address cannot be used: {error}").replace("{error}", &error.to_string()))
+    Client::trusting(url, credential, &verso_core::product::user_agent(), trusted)
+        .map_err(|error| tr("That address cannot be used: {error}").replace("{error}", &error.to_string()))
 }
 
 /// Check the server and what sign-in methods it offers. Needs no credential. A certificate the system does not trust,
@@ -204,23 +228,41 @@ pub fn fingerprint_lines(certificate: CertificatePin, pairs: usize) -> String {
 /// certificate is asked about more strongly. `now` tells an expired one.
 pub fn certificate_question(refusal: &immich_api::CertificateRefusal, host: &str, now: chrono::DateTime<chrono::Utc>) -> CertificateQuestion {
     let certificate = &refusal.certificate;
+    // The question's body is its sentences in order, each a text of its own, set apart by spaces: the opening, the
+    // reason where there is one, and this.
+    // Translators: The last sentence of the question whether to trust a server's certificate, a dialog: how to check
+    // the fingerprint shown under it. The command in quotes stays as it is.
     let compare = tr("Trust it only if this fingerprint is your server's: on the server, “openssl x509 -noout -fingerprint -sha256 -in” with its certificate file shows it.");
     let (heading, opening) = if refusal.changed() {
         (
+            // Translators: The heading of a dialog when the Immich server shows another certificate than the one
+            // trusted for it before.
             tr("The Server's Certificate Changed"),
+            // Translators: The first sentences of the dialog "The Server's Certificate Changed". {host} is the
+            // server's address, as photos.example.org.
             tr("{host} presented another certificate than the one you trusted for it. If its certificate was renewed or replaced, that is expected; if not, someone between Verso and the server may be pretending to be it. Verso sends nothing to it until you decide."),
         )
     } else {
         (
+            // Translators: The heading of a dialog when the Immich server's certificate is not one the computer
+            // trusts (often one the server made itself), asking whether to trust it.
             tr("Trust This Server's Certificate?"),
+            // Translators: The first sentences of the dialog "Trust This Server's Certificate?". {host} is the
+            // server's address, as photos.example.org.
             tr("The certificate {host} presented is not one this computer trusts. A server at home often has a certificate of its own, but anyone between Verso and the server could also be pretending to be it."),
         )
     };
     let day = |moment: chrono::DateTime<chrono::Utc>| crate::text::day(moment.date_naive());
     let mut body = opening.replace("{host}", host);
     let reason = match (&refusal.reason, certificate.valid_until, certificate.valid_from) {
+        // Translators: A sentence in the dialog asking whether to trust a server's certificate: why it is not trusted.
+        // {date} is a day, as 3 March 2026.
         (_, Some(until), _) if until < now => Some(tr("It expired on {date}.").replace("{date}", &day(until))),
+        // Translators: A sentence in the dialog asking whether to trust a server's certificate: why it is not trusted.
+        // {date} is a day, as 3 March 2026.
         (_, _, Some(from)) if from > now => Some(tr("It is not valid before {date}.").replace("{date}", &day(from))),
+        // Translators: A sentence in the dialog asking whether to trust a server's certificate: why it is not trusted.
+        // {host} is the server's address, as photos.example.org.
         (immich_api::RefusalReason::NotValidForName, _, _) => Some(tr("It was not made for {host}.").replace("{host}", host)),
         _ => None,
     };
@@ -228,22 +270,52 @@ pub fn certificate_question(refusal: &immich_api::CertificateRefusal, host: &str
         body.push(' ');
         body.push_str(sentence);
     }
+    // Translators: The value of a line in the certificate's details (who it was issued to or by, or a date) when the
+    // certificate does not say.
     let unknown = || tr("Not stated").to_owned();
     let or_unknown = |text: &str| if text.trim().is_empty() { unknown() } else { text.to_owned() };
     let line = |title: &str, value: String| CertificateDetail { title: title.to_owned(), value, fingerprint: false };
     // Four lines of eight pairs fit the question's width.
     let fingerprint = |title: &str, certificate: CertificatePin| CertificateDetail { title: title.to_owned(), value: fingerprint_lines(certificate, 8), fingerprint: true };
     let mut details = vec![
+        // Translators: The title of a line in the certificate's details, in the dialog asking whether to trust it:
+        // the certificate's fingerprint, a long row of hexadecimal pairs.
         fingerprint(tr("Fingerprint (SHA-256)"), certificate.sha256),
+        // Translators: The title of a line in the certificate's details, in the dialog asking whether to trust it:
+        // the name the certificate was made for, as photos.example.org.
         line(tr("Issued To"), or_unknown(&certificate.subject)),
-        line(tr("Issued By"), if certificate.self_signed { tr("Itself (self-signed)").to_owned() } else { or_unknown(&certificate.issuer) }),
+        line(
+            // Translators: The title of a line in the certificate's details, in the dialog asking whether to trust it:
+            // who made and signed the certificate.
+            tr("Issued By"),
+            if certificate.self_signed {
+                // Translators: The value of the line "Issued By" in a certificate's details when the certificate
+                // signed itself.
+                tr("Itself (self-signed)").to_owned()
+            } else {
+                or_unknown(&certificate.issuer)
+            },
+        ),
+        // Translators: The title of a line in the certificate's details, in the dialog asking whether to trust it:
+        // the first day the certificate is good for.
         line(tr("Valid From"), certificate.valid_from.map(day).unwrap_or_else(unknown)),
+        // Translators: The title of a line in the certificate's details, in the dialog asking whether to trust it:
+        // the last day the certificate is good for.
         line(tr("Valid Until"), certificate.valid_until.map(day).unwrap_or_else(unknown)),
     ];
     if let Some(trusted) = refusal.trusted {
+        // Translators: The title of a line in the details of a server's changed certificate: the fingerprint of the
+        // certificate that was trusted for the server before.
         details.push(fingerprint(tr("Trusted Until Now"), trusted));
     }
-    CertificateQuestion { heading: heading.to_owned(), body, details, cancel: tr("Cancel").to_owned(), trust: tr("Trust This Certificate").to_owned() }
+    CertificateQuestion {
+        heading: heading.to_owned(),
+        body,
+        details,
+        cancel: tr("Cancel").to_owned(),
+        // Translators: A button in the dialog asking whether to trust a server's certificate: trusts it and goes on.
+        trust: tr("Trust This Certificate").to_owned(),
+    }
 }
 
 /// Keep the credential where the daemon will read it (a configured `credential.file`; else the keyring, or the
@@ -265,11 +337,15 @@ pub async fn store_credential(url: String, credential: Credential, trusted: Opti
         Some(file) => {
             let file = paths.expand(&file);
             write_credential_file(&file, &credential).map_err(|error| error.to_string())?;
+            // Translators: Where the sign-in is kept on this computer, shown as the subtitle of the Sign-In row on the
+            // Verso Drive page of Preferences. {file} is a file's path, as /home/ana/.config/verso/credential.
             tr("Kept in {file}").replace("{file}", &file.display().to_string())
         }
         None => match keyring::store(&url, &credential).await {
             Ok(()) => {
                 let _ = std::fs::remove_file(paths.default_credential_file());
+                // Translators: Where the sign-in is kept on this computer, shown as the subtitle of the Sign-In row
+                // on the Verso Drive page of Preferences: the desktop's keyring (its store of passwords).
                 tr("Kept in the keyring").to_owned()
             }
             Err(KeyringError::Unavailable(_)) => {
@@ -277,7 +353,11 @@ pub async fn store_credential(url: String, credential: Credential, trusted: Opti
                 write_credential_file(&file, &credential).map_err(|error| error.to_string())?;
                 tr("Kept in {file}").replace("{file}", &file.display().to_string())
             }
-            Err(KeyringError::Dismissed) => return Err(tr("The keyring stayed locked, so nothing was saved.").to_owned()),
+            Err(KeyringError::Dismissed) => {
+                // Translators: A message after signing in when the desktop's keyring (its store of passwords) was
+                // not unlocked, so the sign-in could not be kept.
+                return Err(tr("The keyring stayed locked, so nothing was saved.").to_owned());
+            }
             Err(error) => return Err(error.to_string()),
         },
     };
@@ -359,10 +439,17 @@ fn remember_server(paths: &Paths, url: &str, trusted: Option<CertificatePin>) ->
 /// with the new credential and settings.
 pub fn start_service() -> Result<(), String> {
     if !verso_core::product::current().installed() {
+        // Translators: Why Verso asks to run in the background and start at login, shown by the desktop in its own
+        // question to the user (the Flatpak's Background permission).
         crate::instance::run_at_login(tr("Verso shows its icon in the top bar while you are signed in."));
-        return crate::instance::restart().map_err(|error| tr("Signed in, but the background service did not start: {error}").replace("{error}", &error));
+        return crate::instance::restart()
+            // Translators: A message after signing in when Verso's background service (its top bar icon, and Verso
+            // Drive) did not start. {error} is the system's reason, in English.
+            .map_err(|error| tr("Signed in, but the background service did not start: {error}").replace("{error}", &error));
     }
     let unit = verso_linux::service::ensure_user_service(&Paths::from_environment())
+        // Translators: A message after signing in when Verso's background service (its top bar icon, and Verso Drive)
+        // could not be set up to start. {error} is the system's reason, in English.
         .map_err(|error| tr("Signed in, but the background service cannot start: {error}.").replace("{error}", &error.to_string()))?;
     restart(&unit, tr("Signed in, but the background service did not start: {error}"))
 }
@@ -394,12 +481,16 @@ pub fn drive_enabled() -> bool {
 /// keeps the tray.
 pub fn set_drive(enabled: bool) -> Result<(), String> {
     if !verso_core::product::current().drive {
+        // Translators: A message when Verso Drive is switched on in a version of Verso that has no drive (the Flatpak
+        // and the AppImage).
         return Err(tr("Verso Drive is not part of this version of Verso.").to_owned());
     }
     let paths = Paths::from_environment();
     let text = settings::set_value(&config_text(&paths)?, "mount.enabled", if enabled { "true" } else { "false" }).map_err(|error| error.to_string())?;
     write_config(&paths, &text)?;
     let unit = verso_linux::service::ensure_user_service(&paths).map_err(|error| error.to_string())?;
+    // Translators: A message after Verso Drive was switched on or off in Preferences, when Verso's background service
+    // did not start again. {error} is the system's reason, in English.
     restart(&unit, tr("The background service did not restart: {error}"))
 }
 
@@ -441,12 +532,16 @@ pub async fn take_over_immich_mount(url: String) -> Result<String, String> {
         None => keyring::load_of(product, &url)
             .await
             .map_err(|error| error.to_string())?
+            // Translators: A message on the sign-in page when taking over Immich Mount's account (an older app of the
+            // same maker) and it is no longer signed in. "Immich Mount" is a name and stays as it is.
             .ok_or_else(|| tr("Immich Mount is no longer signed in.").to_owned())?,
     };
     let own = match credential {
         Credential::Session(_) => {
             // Immich Mount trusts the certificates the system trusts, and no other.
             let made = client(&url, Some(&credential), None)?.create_session("Verso", "Linux", None).await.map_err(|error| match error {
+                // Translators: A message on the sign-in page when taking over Immich Mount's account (an older app of
+                // the same maker) and Immich refuses its sign-in. "Immich Mount" is a name and stays as it is.
                 immich_api::ApiError::Unauthorized => tr("Immich no longer accepts Immich Mount's sign-in; sign in instead.").to_owned(),
                 error => error.to_string(),
             })?;
@@ -496,10 +591,14 @@ fn restart(unit: &str, failed: &str) -> Result<(), String> {
 /// nobody has to start a service by hand.
 fn start_daemon() -> Result<(), String> {
     let unit = verso_linux::service::ensure_user_service(&Paths::from_environment())
+        // Translators: A message after signing in when Verso Drive's service could not be set up to start. {error} is
+        // the system's reason, in English.
         .map_err(|error| tr("Signed in, but the mount cannot start: {error}.").replace("{error}", &error.to_string()))?;
     for arguments in [["--user", "enable", unit.as_str()], ["--user", "restart", unit.as_str()]] {
         let outcome = Command::new("systemctl").args(arguments).output().map_err(|error| format!("systemctl: {error}"))?;
         if !outcome.status.success() {
+            // Translators: A message after signing in when Verso Drive's service did not start. {error} is the
+            // system's reason, in English.
             return Err(tr("Signed in, but the mount did not start: {error}")
                 .replace("{error}", String::from_utf8_lossy(&outcome.stderr).trim()));
         }

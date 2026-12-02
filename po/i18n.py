@@ -119,7 +119,13 @@ UNTRANSLATED = {
     "Photos", "Albums", "People", "Places", "Favorites", "Archive", "Upload",
 }
 
-DESKTOP_ENTRY = ROOT / "linux/packaging/desktop/dev.hviid.Verso.desktop.in"
+# The launcher entries, whose Comment and Keywords every package carries in every language (`desktop`): the tarball's,
+# the rpm's and the deb's, and the Flatpak's and the AppImage's, which say the same but for the drive they lack.
+DESKTOP_ENTRIES = [
+    ROOT / "linux/packaging/desktop/dev.hviid.Verso.desktop.in",
+    ROOT / "linux/packaging/flatpak/dev.hviid.Verso.desktop",
+    ROOT / "linux/packaging/appimage/dev.hviid.Verso.desktop",
+]
 DESKTOP_ENTRY_COMMENTS = {
     "Comment": "The app's one-line description in the desktop's list of apps and its search, under the name Verso.",
     "Keywords": "Words the desktop's app search finds Verso by. Keep the semicolons: each ends one word or phrase.",
@@ -298,7 +304,9 @@ def extract_calls(path, kind, found, problems):
                             f"and fill them in: {raw}")
             continue
         text = unescape(raw)
-        if not re.search(r"[A-Za-z]", text) or text in UNTRANSLATED:
+        # A name kept in every language is left out, but not the same English in a context of its own (Archive the
+        # action, `tr_in("verb", "Archive")`, beside Archive the drive's folder).
+        if not re.search(r"[A-Za-z]", text) or text in UNTRANSLATED and not values.get("context"):
             continue
         comment = unescape(values["comment"]) if values.get("comment") else translators_comment(lines, line - 1)
         add(found, problems, text, unescape(values["plural"]) if values.get("plural") else None,
@@ -343,10 +351,10 @@ def extract():
                     if not re.search(r"[A-Za-z]", text) or text in UNTRANSLATED:
                         continue
                     add(found, problems, text, None, None, translators_comment(lines, line - 1), f"{relative}:{line}")
-    for line in desktop_entry_lines(DESKTOP_ENTRY):
-        key, _, value = line.partition("=")
-        add(found, problems, value, None, None, DESKTOP_ENTRY_COMMENTS[key],
-            f"{DESKTOP_ENTRY.relative_to(ROOT)} ({key})")
+    for entry in DESKTOP_ENTRIES:
+        for line in desktop_entry_lines(entry):
+            key, _, value = line.partition("=")
+            add(found, problems, value, None, None, DESKTOP_ENTRY_COMMENTS[key], f"{entry.relative_to(ROOT)} ({key})")
     for name, plist in INFO_PLISTS.items():
         for key, value in info_plist_texts(plist).items():
             add(found, problems, value, None, None, INFO_PLIST_COMMENTS[key], f"{plist.relative_to(ROOT)} ({key})")
@@ -689,6 +697,7 @@ def command_desktop(source, target):
         if key in DESKTOP_ENTRY_COMMENTS:
             out += [f"{key}[{language}]={translations[value][0]}"
                     for language, translations in sorted(translated.items()) if translations.get(value)]
+    Path(target).parent.mkdir(parents=True, exist_ok=True)
     Path(target).write_text("\n".join(out) + "\n", encoding="utf-8")
     return 0
 
