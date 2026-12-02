@@ -51,8 +51,6 @@ DISK_IMAGE = r"(?i)verso[-_ ].*\.dmg"
 TESTFLIGHT = "https://testflight.apple.com/join/7z1ppMM8"
 # Verso's page in the App Store, their stable channel.
 APP_STORE = "https://apps.apple.com/app/verso-for-immich/id6839208206"
-# The Apple TV's version is in the App Store too: until Apple has approved it, the card says it comes.
-TV_IN_APP_STORE = False
 
 # The brand and each platform's icon for that platform (DESIGN.md, "The website"): Mist on Day paper in both
 # appearances, as people know the icon from their system.
@@ -467,10 +465,8 @@ def main(releases_file, output, app_store=APP_STORE, testflight=TESTFLIGHT):
         'build as it comes.</p>'
     ) if testflight else ""
     if app_store:
-        tv = ("" if TV_IN_APP_STORE else '<p class="small">On the Apple TV, Verso comes to the App Store once Apple '
-              'has approved it; until then, its beta is in TestFlight.</p>')
         ios = channel("stable", f'<p><a class="button" href="{html.escape(app_store)}">Download on the App Store</a></p>'
-                      '<p class="small">One app for the iPhone and the iPad.</p>' + tv) + (
+                      '<p class="small">One app for the iPhone, the iPad and the Apple TV.</p>') + (
             channel("beta", '<p>A step ahead of the App Store, with what comes next. It may have rough edges.</p>'
                     + testflight_body) if testflight else "")
     elif testflight:

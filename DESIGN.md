@@ -209,9 +209,8 @@ Verso's page, at `jakob.hviid.phd/verso` and for the top of `jakob.hviid.phd/sof
     dot): the newest beta's version, day and command where one came out after the stable release, and else that the
     beta channel follows stable until the next beta; each beta says it takes every beta and every stable release, and
     how to go back to stable. The iPhone's card has the App Store as its stable channel and TestFlight as its beta
-    (the App Store as coming, an amber dot, and TestFlight at full strength, without the App Store's link), and says
-    while the Apple TV's version waits for Apple; TestFlight shows no version, as its builds come from develop between
-    betas. Two blocks rather than a switch between channels: both paths stay in view, without script.
+    (the App Store as coming, an amber dot, and TestFlight at full strength, without the App Store's link); TestFlight
+    shows no version, as its builds come from develop between betas. Two blocks rather than a switch between channels: both paths stay in view, without script.
   - The line under the heading names the stable version, and the beta's where one is ahead; Linux's downloads (its
     rpm and deb where the release carries them, each with the command that installs it) and the Mac's disk image come
     from each channel's newest release that carries them, the Mac's stable as "Coming" without one.
