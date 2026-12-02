@@ -53,7 +53,8 @@ struct PeopleView: View {
                 let columns = Self.ladder.columns(size, width: cardPage.width, regular: cardPage.regular)
                 return AnyView(tile(shown[item], large: columns <= 2))
             },
-            finder: AnyView(PageSearchField(prompt: "Search People", text: $query, isFocused: $searching)
+            finder: AnyView(PageSearchField(prompt: tr("Search People", comment: "The placeholder in the search field above People, which finds people by name."),
+                                            text: $query, isFocused: $searching)
                 .padding(.horizontal, 16)
                 .padding(.top, 4)
                 .padding(.bottom, 14)),
@@ -63,7 +64,7 @@ struct PeopleView: View {
             contentKey: shown,
             refresh: { if query.isEmpty { await reload() } else { await search() } })
         .cardPageWidth($pageWidth, regular: horizontalSizeClass == .regular)
-        .cardPageTitle(String(localized: "People"))
+        .cardPageTitle(tr("People", comment: "People the page or group: the people Immich recognised in the photos, as a tab, title or settings group."))
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) { viewOptions }
             AccountToolbarItems(session: session, chrome: accountChrome, shown: accountInTopBar)
@@ -72,14 +73,21 @@ struct PeopleView: View {
         .sheet(item: $mergeTarget, onDismiss: askToMerge) { target in
             PersonMergePicker(session: session, target: target) { source in chosenPair = (target, source) }
         }
-        .alert("Merge People?", isPresented: mergeConfirmationShown) {
-            Button("Cancel", role: .cancel) {}
-            Button("Merge", role: .destructive) { merge() }
+        .alert(tr("Merge People?", comment: "The title of the question asked before one person's faces are moved to another person."),
+               isPresented: mergeConfirmationShown) {
+            Button(tr("Cancel", comment: "A button that closes a sheet, dialog or question without doing anything."), role: .cancel) {}
+            Button(tr("Merge", comment: "The button in the question before merging two people that moves one person's faces to the other."),
+                   role: .destructive) { merge() }
         } message: {
-            Text("All faces of \(mergePair?.source.displayName ?? "this person") will move to \(mergePair?.target.displayName ?? "the person chosen"). This cannot be undone.")
+            if let pair = mergePair {
+                Text(tr("All faces of {source} will move to {target}. This cannot be undone.",
+                        ["source": pair.source.displayName, "target": pair.target.displayName],
+                        comment: "The message of the question before merging two people. {source} is the name of the person whose faces move, {target} the person they move to, as Anna and Anna Berg."))
+            }
         }
-        .alert("Can't Change This Person", isPresented: actionErrorShown) {
-            Button("OK") { actionError = nil }
+        .alert(tr("Can't Change This Person", comment: "The title of the alert shown when renaming, hiding, favoriting or merging a person failed; the reason is under it."),
+               isPresented: actionErrorShown) {
+            Button(tr("OK", comment: "A button that closes a message after it has been read.")) { actionError = nil }
         } message: {
             Text(actionError ?? "")
         }
@@ -110,15 +118,18 @@ struct PeopleView: View {
                     ProgressView()
                 } else if let error {
                     ContentUnavailableView {
-                        Label("Can't Load People", systemImage: "person.crop.square")
+                        Label(tr("Can't Load People", comment: "The title shown in place of the people when they could not be read from the server; the reason is under it."),
+                              systemImage: "person.crop.square")
                     } description: {
                         Text(error)
                     } actions: {
-                        Button("Try Again") { revision += 1 }
+                        Button(tr("Try Again", comment: "A button that tries again what just failed.")) { revision += 1 }
                     }
                 } else {
-                    ContentUnavailableView("No People", systemImage: "person.crop.square",
-                                           description: Text("The people Immich recognises in your photos appear here."))
+                    ContentUnavailableView(tr("No People", comment: "The title shown on People when Immich has recognised no one in the photos."),
+                                           systemImage: "person.crop.square",
+                                           description: Text(tr("The people Immich recognises in your photos appear here.",
+                                                                comment: "The explanation under No People on the People page.")))
                 }
             }
             .frame(maxWidth: .infinity)
@@ -133,7 +144,7 @@ struct PeopleView: View {
         if found == nil, let error {
             return AnyView(VStack(spacing: 8) {
                 Text(error).foregroundStyle(.secondary)
-                Button("Try Again") {
+                Button(tr("Try Again", comment: "A button that tries again what just failed.")) {
                     self.error = nil
                     hasMore = true
                     Task { await loadMore() }
@@ -158,16 +169,26 @@ struct PeopleView: View {
         PersonFaceTile(pipeline: session.pipeline, person: person, large: large)
             .cardOpens { pushRoute(.person(person)) }
             .contextMenu {
-                Button(person.name.isEmpty ? "Add Name…" : "Rename…", systemImage: "pencil") { renaming = person }
+                Button(person.name.isEmpty
+                       ? tr("Add Name…", comment: "A menu item on a person without a name that asks for one.")
+                       : tr("Rename…", comment: "A menu item on a person that asks for a new name."),
+                       systemImage: "pencil") { renaming = person }
                 let favorite = person.isFavorite == true
-                Button(favorite ? "Remove from Favorites" : "Add to Favorites", systemImage: favorite ? "heart.slash" : "heart") {
+                Button(favorite
+                       ? tr("Remove from Favorites", comment: "A menu item on a favorite person that stops them being a favorite.")
+                       : tr("Add to Favorites", comment: "A menu item on a person that makes them a favorite, shown first on People."),
+                       systemImage: favorite ? "heart.slash" : "heart") {
                     update(person, PersonEdit(isFavorite: !favorite))
                 }
-                Button(person.isHidden ? "Show Person" : "Hide Person", systemImage: person.isHidden ? "eye" : "eye.slash") {
+                Button(person.isHidden
+                       ? tr("Show Person", comment: "A menu item on a hidden person that shows them on People again.")
+                       : tr("Hide Person", comment: "A menu item on a person that hides them from People."),
+                       systemImage: person.isHidden ? "eye" : "eye.slash") {
                     update(person, PersonEdit(isHidden: !person.isHidden))
                 }
                 Divider()
-                Button("Merge…", systemImage: "person.2") { mergeTarget = person }
+                Button(tr("Merge…", comment: "A button or menu item on a person that opens a list of people to choose from; the chosen person's faces move to this person."),
+                       systemImage: "person.2") { mergeTarget = person }
             } preview: {
                 PersonFaceTile(pipeline: session.pipeline, person: person, large: true)
                     .frame(width: 240, height: 240)
@@ -177,9 +198,11 @@ struct PeopleView: View {
     private var viewOptions: some View {
         Menu {
             CardZoomControls(size: $cardSize, ladder: Self.ladder, page: cardPage)
-            Toggle("Show Hidden People", systemImage: "eye.slash", isOn: $includeHidden)
+            Toggle(tr("Show Hidden People", comment: "A switch in People's View Options menu that shows the hidden people too, marked."),
+                   systemImage: "eye.slash", isOn: $includeHidden)
         } label: {
-            Label("View Options", systemImage: includeHidden ? "line.3.horizontal.decrease.circle.fill" : "line.3.horizontal.decrease")
+            Label(tr("View Options", comment: "The name of the menu in a page's bar with the page's sizes, sorting and filters; read by VoiceOver."),
+                  systemImage: includeHidden ? "line.3.horizontal.decrease.circle.fill" : "line.3.horizontal.decrease")
         }
     }
 

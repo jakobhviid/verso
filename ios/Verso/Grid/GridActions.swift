@@ -117,7 +117,8 @@ struct GridAssetIDs: Identifiable {
         if source == .trash {
             let deletable = model.canDelete(immich)
             context.restore = deletable
-            context.delete = deletable ? String(localized: "Delete Permanently") : nil
+            context.delete = deletable ? tr("Delete Permanently",
+                                            comment: "A button or menu item that deletes the chosen photos for good, with no trash to restore them from; it may ask first.") : nil
             return context
         }
         context.copy = true
@@ -127,7 +128,8 @@ struct GridAssetIDs: Identifiable {
             let photos = BackupCenter.shared.libraryTiles.map(\.photo).filter { phone.contains($0.localID) }
             context.favorite = true
             context.allFavorite = !photos.isEmpty && photos.allSatisfy(\.favorite)
-            context.delete = String(localized: "Delete from \(UIDevice.current.localizedModel)")
+            context.delete = tr("Delete from {device}", ["device": UIDevice.current.localizedModel],
+                                comment: "A menu item that deletes the chosen photos, not yet backed up to Immich, from this device. {device} is the device as the system names it, as iPhone or iPad.")
             return context
         }
         let items = immich.compactMap(model.item)
@@ -157,7 +159,9 @@ struct GridAssetIDs: Identifiable {
         context.stack = owned && immich.count > 1 && !locked
         context.removal = canRemove ? removalTitle : nil
         if canDelete(ids) {
-            context.delete = deletesPermanently ? String(localized: "Delete Permanently") : String(localized: "Delete")
+            context.delete = deletesPermanently ? tr("Delete Permanently",
+                                                     comment: "A button or menu item that deletes the chosen photos for good, with no trash to restore them from; it may ask first.") : tr("Delete",
+                                                                                                                                                                                           comment: "A button or menu item that deletes the chosen item or photos; it may ask first.")
         }
         return context
     }
@@ -181,9 +185,18 @@ struct GridAssetIDs: Identifiable {
 
     /// What taking photos out of the page is called: an album's, a link's or a memory's.
     var removalTitle: String? {
-        if source.albumID != nil { return String(localized: "Remove from Album") }
-        if source.linkID != nil { return String(localized: "Remove from Link") }
-        if source.memoryID != nil { return String(localized: "Remove from Memory") }
+        if source.albumID != nil {
+            return tr("Remove from Album",
+                      comment: "A menu item and button that takes the chosen photos out of the album the page shows, without deleting them.")
+        }
+        if source.linkID != nil {
+            return tr("Remove from Link",
+                      comment: "A menu item and button that takes the chosen photos out of the shared link the page shows, without deleting them.")
+        }
+        if source.memoryID != nil {
+            return tr("Remove from Memory",
+                      comment: "A menu item and button that takes the chosen photos out of the memory the page shows, without deleting them.")
+        }
         return nil
     }
 
@@ -252,8 +265,9 @@ struct GridAssetIDs: Identifiable {
     private func immichOnly(_ ids: [String]) -> [String] {
         let (immich, phone) = split(ids)
         if !phone.isEmpty {
-            state.say(phone.count == 1 ? String(localized: "1 photo on its way to Immich was left out")
-                : String(localized: "\(phone.count) photos on their way to Immich were left out"))
+            state.say(tr(one: "{count} photo on its way to Immich was left out",
+                         other: "{count} photos on their way to Immich were left out", count: phone.count,
+                         comment: "A notice at the foot of a grid: an action of Immich's left out the chosen photos that are still being backed up from this device."))
         }
         return immich
     }
@@ -313,11 +327,19 @@ struct GridAssetIDs: Identifiable {
         let state = state
         let model = model
         let session = session
-        state.say(ids.count == 1 ? String(localized: "Copying…") : String(localized: "Copying \(ids.count) Items…"), holds: true)
+        state.say(ids.count == 1
+                  ? tr("Copying…", comment: "A notice at the foot of a grid while the chosen photo is downloaded to be copied.")
+                  : tr(one: "Copying {count} Item…", other: "Copying {count} Items…", count: ids.count,
+                       comment: "A notice at the foot of a grid while the chosen photos and videos are downloaded to be copied."),
+                  holds: true)
         Task {
             do {
                 try await PhotoActionWork.copy(immich, phone: phone, client: session.client)
-                state.say(ids.count == 1 ? String(localized: "Copied") : String(localized: "Copied \(ids.count) Items"))
+                state.say(ids.count == 1
+                          ? tr("Copied",
+                               comment: "A notice at the foot of a grid once the chosen photo is copied, ready to paste.")
+                          : tr(one: "Copied {count} Item", other: "Copied {count} Items", count: ids.count,
+                               comment: "A notice at the foot of a grid once the chosen photos and videos are copied, ready to paste."))
             } catch {
                 state.clearNotice()
                 guard !error.isCancellation else { return }
@@ -334,7 +356,9 @@ struct GridAssetIDs: Identifiable {
         let state = state
         let model = model
         let session = session
-        state.say(String(localized: "Saving to Photos…"), holds: true)
+        state.say(tr("Saving to Photos…",
+                     comment: "A notice at the foot of a grid while the chosen photos are saved into the system's Photos app."),
+                  holds: true)
         Task {
             do {
                 let saved = try await PhotoActionWork.saveToPhotos(immich, phone: phone.count, session: session)
@@ -431,8 +455,11 @@ struct GridAssetIDs: Identifiable {
         let model = model
         Task {
             guard await model.moveToLockedFolder(ids) else { return }
-            state.say(ids.count == 1 ? String(localized: "Hidden in the Locked Folder")
-                      : String(localized: "\(ids.count) Items Hidden in the Locked Folder"))
+            state.say(ids.count == 1
+                      ? tr("Hidden in the Locked Folder",
+                           comment: "A notice at the foot of a grid once the chosen photo is moved into Immich's Locked Folder.")
+                      : tr(one: "{count} Item Hidden in the Locked Folder", other: "{count} Items Hidden in the Locked Folder", count: ids.count,
+                           comment: "A notice at the foot of a grid once the chosen photos and videos are moved into Immich's Locked Folder."))
         }
     }
 
@@ -514,18 +541,21 @@ struct GridSelectionToolbar: ToolbarContent {
         let ids = model.selection.sorted()
         if actions.source == .trash {
             ToolbarItem(placement: .bottomBar) {
-                Button("Restore", systemImage: "arrow.uturn.backward") { actions.restore(ids) }
+                Button(tr("Restore",
+                          comment: "A button or menu item that takes the chosen photos out of the trash, back into the library."), systemImage: "arrow.uturn.backward") { actions.restore(ids) }
                     .disabled(!model.canDelete(ids))
             }
             ToolbarSpacer(.flexible, placement: .bottomBar)
             ToolbarItem(placement: .bottomBar) {
-                Button("Delete", systemImage: "trash", role: .destructive) { actions.requestDelete(ids) }
+                Button(tr("Delete",
+                          comment: "A button or menu item that deletes the chosen item or photos; it may ask first."), systemImage: "trash", role: .destructive) { actions.requestDelete(ids) }
                     .disabled(!model.canDelete(ids))
             }
         } else {
             let context = actions.context(for: ids, place: .selectionBar)
             ToolbarItem(placement: .bottomBar) {
-                Button("Share", systemImage: "square.and.arrow.up") { actions.share(ids) }
+                Button(tr("Share",
+                          comment: "A button or menu item that opens the system's share sheet for the chosen photos or item."), systemImage: "square.and.arrow.up") { actions.share(ids) }
                     .disabled(ids.isEmpty)
             }
             ToolbarSpacer(.flexible, placement: .bottomBar)
@@ -534,12 +564,15 @@ struct GridSelectionToolbar: ToolbarContent {
                     Menu {
                         PhotoAddToItems(addTo: context.addTo) { actions.perform($0, on: ids) }
                     } label: {
-                        Label("Add To", systemImage: "rectangle.stack.badge.plus")
+                        Label(tr("Add To",
+                                 comment: "A menu that adds the chosen photos to an album, a shared album, a tag or a link."), systemImage: "rectangle.stack.badge.plus")
                     }
                     .menuOrder(.fixed)
                     .disabled(!context.addTo.any)
                 }
-                Button(context.allFavorite ? "Unfavorite" : "Favorite",
+                Button(context.allFavorite ? tr("Unfavorite",
+                                                comment: "A button or menu item that takes the chosen photos out of the favorites.") : tr("Favorite", context: "verb",
+                                                                                                                                          comment: "A button or menu item that marks the chosen photos as favorites."),
                        systemImage: context.allFavorite ? "heart.fill" : "heart") {
                     actions.favorite(ids, !context.allFavorite)
                 }
@@ -547,7 +580,8 @@ struct GridSelectionToolbar: ToolbarContent {
                 Menu {
                     PhotoActionsMenu(context: context) { actions.perform($0, on: ids) }
                 } label: {
-                    Label("More", systemImage: "ellipsis")
+                    Label(tr("More",
+                             comment: "A menu button in the bar along the bottom while photos are chosen, holding the other photo actions."), systemImage: "ellipsis")
                 }
                 // In the menu's own order, the quick actions on top, as a long press shows it, rather than nearest the bar.
                 .menuOrder(.fixed)
@@ -555,7 +589,8 @@ struct GridSelectionToolbar: ToolbarContent {
             }
             ToolbarSpacer(.flexible, placement: .bottomBar)
             ToolbarItem(placement: .bottomBar) {
-                Button("Delete", systemImage: "trash", role: .destructive) { actions.requestDelete(ids) }
+                Button(tr("Delete",
+                          comment: "A button or menu item that deletes the chosen item or photos; it may ask first."), systemImage: "trash", role: .destructive) { actions.requestDelete(ids) }
                     .disabled(!actions.canDelete(ids))
             }
         }
@@ -613,28 +648,56 @@ extension GridActions {
     var selectionTitle: String {
         let model = model
         let count = model.selection.count
-        guard count > 0 else { return "Select Items" }
+        guard count > 0 else {
+            return tr("Select Items", comment: "A page's title while choosing photos, before the first is chosen.")
+        }
         let phone = Set(split(Array(model.selection)).phone)
         let phoneVideos = BackupCenter.shared.libraryTiles.filter { phone.contains($0.photo.localID) && $0.photo.isVideo }.count
         let videos = model.selectedItems.filter(\.isVideo).count + phoneVideos
-        if videos == 0 { return count == 1 ? "1 Photo Selected" : "\(count) Photos Selected" }
-        if videos == count { return count == 1 ? "1 Video Selected" : "\(count) Videos Selected" }
-        return "\(count) Items Selected"
+        if videos == 0 {
+            return tr(one: "{count} Photo Selected", other: "{count} Photos Selected", count: count,
+                      comment: "How many photos are chosen, as a page's title while choosing them and the share sheet's header.")
+        }
+        if videos == count {
+            return tr(one: "{count} Video Selected", other: "{count} Videos Selected", count: count,
+                      comment: "How many videos are chosen, as a page's title while choosing them and the share sheet's header.")
+        }
+        return tr(one: "{count} Item Selected", other: "{count} Items Selected", count: count,
+                  comment: "How many photos and videos are chosen, some of each, as a page's title while choosing them and the share sheet's header.")
     }
 
     /// The delete question's title, as the Mac asks it.
     func deleteTitle(_ count: Int) -> String {
-        let noun = count == 1 ? "Item" : "\(count) Items"
-        return deletesPermanently ? "Permanently Delete \(noun)?" : "Delete \(noun)?"
+        if deletesPermanently {
+            return count == 1
+                ? tr("Permanently Delete Item?",
+                     comment: "The title of the question before the chosen photo is deleted for good.")
+                : tr(one: "Permanently Delete {count} Item?", other: "Permanently Delete {count} Items?", count: count,
+                     comment: "The title of the question before the chosen photos and videos are deleted for good.")
+        }
+        return count == 1
+            ? tr("Delete Item?", comment: "The title of the question before the chosen photo is moved to Recently Deleted.")
+            : tr(one: "Delete {count} Item?", other: "Delete {count} Items?", count: count,
+                 comment: "The title of the question before the chosen photos and videos are moved to Recently Deleted.")
     }
 
     /// The delete question's message; photos on their way among them are deleted from the phone, which iOS asks
     /// about after.
     func deleteMessage(_ ids: [String]) -> String {
-        let immich = deletesPermanently ? "This can't be undone." : "Items are moved to Recently Deleted."
+        let immich = deletesPermanently
+            ? tr("This can't be undone.", comment: "The message of the question before photos are deleted for good.")
+            : tr("Items are moved to Recently Deleted.",
+                 comment: "The message of the question before photos are deleted: they go to Recently Deleted, where they can be restored for a while.")
         let phone = split(ids).phone.count
         guard phone > 0 else { return immich }
-        return immich + " " + (phone == 1 ? "The photo on its way to Immich is deleted from this \(DeviceWords.model)."
-            : "The \(phone) photos on their way to Immich are deleted from this \(DeviceWords.model).")
+        // Two sentences, each translated whole.
+        let fromPhone = phone == 1
+            ? tr("The photo on its way to Immich is deleted from this {device}.", ["device": DeviceWords.model],
+                 comment: "Added to the delete question when a chosen photo is still being backed up from this device: it is deleted from it. {device} is the device, as iPhone or iPad.")
+            : tr(one: "The {count} photo on its way to Immich is deleted from this {device}.",
+                 other: "The {count} photos on their way to Immich are deleted from this {device}.",
+                 count: phone, ["device": DeviceWords.model],
+                 comment: "Added to the delete question when some chosen photos are still being backed up from this device: those are deleted from it. {device} is the device, as iPhone or iPad.")
+        return immich + " " + fromPhone
     }
 }

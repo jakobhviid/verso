@@ -44,9 +44,11 @@ struct AddToAlbumSheet: View {
 
     private var title: String {
         if albums == .shared {
-            return ids.count == 1 ? "Add 1 Item to a Shared Album" : "Add \(ids.count) Items to a Shared Album"
+            return tr(one: "Add {count} Item to a Shared Album", other: "Add {count} Items to a Shared Album", count: ids.count,
+                      comment: "The title of the sheet that adds the chosen photos and videos to one of the albums shared with other people.")
         }
-        return ids.count == 1 ? "Add 1 Item to an Album" : "Add \(ids.count) Items to an Album"
+        return tr(one: "Add {count} Item to an Album", other: "Add {count} Items to an Album", count: ids.count,
+                  comment: "The title of the sheet that adds the chosen photos and videos to one of the account's albums.")
     }
 
     var body: some View {
@@ -60,7 +62,8 @@ struct AddToAlbumSheet: View {
                             newName = ""
                             naming = true
                         } label: {
-                            Label("New Album", systemImage: "plus.rectangle.on.rectangle")
+                            Label(tr("New Album",
+                                     comment: "The title of the sheet or question that makes a new album, and the button that opens it."), systemImage: "plus.rectangle.on.rectangle")
                         }
                         .disabled(creating)
                     }
@@ -72,28 +75,39 @@ struct AddToAlbumSheet: View {
                     }
                 } footer: {
                     if albums.isEmpty {
-                        Text(query.isEmpty ? "No albums to add to." : "No album named \u{201C}\(query)\u{201D}.")
+                        Text(query.isEmpty
+                             ? tr("No albums to add to.",
+                                  comment: "Shown on the Add to Album sheet when the account has no album it may add photos to.")
+                             : tr("No album named “{name}”.", ["name": query],
+                                  comment: "Shown on the Add to Album sheet when no album has the name searched for. {name} is what was typed, as Holiday."))
                     }
                 }
             }
-            .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: "Search Albums")
+            .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: tr("Search Albums",
+                                                                                                        comment: "The placeholder of the search field that finds albums by name on the Add to Album sheet."))
             .navigationTitle(title)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel", systemImage: "xmark", role: .cancel) { dismiss() }
+                    Button(tr("Cancel",
+                              comment: "A button that closes a sheet, dialog or question without doing anything."), systemImage: "xmark", role: .cancel) { dismiss() }
                 }
             }
-            .alert("New Album", isPresented: $naming) {
-                TextField("Title", text: $newName)
-                Button("Cancel", role: .cancel) {}
-                Button("Save") { createAlbum() }
+            .alert(tr("New Album",
+                      comment: "The title of the sheet or question that makes a new album, and the button that opens it."), isPresented: $naming) {
+                TextField(tr("Title", comment: "A text field for a new album's name."), text: $newName)
+                Button(tr("Cancel",
+                          comment: "A button that closes a sheet, dialog or question without doing anything."), role: .cancel) {}
+                Button(tr("Save",
+                          comment: "A button that keeps the changes made on the sheet or page it is on.")) { createAlbum() }
                     .disabled(newName.trimmingCharacters(in: .whitespaces).isEmpty)
             } message: {
-                Text("Enter a name for this album.")
+                Text(tr("Enter a name for this album.", comment: "The message of the question that asks for a new album's name."))
             }
-            .alert("Can't Create the Album", isPresented: errorShown) {
-                Button("OK") { errorMessage = nil }
+            .alert(tr("Can't Create the Album",
+                      comment: "The title of an alert when a new album could not be made; the server's reason is under it."),
+                   isPresented: errorShown) {
+                Button(tr("OK", comment: "A button that closes a message after it has been read.")) { errorMessage = nil }
             } message: {
                 Text(errorMessage ?? "")
             }
@@ -113,7 +127,8 @@ struct AddToAlbumSheet: View {
             VStack(alignment: .leading, spacing: 2) {
                 Text(album.albumName)
                     .lineLimit(1)
-                Text(album.assetCount == 1 ? "1 item" : "\(album.assetCount) items")
+                Text(tr(one: "{count} item", other: "{count} items", count: album.assetCount,
+                        comment: "Under an album's name in a list of albums: how many photos and videos it holds."))
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
             }
@@ -121,7 +136,8 @@ struct AddToAlbumSheet: View {
             if album.shared {
                 Image(systemName: "person.2.fill")
                     .foregroundStyle(.secondary)
-                    .accessibilityLabel("Shared")
+                    .accessibilityLabel(tr("Shared",
+                                           comment: "VoiceOver's label for the symbol beside an album that is shared with other people."))
             }
         }
         .contentShape(Rectangle())
@@ -195,15 +211,21 @@ struct GridNewAlbumSheet: View {
         NavigationStack {
             Form {
                 Section {
-                    TextField("Title", text: $name)
+                    TextField(tr("Title", comment: "A text field for a new album's name."), text: $name)
                         .focused($nameFocused)
                         .submitLabel(.done)
                         .onSubmit(create)
-                    TextField("Description", text: $description, axis: .vertical)
+                    TextField(tr("Description",
+                                 comment: "A text field for a new album's description."), text: $description, axis: .vertical)
                         .lineLimit(2...6)
                 } footer: {
-                    if count > 0 {
-                        Text(count == 1 ? "The item selected goes into the new album." : "The \(count) items selected go into the new album.")
+                    if count == 1 {
+                        Text(tr("The item selected goes into the new album.",
+                                comment: "A note under the new album's name and description: the photo chosen before goes into it."))
+                    } else if count > 1 {
+                        Text(tr(one: "The {count} item selected goes into the new album.",
+                                other: "The {count} items selected go into the new album.", count: count,
+                                comment: "A note under the new album's name and description: the photos and videos chosen before go into it."))
                     }
                 }
                 if let errorMessage {
@@ -213,15 +235,19 @@ struct GridNewAlbumSheet: View {
                     }
                 }
             }
-            .navigationTitle("New Album")
+            .navigationTitle(tr("New Album",
+                                comment: "The title of the sheet or question that makes a new album, and the button that opens it."))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel", systemImage: "xmark", role: .cancel) { dismiss() }
+                    Button(tr("Cancel",
+                              comment: "A button that closes a sheet, dialog or question without doing anything."), systemImage: "xmark", role: .cancel) { dismiss() }
                         .disabled(busy)
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Create", systemImage: "checkmark", role: .confirm, action: create)
+                    Button(tr("Create",
+                              comment: "A button on the New Album sheet that makes the album."), systemImage: "checkmark", role: .confirm,
+                           action: create)
                         .disabled(busy || trimmedName.isEmpty)
                 }
             }

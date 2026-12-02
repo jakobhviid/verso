@@ -32,7 +32,8 @@ struct ViewerFilmstrip: View {
                         }
                         .buttonStyle(.plain)
                         .padding(.horizontal, current ? 6 : 0)
-                        .accessibilityLabel(Text(item.date.map { ImmichDate.long($0) } ?? String(localized: "Photo")))
+                        .accessibilityLabel(item.date.map { ImmichDate.long($0) }
+                                            ?? tr("Photo", comment: "VoiceOver's name for a photo with no known date, in the viewer's strip of photos or as the photo shown."))
                         .accessibilityAddTraits(current ? .isSelected : [])
                     }
                 }

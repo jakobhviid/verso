@@ -91,9 +91,11 @@ struct CollectionsMapCard: View {
         .aspectRatio(1, contentMode: .fit)
         .overlay(alignment: .topLeading) {
             VStack(alignment: .leading, spacing: 1) {
-                Text("Map")
+                Text(tr("Map",
+                        comment: "The Map page: the photos on a map by where they were taken, as a tab, title or list item."))
                     .font(.headline)
-                Text(places.count == 1 ? "1 place" : "\(places.count) places")
+                Text(tr(one: "{count} place", other: "{count} places", count: places.count,
+                        comment: "On the map card in Collections' Places row, under Map: how many places (cities) have photos, as 12 places."))
                     .font(.caption)
                     .opacity(0.85)
             }
@@ -131,7 +133,9 @@ struct CollectionsSeeAllCard: View {
             .fill(.quaternary)
             .aspectRatio(1, contentMode: .fit)
             .overlay {
-                Label("See All", systemImage: "chevron.right")
+                Label(tr("See All",
+                         comment: "The last card of a row of cards in Collections, which opens the whole page."),
+                      systemImage: "chevron.right")
                     .labelStyle(.titleOnly)
                     .font(.subheadline.weight(.medium))
                     .foregroundStyle(.tint)

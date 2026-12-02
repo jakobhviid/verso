@@ -19,18 +19,20 @@ struct AccountAdministrationPage: View {
                             NavigationLink {
                                 AccountAdminSectionPage(model: model, section: section)
                             } label: {
-                                Label(String(localized: section.title), systemImage: section.icon)
+                                // Text takes the section's title as a String or a resource alike.
+                                Label { Text(section.title) } icon: { Image(systemName: section.icon) }
                             }
                         }
                     }
                 } else {
-                    ContentUnavailableView("Administrator Access Required", systemImage: "lock.shield")
+                    ContentUnavailableView(tr("Administrator Access Required", comment: "Shown on the Administration page when the account is not an administrator of the Immich server."),
+                                           systemImage: "lock.shield")
                 }
             } else {
                 ProgressView()
             }
         }
-        .navigationTitle("Administration")
+        .navigationTitle(tr("Administration", comment: "A row in the account's sheet for an administrator, and the title of its page: the Immich server's users and jobs."))
         .navigationBarTitleDisplayMode(.inline)
         .task {
             if model == nil { model = AdminModel(session: services) }
@@ -48,7 +50,7 @@ private struct AccountAdminSectionPage: View {
 
     var body: some View {
         content
-            .navigationTitle(String(localized: section.title))
+            .navigationTitle(Text(section.title))
             .navigationBarTitleDisplayMode(.inline)
             .disabled(model.busy)
             .refreshable { await model.refresh() }
@@ -58,7 +60,8 @@ private struct AccountAdminSectionPage: View {
                 }
                 if !model.busy && section == .users {
                     ToolbarItem(placement: .primaryAction) {
-                        Button("New User", systemImage: "person.badge.plus") {
+                        Button(tr("New User", comment: "A button on Administration's Users page that makes a new user on the Immich server, and the title of its sheet."),
+                               systemImage: "person.badge.plus") {
                             model.error = nil
                             userEditor = AccountAdminUserItem(user: nil)
                         }
@@ -73,7 +76,7 @@ private struct AccountAdminSectionPage: View {
                             .foregroundStyle(.red)
                             .textSelection(.enabled)
                         Spacer()
-                        Button("Dismiss") { model.error = nil }
+                        Button(tr("Dismiss", comment: "A button beside an error at the foot of an Administration page that hides the error.")) { model.error = nil }
                             .font(.footnote)
                     }
                     .padding()
@@ -102,9 +105,9 @@ private struct AccountAdminSectionPage: View {
             .sheet(item: $userEditor, onDismiss: { model.error = nil }) { item in
                 AccountAdminUserEditor(model: model, user: item.user)
             }
-            .alert("Administration", isPresented: Binding(
+            .alert(tr("Administration", comment: "The title of an alert on an Administration page with a notice from the server, as a scan queued."), isPresented: Binding(
                 get: { model.notice != nil }, set: { shown in if !shown { model.notice = nil } })) {
-                Button("OK") { model.notice = nil }
+                Button(tr("OK", comment: "A button that closes a message after it has been read.")) { model.notice = nil }
             } message: {
                 Text(model.notice ?? "")
             }
@@ -113,7 +116,8 @@ private struct AccountAdminSectionPage: View {
     @ViewBuilder
     private var content: some View {
         if model.unavailable.contains(section) {
-            ContentUnavailableView("Unavailable on This Server", systemImage: "server.rack")
+            ContentUnavailableView(tr("Unavailable on This Server", comment: "Shown on an Administration page the Immich server does not offer."),
+                                   systemImage: "server.rack")
         } else {
             switch section {
             case .overview: overview
@@ -130,18 +134,25 @@ private struct AccountAdminSectionPage: View {
     private var overview: some View {
         List {
             if let statistics = model.overview["Statistics"] {
-                Section("Library") {
-                    LabeledContent("Photos", value: count(statistics["photos"]))
-                    LabeledContent("Videos", value: count(statistics["videos"]))
-                    LabeledContent("Storage Used", value: bytes(statistics["usage"]))
+                Section(tr("Library", comment: "A group's title on Administration's Server page, over how many photos and videos the whole Immich server holds.")) {
+                    LabeledContent(tr("Photos", comment: "A row on Administration's Server page, beside how many photos the server holds."),
+                                   value: count(statistics["photos"]))
+                    LabeledContent(tr("Videos", comment: "A row on Administration's Server page, beside how many videos the server holds."),
+                                   value: count(statistics["videos"]))
+                    LabeledContent(tr("Storage Used", comment: "A row on Administration's Server page, beside how much room the photos and videos of every user take."),
+                                   value: bytes(statistics["usage"]))
                 }
                 if case .array(let users)? = statistics["usageByUser"], !users.isEmpty {
-                    Section("By User") {
+                    Section(tr("By User", comment: "A group's title on Administration's Server page, over each user's photos, videos and room taken.")) {
                         ForEach(users.indices, id: \.self) { index in
                             let user = users[index]
                             VStack(alignment: .leading, spacing: 2) {
                                 Text(user["userName"]?.display ?? "")
-                                Text("\(count(user["photos"])) photos, \(count(user["videos"])) videos, \(bytes(user["usage"]))")
+                                Text([tr(one: "{count} photo", other: "{count} photos", count: number(user["photos"]),
+                                         comment: "How many photos a user has, on Administration's Server page."),
+                                      tr(one: "{count} video", other: "{count} videos", count: number(user["videos"]),
+                                         comment: "How many videos a user has, on Administration's Server page."),
+                                      bytes(user["usage"])].joined(separator: ", "))
                                     .font(.footnote)
                                     .foregroundStyle(.secondary)
                             }
@@ -150,21 +161,26 @@ private struct AccountAdminSectionPage: View {
                 }
             }
             if let storage = model.overview["Storage"] {
-                Section("Disk") {
+                Section(tr("Disk", comment: "A group's title on Administration's Server page, over the server's disk: used, available and its size.")) {
                     if case .number(let percentage)? = storage["diskUsagePercentage"] {
                         ProgressView(value: min(max(percentage, 0), 100), total: 100)
                             .tint(percentage > 90 ? .orange : .accentColor)
                     }
-                    LabeledContent("Used", value: storage["diskUse"]?.display ?? "")
-                    LabeledContent("Available", value: storage["diskAvailable"]?.display ?? "")
-                    LabeledContent("Size", value: storage["diskSize"]?.display ?? "")
+                    LabeledContent(tr("Used", comment: "A row on Administration's Server page, beside how much of the server's disk is used."),
+                                   value: storage["diskUse"]?.display ?? "")
+                    LabeledContent(tr("Available", comment: "A row on Administration's Server page, beside how much of the server's disk is free."),
+                                   value: storage["diskAvailable"]?.display ?? "")
+                    LabeledContent(tr("Size", comment: "A row on Administration's Server page, beside the size of the server's disk."),
+                                   value: storage["diskSize"]?.display ?? "")
                 }
             }
             if let version = model.overview["Version"] {
-                Section("Immich") {
-                    LabeledContent("Version", value: versionText(version))
+                Section(String("Immich")) {
+                    LabeledContent(tr("Version", comment: "A row on Administration's Server page, beside the version of Immich the server runs."),
+                                   value: versionText(version))
                     if let check = model.overview["Version Check"], let release = check["releaseVersion"]?.display {
-                        LabeledContent("Latest Release", value: release)
+                        LabeledContent(tr("Latest Release", comment: "A row on Administration's Server page, beside the newest version of Immich released."),
+                                       value: release)
                     }
                 }
             }
@@ -174,6 +190,12 @@ private struct AccountAdminSectionPage: View {
     private func count(_ value: AdminValue?) -> String {
         if case .number(let number)? = value { return Int(number).formatted() }
         return value?.display ?? ""
+    }
+
+    /// A count, as a plural form takes it; 0 where the server gave none.
+    private func number(_ value: AdminValue?) -> Int {
+        if case .number(let number)? = value, number.isFinite, abs(number) < Double(Int.max) { return Int(number) }
+        return 0
     }
 
     private func bytes(_ value: AdminValue?) -> String {
@@ -199,7 +221,7 @@ private struct AccountAdminSectionPage: View {
                             HStack(spacing: 6) {
                                 Text(queue.title)
                                 if queue.isPaused {
-                                    Text("Paused")
+                                    Text(tr("Paused", comment: "Beside a job queue's name on Administration's Jobs page while the queue is paused."))
                                         .font(.caption.weight(.semibold))
                                         .foregroundStyle(.orange)
                                 } else if queue.statistics.active > 0 {
@@ -216,49 +238,74 @@ private struct AccountAdminSectionPage: View {
                     }
                 }
             } footer: {
-                Text(model.pollingError ?? "Read again every 10 seconds while this page shows.")
+                Text(model.pollingError
+                     ?? tr("Read again every 10 seconds while this page shows.", comment: "The footer of Administration's Jobs page."))
             }
         }
     }
 
     private func queueCounts(_ queue: AdminQueue) -> String {
         let statistics = queue.statistics
-        var parts = ["\(statistics.active) active", "\(statistics.waiting) waiting"]
-        if statistics.failed > 0 { parts.append("\(statistics.failed) failed") }
-        if statistics.delayed > 0 { parts.append("\(statistics.delayed) delayed") }
-        if statistics.paused > 0 { parts.append("\(statistics.paused) paused") }
+        var parts = [tr(one: "{count} active", other: "{count} active", count: statistics.active,
+                        comment: "How many of a queue's jobs are running, on Administration's Jobs page."),
+                     tr(one: "{count} waiting", other: "{count} waiting", count: statistics.waiting,
+                        comment: "How many of a queue's jobs wait to run, on Administration's Jobs page.")]
+        if statistics.failed > 0 {
+            parts.append(tr(one: "{count} failed", other: "{count} failed", count: statistics.failed,
+                            comment: "How many of a queue's jobs failed, on Administration's Jobs page."))
+        }
+        if statistics.delayed > 0 {
+            parts.append(tr(one: "{count} delayed", other: "{count} delayed", count: statistics.delayed,
+                            comment: "How many of a queue's jobs are put off until later, on Administration's Jobs page."))
+        }
+        if statistics.paused > 0 {
+            parts.append(tr(one: "{count} paused", other: "{count} paused", count: statistics.paused,
+                            comment: "How many of a queue's jobs are paused, on Administration's Jobs page."))
+        }
         return parts.joined(separator: ", ")
     }
 
     private func queueMenu(_ queue: AdminQueue) -> some View {
         Menu {
-            Button(queue.isPaused ? "Resume" : "Pause", systemImage: queue.isPaused ? "play" : "pause") {
+            Button(queue.isPaused
+                       ? tr("Resume", comment: "A menu item on Administration's Jobs page that lets a paused job queue run again.")
+                       : tr("Pause", comment: "A menu item on Administration's Jobs page that pauses a job queue."),
+                   systemImage: queue.isPaused ? "play" : "pause") {
                 command(queue, queue.isPaused ? "resume" : "pause")
             }
             if model.canStart(queue) {
                 Button(queue.startTitle, systemImage: "play.circle") { command(queue, "start") }
                 if queue.name == "faceDetection" {
-                    Button("Refresh Faces", systemImage: "arrow.clockwise") {
+                    Button(tr("Refresh Faces", comment: "A menu item on Administration's Jobs page that looks for faces again in photos not yet looked at."),
+                           systemImage: "arrow.clockwise") {
                         Task { _ = await model.perform { try await model.client.adminQueueCommand(queue.name, command: "start", force: nil) } }
                     }
                 }
                 if queue.canStartAll {
                     Button(queue.allTitle, systemImage: "arrow.trianglehead.2.clockwise") {
                         pending = AccountAdminConfirmation(
-                            title: "Process all assets again?", button: "Process All",
-                            message: "This can take a long time. Face detection and recognition reset the faces found so far; sidecar jobs sync the metadata.") {
+                            title: tr("Process all assets again?",
+                                      comment: "The title of the question asked before running a job again over every photo and video on the server."),
+                            button: tr("Process All", comment: "The button in the question that runs the job again over every photo and video."),
+                            message: tr("This can take a long time. Face detection and recognition reset the faces found so far; sidecar jobs sync the metadata.",
+                                        comment: "The message of the question asked before running a job again over every photo and video. Sidecar jobs are Immich's jobs that read and write the files of metadata beside photos.")) {
                             try await model.client.adminQueueCommand(queue.name, command: "start", force: true)
                         }
                     }
                 }
             }
             Divider()
-            Button("Clear Failed Jobs", systemImage: "xmark.circle", role: .destructive) { command(queue, "clear-failed") }
+            Button(tr("Clear Failed Jobs", comment: "A menu item on Administration's Jobs page that removes a queue's failed jobs."),
+                   systemImage: "xmark.circle", role: .destructive) { command(queue, "clear-failed") }
                 .disabled(queue.statistics.failed == 0)
-            Button("Clear Queue…", systemImage: "trash", role: .destructive) {
+            Button(tr("Clear Queue…", comment: "A menu item on Administration's Jobs page that removes a queue's waiting jobs, after asking."),
+                   systemImage: "trash", role: .destructive) {
                 pending = AccountAdminConfirmation(
-                    title: "Clear \(queue.title)?", button: "Clear Queue",
-                    message: "Waiting jobs are removed. Failed jobs are kept, and active ones may finish.") {
+                    title: tr("Clear {queue}?", ["queue": queue.title],
+                              comment: "The title of the question asked before clearing a job queue. {queue} is the queue's name, as Thumbnail Generation."),
+                    button: tr("Clear Queue", comment: "The button in the question that removes a queue's waiting jobs."),
+                    message: tr("Waiting jobs are removed. Failed jobs are kept, and active ones may finish.",
+                                comment: "The message of the question asked before clearing a job queue.")) {
                     try await model.client.adminQueueCommand(queue.name, command: "empty")
                 }
             }
@@ -267,7 +314,8 @@ private struct AccountAdminSectionPage: View {
                 .font(.title3)
                 .foregroundStyle(queue.isPaused ? .orange : .accentColor)
         }
-        .accessibilityLabel("Actions for \(queue.title)")
+        .accessibilityLabel(tr("Actions for {queue}", ["queue": queue.title],
+                                comment: "The VoiceOver label of a job queue's menu button. {queue} is the queue's name, as Thumbnail Generation."))
     }
 
     private func command(_ queue: AdminQueue, _ command: String) {
@@ -300,25 +348,29 @@ private struct AccountAdminSectionPage: View {
             }
             .swipeActions(edge: .trailing) {
                 if user.isDeleted {
-                    Button("Restore") { restore(user) }
+                    Button(tr("Restore", comment: "A swipe action on Administration's Users page that brings back a user scheduled for deletion.")) { restore(user) }
                         .tint(.accentColor)
                         .disabled(user.status == "removing")
                 } else if user.id != model.session.user?.id {
-                    Button("Delete", role: .destructive) { delete(user, force: false) }
+                    Button(tr("Delete", comment: "A button or menu item that deletes the chosen item or photos; it may ask first."), role: .destructive) { delete(user, force: false) }
                 }
             }
             .contextMenu {
                 if user.isDeleted {
-                    Button("Restore User", systemImage: "arrow.uturn.backward") { restore(user) }
+                    Button(tr("Restore User", comment: "A menu item on Administration's Users page that brings back a user scheduled for deletion."),
+                           systemImage: "arrow.uturn.backward") { restore(user) }
                         .disabled(user.status == "removing")
                 } else {
-                    Button("Edit User…", systemImage: "pencil") {
+                    Button(tr("Edit User…", comment: "A menu item on Administration's Users page that opens a user's name, email, password, quota and role."),
+                           systemImage: "pencil") {
                         model.error = nil
                         userEditor = AccountAdminUserItem(user: user)
                     }
                     if user.id != model.session.user?.id {
-                        Button("Delete User…", systemImage: "trash", role: .destructive) { delete(user, force: false) }
-                        Button("Delete User and Photos…", systemImage: "trash.slash", role: .destructive) { delete(user, force: true) }
+                        Button(tr("Delete User…", comment: "A menu item on Administration's Users page that schedules a user for deletion, after asking."),
+                               systemImage: "trash", role: .destructive) { delete(user, force: false) }
+                        Button(tr("Delete User and Photos…", comment: "A menu item on Administration's Users page that deletes a user and their photos and videos at once, after asking."),
+                               systemImage: "trash.slash", role: .destructive) { delete(user, force: true) }
                     }
                 }
             }
@@ -326,11 +378,19 @@ private struct AccountAdminSectionPage: View {
     }
 
     private func userLine(_ user: AdminUser) -> String {
-        if user.isDeleted { return "Deleted, \(user.status ?? "pending removal")" }
+        if user.isDeleted {
+            return tr("Deleted, {status}",
+                      ["status": user.status ?? tr("pending removal", comment: "Where the server gives no status for a deleted user: the user waits to be removed.")],
+                      comment: "Under a deleted user on Administration's Users page. {status} is the server's word for where its removal is, as removing.")
+        }
         let used = (user.quotaUsageInBytes ?? 0).formatted(.byteCount(style: .file))
-        let quota = user.quotaSizeInBytes.map { "of \($0.formatted(.byteCount(style: .file)))" } ?? "used, no quota"
-        let role = user.isAdmin ? "Administrator, " : ""
-        return "\(role)\(used) \(quota)"
+        let usage = user.quotaSizeInBytes.map {
+            tr("{used} of {quota}", ["used": used, "quota": $0.formatted(.byteCount(style: .file))],
+               comment: "How much room an account's photos take of the most the server allows it. {used} is the room taken, as 12.3 GB; {quota} is the limit, as 100 GB.")
+        } ?? tr("{used} used, no quota", ["used": used],
+                comment: "Under a user on Administration's Users page, where the server sets the user no limit. {used} is the room the user's photos take, as 12.3 GB.")
+        guard user.isAdmin else { return usage }
+        return tr("Administrator", comment: "Said of an account that is an administrator of the Immich server.") + ", " + usage
     }
 
     private func restore(_ user: AdminUser) {
@@ -339,10 +399,16 @@ private struct AccountAdminSectionPage: View {
 
     private func delete(_ user: AdminUser, force: Bool) {
         pending = AccountAdminConfirmation(
-            title: "Delete \(user.name)?", button: force ? "Delete User and Photos" : "Delete User",
+            title: tr("Delete {name}?", ["name": user.name],
+                      comment: "The title of the question asked before deleting a user or a library on an Administration page. {name} is the user's or library's name, as Jane Doe."),
+            button: force
+                ? tr("Delete User and Photos", comment: "The button in the question that deletes a user and their photos and videos at once.")
+                : tr("Delete User", comment: "The button in the question that schedules a user for deletion."),
             message: force
-                ? "The user and their photos and videos are removed for good. This cannot be undone once removal starts."
-                : "The user is scheduled for deletion, and can be restored until the server removes the account.") {
+                ? tr("The user and their photos and videos are removed for good. This cannot be undone once removal starts.",
+                     comment: "The message of the question asked before deleting a user and their photos and videos at once.")
+                : tr("The user is scheduled for deletion, and can be restored until the server removes the account.",
+                     comment: "The message of the question asked before scheduling a user for deletion.")) {
             try await model.client.adminDeleteUser(user.id, force: force)
         }
     }
@@ -352,13 +418,15 @@ private struct AccountAdminSectionPage: View {
     private var libraries: some View {
         List {
             if model.libraries.isEmpty {
-                Text("No external libraries.")
+                Text(tr("No external libraries.", comment: "Shown on Administration's External Libraries page when the server has none."))
                     .foregroundStyle(.secondary)
             }
             ForEach(model.libraries) { library in
                 VStack(alignment: .leading, spacing: 3) {
                     Text(library.name)
-                    Text("\(library.assetCount.formatted()) items, \(model.users.first { $0.id == library.ownerId }?.name ?? library.ownerId)")
+                    Text(tr(one: "{count} item, {owner}", other: "{count} items, {owner}", count: library.assetCount,
+                            ["owner": model.users.first { $0.id == library.ownerId }?.name ?? library.ownerId],
+                            comment: "Under an external library's name on Administration's External Libraries page. {count} is how many photos and videos it holds; {owner} is the name of the user it belongs to, as Jane Doe."))
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                     Text(library.importPaths.joined(separator: "\n"))
@@ -366,13 +434,17 @@ private struct AccountAdminSectionPage: View {
                         .foregroundStyle(.secondary)
                 }
                 .swipeActions(edge: .trailing) {
-                    Button("Delete", role: .destructive) { deleteLibrary(library) }
-                    Button("Scan") { scan(library) }
+                    Button(tr("Delete", comment: "A button or menu item that deletes the chosen item or photos; it may ask first."), role: .destructive) { deleteLibrary(library) }
+                    Button(tr("Scan", comment: "A swipe action on Administration's External Libraries page that reads the library's folders again for new and changed files.")) {
+                        scan(library)
+                    }
                         .tint(.accentColor)
                 }
                 .contextMenu {
-                    Button("Scan Library", systemImage: "arrow.clockwise") { scan(library) }
-                    Button("Delete Library…", systemImage: "trash", role: .destructive) { deleteLibrary(library) }
+                    Button(tr("Scan Library", comment: "A menu item on Administration's External Libraries page that reads the library's folders again for new and changed files."),
+                           systemImage: "arrow.clockwise") { scan(library) }
+                    Button(tr("Delete Library…", comment: "A menu item on Administration's External Libraries page that deletes the library from Immich, after asking."),
+                           systemImage: "trash", role: .destructive) { deleteLibrary(library) }
                 }
             }
         }
@@ -382,15 +454,19 @@ private struct AccountAdminSectionPage: View {
         Task {
             _ = await model.perform {
                 try await model.client.adminScanLibrary(library.id)
-                model.notice = "The library's scan is queued. Jobs shows how it goes."
+                model.notice = tr("The library's scan is queued. Jobs shows how it goes.",
+                                  comment: "A notice once an external library's scan is asked for. Jobs is the name of Administration's page of the server's jobs.")
             }
         }
     }
 
     private func deleteLibrary(_ library: AdminLibrary) {
         pending = AccountAdminConfirmation(
-            title: "Delete \(library.name)?", button: "Delete Library",
-            message: "Immich removes this library's photos and videos from itself. The files on the server's disk are kept.") {
+            title: tr("Delete {name}?", ["name": library.name],
+                      comment: "The title of the question asked before deleting a user or a library on an Administration page. {name} is the user's or library's name, as Jane Doe."),
+            button: tr("Delete Library", comment: "The button in the question that deletes an external library from Immich."),
+            message: tr("Immich removes this library's photos and videos from itself. The files on the server's disk are kept.",
+                        comment: "The message of the question asked before deleting an external library.")) {
             try await model.client.adminDeleteLibrary(library.id)
         }
     }
@@ -404,7 +480,8 @@ private struct AccountAdminSectionPage: View {
                     AccountAdminValueRows(value: settings)
                 }
             } footer: {
-                Text("The server's settings are read only here. Change them in Immich's web app.")
+                Text(tr("The server's settings are read only here. Change them in Immich's web app.",
+                         comment: "The footer of Administration's Server Settings page."))
             }
         }
     }
@@ -484,51 +561,60 @@ private struct AccountAdminUserEditor: View {
         NavigationStack {
             Form {
                 Section {
-                    TextField("Name", text: $name)
+                    TextField(tr("Name", comment: "The field in the user sheet on Administration's Users page where the user's name is typed."), text: $name)
                         .textContentType(.name)
-                    TextField("Email", text: $email)
+                    TextField(tr("Email", comment: "The field in the user sheet on Administration's Users page where the user's email address is typed."), text: $email)
                         .keyboardType(.emailAddress)
                         .textContentType(.emailAddress)
                         .textInputAutocapitalization(.never)
                         .autocorrectionDisabled()
                     if user?.id != model.session.user?.id {
-                        SecureField(user == nil ? "Password" : "New Password", text: $password)
+                        SecureField(user == nil
+                                    ? tr("Password", comment: "The field in the new user sheet on Administration's Users page where the user's password is typed.")
+                                    : tr("New Password", comment: "The field in the user sheet on Administration's Users page where a new password for the user is typed."),
+                                    text: $password)
                             .textContentType(.newPassword)
                     }
                 } footer: {
                     if user != nil && user?.id != model.session.user?.id {
-                        Text("Leave the password empty to keep it.")
+                        Text(tr("Leave the password empty to keep it.", comment: "The footer under the user's fields in the user sheet on Administration's Users page."))
                     }
                 }
                 Section {
-                    LabeledContent("Quota") {
-                        TextField("Unlimited", text: $quota)
+                    LabeledContent(tr("Quota", comment: "A row in the user sheet on Administration's Users page: the most room the user's photos may take on the server.")) {
+                        TextField(tr("Unlimited", comment: "Shown in the empty quota field in the user sheet: the user has no limit."), text: $quota)
                             .keyboardType(.decimalPad)
                             .multilineTextAlignment(.trailing)
                     }
                 } footer: {
-                    Text("In GiB. Empty for no quota.")
+                    Text(tr("In GiB. Empty for no quota.", comment: "The footer under Quota in the user sheet. GiB is gibibytes."))
                 }
                 Section {
-                    Toggle("Administrator", isOn: $isAdmin)
-                    Toggle("Change Password at Next Sign-In", isOn: $shouldChangePassword)
+                    Toggle(tr("Administrator", comment: "A switch in the user sheet on Administration's Users page that makes the user an administrator of the Immich server."),
+                           isOn: $isAdmin)
+                    Toggle(tr("Change Password at Next Sign-In", comment: "A switch in the user sheet on Administration's Users page: the user must choose a new password the next time they sign in."),
+                           isOn: $shouldChangePassword)
                 }
                 if let error = model.error {
                     Text(error).foregroundStyle(.red)
                 }
             }
-            .navigationTitle(user == nil ? "New User" : "Edit User")
+            .navigationTitle(user == nil
+                ? tr("New User", comment: "A button on Administration's Users page that makes a new user on the Immich server, and the title of its sheet.")
+                : tr("Edit User", comment: "The title of the sheet on Administration's Users page with a user's name, email, password, quota and role."))
             .navigationBarTitleDisplayMode(.inline)
             .disabled(model.busy)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel", role: .cancel) { dismiss() }
+                    Button(tr("Cancel", comment: "A button that closes a sheet, dialog or question without doing anything."), role: .cancel) {
+                        dismiss()
+                    }
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     if model.busy {
                         ProgressView()
                     } else {
-                        Button("Save", action: save)
+                        Button(tr("Save", comment: "A button that keeps the changes made on the sheet or page it is on."), action: save)
                             .disabled(!valid)
                     }
                 }

@@ -273,7 +273,10 @@ struct ViewerVideoBar: View {
 
     var body: some View {
         HStack(spacing: 0) {
-            Button(video.isPlaying ? "Pause" : "Play", systemImage: video.isPlaying ? "pause.fill" : "play.fill") {
+            Button(video.isPlaying
+                   ? tr("Pause", comment: "A key command or button that pauses the video playing.")
+                   : tr("Play", comment: "A key command or button that plays the video shown."),
+                   systemImage: video.isPlaying ? "pause.fill" : "play.fill") {
                 let starting = !video.isPlaying
                 video.togglePlay()
                 if starting { played() }
@@ -282,14 +285,18 @@ struct ViewerVideoBar: View {
             .modifier(ViewerBarItem(width: 44, height: 48))
             ViewerVideoStrip(video: video)
                 .padding(.vertical, 8)
-            Button(video.isMuted ? "Unmute" : "Mute", systemImage: video.isMuted ? "speaker.slash.fill" : "speaker.wave.2.fill") {
+            Button(video.isMuted
+                   ? tr("Unmute", comment: "A button in the video's bar that turns its sound back on; read by VoiceOver.")
+                   : tr("Mute", comment: "A button in the video's bar that turns its sound off; read by VoiceOver."),
+                   systemImage: video.isMuted ? "speaker.slash.fill" : "speaker.wave.2.fill") {
                 video.toggleMute()
             }
             .contentTransition(.symbolEffect(.replace))
             .modifier(ViewerBarItem(width: 44, height: 48))
             ViewerRoutePicker()
                 .frame(width: 40, height: 48)
-                .accessibilityLabel("AirPlay and Audio Output")
+                .accessibilityLabel(tr("AirPlay and Audio Output",
+                                       comment: "VoiceOver's name for the button in the video's bar that chooses where the sound and picture play. Keep Apple's name AirPlay."))
         }
         .padding(.horizontal, 4)
         .disabled(video.itemID == nil)
@@ -371,7 +378,7 @@ private struct ViewerVideoStrip: View {
         }
         .padding(.horizontal, 6)
         .accessibilityElement()
-        .accessibilityLabel("Playback Position")
+        .accessibilityLabel(tr("Playback Position", comment: "VoiceOver's name for the strip in the video's bar that shows and moves how far the video has played."))
         .accessibilityValue(ViewerVideoBar.time(video.scrubbing ?? video.elapsed))
         .accessibilityAdjustableAction { direction in
             let step = max(1, video.duration / 20)

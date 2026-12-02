@@ -53,11 +53,19 @@ struct PhotoActionSheetView: View {
 /// What the grid says once photos went somewhere.
 enum PhotoActionWords {
     static func added(_ count: Int, to album: String) -> String {
-        count == 1 ? String(localized: "Added to “\(album)”") : String(localized: "Added \(count) Items to “\(album)”")
+        count == 1
+            ? tr("Added to “{album}”", ["album": album],
+                 comment: "A notice at the foot of a grid once the chosen photo is added to an album. {album} is the album's name, as Holiday.")
+            : tr(one: "Added {count} Item to “{album}”", other: "Added {count} Items to “{album}”", count: count, ["album": album],
+                 comment: "A notice at the foot of a grid once the chosen photos and videos are added to an album. {album} is the album's name, as Holiday.")
     }
 
     static func tagged(_ count: Int, _ tag: String) -> String {
-        count == 1 ? String(localized: "Tagged “\(tag)”") : String(localized: "Tagged \(count) Items “\(tag)”")
+        count == 1
+            ? tr("Tagged “{tag}”", ["tag": tag],
+                 comment: "A notice at the foot of a grid once the chosen photo has a tag. {tag} is the tag's name, as Family.")
+            : tr(one: "Tagged {count} Item “{tag}”", other: "Tagged {count} Items “{tag}”", count: count, ["tag": tag],
+                 comment: "A notice at the foot of a grid once the chosen photos and videos have a tag. {tag} is the tag's name, as Family.")
     }
 }
 
@@ -94,11 +102,12 @@ struct PhotoNewAlbumSheet: View {
         NavigationStack {
             Form {
                 Section {
-                    TextField("Title", text: $name)
+                    TextField(tr("Title", comment: "A text field for a new album's name."), text: $name)
                         .focused($nameFocused)
                         .submitLabel(.done)
                         .onSubmit(create)
-                    TextField("Description", text: $description, axis: .vertical)
+                    TextField(tr("Description",
+                                 comment: "A text field for a new album's description."), text: $description, axis: .vertical)
                         .lineLimit(2...6)
                 } footer: {
                     Text(footer)
@@ -110,15 +119,24 @@ struct PhotoNewAlbumSheet: View {
                     }
                 }
             }
-            .navigationTitle(shared ? "New Shared Album" : "New Album")
+            .navigationTitle(shared
+                             ? tr("New Shared Album",
+                                  comment: "The title of the sheet that makes a new album to share with other people, and the menu item that opens it.")
+                             : tr("New Album",
+                                  comment: "The title of the sheet or question that makes a new album, and the button that opens it."))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel", systemImage: "xmark", role: .cancel) { dismiss() }
+                    Button(tr("Cancel",
+                              comment: "A button that closes a sheet, dialog or question without doing anything."), systemImage: "xmark", role: .cancel) { dismiss() }
                         .disabled(busy)
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button(shared ? "Next" : "Create", systemImage: shared ? "chevron.forward" : "checkmark",
+                    Button(shared
+                           ? tr("Next",
+                                comment: "A button on the New Shared Album sheet that makes the album and goes on to choosing whom to share it with.")
+                           : tr("Create", comment: "A button on the New Album sheet that makes the album."),
+                           systemImage: shared ? "chevron.forward" : "checkmark",
                            role: .confirm, action: create)
                         .disabled(busy || trimmedName.isEmpty)
                 }
@@ -130,9 +148,15 @@ struct PhotoNewAlbumSheet: View {
     }
 
     private var footer: String {
-        let photos = ids.count == 1 ? String(localized: "The item goes into the new album.")
-            : String(localized: "The \(ids.count) items go into the new album.")
-        return shared ? photos + " " + String(localized: "Then choose whom to share it with.") : photos
+        let photos = ids.count == 1
+            ? tr("The item goes into the new album.",
+                 comment: "A note under a new album's name and description: the chosen photo goes into it.")
+            : tr(one: "The {count} item goes into the new album.", other: "The {count} items go into the new album.", count: ids.count,
+                 comment: "A note under a new album's name and description: the chosen photos and videos go into it.")
+        // Two sentences, each translated whole.
+        let then = tr("Then choose whom to share it with.",
+                      comment: "Follows the note under a new shared album's name: once it is made, the next step chooses the people to share it with.")
+        return shared ? photos + " " + then : photos
     }
 
     private func create() {
@@ -181,7 +205,9 @@ struct PhotoTagPicker: View {
             List {
                 if !words.isEmpty, !session.exploreTags.contains(where: { $0.value.caseInsensitiveCompare(words) == .orderedSame }) {
                     Section {
-                        Button("New Tag “\(words)”", systemImage: "plus") { create(words) }
+                        Button(tr("New Tag “{tag}”", ["tag": words],
+                                  comment: "A button on the tag sheet that makes a tag of the name typed, when no tag has it, and gives it to the photos. {tag} is what was typed, as Family."),
+                               systemImage: "plus") { create(words) }
                     }
                 }
                 Section {
@@ -194,22 +220,30 @@ struct PhotoTagPicker: View {
                 }
             }
             .overlay {
-                if tags.isEmpty, words.isEmpty, !busy { ContentUnavailableView("No Tags", systemImage: "tag") }
+                if tags.isEmpty, words.isEmpty, !busy { ContentUnavailableView(tr("No Tags",
+                                                                                  comment: "Shown on the tag sheet when the account has no tags yet."), systemImage: "tag") }
             }
-            .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: "Search or New Tag")
-            .navigationTitle(ids.count == 1 ? String(localized: "Add a Tag") : String(localized: "Tag \(ids.count) Items"))
+            .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: tr("Search or New Tag",
+                                                                                                        comment: "The placeholder of the tag sheet's search field, which finds a tag or names a new one."))
+            .navigationTitle(ids.count == 1
+                             ? tr("Add a Tag", comment: "The title of the sheet that gives the chosen photo a tag.")
+                             : tr(one: "Tag {count} Item", other: "Tag {count} Items", count: ids.count,
+                                  comment: "The title of the sheet that gives the chosen photos and videos a tag."))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel", systemImage: "xmark", role: .cancel) { dismiss() }
+                    Button(tr("Cancel",
+                              comment: "A button that closes a sheet, dialog or question without doing anything."), systemImage: "xmark", role: .cancel) { dismiss() }
                 }
                 if busy {
                     ToolbarItem(placement: .confirmationAction) { ProgressView() }
                 }
             }
             .disabled(busy)
-            .alert("Can't Tag the Items", isPresented: Binding(get: { errorMessage != nil }, set: { if !$0 { errorMessage = nil } })) {
-                Button("OK") {}
+            .alert(tr("Can't Tag the Items",
+                      comment: "The title of an alert when the photos could not be given a tag; the reason is under it."),
+                   isPresented: Binding(get: { errorMessage != nil }, set: { if !$0 { errorMessage = nil } })) {
+                Button(tr("OK", comment: "A button that closes a message after it has been read.")) {}
             } message: {
                 Text(errorMessage ?? "")
             }
@@ -282,7 +316,9 @@ private struct PhotoDetailsEditor: View {
                 NavigationStack {
                     Group {
                         if let failure {
-                            ContentUnavailableView("Can't Load the Item", systemImage: "exclamationmark.triangle",
+                            ContentUnavailableView(tr("Can't Load the Item",
+                                                      comment: "Shown on an editor of a photo's date, place or description when the photo could not be read; the reason is under it."),
+                                                   systemImage: "exclamationmark.triangle",
                                                    description: Text(failure))
                         } else {
                             ProgressView()
@@ -290,7 +326,8 @@ private struct PhotoDetailsEditor: View {
                     }
                     .toolbar {
                         ToolbarItem(placement: .cancellationAction) {
-                            Button("Cancel", systemImage: "xmark", role: .cancel) { dismiss() }
+                            Button(tr("Cancel",
+                                      comment: "A button that closes a sheet, dialog or question without doing anything."), systemImage: "xmark", role: .cancel) { dismiss() }
                         }
                     }
                 }
@@ -354,7 +391,9 @@ struct PhotoDateShiftEditor: View {
         NavigationStack {
             Form {
                 Section {
-                    DatePicker("Date and Time", selection: $date, displayedComponents: [.date, .hourAndMinute])
+                    DatePicker(tr("Date and Time",
+                                  comment: "The name of the calendar and clock on the Adjust Date & Time sheet, read by VoiceOver."),
+                               selection: $date, displayedComponents: [.date, .hourAndMinute])
                         .datePickerStyle(.graphical)
                         .environment(\.timeZone, timeZone)
                 } footer: {
@@ -364,21 +403,28 @@ struct PhotoDateShiftEditor: View {
                     NavigationLink {
                         PhotoTimeZoneList(selection: zone, choose: changeTimeZone)
                     } label: {
-                        LabeledContent("Time Zone", value: zone.replacingOccurrences(of: "_", with: " "))
+                        LabeledContent(tr("Time Zone",
+                                          comment: "A row on the Adjust Date & Time sheet that chooses the time zone the photos were taken in, and the title of the list of time zones."), value: zone.replacingOccurrences(of: "_", with: " "))
                     }
                 } footer: {
-                    Text(zoneTouched ? String(localized: "Every item takes this time zone.")
-                        : String(localized: "Each item keeps its own time zone."))
+                    Text(zoneTouched
+                         ? tr("Every item takes this time zone.",
+                              comment: "A note under the time zone on the Adjust Date & Time sheet once one is chosen: every chosen photo gets it.")
+                         : tr("Each item keeps its own time zone.",
+                              comment: "A note under the time zone on the Adjust Date & Time sheet before one is chosen: each photo's stays as it is."))
                 }
             }
-            .navigationTitle("Adjust Date & Time")
+            .navigationTitle(tr("Adjust Date & Time",
+                                comment: "A menu item that changes when the chosen photos were taken, and the title of the sheet that does it."))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel", role: .cancel) { dismiss() }
+                    Button(tr("Cancel",
+                              comment: "A button that closes a sheet, dialog or question without doing anything."), role: .cancel) { dismiss() }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Adjust", role: .confirm) { save() }
+                    Button(tr("Adjust",
+                              comment: "A button on the Adjust Date & Time sheet that moves the photos' dates as set."), role: .confirm) { save() }
                         .disabled(saving || (minutes == 0 && !zoneTouched))
                 }
             }
@@ -397,14 +443,23 @@ struct PhotoDateShiftEditor: View {
     private var shiftWords: String {
         let count = ids.count
         let minutes = minutes
-        guard minutes != 0 else { return String(localized: "The earliest of the \(count) items is shown. The others move by as much as it does.") }
+        guard minutes != 0 else {
+            return tr(one: "The earliest of the {count} item is shown. The others move by as much as it does.",
+                      other: "The earliest of the {count} items is shown. The others move by as much as it does.", count: count,
+                      comment: "A note under the calendar on the Adjust Date & Time sheet for several photos: it shows the earliest one's date, and moving it moves the rest as much.")
+        }
         let formatter = DateComponentsFormatter()
         formatter.unitsStyle = .full
         formatter.allowedUnits = [.year, .day, .hour, .minute]
         formatter.maximumUnitCount = 2
         let amount = formatter.string(from: TimeInterval(abs(minutes) * 60)) ?? ""
-        return minutes > 0 ? String(localized: "The \(count) items move \(amount) later.")
-            : String(localized: "The \(count) items move \(amount) earlier.")
+        return minutes > 0
+            ? tr(one: "The {count} item moves {amount} later.", other: "The {count} items move {amount} later.", count: count,
+                 ["amount": amount],
+                 comment: "A note under the calendar on the Adjust Date & Time sheet: how far the photos' dates move. {amount} is a length of time, as 2 days, 3 hours.")
+            : tr(one: "The {count} item moves {amount} earlier.", other: "The {count} items move {amount} earlier.", count: count,
+                 ["amount": amount],
+                 comment: "A note under the calendar on the Adjust Date & Time sheet: how far the photos' dates move. {amount} is a length of time, as 2 days, 3 hours.")
     }
 
     /// A new zone keeps the time on the clock, as the viewer's editor and the Mac's do.
@@ -463,8 +518,10 @@ private struct PhotoTimeZoneList: View {
                 }
             }
         }
-        .searchable(text: $query, prompt: "Search Time Zones")
-        .navigationTitle("Time Zone")
+        .searchable(text: $query, prompt: tr("Search Time Zones",
+                                             comment: "The placeholder of the search field on the list of time zones."))
+        .navigationTitle(tr("Time Zone",
+                            comment: "A row on the Adjust Date & Time sheet that chooses the time zone the photos were taken in, and the title of the list of time zones."))
         .navigationBarTitleDisplayMode(.inline)
     }
 }
@@ -489,7 +546,11 @@ struct PhotoLocationEditor: View {
         NavigationStack {
             MapReader { proxy in
                 Map(position: $position) {
-                    if let coordinate { Marker("Location", coordinate: coordinate) }
+                    if let coordinate {
+                        Marker(tr("Location",
+                                  comment: "The pin on the Adjust Location map where the chosen photos will be placed."),
+                               coordinate: coordinate)
+                    }
                 }
                 .mapControls {
                     MapCompass()
@@ -502,12 +563,14 @@ struct PhotoLocationEditor: View {
                 }
             }
             .searchable(text: $query, isPresented: $searching, placement: .navigationBarDrawer(displayMode: .always),
-                        prompt: "Search for a Place")
+                        prompt: tr("Search for a Place",
+                                   comment: "The placeholder of the search field on the Adjust Location sheet, which finds a place on the map by name."))
             .searchSuggestions {
                 ForEach(results.indices, id: \.self) { index in
                     Button { choose(results[index]) } label: {
                         VStack(alignment: .leading) {
-                            Text(results[index].name ?? String(localized: "Place"))
+                            Text(results[index].name ?? tr("Place",
+                                                           comment: "Stands for a place found on the map that has no name."))
                             if let address = results[index].address?.shortAddress {
                                 Text(address)
                                     .font(.footnote)
@@ -518,15 +581,18 @@ struct PhotoLocationEditor: View {
                 }
             }
             .onSubmit(of: .search) { search() }
-            .navigationTitle("Adjust Location")
+            .navigationTitle(tr("Adjust Location",
+                                comment: "A menu item that changes where the chosen photos were taken, and the title of the sheet that does it."))
             .navigationSubtitle(hint)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel", role: .cancel) { dismiss() }
+                    Button(tr("Cancel",
+                              comment: "A button that closes a sheet, dialog or question without doing anything."), role: .cancel) { dismiss() }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Assign", role: .confirm) { save() }
+                    Button(tr("Assign",
+                              comment: "A button on the Adjust Location sheet that gives the chosen photos the place on the map."), role: .confirm) { save() }
                         .disabled(coordinate == nil || saving)
                 }
             }
@@ -544,7 +610,10 @@ struct PhotoLocationEditor: View {
     /// Fixed decimal points, as in Immich, so the coordinates read the same in every language.
     private var hint: String {
         if let searchError { return searchError }
-        guard let coordinate else { return String(localized: "Tap the map to place the pin for \(ids.count) items.") }
+        guard let coordinate else {
+            return tr(one: "Tap the map to place the pin for {count} item.", other: "Tap the map to place the pin for {count} items.",
+                      count: ids.count, comment: "A hint under the Adjust Location sheet's title before a place is chosen for the photos.")
+        }
         return String(format: "%.6f, %.6f", coordinate.latitude, coordinate.longitude)
     }
 
@@ -557,7 +626,10 @@ struct PhotoLocationEditor: View {
         Task {
             do {
                 results = try await MKLocalSearch(request: request).start().mapItems
-                if results.isEmpty { searchError = String(localized: "No place named “\(words)”.") }
+                if results.isEmpty {
+                    searchError = tr("No place named “{place}”.", ["place": words],
+                                     comment: "A hint under the Adjust Location sheet's title when the map finds nothing by the name searched. {place} is what was typed, as Lisbon.")
+                }
             } catch {
                 searchError = error.localizedDescription
             }
@@ -599,18 +671,22 @@ struct PhotoDescriptionEditor: View {
     var body: some View {
         NavigationStack {
             Form {
-                TextField("Add a Description", text: $text, axis: .vertical)
+                TextField(tr("Add a Description",
+                             comment: "The placeholder of the text field on the Adjust Description sheet."), text: $text, axis: .vertical)
                     .lineLimit(3...12)
                     .focused($focused)
             }
-            .navigationTitle("Adjust Description")
+            .navigationTitle(tr("Adjust Description",
+                                comment: "A menu item that changes the chosen photos' description, and the title of the sheet that does it."))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel", role: .cancel) { dismiss() }
+                    Button(tr("Cancel",
+                              comment: "A button that closes a sheet, dialog or question without doing anything."), role: .cancel) { dismiss() }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Save", role: .confirm) { save() }
+                    Button(tr("Save",
+                              comment: "A button that keeps the changes made on the sheet or page it is on."), role: .confirm) { save() }
                         .disabled(saving || text == (asset.exifInfo?.description ?? ""))
                 }
             }

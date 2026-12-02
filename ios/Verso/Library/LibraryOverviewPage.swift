@@ -37,8 +37,8 @@ struct LibraryOverviewPage: View {
                 months(model)
             }
         }
-        .navigationTitle("Library")
-        .pageTitle("Library", line: "", onPhotos: true)
+        .navigationTitle(tr("Library", comment: "Library the page: every photo and video of the account, as a tab or title."))
+        .pageTitle(tr("Library", comment: "Library the page: every photo and video of the account, as a tab or title."), line: "", onPhotos: true)
         .safeAreaBar(edge: .bottom) {
             LibraryModeCapsule(mode: Binding(get: { chrome.libraryMode }, set: { chrome.libraryMode = $0 }))
                 .padding(.bottom, 8)
@@ -54,14 +54,14 @@ struct LibraryOverviewPage: View {
         case .idle, .loading:
             ProgressView()
         case .loaded:
-            ContentUnavailableView("No Photos", systemImage: "photo.on.rectangle")
+            ContentUnavailableView(tr("No Photos", comment: "The title shown in place of the photos when a page has none."), systemImage: "photo.on.rectangle")
         case .failed(let message):
             ContentUnavailableView {
-                Label("Can't Load Photos", systemImage: "wifi.exclamationmark")
+                Label(tr("Can't Load Photos", comment: "The title shown in place of the photos when they could not be read; the reason is under it."), systemImage: "wifi.exclamationmark")
             } description: {
                 Text(message)
             } actions: {
-                Button("Try Again") { Task { await model.reload() } }
+                Button(tr("Try Again", comment: "A button that tries again what just failed.")) { Task { await model.reload() } }
             }
         }
     }

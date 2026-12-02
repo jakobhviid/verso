@@ -4,7 +4,8 @@ every platform: one `<language>.po` per language, made from `verso.pot`, which t
 
     po/i18n.py extract            write verso.pot from the sources, and bring every .po in line with it
     po/i18n.py check              fail when the template is stale, a text has no comment for translators, a
-                                  translation drops a placeholder, or a plural lacks its forms (CI runs it)
+                                  translation drops a placeholder, a plural lacks its forms, or Swift in a folder
+                                  of ENFORCED_UNMARKED shows a text without tr() (CI runs it)
     po/i18n.py unmarked           list the Swift texts a person sees that do not go through tr() yet
     po/i18n.py languages          the languages offered: those with nearly every text translated
     po/i18n.py mo DIRECTORY       compile DIRECTORY/<language>/LC_MESSAGES/verso.mo, for Linux, and
@@ -113,7 +114,9 @@ CALLS = {
 SWIFT_LABELS = {"context": "context", "comment": "comment", "one": "text", "other": "plural"}
 
 # Names and examples, never translated: the drive's own folders among them, which keep their names in every
-# language (SPEC.md, "Names"), so a switch or a setting that names one names it as the drive shows it.
+# language (SPEC.md, "Names"), so a switch or a setting that names one names it as the drive shows it. Swift's texts
+# are not held to it: there the bare words are the gallery's own pages and groups (Albums, People), which Photos
+# translates, and a text that names one of the drive's folders bare shows it with `Text(verbatim:)`.
 UNTRANSLATED = {
     "Immich Mount", "Immich Drive", "Immich", "Immich Crosslink", "photos.example.org",
     "Photos", "Albums", "People", "Places", "Favorites", "Archive", "Upload",
@@ -298,7 +301,7 @@ def extract_calls(path, kind, found, problems):
                             f"and fill them in: {raw}")
             continue
         text = unescape(raw)
-        if not re.search(r"[A-Za-z]", text) or text in UNTRANSLATED:
+        if not re.search(r"[A-Za-z]", text) or text in UNTRANSLATED and kind != "swift":
             continue
         comment = unescape(values["comment"]) if values.get("comment") else translators_comment(lines, line - 1)
         add(found, problems, text, unescape(values["plural"]) if values.get("plural") else None,
@@ -541,20 +544,28 @@ def command_check():
         untranslated = sum(1 for key in found if not translations.get(key))
         if untranslated:
             print(f"{language}: {untranslated} of {len(found)} texts untranslated, shown in English")
+    for path, line, written in unmarked_texts():
+        if any(path.startswith(folder) for folder in ENFORCED_UNMARKED):
+            problems.append(f"{path}:{line}: a text shown without tr(): {written}")
     for problem in problems:
         print(problem, file=sys.stderr)
     return 1 if problems else 0
 
 
-# SwiftUI's views and modifiers that show a text literal as it is, unless it goes through tr().
-SWIFT_SHOWN = (r"\b(?:Text|Button|Label|Toggle|Picker|Section|Menu|LabeledContent|TextField|SecureField|Link|"
-               r"ContentUnavailableView|ProgressView|GroupBox|DisclosureGroup|Stepper|NavigationLink|ShareLink|"
+# SwiftUI's views and modifiers that show a text literal as it is, unless it goes through tr(), and search fields'
+# prompts.
+SWIFT_SHOWN = (r"(?:\b(?:Text|Button|Label|Toggle|Picker|Section|Menu|LabeledContent|TextField|SecureField|Link|"
+               r"ContentUnavailableView|ProgressView|GroupBox|DisclosureGroup|Stepper|NavigationLink|ShareLink|Tab|"
                r"navigationTitle|navigationSubtitle|help|alert|confirmationDialog|accessibilityLabel|"
-               r"accessibilityHint|String\(localized:|LocalizedStringResource|AppShortcut|IntentDescription)\(\s*")
+               r"accessibilityHint|accessibilityValue|String(?=\(localized:)|LocalizedStringResource|AppShortcut|"
+               r"IntentDescription)\(\s*|\bprompt:\s*)")
+# The folders whose Swift shows every text through tr(): `check` fails on a text shown without it there.
+ENFORCED_UNMARKED = ["ios/"]
 
 
-def command_unmarked():
-    count = 0
+def unmarked_texts():
+    """The Swift texts a person sees that do not go through tr(), as (path, line, what is written)."""
+    found = []
     for pattern, kind in CALL_SOURCES:
         if kind != "swift":
             continue
@@ -566,9 +577,15 @@ def command_unmarked():
                 # Words of its own, not only values put in.
                 if re.search(r"[A-Za-z]", re.sub(r"\\\((?:[^()]|\([^()]*\))*\)", "", match.group(1))):
                     line = source.count("\n", 0, match.start()) + 1
-                    print(f"{path.relative_to(ROOT)}:{line}: {match.group(0)[:100]}")
-                    count += 1
-    print(f"{count} texts shown without tr()", file=sys.stderr)
+                    found.append((path.relative_to(ROOT).as_posix(), line, match.group(0)[:100]))
+    return found
+
+
+def command_unmarked():
+    found = unmarked_texts()
+    for path, line, written in found:
+        print(f"{path}:{line}: {written}")
+    print(f"{len(found)} texts shown without tr()", file=sys.stderr)
     return 0
 
 

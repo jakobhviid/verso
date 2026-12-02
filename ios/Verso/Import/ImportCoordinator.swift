@@ -130,8 +130,8 @@ final class ImportCoordinator {
             handedOver += directories
             if files.isEmpty {
                 queue.lastError = unreadable == 1
-                    ? "The chosen photo could not be read."
-                    : "The chosen photos could not be read."
+                    ? tr("The chosen photo could not be read.", comment: "An import's error when the one photo chosen could not be read.")
+                    : tr("The chosen photos could not be read.", comment: "An import's error when none of the photos chosen could be read.")
             } else {
                 queue.enqueue(files, albumID: albumID)
             }
@@ -259,8 +259,8 @@ final class ImportCoordinator {
             }
         }
         guard registered else { return }
-        let request = BGContinuedProcessingTaskRequest(identifier: identifier, title: "Importing to Immich",
-                                                       subtitle: "Starting")
+        let request = BGContinuedProcessingTaskRequest(identifier: identifier, title: tr("Importing to Immich", comment: "The title of the system's progress for an import that goes on while Verso is in the background."),
+                                                       subtitle: tr("Starting", comment: "The line under Importing to Immich in the system's progress, before the first file goes."))
         request.strategy = .fail
         try? BGTaskScheduler.shared.submit(request)
     }
@@ -285,7 +285,9 @@ final class ImportCoordinator {
         guard let continuedTask else { return }
         continuedTask.progress.totalUnitCount = Int64(max(total, 1))
         continuedTask.progress.completedUnitCount = Int64(completed)
-        continuedTask.updateTitle("Importing to Immich", subtitle: total == 0 ? "Looking for files" : "\(completed) of \(total)")
+        continuedTask.updateTitle(tr("Importing to Immich", comment: "The title of the system's progress for an import that goes on while Verso is in the background."),
+                                 subtitle: total == 0 ? tr("Looking for files", comment: "The line under Importing to Immich in the system's progress while the chosen folders are read.")
+                                     : tr("{done} of {total}", ["done": completed.formatted(), "total": total.formatted()], comment: "How many files are done of all, as 3 of 12, under a progress's title."))
     }
 
     // MARK: Notifications

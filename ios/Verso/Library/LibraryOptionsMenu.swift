@@ -120,8 +120,8 @@ enum LibraryViewChoice: Hashable {
 
     var title: String {
         switch self {
-        case .mine: String(localized: "Mine")
-        case .withPartners: String(localized: "Mine and Partners'")
+        case .mine: tr("Mine", comment: "A choice of Library View: the account's own photos alone.")
+        case .withPartners: tr("Mine and Partners'", comment: "A choice of Library View: the account's photos with those of the partners who share theirs.")
         }
     }
 }
@@ -137,28 +137,28 @@ struct LibraryOptionsMenu: View {
     var body: some View {
         Menu {
             GridSortControl(sortBy: sortBinding, dateAddedAvailable: filter.ordersByDateAdded)
-            Section("Filter:") {
-                toggle("All Items", systemImage: "square.grid.3x3", .all)
-                toggle("Favorites", systemImage: "heart", .favorites)
+            Section(tr("Filter:", comment: "The heading of the filters in a page's View Options menu.")) {
+                toggle(tr("All Items", comment: "An item of the Library's View Options menu, under Filter, that shows every photo and video; ticked while no filter is on."), systemImage: "square.grid.3x3", .all)
+                toggle(tr("Favorites", comment: "An item of the Library's View Options menu, under Filter, that shows only the photos marked as favorites; ticked while it is on."), systemImage: "heart", .favorites)
                 sharedWithYou
-                toggle("Captured by Me", systemImage: "person.fill.viewfinder", .capturedByMe)
-                toggle("Not in an Album", systemImage: "rectangle.stack.badge.minus", .notInAlbum)
-                Menu("Media Types", systemImage: "photo.on.rectangle.angled") {
-                    toggle("Photos", systemImage: "photo", .photos)
-                    toggle("Videos", systemImage: "video", .videos)
+                toggle(tr("Captured by Me", comment: "An item of the Library's View Options menu, under Filter, that shows only the photos taken on this device; ticked while it is on."), systemImage: "person.fill.viewfinder", .capturedByMe)
+                toggle(tr("Not in an Album", comment: "An item of the Library's View Options menu, under Filter, that shows only the photos that are in no album; ticked while it is on."), systemImage: "rectangle.stack.badge.minus", .notInAlbum)
+                Menu(tr("Media Types", comment: "A submenu of the Library's View Options under Filter, with Photos and Videos."), systemImage: "photo.on.rectangle.angled") {
+                    toggle(tr("Photos", context: "filter", comment: "An item of the Library's View Options menu, under Filter, that shows only the photos, without the videos; ticked while it is on."), systemImage: "photo", .photos)
+                    toggle(tr("Videos", comment: "A page, row or filter with the library's videos alone."), systemImage: "video", .videos)
                 }
             }
             if !partners.isEmpty {
                 Section {
                     Menu {
-                        Picker("Library View", selection: libraryView) {
+                        Picker(tr("Library View", comment: "A choice in the Library's View Options, shown when partners share with the account: the account's photos alone, or with the partners'."), selection: libraryView) {
                             Text(LibraryViewChoice.mine.title).tag(LibraryViewChoice.mine)
                             Text(LibraryViewChoice.withPartners.title).tag(LibraryViewChoice.withPartners)
                         }
                         .pickerStyle(.inline)
                     } label: {
                         // The one in use under the name, as Photos says "Both Libraries" there.
-                        Text("Library View")
+                        Text(tr("Library View", comment: "A choice in the Library's View Options, shown when partners share with the account: the account's photos alone, or with the partners'."))
                         Text(libraryView.wrappedValue.title)
                         Image(systemName: "photo.stack")
                     }
@@ -175,9 +175,9 @@ struct LibraryOptionsMenu: View {
     @ViewBuilder
     private var sharedWithYou: some View {
         if partners.count == 1, let partner = partners.first {
-            toggle("Shared with You", systemImage: "shared.with.you", .sharedWithYou(partnerID: partner.id))
+            toggle(tr("Shared with You", comment: "An item of the Library's View Options under Filter: the photos a partner shares with the account; a menu of the partners where there are several."), systemImage: "shared.with.you", .sharedWithYou(partnerID: partner.id))
         } else if partners.count > 1 {
-            Menu("Shared with You", systemImage: "shared.with.you") {
+            Menu(tr("Shared with You", comment: "An item of the Library's View Options under Filter: the photos a partner shares with the account; a menu of the partners where there are several."), systemImage: "shared.with.you") {
                 ForEach(partners) { partner in
                     toggle(partner.name.isEmpty ? partner.email : partner.name, systemImage: "person",
                            .sharedWithYou(partnerID: partner.id))

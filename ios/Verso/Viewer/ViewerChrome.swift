@@ -162,11 +162,12 @@ private struct ViewerDetailsPanel: View {
     var body: some View {
         VStack(spacing: 0) {
             HStack {
-                Text("Info")
+                Text(tr("Info", comment: "The title of the panel beside the photo on an iPad with the photo's details: date, camera, place, people, albums."))
                     .font(.headline)
                     .accessibilityAddTraits(.isHeader)
                 Spacer(minLength: 0)
-                Button("Close", systemImage: "xmark", role: .close) { state.hideDetails() }
+                Button(tr("Close", comment: "A button that closes the sheet or page it is on."),
+                       systemImage: "xmark", role: .close) { state.hideDetails() }
                     .labelStyle(.iconOnly)
                     .buttonStyle(.glass)
                     .buttonBorderShape(.circle)
@@ -283,7 +284,8 @@ struct ViewerTitleCapsule: View {
         .buttonStyle(.plain)
         .glassEffect(.regular.interactive(), in: .capsule)
         .accessibilityElement(children: .combine)
-        .accessibilityHint(Text("Shows or hides the details."))
+        .accessibilityHint(tr("Shows or hides the details.",
+                              comment: "VoiceOver's hint on the photo viewer's title, the place and date at the top, which a tap shows the photo's details with."))
         .accessibilityIdentifier("Photo Title")
         .opacity(title.isEmpty && subtitle.isEmpty ? 0 : 1)
     }
@@ -314,7 +316,9 @@ struct ViewerLiveBadge: View {
                 } else {
                     Image(systemName: on && !unavailable ? "livephoto" : "livephoto.slash")
                 }
-                Text(on ? "LIVE" : "OFF")
+                Text(on
+                     ? tr("LIVE", comment: "The badge on a Live Photo in the viewer when Live Photos move as they are swiped to, in capitals as the Camera shows it.")
+                     : tr("OFF", comment: "The badge on a Live Photo in the viewer when Live Photos stay still, in capitals beside the Live Photo symbol."))
             }
             .font(.footnote.weight(.medium))
             .foregroundStyle(on ? AnyShapeStyle(.black) : AnyShapeStyle(.secondary))
@@ -325,10 +329,16 @@ struct ViewerLiveBadge: View {
         .buttonStyle(.plain)
         .glassEffect(on ? .regular.tint(.yellow).interactive() : .regular.interactive(), in: .capsule)
         .disabled(unavailable || systemSaysNo)
-        .accessibilityLabel(Text("Live Photos"))
-        .accessibilityValue(unavailable ? Text("Can't play") : systemSaysNo ? Text("Off in Settings")
-                            : on ? Text("On") : Text("Off"))
-        .accessibilityHint(Text("Switches whether Live Photos move as you swipe to them"))
+        .accessibilityLabel(tr("Live Photos", comment: "VoiceOver's name for the LIVE badge in the viewer, the switch for whether Live Photos move. Keep Apple's name for Live Photos."))
+        .accessibilityValue(unavailable
+                            ? tr("Can't play", comment: "VoiceOver's value of the LIVE badge when this Live Photo's motion could not be read.")
+                            : systemSaysNo
+                            ? tr("Off in Settings", comment: "VoiceOver's value of the LIVE badge when Reduce Motion or Auto-Play Video Previews in the system's Settings keeps Live Photos still.")
+                            : on
+                            ? tr("On", comment: "A setting's value when it is turned on, shown beside its name.")
+                            : tr("Off", comment: "A setting's value when it is turned off, shown beside its name."))
+        .accessibilityHint(tr("Switches whether Live Photos move as you swipe to them",
+                              comment: "VoiceOver's hint on the LIVE badge in the viewer."))
         .accessibilityIdentifier("viewer.live")
         .onReceive(NotificationCenter.default.publisher(for: UIAccessibility.videoAutoplayStatusDidChangeNotification)) { _ in
             videoAutoplay = UIAccessibility.isVideoAutoplayEnabled
@@ -349,19 +359,27 @@ struct ViewerLiveNotice: View {
     let notice: LiveNotice
 
     var body: some View {
-        Text(notice.on ? "LIVE" : "LIVE OFF")
+        Text(notice.on
+             ? tr("LIVE", comment: "The badge on a Live Photo in the viewer when Live Photos move as they are swiped to, in capitals as the Camera shows it.")
+             : tr("LIVE OFF", comment: "A moment's notice at the top of the viewer when the LIVE badge has just turned Live Photos still, in capitals as the Camera shows it."))
             .font(.footnote.weight(.semibold))
             .foregroundStyle(notice.on ? AnyShapeStyle(.black) : AnyShapeStyle(.primary))
             .padding(.horizontal, 12)
             .padding(.vertical, 6)
             .glassEffect(notice.on ? .regular.tint(.yellow) : .regular, in: .capsule)
-            .accessibilityLabel(notice.on ? Text("Live Photos on") : Text("Live Photos off"))
+            .accessibilityLabel(announcement)
             .task(id: notice.id) {
-                UIAccessibility.post(notification: .announcement,
-                                     argument: String(localized: notice.on ? "Live Photos on" : "Live Photos off"))
+                UIAccessibility.post(notification: .announcement, argument: announcement)
                 try? await Task.sleep(for: .seconds(1.5))
                 state.dismissLiveNotice(notice)
             }
+    }
+
+    /// What VoiceOver says as the notice shows.
+    private var announcement: String {
+        notice.on
+            ? tr("Live Photos on", comment: "What VoiceOver says when the LIVE badge has just made Live Photos move as they are swiped to.")
+            : tr("Live Photos off", comment: "What VoiceOver says when the LIVE badge has just made Live Photos stay still.")
     }
 }
 
@@ -387,7 +405,8 @@ struct ViewerStackBadge: View {
         }
         .buttonStyle(.plain)
         .glassEffect(.regular.interactive(), in: .capsule)
-        .accessibilityLabel(Text("Stack of \(count) Photos"))
+        .accessibilityLabel(tr(one: "Stack of {count} Photo", other: "Stack of {count} Photos", count: count,
+                               comment: "VoiceOver's name for the badge on a stacked photo in the viewer, which opens the stack. {count} is how many photos the stack holds, as 4."))
         .accessibilityIdentifier("Stack")
     }
 }
@@ -408,8 +427,8 @@ enum ViewerDays {
             return date.formatted(Date.FormatStyle(timeZone: utc).day().month(.wide).year())
         }
         switch days {
-        case 0: return String(localized: "Today")
-        case 1: return String(localized: "Yesterday")
+        case 0: return tr("Today", comment: "The day a photo was taken, in the photo viewer's title, when it was taken today; the time follows it.")
+        case 1: return tr("Yesterday", comment: "The day a photo was taken, in the photo viewer's title, when it was taken yesterday; the time follows it.")
         case 2...6: return date.formatted(Date.FormatStyle(timeZone: utc).weekday(.wide))
         default:
             if photoDay.year == today.year { return date.formatted(Date.FormatStyle(timeZone: utc).day().month(.wide)) }

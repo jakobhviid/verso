@@ -54,7 +54,9 @@ struct GridOptionsMenu: View {
                 filters(page)
                 if readsDown && page.offersOrder {
                     Section {
-                        Picker("Order", selection: $order) {
+                        Picker(tr("Order",
+                                  comment: "A picker in a photo page's View Options: the order its photos are shown in, newest or oldest first."),
+                               selection: $order) {
                             ForEach(GridOrder.allCases) { option in
                                 Text(option.title).tag(option)
                             }
@@ -74,8 +76,11 @@ struct GridOptionsMenu: View {
     @ViewBuilder
     private func filters(_ page: GridPage) -> some View {
         if page.offersLocationFilter {
-            Section("Filter:") {
-                Picker("Location", selection: $location) {
+            Section(tr("Filter:",
+                       comment: "A group's heading in a page's View Options menu, above what the page can be narrowed to show.")) {
+                Picker(tr("Location",
+                          comment: "A picker in a photo page's View Options that narrows the photos by whether they have a place: every photo, or those without one."),
+                       selection: $location) {
                     ForEach(GridLocation.allCases) { option in
                         Text(option.title).tag(option)
                     }
@@ -84,18 +89,29 @@ struct GridOptionsMenu: View {
             }
         }
         if page.offersFavoritesFilter || page.offersMediaTypeFilter {
-            Section("Filter:") {
-                GridFilterToggle(title: "All Items", systemImage: "square.grid.3x3",
+            Section(tr("Filter:",
+                       comment: "A group's heading in a page's View Options menu, above what the page can be narrowed to show.")) {
+                GridFilterToggle(title: tr("All Items",
+                                           comment: "A filter in a photo page's View Options that shows every photo and video, none left out."),
+                                 systemImage: "square.grid.3x3",
                                  isOn: show == .all && mediaType == .all) { choose(show: .all, mediaType: .all) }
                 if page.offersFavoritesFilter {
-                    GridFilterToggle(title: "Favorites", systemImage: "heart",
+                    GridFilterToggle(title: tr("Favorites", context: "filter",
+                                                comment: "A filter that shows only the photos marked as favorites, as a switch or a search suggestion."),
+                                     systemImage: "heart",
                                      isOn: show == .favorites) { choose(show: .favorites, mediaType: .all) }
                 }
                 if page.offersMediaTypeFilter {
-                    Menu("Media Types", systemImage: "photo.on.rectangle.angled") {
-                        GridFilterToggle(title: "Photos", systemImage: "photo",
+                    Menu(tr("Media Types",
+                            comment: "A submenu in a photo page's View Options with the filters for photos only or videos only."),
+                         systemImage: "photo.on.rectangle.angled") {
+                        GridFilterToggle(title: tr("Photos", context: "filter",
+                                                   comment: "A filter that shows photos only, not videos, as a choice, a switch or a search suggestion."),
+                                         systemImage: "photo",
                                          isOn: mediaType == .photos) { choose(show: .all, mediaType: .photos) }
-                        GridFilterToggle(title: "Videos", systemImage: "video",
+                        GridFilterToggle(title: tr("Videos", context: "filter",
+                                                   comment: "A filter that shows videos only, not photos, as a choice, a switch or a search suggestion."),
+                                         systemImage: "video",
                                          isOn: mediaType == .videos) { choose(show: .all, mediaType: .videos) }
                     }
                 }
@@ -124,14 +140,20 @@ struct GridSortControl: View {
     var body: some View {
         ControlGroup {
             Toggle(isOn: chosen(.dateAdded)) {
-                Label("Added", systemImage: "clock")
+                Label(tr("Added",
+                         comment: "One of two buttons side by side at the top of View Options: sorts the photos by the date they were added to Immich. Short."),
+                      systemImage: "clock")
             }
             .disabled(!dateAddedAvailable)
-            .accessibilityLabel("Sort by Date Added")
+            .accessibilityLabel(tr("Sort by Date Added",
+                                   comment: "VoiceOver's label for the View Options button that sorts the photos by the date they were added."))
             Toggle(isOn: chosen(.dateTaken)) {
-                Label("Captured", systemImage: "camera")
+                Label(tr("Captured",
+                         comment: "One of two buttons side by side at the top of View Options: sorts the photos by the date they were taken. Short."),
+                      systemImage: "camera")
             }
-            .accessibilityLabel("Sort by Date Captured")
+            .accessibilityLabel(tr("Sort by Date Captured",
+                                   comment: "VoiceOver's label for the View Options button that sorts the photos by the date they were taken."))
         }
     }
 
@@ -167,11 +189,18 @@ struct GridViewOptionsSubmenu: View {
 
     var body: some View {
         Section {
-            Menu("View Options") {
-                Toggle("Aspect Ratio Grid", systemImage: "aspectratio", isOn: $fitsWhole)
+            Menu(tr("View Options",
+                    comment: "The menu of a photo page's sort, filters and look, as a button in the page's bar and a submenu in it.")) {
+                Toggle(tr("Aspect Ratio Grid",
+                          comment: "A switch in View Options that shows each photo whole in its tile, rather than cropped to a square."),
+                       systemImage: "aspectratio", isOn: $fitsWhole)
                 if offersDateScroller {
-                    Toggle("Month Headings", systemImage: "calendar.day.timeline.leading", isOn: $monthHeadings)
-                    Toggle("Date Scroller", systemImage: "calendar", isOn: $showsDateScroller)
+                    Toggle(tr("Month Headings",
+                              comment: "A switch in View Options that puts each month's name above its photos in a timeline."),
+                           systemImage: "calendar.day.timeline.leading", isOn: $monthHeadings)
+                    Toggle(tr("Date Scroller",
+                              comment: "The handle at the side of a timeline that scrolls it by month, as a view option's switch and VoiceOver's label."),
+                           systemImage: "calendar", isOn: $showsDateScroller)
                 }
                 if offersNewestEnd {
                     GridNewestEndPicker()
@@ -184,7 +213,8 @@ struct GridViewOptionsSubmenu: View {
 /// The View Options button's face: Photos' horizontal lines.
 struct GridOptionsLabel: View {
     var body: some View {
-        Label("View Options", systemImage: "line.3.horizontal.decrease")
+        Label(tr("View Options",
+                 comment: "The menu of a photo page's sort, filters and look, as a button in the page's bar and a submenu in it."), systemImage: "line.3.horizontal.decrease")
     }
 }
 
@@ -196,7 +226,8 @@ extension View {
         if filtered {
             buttonStyle(.borderedProminent)
                 .tint(.accentColor)
-                .accessibilityValue("Filtered")
+                .accessibilityValue(tr("Filtered",
+                                       comment: "VoiceOver's value for the View Options button while a filter hides some of the page's photos."))
         } else {
             self
         }

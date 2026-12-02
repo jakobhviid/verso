@@ -29,7 +29,7 @@ struct FreeUpRow: View {
         NavigationLink {
             FreeUpSpacePage()
         } label: {
-            LabeledContent("Free Up Space") {
+            LabeledContent(tr("Free Up Space", comment: "Free Up Space, which removes photos already safe in Immich from this iPhone or iPad to make room: a row on the Backup page, its page's title, or a button that opens it.")) {
                 Text(value ?? "")
                     .foregroundStyle(ready ? AnyShapeStyle(.tint) : AnyShapeStyle(.secondary))
             }
@@ -43,12 +43,14 @@ struct FreeUpRow: View {
         let settings = center.settings
         if let months = settings.keepMonths {
             if ready, let freeable = center.snapshot.freeable {
-                return String(localized: "\(freeable.bytes.formatted(.byteCount(style: .file))) to Free")
+                return tr("{size} to Free", ["size": freeable.bytes.formatted(.byteCount(style: .file))],
+                          comment: "The value beside Free Up Space on the Backup page: how much space can be freed now. {size} is a size, as 2.4 GB.")
             }
-            return String(localized: "Keep \(FreeUpPeriod.name(months))")
+            return tr("Keep {period}", ["period": FreeUpPeriod.name(months)],
+                      comment: "The value beside Free Up Space on the Backup page: how long photos stay on the device. {period} is a period, as 1 Year or 6 Months.")
         }
         if let offer = center.snapshot.spaceOffer, offer.count > 0 {
-            return String(localized: "Short of Space")
+            return tr("Short of Space", comment: "The value beside Free Up Space on the Backup page when the iPhone or iPad is running out of storage.")
         }
         return nil
     }
@@ -60,7 +62,7 @@ struct FreeUpSpacePage: View {
         List {
             FreeUpSection()
         }
-        .navigationTitle("Free Up Space")
+        .navigationTitle(tr("Free Up Space", comment: "Free Up Space, which removes photos already safe in Immich from this iPhone or iPad to make room: a row on the Backup page, its page's title, or a button that opens it."))
         .navigationBarTitleDisplayMode(.inline)
     }
 }
@@ -75,25 +77,33 @@ private struct FreeUpSection: View {
     var body: some View {
         let settings = center.settings
         Section {
-            Picker("Keep on This \(DeviceWords.model)", selection: Binding(get: { settings.keepMonths ?? 0 },
+            Picker(tr("Keep on This {device}", ["device": DeviceWords.model],
+                      comment: "A menu choosing how long photos stay on this device before Free Up Space may remove them. {device} is iPhone or iPad."),
+                   selection: Binding(get: { settings.keepMonths ?? 0 },
                                                              set: { choose($0 == 0 ? nil : $0) })) {
-                Text("Forever").tag(0)
+                Text(tr("Forever", comment: "A choice in Keep on This iPhone: photos stay on the device for good, and Free Up Space removes none.")).tag(0)
                 ForEach(FreeUpRules.periods, id: \.self) { months in
                     Text(FreeUpPeriod.name(months)).tag(months)
                 }
             }
             .pickerStyle(.menu)
-            .confirmationDialog("Before Verso frees up space", isPresented: askingShown, titleVisibility: .visible,
+            .confirmationDialog(tr("Before Verso frees up space", comment: "The title of the question asked once, the first time a period is chosen for Free Up Space, on what deleting from the device means."),
+                                isPresented: askingShown, titleVisibility: .visible,
                                 presenting: asking) { months in
-                Button("Keep \(FreeUpPeriod.name(months)) on This \(DeviceWords.model)") {
+                Button(tr("Keep {period} on This {device}", ["period": FreeUpPeriod.name(months), "device": DeviceWords.model],
+                           comment: "The button in the question before Free Up Space's first period that chooses it. {period} is a period, as 1 Year; {device} is iPhone or iPad.")) {
                     center.understandFreeUp()
                     center.setKeep(months: months)
                 }
             } message: { _ in
-                Text("Verso removes photos older than that from this \(DeviceWords.model) once each is safe in Immich, only after you review them and iOS asks. \(FreeUpKeep.sentence(settings)) With iCloud Photos, deleting a photo here deletes it from iCloud and every device signed in to it; in an iCloud Shared Library, it is deleted for everyone in it. Deleted photos stay in Recently Deleted for 30 days.")
+                Text(tr("Verso removes photos older than that from this {device} once each is safe in Immich, only after you review them and iOS asks. {kept} With iCloud Photos, deleting a photo here deletes it from iCloud and every device signed in to it; in an iCloud Shared Library, it is deleted for everyone in it. Deleted photos stay in Recently Deleted for 30 days.",
+                         ["device": DeviceWords.model, "kept": FreeUpKeep.sentence(settings)],
+                         comment: "The message of the question before Free Up Space's first period. {device} is iPhone or iPad; {kept} is a sentence on what Always Keep keeps, as Favorites and hidden photos stay. Recently Deleted is Photos' album of that name."))
             }
             if settings.keepMonths == nil, let offer = center.snapshot.spaceOffer, offer.count > 0 {
-                Text("This \(DeviceWords.model) is short of space: \(offer.bytes.formatted(.byteCount(style: .file))) of photos and videos older than a year are safe in Immich. Choose how long to keep them here.")
+                Text(tr("This {device} is short of space: {size} of photos and videos older than a year are safe in Immich. Choose how long to keep them here.",
+                         ["device": DeviceWords.model, "size": offer.bytes.formatted(.byteCount(style: .file))],
+                         comment: "A note on Free Up Space's page while photos are kept forever and the device runs short of storage. {device} is iPhone or iPad; {size} a size, as 12 GB."))
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
             }
@@ -103,27 +113,33 @@ private struct FreeUpSection: View {
                         FreeUpReviewPage(months: months)
                     } label: {
                         VStack(alignment: .leading, spacing: 2) {
-                            Text("Review and Free Up \(freeable.bytes.formatted(.byteCount(style: .file)))")
+                            Text(tr("Review and Free Up {size}", ["size": freeable.bytes.formatted(.byteCount(style: .file))],
+                                     comment: "A link on Free Up Space's page to the review of the photos that can go. {size} is how much space they take, as 2.4 GB."))
                                 .foregroundStyle(.tint)
-                            Text("\(BackupStatus.itemCount(freeable.count)) older than \(FreeUpPeriod.phrase(months)), safe in Immich")
+                            Text(tr(one: "{count} item older than {period}, safe in Immich",
+                                     other: "{count} items older than {period}, safe in Immich",
+                                     count: freeable.count, ["period": FreeUpPeriod.phrase(months)],
+                                     comment: "Under the link to Free Up Space's review: the photos and videos that can go. {period} is a period, as a year or 6 months."))
                                 .font(.subheadline)
                                 .foregroundStyle(.secondary)
                         }
                     }
                     .accessibilityIdentifier("Review and Free Up")
                 } else {
-                    Text("Nothing older than \(FreeUpPeriod.phrase(months)) is ready to go")
+                    Text(tr("Nothing older than {period} is ready to go", ["period": FreeUpPeriod.phrase(months)],
+                             comment: "On Free Up Space's page when no photo can go yet. {period} is a period, as a year or 6 months."))
                         .foregroundStyle(.secondary)
                 }
             }
             NavigationLink {
                 FreeUpKeepPage()
             } label: {
-                LabeledContent("Always Keep", value: FreeUpKeep.summary(settings))
+                LabeledContent(tr("Always Keep", comment: "Always Keep: what Free Up Space never removes from the device whatever its age (favorites, hidden photos, chosen albums), as a row, a link, or its page's title."), value: FreeUpKeep.summary(settings))
             }
             .accessibilityIdentifier("Always Keep")
         } footer: {
-            Text("Verso never deletes on its own: you review what goes, and iOS asks before anything is deleted. Only photos safe in Immich go, to Recently Deleted, where they stay for 30 days.")
+            Text(tr("Verso never deletes on its own: you review what goes, and iOS asks before anything is deleted. Only photos safe in Immich go, to Recently Deleted, where they stay for 30 days.",
+                     comment: "The footer of Free Up Space's page. Recently Deleted is Photos' album of that name."))
         }
     }
 
@@ -150,18 +166,22 @@ struct FreeUpKeepPage: View {
         let settings = center.settings
         List {
             Section {
-                Toggle("Favorites", isOn: Binding(get: { settings.keepFavorites }, set: { center.setKeepFavorites($0) }))
-                Toggle("Hidden", isOn: Binding(get: { settings.keepHidden || !settings.hiddenPhotos },
+                Toggle(tr("Favorites", comment: "A switch in Always Keep: the photos marked as favorites in Photos stay on the device whatever their age."), isOn: Binding(get: { settings.keepFavorites }, set: { center.setKeepFavorites($0) }))
+                Toggle(tr("Hidden", comment: "The photos hidden in Photos, as one of what Free Up Space keeps or as the group of them in its review."), isOn: Binding(get: { settings.keepHidden || !settings.hiddenPhotos },
                                                set: { center.setKeepHidden($0) }))
                     .disabled(!settings.hiddenPhotos)
             } footer: {
                 Text(settings.hiddenPhotos
-                     ? "Your favorites in Photos, and hidden photos where chosen, stay whatever their age. Hidden photos are in Immich's Locked Folder: freeing them asks for your Immich PIN."
-                     : "Your favorites in Photos stay, whatever their age. Hidden photos stay too, as Hidden Photos is off in the options.")
+                     ? tr("Your favorites in Photos, and hidden photos where chosen, stay whatever their age. Hidden photos are in Immich's Locked Folder: freeing them asks for your Immich PIN.",
+                          comment: "The footer under the Favorites and Hidden switches of Always Keep, while hidden photos are backed up. Keep Locked Folder as Immich names it.")
+                     : tr("Your favorites in Photos stay, whatever their age. Hidden photos stay too, as Hidden Photos is off in the options.",
+                          comment: "The footer under the Favorites and Hidden switches of Always Keep, while hidden photos are not backed up. Hidden Photos is the name of a backup option."))
             }
             Section {
                 if albums.isEmpty {
-                    Text("No albums on this \(DeviceWords.model)").foregroundStyle(.secondary)
+                    Text(tr("No albums on this {device}", ["device": DeviceWords.model],
+                             comment: "In Always Keep when the device's Photos has no albums. {device} is iPhone or iPad."))
+                        .foregroundStyle(.secondary)
                 }
                 ForEach(albums, id: \.id) { album in
                     chosenRow(album.title, detail: album.count.formatted(), chosen: settings.keepAlbums.contains(album.id)) {
@@ -169,12 +189,13 @@ struct FreeUpKeepPage: View {
                     }
                 }
             } header: {
-                Text("Albums")
+                Text(tr("Albums", comment: "The header over this device's albums in Always Keep, each of which can be ticked to keep its photos."))
             } footer: {
-                Text("Photos in the albums you tick stay, whatever their age.")
+                Text(tr("Photos in the albums you tick stay, whatever their age.",
+                        comment: "The footer under the list of this device's albums in Always Keep."))
             }
         }
-        .navigationTitle("Always Keep")
+        .navigationTitle(tr("Always Keep", comment: "Always Keep: what Free Up Space never removes from the device whatever its age (favorites, hidden photos, chosen albums), as a row, a link, or its page's title."))
         .navigationBarTitleDisplayMode(.inline)
         .task { albums = BackupLibrary.albums() }
     }
@@ -273,8 +294,11 @@ struct FreeUpReviewPage: View {
         }
         .overlay {
             if loaded && candidates.isEmpty {
-                ContentUnavailableView("Nothing to free", systemImage: "checkmark.circle",
-                                       description: Text("Nothing older than \(FreeUpPeriod.phrase(months)) is safe in Immich and free to go."))
+                ContentUnavailableView(tr("Nothing to free", comment: "The title of Free Up Space's review when no photo can go."),
+                                       systemImage: "checkmark.circle",
+                                       description: Text(tr("Nothing older than {period} is safe in Immich and free to go.",
+                                                            ["period": FreeUpPeriod.phrase(months)],
+                                                            comment: "Under Nothing to free in Free Up Space's review. {period} is a period, as a year or 6 months.")))
             }
         }
         .safeAreaInset(edge: .bottom) {
@@ -283,8 +307,13 @@ struct FreeUpReviewPage: View {
                     if going.contains(where: { onlyInCloud.contains($0.photo.localID) }) { askingCloud = true }
                     else { Task { await delete() } }
                 } label: {
-                    Text(deleting ? "Checking once more…"
-                         : "Delete \(BackupStatus.itemCount(going.count)) from This \(DeviceWords.model) · \(bytes.formatted(.byteCount(style: .file)))")
+                    Text(deleting
+                         ? tr("Checking once more…",
+                              comment: "The delete button of Free Up Space's review while each chosen photo is checked with Immich a last time before iOS asks.")
+                         : tr(one: "Delete {count} item from This {device} · {size}",
+                              other: "Delete {count} items from This {device} · {size}",
+                              count: going.count, ["device": DeviceWords.model, "size": bytes.formatted(.byteCount(style: .file))],
+                              comment: "The button at the foot of Free Up Space's review that deletes the ticked photos from the device; iOS asks first. {device} is iPhone or iPad; {size} is their size, as 2.4 GB."))
                         .frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.glassProminent)
@@ -296,20 +325,27 @@ struct FreeUpReviewPage: View {
                 .accessibilityIdentifier("Delete from This iPhone")
             }
         }
-        .navigationTitle("Free Up Space")
+        .navigationTitle(tr("Free Up Space", comment: "Free Up Space, which removes photos already safe in Immich from this iPhone or iPad to make room: a row on the Backup page, its page's title, or a button that opens it."))
         .navigationBarTitleDisplayMode(.inline)
-        .confirmationDialog("Some are only in iCloud", isPresented: $askingCloud, titleVisibility: .visible) {
-            Button("Delete from This \(DeviceWords.model) and iCloud", role: .destructive) { Task { await delete() } }
+        .confirmationDialog(tr("Some are only in iCloud",
+                               comment: "The title of the question before deleting where some chosen photos are stored only in iCloud, not on the device."),
+                            isPresented: $askingCloud, titleVisibility: .visible) {
+            Button(tr("Delete from This {device} and iCloud", ["device": DeviceWords.model],
+                      comment: "The button in the question about photos only in iCloud that deletes them from the device and iCloud. {device} is iPhone or iPad."),
+                   role: .destructive) { Task { await delete() } }
         } message: {
             let count = going.filter { onlyInCloud.contains($0.photo.localID) }.count
-            Text("\(BackupStatus.itemCount(count)) of these are stored only in iCloud, a sign iCloud Photos is on: deleting them deletes them from iCloud and every device signed in to it, and for everyone in a Shared Library. Each is safe in Immich.")
+            Text(tr(one: "{count} item of these is stored only in iCloud, a sign iCloud Photos is on: deleting it deletes it from iCloud and every device signed in to it, and for everyone in a Shared Library. It is safe in Immich.",
+                    other: "{count} items of these are stored only in iCloud, a sign iCloud Photos is on: deleting them deletes them from iCloud and every device signed in to it, and for everyone in a Shared Library. Each is safe in Immich.",
+                    count: count,
+                    comment: "The message of the question before deleting photos stored only in iCloud. A Shared Library is iCloud's, shared with family."))
         }
         .sheet(item: Binding(get: { outcome.flatMap(FreeUpDone.init) }, set: { if $0 == nil { finish() } })) { done in
             FreeUpDoneSheet(done: done) { finish() }
         }
-        .alert("Nothing was deleted", isPresented: Binding(get: { if case .failed = outcome { true } else { false } },
+        .alert(tr("Nothing was deleted", comment: "The title of the alert when deleting from the device in Free Up Space failed; the system's reason is below it."), isPresented: Binding(get: { if case .failed = outcome { true } else { false } },
                                                            set: { if !$0 { outcome = nil } })) {
-            Button("OK") { outcome = nil }
+            Button(tr("OK", comment: "A button that closes a message after it has been read.")) { outcome = nil }
         } message: {
             if case .failed(let message) = outcome { Text(message) }
         }
@@ -389,7 +425,8 @@ struct FreeUpReviewPage: View {
                 try await client.exploreUnlock(code, setup: false)
                 return try await client.exploreAuth()
             }
-            guard status.isElevated else { throw ImmichError.http(403, String(localized: "Immich did not unlock this session.")) }
+            guard status.isElevated else { throw ImmichError.http(403, tr("Immich did not unlock this session.",
+                                                                                comment: "An error under the PIN field of Free Up Space's hidden photos when Immich accepted the PIN but did not unlock the Locked Folder.")) }
             // A PIN typed is kept behind Face ID, as the Locked Folder keeps it.
             if typed, let key { try? LockedFolderFaceID.save(code, for: key, since: epoch) }
             unlockedHere = true
@@ -420,7 +457,8 @@ struct FreeUpReviewPage: View {
     }
 
     private func reveal() async {
-        if await Self.deviceOwner(String(localized: "Show the hidden photos")) { hiddenRevealed = true }
+        if await Self.deviceOwner(tr("Show the hidden photos",
+                                           comment: "The reason the system's Face ID or passcode prompt gives when the Free Up Space review shows the hidden photos.")) { hiddenRevealed = true }
     }
 
     private static func deviceOwner(_ reason: String) async -> Bool {
@@ -439,45 +477,59 @@ struct FreeUpReviewPage: View {
         let passing = hidden.filter { staying[$0.photo.localID] == nil }
         let identifiers = passing.map(\.photo.localID)
         let goingHere = passing.filter { !unticked.contains($0.photo.localID) }
+        let goingBytes: Int64 = goingHere.reduce(0) { $0 + $1.size }
+        let hiddenBytes: Int64 = hidden.reduce(0) { $0 + $1.size }
         let canUnlock = center.accountClient?.exploreSupportsLockedFolder ?? false
         return VStack(alignment: .leading, spacing: 10) {
             HStack(alignment: .firstTextBaseline) {
-                Label("Hidden", systemImage: "lock.fill")
+                Label(tr("Hidden", comment: "The photos hidden in Photos, as one of what Free Up Space keeps or as the group of them in its review."), systemImage: "lock.fill")
                     .font(.headline)
                 Spacer()
                 if hiddenChecked && !passing.isEmpty {
-                    Button(identifiers.allSatisfy(unticked.contains) ? "Free All" : "Keep All") {
+                    Button(identifiers.allSatisfy(unticked.contains) ? tr("Free All", comment: "A button over a group of photos in the Free Up Space review that ticks every photo in it, so they all go from the device.")
+                           : tr("Keep All", comment: "A button over a group of photos in the Free Up Space review that unticks every photo in it, so they all stay on the device.")) {
                         if identifiers.allSatisfy(unticked.contains) { unticked.subtract(identifiers) } else { unticked.formUnion(identifiers) }
                     }
                     .buttonStyle(.bordered)
                 }
             }
             if !hiddenChecked {
-                Text("\(BackupStatus.itemCount(hidden.count)) · \(hidden.reduce(0) { $0 + $1.size }.formatted(.byteCount(style: .file))), safe in Immich's Locked Folder.")
+                Text(tr(one: "{count} item · {size}, safe in Immich's Locked Folder.",
+                        other: "{count} items · {size}, safe in Immich's Locked Folder.",
+                        count: hidden.count, ["size": hiddenBytes.formatted(.byteCount(style: .file))],
+                        comment: "In the hidden group of Free Up Space's review before they are checked: how many hidden photos and their size, as 3 items · 40 MB."))
                     .foregroundStyle(.secondary)
                 if checkingHidden {
-                    ProgressView("Checking each with Immich")
+                    ProgressView(tr("Checking each with Immich",
+                                     comment: "A progress line in Free Up Space's review while each photo is checked with Immich before it may go."))
                         .font(.footnote)
                 } else if canUnlock {
-                    Text("They stay unless you check them with your Immich PIN.")
+                    Text(tr("They stay unless you check them with your Immich PIN.",
+                             comment: "In the hidden group of Free Up Space's review: hidden photos stay on the device until checked with the Locked Folder's PIN."))
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                     HStack(spacing: 10) {
                         if let faceIDName {
-                            Button("Use \(faceIDName)") { Task { await checkWithFaceID() } }
+                            Button(tr("Use {biometry}", ["biometry": faceIDName],
+                                      comment: "A button that checks the hidden photos with the PIN kept behind Face ID. {biometry} is Face ID, Touch ID or Optic ID.")) { Task { await checkWithFaceID() } }
                                 .buttonStyle(.bordered)
                         }
-                        Button("Enter PIN") { askingPIN = true }
+                        Button(tr("Enter PIN", comment: "A button that opens a field for the Immich Locked Folder's PIN, to check the hidden photos.")) { askingPIN = true }
                             .buttonStyle(.bordered)
                     }
                     .accessibilityIdentifier("Check Hidden Photos")
                 } else {
-                    Text("They stay on this \(DeviceWords.model): checking them in the Locked Folder needs your Immich PIN, which a sign-in with an API key cannot use.")
+                    Text(tr("They stay on this {device}: checking them in the Locked Folder needs your Immich PIN, which a sign-in with an API key cannot use.",
+                             ["device": DeviceWords.model],
+                             comment: "In the hidden group of Free Up Space's review when signed in with an API key. {device} is iPhone or iPad."))
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                 }
             } else {
-                Text("\(goingHere.count.formatted()) of \(passing.count.formatted()) · \(goingHere.reduce(0) { $0 + $1.size }.formatted(.byteCount(style: .file)))")
+                Text(tr("{chosen} of {total} · {size}",
+                         ["chosen": goingHere.count.formatted(), "total": passing.count.formatted(),
+                          "size": goingBytes.formatted(.byteCount(style: .file))],
+                         comment: "Under a group of photos in the Free Up Space review: how many are ticked to go, of how many, and their size. {chosen} and {total} are numbers, {size} a size, as 12 of 40 · 1.2 GB."))
                     .font(.footnote)
                     .foregroundStyle(.secondary)
                 if hiddenRevealed {
@@ -485,7 +537,7 @@ struct FreeUpReviewPage: View {
                         ForEach(passing, id: \.photo.localID) { candidate in tile(candidate) }
                     }
                 } else if !passing.isEmpty {
-                    Button("Show", systemImage: "eye") { Task { await reveal() } }
+                    Button(tr("Show", comment: "A button that shows the pictures of the hidden photos in Free Up Space's review, after Face ID or the passcode."), systemImage: "eye") { Task { await reveal() } }
                         .buttonStyle(.bordered)
                 }
             }
@@ -498,24 +550,27 @@ struct FreeUpReviewPage: View {
         NavigationStack {
             Form {
                 Section {
-                    SecureField("Immich PIN", text: $pin)
+                    SecureField(tr("Immich PIN", comment: "The field for the six-digit PIN of the Immich Locked Folder."), text: $pin)
                         .keyboardType(.numberPad)
                         .accessibilityIdentifier("Immich PIN")
                 } footer: {
                     VStack(alignment: .leading, spacing: 6) {
-                        Text("The six-digit PIN of your Immich Locked Folder. Verso unlocks it to check the hidden photos with Immich, and locks it again as you leave.")
+                        Text(tr("The six-digit PIN of your Immich Locked Folder. Verso unlocks it to check the hidden photos with Immich, and locks it again as you leave.",
+                                 comment: "The footer under the PIN field of Free Up Space's hidden photos."))
                         if let pinError { Text(pinError).foregroundStyle(.red) }
                     }
                 }
             }
-            .navigationTitle("Hidden Photos")
+            .navigationTitle(tr("Hidden Photos", comment: "The title of the sheet asking for the Locked Folder's PIN, to check the hidden photos in Free Up Space's review."))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { askingPIN = false; pin = "" }
+                    Button(tr("Cancel", comment: "A button that closes a sheet, dialog or question without doing anything.")) { askingPIN = false; pin = "" }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Unlock") { Task { await unlockHidden(pin) } }
+                    Button(tr("Unlock", comment: "The button on the PIN sheet that unlocks the Locked Folder with the PIN typed, to check the hidden photos.")) {
+                        Task { await unlockHidden(pin) }
+                    }
                         .disabled(pin.range(of: "^[0-9]{6}$", options: .regularExpression) == nil || checkingHidden)
                 }
             }
@@ -546,9 +601,11 @@ struct FreeUpReviewPage: View {
 
     private func summary(count: Int, bytes: Int64) -> some View {
         VStack(alignment: .leading, spacing: 6) {
-            Text("\(BackupStatus.itemCount(count)) · \(bytes.formatted(.byteCount(style: .file)))")
+            Text([BackupStatus.itemCount(count), bytes.formatted(.byteCount(style: .file))].joined(separator: " · "))
                 .font(.title2.bold())
-            Text("Older than \(FreeUpPeriod.phrase(months)) and safe in Immich. Untick any to keep it on this \(DeviceWords.model).")
+            Text(tr("Older than {period} and safe in Immich. Untick any to keep it on this {device}.",
+                     ["period": FreeUpPeriod.phrase(months), "device": DeviceWords.model],
+                     comment: "At the top of Free Up Space's review, under how many can go. {period} is a period, as a year; {device} is iPhone or iPad."))
                 .foregroundStyle(.secondary)
             NavigationLink {
                 FreeUpKeepPage()
@@ -559,7 +616,7 @@ struct FreeUpReviewPage: View {
                     Text(FreeUpKeep.sentence(center.settings))
                         .foregroundStyle(.secondary)
                     Spacer(minLength: 8)
-                    Text("Change")
+                    Text(tr("Change", comment: "A link beside what Always Keep keeps, at the top of Free Up Space's review, that opens Always Keep to change it."))
                         .foregroundStyle(.tint)
                 }
                 .font(.subheadline)
@@ -571,7 +628,9 @@ struct FreeUpReviewPage: View {
             .accessibilityIdentifier("Change Always Keep")
             if checking {
                 ProgressView(value: Double(checked), total: Double(max(candidates.count, 1))) {
-                    Text("Checking each with Immich: \(checked.formatted()) of \(candidates.count.formatted())")
+                    Text(tr("Checking each with Immich: {checked} of {total}",
+                             ["checked": checked.formatted(), "total": candidates.count.formatted()],
+                             comment: "A progress line in Free Up Space's review. {checked} and {total} are numbers, as 120 of 400."))
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                 }
@@ -602,15 +661,20 @@ struct FreeUpReviewPage: View {
         let ids = group.photos.map(\.photo.localID)
         let allKept = ids.allSatisfy(unticked.contains)
         let goingHere = group.photos.filter { !unticked.contains($0.photo.localID) }
+        let goingBytes: Int64 = goingHere.reduce(0) { $0 + $1.size }
         return HStack {
             VStack(alignment: .leading, spacing: 1) {
                 Text(group.title).font(.headline)
-                Text("\(goingHere.count.formatted()) of \(group.photos.count.formatted()) · \(goingHere.reduce(0) { $0 + $1.size }.formatted(.byteCount(style: .file)))")
+                Text(tr("{chosen} of {total} · {size}",
+                         ["chosen": goingHere.count.formatted(), "total": group.photos.count.formatted(),
+                          "size": goingBytes.formatted(.byteCount(style: .file))],
+                         comment: "Under a group of photos in the Free Up Space review: how many are ticked to go, of how many, and their size. {chosen} and {total} are numbers, {size} a size, as 12 of 40 · 1.2 GB."))
                     .font(.footnote)
                     .foregroundStyle(.secondary)
             }
             Spacer()
-            Button(allKept ? "Free All" : "Keep All") {
+            Button(allKept ? tr("Free All", comment: "A button over a group of photos in the Free Up Space review that ticks every photo in it, so they all go from the device.")
+                   : tr("Keep All", comment: "A button over a group of photos in the Free Up Space review that unticks every photo in it, so they all stay on the device.")) {
                 if allKept { unticked.subtract(ids) } else { unticked.formUnion(ids) }
             }
             .buttonStyle(.bordered)
@@ -651,13 +715,18 @@ struct FreeUpReviewPage: View {
                 .opacity(ticked ? 1 : 0.45)
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(ticked ? "Goes" : "Stays")
+        .accessibilityLabel(ticked
+                            ? tr("Goes", comment: "VoiceOver's label for a ticked photo in Free Up Space's review: it will be removed from the device.")
+                            : tr("Stays", comment: "VoiceOver's label for an unticked photo in Free Up Space's review: it stays on the device."))
     }
 
     private var stayingList: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text("Staying on This \(DeviceWords.model)").font(.headline)
-            Text("Each of these failed a check with Immich, so it stays. Verso looks again next time.")
+            Text(tr("Staying on This {device}", ["device": DeviceWords.model],
+                     comment: "The heading over the photos that failed a check in Free Up Space's review and stay. {device} is iPhone or iPad."))
+                .font(.headline)
+            Text(tr("Each of these failed a check with Immich, so it stays. Verso looks again next time.",
+                     comment: "Under Staying on This iPhone in Free Up Space's review."))
                 .font(.footnote)
                 .foregroundStyle(.secondary)
             ForEach(candidates.filter { staying[$0.photo.localID] != nil }, id: \.photo.localID) { candidate in
@@ -679,24 +748,43 @@ struct FreeUpReviewPage: View {
 enum FreeUpKeep {
     static func summary(_ settings: BackupSettings) -> String {
         var parts: [String] = []
-        if settings.keepFavorites { parts.append(String(localized: "Favorites")) }
-        if keepsHidden(settings) { parts.append(String(localized: "Hidden")) }
+        if settings.keepFavorites {
+            parts.append(tr("Favorites", comment: "One of what Always Keep keeps, beside its row: the photos marked as favorites in Photos."))
+        }
+        if keepsHidden(settings) { parts.append(tr("Hidden", comment: "The photos hidden in Photos, as one of what Free Up Space keeps or as the group of them in its review.")) }
         let albums = settings.keepAlbums.count
-        if albums > 0 { parts.append(albums == 1 ? String(localized: "1 Album") : String(localized: "\(albums) Albums")) }
-        return parts.isEmpty ? String(localized: "Nothing") : parts.joined(separator: ", ")
+        if albums > 0 {
+            parts.append(tr(one: "{count} Album", other: "{count} Albums", count: albums,
+                            comment: "One of what Always Keep keeps, beside its row: the albums chosen on the device."))
+        }
+        return parts.isEmpty
+            ? tr("Nothing", comment: "Beside the Always Keep row when it keeps nothing: every old photo may go.")
+            : parts.joined(separator: ", ")
     }
 
     static func sentence(_ settings: BackupSettings) -> String {
         var kept: [String] = []
-        if settings.keepFavorites { kept.append(String(localized: "favorites")) }
-        if keepsHidden(settings) { kept.append(String(localized: "hidden photos")) }
+        if settings.keepFavorites {
+            kept.append(tr("favorites", comment: "In a list of what Free Up Space keeps, within a sentence (favorites, hidden photos and photos in 2 albums stay): the favorite photos. Lower case in English, as mid-sentence."))
+        }
+        if keepsHidden(settings) {
+            kept.append(tr("hidden photos", comment: "In a list of what Free Up Space keeps, within a sentence (favorites, hidden photos and photos in 2 albums stay). Lower case in English, as mid-sentence."))
+        }
         let albums = settings.keepAlbums.count
-        if albums == 1 { kept.append(String(localized: "photos in 1 album")) }
-        if albums > 1 { kept.append(String(localized: "photos in \(albums) albums")) }
-        guard !kept.isEmpty else { return String(localized: "Favorites go too.") }
+        if albums > 0 {
+            kept.append(tr(one: "photos in {count} album", other: "photos in {count} albums", count: albums,
+                           comment: "In a list of what Free Up Space keeps, within a sentence (favorites, hidden photos and photos in 2 albums stay): the photos in the albums chosen. Lower case in English, as mid-sentence."))
+        }
+        guard !kept.isEmpty else {
+            return tr("Favorites go too.", comment: "What Always Keep keeps, as a sentence, when it keeps nothing: even favorite photos may be removed from the device.")
+        }
         let list = ListFormatter.localizedString(byJoining: kept)
         let capitalised = list.prefix(1).uppercased() + list.dropFirst()
-        return settings.keepFavorites ? String(localized: "\(capitalised) stay.") : String(localized: "\(capitalised) stay; favorites go too.")
+        return settings.keepFavorites
+            ? tr("{list} stay.", ["list": capitalised],
+                 comment: "What Always Keep keeps, as a sentence. {list} is a list of what it keeps, its first letter capitalised, as Favorites and hidden photos.")
+            : tr("{list} stay; favorites go too.", ["list": capitalised],
+                 comment: "What Always Keep keeps, as a sentence, when it does not keep favorites. {list} is a list of what it keeps, its first letter capitalised, as Hidden photos and photos in 2 albums.")
     }
 
     /// Hidden photos stay where Always Keep keeps them, or where they are not backed up at all.
@@ -738,9 +826,11 @@ struct FreeUpCard: View {
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
                 HStack(spacing: 10) {
-                    Button("Not Now") { putAside() }
+                    Button(tr("Not Now", comment: "A button on the Library's Free Up Space card that puts the card aside.")) { putAside() }
                         .buttonStyle(.glass)
-                    Button(kind == .ready ? "Review" : "Free Up Space") { open() }
+                    Button(kind == .ready
+                           ? tr("Review", comment: "A button on the Library's Free Up Space card that opens the review of the photos that can go.")
+                           : tr("Free Up Space", comment: "Free Up Space, which removes photos already safe in Immich from this iPhone or iPad to make room: a row on the Backup page, its page's title, or a button that opens it.")) { open() }
                         .buttonStyle(.glassProminent)
                 }
                 .padding(.top, 6)
@@ -757,20 +847,26 @@ struct FreeUpCard: View {
     private func title(_ snapshot: BackupSnapshot) -> String {
         switch kind {
         case .ready:
-            String(localized: "\((snapshot.freeable?.bytes ?? 0).formatted(.byteCount(style: .file))) Ready to Free Up")
+            tr("{size} Ready to Free Up", ["size": (snapshot.freeable?.bytes ?? 0).formatted(.byteCount(style: .file))],
+               comment: "The title of the Library's card when photos can go from the device. {size} is a size, as 2.4 GB.")
         case .shortOfSpace:
-            String(localized: "\(DeviceWords.model) Storage Almost Full")
+            tr("{device} Storage Almost Full", ["device": DeviceWords.model],
+               comment: "The title of the Library's card when the device runs short of storage. {device} is iPhone or iPad.")
         }
     }
 
     private func detail(_ snapshot: BackupSnapshot) -> String {
         switch kind {
         case .ready:
-            let count = BackupStatus.itemCount(snapshot.freeable?.count ?? 0)
-            return String(localized: "\(count) older than \(FreeUpPeriod.phrase(center.settings.keepMonths ?? 0)), safe in Immich.")
+            return tr(one: "{count} item older than {period}, safe in Immich.",
+                      other: "{count} items older than {period}, safe in Immich.",
+                      count: snapshot.freeable?.count ?? 0, ["period": FreeUpPeriod.phrase(center.settings.keepMonths ?? 0)],
+                      comment: "On the Library's Free Up Space card: the photos and videos that can go. {period} is a period, as a year or 6 months.")
         case .shortOfSpace:
             let size = (snapshot.spaceOffer?.bytes ?? 0).formatted(.byteCount(style: .file))
-            return String(localized: "\(size) of photos and videos older than a year are safe in Immich. Keep fewer on this \(DeviceWords.model) to make room.")
+            return tr("{size} of photos and videos older than a year are safe in Immich. Keep fewer on this {device} to make room.",
+                      ["size": size, "device": DeviceWords.model],
+                      comment: "On the Library's card when the device runs short of storage. {size} is a size, as 12 GB; {device} is iPhone or iPad.")
         }
     }
 
@@ -819,19 +915,25 @@ private struct FreeUpDoneSheet: View {
                 Image(systemName: "checkmark.circle")
                     .font(.system(size: 48))
                     .foregroundStyle(.green)
-                Text("Moved \(BackupStatus.itemCount(done.count)) to Recently Deleted")
+                Text(tr(one: "Moved {count} item to Recently Deleted", other: "Moved {count} items to Recently Deleted", count: done.count,
+                         comment: "The title of the sheet after Free Up Space deleted photos from the device. Recently Deleted is Photos' album of that name."))
                     .font(.title2.bold())
                     .multilineTextAlignment(.center)
-                Text("Photos keeps them there for 30 days, and Verso keeps checking Immich for them until then. To get the \(done.bytes.formatted(.byteCount(style: .file))) now, empty Recently Deleted in Photos.")
+                Text(tr("Photos keeps them there for 30 days, and Verso keeps checking Immich for them until then. To get the {size} now, empty Recently Deleted in Photos.",
+                         ["size": done.bytes.formatted(.byteCount(style: .file))],
+                         comment: "On the sheet after Free Up Space deleted photos. Photos is Apple's app; {size} is the space they take, as 2.4 GB."))
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
                 if done.rawLeft > 0 {
-                    Text("\(BackupStatus.itemCount(done.rawLeft)) in ProRAW took too long for iOS to delete here: delete them in Photos.")
+                    Text(tr(one: "{count} item in ProRAW took too long for iOS to delete here: delete it in Photos.",
+                             other: "{count} items in ProRAW took too long for iOS to delete here: delete them in Photos.",
+                             count: done.rawLeft,
+                             comment: "On the sheet after Free Up Space deleted photos, when some ProRAW photos were left. Keep ProRAW, Apple's name for the format."))
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                         .multilineTextAlignment(.center)
                 }
-                Button("Open Photos") {
+                Button(tr("Open Photos", comment: "A button that opens Apple's Photos app, to empty Recently Deleted.")) {
                     if let url = URL(string: "photos-redirect://") { openURL(url) }
                 }
                 .buttonStyle(.glassProminent)
@@ -840,7 +942,7 @@ private struct FreeUpDoneSheet: View {
             .padding(24)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Done", action: close)
+                    Button(tr("Done", comment: "A button that closes a sheet or ends editing, keeping what was done."), action: close)
                 }
             }
         }
@@ -861,7 +963,7 @@ struct FreeUpThumbnail: View {
             if concealed {
                 Image(systemName: "lock.fill")
                     .foregroundStyle(.secondary)
-                    .accessibilityLabel("Hidden")
+                    .accessibilityLabel(tr("Hidden", comment: "The photos hidden in Photos, as one of what Free Up Space keeps or as the group of them in its review."))
             } else if let image {
                 Image(uiImage: image).resizable().scaledToFill()
             }

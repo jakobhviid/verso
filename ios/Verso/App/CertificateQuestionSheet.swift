@@ -41,18 +41,19 @@ struct CertificateQuestionSheet: View {
                     }
                 }
                 Section {
-                    Button("Trust This Certificate", role: .destructive) {
+                    Button(tr("Trust This Certificate", comment: "A button that trusts the server's certificate the device does not trust, so Verso connects to the server."),
+                           role: .destructive) {
                         dismiss()
                         trust()
                     }
                     .frame(maxWidth: .infinity)
                     .accessibilityIdentifier("trustCertificate")
-                    Button("Cancel", role: .cancel) { dismiss() }
+                    Button(tr("Cancel", comment: "A button that closes a sheet, dialog or question without doing anything."), role: .cancel) { dismiss() }
                         .frame(maxWidth: .infinity)
                         .accessibilityIdentifier("cancelCertificate")
                 }
             }
-            .navigationTitle("Server Certificate")
+            .navigationTitle(tr("Server Certificate", comment: "The title of the sheet that asks whether to trust the server's certificate."))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {

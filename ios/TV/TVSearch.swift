@@ -144,18 +144,21 @@ struct TVSuggestionsView: View {
     private var landing: some View {
         // The quick filters, first and without a heading.
         chips {
-            SearchChip(Text("Favorites"), systemImage: "heart") { run(with { $0.favorites = true }) }
-            SearchChip(Text("Photos"), systemImage: "photo") { run(with { $0.mediaType = "IMAGE" }) }
-            SearchChip(Text("Videos"), systemImage: "video") { run(with { $0.mediaType = "VIDEO" }) }
+            SearchChip(Text(tr("Favorites", comment: "A quick filter on Search's start page that finds the photos marked as favorites.")),
+                       systemImage: "heart") { run(with { $0.favorites = true }) }
+            SearchChip(Text(tr("Photos", comment: "A quick filter on Search's start page that finds the photos, without the videos.")),
+                       systemImage: "photo") { run(with { $0.mediaType = "IMAGE" }) }
+            SearchChip(Text(tr("Videos", comment: "A quick filter on Search's start page that finds the videos.")),
+                       systemImage: "video") { run(with { $0.mediaType = "VIDEO" }) }
         }
         if !suggestions.people.isEmpty {
-            section("People") { chips { ForEach(suggestions.people.prefix(12)) { personChip($0) } } }
+            section(tr("People", comment: "People the page or group: the people Immich recognised in the photos, as a tab, title or settings group.")) { chips { ForEach(suggestions.people.prefix(12)) { personChip($0) } } }
         }
         if !suggestions.places.isEmpty {
-            section("Places") { chips { ForEach(suggestions.places.prefix(12), id: \.self) { placeChip($0) } } }
+            section(tr("Places", comment: "Places the page or group: the photos by where they were taken, as a tab, title or settings group.")) { chips { ForEach(suggestions.places.prefix(12), id: \.self) { placeChip($0) } } }
         }
         if !history.entries.isEmpty {
-            section("Recent Searches") { recentRows(Array(history.entries.prefix(6))) }
+            section(tr("Recent Searches", comment: "The heading over the searches made before, on the Apple TV's Search.")) { recentRows(Array(history.entries.prefix(6))) }
         }
     }
 
@@ -164,23 +167,26 @@ struct TVSuggestionsView: View {
     @ViewBuilder
     private var matches: some View {
         Button { run(with { $0.text = typed }) } label: {
-            Label { Text("Search for “\(typed)”") } icon: { Image(systemName: "magnifyingglass") }
+            Label {
+                Text(tr("Search for “{words}”", ["words": typed],
+                        comment: "The button on the Apple TV's Search that searches for the typed words. {words} is what was typed, as mountain; keep the quotation marks or use the language's own."))
+            } icon: { Image(systemName: "magnifyingglass") }
                 .frame(maxWidth: .infinity, alignment: .leading)
         }
         .buttonStyle(.glass)
         let people = foundPeople
         if !people.isEmpty {
-            section("People") { chips { ForEach(people.prefix(12)) { personChip($0) } } }
+            section(tr("People", comment: "People the page or group: the people Immich recognised in the photos, as a tab, title or settings group.")) { chips { ForEach(people.prefix(12)) { personChip($0) } } }
         }
         let places = suggestions.places.filter { $0.localizedCaseInsensitiveContains(typed) }
         if !places.isEmpty {
-            section("Places") { chips { ForEach(places.prefix(12), id: \.self) { placeChip($0) } } }
+            section(tr("Places", comment: "Places the page or group: the photos by where they were taken, as a tab, title or settings group.")) { chips { ForEach(places.prefix(12), id: \.self) { placeChip($0) } } }
         }
         let recent = history.entries.filter { entry in
             ([entry.text] + entry.chips).contains { $0.localizedCaseInsensitiveContains(typed) }
         }
         if !recent.isEmpty {
-            section("Recent Searches") { recentRows(Array(recent.prefix(6))) }
+            section(tr("Recent Searches", comment: "The heading over the searches made before, on the Apple TV's Search.")) { recentRows(Array(recent.prefix(6))) }
         }
     }
 
@@ -238,7 +244,7 @@ struct TVSuggestionsView: View {
         }
     }
 
-    private func section<Content: View>(_ title: LocalizedStringKey, @ViewBuilder content: () -> Content) -> some View {
+    private func section<Content: View>(_ title: String, @ViewBuilder content: () -> Content) -> some View {
         VStack(alignment: .leading, spacing: 16) {
             Text(title).font(.title3.bold()).accessibilityAddTraits(.isHeader)
             content()

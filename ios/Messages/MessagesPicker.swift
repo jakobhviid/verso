@@ -14,8 +14,10 @@ struct MessagesPicker: View {
 
     var body: some View {
         content
-            .alert("Can't Add the Photo", isPresented: problemShown) {
-                Button("OK") { model.problem = nil }
+            .alert(tr("Can't Add the Photo",
+                      comment: "The title of an alert in Verso's Messages app when a tapped photo could not be put into the message field."),
+                   isPresented: problemShown) {
+                Button(tr("OK", comment: "A button that closes a message after it has been read.")) { model.problem = nil }
             } message: {
                 Text(model.problem ?? "")
             }
@@ -52,15 +54,17 @@ private struct CompactPicker: View {
     var body: some View {
         VStack(spacing: 0) {
             HStack(spacing: 16) {
-                Text("Recents")
+                Text(tr("Recents", comment: "The title over the newest photos in Verso's Messages app, beneath the conversation, and a section of the expanded picker."))
                     .font(.headline)
                 Spacer()
                 OriginalToggle(model: model)
-                Button("Albums", systemImage: "rectangle.stack") {
+                Button(tr("Albums", comment: "A button in Verso's Messages app that opens the expanded picker on the library's albums."),
+                       systemImage: "rectangle.stack") {
                     model.section = .albums
                     model.expand(searching: false)
                 }
-                Button("Search", systemImage: "magnifyingglass") {
+                Button(tr("Search", comment: "The Search tab, or a search field's name, where the library is searched."),
+                       systemImage: "magnifyingglass") {
                     model.expand(searching: true)
                 }
             }
@@ -68,7 +72,7 @@ private struct CompactPicker: View {
             .imageScale(.large)
             .padding(.horizontal, 16)
             .padding(.vertical, 10)
-            PhotoGrid(feed: library.recents, model: model, thumbnails: library.thumbnails, emptyText: "No Photos")
+            PhotoGrid(feed: library.recents, model: model, thumbnails: library.thumbnails, emptyText: PhotoGrid.noPhotos)
         }
     }
 }
@@ -86,7 +90,8 @@ private struct ExpandedPicker: View {
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar {
                     ToolbarItem(placement: .principal) {
-                        Picker("Section", selection: $model.section) {
+                        Picker(tr("Section", comment: "The VoiceOver name of the segmented control in Verso's Messages app that switches between Recents, Favorites and Albums."),
+                               selection: $model.section) {
                             ForEach(PickerSection.allCases) { section in
                                 Text(section.title).tag(section)
                             }
@@ -99,7 +104,7 @@ private struct ExpandedPicker: View {
                     }
                 }
                 .searchable(text: $query, isPresented: $searchFieldActive,
-                            placement: .navigationBarDrawer(displayMode: .always), prompt: Text("Search Your Library"))
+                            placement: .navigationBarDrawer(displayMode: .always), prompt: Text(tr("Search Your Library", comment: "The placeholder in the search field of Verso's Messages app, which searches the Immich library.")))
                 .onSubmit(of: .search) {
                     Task { await library.search(for: query) }
                 }
@@ -122,15 +127,17 @@ private struct ExpandedPicker: View {
     @ViewBuilder
     private var shown: some View {
         if let search = library.search {
-            PhotoGrid(feed: search, model: model, thumbnails: library.thumbnails, emptyText: "No Results")
+            PhotoGrid(feed: search, model: model, thumbnails: library.thumbnails, emptyText: tr("No Results",
+                      comment: "Shown in Verso's Messages app in place of photos when a search of the library finds nothing."))
                 .id(ObjectIdentifier(search))
         } else {
             switch model.section {
             case .recents:
-                PhotoGrid(feed: library.recents, model: model, thumbnails: library.thumbnails, emptyText: "No Photos")
+                PhotoGrid(feed: library.recents, model: model, thumbnails: library.thumbnails, emptyText: PhotoGrid.noPhotos)
             case .favorites:
                 PhotoGrid(feed: library.favorites, model: model, thumbnails: library.thumbnails,
-                          emptyText: "No Favorites")
+                          emptyText: tr("No Favorites",
+                                        comment: "Shown in Verso's Messages app in place of photos when the library has no favorites."))
             case .albums:
                 AlbumsGrid(library: library)
             }
@@ -148,7 +155,7 @@ private struct AlbumPhotos: View {
     var body: some View {
         Group {
             if let feed {
-                PhotoGrid(feed: feed, model: model, thumbnails: library.thumbnails, emptyText: "No Photos")
+                PhotoGrid(feed: feed, model: model, thumbnails: library.thumbnails, emptyText: PhotoGrid.noPhotos)
             } else {
                 Color.clear
             }
@@ -172,15 +179,23 @@ private struct SignedOutView: View {
 
     var body: some View {
         ContentUnavailableView {
-            Label(sessionEnded ? "Sign In Again" : "Not Signed In", systemImage: "person.crop.circle.badge.questionmark")
+            Label(sessionEnded
+                  ? tr("Sign In Again", comment: "The title in Verso's Messages app when the Immich server ended Verso's sign-in.")
+                  : tr("Not Signed In", comment: "The title in Verso's Messages app when nobody is signed in to Verso."),
+                  systemImage: "person.crop.circle.badge.questionmark")
         } description: {
             if sessionEnded {
-                Text("Your Immich server ended \(appName)'s sign-in. Open \(appName) and sign in again to send your photos here.")
+                Text(tr("Your Immich server ended {app}'s sign-in. Open {app} and sign in again to send your photos here.",
+                        ["app": appName],
+                        comment: "The explanation in Verso's Messages app when the server ended the sign-in. {app} is the app's name, Verso (or Verso Dev)."))
             } else {
-                Text("Open \(appName) and sign in to your Immich server to send its photos here.")
+                Text(tr("Open {app} and sign in to your Immich server to send its photos here.", ["app": appName],
+                        comment: "The explanation in Verso's Messages app when nobody is signed in. {app} is the app's name, Verso (or Verso Dev)."))
             }
         } actions: {
-            Button("Open \(appName)", action: openVerso)
+            Button(tr("Open {app}", ["app": appName],
+                      comment: "A button in Verso's Messages app that opens the app to sign in. {app} is the app's name, Verso (or Verso Dev)."),
+                   action: openVerso)
                 .buttonStyle(.glassProminent)
         }
     }
@@ -193,7 +208,8 @@ private struct OriginalToggle: View {
 
     var body: some View {
         Toggle(isOn: $model.sendsOriginals) {
-            Label("Original", systemImage: "photo.badge.arrow.down")
+            Label(tr("Original", comment: "A toggle button at the top of Verso's Messages app: while on, a tapped photo is sent as it was taken, full size, rather than a smaller copy."),
+                  systemImage: "photo.badge.arrow.down")
                 .labelStyle(.titleAndIcon)
                 .lineLimit(1)
                 .fixedSize()
@@ -202,7 +218,8 @@ private struct OriginalToggle: View {
         .buttonBorderShape(.capsule)
         .font(.subheadline.weight(.semibold))
         .imageScale(.medium)
-        .accessibilityHint(Text("Sends photos full size, with where they were taken."))
+        .accessibilityHint(tr("Sends photos full size, with where they were taken.",
+                              comment: "The VoiceOver hint of the Original toggle in Verso's Messages app."))
         .accessibilityIdentifier("picker.original")
     }
 }

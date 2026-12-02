@@ -51,10 +51,16 @@ struct TVFilterMenu: View {
 
     var body: some View {
         Menu {
-            Toggle("Favorites", systemImage: "heart", isOn: $filter.favorites)
-            if offersVideos { Toggle("Videos", systemImage: "video", isOn: $filter.videos) }
+            Toggle(tr("Favorites", comment: "An item of the Apple TV's Filter menu that, ticked, shows only the photos marked as favorites."),
+                   systemImage: "heart", isOn: $filter.favorites)
+            if offersVideos {
+                Toggle(tr("Videos", comment: "An item of the Apple TV's Filter menu that, ticked, shows only the videos."),
+                       systemImage: "video", isOn: $filter.videos)
+            }
         } label: {
-            Label(filter.isOn ? String(localized: "Filtered") : String(localized: "Filter"),
+            Label(filter.isOn
+                  ? tr("Filtered", comment: "The Apple TV's Filter menu button beside a page's title while a filter is on.")
+                  : tr("Filter", comment: "The Apple TV's menu button beside a page's title that narrows the photos to favorites or videos."),
                   systemImage: filter.isOn ? "line.3.horizontal.decrease.circle.fill" : "line.3.horizontal.decrease.circle")
                 .labelStyle(.titleAndIcon)
         }
@@ -77,7 +83,8 @@ struct TVAlbumPicker: View {
             Group {
                 if let albums {
                     if albums.isEmpty {
-                        TVNotice(title: "No Albums", systemImage: "rectangle.stack")
+                        TVNotice(title: tr("No Albums", comment: "The title shown in place of the albums when the library has none."),
+                                 systemImage: "rectangle.stack")
                     } else {
                         List {
                             ForEach(AlbumsOptions().groups(albums, userID: nil)) { group in
@@ -97,12 +104,13 @@ struct TVAlbumPicker: View {
                         }
                     }
                 } else if let failure {
-                    TVNotice(title: "Can't Load Albums", systemImage: "rectangle.stack", message: failure)
+                    TVNotice(title: tr("Can't Load Albums", comment: "The title shown in place of the albums when they could not be read; the reason is under it."),
+                             systemImage: "rectangle.stack", message: failure)
                 } else {
                     ProgressView()
                 }
             }
-            .navigationTitle("Add to Album")
+            .navigationTitle(tr("Add to Album", comment: "The title of the Apple TV's list of albums to add the photo to."))
         }
         .task {
             do { albums = try await tv.root.client?.albums() ?? [] }
@@ -113,8 +121,8 @@ struct TVAlbumPicker: View {
     private static func title(_ header: AlbumsGroup.Header) -> String {
         switch header {
         case .year(let year): String(year)
-        case .unknownYear: String(localized: "Unknown Year")
-        case .mine: String(localized: "My Albums")
+        case .unknownYear: tr("Unknown Year", comment: "The heading over the albums whose photos have no date, among the albums grouped by year.")
+        case .mine: tr("My Albums", comment: "The heading over the albums the person owns, among the albums grouped by owner.")
         case .owner(let name): name
         }
     }

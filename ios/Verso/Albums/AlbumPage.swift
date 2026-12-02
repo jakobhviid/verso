@@ -40,7 +40,9 @@ struct AlbumPage: View {
     var body: some View {
         Group {
             if closed {
-                ContentUnavailableView("Album Closed", systemImage: "rectangle.stack")
+                ContentUnavailableView(tr("Album Closed",
+                                          comment: "Shown on an album's page for a moment after the album was deleted or left."),
+                                       systemImage: "rectangle.stack")
             } else {
                 AssetGridPage(session: session, source: .album(album.id), title: name, header: AnyView(header))
                     // A grid of its own for each order, which opens at its top: the first photo of the order.
@@ -65,14 +67,21 @@ struct AlbumPage: View {
         .sheet(isPresented: $adding) {
             // The album's own photos are not listed in its details, so the picker dims none; adding one already there
             // is no failure.
-            AlbumsPhotoPicker(session: session, title: "Add to \(name)", source: .library) { ids in
+            AlbumsPhotoPicker(session: session,
+                              title: tr("Add to {album}", ["album": name],
+                                        comment: "The title of the sheet that chooses photos to add to an album. {album} is the album's name, as Summer 2024."),
+                              source: .library) { ids in
                 try await session.client.changeAlbumAssets(album.id, ids: ids)
                 await photosChanged()
             }
         }
         .sheet(isPresented: $choosingCover) {
-            AlbumsPhotoPicker(session: session, title: "Choose Cover", source: .album(album.id), choosesOne: true,
-                              confirmTitle: "Choose") { ids in
+            AlbumsPhotoPicker(session: session,
+                              title: tr("Choose Cover",
+                                        comment: "The title of the sheet, and the album menu's item, that chooses an album's cover photo."),
+                              source: .album(album.id), choosesOne: true,
+                              confirmTitle: tr("Choose",
+                                               comment: "The confirming button of the sheet that chooses an album's cover photo.")) { ids in
                 guard let cover = ids.first else { return }
                 try await apply(AlbumUpdate(albumThumbnailAssetId: cover))
             }
@@ -80,28 +89,41 @@ struct AlbumPage: View {
         .sheet(isPresented: $showingActivity, onDismiss: { Task { await loadActivity() } }) {
             if let details { AlbumActivitySheet(session: session, album: details) }
         }
-        .alert("Rename Album", isPresented: $renaming) {
-            TextField("Title", text: $newName)
-            Button("Cancel", role: .cancel) {}
-            Button("Save") {
+        .alert(tr("Rename Album",
+                  comment: "The title of the question that asks for an album's new name."), isPresented: $renaming) {
+            TextField(tr("Title", comment: "A text field for a new album's name."), text: $newName)
+            Button(tr("Cancel",
+                      comment: "A button that closes a sheet, dialog or question without doing anything."), role: .cancel) {}
+            Button(tr("Save", comment: "A button that keeps the changes made on the sheet or page it is on.")) {
                 let trimmed = newName.trimmingCharacters(in: .whitespacesAndNewlines)
                 guard !trimmed.isEmpty, trimmed != name else { return }
                 Task { await perform { try await apply(AlbumUpdate(albumName: trimmed)) } }
             }
             .disabled(newName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
         }
-        .confirmationDialog("Delete Album?", isPresented: $deleting, titleVisibility: .visible) {
-            Button("Delete Album", role: .destructive) { close(leaving: false) }
+        .confirmationDialog(tr("Delete Album?",
+                               comment: "The question asked before an album is deleted."), isPresented: $deleting, titleVisibility: .visible) {
+            Button(tr("Delete Album",
+                      comment: "A menu item, and the button that confirms it, that deletes an album for everyone; its photos stay in the library."), role: .destructive) {
+                close(leaving: false)
+            }
         } message: {
-            Text("The album will be deleted for everyone. Its photos and videos stay in the library.")
+            Text(tr("The album will be deleted for everyone. Its photos and videos stay in the library.",
+                    comment: "The message of the question asked before an album is deleted."))
         }
-        .confirmationDialog("Leave Album?", isPresented: $leaving, titleVisibility: .visible) {
-            Button("Leave Album", role: .destructive) { close(leaving: true) }
+        .confirmationDialog(tr("Leave Album?",
+                               comment: "The question asked before the account leaves an album another shares with it."), isPresented: $leaving, titleVisibility: .visible) {
+            Button(tr("Leave Album",
+                      comment: "A menu item, and the button that confirms it, that takes the account out of an album another shares with it."), role: .destructive) {
+                close(leaving: true)
+            }
         } message: {
-            Text("You will no longer see this album until its owner shares it with you again.")
+            Text(tr("You will no longer see this album until its owner shares it with you again.",
+                    comment: "The message of the question asked before the account leaves an album another shares with it."))
         }
-        .alert("Album Error", isPresented: errorShown) {
-            Button("OK") { error = nil }
+        .alert(tr("Album Error",
+                  comment: "The title of an alert that shows what went wrong making or changing an album."), isPresented: errorShown) {
+            Button(tr("OK", comment: "A button that closes a message after it has been read.")) { error = nil }
         } message: {
             Text(error ?? "")
         }
@@ -132,35 +154,51 @@ struct AlbumPage: View {
         Menu {
             Section {
                 Picker(selection: orderBinding) {
-                    Text("Newest First").tag(AlbumOrders.newestFirst)
-                    Text("Oldest First").tag(AlbumOrders.oldestFirst)
+                    Text(tr("Newest First", comment: "A choice in an album's Sort menu: its newest photos first."))
+                        .tag(AlbumOrders.newestFirst)
+                    Text(tr("Oldest First", comment: "A choice in an album's Sort menu: its oldest photos first."))
+                        .tag(AlbumOrders.oldestFirst)
                 } label: {
-                    Label("Sort", systemImage: "arrow.up.arrow.down")
+                    Label(tr("Sort",
+                             comment: "The name of the menu in a page's bar that chooses the order of what the page shows; read by VoiceOver."), systemImage: "arrow.up.arrow.down")
                 }
                 .pickerStyle(.menu)
             }
             if isOwner {
                 Section {
-                    Button("Rename", systemImage: "pencil") {
+                    Button(tr("Rename",
+                              comment: "A button or menu item that gives the item it is on a new name."), systemImage: "pencil") {
                         newName = name
                         renaming = true
                     }
-                    Button("Choose Cover", systemImage: "photo") { choosingCover = true }
+                    Button(tr("Choose Cover",
+                              comment: "The title of the sheet, and the album menu's item, that chooses an album's cover photo."),
+                           systemImage: "photo") { choosingCover = true }
                         .disabled((details?.assetCount ?? album.assetCount) == 0)
                     if details?.isActivityEnabled != nil {
-                        Toggle("Comments and Likes", systemImage: "bubble.left.and.bubble.right", isOn: activityBinding)
+                        Toggle(tr("Comments and Likes",
+                                  comment: "The title of the sheet with a shared album's comments and likes, and the switch that allows them."),
+                               systemImage: "bubble.left.and.bubble.right", isOn: activityBinding)
                     }
                 }
                 Section {
-                    Button("Delete Album", systemImage: "trash", role: .destructive) { deleting = true }
+                    Button(tr("Delete Album",
+                              comment: "A menu item, and the button that confirms it, that deletes an album for everyone; its photos stay in the library."), systemImage: "trash", role: .destructive) {
+                        deleting = true
+                    }
                 }
             } else if isMember {
                 Section {
-                    Button("Leave Album", systemImage: "rectangle.portrait.and.arrow.right", role: .destructive) { leaving = true }
+                    Button(tr("Leave Album",
+                              comment: "A menu item, and the button that confirms it, that takes the account out of an album another shares with it."), systemImage: "rectangle.portrait.and.arrow.right", role: .destructive) {
+                        leaving = true
+                    }
                 }
             }
         } label: {
-            Label("Album", systemImage: "rectangle.stack")
+            Label(tr("Album",
+                     comment: "VoiceOver's name for the menu in an album's bar that sorts, renames, deletes or leaves it."),
+                  systemImage: "rectangle.stack")
         }
         .disabled(details == nil || closed)
     }
@@ -306,7 +344,8 @@ private struct AlbumPageHeader: View {
     /// How many, and the days they span.
     private var facts: some View {
         let count = details?.assetCount ?? album.assetCount
-        let counted = count == 1 ? String(localized: "1 item") : String(localized: "\(count.formatted()) items")
+        let counted = tr(one: "{count} item", other: "{count} items", count: count,
+                         comment: "How many photos and videos a page or album holds, under its title or on its card. {count} is the number, as 12,345.")
         let days = AlbumsDateRange.text(start: details?.startDate ?? album.startDate, end: details?.endDate ?? album.endDate)
         return Text(days.map { "\(counted) · \($0)" } ?? counted)
             .font(.subheadline)
@@ -323,17 +362,20 @@ private struct AlbumPageHeader: View {
                     AlbumsShareReachIcon(reach: reach)
                 }
             }
-            .accessibilityHint(Text("Shows whom the album is shared with, and its links"))
+            .accessibilityHint(tr("Shows whom the album is shared with, and its links",
+                                  comment: "VoiceOver's hint for the status in an album's header that says how far it is shared."))
             members
             if let activity, details?.shared == true, details?.isActivityEnabled == true {
                 Button(action: showActivity) {
                     Label(activityTitle(activity), systemImage: "bubble.left.and.bubble.right")
                 }
-                .accessibilityHint(Text("Shows the album's comments and likes"))
+                .accessibilityHint(tr("Shows the album's comments and likes",
+                                      comment: "VoiceOver's hint for the status in a shared album's header that counts its comments and likes."))
             }
             if details?.canEdit(userID) == true {
                 HeaderStatusRule()
-                Button("Add Photos", systemImage: "photo.badge.plus", action: addPhotos)
+                Button(tr("Add Photos",
+                          comment: "A button that opens the sheet choosing photos from the library to add to the album or link."), systemImage: "photo.badge.plus", action: addPhotos)
             }
         }
         .buttonStyle(.headerStatus)
@@ -342,13 +384,17 @@ private struct AlbumPageHeader: View {
     private func activityTitle(_ activity: AlbumActivityStatistics) -> String {
         var parts: [String] = []
         if activity.comments > 0 {
-            parts.append(activity.comments == 1 ? String(localized: "1 comment")
-                         : String(localized: "\(activity.comments) comments"))
+            parts.append(tr(one: "{count} comment", other: "{count} comments", count: activity.comments,
+                            comment: "In a shared album's header: how many comments it has, as 3 comments."))
         }
         if activity.likes > 0 {
-            parts.append(activity.likes == 1 ? String(localized: "1 like") : String(localized: "\(activity.likes) likes"))
+            parts.append(tr(one: "{count} like", other: "{count} likes", count: activity.likes,
+                            comment: "In a shared album's header: how many likes it has, as 5 likes."))
         }
-        return parts.isEmpty ? String(localized: "No Comments") : parts.joined(separator: ", ")
+        return parts.isEmpty
+            ? tr("No Comments",
+                 comment: "In a shared album's header, where its comments and likes are counted, when it has none.")
+            : parts.joined(separator: ", ")
     }
 
     private var links: [SharedLink] { session.sharing.links.filter { $0.album?.id == album.id } }
@@ -399,7 +445,11 @@ private struct AlbumPageHeader: View {
             .buttonStyle(.plain)
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(Text(everyone.map(\.name).formatted(.list(type: .and))))
-            .accessibilityHint(isOwner ? Text("Shares the album with more people") : Text("Shows whom the album is shared with"))
+            .accessibilityHint(isOwner
+                               ? tr("Shares the album with more people",
+                                    comment: "VoiceOver's hint for the faces in an album's header, for its owner: they open its sharing.")
+                               : tr("Shows whom the album is shared with",
+                                    comment: "VoiceOver's hint for the faces in an album's header: they show whom it is shared with."))
             .accessibilityAddTraits(.isButton)
         }
     }
@@ -417,7 +467,9 @@ private struct AlbumDescriptionField: View {
 
     var body: some View {
         if editable {
-            TextField("Add a Description", text: $draft, axis: .vertical)
+            TextField(tr("Add a Description",
+                         comment: "The placeholder of the field in an album's header where its owner writes its description."),
+                      text: $draft, axis: .vertical)
                 .font(.body)
                 .focused($focused)
                 .onAppear { draft = text }
@@ -427,7 +479,8 @@ private struct AlbumDescriptionField: View {
                     if focused {
                         ToolbarItemGroup(placement: .keyboard) {
                             Spacer()
-                            Button("Done") { focused = false }
+                            Button(tr("Done",
+                                      comment: "A button that closes a sheet or ends editing, keeping what was done.")) { focused = false }
                         }
                     }
                 }

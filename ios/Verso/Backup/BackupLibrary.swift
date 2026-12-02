@@ -474,13 +474,25 @@ enum BackupError: LocalizedError, Equatable {
 
     var errorDescription: String? {
         switch self {
-        case .noLibraryAccess: "Verso needs access to all of your photos to back them up."
-        case .inCloudOnly: "Its original is in iCloud only."
-        case .unreadable(let reason): "Photos could not read it: \(reason)"
+        case .noLibraryAccess:
+            tr("Verso needs access to all of your photos to back them up.",
+               comment: "An error on the Backup page when Verso may not read the device's whole photo library.")
+        case .inCloudOnly:
+            tr("Its original is in iCloud only.",
+               comment: "Why a photo could not be read to back it up, on the Backup page: its full file is only in iCloud.")
+        case .unreadable(let reason):
+            tr("Photos could not read it: {reason}", ["reason": reason],
+               comment: "Why a photo could not be read to back it up, on the Backup page. Photos is Apple's Photos app. {reason} is the system's error message, as it gives it.")
         case .noRoom(let needs):
-            "Waiting for room: it needs more than \(needs.formatted(.byteCount(style: .file))) of free space."
-        case .changed: "It changed while it was read, so it is read again."
-        case .gone: "It is no longer on this \(DeviceWords.model)."
+            tr("Waiting for room: it needs more than {size} of free space.",
+               ["size": needs.formatted(.byteCount(style: .file))],
+               comment: "Why a photo waits to be backed up, on the Backup page: the device lacks room to read it. {size} is an amount of space, as 1.2 GB.")
+        case .changed:
+            tr("It changed while it was read, so it is read again.",
+               comment: "Why a photo is read again to back it up, on the Backup page: it was edited while Verso read it.")
+        case .gone:
+            tr("It is no longer on this {device}.", ["device": DeviceWords.model],
+               comment: "Why a photo could not be backed up, on the Backup page: it was deleted from the device. {device} is iPhone or iPad.")
         }
     }
 }

@@ -56,8 +56,9 @@ struct PhoneViewer: View {
             .shareSheet(item: $sharing) { request in
                 ShareContent(session: session, phoneIDs: request.ids)
             }
-            .alert("Can't Copy the Photo", isPresented: Binding(get: { copyError != nil }, set: { if !$0 { copyError = nil } })) {
-                Button("OK") {}
+            .alert(tr("Can't Copy the Photo", comment: "The title of the alert when copying a photo from the device failed; the system's reason is below it."),
+                   isPresented: Binding(get: { copyError != nil }, set: { if !$0 { copyError = nil } })) {
+                Button(tr("OK", comment: "A button that closes a message after it has been read.")) {}
             } message: {
                 Text(copyError ?? "")
             }
@@ -68,14 +69,15 @@ struct PhoneViewer: View {
     @ToolbarContentBuilder
     private var toolbar: some ToolbarContent {
         ToolbarItem(placement: .topBarLeading) {
-            Button("Back", systemImage: "chevron.backward") { dismiss() }
+            Button(tr("Back", comment: "The button at the top left of the photo viewer that closes it and goes back to the grid; read by VoiceOver."),
+                   systemImage: "chevron.backward") { dismiss() }
         }
         ToolbarItem(placement: .principal) {
             PhoneTitleCapsule(title: title, subtitle: standing)
         }
         .sharedBackgroundVisibility(.hidden)
         ToolbarItem(placement: .topBarTrailing) {
-            Menu("More", systemImage: "ellipsis") {
+            Menu(tr("More", comment: "The name of the menu with more actions for the photo or item; read by VoiceOver."), systemImage: "ellipsis") {
                 PhotoActionsMenu(context: moreContext) { action in
                     if case .copy = action { copy() }
                 }
@@ -83,27 +85,32 @@ struct PhoneViewer: View {
             .disabled(current == nil)
         }
         ToolbarItem(placement: .bottomBar) {
-            Button("Share", systemImage: "square.and.arrow.up") { sharing = GridAssetIDs(ids: [currentID]) }
+            Button(tr("Share", comment: "A button or menu item that opens the system's share sheet for the chosen photos or item."),
+                   systemImage: "square.and.arrow.up") { sharing = GridAssetIDs(ids: [currentID]) }
                 .disabled(current == nil)
         }
         ToolbarSpacer(.flexible, placement: .bottomBar)
         ToolbarItemGroup(placement: .bottomBar) {
             let favorite = current?.favorite == true
-            Button(favorite ? "Unfavorite" : "Favorite", systemImage: favorite ? "heart.fill" : "heart") {
+            Button(favorite
+                   ? tr("Unfavorite", comment: "A button, menu item or key command that takes the photo shown out of Favorites.")
+                   : tr("Favorite", context: "verb", comment: "A button, menu item or key command that marks the chosen photos as favorites."),
+                   systemImage: favorite ? "heart.fill" : "heart") {
                 setFavorite(!favorite)
             }
             .contentTransition(.symbolEffect(.replace))
             .disabled(current == nil || working)
-            Button("Info", systemImage: "info.circle") {}
+            Button(tr("Info", comment: "A button in the photo viewer's bar that shows or hides the photo's details: date, camera, place, people, albums."),
+                   systemImage: "info.circle") {}
                 .disabled(true)
-                .accessibilityHint("On its way to Immich")
-            Button("Edit", systemImage: "slider.horizontal.3") {}
+                .accessibilityHint(tr("On its way to Immich", comment: "VoiceOver's hint for a button in the viewer of a photo still on its way to Immich: it does nothing until the photo has arrived."))
+            Button(tr("Edit", comment: "A button or menu item that starts editing the item it is on."), systemImage: "slider.horizontal.3") {}
                 .disabled(true)
-                .accessibilityHint("On its way to Immich")
+                .accessibilityHint(tr("On its way to Immich", comment: "VoiceOver's hint for a button in the viewer of a photo still on its way to Immich: it does nothing until the photo has arrived."))
         }
         ToolbarSpacer(.flexible, placement: .bottomBar)
         ToolbarItem(placement: .bottomBar) {
-            Button("Delete", systemImage: "trash") { delete() }
+            Button(tr("Delete", comment: "A button or menu item that deletes the chosen item or photos; it may ask first."), systemImage: "trash") { delete() }
                 .disabled(current == nil || working)
         }
     }
@@ -115,7 +122,8 @@ struct PhoneViewer: View {
         context.share = true
         context.favorite = true
         context.allFavorite = current?.favorite == true
-        context.delete = String(localized: "Delete from \(UIDevice.current.localizedModel)")
+        context.delete = tr("Delete from {device}", ["device": UIDevice.current.localizedModel],
+                            comment: "A menu item that deletes a photo still on its way to Immich from the device; iOS asks first. {device} is the system's name for the device, as iPhone or iPad.")
         return context
     }
 
@@ -132,7 +140,7 @@ struct PhoneViewer: View {
     private var standing: String {
         guard let current else { return "" }
         if let tile = center.libraryTiles.first(where: { $0.id == current.localID }), tile.arrivedAsset != nil {
-            return "In Immich"
+            return tr("In Immich", comment: "Under the date at the top of the viewer of a photo from the device: its upload has arrived in Immich.")
         }
         return center.mark(current).words
     }
@@ -249,7 +257,9 @@ private struct PhonePhotoPage: View {
             .task(id: photo.localID) { await load(geometry.size) }
         }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(photo.isVideo ? "Video" : "Photo")
+        .accessibilityLabel(photo.isVideo
+                            ? tr("Video", comment: "VoiceOver's label for a video from the device, shown whole in its viewer.")
+                            : tr("Photo", comment: "VoiceOver's label for a photo from the device, shown whole in its viewer."))
         .accessibilityIdentifier("Phone Photo")
     }
 

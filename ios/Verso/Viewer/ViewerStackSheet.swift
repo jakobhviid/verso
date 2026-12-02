@@ -27,25 +27,35 @@ struct ViewerStackSheet: View {
     var body: some View {
         NavigationStack {
             content
-                .navigationTitle("Stack")
-                .navigationSubtitle(stack.map { String(localized: "\($0.assets.count) Photos") } ?? "")
+                .navigationTitle(tr("Stack", comment: "The title of the sheet showing the photos of a stack, Immich's group of photos shown as one (a burst, say)."))
+                .navigationSubtitle(stack.map {
+                    tr(one: "{count} Photo", other: "{count} Photos", count: $0.assets.count,
+                       comment: "Under the title of a stack's sheet: how many photos the stack holds, as 4 Photos.")
+                } ?? "")
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar { toolbarContent }
-                .confirmationDialog("Unstack \(stack?.assets.count ?? 0) Photos?", isPresented: $confirmingUnstack,
-                                    titleVisibility: .visible) {
-                    Button("Unstack") { unstack() }
+                .confirmationDialog(tr(one: "Unstack {count} Photo?", other: "Unstack {count} Photos?", count: stack?.assets.count ?? 0,
+                                       comment: "The title of the question before a stack is undone, its photos shown one by one again. {count} is how many photos the stack holds, as 4."),
+                                    isPresented: $confirmingUnstack, titleVisibility: .visible) {
+                    Button(tr("Unstack", comment: "A menu item on a stack's sheet, or the button in the question it asks, that undoes the stack; its photos stay in the library.")) {
+                        unstack()
+                    }
                 } message: {
-                    Text("All photos remain in your library.")
+                    Text(tr("All photos remain in your library.", comment: "The message of the question before a stack is undone."))
                 }
-                .confirmationDialog("Move \(max((stack?.assets.count ?? 1) - 1, 0)) Photos to Recently Deleted?",
+                .confirmationDialog(tr(one: "Move {count} Photo to Recently Deleted?", other: "Move {count} Photos to Recently Deleted?",
+                                       count: max((stack?.assets.count ?? 1) - 1, 0),
+                                       comment: "The title of the question before every photo of a stack but its cover is deleted. {count} is how many photos go, as 3. Recently Deleted is the page deleted photos stay on for a while."),
                                     isPresented: $confirmingTrash, titleVisibility: .visible) {
-                    Button("Move to Recently Deleted", role: .destructive) { trashOthers() }
+                    Button(tr("Move to Recently Deleted", comment: "The button in the question before a stack's other photos are deleted that deletes them, into Recently Deleted."),
+                           role: .destructive) { trashOthers() }
                 } message: {
-                    Text("Only the cover stays in the stack. You can restore the others from Recently Deleted.")
+                    Text(tr("Only the cover stays in the stack. You can restore the others from Recently Deleted.",
+                            comment: "The message of the question before every photo of a stack but its cover is deleted."))
                 }
-                .alert("Can't Change the Stack", isPresented: Binding(get: { actionError != nil },
-                                                                      set: { if !$0 { actionError = nil } })) {
-                    Button("OK") {}
+                .alert(tr("Can't Change the Stack", comment: "The title of the alert shown when a change to a stack failed; the reason is under it."),
+                       isPresented: Binding(get: { actionError != nil }, set: { if !$0 { actionError = nil } })) {
+                    Button(tr("OK", comment: "A button that closes a message after it has been read.")) {}
                 } message: {
                     Text(actionError ?? "")
                 }
@@ -66,7 +76,7 @@ struct ViewerStackSheet: View {
                         .lineLimit(1)
                         .truncationMode(.middle)
                     if selected.id == stack.primaryAssetId {
-                        Text("Cover")
+                        Text(tr("Cover", comment: "Says that a photo of a stack is its cover, the one that stands for the stack in the grid: beside its name, or VoiceOver's word for its star."))
                             .foregroundStyle(.secondary)
                     }
                 }
@@ -76,7 +86,8 @@ struct ViewerStackSheet: View {
             .padding(.vertical, 12)
         } else if let loadError {
             ContentUnavailableView {
-                Label("Can't Load the Stack", systemImage: "exclamationmark.triangle")
+                Label(tr("Can't Load the Stack", comment: "The title shown on a stack's sheet when its photos could not be read from the server; the reason is under it."),
+                      systemImage: "exclamationmark.triangle")
             } description: {
                 Text(loadError)
             }
@@ -111,25 +122,30 @@ struct ViewerStackSheet: View {
             Button(role: .close) { dismiss() }
         }
         ToolbarItem(placement: .bottomBar) {
-            Button("Set as Cover") { setCover() }
+            Button(tr("Set as Cover", comment: "A button on a stack's sheet that makes the chosen photo the stack's cover, the one that stands for it in the grid.")) {
+                setCover()
+            }
                 .disabled(!canChange || selectedID == nil || selectedID == stack?.primaryAssetId)
         }
         ToolbarSpacer(.flexible, placement: .bottomBar)
         ToolbarItem(placement: .bottomBar) {
             Menu {
-                Button("Remove from Stack", systemImage: "rectangle.stack.badge.minus") { removeSelected() }
+                Button(tr("Remove from Stack", comment: "A menu item on a stack's sheet that takes the chosen photo out of the stack; it stays in the library."),
+                       systemImage: "rectangle.stack.badge.minus") { removeSelected() }
                     .disabled(selectedID == nil || selectedID == stack?.primaryAssetId)
-                Button("Unstack", systemImage: "square.stack.3d.up.slash") { confirmingUnstack = true }
+                Button(tr("Unstack", comment: "A menu item on a stack's sheet, or the button in the question it asks, that undoes the stack; its photos stay in the library."),
+                       systemImage: "square.stack.3d.up.slash") { confirmingUnstack = true }
                 // Find Similar Photos' way to keep one: the cover stays and the rest go to Recently Deleted, never for
                 // good.
                 if session.features.trash, model.source != .locked {
-                    Button("Move Others to Recently Deleted", systemImage: "trash", role: .destructive) {
+                    Button(tr("Move Others to Recently Deleted", comment: "A menu item on a stack's sheet that deletes every photo of the stack but its cover, into Recently Deleted; it asks first."),
+                           systemImage: "trash", role: .destructive) {
                         confirmingTrash = true
                     }
                     .disabled((stack?.assets.count ?? 0) < 2)
                 }
             } label: {
-                Label("More", systemImage: "ellipsis")
+                Label(tr("More", comment: "The name of the menu with more actions for the photo or item; read by VoiceOver."), systemImage: "ellipsis")
             }
             .disabled(!canChange)
         }
@@ -306,7 +322,7 @@ private struct ViewerStackTile: View {
                         .foregroundStyle(.white)
                         .shadow(color: .black.opacity(0.6), radius: 2)
                         .padding(4)
-                        .accessibilityLabel(Text("Cover"))
+                        .accessibilityLabel(tr("Cover", comment: "Says that a photo of a stack is its cover, the one that stands for the stack in the grid: beside its name, or VoiceOver's word for its star."))
                 }
             }
             .padding(.vertical, 4)

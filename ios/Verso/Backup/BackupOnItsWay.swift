@@ -53,10 +53,18 @@ enum BackupTileMark: Sendable, Equatable {
     /// What it says in words, for VoiceOver and the viewer's title.
     var words: String {
         switch self {
-        case .uploading: "Uploading to Immich"
-        case .waiting: "On its way to Immich"
-        case .waitingForConnection: "Waiting for Wi-Fi"
-        case .needsLook: "Needs a look"
+        case .uploading:
+            tr("Uploading to Immich",
+               comment: "A photo's state on its way to Immich, said by VoiceOver on its tile and shown as the viewer's title: it is being uploaded.")
+        case .waiting:
+            tr("On its way to Immich",
+               comment: "A photo's state on its way to Immich, said by VoiceOver on its tile and shown as the viewer's title: it is uploaded when its turn comes.")
+        case .waitingForConnection:
+            tr("Waiting for Wi-Fi",
+               comment: "A photo's state on its way to Immich, said by VoiceOver on its tile and shown as the viewer's title: the connection keeps it back.")
+        case .needsLook:
+            tr("Needs a look",
+               comment: "A photo's state, said by VoiceOver on its tile and shown as the viewer's title: it could not be backed up and the person should look at it on the Backup page.")
         }
     }
 }
@@ -103,6 +111,7 @@ enum BackupOnItsWay {
     /// The line under the Library's title while photos go, as Photos says "Syncing 1 Item…": "Backing Up 1 Item…",
     /// "Backing Up 3 Items…".
     static func line(going: Int) -> String {
-        going == 1 ? "Backing Up 1 Item…" : "Backing Up \(going.formatted()) Items…"
+        tr(one: "Backing Up {count} Item…", other: "Backing Up {count} Items…", count: going,
+           comment: "Backing up's line under the Library's title while photos go to Immich, as Photos says Syncing 3 Items. {count} is how many are going.")
     }
 }

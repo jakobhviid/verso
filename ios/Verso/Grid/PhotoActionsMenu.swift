@@ -148,16 +148,20 @@ struct PhotoActionsMenu<PageItems: View>: View {
 
     var body: some View {
         if context.showsRestore {
-            Button("Restore", systemImage: "arrow.uturn.backward") { perform(.restore) }
+            Button(tr("Restore",
+                      comment: "A button or menu item that takes the chosen photos out of the trash, back into the library."), systemImage: "arrow.uturn.backward") { perform(.restore) }
         }
         quickActions
         if context.showsShare || context.showsFavorite {
             Section {
                 if context.showsShare {
-                    Button("Share", systemImage: "square.and.arrow.up") { perform(.share) }
+                    Button(tr("Share",
+                              comment: "A button or menu item that opens the system's share sheet for the chosen photos or item."), systemImage: "square.and.arrow.up") { perform(.share) }
                 }
                 if context.showsFavorite {
-                    Button(context.allFavorite ? "Unfavorite" : "Favorite",
+                    Button(context.allFavorite ? tr("Unfavorite",
+                                                    comment: "A button or menu item that takes the chosen photos out of the favorites.") : tr("Favorite", context: "verb",
+                                                                                                                                              comment: "A button or menu item that marks the chosen photos as favorites."),
                            systemImage: context.allFavorite ? "heart.slash" : "heart") {
                         perform(.favorite(!context.allFavorite))
                     }
@@ -170,7 +174,8 @@ struct PhotoActionsMenu<PageItems: View>: View {
                     Menu {
                         PhotoAddToItems(addTo: context.addTo, perform: perform)
                     } label: {
-                        Label("Add To", systemImage: "rectangle.stack.badge.plus")
+                        Label(tr("Add To",
+                                 comment: "A menu that adds the chosen photos to an album, a shared album, a tag or a link."), systemImage: "rectangle.stack.badge.plus")
                     }
                 }
                 if context.moveTo { moveToMenu }
@@ -179,19 +184,28 @@ struct PhotoActionsMenu<PageItems: View>: View {
         }
         Section {
             if context.showInAllPhotos {
-                Button("Show in All Photos", systemImage: "photo.on.rectangle") { perform(.showInAllPhotos) }
+                Button(tr("Show in All Photos", comment: "A menu item that opens the Library's timeline at the chosen photo."),
+                       systemImage: "photo.on.rectangle") { perform(.showInAllPhotos) }
             }
             if context.showInArchive {
-                Button("Show in Archive", systemImage: "archivebox") { perform(.showInArchive) }
+                Button(tr("Show in Archive",
+                          comment: "A menu item that opens Immich's Archive at the chosen photo, which is archived."),
+                       systemImage: "archivebox") { perform(.showInArchive) }
             }
             if context.albumCover {
-                Button("Use as Album Cover", systemImage: "photo.badge.checkmark") { perform(.useAsAlbumCover) }
+                Button(tr("Use as Album Cover",
+                          comment: "A menu item that makes the chosen photo the picture of the album the page shows."),
+                       systemImage: "photo.badge.checkmark") { perform(.useAsAlbumCover) }
             }
             if context.folderCover {
-                Button("Use as Folder Cover", systemImage: "photo.badge.checkmark") { perform(.useAsFolderCover) }
+                Button(tr("Use as Folder Cover",
+                          comment: "A menu item that makes the chosen photo the picture on the card of the server folder the page shows."),
+                       systemImage: "photo.badge.checkmark") { perform(.useAsFolderCover) }
             }
             if context.stack {
-                Button("Stack", systemImage: "square.stack.3d.up") { perform(.stack) }
+                Button(tr("Stack", context: "verb",
+                          comment: "A menu item that puts the chosen photos in one stack in Immich, shown as one photo with the others under it."),
+                       systemImage: "square.stack.3d.up") { perform(.stack) }
             }
             pageItems()
             if let removal = context.removal {
@@ -219,15 +233,21 @@ struct PhotoActionsMenu<PageItems: View>: View {
 
     @ViewBuilder private var quickButtons: some View {
         if context.copy {
-            Button("Copy", systemImage: "doc.on.doc") { perform(.copy) }
+            Button(tr("Copy", comment: "A menu item that copies the chosen photos' originals, ready to paste elsewhere."),
+                   systemImage: "doc.on.doc") { perform(.copy) }
         }
         if context.saveToPhotos {
-            Button("Save to Photos", systemImage: "square.and.arrow.down") { perform(.saveToPhotos) }
+            Button(tr("Save to Photos",
+                      comment: "A menu item that saves the chosen photos' originals into the system's Photos app on this device."),
+                   systemImage: "square.and.arrow.down") { perform(.saveToPhotos) }
         }
         if context.hide {
-            Button("Hide", systemImage: "eye.slash") { perform(.hide) }
+            Button(tr("Hide",
+                      comment: "A menu item that moves the chosen photos into Immich's Locked Folder, as the Photos app hides photos."),
+                   systemImage: "eye.slash") { perform(.hide) }
         } else if context.unhide {
-            Button("Unhide", systemImage: "eye") { perform(.unhide) }
+            Button(tr("Unhide", comment: "A menu item that moves the chosen photos out of Immich's Locked Folder."),
+                   systemImage: "eye") { perform(.unhide) }
         }
     }
 
@@ -237,30 +257,39 @@ struct PhotoActionsMenu<PageItems: View>: View {
     private var moveToMenu: some View {
         Menu {
             if context.home != .library {
-                Button("Library", systemImage: "photo.on.rectangle") { perform(.move(.library)) }
+                Button(tr("Library",
+                          comment: "A Move To menu item that moves the chosen photos out of the Archive, back into the library's timeline."),
+                       systemImage: "photo.on.rectangle") { perform(.move(.library)) }
             }
             if context.home != .archive {
-                Button("Archive", systemImage: "archivebox") { perform(.move(.archive)) }
+                Button(tr("Archive", context: "page",
+                          comment: "A Move To menu item that moves the chosen photos into Immich's Archive, out of the timeline."),
+                       systemImage: "archivebox") { perform(.move(.archive)) }
             }
         } label: {
-            Label("Move To", systemImage: "folder")
+            Label(tr("Move To",
+                     comment: "A submenu that moves the chosen photos into the library's timeline or into the Archive."), systemImage: "folder")
         }
     }
 
     private var adjustInfoMenu: some View {
         Menu {
             if context.adjustDate {
-                Button("Adjust Date & Time", systemImage: "calendar") { perform(.adjustDate) }
+                Button(tr("Adjust Date & Time",
+                          comment: "A menu item that changes when the chosen photos were taken, and the title of the sheet that does it."), systemImage: "calendar") { perform(.adjustDate) }
             }
             if context.adjustLocation {
-                Button("Adjust Location", systemImage: "mappin.and.ellipse") { perform(.adjustLocation) }
+                Button(tr("Adjust Location",
+                          comment: "A menu item that changes where the chosen photos were taken, and the title of the sheet that does it."), systemImage: "mappin.and.ellipse") { perform(.adjustLocation) }
             }
             if context.adjustDescription {
-                Button("Adjust Description", systemImage: "text.alignleft") { perform(.adjustDescription) }
+                Button(tr("Adjust Description",
+                          comment: "A menu item that changes the chosen photos' description, and the title of the sheet that does it."), systemImage: "text.alignleft") { perform(.adjustDescription) }
             }
             if context.rating { ratingMenu }
         } label: {
-            Label("Adjust Info", systemImage: "info.circle")
+            Label(tr("Adjust Info",
+                     comment: "A submenu that changes the chosen photos' date, place, description or rating."), systemImage: "info.circle")
         }
     }
 
@@ -271,13 +300,15 @@ struct PhotoActionsMenu<PageItems: View>: View {
                 Toggle(isOn: Binding(get: { context.currentRating == stars }, set: { on in if on { perform(.rate(stars)) } })) {
                     Text(verbatim: String(repeating: "★", count: stars) + String(repeating: "☆", count: 5 - stars))
                 }
-                .accessibilityLabel(stars == 1 ? Text("1 Star") : Text("\(stars) Stars"))
+                .accessibilityLabel(tr(one: "{count} Star", other: "{count} Stars", count: stars,
+                                       comment: "VoiceOver's label for a rating in the Rating submenu, shown as stars: the photo is rated this many stars, from 1 to 5."))
             }
             Toggle(isOn: Binding(get: { context.currentRating == 0 }, set: { on in if on { perform(.rate(nil)) } })) {
-                Text("No Rating")
+                Text(tr("No Rating", comment: "An item in the Rating submenu that takes the chosen photo's star rating off."))
             }
         } label: {
-            Label("Rating", systemImage: "star")
+            Label(tr("Rating",
+                     comment: "A submenu that gives the chosen photo a rating of one to five stars."), systemImage: "star")
         }
     }
 }
@@ -297,10 +328,14 @@ struct PhotoAddToItems: View {
         if addTo.albums || addTo.sharedAlbums {
             Section {
                 if addTo.albums {
-                    Button("Album…", systemImage: "rectangle.stack") { perform(.addToAlbum(shared: false)) }
+                    Button(tr("Album…",
+                              comment: "An Add To menu item that opens the list of the account's own albums to add the chosen photos to."),
+                           systemImage: "rectangle.stack") { perform(.addToAlbum(shared: false)) }
                 }
                 if addTo.sharedAlbums {
-                    Button("Shared Album…", systemImage: "rectangle.stack.badge.person.crop") {
+                    Button(tr("Shared Album…",
+                              comment: "An Add To menu item that opens the list of albums shared with other people to add the chosen photos to."),
+                           systemImage: "rectangle.stack.badge.person.crop") {
                         perform(.addToAlbum(shared: true))
                     }
                 }
@@ -308,13 +343,17 @@ struct PhotoAddToItems: View {
         }
         if addTo.newAlbums {
             Section {
-                Button("New Album…", systemImage: "plus.rectangle.on.rectangle") { perform(.newAlbum(shared: false)) }
-                Button("New Shared Album…", systemImage: "person.2.crop.square.stack") { perform(.newAlbum(shared: true)) }
+                Button(tr("New Album…", comment: "An Add To menu item that makes a new album with the chosen photos in it."),
+                       systemImage: "plus.rectangle.on.rectangle") { perform(.newAlbum(shared: false)) }
+                Button(tr("New Shared Album…",
+                          comment: "An Add To menu item that makes a new album with the chosen photos in it, to share with other people."),
+                       systemImage: "person.2.crop.square.stack") { perform(.newAlbum(shared: true)) }
             }
         }
         if addTo.tags {
             Section {
-                Button("Tag…", systemImage: "tag") { perform(.tag) }
+                Button(tr("Tag…",
+                          comment: "An Add To menu item that opens the list of tags to give the chosen photos."), systemImage: "tag") { perform(.tag) }
             }
         }
     }

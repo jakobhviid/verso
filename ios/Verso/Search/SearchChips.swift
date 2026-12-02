@@ -82,8 +82,14 @@ struct SearchPersonChip: View {
     let person: Person
     let action: () -> Void
 
+    private var name: String {
+        person.name.isEmpty
+            ? tr("Unnamed Person", comment: "Stands for a person Immich recognised in the photos who has no name yet.")
+            : person.name
+    }
+
     var body: some View {
-        SearchChip(title: person.name.isEmpty ? Text("Unnamed Person") : Text(verbatim: person.name), action: action) {
+        SearchChip(title: Text(name), action: action) {
             CollectionsFace(pipeline: pipeline, personID: person.id)
                 .frame(width: 24, height: 24)
                 .clipShape(.rect(cornerRadius: 6))
@@ -112,10 +118,11 @@ struct SearchFilterChips: View {
                             }
                         }
                         .buttonStyle(.glass)
-                        .accessibilityLabel(Text("Remove \(chip.title) filter"))
+                        .accessibilityLabel(tr("Remove {filter} filter", ["filter": chip.title],
+                                                comment: "VoiceOver's label for a chip above a search's results that takes off one of the search's filters. {filter} is the filter, as Favorites or Paris."))
                     }
                     if query.filterChips.count > 1 {
-                        Button("Clear", action: clear)
+                        Button(tr("Clear", comment: "A button in a search field or list that empties it."), action: clear)
                             .buttonStyle(.borderless)
                     }
                 }

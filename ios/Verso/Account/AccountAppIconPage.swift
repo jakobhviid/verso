@@ -19,7 +19,8 @@ struct AccountAppIconRow: View {
             NavigationLink {
                 AccountAppIconPage(look: $look)
             } label: {
-                LabeledContent("App Icon", value: look.title)
+                LabeledContent(tr("App Icon", comment: "A row in Verso Settings, Appearance, and the title of the page it opens, where the app's icon on the Home Screen is chosen."),
+                               value: look.title)
             }
         }
     }
@@ -36,7 +37,7 @@ struct AccountAppIconPage: View {
     var body: some View {
         List {
             Section {
-                Picker("Lens", selection: Binding(get: { look.lens }, set: { lens in
+                Picker(tr("Lens", comment: "The name of the choice on the App Icon page between the icon's lens in color and in graphite."), selection: Binding(get: { look.lens }, set: { lens in
                     choose(AppIconLook(design: look.design, lens: lens))
                 })) {
                     ForEach(AppIconLens.allCases) { Text($0.title).tag($0) }
@@ -56,12 +57,13 @@ struct AccountAppIconPage: View {
                 if let error {
                     Text(error).foregroundStyle(.red)
                 } else {
-                    Text("Verso's icon on the Home Screen, in Spotlight and in Settings. Where the Home Screen's icons are dark, it shows its night version, on dark paper.")
+                    Text(tr("Verso's icon on the Home Screen, in Spotlight and in Settings. Where the Home Screen's icons are dark, it shows its night version, on dark paper.",
+                             comment: "The footer under the icons on the App Icon page."))
                 }
             }
             .disabled(changing)
         }
-        .navigationTitle("App Icon")
+        .navigationTitle(tr("App Icon", comment: "A row in Verso Settings, Appearance, and the title of the page it opens, where the app's icon on the Home Screen is chosen."))
         .navigationBarTitleDisplayMode(.inline)
     }
 

@@ -127,7 +127,10 @@ enum BackupRules {
             return (.skipped, nil)
         }
         if let failure = photo.parts.lazy.compactMap(\.failure).first { return (.needsLook, failure) }
-        guard !photo.parts.isEmpty else { return (.needsLook, "Photos has no file for it") }
+        guard !photo.parts.isEmpty else {
+            return (.needsLook, tr("Photos has no file for it",
+                                   comment: "Why a photo needs a look, on the Backup page: Apple's Photos app has no file for it to back up."))
+        }
         guard photo.parts.allSatisfy({ $0.checksum != nil && $0.remote != nil }) else { return (.unchecked, nil) }
         let remotes = photo.parts.map { $0.remote ?? .absent }
         if remotes.allSatisfy({ $0 == .present }) { return (.backedUp, nil) }

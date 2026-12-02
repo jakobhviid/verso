@@ -59,10 +59,14 @@ final class TVLockedFolderVisit {
         do {
             let status = try await status()
             if status.isElevated { scheduleCheck(status.pinExpiresAt) }
-            else { onExpired(String(localized: "The Locked Folder locked again. Unlock it with your iPhone to go on.")) }
+            else {
+                onExpired(tr("The Locked Folder locked again. Unlock it with your iPhone to go on.",
+                                    comment: "Shown on the Apple TV's Locked Folder page when the server ended its unlock while it was open."))
+            }
         } catch is CancellationError {
         } catch {
-            onExpired(String(localized: "The Locked Folder locked again. Unlock it with your iPhone to go on."))
+            onExpired(tr("The Locked Folder locked again. Unlock it with your iPhone to go on.",
+                                    comment: "Shown on the Apple TV's Locked Folder page when the server ended its unlock while it was open."))
         }
     }
 
@@ -87,7 +91,7 @@ struct TVLockedFolder: View {
     var body: some View {
         Group {
             if let visit = tv.lockedFolder {
-                TVTimeline(query: TimelineQuery(visibility: "locked"), title: String(localized: "Locked Folder"))
+                TVTimeline(query: TimelineQuery(visibility: "locked"), title: tr("Locked Folder", comment: "The Locked Folder: Immich's folder of hidden photos that opens only with a PIN, as a tab or a page's title."))
                     .environment(visit.model)
             } else {
                 locked
@@ -108,23 +112,25 @@ struct TVLockedFolder: View {
     private var locked: some View {
         VStack(spacing: 32) {
             Image(systemName: "lock.fill").font(.system(size: 80)).foregroundStyle(.secondary)
-            Text("Locked Folder").font(.title2)
-            Text("Open it with your iPhone: Verso there asks for Face ID or your PIN. It locks again as you leave it.")
+            Text(tr("Locked Folder", comment: "The Locked Folder: Immich's folder of hidden photos that opens only with a PIN, as a tab or a page's title.")).font(.title2)
+            Text(tr("Open it with your iPhone: Verso there asks for Face ID or your PIN. It locks again as you leave it.",
+                    comment: "The explanation on the Apple TV's Locked Folder page while it is locked. Keep Verso's and Face ID's names."))
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
                 .frame(maxWidth: 1100)
             DevicePicker(.applicationService(name: "verso-tv-setup")) { endpoint in
                 ask(endpoint)
             } label: {
-                Label("Unlock with iPhone", systemImage: "iphone")
+                Label(tr("Unlock with iPhone", comment: "The button on the Apple TV that asks a nearby iPhone to open the Locked Folder."),
+                      systemImage: "iphone")
             } fallback: {
-                Text("This Apple TV cannot look for iPhones.")
+                Text(tr("This Apple TV cannot look for iPhones.", comment: "Shown in place of the button that finds a nearby iPhone, when this Apple TV cannot."))
             } parameters: {
                 .applicationService
             }
             .disabled(waiting)
             if waiting {
-                ProgressView("Waiting for your iPhone")
+                ProgressView(tr("Waiting for your iPhone", comment: "Shown under a spinner on the Apple TV while it waits for the chosen iPhone to answer."))
             } else if let reason = tv.lockedFolderReason {
                 Text(reason).foregroundStyle(.orange).multilineTextAlignment(.center).frame(maxWidth: 1100)
             }
@@ -148,11 +154,15 @@ struct TVLockedFolder: View {
                 defer { connection.cancel(); waiting = false }
                 let fields = data.flatMap { try? JSONDecoder().decode([String: String].self, from: $0) }
                 if fields?["refused"] != nil {
-                    tv.lockedFolderReason = fields?["reason"] ?? String(localized: "The iPhone did not open it.")
+                    tv.lockedFolderReason = fields?["reason"]
+                        ?? tr("The iPhone did not open it.", comment: "Shown on the Apple TV's Locked Folder page when the iPhone refused to open it.")
                     return
                 }
                 guard let token = fields?["token"] else {
-                    tv.lockedFolderReason = String(localized: "The iPhone did not open it\(error.map { ": \($0.localizedDescription)" } ?? ".")")
+                    tv.lockedFolderReason = error.map {
+                        tr("The iPhone did not open it: {error}", ["error": $0.localizedDescription],
+                           comment: "Shown on the Apple TV's Locked Folder page when the iPhone could not be reached. {error} is the system's reason.")
+                    } ?? tr("The iPhone did not open it.", comment: "Shown on the Apple TV's Locked Folder page when the iPhone refused to open it.")
                     return
                 }
                 await tv.openLockedFolder(token: token)

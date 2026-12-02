@@ -91,25 +91,35 @@ struct SharedLinkCard: View {
     /// An album and its count, or how many photos.
     private var what: String {
         if let album {
-            let count = album.assetCount == 1 ? String(localized: "1 item")
-                : String(localized: "\(album.assetCount.formatted()) items")
-            return String(localized: "Album · \(count)")
+            return tr(one: "Album · {count} item", other: "Album · {count} items", count: album.assetCount,
+                      comment: "On a shared link's card: it shares an album, and how many photos and videos the album holds, as Album · 12 items.")
         }
-        guard let count = session.services.linkPreviews.count(of: link) else { return String(localized: "Chosen photos") }
-        return count == 1 ? String(localized: "1 photo") : String(localized: "\(count.formatted()) photos")
+        guard let count = session.services.linkPreviews.count(of: link) else {
+            return tr("Chosen photos",
+                      comment: "On a shared link's card: it shares photos chosen one by one, not an album.")
+        }
+        return tr(one: "{count} photo", other: "{count} photos", count: count,
+                  comment: "On a shared link's card: how many photos chosen one by one it shares, as 8 photos.")
     }
 
     private var whoMaySee: String {
-        link.hasPassword ? String(localized: "Anyone with the link and its password")
-            : String(localized: "Anyone with the link")
+        link.hasPassword
+            ? tr("Anyone with the link and its password",
+                 comment: "On a shared link's card: who may see what it shares, when it has a password.")
+            : tr("Anyone with the link",
+                 comment: "On a shared link's card: who may see what it shares, when it has no password.")
     }
 
     /// Until when it works, or Expired in red; nothing for a link that never expires.
     @ViewBuilder private var expiry: some View {
         if link.isExpired {
-            chip(Text("Expired"), background: .red)
+            chip(Text(tr("Expired",
+                         comment: "Under a shared link's name, or on its card: the link has stopped working.")),
+                 background: .red)
         } else if let date = link.expiresAt.flatMap(ImmichDate.parse) {
-            chip(Text("Until \(date.formatted(.dateTime.day().month(.abbreviated)))"), background: .black.opacity(0.45))
+            chip(Text(tr("Until {date}", ["date": date.formatted(.dateTime.day().month(.abbreviated))],
+                         comment: "In a shared link's card's corner: the day it stops working. {date} is a day and month, as 3 Dec.")),
+                 background: .black.opacity(0.45))
         }
     }
 
@@ -148,7 +158,8 @@ struct SharedLinkCard: View {
                     .frame(width: 44, height: 44)
                     .contentShape(.circle)
             }
-            .accessibilityLabel(Text("Share Link"))
+            .accessibilityLabel(tr("Share Link",
+                                   comment: "A button or menu item that opens the system's share sheet for a shared link's address."))
         }
     }
 

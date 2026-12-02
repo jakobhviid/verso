@@ -29,9 +29,10 @@ struct ViewerMetadataErrorAlert: ViewModifier {
     var isActive = true
 
     func body(content: Content) -> some View {
-        content.alert("Can't Save the Change", isPresented: Binding(get: { isActive && metadata.error != nil },
-                                                                    set: { shown in if !shown { metadata.error = nil } })) {
-            Button("OK") {}
+        content.alert(tr("Can't Save the Change", comment: "The title of the alert shown when a change to a photo's date, place, caption or stars could not be saved; the reason is under it."),
+                      isPresented: Binding(get: { isActive && metadata.error != nil },
+                                           set: { shown in if !shown { metadata.error = nil } })) {
+            Button(tr("OK", comment: "A button that closes a message after it has been read.")) {}
         } message: {
             Text(metadata.error ?? "")
         }
@@ -56,7 +57,8 @@ struct ViewerDateEditor: View {
         NavigationStack {
             Form {
                 Section {
-                    DatePicker("Date and Time", selection: $date, displayedComponents: [.date, .hourAndMinute])
+                    DatePicker(tr("Date and Time", comment: "The name of the calendar and clock on the sheet that changes when a photo was taken."),
+                               selection: $date, displayedComponents: [.date, .hourAndMinute])
                         .datePickerStyle(.graphical)
                         .environment(\.timeZone, timeZone)
                 }
@@ -64,20 +66,25 @@ struct ViewerDateEditor: View {
                     NavigationLink {
                         ViewerTimeZoneList(selection: zone, choose: changeTimeZone)
                     } label: {
-                        LabeledContent("Time Zone", value: zone)
+                        LabeledContent(tr("Time Zone", comment: "A row on the sheet that changes a photo's date, or the title of the list it opens: the time zone the photo was taken in."),
+                                       value: zone)
                     }
                 } footer: {
-                    Text("UTC offset: \(Self.offset(timeZone, at: date))")
+                    Text(tr("UTC offset: {offset}", ["offset": Self.offset(timeZone, at: date)],
+                            comment: "Under the time zone on the sheet that changes a photo's date. {offset} is the hours and minutes ahead of or behind UTC, as +02:00."))
                 }
             }
-            .navigationTitle("Adjust Date and Time")
+            .navigationTitle(tr("Adjust Date and Time", comment: "The title of the sheet that changes when a photo was taken."))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel", role: .cancel) { dismiss() }
+                    Button(tr("Cancel", comment: "A button that closes a sheet, dialog or question without doing anything."), role: .cancel) {
+                        dismiss()
+                    }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Adjust", role: .confirm) { save() }
+                    Button(tr("Adjust", comment: "The button on the sheet that changes a photo's date and time that saves the new date and time."),
+                           role: .confirm) { save() }
                         .disabled(saving)
                 }
             }
@@ -151,8 +158,8 @@ private struct ViewerTimeZoneList: View {
                 }
             }
         }
-        .searchable(text: $query, prompt: "Search Time Zones")
-        .navigationTitle("Time Zone")
+        .searchable(text: $query, prompt: tr("Search Time Zones", comment: "The placeholder in the search field above the list of time zones."))
+        .navigationTitle(tr("Time Zone", comment: "A row on the sheet that changes a photo's date, or the title of the list it opens: the time zone the photo was taken in."))
         .navigationBarTitleDisplayMode(.inline)
     }
 }
@@ -176,7 +183,10 @@ struct ViewerLocationEditor: View {
         NavigationStack {
             MapReader { proxy in
                 Map(position: $position) {
-                    if let coordinate { Marker("Location", coordinate: coordinate) }
+                    if let coordinate {
+                        Marker(tr("Location", comment: "The name on the pin on the map of the sheet that changes where a photo was taken."),
+                               coordinate: coordinate)
+                    }
                 }
                 .mapControls {
                     MapCompass()
@@ -189,12 +199,13 @@ struct ViewerLocationEditor: View {
                 }
             }
             .searchable(text: $query, isPresented: $searching, placement: .navigationBarDrawer(displayMode: .always),
-                        prompt: "Search for a Place")
+                        prompt: tr("Search for a Place", comment: "The placeholder in the search field on the sheet that changes where a photo was taken; the words go to Apple's maps."))
             .searchSuggestions {
                 ForEach(results.indices, id: \.self) { index in
                     Button { choose(results[index]) } label: {
                         VStack(alignment: .leading) {
-                            Text(results[index].name ?? String(localized: "Place"))
+                            Text(results[index].name
+                                 ?? tr("Place", comment: "A place Apple's maps found for a search, in the list of results, when it has no name."))
                             if let address = results[index].address?.shortAddress {
                                 Text(address)
                                     .font(.footnote)
@@ -205,15 +216,18 @@ struct ViewerLocationEditor: View {
                 }
             }
             .onSubmit(of: .search) { search() }
-            .navigationTitle("Adjust Location")
+            .navigationTitle(tr("Adjust Location", comment: "The title of the sheet that changes where a photo was taken."))
             .navigationSubtitle(hint)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel", role: .cancel) { dismiss() }
+                    Button(tr("Cancel", comment: "A button that closes a sheet, dialog or question without doing anything."), role: .cancel) {
+                        dismiss()
+                    }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Assign", role: .confirm) { save() }
+                    Button(tr("Assign", comment: "The button on the sheet that changes where a photo was taken that saves the place of the pin."),
+                           role: .confirm) { save() }
                         .disabled(coordinate == nil || saving)
                 }
             }
@@ -232,7 +246,9 @@ struct ViewerLocationEditor: View {
     /// Fixed decimal points, as in Immich, so the coordinates read the same in every language.
     private var hint: String {
         if let searchError { return searchError }
-        guard let coordinate else { return String(localized: "Tap the map to place the pin.") }
+        guard let coordinate else {
+            return tr("Tap the map to place the pin.", comment: "Under the title of the sheet that changes where a photo was taken, while no place is chosen.")
+        }
         return String(format: "%.6f, %.6f", coordinate.latitude, coordinate.longitude)
     }
 
@@ -245,7 +261,10 @@ struct ViewerLocationEditor: View {
         Task {
             do {
                 results = try await MKLocalSearch(request: request).start().mapItems
-                if results.isEmpty { searchError = String(localized: "No place named “\(words)”.") }
+                if results.isEmpty {
+                    searchError = tr("No place named “{words}”.", ["words": words],
+                                     comment: "Under the title of the sheet that changes where a photo was taken, when Apple's maps found nothing. {words} is what was typed, as Eiffel Tower.")
+                }
             } catch {
                 searchError = error.localizedDescription
             }

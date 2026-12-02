@@ -30,48 +30,61 @@ struct TVSettings: View {
                     .frame(width: 520)
                     .clipShape(.rect(cornerRadius: 32, style: .continuous))
                     .shadow(color: .black.opacity(0.35), radius: 24, y: 12)
-                Text("Verso").font(.title2.bold())
+                Text(verbatim: "Verso").font(.title2.bold())
                 Text(Self.version).font(.callout).foregroundStyle(.secondary)
             }
             .frame(width: 620)
             .padding(.top, 140)
             Form {
                 Section {
-                    NavigationLink { TVTopShelfSettings() } label: { LabeledContent("Top Shelf", value: shelf) }
-                    Toggle("Show Locked Folder in Collections", isOn: $showsLockedFolder)
+                    NavigationLink { TVTopShelfSettings() } label: { LabeledContent(tr("Top Shelf", comment: "The Apple TV's Top Shelf: the row of pictures above Verso when it is in the top row of the Home Screen, as a settings row and a page's title."), value: shelf) }
+                    Toggle(tr("Show Locked Folder in Collections", comment: "A switch in the Apple TV's Settings that puts the Locked Folder in the sidebar's Collections."),
+                           isOn: $showsLockedFolder)
                     NavigationLink { TVManagePhotos() } label: {
-                        LabeledContent("Manage Photos", value: tv.changes == nil ? String(localized: "Off") : String(localized: "On"))
+                        LabeledContent(tr("Manage Photos", comment: "The Apple TV's setting that lets a photo's menu favorite, archive, move or delete it, as a settings row and a page's title."),
+                                       value: tv.changes == nil
+                                           ? tr("Off", comment: "A setting's value when it is turned off, shown beside its name.")
+                                           : tr("On", comment: "A setting's value when it is turned on, shown beside its name."))
                     }
                 } header: {
-                    Text("Library")
+                    Text(tr("Library", comment: "The Apple TV's settings group for what the library shows: the Top Shelf, the Locked Folder and Manage Photos."))
                 } footer: {
-                    Text("The Locked Folder opens only from your iPhone, with Face ID or your PIN, each time. Manage Photos lets a press and hold on a photo favorite, archive, delete or lock it, once your iPhone allows it.")
+                    Text(tr("The Locked Folder opens only from your iPhone, with Face ID or your PIN, each time. Manage Photos lets a press and hold on a photo favorite, archive, delete or lock it, once your iPhone allows it.",
+                            comment: "The footer of the Apple TV's Library settings group. Keep Face ID's name; Manage Photos is the setting above."))
                 }
                 if TVAppIcon.offered {
-                    Section("Appearance") {
-                        NavigationLink { TVAppIconPage(icon: $icon) } label: { LabeledContent("App Icon", value: icon.title) }
+                    Section(tr("Appearance", comment: "The Apple TV's settings group for how the app looks.")) {
+                        NavigationLink { TVAppIconPage(icon: $icon) } label: { LabeledContent(tr("App Icon", comment: "The setting that chooses the app's icon on the Home Screen, as a settings row and a page's title."), value: icon.title) }
                     }
                 }
                 Section {
                     if let user {
-                        LabeledContent("Name", value: user.name)
-                        LabeledContent("Email", value: user.email)
+                        LabeledContent(tr("Name", comment: "A row of the Account settings group: the signed-in person's name in Immich, shown beside it."),
+                                       value: user.name)
+                        LabeledContent(tr("Email", comment: "A row of the Account settings group: the signed-in person's email address, shown beside it."),
+                                       value: user.email)
                     }
-                    LabeledContent("Server", value: tv.client?.serverURL.host() ?? "")
-                    LabeledContent("This Apple TV", value: tv.changes == nil ? String(localized: "Can view") : String(localized: "Can view and change"))
+                    LabeledContent(tr("Server", comment: "A row of the Account settings group: the Immich server's host name, shown beside it."),
+                                   value: tv.client?.serverURL.host() ?? "")
+                    LabeledContent(tr("This Apple TV", comment: "A row of the Account settings group: what this Apple TV may do with the photos, shown beside it."),
+                                   value: tv.changes == nil
+                                       ? tr("Can view", comment: "What this Apple TV may do, beside This Apple TV in Settings: look at the photos only.")
+                                       : tr("Can view and change", comment: "What this Apple TV may do, beside This Apple TV in Settings: look at the photos and change them (Manage Photos)."))
                     // White as the rows around it, as in tvOS's own Settings; the question it asks is the destructive one.
-                    Button("Sign Out") { confirmingSignOut = true }
+                    Button(tr("Sign Out", comment: "A button or menu item that signs out of the Immich server on this device.")) { confirmingSignOut = true }
                 } header: {
-                    Text("Account")
+                    Text(tr("Account", comment: "The Apple TV's settings group for the signed-in Immich account."))
                 } footer: {
                     if tv.isDemo {
-                        Text("Immich's public demo, shared by everyone who tries Immich. To see your own library, sign out, then set up Verso with your iPhone.")
+                        Text(tr("Immich's public demo, shared by everyone who tries Immich. To see your own library, sign out, then set up Verso with your iPhone.",
+                                comment: "The footer of the Apple TV's Account settings group when signed in to Immich's demo. Keep Verso's name."))
                     } else {
-                        Text("Set up from your iPhone with a key of its own. It stays in Immich until you forget this Apple TV on your iPhone (Account, Apple TV), or delete it in Immich.")
+                        Text(tr("Set up from your iPhone with a key of its own. It stays in Immich until you forget this Apple TV on your iPhone (Account, Apple TV), or delete it in Immich.",
+                                comment: "The footer of the Apple TV's Account settings group. A key is the Immich API key the iPhone made; Account and Apple TV name the iPhone app's pages."))
                     }
                 }
                 Section {
-                    NavigationLink("About Verso") { TVAboutPage() }
+                    NavigationLink(tr("About Verso", comment: "A settings row and a page's title: the app's version, credits and notices. Keep Verso's name.")) { TVAboutPage() }
                 }
             }
             // A row grows under the focus, past the list's edge: drawn whole, not cut off there.
@@ -82,10 +95,11 @@ struct TVSettings: View {
         }
         .task { user = try? await tv.client?.currentUser() }
         .onAppear { shelf = TVTopShelf.summary }
-        .confirmationDialog("Sign out of this Apple TV?", isPresented: $confirmingSignOut, titleVisibility: .visible) {
-            Button("Sign Out", role: .destructive) { tv.signOut() }
+        .confirmationDialog(tr("Sign out of this Apple TV?", comment: "The question asked in the Apple TV's Settings before it signs out."),
+                            isPresented: $confirmingSignOut, titleVisibility: .visible) {
+            Button(tr("Sign Out", comment: "A button or menu item that signs out of the Immich server on this device."), role: .destructive) { tv.signOut() }
         } message: {
-            Text("Set it up with your iPhone again to come back.")
+            Text(tr("Set it up with your iPhone again to come back.", comment: "The message under the question before the Apple TV signs out."))
         }
     }
 
@@ -100,7 +114,8 @@ struct TVSettings: View {
     /// The non-affiliation notice the app's Info.plist carries, which SPEC.md words.
     static var notice: String {
         Bundle.main.object(forInfoDictionaryKey: "NSHumanReadableCopyright") as? String
-            ?? "Verso is an independent, unofficial project. It is not affiliated with, endorsed by, or sponsored by the Immich project or FUTO."
+            ?? tr("Verso is an independent, unofficial project. It is not affiliated with, endorsed by, or sponsored by the Immich project or FUTO.",
+                  comment: "The non-affiliation notice in About Verso. Keep the names Verso, Immich and FUTO.")
     }
 }
 
@@ -115,14 +130,15 @@ private struct TVTopShelfSettings: View {
                     TVTopShelfRowSwitch(row: row) { Task { await tv.refreshTopShelf() } }
                 }
             } footer: {
-                Text("Above Verso when it is in the top row of the Home Screen, in this order. Albums come with the newest photos first, as Albums shows them; people as People does.")
+                Text(tr("Above Verso when it is in the top row of the Home Screen, in this order. Albums come with the newest photos first, as Albums shows them; people as People does.",
+                        comment: "The footer under the Top Shelf's row switches in the Apple TV's Settings. Albums and People name the app's pages."))
             }
         }
         .scrollClipDisabled()
         // Its switches' titles in the text's colour, as on the Settings page.
         .tint(.primary)
         .frame(maxWidth: 1200)
-        .navigationTitle("Top Shelf")
+        .navigationTitle(tr("Top Shelf", comment: "The Apple TV's Top Shelf: the row of pictures above Verso when it is in the top row of the Home Screen, as a settings row and a page's title."))
     }
 }
 
@@ -140,7 +156,7 @@ private struct TVAppIconPage: View {
                 .tvLifts()
             }
         }
-        .navigationTitle("App Icon")
+        .navigationTitle(tr("App Icon", comment: "The setting that chooses the app's icon on the Home Screen, as a settings row and a page's title."))
     }
 
     private func choose(_ choice: TVAppIcon) {
@@ -155,16 +171,18 @@ private struct TVAppIconPage: View {
 private struct TVAboutPage: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 24) {
-            Text("Verso \(TVSettings.version)").font(.title3.bold())
-            Text("By Jakob Hviid, under the MIT license. Built from Immich Gallery for the Mac, by Alessandro Craciun, with contributions by Jakob Hviid.")
+            Text(verbatim: "Verso \(TVSettings.version)").font(.title3.bold())
+            Text(tr("By Jakob Hviid, under the MIT license. Built from Immich Gallery for the Mac, by Alessandro Craciun, with contributions by Jakob Hviid.",
+                    comment: "The credit in About Verso. Keep the names of the people and of Immich Gallery as they are."))
             Text(TVSettings.notice).foregroundStyle(.secondary)
-            Text("Parts of this project were written with the assistance of AI coding agents. All changes are reviewed by the maintainer.")
+            Text(tr("Parts of this project were written with the assistance of AI coding agents. All changes are reviewed by the maintainer.",
+                    comment: "The disclosure of AI use in About Verso."))
                 .foregroundStyle(.secondary)
         }
         .font(.callout)
         .frame(maxWidth: 1200, alignment: .leading)
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .navigationTitle("About Verso")
+        .navigationTitle(tr("About Verso", comment: "A settings row and a page's title: the app's version, credits and notices. Keep Verso's name."))
     }
 }
 
@@ -205,7 +223,11 @@ enum TVAppIcon: String, CaseIterable, Identifiable {
     /// The alternate icon's name, as the asset catalog has it; nil for the app's own.
     var alternateName: String? { self == .day ? nil : "AppIconNight" }
 
-    var title: String { self == .day ? String(localized: "Day") : String(localized: "Night") }
+    var title: String {
+        self == .day
+            ? tr("Day", comment: "The name of the Apple TV's light app icon, among the icons to choose in Settings.")
+            : tr("Night", comment: "The name of the Apple TV's dark app icon, among the icons to choose in Settings.")
+    }
 
     /// Its picture, flat, as the Home Screen shows it.
     var preview: String { self == .day ? "TV Icon Day" : "TV Icon Night" }

@@ -123,7 +123,10 @@ struct AssetGridPage: View {
         }
         .confirmationDialog(actions.deleteTitle(state.pendingDelete?.ids.count ?? 0), isPresented: deleteAsked,
                             titleVisibility: .visible, presenting: state.pendingDelete) { request in
-            Button(actions.deletesPermanently ? "Delete Permanently" : "Delete", role: .destructive) {
+            Button(actions.deletesPermanently ? tr("Delete Permanently",
+                                                   comment: "A button or menu item that deletes the chosen photos for good, with no trash to restore them from; it may ask first.") : tr("Delete",
+                                                                                                                                                                                         comment: "A button or menu item that deletes the chosen item or photos; it may ask first."),
+                   role: .destructive) {
                 actions.delete(request.ids)
             }
         } message: { request in
@@ -131,12 +134,16 @@ struct AssetGridPage: View {
         }
         .confirmationDialog(actions.removalTitle ?? "", isPresented: removalAsked, titleVisibility: .hidden,
                             presenting: state.pendingRemoval) { request in
-            Button(actions.removalTitle ?? "Remove", role: .destructive) { actions.remove(request.ids) }
+            Button(actions.removalTitle ?? tr("Remove",
+                                              comment: "A button or menu item that takes the chosen item out of where it is (an album, a list), without deleting it from the library."), role: .destructive) { actions.remove(request.ids) }
         } message: { _ in
-            Text("The photos remain in your library.")
+            Text(tr("The photos remain in your library.",
+                    comment: "The message of the question that takes photos out of an album, a link or a memory: they are not deleted."))
         }
-        .alert("Something Went Wrong", isPresented: errorShown(model)) {
-            Button("OK") { model.lastError = nil }
+        .alert(tr("Something Went Wrong",
+                  comment: "The title of an alert when an action on photos failed; the reason is under it."),
+               isPresented: errorShown(model)) {
+            Button(tr("OK", comment: "A button that closes a message after it has been read.")) { model.lastError = nil }
         } message: {
             Text(model.lastError ?? "")
         }
@@ -246,7 +253,9 @@ struct AssetGridPage: View {
             ToolbarItem(placement: .topBarLeading) {
                 let total = model.totalCount + phone.count
                 let everything = total > 0 && model.selection.count >= total
-                Button(everything ? "Deselect All" : "Select All") {
+                Button(everything
+                       ? tr("Deselect All", comment: "A button in a page's bar that lets go of every chosen photo.")
+                       : tr("Select All", comment: "A button or menu item that chooses every photo or item on the page.")) {
                     if everything { model.selection = [] } else { selectAll(model) }
                 }
                 // ⌘A on a hardware keyboard, while Select All is offered: the button's, as iPadOS's menus hold ⌘A
@@ -254,7 +263,8 @@ struct AssetGridPage: View {
                 .keyboardShortcut(everything ? nil : KeyboardShortcut("a", modifiers: .command))
             }
             ToolbarItem(placement: .topBarTrailing) {
-                Button("Cancel", systemImage: "xmark", role: .close) { actions.endSelecting() }
+                Button(tr("Cancel",
+                          comment: "A button in a page's bar that stops choosing photos, letting go of those chosen."), systemImage: "xmark", role: .close) { actions.endSelecting() }
             }
             GridSelectionToolbar(actions: actions)
         } else {
@@ -269,7 +279,7 @@ struct AssetGridPage: View {
             }
             ToolbarSpacer(.fixed, placement: .topBarTrailing)
             ToolbarItem(placement: .topBarTrailing) {
-                Button("Select") {
+                Button(tr("Select", comment: "A button in a page's bar that starts choosing photos or items on the page.")) {
                     model.selection = []
                     state.isSelecting = true
                 }
@@ -301,7 +311,8 @@ struct AssetGridPage: View {
             if header != nil { return "" }
             if opensAtNewest, !model.isPaged, model.totalCount > 0 {
                 let count = model.totalCount
-                return count == 1 ? String(localized: "1 Item") : String(localized: "\(count.formatted()) Items")
+                return tr(one: "{count} Item", other: "{count} Items", count: count,
+                          comment: "The line under a page's title at the newest end of its photos: how many photos and videos it has.")
             }
         }
         if let dates = state.visibleDates { return dates }

@@ -48,7 +48,8 @@ struct SharedLinksView: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity)
         .overlay { emptyState(links) }
         .cardPageWidth($page, regular: horizontalSizeClass == .regular)
-        .cardPageTitle(String(localized: "Shared Links"))
+        .cardPageTitle(tr("Shared Links",
+                          comment: "The Shared Links page: the links to albums and photos shared with people outside Immich, as a tab, title or list item."))
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) { viewOptions.disabled(!sharing.linksAvailable) }
             ToolbarItem(placement: .topBarTrailing) { newAlbumLink.disabled(!sharing.linksAvailable || ownAlbums.isEmpty) }
@@ -64,15 +65,20 @@ struct SharedLinksView: View {
         .sheet(item: $creatingForAlbum) { request in
             SharedLinkForm(session: session, albumID: request.albumID)
         }
-        .confirmationDialog("Delete Link?", isPresented: deletingShown, titleVisibility: .visible, presenting: deleting) { link in
-            Button("Delete Link", role: .destructive) {
+        .confirmationDialog(tr("Delete Link?",
+                               comment: "The question asked before a shared link is deleted."), isPresented: deletingShown, titleVisibility: .visible,
+                            presenting: deleting) { link in
+            Button(tr("Delete Link",
+                      comment: "A button or menu item, and the button that confirms it, that deletes a shared link, so it no longer opens."), role: .destructive) {
                 Task { await sharing.perform { try await session.client.deleteSharedLink(link.id) } }
             }
         } message: { link in
             Text(deletingMessage(link))
         }
-        .alert("Sharing Failed", isPresented: sharingErrorShown) {
-            Button("OK") { session.sharing.error = nil }
+        .alert(tr("Sharing Failed",
+                  comment: "The title of an alert that shows what went wrong sharing an album or changing a shared link."), isPresented: sharingErrorShown) {
+            Button(tr("OK",
+                      comment: "A button that closes a message after it has been read.")) { session.sharing.error = nil }
         } message: {
             Text(session.sharing.error ?? "")
         }
@@ -96,46 +102,66 @@ struct SharedLinksView: View {
     }
 
     @ViewBuilder private func menu(_ link: SharedLink) -> some View {
-        Button("Copy Link", systemImage: "doc.on.doc") { copy(link) }
+        Button(tr("Copy Link",
+                  comment: "A button or menu item that copies a shared link's address."), systemImage: "doc.on.doc") { copy(link) }
         if let address = SharedLinkAddresses.shared.url(link, client: session.client) {
-            ShareLink(item: address) { Label("Share Link", systemImage: "square.and.arrow.up") }
+            ShareLink(item: address) { Label(tr("Share Link",
+                                                comment: "A button or menu item that opens the system's share sheet for a shared link's address."), systemImage: "square.and.arrow.up") }
         }
-        Button("Edit Link", systemImage: "pencil") { editing = link }
+        Button(tr("Edit Link",
+                  comment: "A button or menu item that opens a shared link's settings: its password, expiry and what visitors may do."), systemImage: "pencil") { editing = link }
         Divider()
-        Button("Delete Link", systemImage: "trash", role: .destructive) { deleting = link }
+        Button(tr("Delete Link",
+                  comment: "A button or menu item, and the button that confirms it, that deletes a shared link, so it no longer opens."), systemImage: "trash", role: .destructive) { deleting = link }
     }
 
     @ViewBuilder private func emptyState(_ links: [SharedLink]) -> some View {
         if !session.sharing.linksAvailable {
-            ContentUnavailableView("Shared Links Unavailable", systemImage: "link",
-                                   description: Text("Shared links are turned off or unavailable on this server."))
+            ContentUnavailableView(tr("Shared Links Unavailable",
+                                      comment: "The title of the Shared Links page when the server does not offer shared links."),
+                                   systemImage: "link",
+                                   description: Text(tr("Shared links are turned off or unavailable on this server.",
+                                                        comment: "The message of the Shared Links page when the server does not offer shared links.")))
         } else if links.isEmpty && !session.sharing.links.isEmpty {
             ContentUnavailableView {
-                Label("No Matching Links", systemImage: "line.3.horizontal.decrease.circle")
+                Label(tr("No Matching Links",
+                         comment: "The title of the Shared Links page when View Options leave every link out."),
+                      systemImage: "line.3.horizontal.decrease.circle")
             } description: {
-                Text("No links match the selected view options.")
+                Text(tr("No links match the selected view options.",
+                        comment: "The message of the Shared Links page when View Options leave every link out."))
             } actions: {
-                Button("Show All Links") {
+                Button(tr("Show All Links",
+                          comment: "A button on the Shared Links page that turns View Options' filters off, so every link shows.")) {
                     filter = .all
                     hideExpired = false
                 }
             }
         } else if links.isEmpty {
-            ContentUnavailableView("No Shared Links", systemImage: "link",
-                                   description: Text("Share an album or chosen photos with a link, and it appears here."))
+            ContentUnavailableView(tr("No Shared Links",
+                                      comment: "The title of the Shared Links page when the account has made no links."),
+                                   systemImage: "link",
+                                   description: Text(tr("Share an album or chosen photos with a link, and it appears here.",
+                                                        comment: "The message of the Shared Links page when the account has made no links.")))
         }
     }
 
     private var viewOptions: some View {
         Menu {
             CardZoomControls(size: $cardSize, ladder: Self.ladder, page: cardPage)
-            Picker("Show", selection: $filter) {
+            Picker(tr("Show",
+                      comment: "The name of the choice of which items a page shows, as all albums or only those shared with me."),
+                   selection: $filter) {
                 ForEach(SharedLinksFilter.allCases) { option in Text(option.title).tag(option) }
             }
             .pickerStyle(.inline)
-            Toggle("Hide Expired Links", isOn: $hideExpired)
+            Toggle(tr("Hide Expired Links",
+                      comment: "A switch in the Shared Links page's View Options that leaves out the links that stopped working."),
+                   isOn: $hideExpired)
         } label: {
-            Label("View Options", systemImage: isFiltered ? "line.3.horizontal.decrease.circle.fill" : "line.3.horizontal.decrease")
+            Label(tr("View Options",
+                     comment: "The name of the menu in a page's bar with the page's sizes, sorting and filters; read by VoiceOver."),
+                  systemImage: isFiltered ? "line.3.horizontal.decrease.circle.fill" : "line.3.horizontal.decrease")
         }
     }
 
@@ -150,19 +176,25 @@ struct SharedLinksView: View {
     /// A new link to one of the account's albums; links to chosen photos are made where the photos are selected.
     private var newAlbumLink: some View {
         Menu {
-            Section("Share an Album with a Link") {
+            Section(tr("Share an Album with a Link",
+                       comment: "The heading of the menu on the Shared Links page that lists the account's albums, to make a link to one.")) {
                 ForEach(ownAlbums) { album in
                     Button(album.albumName) { creatingForAlbum = AlbumLinkRequest(albumID: album.id) }
                 }
             }
         } label: {
-            Label("New Album Link", systemImage: "link.badge.plus")
+            Label(tr("New Album Link",
+                     comment: "VoiceOver's name for the menu in the Shared Links page's bar that makes a link to an album."),
+                  systemImage: "link.badge.plus")
         }
     }
 
     private func deletingMessage(_ link: SharedLink) -> String {
-        link.type == "ALBUM" ? "Anyone with the link loses access to the album. The album stays as it is."
-            : "Anyone with the link loses access to its photos. They stay in your library."
+        link.type == "ALBUM"
+            ? tr("Anyone with the link loses access to the album. The album stays as it is.",
+                 comment: "The message of the question asked before a shared link to an album is deleted.")
+            : tr("Anyone with the link loses access to its photos. They stay in your library.",
+                 comment: "The message of the question asked before a shared link to chosen photos is deleted.")
     }
 
     private var deletingShown: Binding<Bool> {
@@ -215,7 +247,9 @@ struct SharedLinkPage: View {
     var body: some View {
         Group {
             if deleted {
-                ContentUnavailableView("Link Deleted", systemImage: "link")
+                ContentUnavailableView(tr("Link Deleted",
+                                          comment: "Shown on a shared link's page for a moment after the link was deleted."),
+                                       systemImage: "link")
             } else {
                 AssetGridPage(session: session, source: .sharedLink(linkID), title: link.map(SharedLinkWords.title) ?? title,
                               header: AnyView(SharedLinkHeader(link: link, edit: { editing = true },
@@ -235,7 +269,10 @@ struct SharedLinkPage: View {
             if let link { SharedLinkForm(session: session, link: link) }
         }
         .sheet(isPresented: $adding) {
-            AlbumsPhotoPicker(session: session, title: "Add to Link", source: .library,
+            AlbumsPhotoPicker(session: session,
+                              title: tr("Add to Link",
+                                        comment: "The title of the sheet that chooses photos to add to a shared link."),
+                              source: .library,
                               present: Set(link?.assets.map(\.id) ?? [])) { ids in
                 try await session.client.changeSharedLinkAssets(linkID, assetIDs: ids, adding: true)
                 session.services.linkPreviews.forget(linkID)
@@ -244,13 +281,18 @@ struct SharedLinkPage: View {
                 await session.sharing.reload()
             }
         }
-        .confirmationDialog("Delete Link?", isPresented: $deleting, titleVisibility: .visible) {
-            Button("Delete Link", role: .destructive) { deleteLink() }
+        .confirmationDialog(tr("Delete Link?",
+                               comment: "The question asked before a shared link is deleted."), isPresented: $deleting, titleVisibility: .visible) {
+            Button(tr("Delete Link",
+                      comment: "A button or menu item, and the button that confirms it, that deletes a shared link, so it no longer opens."), role: .destructive) { deleteLink() }
         } message: {
-            Text("Anyone with the link loses access to its photos. They stay in your library.")
+            Text(tr("Anyone with the link loses access to its photos. They stay in your library.",
+                    comment: "The message of the question asked before a shared link to chosen photos is deleted."))
         }
-        .alert("Link Error", isPresented: errorShown) {
-            Button("OK") { error = nil }
+        .alert(tr("Link Error",
+                  comment: "The title of an alert that shows what went wrong reading or changing a shared link."),
+               isPresented: errorShown) {
+            Button(tr("OK", comment: "A button that closes a message after it has been read.")) { error = nil }
         } message: {
             Text(error ?? "")
         }
@@ -266,21 +308,28 @@ struct SharedLinkPage: View {
         Menu {
             if let link {
                 Section {
-                    Button("Copy Link", systemImage: "doc.on.doc") { copy(link) }
+                    Button(tr("Copy Link",
+                              comment: "A button or menu item that copies a shared link's address."), systemImage: "doc.on.doc") { copy(link) }
                     if let address = SharedLinkAddresses.shared.url(link, client: session.client) {
-                        ShareLink(item: address) { Label("Share Link", systemImage: "square.and.arrow.up") }
+                        ShareLink(item: address) { Label(tr("Share Link",
+                                                            comment: "A button or menu item that opens the system's share sheet for a shared link's address."), systemImage: "square.and.arrow.up") }
                     }
                 }
                 Section {
-                    Button("Add Photos", systemImage: "photo.badge.plus") { adding = true }
-                    Button("Edit Link", systemImage: "pencil") { editing = true }
+                    Button(tr("Add Photos",
+                              comment: "A button that opens the sheet choosing photos from the library to add to the album or link."), systemImage: "photo.badge.plus") { adding = true }
+                    Button(tr("Edit Link",
+                              comment: "A button or menu item that opens a shared link's settings: its password, expiry and what visitors may do."), systemImage: "pencil") { editing = true }
                 }
                 Section {
-                    Button("Delete Link", systemImage: "trash", role: .destructive) { deleting = true }
+                    Button(tr("Delete Link",
+                              comment: "A button or menu item, and the button that confirms it, that deletes a shared link, so it no longer opens."), systemImage: "trash", role: .destructive) { deleting = true }
                 }
             }
         } label: {
-            Label("Link", systemImage: "link")
+            Label(tr("Link",
+                     comment: "VoiceOver's name for the menu in a shared link's page bar that copies, shares, changes or deletes it."),
+                  systemImage: "link")
         }
         .disabled(link == nil || deleted)
     }
@@ -333,7 +382,8 @@ private struct SharedLinkHeader: View {
             if let link {
                 let expired = link.isExpired
                 HStack(spacing: 6) {
-                    Text(link.assets.count == 1 ? "1 photo" : "\(link.assets.count.formatted()) photos")
+                    Text(tr(one: "{count} photo", other: "{count} photos", count: link.assets.count,
+                            comment: "In a shared link's page header: how many photos it shares, as 8 photos."))
                     Text(verbatim: "·")
                     Text(SharedLinkWords.expiry(link))
                         .foregroundStyle(expired ? AnyShapeStyle(.red) : AnyShapeStyle(.secondary))
@@ -352,10 +402,13 @@ private struct SharedLinkHeader: View {
                             AlbumsShareReachIcon(reach: .link(link))
                         }
                     }
-                    .accessibilityHint(Text("Edits the link"))
+                    .accessibilityHint(tr("Edits the link",
+                                          comment: "VoiceOver's hint for a shared link's card or row: it opens its settings."))
                     HeaderStatusRule()
-                    Button("Edit Link", systemImage: "pencil", action: edit)
-                    Button("Add Photos", systemImage: "photo.badge.plus", action: addPhotos)
+                    Button(tr("Edit Link",
+                              comment: "A button or menu item that opens a shared link's settings: its password, expiry and what visitors may do."), systemImage: "pencil", action: edit)
+                    Button(tr("Add Photos",
+                              comment: "A button that opens the sheet choosing photos from the library to add to the album or link."), systemImage: "photo.badge.plus", action: addPhotos)
                 }
                 .buttonStyle(.headerStatus)
                 .padding(.top, 4)

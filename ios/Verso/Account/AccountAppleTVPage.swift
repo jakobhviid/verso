@@ -30,36 +30,42 @@ struct AccountAppleTVPage: View {
     var body: some View {
         Form {
             Section {
-                Label("On the Apple TV, open Verso and choose Set Up with iPhone, then this iPhone.", systemImage: "appletv")
+                Label(tr("On the Apple TV, open Verso and choose Set Up with iPhone, then this iPhone.",
+                         comment: "The first line of the Set Up Apple TV page: how to start. Set Up with iPhone is the name of the button on the Apple TV's sign-in screen."),
+                      systemImage: "appletv")
                 switch setup.state {
                 case .waiting:
-                    Label("Waiting for the Apple TV…", systemImage: "antenna.radiowaves.left.and.right")
+                    Label(tr("Waiting for the Apple TV…", comment: "On the Set Up Apple TV page while no Apple TV has asked yet."),
+                          systemImage: "antenna.radiowaves.left.and.right")
                         .foregroundStyle(.secondary)
                 case .done:
-                    Label("The Apple TV is set up.", systemImage: "checkmark.circle.fill").foregroundStyle(.green)
+                    Label(tr("The Apple TV is set up.", comment: "On the Set Up Apple TV page once an Apple TV is signed in."),
+                          systemImage: "checkmark.circle.fill").foregroundStyle(.green)
                 case .failed(let reason):
                     Label(reason, systemImage: "exclamationmark.triangle").foregroundStyle(.orange)
                 }
             } footer: {
-                Text("The Apple TV gets a key of its own that may only view your library: never change, delete or share it. The Locked Folder opens there only from this iPhone, each time.")
+                Text(tr("The Apple TV gets a key of its own that may only view your library: never change, delete or share it. The Locked Folder opens there only from this iPhone, each time.",
+                         comment: "The footer of the first group on the Set Up Apple TV page."))
             }
             Section {
                 if !setup.listed {
                     ProgressView()
                 } else if setup.tvs.isEmpty {
-                    Text("None yet").foregroundStyle(.secondary)
+                    Text(tr("None yet", comment: "On the Set Up Apple TV page when no Apple TV is set up yet.")).foregroundStyle(.secondary)
                 }
                 ForEach(setup.tvs) { tv in
                     HStack {
                         VStack(alignment: .leading, spacing: 2) {
                             Text(verbatim: tv.name)
                             if let since = tv.since {
-                                Text("Set up \(since.formatted(date: .long, time: .omitted))")
+                                Text(tr("Set up {date}", ["date": since.formatted(date: .long, time: .omitted)],
+                                         comment: "Under an Apple TV's name on the Set Up Apple TV page. {date} is the day it was set up, as March 4, 2026."))
                                     .font(.subheadline)
                                     .foregroundStyle(.secondary)
                             }
                             if tv.changeKeyID != nil {
-                                Text("Can change photos")
+                                Text(tr("Can change photos", comment: "Under an Apple TV's name on the Set Up Apple TV page when Manage Photos is on for it: it may favorite, archive and delete photos."))
                                     .font(.subheadline)
                                     .foregroundStyle(.orange)
                             }
@@ -69,24 +75,29 @@ struct AccountAppleTVPage: View {
                             ProgressView()
                         } else {
                             if tv.changeKeyID != nil, tv.changeKeyID != tv.id {
-                                Button("Read Only") { Task { await setup.readOnly(tv, client: services.client) } }
+                                Button(tr("Read Only", comment: "A button beside an Apple TV that may change photos: takes that right away, so it may only view the library.")) { Task { await setup.readOnly(tv, client: services.client) } }
                                     .buttonStyle(.borderless)
                             }
-                            Button("Forget", role: .destructive) { forgetting = tv }
+                            Button(tr("Forget", comment: "A button beside an Apple TV, or in the question before it, that signs it out by deleting its key in Immich."), role: .destructive) {
+                                forgetting = tv
+                            }
                                 .buttonStyle(.borderless)
                         }
                     }
                 }
                 if setup.tvs.count > 1 {
-                    Button("Forget All", role: .destructive) { forgettingAll = true }
+                    Button(tr("Forget All", comment: "A button on the Set Up Apple TV page, and in the question before it, that signs every Apple TV set up out."), role: .destructive) {
+                        forgettingAll = true
+                    }
                 }
                 if let error = setup.error {
                     Label(error, systemImage: "exclamationmark.triangle").foregroundStyle(.orange)
                 }
             } header: {
-                Text("Set Up")
+                Text(tr("Set Up", comment: "A group's title on the Set Up Apple TV page, over the Apple TVs set up from this account."))
             } footer: {
-                Text("Forgetting an Apple TV signs it out: its key is deleted in Immich. It can be set up again.")
+                Text(tr("Forgetting an Apple TV signs it out: its key is deleted in Immich. It can be set up again.",
+                         comment: "The footer of the list of Apple TVs set up, on the Set Up Apple TV page."))
             }
             if !setup.openFolders.isEmpty {
                 Section {
@@ -97,65 +108,89 @@ struct AccountAppleTVPage: View {
                             if setup.removing.contains(tv.id) {
                                 ProgressView()
                             } else {
-                                Button("Lock") { Task { await setup.lock(tv, client: services.client) } }
+                                Button(tr("Lock", comment: "A button beside an Apple TV with the Locked Folder open that locks the folder there.")) { Task { await setup.lock(tv, client: services.client) } }
                                     .buttonStyle(.borderless)
                             }
                         }
                     }
                 } header: {
-                    Text("Locked Folder Open")
+                    Text(tr("Locked Folder Open", comment: "A group's title on the Set Up Apple TV page, over the Apple TVs that have the Locked Folder open now."))
                 } footer: {
-                    Text("Each locks as the Apple TV leaves the Locked Folder, and within the hour by itself. Lock reaches the Apple TV within a minute.")
+                    Text(tr("Each locks as the Apple TV leaves the Locked Folder, and within the hour by itself. Lock reaches the Apple TV within a minute.",
+                             comment: "The footer of the Apple TVs with the Locked Folder open. Lock is the name of the button beside each."))
                 }
             }
         }
         .animation(.default, value: setup.tvs.map(\.id))
-        .navigationTitle("Apple TV")
-        .confirmationDialog(forgetting.map { String(localized: "Forget \u{201C}\($0.name)\u{201D}?") } ?? "",
+        .navigationTitle(String("Apple TV"))
+        .confirmationDialog(forgetting.map {
+                                tr("Forget “{name}”?", ["name": $0.name],
+                                   comment: "The title of the question asked before forgetting an Apple TV. {name} is the Apple TV's name, as Living Room.")
+                            } ?? "",
                             isPresented: Binding(get: { forgetting != nil }, set: { if !$0 { forgetting = nil } }),
                             titleVisibility: .visible, presenting: forgetting) { tv in
-            Button("Forget", role: .destructive) { Task { await setup.forget([tv], client: services.client) } }
+            Button(tr("Forget", comment: "A button beside an Apple TV, or in the question before it, that signs it out by deleting its key in Immich."), role: .destructive) {
+                Task { await setup.forget([tv], client: services.client) }
+            }
         } message: { _ in
-            Text("It is signed out, and can be set up again.")
+            Text(tr("It is signed out, and can be set up again.", comment: "The message of the question asked before forgetting an Apple TV."))
         }
-        .confirmationDialog("Forget all Apple TVs?", isPresented: $forgettingAll, titleVisibility: .visible) {
-            Button("Forget All", role: .destructive) { Task { await setup.forget(setup.tvs, client: services.client) } }
+        .confirmationDialog(tr("Forget all Apple TVs?", comment: "The title of the question asked before forgetting every Apple TV set up."),
+                            isPresented: $forgettingAll, titleVisibility: .visible) {
+            Button(tr("Forget All", comment: "A button on the Set Up Apple TV page, and in the question before it, that signs every Apple TV set up out."), role: .destructive) {
+                Task { await setup.forget(setup.tvs, client: services.client) }
+            }
         } message: {
-            Text("Each is signed out, and can be set up again.")
+            Text(tr("Each is signed out, and can be set up again.", comment: "The message of the question asked before forgetting every Apple TV set up."))
         }
         .refreshable { await setup.list(client: services.client) }
-        .alert(setup.askingLockedFolder.map { String(localized: "Show the Locked Folder on \u{201C}\($0)\u{201D}?") } ?? "",
+        .alert(setup.askingLockedFolder.map {
+                   tr("Show the Locked Folder on “{name}”?", ["name": $0],
+                      comment: "The title of the question when an Apple TV asks to open the Locked Folder. {name} is the Apple TV's name, as Living Room.")
+               } ?? "",
                isPresented: Binding(get: { setup.askingLockedFolder != nil },
                                     set: { if !$0 { setup.answerLockedFolder(false, typed: nil); pin = "" } })) {
             if !setup.lockedFolderKept {
-                SecureField("Locked Folder PIN", text: $pin)
+                SecureField(tr("Locked Folder PIN", comment: "The field in the question from an Apple TV where the Locked Folder's PIN is typed."), text: $pin)
                     .keyboardType(.numberPad)
             }
-            Button("Allow") {
+            Button(tr("Allow", comment: "The button in a question from an Apple TV that lets it do what it asks.")) {
                 let typed = setup.lockedFolderKept ? nil : pin
                 pin = ""
                 setup.answerLockedFolder(true, typed: typed)
             }
-            Button("Don't Allow", role: .cancel) { pin = ""; setup.answerLockedFolder(false, typed: nil) }
+            Button(tr("Don't Allow", comment: "The button in a question from an Apple TV that turns down what it asks."), role: .cancel) {
+                pin = ""
+                setup.answerLockedFolder(false, typed: nil)
+            }
         } message: {
             Text(setup.lockedFolderKept
-                 ? "Face ID unlocks it there for this visit. It locks as the Apple TV leaves it."
-                 : "Your PIN unlocks it there for this visit, and the Apple TV never learns it. It locks as the Apple TV leaves it.")
+                 ? tr("Face ID unlocks it there for this visit. It locks as the Apple TV leaves it.",
+                      comment: "The message of the question when an Apple TV asks to open the Locked Folder, where Face ID gives the PIN kept on this device.")
+                 : tr("Your PIN unlocks it there for this visit, and the Apple TV never learns it. It locks as the Apple TV leaves it.",
+                      comment: "The message of the question when an Apple TV asks to open the Locked Folder, above the field for its PIN."))
         }
-        .alert(setup.askingChanges.map { String(localized: "Let \u{201C}\($0)\u{201D} change your photos?") } ?? "",
+        .alert(setup.askingChanges.map {
+                   tr("Let “{name}” change your photos?", ["name": $0],
+                      comment: "The title of the question when an Apple TV asks to change photos (Manage Photos). {name} is the Apple TV's name, as Living Room.")
+               } ?? "",
                isPresented: Binding(get: { setup.askingChanges != nil },
                                     set: { if !$0 { setup.answerChanges(false) } })) {
-            Button("Allow") { setup.answerChanges(true) }
-            Button("Don't Allow", role: .cancel) { setup.answerChanges(false) }
+            Button(tr("Allow", comment: "The button in a question from an Apple TV that lets it do what it asks.")) { setup.answerChanges(true) }
+            Button(tr("Don't Allow", comment: "The button in a question from an Apple TV that turns down what it asks."), role: .cancel) { setup.answerChanges(false) }
         } message: {
-            Text("From a long press, it can favorite, archive and delete photos, add them to albums, and move them to the Locked Folder. Turn it off on the Apple TV, or choose Read Only here.")
+            Text(tr("From a long press, it can favorite, archive and delete photos, add them to albums, and move them to the Locked Folder. Turn it off on the Apple TV, or choose Read Only here.",
+                     comment: "The message of the question when an Apple TV asks to change photos. Read Only is the name of the button beside the Apple TV on this page."))
         }
-        .alert(setup.asking.map { String(localized: "Set Up \u{201C}\($0)\u{201D}?") } ?? "", isPresented: Binding(
+        .alert(setup.asking.map {
+                   tr("Set Up “{name}”?", ["name": $0],
+                      comment: "The title of the question when an Apple TV asks to be set up. {name} is the Apple TV's name, as Living Room.")
+               } ?? "", isPresented: Binding(
             get: { setup.asking != nil }, set: { if !$0 { setup.answer(false) } })) {
-            Button("Allow") { setup.answer(true) }
-            Button("Don't Allow", role: .cancel) { setup.answer(false) }
+            Button(tr("Allow", comment: "The button in a question from an Apple TV that lets it do what it asks.")) { setup.answer(true) }
+            Button(tr("Don't Allow", comment: "The button in a question from an Apple TV that turns down what it asks."), role: .cancel) { setup.answer(false) }
         } message: {
-            Text("This Apple TV gets a key of its own that may only view your library.")
+            Text(tr("This Apple TV gets a key of its own that may only view your library.", comment: "The message of the question when an Apple TV asks to be set up."))
         }
         .onAppear {
             setup.pagesOnScreen += 1
@@ -254,7 +289,8 @@ final class AppleTVSetup {
             listener.start(queue: .main)
             self.listener = listener
         } catch {
-            state = .failed(String(localized: "The Apple TV cannot find this iPhone: \(error.localizedDescription)"))
+            state = .failed(tr("The Apple TV cannot find this iPhone: {error}", ["error": error.localizedDescription],
+                               comment: "On the Set Up Apple TV page when this device cannot be found by an Apple TV nearby. {error} is the system's reason, in its own words."))
         }
     }
 
@@ -278,20 +314,22 @@ final class AppleTVSetup {
             Task { @MainActor in
                 guard let self else { return connection.cancel() }
                 let fields = data.flatMap { try? JSONDecoder().decode([String: String].self, from: $0) } ?? [:]
-                let name = fields["name"].flatMap { $0.isEmpty ? nil : $0 } ?? String(localized: "Apple TV")
+                let name = fields["name"].flatMap { $0.isEmpty ? nil : $0 } ?? "Apple TV"
                 if self.pagesOnScreen == 0 {
                     self.pageWindow = self.frontWindow()
                     self.pageShown = true
                 }
                 if BackupCenter.isPublicDemo(client.serverURL) {
                     self.send(["refused": "true"], over: connection)
-                    self.state = .failed(String(localized: "Immich's demo server is everyone's, so Verso sets up no Apple TV on it. Sign in to your own server to set one up."))
+                    self.state = .failed(tr("Immich's demo server is everyone's, so Verso sets up no Apple TV on it. Sign in to your own server to set one up.",
+                                            comment: "On the Set Up Apple TV page when an Apple TV asks while this device is signed in to Immich's public demo."))
                     return
                 }
                 self.waiting = (connection, name, client)
                 if fields["purpose"] == "changes" {
                     if fields["server"].flatMap(URL.init(string:)).map(Self.sameServer(client.serverURL)) != true {
-                        self.refuse(String(localized: "This iPhone is signed in to another server than the Apple TV."))
+                        self.refuse(tr("This iPhone is signed in to another server than the Apple TV.",
+                                   comment: "Why an Apple TV's request is turned down, on this page and on the Apple TV: the two are signed in to different Immich servers."))
                     } else {
                         self.askingChanges = name
                     }
@@ -302,9 +340,11 @@ final class AppleTVSetup {
                     return
                 }
                 if !client.exploreSupportsLockedFolder {
-                    self.refuse(String(localized: "Sign in on this iPhone with email and password, or with single sign-on, to open the Locked Folder on the Apple TV."))
+                    self.refuse(tr("Sign in on this iPhone with email and password, or with single sign-on, to open the Locked Folder on the Apple TV.",
+                                   comment: "Why an Apple TV cannot open the Locked Folder, on this page and on the Apple TV: this device signed in with an API key, which cannot unlock it."))
                 } else if fields["server"].flatMap(URL.init(string:)).map(Self.sameServer(client.serverURL)) != true {
-                    self.refuse(String(localized: "This iPhone is signed in to another server than the Apple TV."))
+                    self.refuse(tr("This iPhone is signed in to another server than the Apple TV.",
+                                   comment: "Why an Apple TV's request is turned down, on this page and on the Apple TV: the two are signed in to different Immich servers."))
                 } else {
                     self.lockedFolderKept = LockedFolderFaceID.canUnlock(self.lockedFolderKey)
                     self.askingLockedFolder = name
@@ -330,7 +370,8 @@ final class AppleTVSetup {
                 await list(client: client)
             } catch {
                 connection.cancel()
-                state = .failed(String(localized: "The Apple TV's key could not be made: \(error.localizedDescription)"))
+                state = .failed(tr("The Apple TV's key could not be made: {error}", ["error": error.localizedDescription],
+                                   comment: "On the Set Up Apple TV page when the Immich server does not make the Apple TV's key. {error} is the system's reason, in its own words."))
             }
         }
     }
@@ -348,12 +389,14 @@ final class AppleTVSetup {
             var code = typed.flatMap { $0.isEmpty ? nil : $0 }
             // The one face this asks for: the PIN gives the TV access. Taking it away again asks for none.
             if code == nil, let key,
-               case .pin(let kept) = await LockedFolderFaceID.pin(for: key, reason: String(localized: "Show the Locked Folder on \u{201C}\(name)\u{201D}")) {
+               case .pin(let kept) = await LockedFolderFaceID.pin(for: key, reason: tr("Show the Locked Folder on “{name}”", ["name": name],
+                                                                                      comment: "Why Face ID is asked for, when an Apple TV asks to open the Locked Folder. {name} is the Apple TV's name, as Living Room.")) {
                 code = kept
             }
             guard let code else {
                 send(["refused": "true"], over: connection)
-                state = .failed(String(localized: "The Locked Folder was not opened on \u{201C}\(name)\u{201D}: Face ID or the PIN is needed each time."))
+                state = .failed(tr("The Locked Folder was not opened on “{name}”: Face ID or the PIN is needed each time.", ["name": name],
+                                   comment: "On the Set Up Apple TV page when Face ID failed or the PIN was not typed. {name} is the Apple TV's name, as Living Room."))
                 return
             }
             do {
@@ -373,7 +416,8 @@ final class AppleTVSetup {
                 await list(client: client)
             } catch {
                 send(["refused": "true"], over: connection)
-                state = .failed(String(localized: "The Locked Folder could not be opened on \u{201C}\(name)\u{201D}: \(error.localizedDescription)"))
+                state = .failed(tr("The Locked Folder could not be opened on “{name}”: {error}", ["name": name, "error": error.localizedDescription],
+                                   comment: "On the Set Up Apple TV page when the Locked Folder could not be opened for an Apple TV. {name} is the Apple TV's name, as Living Room. {error} is the system's reason, in its own words."))
             }
         }
     }
@@ -386,10 +430,12 @@ final class AppleTVSetup {
         guard allowed else { return refuse(nil) }
         waiting = nil
         Task {
-            let reason = String(localized: "Let \u{201C}\(name)\u{201D} change your photos")
+            let reason = tr("Let “{name}” change your photos", ["name": name],
+                            comment: "Why Face ID or the passcode is asked for, when an Apple TV asks to change photos. {name} is the Apple TV's name, as Living Room.")
             guard (try? await LAContext().evaluatePolicy(.deviceOwnerAuthentication, localizedReason: reason)) == true else {
                 send(["refused": "true"], over: connection)
-                state = .failed(String(localized: "\u{201C}\(name)\u{201D} was not allowed to change photos: Face ID or the passcode is needed."))
+                state = .failed(tr("“{name}” was not allowed to change photos: Face ID or the passcode is needed.", ["name": name],
+                                   comment: "On the Set Up Apple TV page when Face ID or the passcode failed. {name} is the Apple TV's name, as Living Room."))
                 return
             }
             do {
@@ -399,7 +445,8 @@ final class AppleTVSetup {
                 await list(client: client)
             } catch {
                 send(["refused": "true"], over: connection)
-                state = .failed(String(localized: "\u{201C}\(name)\u{201D} could not be allowed to change photos: \(error.localizedDescription)"))
+                state = .failed(tr("“{name}” could not be allowed to change photos: {error}", ["name": name, "error": error.localizedDescription],
+                                   comment: "On the Set Up Apple TV page when the Immich server does not make the Apple TV's second key. {name} is the Apple TV's name, as Living Room. {error} is the system's reason, in its own words."))
             }
         }
     }
@@ -413,7 +460,8 @@ final class AppleTVSetup {
             try await client.deleteAccountKey(changeKeyID)
             if let index = tvs.firstIndex(where: { $0.id == tv.id }) { tvs[index].changeKeyID = nil }
         } catch {
-            self.error = String(localized: "\u{201C}\(tv.name)\u{201D} could not be made read-only: \(error.localizedDescription)")
+            self.error = tr("“{name}” could not be made read-only: {error}", ["name": tv.name, "error": error.localizedDescription],
+                            comment: "On the Set Up Apple TV page when Read Only failed. {name} is the Apple TV's name, as Living Room. {error} is the system's reason, in its own words.")
         }
         removing.remove(tv.id)
     }
@@ -449,7 +497,8 @@ final class AppleTVSetup {
             // Ended already, by the TV leaving the folder or by the server at the hour: Immich answers 400 for it.
             openFolders.removeAll { $0.id == tv.id }
         } catch {
-            self.error = String(localized: "The Locked Folder on \u{201C}\(tv.name)\u{201D} could not be locked: \(error.localizedDescription)")
+            self.error = tr("The Locked Folder on “{name}” could not be locked: {error}", ["name": tv.name, "error": error.localizedDescription],
+                            comment: "On the Set Up Apple TV page when Lock failed. {name} is the Apple TV's name, as Living Room. {error} is the system's reason, in its own words.")
         }
         removing.remove(tv.id)
     }
@@ -462,7 +511,7 @@ final class AppleTVSetup {
 
     /// The TV a key was made for, by the name it was made with under `prefix`; nil for another key.
     nonisolated private static func tvName(_ keyName: String, prefix: String) -> String? {
-        if keyName == prefix { return String(localized: "Apple TV") }
+        if keyName == prefix { return "Apple TV" }
         guard keyName.hasPrefix(prefix + " ("), keyName.hasSuffix(")") else { return nil }
         return String(keyName.dropFirst(prefix.count + 2).dropLast())
     }
@@ -485,7 +534,8 @@ final class AppleTVSetup {
             tvs = found.sorted { ($0.since ?? .distantPast) > ($1.since ?? .distantPast) }
             error = nil
         } catch {
-            self.error = String(localized: "The Apple TVs could not be read: \(error.localizedDescription)")
+            self.error = tr("The Apple TVs could not be read: {error}", ["error": error.localizedDescription],
+                            comment: "On the Set Up Apple TV page when the list of Apple TVs set up cannot be read from the server. {error} is the system's reason, in its own words.")
         }
         listed = true
         // The sessions made for the TVs' Locked Folder, still open; an API key's sign-in may not list sessions.
@@ -507,7 +557,8 @@ final class AppleTVSetup {
                 try await client.deleteAccountKey(tv.id)
                 tvs.removeAll { $0.id == tv.id }
             } catch {
-                self.error = String(localized: "\u{201C}\(tv.name)\u{201D} could not be forgotten: \(error.localizedDescription)")
+                self.error = tr("“{name}” could not be forgotten: {error}", ["name": tv.name, "error": error.localizedDescription],
+                                comment: "On the Set Up Apple TV page when Forget failed. {name} is the Apple TV's name, as Living Room. {error} is the system's reason, in its own words.")
             }
             removing.remove(tv.id)
         }

@@ -113,16 +113,19 @@ struct TVAlbums: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 32) {
-                TVPageTitle("Albums")
+                TVPageTitle(tr("Albums", comment: "Albums the page or group: the library's albums, as a tab, title or settings group."))
                 switch phase {
                 case .loading:
                     ProgressView().frame(maxWidth: .infinity, minHeight: 400)
                 case .failed(let message):
-                    TVNotice(title: "Can't Load Albums", systemImage: "rectangle.stack", message: message) { Task { await load() } }
+                    TVNotice(title: tr("Can't Load Albums", comment: "The title shown in place of the albums when they could not be read; the reason is under it."),
+                             systemImage: "rectangle.stack", message: message) { Task { await load() } }
                 case .loaded:
                     if albums.isEmpty {
-                        TVNotice(title: "No Albums", systemImage: "rectangle.stack",
-                                 message: String(localized: "Albums you create or that are shared with you appear here."))
+                        TVNotice(title: tr("No Albums", comment: "The title shown in place of the albums when the library has none."),
+                                 systemImage: "rectangle.stack",
+                                 message: tr("Albums you create or that are shared with you appear here.",
+                                             comment: "The line under No Albums on the Apple TV's Albums page."))
                     } else {
                         sections
                     }
@@ -162,8 +165,8 @@ struct TVAlbums: View {
     private func title(_ header: AlbumsGroup.Header) -> String {
         switch header {
         case .year(let year): String(year)
-        case .unknownYear: String(localized: "Unknown Year")
-        case .mine: String(localized: "My Albums")
+        case .unknownYear: tr("Unknown Year", comment: "The heading over the albums whose photos have no date, among the albums grouped by year.")
+        case .mine: tr("My Albums", comment: "The heading over the albums the person owns, among the albums grouped by owner.")
         case .owner(let name): name
         }
     }
@@ -225,18 +228,21 @@ struct TVPeople: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 32) {
-                TVPageTitle("People")
+                TVPageTitle(tr("People", comment: "People the page or group: the people Immich recognised in the photos, as a tab, title or settings group."))
                 switch phase {
                 case .loading:
                     ProgressView().frame(maxWidth: .infinity, minHeight: 400)
                 case .failed(let message):
-                    TVNotice(title: "Can't Load People", systemImage: "person.crop.square", message: message) {
+                    TVNotice(title: tr("Can't Load People", comment: "The title shown in place of the people when they could not be read; the reason is under it."),
+                             systemImage: "person.crop.square", message: message) {
                         Task { await loadMore() }
                     }
                 case .loaded:
                     if people.isEmpty {
-                        TVNotice(title: "No People", systemImage: "person.crop.square",
-                                 message: String(localized: "The people Immich recognises in your photos appear here."))
+                        TVNotice(title: tr("No People", comment: "The title shown in place of the people when Immich has recognised nobody with a name."),
+                                 systemImage: "person.crop.square",
+                                 message: tr("The people Immich recognises in your photos appear here.",
+                                             comment: "The line under No People on the Apple TV's People page."))
                     } else {
                         faces
                     }
@@ -315,16 +321,19 @@ struct TVPlaces: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 32) {
-                TVPageTitle("Places")
+                TVPageTitle(tr("Places", comment: "Places the page or group: the photos by where they were taken, as a tab, title or settings group."))
                 switch phase {
                 case .loading:
                     ProgressView().frame(maxWidth: .infinity, minHeight: 400)
                 case .failed(let message):
-                    TVNotice(title: "Can't Load Places", systemImage: "globe", message: message) { Task { await load() } }
+                    TVNotice(title: tr("Can't Load Places", comment: "The title shown in place of the places when they could not be read; the reason is under it."),
+                             systemImage: "globe", message: message) { Task { await load() } }
                 case .loaded:
                     if countries.isEmpty {
-                        TVNotice(title: "No Places", systemImage: "globe",
-                                 message: String(localized: "Photos with a place they were taken appear here."))
+                        TVNotice(title: tr("No Places", comment: "The title shown in place of the places when no photo has a place it was taken."),
+                                 systemImage: "globe",
+                                 message: tr("Photos with a place they were taken appear here.",
+                                             comment: "The line under No Places on the Apple TV's Places page."))
                     } else {
                         grid
                     }
@@ -349,7 +358,7 @@ struct TVPlaces: View {
 
     static func title(_ country: PlacesGroup) -> String {
         if case .country(let name)? = country.header { return name }
-        return String(localized: "Unknown Country")
+        return tr("Unknown Country", comment: "The name of the card for the photos whose place has no country, among the places grouped by country.")
     }
 
     private func load() async {
@@ -411,21 +420,26 @@ struct TVMemories: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 32) {
-                TVPageTitle("Memories")
+                TVPageTitle(tr("Memories", comment: "Memories the page or row: photos from this day in earlier years, as a tab, title or row."))
                 switch phase {
                 case .loading:
                     ProgressView().frame(maxWidth: .infinity, minHeight: 400)
                 case .failed(let message):
-                    TVNotice(title: "Can't Load Memories", systemImage: "sparkles.rectangle.stack", message: message) {
+                    TVNotice(title: tr("Can't Load Memories", comment: "The title shown in place of the memories when they could not be read; the reason is under it."),
+                             systemImage: "sparkles.rectangle.stack", message: message) {
                         Task { await load() }
                     }
                 case .loaded:
                     if !enabled {
-                        TVNotice(title: "Memories Are Off", systemImage: "sparkles.rectangle.stack",
-                                 message: String(localized: "Memories are turned off in your Immich account's settings."))
+                        TVNotice(title: tr("Memories Are Off", comment: "The title on the Apple TV's Memories page when memories are turned off in the Immich account."),
+                                 systemImage: "sparkles.rectangle.stack",
+                                 message: tr("Memories are turned off in your Immich account's settings.",
+                                             comment: "The line under Memories Are Off on the Apple TV's Memories page."))
                     } else if memories.isEmpty {
-                        TVNotice(title: "No Memories Today", systemImage: "sparkles.rectangle.stack",
-                                 message: String(localized: "Immich makes memories of this day in earlier years."))
+                        TVNotice(title: tr("No Memories Today", comment: "The title on the Apple TV's Memories page when Immich has no memories for today."),
+                                 systemImage: "sparkles.rectangle.stack",
+                                 message: tr("Immich makes memories of this day in earlier years.",
+                                             comment: "The line under No Memories Today on the Apple TV's Memories page."))
                     } else {
                         cards
                     }

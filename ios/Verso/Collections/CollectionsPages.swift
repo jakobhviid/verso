@@ -49,13 +49,19 @@ struct CollectionsTagsPage: View {
         }
         .overlay {
             if session.exploreTags.isEmpty {
-                ContentUnavailableView("No Tags", systemImage: "tag", description: Text("Tags you give photos in Immich show here."))
+                ContentUnavailableView(tr("No Tags",
+                                          comment: "The title of the Tags page when the library has no tags."),
+                                       systemImage: "tag",
+                                       description: Text(tr("Tags you give photos in Immich show here.",
+                                                            comment: "The message of the Tags page when the library has no tags.")))
             } else if tags.isEmpty {
                 ContentUnavailableView.search(text: filter)
             }
         }
-        .searchable(text: $filter, prompt: "Find a Tag")
-        .navigationTitle("Tags")
+        .searchable(text: $filter,
+                    prompt: tr("Find a Tag",
+                               comment: "The placeholder of the search field on the Tags page, which filters the tags by name."))
+        .navigationTitle(tr("Tags", comment: "A page or row with the tags given to photos in Immich."))
         .refreshable { await session.loadExploreTags(refresh: true) }
     }
 }
@@ -80,37 +86,49 @@ struct CollectionsDuplicatesPage: View {
                     ForEach(sortBy.sorted(groups)) { group in
                         Section {
                             groupPhotos(group)
-                            Button(session.features.trash ? "Keep Selected, Trash Others" : "Keep Selected, Delete Others") {
+                            Button(session.features.trash
+                                   ? tr("Keep Selected, Trash Others",
+                                        comment: "A button under a group of alike photos on the Duplicates page: keeps the ticked ones and moves the others to Recently Deleted.")
+                                   : tr("Keep Selected, Delete Others",
+                                        comment: "A button under a group of alike photos on the Duplicates page: keeps the ticked ones and deletes the others for good.")) {
                                 dismissing = false
                                 pending = group
                             }
                             .disabled(keep[group.id, default: []].isEmpty || keep[group.id]?.count == group.assets.count)
-                            Button("Not Duplicates") {
+                            Button(tr("Not Duplicates",
+                                      comment: "A button under a group of alike photos on the Duplicates page that tells Immich they are not duplicates, keeping them all.")) {
                                 dismissing = true
                                 pending = group
                             }
                         } header: {
-                            Text("\(group.assets.count) similar items")
+                            Text(tr(one: "{count} similar item", other: "{count} similar items", count: group.assets.count,
+                                    comment: "The header of a group of alike photos on the Duplicates page: how many photos or videos it holds, as 3 similar items."))
                         }
                     }
                 }
             } else if groups != nil || error != nil {
-                ContentUnavailableView(error ?? String(localized: "No Duplicates"), systemImage: "square.on.square")
+                ContentUnavailableView(error ?? tr("No Duplicates",
+                                                   comment: "Shown on the Duplicates page when Immich found no alike photos."),
+                                       systemImage: "square.on.square")
             } else {
                 ProgressView()
             }
         }
-        .navigationTitle("Duplicates")
+        .navigationTitle(tr("Duplicates",
+                            comment: "A page or row with the groups of photos Immich found to be alike, to keep one of each."))
         .disabled(busy)
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
                 Menu {
-                    Picker("Sort By", selection: $sortBy) {
+                    Picker(tr("Sort By",
+                              comment: "The heading of the choice of order in a page's View Options menu."), selection: $sortBy) {
                         ForEach(DuplicatesSortBy.allCases) { Text($0.title).tag($0) }
                     }
                     .pickerStyle(.inline)
                 } label: {
-                    Label("Sort", systemImage: "arrow.up.arrow.down")
+                    Label(tr("Sort",
+                             comment: "The name of the menu in a page's bar that chooses the order of what the page shows; read by VoiceOver."),
+                          systemImage: "arrow.up.arrow.down")
                 }
             }
         }
@@ -118,26 +136,45 @@ struct CollectionsDuplicatesPage: View {
         .refreshable { await load() }
         .confirmationDialog(dialogTitle, isPresented: Binding(get: { pending != nil }, set: { if !$0 { pending = nil } }),
                             titleVisibility: .visible, presenting: pending) { group in
-            Button(dismissing ? "Not Duplicates" : (session.features.trash ? "Trash Others" : "Delete Permanently"),
+            Button(dismissing
+                   ? tr("Not Duplicates",
+                        comment: "A button under a group of alike photos on the Duplicates page that tells Immich they are not duplicates, keeping them all.")
+                   : session.features.trash
+                   ? tr("Trash Others",
+                        comment: "The button that confirms moving the unticked photos of a group of alike photos to Recently Deleted.")
+                   : tr("Delete Permanently",
+                        comment: "The button that confirms deleting the unticked photos of a group of alike photos for good."),
                    role: dismissing ? nil : .destructive) {
                 Task { await act(on: group, dismissing: dismissing) }
             }
         } message: { _ in
-            Text(dismissing ? "All items remain in your library and will no longer be suggested as this duplicate group."
-                 : session.features.trash ? "Selected items stay in your library. The other items are moved to Recently Deleted."
-                 : "Selected items stay in your library. The other items are permanently deleted. This cannot be undone.")
+            Text(dismissing
+                 ? tr("All items remain in your library and will no longer be suggested as this duplicate group.",
+                      comment: "The message of the question asked before a group of alike photos is marked as not duplicates.")
+                 : session.features.trash
+                 ? tr("Selected items stay in your library. The other items are moved to Recently Deleted.",
+                      comment: "The message of the question asked before the unticked photos of a group of alike photos are moved to Recently Deleted.")
+                 : tr("Selected items stay in your library. The other items are permanently deleted. This cannot be undone.",
+                      comment: "The message of the question asked before the unticked photos of a group of alike photos are deleted for good."))
         }
-        .alert("Duplicates", isPresented: Binding(get: { error != nil && groups?.isEmpty == false }, set: { if !$0 { error = nil } })) {
-            Button("OK") { error = nil }
+        .alert(tr("Duplicates", comment: "The title of an alert that shows what went wrong on the Duplicates page."),
+               isPresented: Binding(get: { error != nil && groups?.isEmpty == false }, set: { if !$0 { error = nil } })) {
+            Button(tr("OK", comment: "A button that closes a message after it has been read.")) { error = nil }
         } message: {
             Text(error ?? "")
         }
     }
 
     private var dialogTitle: String {
-        if dismissing { return String(localized: "Dismiss this duplicate group?") }
-        return session.features.trash ? String(localized: "Move unselected items to Recently Deleted?")
-            : String(localized: "Permanently delete unselected items?")
+        if dismissing {
+            return tr("Dismiss this duplicate group?",
+                      comment: "The question asked before a group of alike photos on the Duplicates page is marked as not duplicates.")
+        }
+        return session.features.trash
+            ? tr("Move unselected items to Recently Deleted?",
+                 comment: "The question asked before the unticked photos of a group of alike photos are moved to Recently Deleted.")
+            : tr("Permanently delete unselected items?",
+                 comment: "The question asked before the unticked photos of a group of alike photos are deleted for good.")
     }
 
     /// The group's photos in a row, each with its size; a tap ticks it to keep or not.
@@ -164,7 +201,8 @@ struct CollectionsDuplicatesPage: View {
                                 .font(.caption)
                                 .lineLimit(1)
                             Text(asset.exifInfo?.fileSizeInByte.map { ByteCountFormatter.string(fromByteCount: $0, countStyle: .file) }
-                                 ?? String(localized: "Size unavailable"))
+                                 ?? tr("Size unavailable",
+                                       comment: "Under a photo on the Duplicates page, in place of its file size, when the server does not give it."))
                                 .font(.caption)
                                 .foregroundStyle(.secondary)
                         }
@@ -172,7 +210,11 @@ struct CollectionsDuplicatesPage: View {
                     }
                     .buttonStyle(.plain)
                     .accessibilityLabel(Text(verbatim: asset.originalFileName))
-                    .accessibilityValue(kept ? Text("Keep") : Text("Remove"))
+                    .accessibilityValue(kept
+                                        ? tr("Keep",
+                                             comment: "VoiceOver's value for a ticked photo on the Duplicates page: it is kept.")
+                                        : tr("Remove", context: "duplicates",
+                                             comment: "VoiceOver's value for an unticked photo on the Duplicates page: it goes when the group is resolved."))
                 }
             }
             .padding(.vertical, 4)
@@ -190,7 +232,8 @@ struct CollectionsDuplicatesPage: View {
             error = nil
         } catch ImmichError.http(404, _) {
             groups = []
-            error = String(localized: "Duplicates are unavailable on this server.")
+            error = tr("Duplicates are unavailable on this server.",
+                       comment: "Shown on the Duplicates page when the server does not offer Immich's duplicate detection.")
         } catch {
             session.handle(error)
             self.error = error.localizedDescription

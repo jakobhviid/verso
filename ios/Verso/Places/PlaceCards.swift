@@ -110,7 +110,8 @@ struct PlaceCountryCard: View {
     }
 
     private var placesCount: String {
-        places.count == 1 ? String(localized: "1 place") : String(localized: "\(places.count) places")
+        tr(one: "{count} place", other: "{count} places", count: places.count,
+           comment: "On a country's card in Places, under its name: how many places (cities) in it have photos, as 12 places.")
     }
 
     /// The names of its first three places, for VoiceOver.

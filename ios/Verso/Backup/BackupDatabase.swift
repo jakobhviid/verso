@@ -15,8 +15,12 @@ enum BackupDatabaseError: LocalizedError {
 
     var errorDescription: String? {
         switch self {
-        case .open(let message): "The backup's database could not be opened: \(message)"
-        case .statement(let sql, let message): "The backup's database failed (\(message)) on: \(sql.prefix(80))"
+        case .open(let message):
+            tr("The backup's database could not be opened: {error}", ["error": message],
+               comment: "An error on the Backup page when Verso cannot open its own record of what is backed up. {error} is the system's error message, as it gives it.")
+        case .statement(let sql, let message):
+            tr("The backup's database failed ({error}) on: {statement}", ["error": message, "statement": String(sql.prefix(80))],
+               comment: "An error on the Backup page when Verso's own record of what is backed up fails. {error} is the database's error message and {statement} the start of its command, both as they are.")
         }
     }
 }

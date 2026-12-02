@@ -22,7 +22,9 @@ enum TVTopShelf {
     /// The rows on, as Settings names them: "Memories, Recent", or "Off".
     static var summary: String {
         let rows = rowsShown
-        return rows.isEmpty ? String(localized: "Off") : rows.map(\.title).joined(separator: ", ")
+        return rows.isEmpty
+            ? tr("Off", comment: "A setting's value when it is turned off, shown beside its name.")
+            : rows.map(\.title).joined(separator: ", ")
     }
 
     /// The rows Settings has on (TVShelfData.Row.settingKey).

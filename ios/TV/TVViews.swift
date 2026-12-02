@@ -26,26 +26,29 @@ struct TVRootView: View {
             TVSetUpView()
         } else {
             TabView(selection: $place) {
-                Tab("Library", systemImage: "photo.on.rectangle", value: TVPlace.library) { NavigationStack { TVLibrary() } }
-                Tab("Albums", systemImage: "rectangle.stack", value: TVPlace.albums) { NavigationStack { TVAlbums() } }
-                Tab("Memories", systemImage: "sparkles.rectangle.stack", value: TVPlace.memories) { NavigationStack { TVMemories() } }
+                Tab(tr("Library", comment: "Library the page: every photo and video of the account, as a tab or title."), systemImage: "photo.on.rectangle", value: TVPlace.library) { NavigationStack { TVLibrary() } }
+                Tab(tr("Albums", comment: "Albums the page or group: the library's albums, as a tab, title or settings group."), systemImage: "rectangle.stack", value: TVPlace.albums) { NavigationStack { TVAlbums() } }
+                Tab(tr("Memories", comment: "Memories the page or row: photos from this day in earlier years, as a tab, title or row."),
+                    systemImage: "sparkles.rectangle.stack", value: TVPlace.memories) { NavigationStack { TVMemories() } }
                 Tab(value: TVPlace.search, role: .search) { TVSearch() }
-                TabSection("Collections") {
-                    Tab("Favorites", systemImage: "heart", value: TVPlace.favorites) {
-                        NavigationStack { TVTimeline(query: TimelineQuery(isFavorite: true), title: String(localized: "Favorites")) }
+                TabSection(tr("Collections", comment: "The heading of the Apple TV's sidebar group of Favorites, People, Places and the Archive.")) {
+                    Tab(tr("Favorites", comment: "Favorites the page: the photos marked as favorites, as a tab or title."), systemImage: "heart", value: TVPlace.favorites) {
+                        NavigationStack { TVTimeline(query: TimelineQuery(isFavorite: true), title: tr("Favorites", comment: "Favorites the page: the photos marked as favorites, as a tab or title.")) }
                     }
-                    Tab("People", systemImage: "person.2", value: TVPlace.people) { NavigationStack { TVPeople() } }
-                    Tab("Places", systemImage: "map", value: TVPlace.places) { NavigationStack { TVPlaces() } }
-                    Tab("Archive", systemImage: "archivebox", value: TVPlace.archive) {
-                        NavigationStack { TVTimeline(query: TimelineQuery(visibility: "archive"), title: String(localized: "Archive")) }
+                    Tab(tr("People", comment: "People the page or group: the people Immich recognised in the photos, as a tab, title or settings group."),
+                        systemImage: "person.2", value: TVPlace.people) { NavigationStack { TVPeople() } }
+                    Tab(tr("Places", comment: "Places the page or group: the photos by where they were taken, as a tab, title or settings group."),
+                        systemImage: "map", value: TVPlace.places) { NavigationStack { TVPlaces() } }
+                    Tab(tr("Archive", context: "page", comment: "The Archive the page: the photos moved out of the library's view, as a tab or title."), systemImage: "archivebox", value: TVPlace.archive) {
+                        NavigationStack { TVTimeline(query: TimelineQuery(visibility: "archive"), title: tr("Archive", context: "page", comment: "The Archive the page: the photos moved out of the library's view, as a tab or title.")) }
                     }
                     if showsLockedFolder {
-                        Tab("Locked Folder", systemImage: "lock", value: TVPlace.lockedFolder) { NavigationStack { TVLockedFolder() } }
+                        Tab(tr("Locked Folder", comment: "The Locked Folder: Immich's folder of hidden photos that opens only with a PIN, as a tab or a page's title."), systemImage: "lock", value: TVPlace.lockedFolder) { NavigationStack { TVLockedFolder() } }
                     }
                 }
                 // In a section of its own, as tvOS puts loose tabs above the sections: at the sidebar's foot.
                 TabSection {
-                    Tab("Settings", systemImage: "gear", value: TVPlace.settings) { NavigationStack { TVSettings() } }
+                    Tab(tr("Settings", comment: "The name of Verso's settings, as a tab, page title or button."), systemImage: "gear", value: TVPlace.settings) { NavigationStack { TVSettings() } }
                 } header: {
                     EmptyView()
                 }

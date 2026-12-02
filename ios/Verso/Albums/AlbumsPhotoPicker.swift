@@ -22,7 +22,7 @@ struct AlbumsPhotoPicker: View {
     /// One photo, such as a cover, rather than several.
     var choosesOne = false
     /// The confirming button's name, which a count follows when several are chosen.
-    var confirmTitle = "Add"
+    var confirmTitle = tr("Add", comment: "A button that adds what is chosen or typed.")
     let done: ([String]) async throws -> Void
 
     @Environment(\.dismiss) private var dismiss
@@ -50,15 +50,19 @@ struct AlbumsPhotoPicker: View {
                 if loading {
                     ProgressView().padding()
                 } else if photos.isEmpty && finished {
-                    ContentUnavailableView("No Photos", systemImage: "photo.on.rectangle",
-                                           description: Text("There are no photos to choose from."))
+                    ContentUnavailableView(tr("No Photos",
+                                              comment: "The title of the sheet that chooses photos, when there are none to choose."),
+                                           systemImage: "photo.on.rectangle",
+                                           description: Text(tr("There are no photos to choose from.",
+                                                                comment: "The message of the sheet that chooses photos, when there are none to choose.")))
                 }
             }
             .navigationTitle(title)
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel", role: .cancel) { dismiss() }
+                    Button(tr("Cancel",
+                              comment: "A button that closes a sheet, dialog or question without doing anything."), role: .cancel) { dismiss() }
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     if busy {
@@ -70,7 +74,7 @@ struct AlbumsPhotoPicker: View {
                 }
             }
             .alert(errorTitle, isPresented: errorShown) {
-                Button("OK") { error = nil }
+                Button(tr("OK", comment: "A button that closes a message after it has been read.")) { error = nil }
             } message: {
                 Text(error ?? "")
             }
@@ -80,7 +84,9 @@ struct AlbumsPhotoPicker: View {
     }
 
     private var confirmLabel: String {
-        choosesOne || chosen.isEmpty ? confirmTitle : "\(confirmTitle) (\(chosen.count))"
+        choosesOne || chosen.isEmpty ? confirmTitle
+            : tr("{action} ({count})", ["action": confirmTitle, "count": chosen.count.formatted()],
+                 comment: "The confirming button of the sheet that chooses photos, with how many are chosen. {action} is the button's name, as Add; {count} the number, as 3.")
     }
 
     private var errorShown: Binding<Bool> {
@@ -119,8 +125,18 @@ struct AlbumsPhotoPicker: View {
             .contentShape(Rectangle())
             .onTapGesture { toggle(photo, isPresent: isPresent) }
             .accessibilityElement()
-            .accessibilityLabel(photo.isVideo ? Text("Video") : Text("Photo"))
-            .accessibilityValue(isPresent ? Text("Already added") : isChosen ? Text("Chosen") : Text(""))
+            .accessibilityLabel(photo.isVideo
+                                ? tr("Video",
+                                     comment: "VoiceOver's label for a video in the sheet that chooses photos.")
+                                : tr("Photo",
+                                     comment: "VoiceOver's label for a photo in the sheet that chooses photos."))
+            .accessibilityValue(isPresent
+                                ? tr("Already added",
+                                     comment: "VoiceOver's value for a photo in the sheet that chooses photos when it is already where they go.")
+                                : isChosen
+                                ? tr("Chosen",
+                                     comment: "VoiceOver's value for a chosen photo in the sheet that chooses photos.")
+                                : "")
             .accessibilityAddTraits(isChosen ? [.isButton, .isSelected] : .isButton)
     }
 
@@ -148,7 +164,8 @@ struct AlbumsPhotoPicker: View {
             } catch {
                 guard !error.isCancellation else { return }
                 session.handle(error)
-                errorTitle = "Couldn't Load Photos"
+                errorTitle = tr("Couldn't Load Photos",
+                                comment: "The title of an alert when the sheet that chooses photos could not read them.")
                 self.error = error.localizedDescription
                 finished = true
             }
@@ -205,7 +222,8 @@ struct AlbumsPhotoPicker: View {
             dismiss()
         } catch {
             session.handle(error)
-            errorTitle = "Couldn't Save"
+            errorTitle = tr("Couldn't Save",
+                            comment: "The title of an alert when the photos chosen could not be added, or set as an album's cover.")
             self.error = error.localizedDescription
         }
     }

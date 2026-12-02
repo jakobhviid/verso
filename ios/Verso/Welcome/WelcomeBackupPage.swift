@@ -16,17 +16,17 @@ struct WelcomeBackupPage: View {
                 .accessibilityHidden(true)
                 .padding(.vertical, 12)
             if center.settings.isOn {
-                Label("Backing up is on", systemImage: "checkmark.circle.fill")
+                Label(tr("Backing up is on", comment: "On the welcome's backing up page, in place of Set Up Backup, when backing up is already on."), systemImage: "checkmark.circle.fill")
                     .font(.headline)
                     .foregroundStyle(.tint)
             } else {
                 Button(action: setUp) {
-                    Text("Set Up Backup")
+                    Text(tr("Set Up Backup", comment: "The button on the welcome's backing up page that opens the Backup page once the welcome has closed."))
                         .padding(.horizontal, 8)
                 }
                 .buttonStyle(.glass)
                 .controlSize(.large)
-                Text("Or later, from the card in your Library, or from your account.")
+                Text(tr("Or later, from the card in your Library, or from your account.", comment: "The line under Set Up Backup on the welcome's backing up page: where else backing up is set up."))
                     .font(.footnote)
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)

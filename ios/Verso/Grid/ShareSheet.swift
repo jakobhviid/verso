@@ -189,13 +189,14 @@ final class ShareSheetController: UIActivityViewController {
         let videos = content.originals.filter(\.isVideo).count + phoneVideos
         let count = content.originals.count + content.phoneIDs.count
         if videos == 0 {
-            metadata.title = count == 1 ? String(localized: "1 Photo Selected")
-                : String(localized: "\(count) Photos Selected")
+            metadata.title = tr(one: "{count} Photo Selected", other: "{count} Photos Selected", count: count,
+                                comment: "How many photos are chosen, as a page's title while choosing them and the share sheet's header.")
         } else if videos == count {
-            metadata.title = count == 1 ? String(localized: "1 Video Selected")
-                : String(localized: "\(count) Videos Selected")
+            metadata.title = tr(one: "{count} Video Selected", other: "{count} Videos Selected", count: count,
+                                comment: "How many videos are chosen, as a page's title while choosing them and the share sheet's header.")
         } else {
-            metadata.title = String(localized: "\(count) Items Selected")
+            metadata.title = tr(one: "{count} Item Selected", other: "{count} Items Selected", count: count,
+                                comment: "How many photos and videos are chosen, some of each, as a page's title while choosing them and the share sheet's header.")
         }
         if let localID = content.phoneIDs.first {
             if let picture = PhoneImages.cached(localID) { metadata.iconProvider = NSItemProvider(object: picture) }
@@ -344,11 +345,13 @@ private final class ShareDownloads: Sendable {
         let (temporary, response) = try await client.session.download(for: client.originalRequest(id))
         defer { try? FileManager.default.removeItem(at: temporary) }
         guard let response = response as? HTTPURLResponse else {
-            throw ImmichError.http(400, String(localized: "Couldn't download an original."))
+            throw ImmichError.http(400, tr("Couldn't download an original.",
+                                           comment: "An error when the share sheet could not download a photo's original file from the Immich server."))
         }
         if response.statusCode == 401 { throw ImmichError.unauthorized(nil) }
         guard (200..<300).contains(response.statusCode) else {
-            throw ImmichError.http(response.statusCode, String(localized: "Couldn't download an original."))
+            throw ImmichError.http(response.statusCode, tr("Couldn't download an original.",
+                                                           comment: "An error when the share sheet could not download a photo's original file from the Immich server."))
         }
         try Task.checkCancellation()
         let name = URL(fileURLWithPath: response.suggestedFilename ?? id).lastPathComponent

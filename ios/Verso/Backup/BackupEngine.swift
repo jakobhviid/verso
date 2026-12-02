@@ -529,9 +529,16 @@ actor BackupEngine {
 
     /// Why an original only in iCloud waits to come down, in the person's words.
     private var notDownloadable: String {
-        if !network.connected { return String(localized: "Only in iCloud, waiting for a connection to download it") }
-        if network.constrained { return String(localized: "Only in iCloud, waiting while Low Data Mode is on") }
-        return String(localized: "Only in iCloud, waiting for Wi-Fi to download it")
+        if !network.connected {
+            return tr("Only in iCloud, waiting for a connection to download it",
+                      comment: "Why a photo waits to be backed up, in its details on the Backup page: its original is only in iCloud and the device has no network.")
+        }
+        if network.constrained {
+            return tr("Only in iCloud, waiting while Low Data Mode is on",
+                      comment: "Why a photo waits to be backed up, in its details on the Backup page: its original is only in iCloud and the system's Low Data Mode is on.")
+        }
+        return tr("Only in iCloud, waiting for Wi-Fi to download it",
+                  comment: "Why a photo waits to be backed up, in its details on the Backup page: its original is only in iCloud and the settings keep downloads to Wi-Fi.")
     }
 
     /// Whether an original only in iCloud may come down now: never in Low Data Mode, nor on cellular unless the setting
@@ -634,7 +641,8 @@ actor BackupEngine {
         guard !videoDownloading, !photo.isVideo || downloading == 0 else {
             // Another download holds the room it needs: tried again shortly, the others going on meanwhile.
             try store.postpone(photo.localID, part.role, until: Date().addingTimeInterval(2 * 60),
-                               reason: String(localized: "Only in iCloud, downloaded after the ones before it"))
+                               reason: tr("Only in iCloud, downloaded after the ones before it",
+                                          comment: "Why a photo waits to be backed up, in its details on the Backup page: its original is only in iCloud and is downloaded after other downloads."))
             return
         }
         let held = Int64(downloading) * Self.heldPerDownload
@@ -668,12 +676,14 @@ actor BackupEngine {
                     // needs (a state of the device, not of the photo), and it is tried again in an hour.
                     try store.setMeta("needsSpace", String(BackupDiskBudget.freeNeeded(for: needs)))
                     try store.postpone(photo.localID, part.role, until: Date().addingTimeInterval(3600),
-                                       reason: String(localized: "Only in iCloud, and larger than the free space on this \(DeviceWords.model) allows"))
+                                       reason: tr("Only in iCloud, and larger than the free space on this {device} allows", ["device": DeviceWords.model],
+                                                  comment: "Why a photo waits to be backed up, in its details on the Backup page: its original is only in iCloud and too large to download now. {device} is iPhone or iPad."))
                 } else {
                     // The budget is held by other downloads and by those waiting for their uploads: tried again once
                     // they have gone.
                     try store.postpone(photo.localID, part.role, until: Date().addingTimeInterval(10 * 60),
-                                       reason: String(localized: "Only in iCloud, waiting for room while other downloads wait for their uploads"))
+                                       reason: tr("Only in iCloud, waiting for room while other downloads wait for their uploads",
+                                                  comment: "Why a photo waits to be backed up, in its details on the Backup page: its original is only in iCloud and the room for downloads is taken by others."))
                 }
                 return
             }
@@ -689,11 +699,14 @@ actor BackupEngine {
         let since = part.firstFailure ?? Date()
         let retry = Date().addingTimeInterval(BackupBackoff.delay(attempt: attempts))
         if BackupRules.readNeedsLook(failures: attempts, since: since) {
-            let reason = "Verso couldn't read it from Photos for three days (\(error.localizedDescription)). Open it in Photos, or check iCloud."
+            let reason = tr("Verso couldn't read it from Photos for three days ({error}). Open it in Photos, or check iCloud.",
+                            ["error": error.localizedDescription],
+                            comment: "Why a photo needs a look, on the Backup page. Photos is Apple's Photos app. {error} is the system's error message, as it gives it.")
             try store.setFingerprintFailure(photo.localID, part.role, reason: reason, retryAfter: retry)
         } else {
             try store.setFingerprintRetry(photo.localID, part.role, retryAfter: retry,
-                                          reason: String(localized: "Couldn't be read (\(error.localizedDescription))"))
+                                          reason: tr("Couldn't be read ({error})", ["error": error.localizedDescription],
+                                                     comment: "Why a photo waits to be backed up, in its details on the Backup page: reading it failed and it is tried again. {error} is the system's error message, as it gives it."))
         }
     }
 
@@ -969,7 +982,8 @@ actor BackupEngine {
             default:
                 try store.finishStep(step, result: "unread: \(error.localizedDescription)")
                 try store.postpone(photo.localID, part.role, until: Date().addingTimeInterval(BackupBackoff.delay(attempt: 3)),
-                                   reason: String(localized: "Couldn't be read for its upload (\(error.localizedDescription))"))
+                                   reason: tr("Couldn't be read for its upload ({error})", ["error": error.localizedDescription],
+                                      comment: "Why a photo waits to be backed up, in its details on the Backup page: reading it to upload failed and it is tried again. {error} is the system's error message, as it gives it."))
             }
         }
     }
@@ -1042,7 +1056,8 @@ actor BackupEngine {
             let differ = (sent[identifier] ?? []).filter { arrived[$0]?.state == .absent }
             if !differ.isEmpty {
                 try store.recordNotAsSent(account: account, identifier, checksums: differ,
-                                          reason: "Immich doesn't hold it as it was sent: it arrived otherwise, which a proxy in front of Immich may cause, or it was deleted there. Retry sends it again.")
+                                          reason: tr("Immich doesn't hold it as it was sent: it arrived otherwise, which a proxy in front of Immich may cause, or it was deleted there. Retry sends it again.",
+                                                     comment: "Why a photo needs a look, on the Backup page: the server's copy differs from what Verso sent. Retry is a button there."))
                 continue
             }
             guard let photo = try store.photo(identifier) else { continue }
@@ -1331,14 +1346,18 @@ actor BackupEngine {
     func freeUpVerify(_ candidates: [FreeUpCandidate], readBorrowed: Bool,
                       progress: @escaping @Sendable (Int) -> Void) async -> [String: String] {
         guard let server, let account else {
-            return Dictionary(uniqueKeysWithValues: candidates.map { ($0.photo.localID, String(localized: "Verso is not signed in")) })
+            let reason = tr("Verso is not signed in",
+                            comment: "Why a photo stays on the device in Free Up Space's review: Verso has no account to check it with.")
+            return Dictionary(uniqueKeysWithValues: candidates.map { ($0.photo.localID, reason) })
         }
         let userID = String(account.split(separator: "|").last ?? "")
         let checks: [String: BackupCheck]
         do {
             checks = try await server.check(Array(Set(candidates.flatMap { $0.parts.map(\.checksum) })))
         } catch {
-            return Dictionary(uniqueKeysWithValues: candidates.map { ($0.photo.localID, String(localized: "Immich couldn't be asked")) })
+            let reason = tr("Immich couldn't be asked",
+                            comment: "Why a photo stays on the device in Free Up Space's review: the Immich server could not be reached to check it.")
+            return Dictionary(uniqueKeysWithValues: candidates.map { ($0.photo.localID, reason) })
         }
         var reasons: [String: String] = [:]
         var done = 0
@@ -1370,35 +1389,67 @@ actor BackupEngine {
     private static func verify(_ candidate: FreeUpCandidate, checks: [String: BackupCheck], server: any BackupServer,
                                userID: String, downloads: Bool, readBorrowed: Bool) async -> String? {
         let photo = candidate.photo
-        guard let asset = BackupLibrary.asset(photo.localID) else { return String(localized: "It is no longer on this \(DeviceWords.model)") }
-        if let modified = asset.modificationDate, let known = photo.modified, modified.timeIntervalSince(known) > 1 {
-            return String(localized: "It changed on this \(DeviceWords.model) since it was backed up")
+        let device = DeviceWords.model
+        let notInImmich = tr("Immich doesn't have it as it is on this {device}", ["device": device],
+                             comment: "Why a photo stays on the device in Free Up Space's review: Immich has no copy matching the device's. {device} is iPhone or iPad.")
+        guard let asset = BackupLibrary.asset(photo.localID) else {
+            return tr("It is no longer on this {device}", ["device": device],
+                      comment: "Why a photo stays in Free Up Space's review: it was deleted from the device meanwhile. {device} is iPhone or iPad.")
         }
-        guard !candidate.parts.isEmpty else { return String(localized: "Immich doesn't have it as it is on this \(DeviceWords.model)") }
+        if let modified = asset.modificationDate, let known = photo.modified, modified.timeIntervalSince(known) > 1 {
+            return tr("It changed on this {device} since it was backed up", ["device": device],
+                      comment: "Why a photo stays on the device in Free Up Space's review: it was edited after its backup. {device} is iPhone or iPad.")
+        }
+        guard !candidate.parts.isEmpty else { return notInImmich }
         for part in candidate.parts {
             guard let check = checks[part.checksum], check.state == .present, let id = check.assetID ?? part.assetID else {
-                return String(localized: "Immich doesn't have it as it is on this \(DeviceWords.model)")
+                return notInImmich
             }
             let facts: BackupFreeUpFacts?
-            do { facts = try await server.freeUpFacts(id) } catch { return String(localized: "Immich couldn't be asked about it") }
-            guard let facts else { return String(localized: "Immich doesn't have it as it is on this \(DeviceWords.model)") }
-            if facts.ownerID != nil && facts.ownerID != userID { return String(localized: "It is in Immich under another account") }
-            if facts.trashed { return String(localized: "It is in Immich's trash") }
-            if facts.external { return String(localized: "It is in one of Immich's external libraries") }
-            if facts.checksum != part.checksum { return String(localized: "Immich holds other bytes than this \(DeviceWords.model)") }
-            if let size = facts.size, let local = part.size, size != local {
-                return String(localized: "Immich holds a file of another size")
+            do {
+                facts = try await server.freeUpFacts(id)
+            } catch {
+                return tr("Immich couldn't be asked about it",
+                          comment: "Why a photo stays on the device in Free Up Space's review: asking the Immich server about it failed.")
             }
-            guard (try? await server.originalReadable(id)) == true else { return String(localized: "Immich couldn't read its original") }
+            guard let facts else { return notInImmich }
+            if facts.ownerID != nil && facts.ownerID != userID {
+                return tr("It is in Immich under another account",
+                          comment: "Why a photo stays on the device in Free Up Space's review: Immich's copy belongs to another account.")
+            }
+            if facts.trashed {
+                return tr("It is in Immich's trash",
+                          comment: "Why a photo stays on the device in Free Up Space's review: Immich's copy is in its trash.")
+            }
+            if facts.external {
+                return tr("It is in one of Immich's external libraries",
+                          comment: "Why a photo stays on the device in Free Up Space's review: Immich's copy is in an external library, which Immich does not keep itself.")
+            }
+            if facts.checksum != part.checksum {
+                return tr("Immich holds other bytes than this {device}", ["device": device],
+                          comment: "Why a photo stays on the device in Free Up Space's review: Immich's file differs from the device's. {device} is iPhone or iPad.")
+            }
+            if let size = facts.size, let local = part.size, size != local {
+                return tr("Immich holds a file of another size",
+                          comment: "Why a photo stays on the device in Free Up Space's review: Immich's file is not the size of the device's.")
+            }
+            guard (try? await server.originalReadable(id)) == true else {
+                return tr("Immich couldn't read its original",
+                          comment: "Why a photo stays on the device in Free Up Space's review: the Immich server could not read its original file from its disk.")
+            }
             if part.borrowed && readBorrowed {
                 // Known by its iCloud identifier, not read: read now, as only the phone's own bytes may let it go.
                 let sink = BackupSink(file: nil)
                 do {
                     try await readFromLibrary(photo.localID, part.role, networkAllowed: downloads, into: sink)
                 } catch {
-                    return String(localized: "It couldn't be read on this \(DeviceWords.model) to compare with Immich")
+                    return tr("It couldn't be read on this {device} to compare with Immich", ["device": device],
+                              comment: "Why a photo stays on the device in Free Up Space's review: reading it on the device failed. {device} is iPhone or iPad.")
                 }
-                if sink.result.checksum != part.checksum { return String(localized: "On this \(DeviceWords.model) it is not what Immich holds") }
+                if sink.result.checksum != part.checksum {
+                    return tr("On this {device} it is not what Immich holds", ["device": device],
+                              comment: "Why a photo stays on the device in Free Up Space's review: the device's file differs from Immich's. {device} is iPhone or iPad.")
+                }
             }
         }
         return nil

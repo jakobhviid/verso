@@ -40,7 +40,9 @@ enum PlacesCities {
 
     /// A country's title: its name, or Unknown Country.
     static func title(country: String) -> String {
-        country.isEmpty ? String(localized: "Unknown Country") : country
+        country.isEmpty
+            ? tr("Unknown Country", comment: "The name of the group of places Immich knows no country for, as a card's name or a page's title in Places.")
+            : country
     }
 }
 
@@ -55,14 +57,15 @@ struct PlacesViewOptions: View {
     var body: some View {
         Menu {
             CardZoomControls(size: $cardSize, ladder: ladder, page: page)
-            Picker("Sort By", selection: $sortBy) {
+            Picker(tr("Sort By", comment: "The heading of the choice of order in a page's View Options menu."), selection: $sortBy) {
                 ForEach(PlacesSortBy.allCases) { order in
                     Text(order.title).tag(order)
                 }
             }
             .pickerStyle(.inline)
         } label: {
-            Label("View Options", systemImage: "line.3.horizontal.decrease")
+            Label(tr("View Options", comment: "The name of the menu in a page's bar with the page's sizes, sorting and filters; read by VoiceOver."),
+                  systemImage: "line.3.horizontal.decrease")
         }
     }
 }

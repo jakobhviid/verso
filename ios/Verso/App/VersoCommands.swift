@@ -41,25 +41,25 @@ struct VersoCommands: Commands {
 
     var body: some Commands {
         CommandGroup(replacing: .appSettings) {
-            Button("Settings…") { window?.chrome.accountShown = true }
+            Button(tr("Settings…", comment: "A command in the iPad's menu bar that opens the account's sheet, where Verso's settings are.")) { window?.chrome.accountShown = true }
                 .keyboardShortcut(",", modifiers: .command)
                 .disabled(window == nil || window?.presents == true || window?.viewer != nil)
         }
 
         CommandGroup(after: .newItem) {
             let canImport = window.map { ImportCoordinator.of($0.session.upload).canStart } ?? false
-            Button("New Album…") { window?.session.albumActions.newAlbum() }
+            Button(tr("New Album…", comment: "A command in the iPad's File menu that starts making a new album.")) { window?.session.albumActions.newAlbum() }
                 .keyboardShortcut("n", modifiers: [.command, .option])
                 .disabled(window == nil || window?.presents == true)
-            Button("Import from Photos…") { window?.chrome.choosingPhotos = true }
+            Button(tr("Import from Photos…", comment: "A command in the iPad's File menu that chooses photos from the device's Photos library to upload to Immich.")) { window?.chrome.choosingPhotos = true }
                 .disabled(!canImport || window?.presents == true)
-            Button("Import from Files…") { window?.chrome.choosingFiles = true }
+            Button(tr("Import from Files…", comment: "A command in the iPad's File menu that chooses files from the Files app to upload to Immich.")) { window?.chrome.choosingFiles = true }
                 .keyboardShortcut("i", modifiers: [.command, .shift])
                 .disabled(!canImport || window?.presents == true)
         }
 
         CommandGroup(after: .pasteboard) {
-            Button("Find") { window?.chrome.findInSearch() }
+            Button(tr("Find", comment: "A command in the iPad's Edit menu that opens Search to search the library.")) { window?.chrome.findInSearch() }
                 .keyboardShortcut("f", modifiers: .command)
                 .disabled(window == nil || window?.presents == true || window?.viewer != nil)
         }

@@ -108,9 +108,13 @@ struct CardZoomControls: View {
         let smaller = ladder.step(size, larger: false, width: page.width, regular: page.regular)
         let larger = ladder.step(size, larger: true, width: page.width, regular: page.regular)
         ControlGroup {
-            Button("Zoom Out", systemImage: "minus.magnifyingglass") { size = smaller }
+            Button(tr("Zoom Out",
+                      comment: "A button at the top of a card page's View Options menu that makes the cards smaller."),
+                   systemImage: "minus.magnifyingglass") { size = smaller }
                 .disabled(smaller == size)
-            Button("Zoom In", systemImage: "plus.magnifyingglass") { size = larger }
+            Button(tr("Zoom In",
+                      comment: "A button at the top of a card page's View Options menu that makes the cards larger."),
+                   systemImage: "plus.magnifyingglass") { size = larger }
             .disabled(larger == size)
         }
     }

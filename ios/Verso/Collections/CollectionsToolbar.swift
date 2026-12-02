@@ -28,18 +28,26 @@ private struct CollectionsToolbar: ViewModifier {
                 ToolbarItem(placement: .topBarTrailing) {
                     Menu {
                         Section {
-                            Button("New Album", systemImage: "rectangle.stack.badge.plus") {
+                            Button(tr("New Album",
+                                      comment: "The title of the sheet or question that makes a new album, and the button that opens it."),
+                                   systemImage: "rectangle.stack.badge.plus") {
                                 newName = ""
                                 naming = true
                             }
                         }
                         Section {
-                            Button("Import from Photos…", systemImage: "photo.on.rectangle") { chrome?.choosingPhotos = true }
-                            Button("Import from Files…", systemImage: "folder") { chrome?.choosingFiles = true }
+                            Button(tr("Import from Photos…",
+                                      comment: "A menu item under Collections' + that chooses photos from the device's Photos library to upload to Immich."),
+                                   systemImage: "photo.on.rectangle") { chrome?.choosingPhotos = true }
+                            Button(tr("Import from Files…",
+                                      comment: "A menu item under Collections' + that chooses files from the Files app to upload to Immich."),
+                                   systemImage: "folder") { chrome?.choosingFiles = true }
                         }
                         .disabled(!canImport)
                     } label: {
-                        Label("Add", systemImage: "plus")
+                        Label(tr("Add", context: "menu",
+                                 comment: "VoiceOver's name for the + menu in Collections' bar, which makes an album or imports photos."),
+                              systemImage: "plus")
                     }
                 }
                 ToolbarSpacer(.fixed, placement: .topBarTrailing)
@@ -50,13 +58,18 @@ private struct CollectionsToolbar: ViewModifier {
                 // capsule, wider than it is tall.
                 .sharedBackgroundVisibility(.hidden)
             }
-            .alert("New Album", isPresented: $naming) {
-                TextField("Title", text: $newName)
-                Button("Cancel", role: .cancel) {}
-                Button("Save", action: createAlbum)
+            .alert(tr("New Album",
+                      comment: "The title of the sheet or question that makes a new album, and the button that opens it."), isPresented: $naming) {
+                TextField(tr("Title", comment: "A text field for a new album's name."), text: $newName)
+                Button(tr("Cancel",
+                          comment: "A button that closes a sheet, dialog or question without doing anything."),
+                       role: .cancel) {}
+                Button(tr("Save", comment: "A button that keeps the changes made on the sheet or page it is on."),
+                       action: createAlbum)
                     .disabled(newName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
             } message: {
-                Text("Enter a name for this album.")
+                Text(tr("Enter a name for this album.",
+                        comment: "The message of the question that asks for a new album's name."))
             }
     }
 

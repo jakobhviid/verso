@@ -38,14 +38,14 @@ enum PlacesMapRange: String, CaseIterable, Identifiable {
     case all, past3Years, pastYear, past30Days, past7Days, past24Hours
     var id: Self { self }
 
-    var title: LocalizedStringResource {
+    var title: String {
         switch self {
-        case .all: "All Time"
-        case .past3Years: "Past 3 Years"
-        case .pastYear: "Past Year"
-        case .past30Days: "Past 30 Days"
-        case .past7Days: "Past 7 Days"
-        case .past24Hours: "Past 24 Hours"
+        case .all: tr("All Time", comment: "A date range in the map's filters: photos from any time.")
+        case .past3Years: tr("Past 3 Years", comment: "A date range in the map's filters: photos from the last three years.")
+        case .pastYear: tr("Past Year", comment: "A date range in the map's filters: photos from the last year.")
+        case .past30Days: tr("Past 30 Days", comment: "A date range in the map's filters: photos from the last 30 days.")
+        case .past7Days: tr("Past 7 Days", comment: "A date range in the map's filters: photos from the last 7 days.")
+        case .past24Hours: tr("Past 24 Hours", comment: "A date range in the map's filters: photos from the last 24 hours.")
         }
     }
 
@@ -106,7 +106,8 @@ struct PlacesMap: View {
         let pipeline = session.pipeline
         return Map(position: $position, selection: $chosenCluster) {
             ForEach(clusters) { cluster in
-                Annotation(String(localized: "\(cluster.assets.count) photos"),
+                Annotation(tr(one: "{count} photo", other: "{count} photos", count: cluster.assets.count,
+                              comment: "How many photos a pin on the map stands for, as 25 photos; read by VoiceOver."),
                            coordinate: CLLocationCoordinate2D(latitude: cluster.latitude, longitude: cluster.longitude)) {
                     PlacesMapPin(cluster: cluster, pipeline: pipeline) { select(cluster) }
                 }
@@ -131,15 +132,20 @@ struct PlacesMap: View {
         .overlay {
             if let error {
                 ContentUnavailableView {
-                    Label("Can't Load the Map", systemImage: "map")
+                    Label(tr("Can't Load the Map", comment: "The title shown over the map when its photos could not be read from the server; the reason is under it."),
+                          systemImage: "map")
                 } description: {
                     Text(error)
                 }
                 .background(.background)
             } else if loaded && markers.isEmpty {
-                ContentUnavailableView("No Photos on the Map", systemImage: "map",
-                                       description: Text(filters.isFiltered ? "No photos with a location match the filters."
-                                                                            : "Photos with a location appear here."))
+                ContentUnavailableView(tr("No Photos on the Map", comment: "The title shown over the map when no photo has a location to show."),
+                                       systemImage: "map",
+                                       description: Text(filters.isFiltered
+                                                         ? tr("No photos with a location match the filters.",
+                                                              comment: "The explanation under No Photos on the Map when the map's filters are on.")
+                                                         : tr("Photos with a location appear here.",
+                                                              comment: "The explanation under No Photos on the Map when no filters are on.")))
                     .background(.background.opacity(0.85))
             }
         }
@@ -190,9 +196,12 @@ struct PlacesMap: View {
         }
         let title: String
         if let first = ranked.first {
-            title = ranked.count == 1 ? first.key : String(localized: "\(first.key) and \(ranked.count - 1) More")
+            title = ranked.count == 1 ? first.key
+                : tr(one: "{place} and {count} More", other: "{place} and {count} More", count: ranked.count - 1,
+                     ["place": first.key],
+                     comment: "The title of the photos a pin on the map opens, when they were taken in several places. {place} is the place most were taken in, as Paris; {count} is how many other places.")
         } else {
-            title = String(localized: "Photos on the Map")
+            title = tr("Photos on the Map", comment: "The title of the photos a pin on the map opens, when none has a known city.")
         }
         open(filters.query(bbox: cluster.bbox), title)
     }
@@ -246,7 +255,8 @@ struct PlacesMapPin: View {
             }
             .allowsHitTesting(false)
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel(cluster.assets.count == 1 ? Text("1 photo") : Text("\(cluster.assets.count) photos"))
+            .accessibilityLabel(tr(one: "{count} photo", other: "{count} photos", count: cluster.assets.count,
+                                   comment: "How many photos a pin on the map stands for, as 25 photos; read by VoiceOver."))
             .accessibilityAddTraits(.isButton)
             .accessibilityAction(.default, select)
     }

@@ -48,26 +48,42 @@ struct ViewerKeys: UIViewRepresentable {
         override var keyCommands: [UIKeyCommand]? {
             guard let state, state.isOpen, !state.covered, let item = state.currentItem else { return [] }
             var commands = [
-                key(UIKeyCommand.inputLeftArrow, [], String(localized: "Previous Photo"), #selector(previousPhoto)),
-                key(UIKeyCommand.inputRightArrow, [], String(localized: "Next Photo"), #selector(nextPhoto)),
+                key(UIKeyCommand.inputLeftArrow, [],
+                    tr("Previous Photo", comment: "A key command in the photo viewer, listed when Command is held, that goes to the photo before."),
+                    #selector(previousPhoto)),
+                key(UIKeyCommand.inputRightArrow, [],
+                    tr("Next Photo", comment: "A key command in the photo viewer, listed when Command is held, that goes to the photo after."),
+                    #selector(nextPhoto)),
             ]
             if item.isVideo {
-                let title = state.video.isPlaying ? String(localized: "Pause") : String(localized: "Play")
+                let title = state.video.isPlaying
+                    ? tr("Pause", comment: "A key command or button that pauses the video playing.")
+                    : tr("Play", comment: "A key command or button that plays the video shown.")
                 commands.append(key(" ", [], title, #selector(playOrPause)))
             } else if item.livePhotoVideoID != nil {
-                commands.append(key(" ", [], String(localized: "Play Live Photo"), #selector(playOrPause)))
+                commands.append(key(" ", [],
+                                    tr("Play Live Photo", comment: "A key command in the photo viewer that plays the Live Photo shown. Keep Apple's name for a Live Photo."),
+                                    #selector(playOrPause)))
             }
             if state.canFavorite {
-                let title = item.isFavorite ? String(localized: "Unfavorite") : String(localized: "Favorite")
+                let title = item.isFavorite
+                    ? tr("Unfavorite", comment: "A button, menu item or key command that takes the photo shown out of Favorites.")
+                    : tr("Favorite", context: "verb", comment: "A button, menu item or key command that marks the chosen photos as favorites.")
                 commands.append(key(".", [], title, #selector(favorite)))
             }
-            let info = state.showsDetails ? String(localized: "Hide Info") : String(localized: "Show Info")
+            let info = state.showsDetails
+                ? tr("Hide Info", comment: "A key command in the photo viewer that hides the photo's details.")
+                : tr("Show Info", comment: "A key command in the photo viewer that shows the photo's details.")
             commands.append(key("i", .command, info, #selector(toggleInfo)))
             if state.canDelete {
-                let title = state.deletesPermanently ? String(localized: "Delete Permanently") : String(localized: "Delete")
+                let title = state.deletesPermanently
+                    ? tr("Delete Permanently", comment: "A button, menu item or key command that deletes the photo for good, without Recently Deleted; it asks first.")
+                    : tr("Delete", comment: "A button or menu item that deletes the chosen item or photos; it may ask first.")
                 commands.append(key(UIKeyCommand.inputDelete, .command, title, #selector(deletePhoto)))
             }
-            commands.append(key(UIKeyCommand.inputEscape, [], String(localized: "Close Photo"), #selector(close)))
+            commands.append(key(UIKeyCommand.inputEscape, [],
+                                tr("Close Photo", comment: "A key command in the photo viewer that closes it and goes back to the grid."),
+                                #selector(close)))
             return commands
         }
 

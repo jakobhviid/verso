@@ -22,12 +22,18 @@ enum TabBarChoice: String, CaseIterable, Identifiable, Hashable {
 
     var title: String {
         switch self {
-        case .albums: "Albums"
-        case .people: "People"
-        case .places: "Map"
-        case .memories: "Memories"
-        case .sharedLinks: "Shared Links"
-        case .archive: "Archive"
+        case .albums: tr("Albums",
+                comment: "Albums the page or group: the library's albums, as a tab, title or settings group.")
+        case .people: tr("People",
+                comment: "People the page or group: the people Immich recognised in the photos, as a tab, title or settings group.")
+        case .places: tr("Map",
+                comment: "The Map page: the photos on a map by where they were taken, as a tab, title or list item.")
+        case .memories: tr("Memories",
+                comment: "Memories the page or row: photos from this day in earlier years, as a tab, title or row.")
+        case .sharedLinks: tr("Shared Links",
+                comment: "The Shared Links page: the links to albums and photos shared with people outside Immich, as a tab, title or list item.")
+        case .archive: tr("Archive", context: "page",
+                comment: "The Archive page: the photos moved out of the timeline into Immich's archive, as a tab, title or list item.")
         }
     }
 
@@ -50,7 +56,8 @@ enum TabBarChoice: String, CaseIterable, Identifiable, Hashable {
         case .places: .places
         case .memories: .memories()
         case .sharedLinks: .sharedLinks
-        case .archive: .photos(.archive, title: String(localized: "Archive"))
+        case .archive: .photos(.archive, title: tr("Archive", context: "page",
+                                                  comment: "The Archive page: the photos moved out of the timeline into Immich's archive, as a tab, title or list item."))
         }
     }
 

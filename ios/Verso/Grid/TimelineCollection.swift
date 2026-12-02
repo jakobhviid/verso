@@ -417,7 +417,9 @@ private final class TimelineCollectionView: UICollectionView {
         if let delete = keys.delete {
             commands.append(command(UIKeyCommand.inputDelete, .command, delete.title, #selector(deleteSelection)))
         }
-        commands.append(command(UIKeyCommand.inputEscape, [], String(localized: "Cancel"), #selector(cancelSelecting)))
+        commands.append(command(UIKeyCommand.inputEscape, [], tr("Cancel",
+                                                                 comment: "A button in a page's bar that stops choosing photos, letting go of those chosen."),
+                                #selector(cancelSelecting)))
         return commands
     }
 

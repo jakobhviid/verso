@@ -62,17 +62,23 @@ struct AccountButton: View {
         }
         // A toolbar item's badge, drawn by the system where the button is in a toolbar.
         .badge(services.unreadNotificationCount)
-        .accessibilityLabel("Account")
+        .accessibilityLabel(tr("Account", comment: "The VoiceOver label of the account's button, the profile picture at the top of a page that opens the account's sheet."))
         .accessibilityValue(accessibilityValue)
     }
 
     /// The account's name, and how many notifications are unread, or kept, when any are.
-    private var accessibilityValue: Text {
-        let name = Text(verbatim: services.user.map { $0.name.isEmpty ? $0.email : $0.name } ?? "")
+    private var accessibilityValue: String {
+        let name = services.user.map { $0.name.isEmpty ? $0.email : $0.name } ?? ""
         let unread = services.unreadNotificationCount
         let kept = services.notificationCount
-        if unread > 0 { return Text("\(name), ^[\(unread) unread notification](inflect: true)") }
-        return kept == 0 ? name : Text("\(name), ^[\(kept) notification](inflect: true)")
+        if unread > 0 {
+            return tr(one: "{name}, {count} unread notification", other: "{name}, {count} unread notifications",
+                      count: unread, ["name": name],
+                      comment: "The VoiceOver value of the account's button. {name} is the account's name or email, as Jane Doe; {count} is how many of its notifications are unread.")
+        }
+        return kept == 0 ? name : tr(one: "{name}, {count} notification", other: "{name}, {count} notifications",
+                                     count: kept, ["name": name],
+                                     comment: "The VoiceOver value of the account's button. {name} is the account's name or email, as Jane Doe; {count} is how many notifications the account's sheet holds, all read.")
     }
 }
 

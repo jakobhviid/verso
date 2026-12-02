@@ -19,12 +19,15 @@ struct CollectionsFoldersPage: View {
             if let tree {
                 CollectionsFolderCards(session: session, nodes: tree.roots, folder: nil, refresh: { await load() })
             } else if let error {
-                ContentUnavailableView("Folders Unavailable", systemImage: "folder", description: Text(error))
+                ContentUnavailableView(tr("Folders Unavailable",
+                                          comment: "The title of the Folders page when the server's folders could not be read; the error is shown under it."),
+                                       systemImage: "folder", description: Text(error))
             } else {
                 ProgressView()
             }
         }
-        .navigationTitle("Folders")
+        .navigationTitle(tr("Folders",
+                            comment: "The Folders page and heading: the library's photos by the folders they were uploaded from."))
         .navigationSubtitle(tree?.start ?? "")
         .cardPageTop()
         .task(id: session.services.reconnections) { await load() }
@@ -74,7 +77,10 @@ struct CollectionsFolderCards: View {
                     .cardOpens { pushRoute(Self.route(node)) })
             },
             footer: nodes.isEmpty && own == nil
-                ? AnyView(ContentUnavailableView("No Folders", systemImage: "folder").frame(maxWidth: .infinity).padding(.top, 48)) : nil,
+                ? AnyView(ContentUnavailableView(tr("No Folders",
+                                                    comment: "Shown on the Folders page, or a folder's page, when it holds no folders."),
+                                                 systemImage: "folder")
+                    .frame(maxWidth: .infinity).padding(.top, 48)) : nil,
             ladder: Self.ladder, size: $cardSize, regular: horizontalSizeClass == .regular,
             contentKey: nodes.map(\.id), top: 16, refresh: refresh)
         .cardPageWidth($page, regular: horizontalSizeClass == .regular)
@@ -90,11 +96,14 @@ struct CollectionsFolderCards: View {
                     })) {
                         ForEach(FolderOrder.allCases) { Text($0.title).tag($0) }
                     } label: {
-                        Label("Sort By", systemImage: "arrow.up.arrow.down")
+                        Label(tr("Sort By",
+                                 comment: "The heading of the choice of order in a page's View Options menu."), systemImage: "arrow.up.arrow.down")
                     }
                     .pickerStyle(.menu)
                 } label: {
-                    Label("View Options", systemImage: "line.3.horizontal.decrease")
+                    Label(tr("View Options",
+                             comment: "The name of the menu in a page's bar with the page's sizes, sorting and filters; read by VoiceOver."),
+                          systemImage: "line.3.horizontal.decrease")
                 }
             }
         }
@@ -127,7 +136,8 @@ struct CollectionsFolderCard: View {
         let coverFrom = ownPhotos ? [node.id] : node.coverFrom
         let items = node.hasPhotos ? previews.contents(of: node.id).map { Int($0.count) } : nil
         let facts = ExploreFolderNode.facts(subfolders: ownPhotos ? 0 : node.children?.count ?? 0, items: items)
-        let title = ownPhotos ? String(localized: "Photos in This Folder") : node.name
+        let title = ownPhotos ? tr("Photos in This Folder",
+                                        comment: "The first card on a folder's page, which opens the photos in the folder itself, not in its subfolders.") : node.name
         let holdsFolders = !ownPhotos && node.children != nil
         photos(previews.photos(from: coverFrom))
             .aspectRatio(1.3, contentMode: .fit)
@@ -146,7 +156,9 @@ struct CollectionsFolderCard: View {
             .contentShape(.rect(cornerRadius: 12, style: .continuous))
             .contextMenu {
                 if covers.cover(of: node.id) != nil {
-                    Button("Use Automatic Cover", systemImage: "photo.on.rectangle") { covers.useAutomatic(for: node.id) }
+                    Button(tr("Use Automatic Cover",
+                              comment: "A menu item on a folder's card that drops the cover chosen for it, so its newest photos show again."),
+                           systemImage: "photo.on.rectangle") { covers.useAutomatic(for: node.id) }
                 }
             }
             .accessibilityElement(children: .ignore)
@@ -208,7 +220,8 @@ struct SearchFolderCards: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            Text("Folders")
+            Text(tr("Folders",
+                    comment: "The Folders page and heading: the library's photos by the folders they were uploaded from."))
                 .font(.title3.bold())
                 .accessibilityAddTraits(.isHeader)
                 .padding(.horizontal, 16)

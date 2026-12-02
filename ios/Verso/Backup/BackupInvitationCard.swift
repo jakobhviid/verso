@@ -15,16 +15,16 @@ struct BackupInvitationCard: View {
                 .foregroundStyle(.tint)
                 .accessibilityHidden(true)
             VStack(alignment: .leading, spacing: 4) {
-                Text("Back Up This \(DeviceWords.model)")
+                Text(tr("Back Up This {device}", ["device": DeviceWords.model], comment: "The title of the card in the Library that invites to set up backing up. {device} is iPhone or iPad, the device Verso runs on."))
                     .font(.headline)
-                Text("Send your photos and videos to Immich. Nothing goes until you have seen what is already there.")
+                Text(tr("Send your photos and videos to Immich. Nothing goes until you have seen what is already there.", comment: "The line under Back Up This iPhone on the card in the Library that invites to set up backing up."))
                     .font(.subheadline)
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
                 HStack(spacing: 10) {
-                    Button("Not Now") { center.dismissInvitation() }
+                    Button(tr("Not Now", comment: "A button on a card in the Library (backing up's invitation, Free Up Space) that puts the card aside.")) { center.dismissInvitation() }
                         .buttonStyle(.glass)
-                    Button("Set Up") { center.showPage() }
+                    Button(tr("Set Up", context: "button", comment: "A button on the card in the Library that invites to set up backing up; it opens the Backup page.")) { center.showPage() }
                         .buttonStyle(.glassProminent)
                 }
                 .padding(.top, 6)

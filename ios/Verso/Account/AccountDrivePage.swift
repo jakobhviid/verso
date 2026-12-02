@@ -21,32 +21,35 @@ struct AccountDrivePage: View {
     var body: some View {
         Form {
             Section {
-                Toggle("Verso Drive", isOn: Binding(get: { drive.isOn }, set: { on in switchTo(on) }))
+                Toggle(tr("Verso Drive", comment: "Verso Drive's name, as a row, switch or page title: the library as folders in the Files app. Keep the name."),
+                       isOn: Binding(get: { drive.isOn }, set: { on in switchTo(on) }))
                     .disabled(drive.busy)
             } footer: {
-                Text("Your library as folders in the Files app and in every app that opens files. Photos download only when you open them, and what you copy into Upload is added to your library.")
+                Text(tr("Your library as folders in the Files app and in every app that opens files. Photos download only when you open them, and what you copy into Upload is added to your library.",
+                         comment: "The footer under Verso Drive's switch: what the drive is. Upload is the name of the drive's folder for uploads, which stays in English."))
             }
             if drive.isOn {
-                Section("Status") {
-                    LabeledContent("Server", value: serverLine)
-                    if let version = drive.status?.version { LabeledContent("Immich", value: version) }
+                Section(tr("Status", comment: "A group's title on the Verso Drive page, over the server it is connected to and Immich's version.")) {
+                    LabeledContent(tr("Server", comment: "A row on the Verso Drive page, beside whether the drive reaches the Immich server."), value: serverLine)
+                    if let version = drive.status?.version { LabeledContent(String("Immich"), value: version) }
                     if drive.locationSwitchedOff {
                         // Files names the location after the app, and shows its contents only once turned on.
-                        Label("Turn it on in the Files app: under Browse, tap \(locationName), then Turn On.",
+                        Label(tr("Turn it on in the Files app: under Browse, tap {location}, then Turn On.", ["location": locationName],
+                                 comment: "On the Verso Drive page while the Files app has not turned the drive's location on. Browse and Turn On are the Files app's own words. {location} is the app's name, as Verso."),
                               systemImage: "exclamationmark.circle")
                             .foregroundStyle(.secondary)
                     } else {
-                        Button("Show in Files") { Task { await drive.showInFiles() } }
+                        Button(tr("Show in Files", comment: "A button on the Verso Drive page that opens the drive in the Files app.")) { Task { await drive.showInFiles() } }
                     }
                 }
                 if let panes {
-                    Section("Folders") {
+                    Section(tr("Folders", comment: "A group's title on the Verso Drive page, over the switches for each of the drive's folders and their date folders.")) {
                         ForEach(panes.sections, id: \.name) { section in
                             row(section.shown, title: section.name)
                             if let dateFolders = section.dateFolders { row(dateFolders) }
                         }
                     }
-                    Section("Names and Uploads") {
+                    Section(tr("Names and Uploads", comment: "A group's title on the Verso Drive page, over how album folders and files are named and what a folder copied into Upload becomes.")) {
                         row(panes.albumLayout)
                         row(panes.fileNaming)
                         row(panes.uploadFolders)
@@ -61,10 +64,12 @@ struct AccountDrivePage: View {
                 }
             }
         }
-        .navigationTitle("Verso Drive")
+        .navigationTitle(tr("Verso Drive", comment: "Verso Drive's name, as a row, switch or page title: the library as folders in the Files app. Keep the name."))
         .navigationBarTitleDisplayMode(.inline)
-        .confirmationDialog("Turn Off Verso Drive?", isPresented: $confirmingOff, titleVisibility: .visible) {
-            Button("Turn Off", role: .destructive) {
+        .confirmationDialog(tr("Turn Off Verso Drive?", comment: "The title of the question asked before switching Verso Drive off while files in its Upload folder have not reached Immich."),
+                            isPresented: $confirmingOff, titleVisibility: .visible) {
+            Button(tr("Turn Off", comment: "The button in the question before switching Verso Drive off that switches it off, losing the files waiting in Upload."),
+                   role: .destructive) {
                 Task { await drive.setOn(false) }
             }
         } message: {
@@ -89,15 +94,22 @@ struct AccountDrivePage: View {
     static func waitingMessage(_ files: Int) -> String {
         switch files {
         case 0: ""
-        case 1: String(localized: "A file in Verso Drive's Upload folder has not reached Immich yet, and goes with the drive.")
-        default: String(localized: "\(files) files in Verso Drive's Upload folder have not reached Immich yet, and go with the drive.")
+        default:
+            tr(one: "{count} file in Verso Drive's Upload folder has not reached Immich yet, and goes with the drive.",
+               other: "{count} files in Verso Drive's Upload folder have not reached Immich yet, and go with the drive.",
+               count: files,
+               comment: "The message of the question asked before signing out or switching Verso Drive off while files wait in its Upload folder. {count} is how many. Upload is the folder's name, which stays in English.")
         }
     }
 
     private var serverLine: String {
         let host = services.client.serverURL.host() ?? ""
         guard let status = drive.status else { return host }
-        return status.online ? String(localized: "Connected to \(host)") : (status.problem ?? String(localized: "\(host) is not reachable"))
+        return status.online
+            ? tr("Connected to {server}", ["server": host],
+                 comment: "Beside Server on the Verso Drive page, when the drive reaches the server. {server} is the server's host name, as photos.example.org.")
+            : (status.problem ?? tr("{server} is not reachable", ["server": host],
+                                     comment: "Beside Server on the Verso Drive page, when the drive cannot reach the server. {server} is the server's host name, as photos.example.org."))
     }
 
     /// Switching on goes at once; switching off asks first while files wait in Upload.
@@ -120,11 +132,13 @@ struct AccountDrivePage: View {
     private func row(_ preference: Preference, title: String? = nil) -> some View {
         switch preference.kind {
         case .toggle:
-            Toggle(title ?? preference.title, isOn: Binding(get: { preference.value == "true" },
+            // The core's settings' descriptions and choices' labels are marked where it writes them (settings.rs); a
+            // section's folder name (`title`) stays as the drive shows it.
+            Toggle(title ?? tr(preference.title, comment: "A setting of Verso Drive, from the core's table."), isOn: Binding(get: { preference.value == "true" },
                                                            set: { on in change(preference, to: on ? "true" : "false") }))
         case .choice(let options):
-            Picker(title ?? preference.title, selection: Binding(get: { preference.value }, set: { change(preference, to: $0) })) {
-                ForEach(options, id: \.value) { option in Text(option.label).tag(option.value) }
+            Picker(title ?? tr(preference.title, comment: "A setting of Verso Drive, from the core's table."), selection: Binding(get: { preference.value }, set: { change(preference, to: $0) })) {
+                ForEach(options, id: \.value) { option in Text(tr(option.label, comment: "A choice of a setting of Verso Drive, from the core's table.")).tag(option.value) }
             }
         }
     }

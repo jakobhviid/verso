@@ -29,7 +29,7 @@ struct ViewerPictureEditor: View {
             content
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
                 .background(Color.black)
-                .navigationTitle("Edit")
+                .navigationTitle(tr("Edit", comment: "A button or menu item that starts editing the item it is on."))
                 .navigationBarTitleDisplayMode(.inline)
                 .toolbar { toolbarContent }
         }
@@ -47,7 +47,8 @@ struct ViewerPictureEditor: View {
                 .disabled(saving)
         } else if let loadError {
             ContentUnavailableView {
-                Label("Can't Edit This Photo", systemImage: "exclamationmark.triangle")
+                Label(tr("Can't Edit This Photo", comment: "The title shown on the sheet that turns and crops a photo when the photo could not be read; the reason is under it."),
+                      systemImage: "exclamationmark.triangle")
             } description: {
                 Text(loadError)
             }
@@ -59,7 +60,8 @@ struct ViewerPictureEditor: View {
     @ToolbarContentBuilder
     private var toolbarContent: some ToolbarContent {
         ToolbarItem(placement: .cancellationAction) {
-            Button("Cancel", systemImage: "xmark", role: .cancel) { dismiss() }
+            Button(tr("Cancel", comment: "A button that closes a sheet, dialog or question without doing anything."),
+                   systemImage: "xmark", role: .cancel) { dismiss() }
                 .disabled(saving)
                 .accessibilityIdentifier("Cancel Edit")
         }
@@ -67,23 +69,26 @@ struct ViewerPictureEditor: View {
             if saving {
                 ProgressView()
             } else {
-                Button("Done", systemImage: "checkmark", role: .confirm) { save() }
+                Button(tr("Done", comment: "A button that closes a sheet or ends editing, keeping what was done."),
+                       systemImage: "checkmark", role: .confirm) { save() }
                     .disabled(image == nil)
                     .accessibilityIdentifier("Done Editing")
             }
         }
         ToolbarItem(placement: .bottomBar) {
-            Button("Rotate Left", systemImage: "rotate.left") { turn(-1) }
+            Button(tr("Rotate Left", comment: "A button on the sheet that edits a photo that turns it a quarter turn to the left; read by VoiceOver."),
+                   systemImage: "rotate.left") { turn(-1) }
                 .disabled(image == nil || saving)
         }
         ToolbarSpacer(.flexible, placement: .bottomBar)
         ToolbarItem(placement: .bottomBar) {
-            Button("Reset") { reset() }
+            Button(tr("Reset", comment: "A button on the sheet that edits a photo that takes away its crop and turns, back to the whole photo.")) { reset() }
                 .disabled(!canReset || saving)
         }
         ToolbarSpacer(.flexible, placement: .bottomBar)
         ToolbarItem(placement: .bottomBar) {
-            Button("Rotate Right", systemImage: "rotate.right") { turn(1) }
+            Button(tr("Rotate Right", comment: "A button on the sheet that edits a photo that turns it a quarter turn to the right; read by VoiceOver."),
+                   systemImage: "rotate.right") { turn(1) }
                 .disabled(image == nil || saving)
         }
     }
@@ -103,7 +108,10 @@ struct ViewerPictureEditor: View {
                 crop = MetadataEditList.crop(in: loaded, width: dimensions.width, height: dimensions.height)
             }
             guard let picture = await session.pipeline.thumbnail(asset.id, size: .preview, edited: false) else {
-                if !Task.isCancelled { loadError = String(localized: "The photo as it was taken couldn't be loaded.") }
+                if !Task.isCancelled {
+                    loadError = tr("The photo as it was taken couldn't be loaded.",
+                                   comment: "The reason under Can't Edit This Photo: the unedited photo could not be read from the server.")
+                }
                 return
             }
             image = picture
@@ -298,7 +306,7 @@ private struct ViewerCropCanvas: View {
                     .scaleEffect(x: turn.mirrored ? -1 : 1, y: 1)
                     .rotationEffect(.degrees(Double(90 * turn.quarterTurns)))
                     .frame(width: shown.width, height: shown.height)
-                    .accessibilityLabel(Text("Photo"))
+                    .accessibilityLabel(tr("Photo", comment: "VoiceOver's name for the photo being cropped on the sheet that edits it."))
                 cropFrame(in: shown)
             }
             .frame(width: shown.width, height: shown.height)
@@ -331,7 +339,7 @@ private struct ViewerCropCanvas: View {
         }
         .frame(width: size.width, height: size.height, alignment: .topLeading)
         .accessibilityElement()
-        .accessibilityLabel(Text("Crop"))
+        .accessibilityLabel(tr("Crop", comment: "A noun: VoiceOver's name for the frame over the photo, on the sheet that edits it, whose corners and edges crop it."))
     }
 
     /// Photos' corners: short thick lines along each corner's two sides.

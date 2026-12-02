@@ -27,7 +27,8 @@ struct BackupActivityWidget: Widget {
                 }
                 DynamicIslandExpandedRegion(.trailing) {
                     if state.total > 0, state.stage != .done {
-                        Text("\(state.done.formatted()) of \(state.total.formatted())")
+                        Text(tr("{done} of {total}", ["done": state.done.formatted(), "total": state.total.formatted()],
+                                comment: "How far backing up has come, in the Dynamic Island's expanded view. {done} is how many items are done, {total} how many there are, as 1,205 and 3,523."))
                             .font(.caption.monospacedDigit())
                             .foregroundStyle(.secondary)
                     }
@@ -45,7 +46,7 @@ struct BackupActivityWidget: Widget {
                 if state.stage == .done {
                     Image(systemName: "checkmark").foregroundStyle(.green)
                 } else if state.total > 0 {
-                    Text("\(state.done)/\(state.total)")
+                    Text(verbatim: "\(state.done.formatted())/\(state.total.formatted())")
                         .font(.caption2.monospacedDigit())
                 }
             } minimal: {

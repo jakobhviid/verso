@@ -10,10 +10,15 @@ struct PhotoGrid: View {
     let feed: PhotoFeed
     let model: PickerModel
     let thumbnails: PickerThumbnails
-    let emptyText: LocalizedStringResource
+    let emptyText: String
     @Environment(\.displayScale) private var displayScale
 
     private static let spacing: CGFloat = 2
+
+    /// What a grid of the library, of Recents or of an album shows with no photos in it.
+    static var noPhotos: String {
+        tr("No Photos", comment: "Shown in Verso's Messages app in place of photos when the library or an album has none.")
+    }
 
     var body: some View {
         GeometryReader { geometry in
@@ -35,7 +40,7 @@ struct PhotoGrid: View {
         }
         .overlay {
             if feed.photos.isEmpty, feed.reachedEnd, feed.problem == nil {
-                ContentUnavailableView(String(localized: emptyText), systemImage: "photo.on.rectangle")
+                ContentUnavailableView(emptyText, systemImage: "photo.on.rectangle")
             }
         }
     }
@@ -50,7 +55,7 @@ struct PhotoGrid: View {
                     .font(.footnote)
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
-                Button("Try Again") { Task { await feed.loadMore() } }
+                Button(tr("Try Again", comment: "A button that tries again what just failed.")) { Task { await feed.loadMore() } }
             }
         }
         .padding(.horizontal, 16)
@@ -105,7 +110,7 @@ private struct PhotoTile: View {
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(Text("Photo"))
+        .accessibilityLabel(tr("Photo", comment: "The VoiceOver label of a photo's tile in Verso's Messages app; a tap puts it into the message field."))
         .accessibilityIdentifier("picker.photo")
         .task(id: photo.id) { await load() }
     }
@@ -163,12 +168,15 @@ struct AlbumsGrid: View {
         .overlay {
             if let problem = library.albumsProblem {
                 ContentUnavailableView {
-                    Label("Can't Show the Albums", systemImage: "exclamationmark.triangle")
+                    Label(tr("Can't Show the Albums",
+                             comment: "The title in Verso's Messages app when the library's albums could not be read; the reason is under it."),
+                          systemImage: "exclamationmark.triangle")
                 } description: {
                     Text(problem)
                 }
             } else if library.albums?.isEmpty == true {
-                ContentUnavailableView("No Albums", systemImage: "rectangle.stack")
+                ContentUnavailableView(tr("No Albums", comment: "Shown in Verso's Messages app in place of albums when the library has none."),
+                                       systemImage: "rectangle.stack")
             } else if library.albums == nil {
                 ProgressView()
             }

@@ -11,48 +11,90 @@ let collectionsLayoutKey = "sidebarLayout"
 
 extension SidebarGroup {
     /// The section's name, the Mac sidebar's own.
-    var collectionsTitle: LocalizedStringResource {
+    var collectionsTitle: String {
         switch self {
-        case .photos: "Photos"
-        case .explore: "Explore"
-        case .collections: "Collections"
-        case .sharing: "Sharing"
-        case .utilities: "Utilities"
-        case .myAlbums: "My Albums"
-        case .sharedAlbums: "Shared Albums"
+        case .photos:
+            tr("Photos",
+               comment: "Photos the page: the library's photos and videos by date, as a tab, title or settings group.")
+        case .explore:
+            tr("Explore",
+               comment: "A section of Collections and of the Mac's sidebar: Map, Places, People, Memories and Tags.")
+        case .collections:
+            tr("Collections",
+               comment: "A section of Collections and of the Mac's sidebar: Albums, Folders and Shared Links.")
+        case .sharing:
+            tr("Sharing", comment: "A section of Collections and of the Mac's sidebar: shared links and partners.")
+        case .utilities:
+            tr("Utilities",
+               comment: "A section of Collections and of the Mac's sidebar: Duplicates, Archive, Recently Deleted.")
+        case .myAlbums:
+            tr("My Albums", comment: "A section of the Mac's sidebar and the Albums page: the account's own albums.")
+        case .sharedAlbums:
+            tr("Shared Albums",
+               comment: "A section of the Mac's sidebar and the Albums page: albums others share with the account.")
         }
     }
 }
 
 extension SidebarSection {
     /// A built-in section's name, or the name given to a section of one's own.
-    var collectionsLabel: Text {
-        if let group = SidebarGroup(rawValue: id) { Text(group.collectionsTitle) } else { Text(verbatim: name ?? "") }
+    var collectionsName: String {
+        SidebarGroup(rawValue: id)?.collectionsTitle ?? name ?? ""
     }
+
+    var collectionsLabel: Text { Text(collectionsName) }
 }
 
 extension SidebarLink {
-    var collectionsTitle: LocalizedStringResource {
+    var collectionsTitle: String {
         switch self {
-        case .search: "Search"
-        case .library: "Library"
-        case .favorites: "Favorites"
-        case .videos: "Videos"
-        case .map: "Map"
-        case .places: "Places"
-        case .memories: "Memories"
-        case .tags: "Tags"
-        case .folders: "Folders"
-        case .albums: "Albums"
-        case .people: "People"
-        case .sharedLinks: "Shared Links"
-        case .partners: "Partner Sharing"
-        case .duplicates: "Duplicates"
-        case .largeFiles: "Large Files"
-        case .geolocation: "Assign Location"
-        case .archive: "Archive"
-        case .trash: "Recently Deleted"
-        case .locked: "Locked Folder"
+        case .search:
+            tr("Search", comment: "The Search tab, or a search field's name, where the library is searched.")
+        case .library:
+            tr("Library", comment: "Library the page: every photo and video of the account, as a tab or title.")
+        case .favorites:
+            tr("Favorites", comment: "Favorites the page: the photos marked as favorites, as a tab or title.")
+        case .videos:
+            tr("Videos", comment: "A page, row or filter with the library's videos alone.")
+        case .map:
+            tr("Map",
+               comment: "The Map page: the photos on a map by where they were taken, as a tab, title or list item.")
+        case .places:
+            tr("Places",
+               comment: "Places the page or group: the photos by where they were taken, as a tab, title or settings group.")
+        case .memories:
+            tr("Memories",
+               comment: "Memories the page or row: photos from this day in earlier years, as a tab, title or row.")
+        case .tags:
+            tr("Tags", comment: "A page or row with the tags given to photos in Immich.")
+        case .folders:
+            tr("Folders", comment: "A page or row with the photos by the folders they were uploaded from.")
+        case .albums:
+            tr("Albums", comment: "Albums the page or group: the library's albums, as a tab, title or settings group.")
+        case .people:
+            tr("People",
+               comment: "People the page or group: the people Immich recognised in the photos, as a tab, title or settings group.")
+        case .sharedLinks:
+            tr("Shared Links",
+               comment: "The Shared Links page: the links to albums and photos shared with people outside Immich, as a tab, title or list item.")
+        case .partners:
+            tr("Partner Sharing",
+               comment: "A row and the Mac sidebar's item for the partners who share all their photos with the account.")
+        case .duplicates:
+            tr("Duplicates",
+               comment: "A page or row with the groups of photos Immich found to be alike, to keep one of each.")
+        case .largeFiles:
+            tr("Large Files", comment: "A page or row with the library's largest photos and videos, largest first.")
+        case .geolocation:
+            tr("Assign Location", comment: "The Mac sidebar's page that places photos without a location on a map.")
+        case .archive:
+            tr("Archive", context: "page",
+               comment: "The Archive page: the photos moved out of the timeline into Immich's archive, as a tab, title or list item.")
+        case .trash:
+            tr("Recently Deleted",
+               comment: "A page or row with the deleted photos, which the server keeps for a while before they are gone.")
+        case .locked:
+            tr("Locked Folder", comment: "A page or row with Immich's Locked Folder: photos kept apart behind a PIN.")
         }
     }
 
@@ -103,9 +145,9 @@ extension SidebarLink {
         case .folders: .collections(.folders)
         case .duplicates: .collections(.duplicates)
         case .locked: .collections(.lockedFolder)
-        case .archive: .photos(.archive, title: String(localized: collectionsTitle))
-        case .trash: .photos(.trash, title: String(localized: collectionsTitle))
-        case .largeFiles: .photos(.largeFiles, title: String(localized: collectionsTitle))
+        case .archive: .photos(.archive, title: collectionsTitle)
+        case .trash: .photos(.trash, title: collectionsTitle)
+        case .largeFiles: .photos(.largeFiles, title: collectionsTitle)
         case .search, .library, .favorites, .videos, .geolocation, .partners: nil
         }
     }

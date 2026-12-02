@@ -31,7 +31,9 @@ struct AlbumActivitySheet: View {
                     row(activity)
                         .swipeActions {
                             if activity.user.id == userID || album.isOwner(userID) {
-                                Button("Delete", systemImage: "trash", role: .destructive) {
+                                Button(tr("Delete",
+                                          comment: "A button or menu item that deletes the chosen item or photos; it may ask first."), systemImage: "trash",
+                                       role: .destructive) {
                                     change { try await session.client.deleteAlbumActivity(activity.id) }
                                 }
                             }
@@ -42,22 +44,29 @@ struct AlbumActivitySheet: View {
             .defaultScrollAnchor(.bottom)
             .overlay {
                 if loaded && activities.isEmpty {
-                    ContentUnavailableView("No Comments Yet", systemImage: "bubble.left.and.bubble.right",
-                                           description: Text("Comments and likes on this album and its photos appear here."))
+                    ContentUnavailableView(tr("No Comments Yet",
+                                              comment: "The title of a shared album's comments and likes when it has none."),
+                                           systemImage: "bubble.left.and.bubble.right",
+                                           description: Text(tr("Comments and likes on this album and its photos appear here.",
+                                                                comment: "The message of a shared album's comments and likes when it has none.")))
                 } else if !loaded && error == nil {
                     ProgressView()
                 }
             }
             .safeAreaInset(edge: .bottom) { composer }
-            .navigationTitle("Comments and Likes")
+            .navigationTitle(tr("Comments and Likes",
+                                comment: "The title of the sheet with a shared album's comments and likes, and the switch that allows them."))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Done", role: .close) { dismiss() }
+                    Button(tr("Done",
+                              comment: "A button that closes a sheet or ends editing, keeping what was done."), role: .close) { dismiss() }
                 }
             }
-            .alert("Comments and Likes", isPresented: errorShown) {
-                Button("OK") { error = nil }
+            .alert(tr("Comments and Likes",
+                      comment: "The title of an alert that shows what went wrong reading or changing a shared album's comments and likes."),
+                   isPresented: errorShown) {
+                Button(tr("OK", comment: "A button that closes a message after it has been read.")) { error = nil }
             } message: {
                 Text(error ?? "")
             }
@@ -84,7 +93,12 @@ struct AlbumActivitySheet: View {
                     Text(verbatim: text)
                         .font(.body)
                 } else {
-                    Label(activity.assetId == nil ? "Liked the album" : "Liked a photo", systemImage: "heart.fill")
+                    Label(activity.assetId == nil
+                          ? tr("Liked the album",
+                               comment: "In a shared album's comments and likes, under a person's name: they liked the album.")
+                          : tr("Liked a photo",
+                               comment: "In a shared album's comments and likes, under a person's name: they liked one of its photos."),
+                          systemImage: "heart.fill")
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
                 }
@@ -104,7 +118,11 @@ struct AlbumActivitySheet: View {
     private var composer: some View {
         HStack(alignment: .bottom, spacing: 10) {
             let liked = ownLike != nil
-            Button(liked ? "Unlike" : "Like", systemImage: liked ? "heart.fill" : "heart") {
+            Button(liked
+                   ? tr("Unlike",
+                        comment: "The heart beside the comment field of a shared album, once liked: takes the like of the album back.")
+                   : tr("Like", comment: "The heart beside the comment field of a shared album: likes the album."),
+                   systemImage: liked ? "heart.fill" : "heart") {
                 let like = ownLike
                 change {
                     if let like {
@@ -119,10 +137,14 @@ struct AlbumActivitySheet: View {
             .foregroundStyle(liked ? AnyShapeStyle(.red) : AnyShapeStyle(.tint))
             .frame(minHeight: 40)
             HStack(alignment: .bottom, spacing: 6) {
-                TextField("Add a Comment", text: $comment, axis: .vertical)
+                TextField(tr("Add a Comment",
+                             comment: "The placeholder of the field at the foot of a shared album's comments and likes."),
+                          text: $comment, axis: .vertical)
                     .lineLimit(1...5)
                     .padding(.vertical, 9)
-                Button("Post", systemImage: "arrow.up.circle.fill") { post() }
+                Button(tr("Post",
+                          comment: "The button beside the comment field of a shared album that adds the comment typed."),
+                       systemImage: "arrow.up.circle.fill") { post() }
                     .labelStyle(.iconOnly)
                     .font(.title2)
                     .disabled(comment.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)

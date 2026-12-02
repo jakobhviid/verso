@@ -72,7 +72,9 @@ struct PersonFaceTile: View {
     }
 
     private var name: some View {
-        Text(person.name.isEmpty ? "Add Name" : person.name)
+        Text(person.name.isEmpty
+             ? tr("Add Name", comment: "Shown dimmed on the face of a person with no name on People, in place of the name; a long press offers to add one.")
+             : person.name)
             .font(large ? .headline : .subheadline.weight(.semibold))
             .foregroundStyle(.white.opacity(person.name.isEmpty ? 0.6 : 1))
             .lineLimit(1)
@@ -100,8 +102,13 @@ struct PersonFaceTile: View {
 
     private var accessibilityMarks: String {
         var marks: [String] = []
-        if person.isFavorite == true { marks.append(String(localized: "Favorite")) }
-        if person.isHidden { marks.append(String(localized: "Hidden")) }
+        if person.isFavorite == true {
+            marks.append(tr("Favorite", context: "state",
+                            comment: "Says that a person or photo is a favorite: VoiceOver's word for the heart on it, or a status on a person's page."))
+        }
+        if person.isHidden {
+            marks.append(tr("Hidden", comment: "Says that a person is hidden from People: VoiceOver's word for the mark on them, or a status on their page."))
+        }
         return marks.formatted(.list(type: .and))
     }
 }

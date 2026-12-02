@@ -45,7 +45,11 @@ final class ShareLinkActivity: UIActivity, @unchecked Sendable {
     }
 
     override var activityTitle: String? {
-        kind == .create ? String(localized: "Create Link…") : String(localized: "Add to Link…")
+        kind == .create
+            ? tr("Create Link…",
+                 comment: "An action in the system's share sheet that makes a shared link on the Immich server for the chosen photos.")
+            : tr("Add to Link…",
+                 comment: "An action in the system's share sheet that adds the chosen photos to one of the account's shared links.")
     }
 
     override var activityImage: UIImage? {
@@ -93,7 +97,9 @@ private struct AddToSharedLinkView: View {
         NavigationStack {
             List {
                 if let added {
-                    SharedLinkAddressSection(address: added.address, title: "Added to Link",
+                    SharedLinkAddressSection(address: added.address,
+                                             title: tr("Added to Link",
+                                                       comment: "A heading above a shared link's address once the chosen photos were added to the link."),
                                              footer: footer(added.link), copied: $copied)
                 } else {
                     Section {
@@ -102,19 +108,24 @@ private struct AddToSharedLinkView: View {
                         if links.isEmpty {
                             EmptyView()
                         } else if assetIDs.count == 1 {
-                            Text("The photo is added to the link you choose.")
+                            Text(tr("The photo is added to the link you choose.",
+                                    comment: "A note under the list of shared links on the Add to Link sheet, for one chosen photo."))
                         } else {
-                            Text("The photos are added to the link you choose.")
+                            Text(tr("The photos are added to the link you choose.",
+                                    comment: "A note under the list of shared links on the Add to Link sheet, for several chosen photos."))
                         }
                     }
                 }
             }
             .overlay { emptyState }
-            .navigationTitle("Add to Link")
+            .navigationTitle(tr("Add to Link",
+                                comment: "The title of the sheet that adds the chosen photos to one of the account's shared links."))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { toolbar }
-            .alert("Couldn't Add to the Link", isPresented: errorShown) {
-                Button("OK") { error = nil }
+            .alert(tr("Couldn't Add to the Link",
+                      comment: "The title of an alert when the photos could not be added to a shared link; the reason is under it."),
+                   isPresented: errorShown) {
+                Button(tr("OK", comment: "A button that closes a message after it has been read.")) { error = nil }
             } message: {
                 Text(error ?? "")
             }
@@ -134,11 +145,13 @@ private struct AddToSharedLinkView: View {
     @ToolbarContentBuilder private var toolbar: some ToolbarContent {
         if added != nil {
             ToolbarItem(placement: .confirmationAction) {
-                Button("Done") { finish(true) }
+                Button(tr("Done",
+                          comment: "A button that closes a sheet or ends editing, keeping what was done.")) { finish(true) }
             }
         } else {
             ToolbarItem(placement: .cancellationAction) {
-                Button("Cancel", role: .cancel) { finish(false) }
+                Button(tr("Cancel",
+                          comment: "A button that closes a sheet, dialog or question without doing anything."), role: .cancel) { finish(false) }
                     .disabled(adding != nil)
             }
         }
@@ -174,16 +187,21 @@ private struct AddToSharedLinkView: View {
 
     /// Who can open the link the photos went into.
     private func footer(_ link: SharedLink) -> String {
-        link.hasPassword ? String(localized: "Anyone with the link and its password can see these photos.")
-            : String(localized: "Anyone with the link can see these photos.")
+        link.hasPassword
+            ? tr("Anyone with the link and its password can see these photos.",
+                 comment: "A note under a shared link's address: who can open it, when it has a password.")
+            : tr("Anyone with the link can see these photos.",
+                 comment: "A note under a shared link's address: who can open it, when it has no password.")
     }
 
     @ViewBuilder private var emptyState: some View {
         if added == nil, loaded, links.isEmpty {
             ContentUnavailableView {
-                Label("No Links", systemImage: "link")
+                Label(tr("No Links",
+                         comment: "Shown on the Add to Link sheet when the account has no shared links of chosen photos."), systemImage: "link")
             } description: {
-                Text("Links to chosen photos show here. Make one with Create Link… in the share sheet.")
+                Text(tr("Links to chosen photos show here. Make one with Create Link… in the share sheet.",
+                        comment: "Under No Links on the Add to Link sheet. Create Link… is the share sheet's action of that name: keep it as it is translated there."))
             }
         } else if added == nil, !loaded, links.isEmpty {
             ProgressView()

@@ -64,24 +64,37 @@ enum BackupLiveActivity {
     /// The activity's words for the snapshot, or nil where there is nothing to follow.
     private static func state(_ snapshot: BackupSnapshot) -> BackupActivityAttributes.ContentState? {
         let tally = snapshot.tally
-        let backingUp = String(localized: "Backing up to Immich")
+        let backingUp = tr("Backing up to Immich",
+                           comment: "The Live Activity's title on the Lock Screen while photos are backed up to the Immich server.")
+        let checking = tr("Checking with Immich",
+                          comment: "The Live Activity's title on the Lock Screen while Verso checks which of the device's photos Immich has.")
         switch snapshot.phase {
         case .off, .noAccess, .signedOut, .publicDemo:
             return nil
         case .reading(let count):
-            return .init(stage: .checking, title: String(localized: "Reading your library"),
-                         detail: String(localized: "\(count.formatted()) items so far"), done: 0, total: 0)
+            return .init(stage: .checking,
+                         title: tr("Reading your library",
+                                   comment: "The Live Activity's title on the Lock Screen while Verso reads the device's photo library for the first time."),
+                         detail: tr(one: "{count} item so far", other: "{count} items so far", count: count,
+                                    comment: "The line under Reading your library on the Backup page: how many photos and videos are read so far."),
+                         done: 0, total: 0)
         case .checking:
             if let waiting = BackupStatus.waiting(snapshot) ?? BackupStatus.retry(snapshot) {
-                return .init(stage: .waiting, title: String(localized: "Checking with Immich"), detail: waiting,
+                return .init(stage: .waiting, title: checking, detail: waiting,
                              done: tally.checked, total: tally.total)
             }
-            return .init(stage: .checking, title: String(localized: "Checking with Immich"),
-                         detail: String(localized: "\(tally.checked.formatted()) of \(tally.total.formatted()) checked"),
+            return .init(stage: .checking, title: checking,
+                         detail: tr("{checked} of {total} checked",
+                                    ["checked": tally.checked.formatted(), "total": tally.total.formatted()],
+                                    comment: "The line under Checking with Immich on the Backup page. {checked} is how many photos are checked so far, {total} how many there are, as 120 of 3,523."),
                          done: tally.checked, total: tally.total)
         case .waitingForStart:
-            return .init(stage: .done, title: String(localized: "Ready to back up"),
-                         detail: String(localized: "\(BackupStatus.toGo(tally.toUpload, bytes: tally.toUploadBytes)) to upload"),
+            return .init(stage: .done,
+                         title: tr("Ready to back up",
+                                   comment: "The Live Activity's title on the Lock Screen once the library is checked, before backing up first starts."),
+                         detail: tr("{amount} to upload",
+                                    ["amount": BackupStatus.toGo(tally.toUpload, bytes: tally.toUploadBytes)],
+                                    comment: "The line under Ready to back up on the Backup page. {amount} is how many photos and videos, and how big, as 69 items · 403 MB."),
                          done: 1, total: 1)
         case .backingUp:
             let total = max(runTotal, snapshot.going)
@@ -90,26 +103,41 @@ enum BackupLiveActivity {
                 return .init(stage: .waiting, title: backingUp, detail: waiting, done: done, total: total)
             }
             return .init(stage: .backingUp, title: backingUp,
-                         detail: String(localized: "\(BackupStatus.toGo(snapshot.going, bytes: tally.toUploadBytes)) to go"),
+                         detail: tr("{amount} to go", ["amount": BackupStatus.toGo(snapshot.going, bytes: tally.toUploadBytes)],
+                                    comment: "The line under Backing up on the Backup page. {amount} is how many photos and videos are still to upload, and how big, as 69 items · 403 MB."),
                          done: done, total: total)
         case .upToDate:
             let sent = runTotal
-            let title = sent == 0 ? String(localized: "Backup is up to date")
-                : sent == 1 ? String(localized: "Backed up 1 item") : String(localized: "Backed up \(sent.formatted()) items")
+            let title = sent == 0
+                ? tr("Backup is up to date",
+                     comment: "The Live Activity's title on the Lock Screen when a backup run ends and nothing was left to upload.")
+                : tr(one: "Backed up {count} item", other: "Backed up {count} items", count: sent,
+                     comment: "The Live Activity's title on the Lock Screen when a backup run ends. {count} is how many photos and videos it uploaded.")
             let detail = tally.needsLook > 0 ? BackupStatus.needLook(tally.needsLook)
-                : String(localized: "Everything is in Immich")
+                : tr("Everything is in Immich",
+                     comment: "The line under the Live Activity's title when a backup run ends with every photo of the device in Immich.")
             return .init(stage: .done, title: title, detail: detail, done: 1, total: 1)
         case .stopped(.unreachable):
             return .init(stage: .waiting, title: backingUp, detail: BackupStatus.waiting(snapshot) ?? "", done: 0, total: 0)
         case .stopped(let stop):
             let title = switch stop {
-            case .unauthorized: String(localized: "Sign in again to back up")
-            case .notAllowed: String(localized: "Immich doesn't let Verso upload")
-            case .full: String(localized: "Your Immich server is full")
-            case .mostGone: String(localized: "Backing up stopped")
+            case .unauthorized:
+                tr("Sign in again to back up",
+                   comment: "The Live Activity's title on the Lock Screen when the Immich server no longer accepts the sign-in.")
+            case .notAllowed:
+                tr("Immich doesn't let Verso upload", comment: "The Backup page's headline when the Immich server refuses uploads.")
+            case .full:
+                tr("Your Immich server is full",
+                   comment: "The Live Activity's title on the Lock Screen when the Immich server or the account's quota has no room left.")
+            case .mostGone:
+                tr("Backing up stopped",
+                   comment: "The Live Activity's title on the Lock Screen when backing up stopped and waits for the person, as when many backed-up photos are suddenly gone from Immich.")
             case .unreachable: backingUp
             }
-            return .init(stage: .stopped, title: title, detail: String(localized: "Open the Backup page to see why"), done: 0, total: 0)
+            return .init(stage: .stopped, title: title,
+                         detail: tr("Open the Backup page to see why",
+                                    comment: "The line under the Live Activity's title when backing up stopped and the person must look at it in Verso."),
+                         done: 0, total: 0)
         }
     }
 

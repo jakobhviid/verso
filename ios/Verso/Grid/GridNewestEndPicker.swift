@@ -32,7 +32,8 @@ struct GridNewestEndPicker: View {
                 Text(end.title).tag(end)
             }
         } label: {
-            Text("Newest Photos")
+            Text(tr("Newest Photos",
+                    comment: "A choice in View Options of where a timeline's newest photos are: at the bottom or at the top."))
         }
         .pickerStyle(.inline)
     }

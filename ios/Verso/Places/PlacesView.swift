@@ -15,10 +15,10 @@ enum PlacesMode: String, CaseIterable, Identifiable {
     case map, places
     var id: Self { self }
 
-    var title: LocalizedStringResource {
+    var title: String {
         switch self {
-        case .map: "Map"
-        case .places: "Places"
+        case .map: tr("Map", comment: "One side of the switch at the top of Places that shows the photos on a map.")
+        case .places: tr("Places", comment: "Places the page or group: the photos by where they were taken, as a tab, title or settings group.")
         }
     }
 }
@@ -58,12 +58,13 @@ struct PlacesView: View {
                 countries
             }
         }
-        .navigationTitle("Places")
+        .navigationTitle(tr("Places", comment: "Places the page or group: the photos by where they were taken, as a tab, title or settings group."))
         .toolbarTitleDisplayMode(.inline)
         .cardPageTop()
         .toolbar {
             ToolbarItem(placement: .principal) {
-                Picker("View", selection: $mode) {
+                Picker(tr("View", comment: "A noun: the name of the switch at the top of Places between the map and the places as cards; read by VoiceOver."),
+                       selection: $mode) {
                     ForEach(PlacesMode.allCases) { mode in
                         Text(mode.title).tag(mode)
                     }
@@ -95,15 +96,18 @@ struct PlacesView: View {
         if cities.isEmpty {
             if let error {
                 ContentUnavailableView {
-                    Label("Can't Load Places", systemImage: "globe")
+                    Label(tr("Can't Load Places", comment: "The title shown in place of the places when they could not be read from the server; the reason is under it."),
+                          systemImage: "globe")
                 } description: {
                     Text(error)
                 } actions: {
-                    Button("Try Again") { Task { await loadCities() } }
+                    Button(tr("Try Again", comment: "A button that tries again what just failed.")) { Task { await loadCities() } }
                 }
             } else if citiesLoaded {
-                ContentUnavailableView("No Places", systemImage: "globe",
-                                       description: Text("Photos with a place they were taken appear here."))
+                ContentUnavailableView(tr("No Places", comment: "The title shown on Places, or on a country's page, when no photo has a place it was taken."),
+                                       systemImage: "globe",
+                                       description: Text(tr("Photos with a place they were taken appear here.",
+                                                            comment: "The explanation under No Places on the Places page.")))
             } else {
                 ProgressView()
             }
@@ -149,17 +153,22 @@ struct PlacesView: View {
 
     private var mapFiltersMenu: some View {
         Menu {
-            Toggle("Favorites Only", systemImage: "heart", isOn: $mapFilters.favorites)
-            Toggle("Include Archived", systemImage: "archivebox", isOn: $mapFilters.archived)
-            Toggle("Include Partners", systemImage: "person.2", isOn: $mapFilters.partners)
-            Picker("Date Range", selection: Binding(get: { mapFilters.range }, set: { mapFilters.select($0) })) {
+            Toggle(tr("Favorites Only", comment: "A switch in the map's filters menu that shows only the favorite photos on the map."),
+                   systemImage: "heart", isOn: $mapFilters.favorites)
+            Toggle(tr("Include Archived", comment: "A switch in the map's filters menu that shows the archived photos on the map too."),
+                   systemImage: "archivebox", isOn: $mapFilters.archived)
+            Toggle(tr("Include Partners", comment: "A switch in the map's filters menu that shows the photos partners share on the map too."),
+                   systemImage: "person.2", isOn: $mapFilters.partners)
+            Picker(tr("Date Range", comment: "A choice in the map's filters menu of how far back the photos on the map go."),
+                   selection: Binding(get: { mapFilters.range }, set: { mapFilters.select($0) })) {
                 ForEach(PlacesMapRange.allCases) { range in
                     Text(range.title).tag(range)
                 }
             }
             .pickerStyle(.menu)
         } label: {
-            Label("Map Filters", systemImage: mapFilters.isFiltered ? "line.3.horizontal.decrease.circle.fill"
+            Label(tr("Map Filters", comment: "The name of the menu in the map's bar with the filters for the photos on the map; read by VoiceOver."),
+                  systemImage: mapFilters.isFiltered ? "line.3.horizontal.decrease.circle.fill"
                                                                     : "line.3.horizontal.decrease")
         }
     }

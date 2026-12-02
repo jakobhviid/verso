@@ -125,7 +125,8 @@ struct TimelineGrid: View {
             VStack(spacing: 12) {
                 ProgressView()
                 if model.searchResultsLoaded > 0 {
-                    Text("Loaded \(model.searchResultsLoaded) search results")
+                    Text(tr(one: "Loaded {count} search result", other: "Loaded {count} search results", count: model.searchResultsLoaded,
+                            comment: "Under the spinner while a search's results load: how many have come so far."))
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                 }
@@ -135,11 +136,13 @@ struct TimelineGrid: View {
             emptyMessage
         case .failed(let message):
             ContentUnavailableView {
-                Label("Can't Load Photos", systemImage: "wifi.exclamationmark")
+                Label(tr("Can't Load Photos",
+                         comment: "Shown on a photo page when its photos could not be read from the server; the reason is under it."),
+                      systemImage: "wifi.exclamationmark")
             } description: {
                 Text(message)
             } actions: {
-                Button("Try Again") { Task { await model.reload() } }
+                Button(tr("Try Again", comment: "A button that tries again what just failed.")) { Task { await model.reload() } }
             }
         }
     }
@@ -147,18 +150,32 @@ struct TimelineGrid: View {
     /// Why a page has no photos, in its own words, as the Mac says it.
     private var emptyMessage: some View {
         let (title, symbol): (String, String) = switch model.source {
-        case .favorites: ("No Favorites", "heart")
-        case .videos: ("No Videos", "video")
-        case .archive: ("Archive Is Empty", "archivebox")
-        case .trash: ("No Recently Deleted Items", "trash")
-        case .locked: ("Locked Folder Is Empty", "lock")
-        case .search, .filteredSearch: ("No Results", "magnifyingglass")
-        case .partner: ("No Partner Photos", "person.2")
-        case .largeFiles: ("No Large Files", "externaldrive")
-        case .geolocation: ("No Photos to Locate", "mappin.and.ellipse")
-        case .album: ("No Photos", "rectangle.stack")
-        case .sharedLink: ("No Photos", "link")
-        default: ("No Photos", "photo.on.rectangle")
+        case .favorites:
+            (tr("No Favorites", comment: "Shown on the Favorites page when no photo is marked as a favorite."), "heart")
+        case .videos:
+            (tr("No Videos", comment: "Shown on the Videos page when the library has no videos."), "video")
+        case .archive:
+            (tr("Archive Is Empty", comment: "Shown on the Archive page when no photo is archived."), "archivebox")
+        case .trash:
+            (tr("No Recently Deleted Items", comment: "Shown on the Recently Deleted page when the trash is empty."), "trash")
+        case .locked:
+            (tr("Locked Folder Is Empty", comment: "Shown in Immich's Locked Folder when it holds no photos."), "lock")
+        case .search, .filteredSearch:
+            (tr("No Results", comment: "Shown in place of a search's results when it found nothing."), "magnifyingglass")
+        case .partner:
+            (tr("No Partner Photos", comment: "Shown on a partner's page when the partner shares no photos."), "person.2")
+        case .largeFiles:
+            (tr("No Large Files", comment: "Shown on the Large Files page when the library has no large files."), "externaldrive")
+        case .geolocation:
+            (tr("No Photos to Locate",
+                comment: "Shown on the page of photos without a place when every photo has one."), "mappin.and.ellipse")
+        case .album:
+            (tr("No Photos", comment: "Shown on a photo page, as an album or a link, when it has no photos."), "rectangle.stack")
+        case .sharedLink:
+            (tr("No Photos", comment: "Shown on a photo page, as an album or a link, when it has no photos."), "link")
+        default:
+            (tr("No Photos",
+                comment: "Shown on a photo page, as an album or a link, when it has no photos."), "photo.on.rectangle")
         }
         return ContentUnavailableView(title, systemImage: symbol)
     }
@@ -324,7 +341,8 @@ struct TimelineGrid: View {
         var keys = GridKeys(cancel: { [actions] in actions.endSelecting() })
         guard !ids.isEmpty, actions.source != .trash else {
             if !ids.isEmpty, actions.canDelete(ids) {
-                keys.delete = GridKeys.Action(title: String(localized: "Delete Permanently")) { [actions] in
+                keys.delete = GridKeys.Action(title: tr("Delete Permanently",
+                                                        comment: "A button or menu item that deletes the chosen photos for good, with no trash to restore them from; it may ask first.")) { [actions] in
                     actions.requestDelete(ids)
                 }
             }
@@ -332,14 +350,18 @@ struct TimelineGrid: View {
         }
         let context = actions.context(for: ids, place: .selectionBar)
         if context.favorite {
-            keys.favorite = GridKeys.Action(title: context.allFavorite ? String(localized: "Unfavorite")
-                                                : String(localized: "Favorite")) { [actions] in
+            keys.favorite = GridKeys.Action(title: context.allFavorite ? tr("Unfavorite",
+                                                                            comment: "A button or menu item that takes the chosen photos out of the favorites.")
+                                                : tr("Favorite", context: "verb",
+                                                     comment: "A button or menu item that marks the chosen photos as favorites.")) { [actions] in
                 actions.favorite(ids, !context.allFavorite)
             }
         }
         if actions.canDelete(ids) {
-            keys.delete = GridKeys.Action(title: actions.deletesPermanently ? String(localized: "Delete Permanently")
-                                              : String(localized: "Delete")) { [actions] in
+            keys.delete = GridKeys.Action(title: actions.deletesPermanently ? tr("Delete Permanently",
+                                                                                 comment: "A button or menu item that deletes the chosen photos for good, with no trash to restore them from; it may ask first.")
+                                              : tr("Delete",
+                                                   comment: "A button or menu item that deletes the chosen item or photos; it may ask first.")) { [actions] in
                 actions.requestDelete(ids)
             }
         }
@@ -675,10 +697,16 @@ struct TimelineTile: View {
     }
 
     private func accessibilityLabel(_ asset: AssetItem) -> String {
-        let kind = asset.isVideo ? "Video" : "Photo"
+        // Separate facts, each translated by itself, joined as VoiceOver reads a list.
+        let kind = asset.isVideo
+            ? tr("Video", comment: "VoiceOver: the kind of a tile in a photo grid, read before its date.")
+            : tr("Photo", comment: "VoiceOver: the kind of a tile in a photo grid, read before its date.")
         let date = asset.date.map { ImmichDate.day($0) }
-        let favorite = asset.isFavorite ? ", Favorite" : ""
-        return date.map { "\(kind), \($0)\(favorite)" } ?? kind + favorite
+        let favorite = asset.isFavorite
+            ? tr("Favorite", context: "state",
+                 comment: "VoiceOver: said of a photo marked as a favorite, after its kind and date.")
+            : nil
+        return [kind, date, favorite].compactMap { $0 }.joined(separator: ", ")
     }
 }
 

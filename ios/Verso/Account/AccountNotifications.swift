@@ -25,7 +25,9 @@ struct AccountNotificationsSections: View {
             Section {
                 ForEach(verso) { NotificationsRow(entry: $0, markRead: markRead, delete: delete) }
             } header: {
-                header(.verso, place: "On This \(UIDevice.current.model)", offersMarkAllRead: anyUnread,
+                header(.verso, place: tr("On This {device}", ["device": UIDevice.current.model],
+                                          comment: "Beside Verso in the heading of the account sheet's notifications that Verso keeps on the device. {device} is iPhone or iPad, the device's name, untranslated."),
+                       offersMarkAllRead: anyUnread,
                        offersClearAll: verso.count > 1)
             } footer: {
                 if immich.isEmpty, let message { errorText(message) }
@@ -51,12 +53,15 @@ struct AccountNotificationsSections: View {
             NotificationsSourceHeading(source: source, place: place)
             Spacer(minLength: 0)
             if offersMarkAllRead {
-                Button("Mark All Read", action: markAllRead)
+                Button(tr("Mark All Read", comment: "A button in the heading of the account sheet's notifications that marks every notification as read."),
+                       action: markAllRead)
                     .font(.subheadline)
                     .textCase(nil)
             }
             if offersClearAll {
-                Button("Clear All") { clearAll(source) }
+                Button(tr("Clear All", comment: "A button in the heading of a group of the account sheet's notifications that deletes every notification in the group.")) {
+                    clearAll(source)
+                }
                     .font(.subheadline)
                     .textCase(nil)
             }
@@ -322,26 +327,34 @@ private struct NotificationsRow: View {
             if !entry.lines.isEmpty { withAnimation(.snappy(duration: 0.2)) { expanded.toggle() } }
         }
         .swipeActions(edge: .trailing) {
-            Button("Delete", systemImage: "trash", role: .destructive) { delete(entry) }
+            Button(tr("Delete", comment: "A button or menu item that deletes the chosen item or photos; it may ask first."), systemImage: "trash", role: .destructive) {
+                delete(entry)
+            }
         }
         .swipeActions(edge: .leading) {
             if entry.unread {
-                Button("Mark Read", systemImage: "envelope.open") { markRead(entry) }
+                Button(tr("Mark Read", comment: "A swipe action, menu item or VoiceOver action that marks a notification in the account's sheet as read."), systemImage: "envelope.open") {
+                    markRead(entry)
+                }
                     .tint(.accentColor)
             }
         }
         .contextMenu {
             if entry.unread {
-                Button("Mark Read", systemImage: "envelope.open") { markRead(entry) }
+                Button(tr("Mark Read", comment: "A swipe action, menu item or VoiceOver action that marks a notification in the account's sheet as read."), systemImage: "envelope.open") {
+                    markRead(entry)
+                }
             }
-            Button("Delete", systemImage: "trash", role: .destructive) { delete(entry) }
+            Button(tr("Delete", comment: "A button or menu item that deletes the chosen item or photos; it may ask first."), systemImage: "trash", role: .destructive) {
+                delete(entry)
+            }
         }
         .accessibilityElement(children: .combine)
         .accessibilityAddTraits(entry.lines.isEmpty ? [] : .isButton)
-        .accessibilityAction(named: "Delete") { delete(entry) }
+        .accessibilityAction(named: Text(tr("Delete", comment: "A button or menu item that deletes the chosen item or photos; it may ask first."))) { delete(entry) }
         .accessibilityActions {
             if entry.unread {
-                Button("Mark Read") { markRead(entry) }
+                Button(tr("Mark Read", comment: "A swipe action, menu item or VoiceOver action that marks a notification in the account's sheet as read.")) { markRead(entry) }
             }
         }
     }

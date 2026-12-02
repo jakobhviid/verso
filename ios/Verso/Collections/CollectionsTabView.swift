@@ -30,7 +30,10 @@ struct CollectionsTabView: View {
                     case .rows(let section, let entries): rowsBlock(section, entries: entries)
                     }
                 }
-                Button("Customize") { customizing = true }
+                Button(tr("Customize",
+                          comment: "A button at the foot of Collections that opens the sheet choosing its sections and the tab bar's pages.")) {
+                    customizing = true
+                }
                     .buttonStyle(.glass)
                     .frame(maxWidth: .infinity)
             }
@@ -143,7 +146,8 @@ struct CollectionsTabView: View {
             }
         case .memories where previews.memoriesRead:
             // Immich makes a day's memories from the photos of that day in earlier years; some days have none.
-            Text("No Memories Today")
+            Text(tr("No Memories Today",
+                    comment: "Shown in Collections' Memories row on a day Immich made no memories (photos from this day in earlier years)."))
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
                 .padding(.horizontal, collectionsMargin)
@@ -183,7 +187,8 @@ struct CollectionsTabView: View {
                             Spacer(minLength: 0)
                         }
                     }
-                    .accessibilityLabel("See All Albums")
+                    .accessibilityLabel(tr("See All Albums",
+                                           comment: "VoiceOver's label for the last card of Collections' Albums row, which opens the Albums page."))
                 }
             }
         }
@@ -295,7 +300,11 @@ struct CollectionsSectionHeader: View {
         .buttonStyle(.plain)
         .hoverEffect(.highlight)
         .accessibilityAddTraits(.isHeader)
-        .accessibilityValue(expanded ? Text("Expanded") : Text("Collapsed"))
+        .accessibilityValue(expanded
+                            ? tr("Expanded",
+                                 comment: "VoiceOver's value for a section's header in Collections while its rows show.")
+                            : tr("Collapsed",
+                                 comment: "VoiceOver's value for a section's header in Collections while its rows are hidden."))
     }
 }
 
@@ -374,13 +383,17 @@ struct CollectionsCardRow<Content: View>: View {
 /// (PageTitle), which iPadOS's top tab bar leaves room for where it hides the system's.
 private struct CollectionsTitle: ViewModifier {
     let regular: Bool
+    private var collectionsPageTitle: String {
+        tr("Collections",
+           comment: "The Collections tab and page: the albums, people, places and the library's other groups of photos, as a tab or title.")
+    }
 
     func body(content: Content) -> some View {
         if regular {
-            content.cardPageTitle(String(localized: "Collections"))
+            content.cardPageTitle(collectionsPageTitle)
         } else {
             content
-                .navigationTitle("Collections")
+                .navigationTitle(collectionsPageTitle)
                 .toolbarTitleDisplayMode(.inlineLarge)
         }
     }

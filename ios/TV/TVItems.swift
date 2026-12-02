@@ -168,8 +168,8 @@ enum TVFormat {
             return date.formatted(Date.FormatStyle(timeZone: utc).day().month(.wide).year())
         }
         switch days {
-        case 0: return String(localized: "Today")
-        case 1: return String(localized: "Yesterday")
+        case 0: return tr("Today", comment: "The day a photo was taken, in the viewer, when it was taken today.")
+        case 1: return tr("Yesterday", comment: "The day a photo was taken, in the viewer, when it was taken yesterday.")
         case 2...6: return date.formatted(Date.FormatStyle(timeZone: utc).weekday(.wide))
         default:
             if photoDay.year == today.year { return date.formatted(Date.FormatStyle(timeZone: utc).day().month(.wide)) }

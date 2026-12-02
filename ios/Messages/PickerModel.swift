@@ -26,8 +26,12 @@ enum PickerProblem: LocalizedError {
 
     var errorDescription: String? {
         switch self {
-        case .noConversation: String(localized: "Messages has no conversation open.")
-        case .download(let status): String(localized: "Immich did not send the photo (\(status)).")
+        case .noConversation:
+            tr("Messages has no conversation open.",
+               comment: "An alert's message in Verso's Messages app when a photo was tapped with no conversation open.")
+        case .download(let status):
+            tr("Immich did not send the photo ({status}).", ["status": status],
+               comment: "An alert's message in Verso's Messages app when the photo could not be downloaded. {status} is the server's HTTP status code, as 404.")
         }
     }
 }
@@ -38,11 +42,14 @@ enum PickerSection: String, CaseIterable, Identifiable {
     case recents, favorites, albums
     var id: Self { self }
 
-    var title: LocalizedStringResource {
+    var title: String {
         switch self {
-        case .recents: "Recents"
-        case .favorites: "Favorites"
-        case .albums: "Albums"
+        case .recents:
+            tr("Recents", comment: "The title over the newest photos in Verso's Messages app, beneath the conversation, and a section of the expanded picker.")
+        case .favorites:
+            tr("Favorites", comment: "Favorites the page: the photos marked as favorites, as a tab or title.")
+        case .albums:
+            tr("Albums", comment: "Albums the page or group: the library's albums, as a tab, title or settings group.")
         }
     }
 }
@@ -169,7 +176,8 @@ extension Error {
     /// the person to the app, which asks about it.
     var problemText: String {
         ServerTrust.isRefusal(self)
-            ? String(localized: "Immich's certificate is not trusted, so Verso does not connect to it. Open Verso to check it.")
+            ? tr("Immich's certificate is not trusted, so Verso does not connect to it. Open Verso to check it.",
+                 comment: "Shown in Verso's Messages app when the server's certificate is not the one trusted for it. Keep Verso's name.")
             : localizedDescription
     }
 }

@@ -128,6 +128,17 @@ enum BackupScheduler {
 
     // MARK: A run the person started
 
+    /// The titles of the system's progress for a run, while the first run checks and while photos are uploaded.
+    static var checkingTitle: String {
+        tr("Checking with Immich",
+           comment: "The title of the system's progress for backing up, while Verso checks which of the device's photos Immich has.")
+    }
+
+    static var backingUpTitle: String {
+        tr("Backing Up to Immich",
+           comment: "The title of the system's progress for backing up, while photos are uploaded to the Immich server.")
+    }
+
     /// Asks the system for a continued processing task for the run, which shows its progress and lets the person
     /// stop it. Registered as it is submitted, under an identifier of its own.
     static func submitContinued(title: String) {
@@ -146,7 +157,9 @@ enum BackupScheduler {
             }
         }
         guard registered else { return }
-        let request = BGContinuedProcessingTaskRequest(identifier: identifier, title: title, subtitle: "Starting")
+        let request = BGContinuedProcessingTaskRequest(
+            identifier: identifier, title: title,
+            subtitle: tr("Starting", comment: "The line under the system's progress for backing up, as the run starts."))
         request.strategy = .fail
         if (try? BGTaskScheduler.shared.submit(request)) != nil { submitted = Date() }
     }
@@ -204,13 +217,19 @@ enum BackupScheduler {
         guard snapshot.firstRunStarted else {
             // The first run's check: how many photos have been looked at.
             continued.progress.completedUnitCount = Int64(tally.checked)
-            continued.updateTitle("Checking with Immich", subtitle: "\(tally.checked.formatted()) of \(tally.total.formatted())")
+            continued.updateTitle(checkingTitle,
+                                  subtitle: tr("{checked} of {total}",
+                                               ["checked": tally.checked.formatted(), "total": tally.total.formatted()],
+                                               comment: "The line under the system's progress while backing up checks photos with Immich. {checked} is how many are checked, {total} how many there are, as 120 of 3,523."))
             return
         }
         let remaining = snapshot.going
         continued.progress.completedUnitCount = Int64(tally.alreadyInImmich + tally.skipped + tally.inImmichTrash)
-        let subtitle = remaining == 0 ? "Finishing" : remaining == 1 ? "1 item to go" : "\(remaining.formatted()) items to go"
-        continued.updateTitle("Backing Up to Immich", subtitle: subtitle)
+        let subtitle = remaining == 0
+            ? tr("Finishing", comment: "The line under the system's progress for backing up, once nothing is left to upload.")
+            : tr(one: "{count} item to go", other: "{count} items to go", count: remaining,
+                 comment: "The line under the system's progress for backing up. {count} is how many photos and videos are still to upload.")
+        continued.updateTitle(backingUpTitle, subtitle: subtitle)
     }
 
     static func finishContinued(success: Bool) {

@@ -33,13 +33,17 @@ struct PersonRenameAlert: ViewModifier {
 
     func body(content: Content) -> some View {
         content
-            .alert(person?.name.isEmpty == false ? Text("Rename Person") : Text("Add Name"), isPresented: shown,
-                   presenting: person) { person in
-                TextField("Name", text: $name)
+            .alert(person?.name.isEmpty == false
+                   ? tr("Rename Person", comment: "The title of the alert that asks for a person's new name.")
+                   : tr("Add Name", comment: "The title of the alert that asks for the name of a person who has none yet."),
+                   isPresented: shown, presenting: person) { person in
+                TextField(tr("Name", comment: "The placeholder in the text field for a person's name."), text: $name)
                     .textContentType(.name)
                     .textInputAutocapitalization(.words)
-                Button("Cancel", role: .cancel) {}
-                Button("Save") { rename(person, name.trimmingCharacters(in: .whitespacesAndNewlines)) }
+                Button(tr("Cancel", comment: "A button that closes a sheet, dialog or question without doing anything."), role: .cancel) {}
+                Button(tr("Save", comment: "A button that keeps the changes made on the sheet or page it is on.")) {
+                    rename(person, name.trimmingCharacters(in: .whitespacesAndNewlines))
+                }
             }
             .onChange(of: person?.id) { name = person?.name ?? "" }
     }
@@ -69,27 +73,33 @@ struct PersonBirthdaySheet: View {
     var body: some View {
         NavigationStack {
             Form {
-                DatePicker("Birthday", selection: $birthday, in: ...Date.now, displayedComponents: .date)
+                DatePicker(tr("Birthday", comment: "The name of the date wheels for a person's birthday; read by VoiceOver."),
+                           selection: $birthday, in: ...Date.now, displayedComponents: .date)
                     .datePickerStyle(.wheel)
                     .labelsHidden()
                     .frame(maxWidth: .infinity)
                 if person.birthday != nil {
                     Section {
-                        Button("Remove Birthday", role: .destructive) { save(nil) }
+                        Button(tr("Remove Birthday", comment: "A button on the birthday sheet that removes the person's birthday."),
+                               role: .destructive) { save(nil) }
                     }
                 }
                 if let error {
                     Section { Text(error).foregroundStyle(.red) }
                 }
             }
-            .navigationTitle(person.birthday == nil ? "Add Birthday" : "Edit Birthday")
+            .navigationTitle(person.birthday == nil
+                             ? tr("Add Birthday", comment: "The title of the sheet that sets the birthday of a person who has none yet.")
+                             : tr("Edit Birthday", comment: "The title of the sheet that changes a person's birthday."))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel", systemImage: "xmark", role: .cancel) { dismiss() }
+                    Button(tr("Cancel", comment: "A button that closes a sheet, dialog or question without doing anything."),
+                           systemImage: "xmark", role: .cancel) { dismiss() }
                 }
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Save", systemImage: "checkmark") { save(birthday) }
+                    Button(tr("Save", comment: "A button that keeps the changes made on the sheet or page it is on."),
+                           systemImage: "checkmark") { save(birthday) }
                         .buttonStyle(.glassProminent)
                 }
             }
@@ -147,7 +157,7 @@ struct PersonMergePicker: View {
                             if person.isHidden {
                                 Image(systemName: "eye.slash")
                                     .foregroundStyle(.secondary)
-                                    .accessibilityLabel("Hidden")
+                                    .accessibilityLabel(tr("Hidden", comment: "Says that a person is hidden from People: VoiceOver's word for the mark on them, or a status on their page."))
                             }
                         }
                         .contentShape(Rectangle())
@@ -161,18 +171,22 @@ struct PersonMergePicker: View {
                     if loading {
                         ProgressView()
                     } else if let error {
-                        ContentUnavailableView("Can't Load People", systemImage: "person.crop.square", description: Text(error))
+                        ContentUnavailableView(tr("Can't Load People", comment: "The title shown in place of the people when they could not be read from the server; the reason is under it."),
+                                               systemImage: "person.crop.square", description: Text(error))
                     } else if !query.isEmpty {
                         ContentUnavailableView.search(text: query)
                     }
                 }
             }
-            .navigationTitle("Merge into \(target.displayName)")
+            .navigationTitle(tr("Merge into {name}", ["name": target.displayName],
+                                comment: "The title of the sheet listing the people whose faces can be moved to a person. {name} is that person's name, as Anna Berg."))
             .navigationBarTitleDisplayMode(.inline)
-            .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always), prompt: "Search People")
+            .searchable(text: $query, placement: .navigationBarDrawer(displayMode: .always),
+                        prompt: tr("Search People", comment: "The placeholder in the search field above People, which finds people by name."))
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel", systemImage: "xmark", role: .cancel) { dismiss() }
+                    Button(tr("Cancel", comment: "A button that closes a sheet, dialog or question without doing anything."),
+                           systemImage: "xmark", role: .cancel) { dismiss() }
                 }
             }
             .task(id: query) {

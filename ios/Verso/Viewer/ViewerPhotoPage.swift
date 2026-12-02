@@ -59,7 +59,8 @@ final class ViewerPhotoPage: ViewerZoomPage {
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        pictureView.accessibilityLabel = item.date.map { ImmichDate.long($0) } ?? String(localized: "Photo")
+        pictureView.accessibilityLabel = item.date.map { ImmichDate.long($0) }
+            ?? tr("Photo", comment: "VoiceOver's name for a photo with no known date, in the viewer's strip of photos or as the photo shown.")
         // For UI tests, which pinch the photo.
         pictureView.accessibilityIdentifier = "Viewer Photo"
 
@@ -216,7 +217,7 @@ final class ViewerPhotoPage: ViewerZoomPage {
         guard failureView == nil else { return }
         var configuration = UIContentUnavailableConfiguration.empty()
         configuration.image = UIImage(systemName: "exclamationmark.triangle")
-        configuration.text = String(localized: "Can't Load This Photo")
+        configuration.text = tr("Can't Load This Photo", comment: "Shown in the viewer in place of a photo whose picture could not be read from the server.")
         let failure = UIContentUnavailableView(configuration: configuration)
         failure.frame = view.bounds
         failure.autoresizingMask = [.flexibleWidth, .flexibleHeight]

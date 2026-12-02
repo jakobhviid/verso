@@ -71,7 +71,10 @@ enum TVPhotoActions {
     /// The change a page and the viewer take, or nil where the photo stays as it was (added to an album).
     static func perform(_ action: TVPhotoAction, on id: String, model: TVModel, place: TVPhotoPlace) async throws -> TVPhotoChange? {
         let client = place == .lockedFolder ? model.client : model.root.changes
-        guard let client else { throw ImmichError.http(403, String(localized: "Manage Photos is off on this Apple TV.")) }
+        guard let client else {
+            throw ImmichError.http(403, tr("Manage Photos is off on this Apple TV.",
+                                           comment: "An error shown on the Apple TV when a photo was to be changed with Manage Photos turned off."))
+        }
         switch action {
         case .favorite(let on):
             try await client.send("PUT", "assets", body: Update(ids: [id], isFavorite: on))
@@ -103,17 +106,23 @@ struct TVPhotoMenuEntry {
         var entries: [TVPhotoMenuEntry] = []
         switch place {
         case .lockedFolder:
-            entries.append(.init(title: String(localized: "Move Out of the Locked Folder"), systemImage: "lock.open", action: .unlock))
+            entries.append(.init(title: tr("Move Out of the Locked Folder", comment: "A menu item on a photo in the Locked Folder that moves it back to the library."),
+                                 systemImage: "lock.open", action: .unlock))
         case .library, .archive:
-            entries.append(.init(title: item.isFavorite ? String(localized: "Unfavorite") : String(localized: "Favorite"),
+            entries.append(.init(title: item.isFavorite
+                                    ? tr("Unfavorite", comment: "A menu item on a photo that takes away its favorite mark.")
+                                    : tr("Favorite", context: "verb", comment: "A menu item on a photo that marks it as a favorite."),
                                  systemImage: item.isFavorite ? "heart.slash" : "heart", action: .favorite(!item.isFavorite)))
-            entries.append(.init(title: String(localized: "Add to Album\u{2026}"), systemImage: "rectangle.stack.badge.plus", action: nil))
+            entries.append(.init(title: tr("Add to Album\u{2026}", comment: "A menu item on a photo that opens the list of albums to add it to."),
+                                 systemImage: "rectangle.stack.badge.plus", action: nil))
             entries.append(place == .archive
-                ? .init(title: String(localized: "Move to Library"), systemImage: "archivebox", action: .unarchive)
-                : .init(title: String(localized: "Archive"), systemImage: "archivebox", action: .archive))
-            entries.append(.init(title: String(localized: "Move to Locked Folder"), systemImage: "lock", action: .lock))
+                ? .init(title: tr("Move to Library", comment: "A menu item on a photo in the Archive that moves it back to the library."),
+                        systemImage: "archivebox", action: .unarchive)
+                : .init(title: tr("Archive", context: "verb", comment: "A menu item on a photo that moves it to Immich's Archive, out of the library's view."),
+                        systemImage: "archivebox", action: .archive))
+            entries.append(.init(title: tr("Move to Locked Folder", comment: "A menu item, and the button that confirms it, that moves the photo into Immich's Locked Folder."), systemImage: "lock", action: .lock))
         }
-        entries.append(.init(title: String(localized: "Delete"), systemImage: "trash", action: .delete, destructive: true))
+        entries.append(.init(title: tr("Delete", comment: "A button or menu item that deletes the chosen item or photos; it may ask first."), systemImage: "trash", action: .delete, destructive: true))
         return entries
     }
 }
@@ -159,25 +168,35 @@ struct TVPhotoRequestsHost: ViewModifier {
         return content
             .onAppear { requests.run = run }
             .onChange(of: place) { requests.run = run }
-            .confirmationDialog(asking == .lock ? String(localized: "Move to the Locked Folder?") : String(localized: "Delete this photo?"),
+            .confirmationDialog(asking == .lock
+                                ? tr("Move to the Locked Folder?", comment: "The question asked on the Apple TV before a photo is moved to the Locked Folder.")
+                                : tr("Delete this photo?", comment: "The question asked on the Apple TV before a photo is deleted."),
                                 isPresented: Binding(get: { requests.asking != nil }, set: { if !$0 { requests.asking = nil } }),
                                 titleVisibility: .visible) {
-                Button(asking == .lock ? String(localized: "Move to Locked Folder") : String(localized: "Delete"), role: .destructive) {
+                Button(asking == .lock ? tr("Move to Locked Folder", comment: "A menu item, and the button that confirms it, that moves the photo into Immich's Locked Folder.")
+                                       : tr("Delete", comment: "A button or menu item that deletes the chosen item or photos; it may ask first."),
+                       role: .destructive) {
                     if let (action, item) = requests.asking { run(action, item, nil) }
                 }
             } message: {
                 Text(asking == .lock
-                     ? "It leaves this Apple TV, and shows again only in the Locked Folder, opened from your iPhone."
-                     : "It goes to Recently Deleted in Immich for 30 days, where your iPhone can restore it.")
+                     ? tr("It leaves this Apple TV, and shows again only in the Locked Folder, opened from your iPhone.",
+                          comment: "The message under the question before a photo is moved to the Locked Folder on the Apple TV.")
+                     : tr("It goes to Recently Deleted in Immich for 30 days, where your iPhone can restore it.",
+                          comment: "The message under the question before a photo is deleted on the Apple TV. Recently Deleted is Immich's trash."))
             }
-            .alert("Could Not Change the Photo", isPresented: Binding(get: { requests.failure != nil }, set: { if !$0 { requests.failure = nil } })) {
-                Button("OK") {}
+            .alert(tr("Could Not Change the Photo", comment: "The title of an alert on the Apple TV when a photo's menu action failed; the reason is under it."),
+                   isPresented: Binding(get: { requests.failure != nil }, set: { if !$0 { requests.failure = nil } })) {
+                Button(tr("OK", comment: "A button that closes a message after it has been read.")) {}
             } message: {
                 Text(requests.failure ?? "")
             }
-            .alert(requests.added.map { String(localized: "Added to \u{201C}\($0)\u{201D}") } ?? "",
+            .alert(requests.added.map {
+                       tr("Added to \u{201C}{album}\u{201D}", ["album": $0],
+                          comment: "The title of an alert on the Apple TV once a photo was added to an album. {album} is the album's name; keep the quotation marks or use the language's own.")
+                   } ?? "",
                    isPresented: Binding(get: { requests.added != nil }, set: { if !$0 { requests.added = nil } })) {
-                Button("OK") {}
+                Button(tr("OK", comment: "A button that closes a message after it has been read.")) {}
             }
             .sheet(item: Binding(get: { requests.choosingAlbum }, set: { requests.choosingAlbum = $0 })) { item in
                 TVAlbumPicker { album in run(.addToAlbum(album.id), item, album.albumName) }
@@ -196,12 +215,15 @@ struct TVPhotoRequestsHost: ViewModifier {
                 }
             } catch ImmichError.http(403, _) where action.addsToAlbum {
                 // A key made before Add to Album may change photos but not albums: turned off and on again, it may.
-                requests.failure = String(localized: "This Apple TV may not do that yet. Turn Manage Photos off and on again in Settings to allow it.")
+                requests.failure = tr("This Apple TV may not do that yet. Turn Manage Photos off and on again in Settings to allow it.",
+                                      comment: "An alert's message on the Apple TV when its key may change photos but not albums.")
             } catch ImmichError.unauthorized where place != .lockedFolder {
                 // The second key was made read-only, or forgotten, on the iPhone: Manage Photos turns itself off. In the
                 // Locked Folder a 401 is its session ending, which locks the folder (TVLockedFolderVisit).
-                model.root.stopChanges(reason: String(localized: "Manage Photos was turned off on your iPhone."))
-                requests.failure = String(localized: "Manage Photos was turned off on your iPhone.")
+                let reason = tr("Manage Photos was turned off on your iPhone.",
+                                 comment: "Shown on the Apple TV when the iPhone made its key read-only or forgot it, so photos can no longer be changed here.")
+                model.root.stopChanges(reason: reason)
+                requests.failure = reason
             } catch {
                 requests.failure = error.localizedDescription
             }
@@ -263,10 +285,12 @@ struct TVManagePhotos: View {
             Image(systemName: tv.changes == nil ? "hand.tap" : "checkmark.circle.fill")
                 .font(.system(size: 80))
                 .foregroundStyle(tv.changes == nil ? AnyShapeStyle(.secondary) : AnyShapeStyle(.tint))
-            Text("Manage Photos").font(.title2)
+            Text(tr("Manage Photos", comment: "The Apple TV's setting that lets a photo's menu favorite, archive, move or delete it, as a settings row and a page's title.")).font(.title2)
             Text(tv.changes == nil
-                 ? "Press and hold a photo to favorite, archive or delete it, or move it to the Locked Folder. Your iPhone allows it, with Face ID, and keeps it in Immich until you turn it off."
-                 : "On. Press and hold a photo, in a grid or full screen, for its menu.")
+                 ? tr("Press and hold a photo to favorite, archive or delete it, or move it to the Locked Folder. Your iPhone allows it, with Face ID, and keeps it in Immich until you turn it off.",
+                      comment: "The explanation on the Apple TV's Manage Photos page while it is off. Keep Face ID's name.")
+                 : tr("On. Press and hold a photo, in a grid or full screen, for its menu.",
+                      comment: "The explanation on the Apple TV's Manage Photos page while it is on."))
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
                 .frame(maxWidth: 1100)
@@ -274,21 +298,25 @@ struct TVManagePhotos: View {
                 DevicePicker(.applicationService(name: "verso-tv-setup")) { endpoint in
                     Task { await turnOn(endpoint) }
                 } label: {
-                    Label("Turn On with iPhone", systemImage: "iphone")
+                    Label(tr("Turn On with iPhone", comment: "The button on the Apple TV that asks a nearby iPhone to turn Manage Photos on."),
+                          systemImage: "iphone")
                 } fallback: {
-                    Text("This Apple TV cannot look for iPhones.")
+                    Text(tr("This Apple TV cannot look for iPhones.", comment: "Shown in place of the button that finds a nearby iPhone, when this Apple TV cannot."))
                 } parameters: {
                     .applicationService
                 }
                 .disabled(waiting)
                 if waiting {
-                    ProgressView("Waiting for your iPhone")
+                    ProgressView(tr("Waiting for your iPhone", comment: "Shown under a spinner on the Apple TV while it waits for the chosen iPhone to answer."))
                 } else if let reason = tv.changesReason {
                     Text(reason).foregroundStyle(.orange).multilineTextAlignment(.center).frame(maxWidth: 1100)
                 }
             } else {
-                Button("Turn Off", role: .destructive) { tv.stopChanges() }
-                Text("Turned off, this Apple TV forgets its key at once. Read Only on your iPhone (Account, Apple TV) deletes it in Immich.")
+                Button(tr("Turn Off", comment: "The button on the Apple TV's Manage Photos page that turns it off."), role: .destructive) {
+                    tv.stopChanges()
+                }
+                Text(tr("Turned off, this Apple TV forgets its key at once. Read Only on your iPhone (Account, Apple TV) deletes it in Immich.",
+                        comment: "The line under Turn Off on the Apple TV's Manage Photos page. Read Only, Account and Apple TV name the iPhone's setting and pages."))
                     .font(.callout)
                     .foregroundStyle(.secondary)
                     .multilineTextAlignment(.center)
@@ -296,7 +324,7 @@ struct TVManagePhotos: View {
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
-        .navigationTitle("Manage Photos")
+        .navigationTitle(tr("Manage Photos", comment: "The Apple TV's setting that lets a photo's menu favorite, archive, move or delete it, as a settings row and a page's title."))
     }
 
     private func turnOn(_ endpoint: NWEndpoint) async {
@@ -309,8 +337,12 @@ struct TVManagePhotos: View {
             tv.allowChanges(key: key)
         } else {
             tv.changesReason = fields?["reason"]
-                ?? (fields?["refused"] != nil ? String(localized: "The iPhone did not allow it.")
-                    : String(localized: "The iPhone did not answer\(error.map { ": \($0)" } ?? ".")"))
+                ?? (fields?["refused"] != nil
+                    ? tr("The iPhone did not allow it.", comment: "Shown on the Apple TV when the person refused the request on the iPhone.")
+                    : error.map {
+                        tr("The iPhone did not answer: {error}", ["error": $0],
+                           comment: "Shown on the Apple TV when the chosen iPhone could not be reached. {error} is the system's reason.")
+                    } ?? tr("The iPhone did not answer.", comment: "Shown on the Apple TV when the chosen iPhone gave no answer."))
         }
     }
 }

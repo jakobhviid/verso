@@ -95,13 +95,15 @@ struct PhotoViewer: View {
                 }
             }
             // A viewer opened from the details' pages (a person's photos, say) shows over this one.
-            .alert("Something Went Wrong", isPresented: errorShown) {
-                Button("OK") {}
+            .alert(tr("Something Went Wrong", comment: "The title of the alert shown when an action on the photo shown failed; the reason is under it."),
+                   isPresented: errorShown) {
+                Button(tr("OK", comment: "A button that closes a message after it has been read.")) {}
             } message: {
                 Text(model.lastError ?? actionError ?? "")
             }
-            .alert("Can't Change the Album", isPresented: albumErrorShown) {
-                Button("OK") {}
+            .alert(tr("Can't Change the Album", comment: "The title of the alert shown when adding photos to an album, or changing it, failed; the reason is under it."),
+                   isPresented: albumErrorShown) {
+                Button(tr("OK", comment: "A button that closes a message after it has been read.")) {}
             } message: {
                 Text(session.albumActions.error ?? "")
             }
@@ -257,7 +259,8 @@ struct PhotoViewer: View {
                     }
             } else {
                 HStack(spacing: 8) {
-                    Button("Back", systemImage: "chevron.backward") { host.close() }
+                    Button(tr("Back", comment: "The button at the top left of the photo viewer that closes it and goes back to the grid; read by VoiceOver."),
+                           systemImage: "chevron.backward") { host.close() }
                         .modifier(ViewerBarCircle(size: 44))
                     Spacer(minLength: 0)
                     ViewerTitleCapsule(title: titles.title, subtitle: titles.subtitle) { state.toggleDetails() }
@@ -277,7 +280,8 @@ struct PhotoViewer: View {
     /// and More together (in Recently Deleted, Restore, Info, Delete Permanently and More).
     private var topBarWithActions: some View {
         HStack(spacing: 8) {
-            Button("Back", systemImage: "chevron.backward") { host.close() }
+            Button(tr("Back", comment: "The button at the top left of the photo viewer that closes it and goes back to the grid; read by VoiceOver."),
+                   systemImage: "chevron.backward") { host.close() }
                 .modifier(ViewerBarCircle(size: 44))
             if model.source != .trash {
                 HStack(spacing: 0) {
@@ -333,7 +337,8 @@ struct PhotoViewer: View {
     /// The share sheet for the photo shown, as a grid's (ShareSheet.swift): its original downloads only once an app in
     /// the sheet takes it, and Create Link… and Add to Link… are beside the apps where they apply.
     private var shareButton: some View {
-        Button("Share", systemImage: "square.and.arrow.up") { sharing = GridAssetIDs(ids: [state.currentID]) }
+        Button(tr("Share", comment: "A button or menu item that opens the system's share sheet for the chosen photos or item."),
+               systemImage: "square.and.arrow.up") { sharing = GridAssetIDs(ids: [state.currentID]) }
             .disabled(state.currentItem == nil)
     }
 
@@ -350,7 +355,10 @@ struct PhotoViewer: View {
 
     private var favoriteButton: some View {
         let favorite = state.currentItem?.isFavorite == true
-        return Button(favorite ? "Unfavorite" : "Favorite", systemImage: favorite ? "heart.fill" : "heart",
+        return Button(favorite
+                      ? tr("Unfavorite", comment: "A button, menu item or key command that takes the photo shown out of Favorites.")
+                      : tr("Favorite", context: "verb", comment: "A button, menu item or key command that marks the chosen photos as favorites."),
+                      systemImage: favorite ? "heart.fill" : "heart",
                       action: toggleFavorite)
         .contentTransition(.symbolEffect(.replace))
         .disabled(!model.canMutate(currentIDs))
@@ -364,19 +372,24 @@ struct PhotoViewer: View {
     }
 
     private var infoButton: some View {
-        Button("Info", systemImage: state.showsDetails ? "info.circle.fill" : "info.circle") {
+        Button(tr("Info", comment: "A button in the photo viewer's bar that shows or hides the photo's details: date, camera, place, people, albums."),
+               systemImage: state.showsDetails ? "info.circle.fill" : "info.circle") {
             state.toggleDetails()
         }
     }
 
     /// Photos' Edit: the editor that turns and crops the picture, for the photos Immich can edit.
     private var editButton: some View {
-        Button("Edit", systemImage: "slider.horizontal.3") { state.edit() }
+        Button(tr("Edit", comment: "A button or menu item that starts editing the item it is on."),
+               systemImage: "slider.horizontal.3") { state.edit() }
             .disabled(!state.canEditPicture)
     }
 
     private var deleteButton: some View {
-        Button(deletesPermanently ? "Delete Permanently" : "Delete", systemImage: "trash") { confirmingDelete = true }
+        Button(deletesPermanently
+               ? tr("Delete Permanently", comment: "A button, menu item or key command that deletes the photo for good, without Recently Deleted; it asks first.")
+               : tr("Delete", comment: "A button or menu item that deletes the chosen item or photos; it may ask first."),
+               systemImage: "trash") { confirmingDelete = true }
             .disabled(!model.canDelete(currentIDs))
             .confirmationDialog(deleteActionTitle, isPresented: $confirmingDelete, titleVisibility: .hidden) {
                 Button(deleteActionTitle, role: .destructive) {
@@ -389,7 +402,8 @@ struct PhotoViewer: View {
     }
 
     private var restoreButton: some View {
-        Button("Restore", systemImage: "arrow.uturn.backward") {
+        Button(tr("Restore", comment: "A button in Recently Deleted that puts the photo back in the library."),
+               systemImage: "arrow.uturn.backward") {
             leave { id in await model.restore([id]) }
         }
         .disabled(!model.canDelete(currentIDs))
@@ -402,14 +416,15 @@ struct PhotoViewer: View {
     private var moreMenu: some View {
         Menu {
             PhotoActionsMenu(context: actionsContext, perform: perform) {
-                Button("Start Slideshow", systemImage: "play.rectangle") { state.slideshowShown = true }
+                Button(tr("Start Slideshow", comment: "A menu item in the photo viewer's More menu that shows the photos one after another, full screen."),
+                       systemImage: "play.rectangle") { state.slideshowShown = true }
                     .disabled(state.currentItem == nil)
             }
         } label: {
             if copying || saving {
                 ProgressView()
             } else {
-                Label("More", systemImage: "ellipsis")
+                Label(tr("More", comment: "The name of the menu with more actions for the photo or item; read by VoiceOver."), systemImage: "ellipsis")
             }
         }
     }
@@ -486,18 +501,28 @@ struct PhotoViewer: View {
     }
 
     private var deleteActionTitle: String {
-        if deletesPermanently { return String(localized: "Delete Permanently") }
-        return state.currentItem?.isVideo == true ? String(localized: "Delete Video") : String(localized: "Delete Photo")
+        if deletesPermanently {
+            return tr("Delete Permanently", comment: "A button, menu item or key command that deletes the photo for good, without Recently Deleted; it asks first.")
+        }
+        return state.currentItem?.isVideo == true
+            ? tr("Delete Video", comment: "The button in the question before deleting the video shown in the viewer that deletes it.")
+            : tr("Delete Photo", comment: "The button in the question before deleting the photo shown in the viewer that deletes it.")
     }
 
     private var deleteMessage: String {
         let isVideo = state.currentItem?.isVideo == true
         if deletesPermanently {
-            return isVideo ? String(localized: "This video will be deleted permanently. This can't be undone.")
-                : String(localized: "This photo will be deleted permanently. This can't be undone.")
+            return isVideo
+                ? tr("This video will be deleted permanently. This can't be undone.",
+                     comment: "The message of the question before deleting the video shown for good.")
+                : tr("This photo will be deleted permanently. This can't be undone.",
+                     comment: "The message of the question before deleting the photo shown for good.")
         }
-        return isVideo ? String(localized: "This video will be moved to Recently Deleted.")
-            : String(localized: "This photo will be moved to Recently Deleted.")
+        return isVideo
+            ? tr("This video will be moved to Recently Deleted.",
+                 comment: "The message of the question before deleting the video shown. Recently Deleted is the page deleted photos stay on for a while.")
+            : tr("This photo will be moved to Recently Deleted.",
+                 comment: "The message of the question before deleting the photo shown. Recently Deleted is the page deleted photos stay on for a while.")
     }
 
     /// Runs an action on the shown photo that may take it out of the grid; the next photo then shows.
@@ -582,7 +607,9 @@ struct PhotoViewer: View {
     private func destination(_ route: ViewerDetailsRoute) -> some View {
         switch route {
         case .person(let id, let name):
-            AssetGridPage(session: session, source: .person(id), title: name.isEmpty ? String(localized: "Unnamed Person") : name)
+            AssetGridPage(session: session, source: .person(id), title: name.isEmpty
+                          ? tr("Unnamed Person", comment: "The title of the photos of a person Immich recognised who has no name yet.")
+                          : name)
         case .album(let album):
             AlbumPage(session: session, album: album)
         case .tag(let id, let name):

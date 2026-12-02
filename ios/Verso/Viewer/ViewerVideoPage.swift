@@ -18,7 +18,7 @@ final class ViewerVideoPage: ViewerZoomPage {
 
     override func viewDidLoad() {
         super.viewDidLoad()
-        pictureView.accessibilityLabel = String(localized: "Video")
+        pictureView.accessibilityLabel = tr("Video", comment: "VoiceOver's name for the video shown in the photo viewer.")
         // For UI tests, which pinch the video.
         pictureView.accessibilityIdentifier = "Viewer Video"
         videoView.frame = pictureView.bounds

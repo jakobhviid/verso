@@ -12,15 +12,17 @@ struct NewestEndCard: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {
-            Text("Where Do Your Newest Photos Go?")
+            Text(tr("Where Do Your Newest Photos Go?", comment: "The title of the card at the Library's newest end that asks whether the newest photos go at the bottom or the top."))
                 .font(.headline)
-            Text("Choose where the Library starts. You can change it later in View Options.")
+            Text(tr("Choose where the Library starts. You can change it later in View Options.", comment: "The line under Where Do Your Newest Photos Go? on the card at the Library's newest end."))
                 .font(.subheadline)
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
             HStack(spacing: 10) {
-                choice(.bottom, title: "At the Bottom", detail: "As in Apple Photos")
-                choice(.top, title: "At the Top", detail: "As in Immich")
+                choice(.bottom, title: tr("At the Bottom", comment: "A choice on the card that asks where the newest photos go: at the Library's bottom."),
+                       detail: tr("As in Apple Photos", comment: "Under At the Bottom on the card that asks where the newest photos go: Apple's Photos app does so."))
+                choice(.top, title: tr("At the Top", comment: "A choice on the card that asks where the newest photos go: at the Library's top."),
+                       detail: tr("As in Immich", comment: "Under At the Top on the card that asks where the newest photos go: Immich's own apps do so."))
             }
             .padding(.top, 10)
         }
@@ -32,7 +34,7 @@ struct NewestEndCard: View {
         .accessibilityIdentifier("Newest End Choice")
     }
 
-    private func choice(_ end: GridNewestEnd, title: LocalizedStringResource, detail: LocalizedStringResource)
+    private func choice(_ end: GridNewestEnd, title: String, detail: String)
         -> some View {
         Button {
             withAnimation(.easeInOut(duration: 0.25)) { newestEnd = end }

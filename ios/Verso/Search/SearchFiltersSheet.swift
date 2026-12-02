@@ -22,14 +22,21 @@ struct SearchFiltersSheet: View {
         NavigationStack {
             Form {
                 if albumName != nil {
-                    Section("Smart Album") {
-                        TextField("Name", text: $name)
+                    Section(tr("Smart Album",
+                               comment: "The title of the sheet that makes or edits a smart album (a saved search kept as an album), and a group's title on it.")) {
+                        TextField(tr("Name",
+                                     comment: "A text field on the smart album sheet for the smart album's name."), text: $name)
                             .textInputAutocapitalization(.words)
-                        TextField("Words to Look For", text: $query.text)
+                        TextField(tr("Words to Look For",
+                                     comment: "A text field on the smart album sheet for the words its search looks for."),
+                                  text: $query.text)
                     }
                 }
-                Section("Search By") {
-                    Picker("Search By", selection: $query.mode) {
+                Section(tr("Search By",
+                           comment: "A group's title and a picker's name on the search filters sheet: what the typed words search, as the photos' content, file names or descriptions.")) {
+                    Picker(tr("Search By",
+                              comment: "A group's title and a picker's name on the search filters sheet: what the typed words search, as the photos' content, file names or descriptions."),
+                           selection: $query.mode) {
                         ForEach(modes) { mode in
                             Text(mode.title).tag(mode)
                         }
@@ -38,48 +45,87 @@ struct SearchFiltersSheet: View {
                     .labelsHidden()
                 }
                 if session.features.facialRecognition {
-                    Section("People") {
+                    Section(tr("People",
+                               comment: "People the page or group: the people Immich recognised in the photos, as a tab, title or settings group.")) {
                         SearchPeoplePicker(session: session, query: $query)
                     }
                 }
-                Section("Place") {
-                    SearchSuggestionRow(session: session, title: "Country", type: "country", value: $query.country, filters: query)
-                    SearchSuggestionRow(session: session, title: "State", type: "state", value: $query.state, filters: query)
-                    SearchSuggestionRow(session: session, title: "City", type: "city", value: $query.city, filters: query)
+                Section(tr("Place",
+                           comment: "A group's title on the search filters sheet: the country, state and city the photos were taken in.")) {
+                    SearchSuggestionRow(session: session,
+                                        title: tr("Country",
+                                                  comment: "A row on the search filters sheet that chooses the country the photos were taken in."),
+                                        type: "country", value: $query.country, filters: query)
+                    SearchSuggestionRow(session: session,
+                                        title: tr("State",
+                                                  comment: "A row on the search filters sheet that chooses the state or region the photos were taken in."),
+                                        type: "state", value: $query.state, filters: query)
+                    SearchSuggestionRow(session: session,
+                                        title: tr("City",
+                                                  comment: "A row on the search filters sheet that chooses the city the photos were taken in."),
+                                        type: "city", value: $query.city, filters: query)
                 }
                 Section {
-                    SearchDateRow(title: "From", date: $query.takenAfter)
-                    SearchDateRow(title: "To", date: $query.takenBefore)
+                    SearchDateRow(title: tr("From",
+                                            comment: "A switch and date on the search filters sheet: the first day the photos were taken on."),
+                                  date: $query.takenAfter)
+                    SearchDateRow(title: tr("To",
+                                            comment: "A switch and date on the search filters sheet: the last day the photos were taken on."),
+                                  date: $query.takenBefore)
                 } header: {
-                    Text("Date Taken")
+                    Text(tr("Date Taken",
+                            comment: "A group's title on the search filters sheet: the days the photos were taken between."))
                 } footer: {
-                    if !query.validDates { Text("The start date must precede the end date.").foregroundStyle(.red) }
+                    if !query.validDates {
+                        Text(tr("The start date must precede the end date.",
+                                comment: "A warning under the dates on the search filters sheet when the first day is after the last."))
+                            .foregroundStyle(.red)
+                    }
                 }
-                Section("Media Type") {
-                    Picker("Media Type", selection: $query.mediaType) {
-                        Text("All").tag("")
-                        Text("Photos").tag("IMAGE")
-                        Text("Videos").tag("VIDEO")
+                Section(tr("Media Type",
+                           comment: "A group's title and a picker's name on the search filters sheet: photos, videos or both.")) {
+                    Picker(tr("Media Type",
+                              comment: "A group's title and a picker's name on the search filters sheet: photos, videos or both."),
+                           selection: $query.mediaType) {
+                        Text(tr("All",
+                                comment: "A choice of media type on the search filters sheet: both photos and videos.")).tag("")
+                        Text(tr("Photos", context: "filter",
+                                comment: "A filter that shows photos only, not videos, as a choice, a switch or a search suggestion.")).tag("IMAGE")
+                        Text(tr("Videos", context: "filter",
+                                comment: "A filter that shows videos only, not photos, as a choice, a switch or a search suggestion.")).tag("VIDEO")
                     }
                     .pickerStyle(.segmented)
                     .labelsHidden()
                 }
                 Section {
-                    Toggle("Favorites Only", isOn: $query.favorites)
-                    Toggle("In the Archive", isOn: $query.archived)
-                    Toggle("Not in Any Album", isOn: $query.notInAlbum)
+                    Toggle(tr("Favorites Only",
+                              comment: "A switch on the search filters sheet that finds only photos marked as favorites."),
+                           isOn: $query.favorites)
+                    Toggle(tr("In the Archive",
+                              comment: "A switch on the search filters sheet that finds only photos in Immich's Archive."),
+                           isOn: $query.archived)
+                    Toggle(tr("Not in Any Album",
+                              comment: "A switch on the search filters sheet that finds only photos in no album."),
+                           isOn: $query.notInAlbum)
                     if ratingsEnabled {
-                        Picker("Rating", selection: $query.rating) {
-                            Text("Any").tag(nil as Int?)
+                        Picker(tr("Rating", comment: "A picker on the search filters sheet for the star rating the photos have."),
+                               selection: $query.rating) {
+                            Text(tr("Any",
+                                    comment: "A filter's value when it does not narrow the search: any rating, country, state or city.")).tag(nil as Int?)
                             ForEach(1...5, id: \.self) { stars in
-                                Text(stars == 1 ? "1 star" : "\(stars) stars").tag(Optional(stars))
+                                Text(tr(one: "{count} star", other: "{count} stars", count: stars,
+                                        comment: "A choice of star rating on the search filters sheet: photos rated this many stars, from 1 to 5."))
+                                    .tag(Optional(stars))
                             }
                         }
                     }
                 }
                 if albumName != nil {
-                    Section("Order") {
-                        Picker("Order", selection: $query.sort) {
+                    Section(tr("Order",
+                               comment: "A group's title and a picker's name on the smart album sheet: the order its photos are shown in.")) {
+                        Picker(tr("Order",
+                                  comment: "A group's title and a picker's name on the smart album sheet: the order its photos are shown in."),
+                               selection: $query.sort) {
                             ForEach(SearchSort.allCases) { sort in
                                 Text(sort.title).tag(sort)
                             }
@@ -89,7 +135,9 @@ struct SearchFiltersSheet: View {
                     }
                 }
                 Section {
-                    Button("Reset Filters", role: .destructive) {
+                    Button(tr("Reset Filters",
+                              comment: "A button on the search filters sheet that takes off every filter, keeping the typed words."),
+                           role: .destructive) {
                         var cleared = SearchQuery()
                         cleared.text = query.text
                         cleared.mode = query.mode
@@ -103,20 +151,26 @@ struct SearchFiltersSheet: View {
                     }
                 }
             }
-            .navigationTitle(albumName == nil ? "Filters" : "Smart Album")
+            .navigationTitle(albumName == nil
+                             ? tr("Filters",
+                                  comment: "The filters set on a search: the title of the sheet that sets them, and a heading above them on the Search page.")
+                             : tr("Smart Album",
+                                  comment: "The title of the sheet that makes or edits a smart album (a saved search kept as an album), and a group's title on it."))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { dismiss() }
+                    Button(tr("Cancel",
+                              comment: "A button that closes a sheet, dialog or question without doing anything.")) { dismiss() }
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     if let saveAlbum {
-                        Button("Save") {
+                        Button(tr("Save", comment: "A button that keeps the changes made on the sheet or page it is on.")) {
                             if saveAlbum(query, name) { dismiss() }
                         }
                         .disabled(!query.validDates || !SmartAlbums.canSave(name: name, query: query))
                     } else {
-                        Button("Search") {
+                        Button(tr("Search", context: "verb",
+                                  comment: "A button on the search filters sheet that runs the search with the filters set.")) {
                             apply(query)
                             dismiss()
                         }
@@ -150,7 +204,8 @@ private struct SearchPeoplePicker: View {
     @State private var error: String?
 
     var body: some View {
-        TextField("Find a Person", text: $name)
+        TextField(tr("Find a Person",
+                     comment: "A search field on the search filters sheet that finds people by name."), text: $name)
             .textInputAutocapitalization(.words)
             .task(id: name) { await find() }
         ScrollView(.horizontal) {
@@ -169,7 +224,12 @@ private struct SearchPeoplePicker: View {
                                         .strokeBorder(chosen ? Color.accentColor : .clear, lineWidth: 3)
                                 }
                             Group {
-                                if person.name.isEmpty { Text("Unnamed Person") } else { Text(verbatim: person.name) }
+                                if person.name.isEmpty {
+                                    Text(tr("Unnamed Person",
+                                            comment: "Stands for a person Immich recognised in the photos who has no name yet."))
+                                } else {
+                                    Text(verbatim: person.name)
+                                }
                             }
                             .font(.caption)
                             .lineLimit(1)
@@ -180,7 +240,9 @@ private struct SearchPeoplePicker: View {
                     .accessibilityAddTraits(chosen ? .isSelected : [])
                 }
                 if found?.isEmpty == true {
-                    Text("No one by that name.").foregroundStyle(.secondary)
+                    Text(tr("No one by that name.",
+                            comment: "Shown on the search filters sheet when no person has the name typed."))
+                        .foregroundStyle(.secondary)
                 }
             }
             .padding(.vertical, 4)
@@ -205,7 +267,8 @@ private struct SearchPeoplePicker: View {
     private func toggle(_ person: Person) {
         if query.personIDs.remove(person.id) == nil {
             query.personIDs.insert(person.id)
-            query.personNames[person.id] = person.name.isEmpty ? String(localized: "Unnamed Person") : person.name
+            query.personNames[person.id] = person.name.isEmpty ? tr("Unnamed Person",
+                                                                    comment: "Stands for a person Immich recognised in the photos who has no name yet.") : person.name
         } else {
             query.personNames[person.id] = nil
         }
@@ -240,7 +303,7 @@ private struct SearchPeoplePicker: View {
 /// A place filter: its value, and a page of the values Immich has for it, within the wider ones chosen.
 private struct SearchSuggestionRow: View {
     let session: LibrarySession
-    let title: LocalizedStringKey
+    let title: String
     /// Immich's suggestion type: country, state, city.
     let type: String
     @Binding var value: String
@@ -251,7 +314,12 @@ private struct SearchSuggestionRow: View {
             SearchSuggestionList(session: session, title: title, type: type, value: $value, filters: filters)
         } label: {
             LabeledContent(title) {
-                if value.isEmpty { Text("Any") } else { Text(verbatim: value) }
+                if value.isEmpty {
+                    Text(tr("Any",
+                            comment: "A filter's value when it does not narrow the search: any rating, country, state or city."))
+                } else {
+                    Text(verbatim: value)
+                }
             }
         }
     }
@@ -259,7 +327,7 @@ private struct SearchSuggestionRow: View {
 
 private struct SearchSuggestionList: View {
     let session: LibrarySession
-    let title: LocalizedStringKey
+    let title: String
     let type: String
     @Binding var value: String
     let filters: SearchQuery
@@ -276,7 +344,8 @@ private struct SearchSuggestionList: View {
                 TextField(title, text: $value)
                     .onSubmit { dismiss() }
             } else {
-                choice(Text("Any"), value: "")
+                choice(Text(tr("Any",
+                               comment: "A filter's value when it does not narrow the search: any rating, country, state or city.")), value: "")
                 ForEach((suggestions ?? []).filter { filter.isEmpty || $0.localizedCaseInsensitiveContains(filter) }, id: \.self) { suggestion in
                     choice(Text(verbatim: suggestion), value: suggestion)
                 }
@@ -286,7 +355,9 @@ private struct SearchSuggestionList: View {
             if suggestions == nil && !unavailable && error == nil {
                 ProgressView()
             } else if let error {
-                ContentUnavailableView("Suggestions Unavailable", systemImage: "exclamationmark.triangle", description: Text(error))
+                ContentUnavailableView(tr("Suggestions Unavailable",
+                                          comment: "A message on a list of countries, states or cities to search by when the server could not give them."),
+                                       systemImage: "exclamationmark.triangle", description: Text(error))
             }
         }
         .searchable(text: $filter)
@@ -319,7 +390,7 @@ private struct SearchSuggestionList: View {
 
 /// A date the photos were taken from or to, off until switched on.
 private struct SearchDateRow: View {
-    let title: LocalizedStringKey
+    let title: String
     @Binding var date: Date?
 
     var body: some View {

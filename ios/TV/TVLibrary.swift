@@ -31,7 +31,8 @@ struct TVLibrary: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 24) {
-            TVPageTitle(title: String(localized: "Library"), line: count) {
+            TVPageTitle(title: tr("Library", comment: "Library the page: every photo and video of the account, as a tab or title."),
+                        line: count) {
                 HStack(spacing: 24) {
                     if mode == .all { TVFilterMenu(filter: $filter) }
                     modePicker
@@ -104,10 +105,11 @@ struct TVLibrary: View {
     /// changed the page as the focus crossed it on the way to the Filter menu.
     private var modePicker: some View {
         Menu {
-            Picker("Years, Months or All", selection: $mode) {
-                Label("Years", systemImage: "square.grid.2x2").tag(LibraryMode.years)
-                Label("Months", systemImage: "rectangle.grid.1x2").tag(LibraryMode.months)
-                Label("All Photos", systemImage: "square.grid.3x3").tag(LibraryMode.all)
+            Picker(tr("Years, Months or All", comment: "The VoiceOver name of the Library's menu that shows the photos by year, by month or all of them."),
+                   selection: $mode) {
+                Label(Self.title(.years), systemImage: "square.grid.2x2").tag(LibraryMode.years)
+                Label(Self.title(.months), systemImage: "rectangle.grid.1x2").tag(LibraryMode.months)
+                Label(Self.title(.all), systemImage: "square.grid.3x3").tag(LibraryMode.all)
             }
         } label: {
             Label(modeTitle, systemImage: "chevron.up.chevron.down")
@@ -116,7 +118,16 @@ struct TVLibrary: View {
         .fixedSize()
     }
 
-    private var modeTitle: String { String(localized: mode.title) }
+    private var modeTitle: String { Self.title(mode) }
+
+    /// The modes' names, in the menu and on its button.
+    private static func title(_ mode: LibraryMode) -> String {
+        switch mode {
+        case .years: tr("Years", comment: "A choice of the Library's view: a card for each year.")
+        case .months: tr("Months", comment: "A choice of the Library's view: a few photos of each month.")
+        case .all: tr("All Photos", comment: "A choice of the Library's view: every photo, in a grid by date.")
+        }
+    }
 
     /// Years or Months.
     @ViewBuilder
@@ -125,12 +136,14 @@ struct TVLibrary: View {
         case .loading:
             ProgressView().frame(maxWidth: .infinity, minHeight: 400)
         case .failed(let message):
-            TVNotice(title: "Can't Load Photos", systemImage: "wifi.exclamationmark", message: message) {
+            TVNotice(title: tr("Can't Load Photos", comment: "The title shown in place of the photos when they could not be read; the reason is under it."),
+                     systemImage: "wifi.exclamationmark", message: message) {
                 Task { await model.reload(tv.client) }
             }
         case .loaded:
             if model.months.isEmpty {
-                TVNotice(title: "No Photos", systemImage: "photo.on.rectangle")
+                TVNotice(title: tr("No Photos", comment: "The title shown in place of the photos when a page has none."),
+                         systemImage: "photo.on.rectangle")
             } else {
                 if mode == .years { years(proxy) } else { months(proxy) }
             }

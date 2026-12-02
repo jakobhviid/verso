@@ -38,14 +38,19 @@ struct PersonPage: View {
             .sheet(isPresented: $choosingMerge, onDismiss: askToMerge) {
                 PersonMergePicker(session: session, target: person) { chosenCandidate = $0 }
             }
-            .alert("Merge People?", isPresented: mergeConfirmationShown, presenting: mergeCandidate) { candidate in
-                Button("Cancel", role: .cancel) {}
-                Button("Merge", role: .destructive) { merge(candidate) }
+            .alert(tr("Merge People?", comment: "The title of the question asked before one person's faces are moved to another person."),
+                   isPresented: mergeConfirmationShown, presenting: mergeCandidate) { candidate in
+                Button(tr("Cancel", comment: "A button that closes a sheet, dialog or question without doing anything."), role: .cancel) {}
+                Button(tr("Merge", comment: "The button in the question before merging two people that moves one person's faces to the other."),
+                       role: .destructive) { merge(candidate) }
             } message: { candidate in
-                Text("All faces of \(candidate.displayName) will move to \(person.displayName). This cannot be undone.")
+                Text(tr("All faces of {source} will move to {target}. This cannot be undone.",
+                        ["source": candidate.displayName, "target": person.displayName],
+                        comment: "The message of the question before merging two people. {source} is the name of the person whose faces move, {target} the person they move to, as Anna and Anna Berg."))
             }
-            .alert("Can't Change This Person", isPresented: errorShown) {
-                Button("OK") { error = nil }
+            .alert(tr("Can't Change This Person", comment: "The title of the alert shown when renaming, hiding, favoriting or merging a person failed; the reason is under it."),
+                   isPresented: errorShown) {
+                Button(tr("OK", comment: "A button that closes a message after it has been read.")) { error = nil }
             } message: {
                 Text(error ?? "")
             }
@@ -61,8 +66,8 @@ struct PersonPage: View {
                     .frame(width: 72, height: 72)
                 VStack(alignment: .leading, spacing: 4) {
                     if let count {
-                        Text(count == 1 ? String(localized: "1 photo or video")
-                             : String(localized: "\(count.formatted()) photos and videos"))
+                        Text(tr(one: "{count} photo or video", other: "{count} photos and videos", count: count,
+                                comment: "Under a person's face on their page: how many photos and videos they are in, as 1,234 photos and videos."))
                             .foregroundStyle(.secondary)
                     }
                     birthday
@@ -83,13 +88,19 @@ struct PersonPage: View {
         if let birthday = person.birthday {
             let age = Calendar.current.dateComponents([.year], from: birthday, to: .now).year ?? 0
             Button { editingBirthday = true } label: {
-                Text("Born \(birthday.formatted(date: .abbreviated, time: .omitted)) · Age \(age)")
+                Text([tr("Born {date}", ["date": birthday.formatted(date: .abbreviated, time: .omitted)],
+                         comment: "A person's birthday under their face on their page. {date} is the date, as Mar 4, 1990."),
+                      tr("Age {age}", ["age": age.formatted()],
+                         comment: "A person's age in years, beside their birthday on their page. {age} is a number, as 34.")]
+                    .joined(separator: " · "))
                     .foregroundStyle(.secondary)
             }
             .buttonStyle(.plain)
-            .accessibilityHint("Edits the birthday")
+            .accessibilityHint(tr("Edits the birthday", comment: "VoiceOver's hint on a person's birthday on their page, which a tap edits."))
         } else {
-            Button("Add Birthday") { editingBirthday = true }
+            Button(tr("Add Birthday", comment: "A button under a person's face on their page that sets their birthday; shown when they have none.")) {
+                editingBirthday = true
+            }
                 .buttonStyle(.plain)
                 .foregroundStyle(.tint)
         }
@@ -101,17 +112,32 @@ struct PersonPage: View {
         HeaderStatusRow {
             let favorite = person.isFavorite == true
             Button { save(PersonEdit(isFavorite: !favorite)) } label: {
-                Label(favorite ? "Favorite" : "Not a Favorite", systemImage: favorite ? "heart.fill" : "heart")
+                Label(favorite
+                      ? tr("Favorite", context: "state",
+                           comment: "Says that a person or photo is a favorite: VoiceOver's word for the heart on it, or a status on a person's page.")
+                      : tr("Not a Favorite", comment: "A status on a person's page saying they are not a favorite; a tap makes them one."),
+                      systemImage: favorite ? "heart.fill" : "heart")
             }
-            .accessibilityHint(favorite ? "Takes them out of Favorites" : "Makes them a favorite")
+            .accessibilityHint(favorite
+                               ? tr("Takes them out of Favorites", comment: "VoiceOver's hint on the Favorite status on a person's page.")
+                               : tr("Makes them a favorite", comment: "VoiceOver's hint on the Not a Favorite status on a person's page."))
             Button { save(PersonEdit(isHidden: !person.isHidden)) } label: {
-                Label(person.isHidden ? "Hidden" : "Shown", systemImage: person.isHidden ? "eye.slash" : "eye")
+                Label(person.isHidden
+                      ? tr("Hidden", comment: "Says that a person is hidden from People: VoiceOver's word for the mark on them, or a status on their page.")
+                      : tr("Shown", comment: "A status on a person's page saying they are shown on People; a tap hides them."),
+                      systemImage: person.isHidden ? "eye.slash" : "eye")
             }
-            .accessibilityHint(person.isHidden ? "Shows them in People" : "Hides them from People")
+            .accessibilityHint(person.isHidden
+                               ? tr("Shows them in People", comment: "VoiceOver's hint on the Hidden status on a person's page.")
+                               : tr("Hides them from People", comment: "VoiceOver's hint on the Shown status on a person's page."))
             HeaderStatusRule()
-            Button("Merge…", systemImage: "person.2") { choosingMerge = true }
-                .accessibilityHint("Moves another person's faces to them")
-            Button(person.name.isEmpty ? "Add Name" : "Rename", systemImage: "pencil") { renaming = person }
+            Button(tr("Merge…", comment: "A button or menu item on a person that opens a list of people to choose from; the chosen person's faces move to this person."),
+                   systemImage: "person.2") { choosingMerge = true }
+                .accessibilityHint(tr("Moves another person's faces to them", comment: "VoiceOver's hint on the Merge button on a person's page."))
+            Button(person.name.isEmpty
+                   ? tr("Add Name", comment: "A button on a person's page, or the title of the alert it opens, that gives a name to a person who has none.")
+                   : tr("Rename", comment: "A button or menu item that gives the item it is on a new name."),
+                   systemImage: "pencil") { renaming = person }
         }
         .buttonStyle(.headerStatus)
         .disabled(busy)

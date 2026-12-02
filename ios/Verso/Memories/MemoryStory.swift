@@ -105,19 +105,19 @@ struct MemoryStory: View {
                 .presentationDetents([.medium, .large])
                 .ignoresSafeArea()
         }
-        .confirmationDialog("Remove This Photo from the Memory?", isPresented: removingShown, titleVisibility: .visible,
+        .confirmationDialog(tr("Remove This Photo from the Memory?", comment: "The question before the photo shown in a memory's story is taken out of the memory."), isPresented: removingShown, titleVisibility: .visible,
                             presenting: removing) { asset in
-            Button("Remove from Memory", role: .destructive) { remove(asset) }
+            Button(tr("Remove from Memory", comment: "The button in the question that takes the photo out of the memory."), role: .destructive) { remove(asset) }
         } message: { _ in
-            Text("The photo stays in your library.")
+            Text(tr("The photo stays in your library.", comment: "The message of the question before a photo is taken out of a memory."))
         }
-        .confirmationDialog("Delete This Memory?", isPresented: $confirmingDelete, titleVisibility: .visible) {
-            Button("Delete Memory", role: .destructive) { deleteMemory() }
+        .confirmationDialog(tr("Delete This Memory?", comment: "The question before a memory is deleted, from its card's menu or its story's menu."), isPresented: $confirmingDelete, titleVisibility: .visible) {
+            Button(tr("Delete Memory", comment: "The button in the question before a memory is deleted that deletes it."), role: .destructive) { deleteMemory() }
         } message: {
-            Text("The photos in it stay in your library.")
+            Text(tr("The photos in it stay in your library.", comment: "The message of the question before a memory is deleted."))
         }
-        .alert("Can't Change This Memory", isPresented: errorShown) {
-            Button("OK") { error = nil }
+        .alert(tr("Can't Change This Memory", comment: "The title of an alert that shows why keeping, deleting or changing a memory failed; the server's message is under it."), isPresented: errorShown) {
+            Button(tr("OK", comment: "A button that closes a message after it has been read.")) { error = nil }
         } message: {
             Text(error ?? "")
         }
@@ -137,7 +137,7 @@ struct MemoryStory: View {
                     .ignoresSafeArea()
             } else if let asset, readyAssetID == asset.id {
                 if !playing {
-                    ContentUnavailableView("Can't Load This Photo", systemImage: "photo")
+                    ContentUnavailableView(tr("Can't Load This Photo", comment: "Shown over a memory's story when its photo could not be loaded."), systemImage: "photo")
                         .foregroundStyle(.white)
                 }
             } else {
@@ -173,10 +173,10 @@ struct MemoryStory: View {
         .ignoresSafeArea()
         .accessibilityElement()
         .accessibilityLabel(memory?.title ?? "")
-        .accessibilityValue(Text("Photo \(photoIndex + 1) of \(assets.count)"))
+        .accessibilityValue(tr("Photo {number} of {count}", ["number": (photoIndex + 1).formatted(), "count": assets.count.formatted()], comment: "VoiceOver's value for a memory's story: which photo of the memory shows. {number} is its place, {count} how many photos the memory has."))
         .accessibilityAddTraits(.allowsDirectInteraction)
-        .accessibilityAction(named: "Next Photo") { next() }
-        .accessibilityAction(named: "Previous Photo") { previous() }
+        .accessibilityAction(named: Text(tr("Next Photo", comment: "A VoiceOver action in a memory's story that shows the next photo."))) { next() }
+        .accessibilityAction(named: Text(tr("Previous Photo", comment: "A VoiceOver action in a memory's story that shows the previous photo."))) { previous() }
     }
 
     // MARK: The controls
@@ -188,7 +188,7 @@ struct MemoryStory: View {
             }
             HStack(alignment: .center, spacing: 12) {
                 GlassEffectContainer {
-                    Button("Close", systemImage: "xmark") { dismiss() }
+                    Button(tr("Close", comment: "A button that closes the sheet or page it is on."), systemImage: "xmark") { dismiss() }
                         .labelStyle(.iconOnly)
                         .buttonStyle(.glass)
                         .buttonBorderShape(.circle)
@@ -230,26 +230,26 @@ struct MemoryStory: View {
                     if downloading {
                         ProgressView()
                     } else {
-                        Label("Share", systemImage: "square.and.arrow.up")
+                        Label(tr("Share", comment: "A button or menu item that opens the system's share sheet for the chosen photos or item."), systemImage: "square.and.arrow.up")
                     }
                 }
                 .disabled(asset == nil || downloading)
                 let kept = memory?.isSaved == true
-                Button(kept ? "Kept" : "Keep", systemImage: kept ? "bookmark.fill" : "bookmark") { setKept(!kept) }
-                    .accessibilityHint(kept ? "Immich won't remove it. Lets it go again."
-                                            : "Immich removes a memory after 30 days unless it is kept.")
+                Button(kept ? tr("Kept", comment: "The button in a memory's story for a memory that is kept; a tap lets it go again.") : tr("Keep", comment: "A menu item or button for a memory that keeps it, so Immich does not remove it after 30 days."), systemImage: kept ? "bookmark.fill" : "bookmark") { setKept(!kept) }
+                    .accessibilityHint(kept ? tr("Immich won't remove it. Lets it go again.", comment: "VoiceOver's hint for the Kept button of a memory's story.")
+                                            : tr("Immich removes a memory after 30 days unless it is kept.", comment: "VoiceOver's hint for the Keep button of a memory's story."))
                 Menu {
-                    Button("Show as Grid", systemImage: "square.grid.2x2") {
+                    Button(tr("Show as Grid", comment: "A menu item for a memory that shows its photos as a grid page instead of the story."), systemImage: "square.grid.2x2") {
                         guard let memory else { return }
                         showGrid(memory)
                         dismiss()
                     }
-                    Button("Remove from This Memory…", systemImage: "minus.circle") { removing = asset }
+                    Button(tr("Remove from This Memory…", comment: "A menu item in a memory's story that asks before taking the photo shown out of the memory."), systemImage: "minus.circle") { removing = asset }
                         .disabled(asset == nil)
                     Divider()
-                    Button("Delete Memory…", systemImage: "trash", role: .destructive) { confirmingDelete = true }
+                    Button(tr("Delete Memory…", comment: "A menu item for a memory that asks before deleting it."), systemImage: "trash", role: .destructive) { confirmingDelete = true }
                 } label: {
-                    Label("Memory", systemImage: "ellipsis")
+                    Label(tr("Memory", comment: "VoiceOver's name for the menu of a memory's story, with Show as Grid, Remove and Delete."), systemImage: "ellipsis")
                 }
             }
             .labelStyle(.iconOnly)

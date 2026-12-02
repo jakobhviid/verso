@@ -26,11 +26,23 @@ enum PhotoActionWork {
         @MainActor var words: String {
             let device = UIDevice.current.localizedModel
             switch (saved, alreadyOnPhone) {
-            case (0, 0): return String(localized: "Nothing to Save")
-            case (0, _): return String(localized: "Already on This \(device)")
-            case (1, 0): return String(localized: "Saved to Photos")
-            case (_, 0): return String(localized: "Saved \(saved) Items to Photos")
-            default: return String(localized: "Saved \(saved) to Photos, \(alreadyOnPhone) Already on This \(device)")
+            case (0, 0):
+                return tr("Nothing to Save",
+                          comment: "A notice at the foot of a grid after Save to Photos when there was nothing to save.")
+            case (0, _):
+                return tr("Already on This {device}", ["device": device],
+                          comment: "A notice at the foot of a grid after Save to Photos when the chosen photos are on this device already. {device} is the device as the system names it, as iPhone or iPad.")
+            case (1, 0):
+                return tr("Saved to Photos",
+                          comment: "A notice at the foot of a grid once the chosen photo is saved into the system's Photos app.")
+            case (_, 0):
+                return tr(one: "Saved {count} Item to Photos", other: "Saved {count} Items to Photos", count: saved,
+                          comment: "A notice at the foot of a grid once the chosen photos and videos are saved into the system's Photos app.")
+            default:
+                return tr(one: "Saved {count} to Photos, {already} Already on This {device}",
+                          other: "Saved {count} to Photos, {already} Already on This {device}", count: saved,
+                          ["already": alreadyOnPhone.formatted(), "device": device],
+                          comment: "A notice at the foot of a grid after Save to Photos: {count} photos were saved into the system's Photos app, and {already} were on this device already. {device} is the device as the system names it, as iPhone or iPad.")
             }
         }
     }
@@ -39,7 +51,8 @@ enum PhotoActionWork {
         case notAllowed
 
         var errorDescription: String? {
-            String(localized: "Verso may not add to your photos. Allow it in Settings, Privacy & Security, Photos.")
+            tr("Verso may not add to your photos. Allow it in Settings, Privacy & Security, Photos.",
+               comment: "An error after Save to Photos when the system does not let Verso add photos. Settings, Privacy & Security and Photos are the system Settings app's own names, as the person's device shows them.")
         }
     }
 

@@ -96,12 +96,19 @@ struct SearchSuggestionsView: View {
     private var landing: some View {
         // The Mac's quick filters, first and without a heading.
         chips {
-            SearchChip(Text("Favorites"), systemImage: "heart") { run(with { $0.favorites = true }) }
-            SearchChip(Text("Photos"), systemImage: "photo") { run(with { $0.mediaType = "IMAGE" }) }
-            SearchChip(Text("Videos"), systemImage: "video") { run(with { $0.mediaType = "VIDEO" }) }
+            SearchChip(Text(tr("Favorites", context: "filter",
+                               comment: "A filter that shows only the photos marked as favorites, as a switch or a search suggestion.")),
+                       systemImage: "heart") { run(with { $0.favorites = true }) }
+            SearchChip(Text(tr("Photos", context: "filter",
+                               comment: "A filter that shows photos only, not videos, as a choice, a switch or a search suggestion.")),
+                       systemImage: "photo") { run(with { $0.mediaType = "IMAGE" }) }
+            SearchChip(Text(tr("Videos", context: "filter",
+                               comment: "A filter that shows videos only, not photos, as a choice, a switch or a search suggestion.")),
+                       systemImage: "video") { run(with { $0.mediaType = "VIDEO" }) }
         }
         if !suggestions.people.isEmpty {
-            section("People") {
+            section(tr("People",
+                       comment: "People the page or group: the people Immich recognised in the photos, as a tab, title or settings group.")) {
                 ScrollView(.horizontal) {
                     GlassEffectContainer(spacing: 8) {
                         HStack(spacing: 8) {
@@ -114,22 +121,27 @@ struct SearchSuggestionsView: View {
             }
         }
         if !suggestions.places.isEmpty {
-            section("Places") {
+            section(tr("Places",
+                       comment: "Places the page or group: the photos by where they were taken, as a tab, title or settings group.")) {
                 chips { ForEach(suggestions.places.prefix(12), id: \.self) { placeChip($0) } }
             }
         }
         if !session.exploreTags.isEmpty {
-            section("Tags") {
+            section(tr("Tags",
+                       comment: "Tags the page or group: the tags put on photos, as a page's title, a settings row or a heading of search suggestions.")) {
                 chips { ForEach(session.exploreTags.prefix(20)) { tagChip($0) } }
             }
         }
         if !history.entries.isEmpty {
-            section("Recent Searches", trailing: { Button("Clear") { history.clear() } }) {
+            section(tr("Recent Searches", comment: "A heading on the Search page above the searches made before."), trailing: {
+                Button(tr("Clear", comment: "A button in a search field or list that empties it.")) { history.clear() }
+            }) {
                 recentRows(Array(history.entries.prefix(6)))
             }
         }
         if !session.features.smartSearch {
-            Text("Smart search is off on this server, so Search finds photos by their file names.")
+            Text(tr("Smart search is off on this server, so Search finds photos by their file names.",
+                    comment: "A note on the Search page when the Immich server has smart search (search by what is in the photos) turned off."))
                 .font(.footnote)
                 .foregroundStyle(.secondary)
                 .padding(.horizontal, 16)
@@ -144,7 +156,10 @@ struct SearchSuggestionsView: View {
             Button {
                 run(with { $0.text = typed })
             } label: {
-                Label { Text("Search for “\(typed)”") } icon: { Image(systemName: "magnifyingglass") }
+                Label {
+                    Text(tr("Search for “{words}”", ["words": typed],
+                            comment: "The first suggestion on the Search page while typing, which searches for the words typed. {words} is what was typed, as beach."))
+                } icon: { Image(systemName: "magnifyingglass") }
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(.horizontal, 16)
                     .padding(.vertical, 10)
@@ -154,24 +169,28 @@ struct SearchSuggestionsView: View {
         }
         let people = foundPeople
         if !people.isEmpty {
-            section("People") {
+            section(tr("People",
+                       comment: "People the page or group: the people Immich recognised in the photos, as a tab, title or settings group.")) {
                 chips { ForEach(people.prefix(12)) { personChip($0) } }
             }
         }
         let places = suggestions.places.filter { $0.localizedCaseInsensitiveContains(typed) }
         if !places.isEmpty {
-            section("Places") {
+            section(tr("Places",
+                       comment: "Places the page or group: the photos by where they were taken, as a tab, title or settings group.")) {
                 chips { ForEach(places.prefix(12), id: \.self) { placeChip($0) } }
             }
         }
         let tags = session.exploreTags.filter { $0.value.localizedCaseInsensitiveContains(typed) }
         if !tags.isEmpty {
-            section("Tags") {
+            section(tr("Tags",
+                       comment: "Tags the page or group: the tags put on photos, as a page's title, a settings row or a heading of search suggestions.")) {
                 chips { ForEach(tags.prefix(12)) { tagChip($0) } }
             }
         }
         if let folders = suggestions.folders, folders.words == typed, !folders.folders.isEmpty {
-            section("Folders") {
+            section(tr("Folders",
+                       comment: "Folders the page or group: the library by the folders its files are in on the server, as a page's title or a heading of search suggestions.")) {
                 chips { ForEach(folders.folders) { folderChip($0) } }
             }
         }
@@ -179,7 +198,7 @@ struct SearchSuggestionsView: View {
             ([entry.text] + entry.chips).contains { $0.localizedCaseInsensitiveContains(typed) }
         }
         if !recent.isEmpty {
-            section("Recent Searches") {
+            section(tr("Recent Searches", comment: "A heading on the Search page above the searches made before.")) {
                 recentRows(Array(recent.prefix(6)))
             }
         }
@@ -195,10 +214,12 @@ struct SearchSuggestionsView: View {
 
     private var filtersSet: some View {
         VStack(alignment: .leading, spacing: 10) {
-            sectionTitle(Text("Filters"))
+            sectionTitle(Text(tr("Filters",
+                                 comment: "The filters set on a search: the title of the sheet that sets them, and a heading above them on the Search page.")))
             SearchFilterChips(query: filters, remove: removeFilter, clear: clearFilters)
             if typed.isEmpty {
-                Button("Show Results") { run(filters) }
+                Button(tr("Show Results",
+                          comment: "A button on the Search page that runs the search with the filters set above it.")) { run(filters) }
                     .buttonStyle(.glassProminent)
                     .padding(.horizontal, 16)
             }
@@ -276,11 +297,11 @@ struct SearchSuggestionsView: View {
         .padding(.horizontal, 16)
     }
 
-    private func section<Content: View>(_ title: LocalizedStringKey, @ViewBuilder content: () -> Content) -> some View {
+    private func section<Content: View>(_ title: String, @ViewBuilder content: () -> Content) -> some View {
         section(title, trailing: { EmptyView() }, content: content)
     }
 
-    private func section<Trailing: View, Content: View>(_ title: LocalizedStringKey, @ViewBuilder trailing: () -> Trailing,
+    private func section<Trailing: View, Content: View>(_ title: String, @ViewBuilder trailing: () -> Trailing,
                                                         @ViewBuilder content: () -> Content) -> some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack {

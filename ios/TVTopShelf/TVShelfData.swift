@@ -20,11 +20,16 @@ struct TVShelfData: Codable, Sendable {
 
         var title: String {
             switch self {
-            case .memories: String(localized: "Memories")
-            case .recent: String(localized: "Recent")
-            case .albums: String(localized: "Albums")
-            case .favorites: String(localized: "Favorites")
-            case .people: String(localized: "People")
+            case .memories:
+                tr("Memories", comment: "Memories the page or row: photos from this day in earlier years, as a tab, title or row.")
+            case .recent:
+                tr("Recent", comment: "A row of the Apple TV's Top Shelf, and its switch in Settings: the library's newest photos.")
+            case .albums:
+                tr("Albums", comment: "Albums the page or group: the library's albums, as a tab, title or settings group.")
+            case .favorites:
+                tr("Favorites", comment: "Favorites the page: the photos marked as favorites, as a tab or title.")
+            case .people:
+                tr("People", comment: "People the page or group: the people Immich recognised in the photos, as a tab, title or settings group.")
             }
         }
 

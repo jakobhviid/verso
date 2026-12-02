@@ -172,9 +172,15 @@ final class TVModel {
         let visit = TVLockedFolderVisit(server: client.serverURL, apiURL: client.apiURL, token: token, owner: self)
         do {
             let status = try await visit.status()
-            guard status.isElevated else { throw ImmichError.http(403, String(localized: "The server did not unlock the Locked Folder.")) }
+            guard status.isElevated else {
+                throw ImmichError.http(403, tr("The server did not unlock the Locked Folder.",
+                                               comment: "Shown on the Apple TV's Locked Folder page when the iPhone's unlock did not reach the server."))
+            }
             let (theirs, ours) = (try await visit.user(), try await client.currentUser())
-            guard theirs.id == ours.id else { throw ImmichError.http(403, String(localized: "That iPhone is signed in to another account than this Apple TV.")) }
+            guard theirs.id == ours.id else {
+                throw ImmichError.http(403, tr("That iPhone is signed in to another account than this Apple TV.",
+                                               comment: "Shown on the Apple TV's Locked Folder page when the chosen iPhone's account is not the TV's."))
+            }
             guard lockedFolderInFront, self.client === client, lockedFolder == nil else { return visit.end() }
             visit.onExpired = { [weak self] reason in self?.lockFolder(reason) }
             visit.scheduleCheck(status.pinExpiresAt)
@@ -200,8 +206,10 @@ final class TVModel {
         let demo = isDemo
         signOut()
         signedOutReason = demo
-            ? String(localized: "The demo's session ended. Try the demo again, or set up Verso with your iPhone.")
-            : String(localized: "This Apple TV was forgotten on your iPhone, or its key was deleted in Immich. Set it up again to come back.")
+            ? tr("The demo's session ended. Try the demo again, or set up Verso with your iPhone.",
+                 comment: "Shown on the Apple TV's first screen when Immich's demo server ended the session. Keep Verso's name.")
+            : tr("This Apple TV was forgotten on your iPhone, or its key was deleted in Immich. Set it up again to come back.",
+                 comment: "Shown on the Apple TV's first screen when the server refused its key. A key is the Immich API key the iPhone made for it.")
     }
 
     /// The Top Shelf's rows, written again (TVTopShelf); a refresh still running is cancelled, so the last one writes.

@@ -30,20 +30,28 @@ struct CollectionsLockedFolderPage: View {
     var body: some View {
         Group {
             if !session.client.exploreSupportsLockedFolder {
-                ContentUnavailableView("Session Login Required", systemImage: "lock",
-                                       description: Text("Sign in with email and password, or with single sign-on, to use Locked Folder. API keys cannot unlock a session."))
+                ContentUnavailableView(tr("Session Login Required",
+                                          comment: "The title of the Locked Folder page when Verso is signed in with an API key, which cannot open it."),
+                                       systemImage: "lock",
+                                       description: Text(tr("Sign in with email and password, or with single sign-on, to use Locked Folder. API keys cannot unlock a session.",
+                                                            comment: "The message of the Locked Folder page when Verso is signed in with an API key. Keep Locked Folder as Immich's name for it.")))
             } else if let unlocked {
-                AssetGridPage(session: unlocked, source: .locked, title: String(localized: "Locked Folder"))
+                AssetGridPage(session: unlocked, source: .locked,
+                              title: tr("Locked Folder",
+                                        comment: "A page or row with Immich's Locked Folder: photos kept apart behind a PIN."))
                     .toolbar {
                         ToolbarItem(placement: .topBarTrailing) {
-                            Button("Lock", systemImage: "lock.fill") { lock() }
+                            Button(tr("Lock",
+                                      comment: "A button in the Locked Folder's bar that locks it again and hides its photos."),
+                                   systemImage: "lock.fill") { lock() }
                         }
                     }
             } else {
                 pinForm
             }
         }
-        .navigationTitle("Locked Folder")
+        .navigationTitle(tr("Locked Folder",
+                            comment: "A page or row with Immich's Locked Folder: photos kept apart behind a PIN."))
         .task {
             session.lockFolder = { lock() }
             guard session.client.exploreSupportsLockedFolder else { return }
@@ -66,8 +74,10 @@ struct CollectionsLockedFolderPage: View {
         .onChange(of: scenePhase) { _, phase in
             if phase == .background { lock() }
         }
-        .alert("Locked Folder", isPresented: Binding(get: { error != nil }, set: { if !$0 { error = nil } })) {
-            Button("OK") {}
+        .alert(tr("Locked Folder",
+                  comment: "The title of an alert that shows what went wrong opening or keeping open the Locked Folder."),
+               isPresented: Binding(get: { error != nil }, set: { if !$0 { error = nil } })) {
+            Button(tr("OK", comment: "A button that closes a message after it has been read.")) {}
         } message: {
             Text(error ?? "")
         }
@@ -81,7 +91,11 @@ struct CollectionsLockedFolderPage: View {
                     Image(systemName: "lock.fill")
                         .font(.system(size: 44))
                         .foregroundStyle(.secondary)
-                    Text(settingUp ? "Set Up Locked Folder" : "Unlock Locked Folder")
+                    Text(settingUp
+                         ? tr("Set Up Locked Folder",
+                              comment: "The heading of the Locked Folder page before a PIN is chosen for it, above the PIN fields.")
+                         : tr("Unlock Locked Folder",
+                              comment: "The heading of the Locked Folder page above the field for its PIN."))
                         .font(.title2.bold())
                     Text(lockHint)
                         .font(.callout)
@@ -92,22 +106,33 @@ struct CollectionsLockedFolderPage: View {
                 .listRowBackground(Color.clear)
             }
             Section {
-                SecureField("Six-digit PIN", text: $pin)
+                SecureField(tr("Six-digit PIN",
+                               comment: "The placeholder of the field for the Locked Folder's PIN of six digits."),
+                            text: $pin)
                     .keyboardType(.numberPad)
                     .textContentType(.oneTimeCode)
                 if settingUp {
-                    SecureField("Confirm PIN", text: $confirmation)
+                    SecureField(tr("Confirm PIN",
+                                   comment: "The placeholder of the field where a new Locked Folder PIN is typed again, to be sure of it."),
+                                text: $confirmation)
                         .keyboardType(.numberPad)
                 }
             }
             Section {
-                Button(settingUp ? "Set PIN and Unlock" : "Unlock") {
+                Button(settingUp
+                       ? tr("Set PIN and Unlock",
+                            comment: "The button under the PIN fields that keeps the new Locked Folder PIN and opens the Locked Folder.")
+                       : tr("Unlock",
+                            comment: "The button under the PIN field that opens the Locked Folder with the PIN typed.")) {
                     let code = pin
                     Task { await unlock(code, typed: true) }
                 }
                 .disabled(!pinIsComplete || busy || status == nil)
                 if faceIDKept, let name = LockedFolderFaceID.biometryName {
-                    Button("Unlock with \(name)") { Task { await unlockWithFaceID() } }
+                    Button(tr("Unlock with {biometry}", ["biometry": name],
+                              comment: "A button on the Locked Folder page that opens it with the PIN kept on the device. {biometry} is Face ID, Touch ID or Optic ID.")) {
+                        Task { await unlockWithFaceID() }
+                    }
                         .disabled(busy)
                 }
             }
@@ -117,9 +142,12 @@ struct CollectionsLockedFolderPage: View {
     /// Says once that the PIN typed is kept behind Face ID, while it is on and nothing is kept yet.
     private var lockHint: String {
         if !faceIDKept, LockedFolderFaceID.isEnabled, let name = LockedFolderFaceID.biometryName {
-            return String(localized: "Locks when you leave the Locked Folder or Verso. Once you type the PIN, \(name) unlocks it on this \(UIDevice.current.model).")
+            return tr("Locks when you leave the Locked Folder or Verso. Once you type the PIN, {biometry} unlocks it on this {device}.",
+                      ["biometry": name, "device": UIDevice.current.model],
+                      comment: "Under the Locked Folder page's heading, before a PIN is kept. {biometry} is Face ID, Touch ID or Optic ID; {device} is iPhone or iPad.")
         }
-        return String(localized: "Locks when you leave the Locked Folder or Verso.")
+        return tr("Locks when you leave the Locked Folder or Verso.",
+                  comment: "Under the Locked Folder page's heading, above the field for its PIN.")
     }
 
     private var pinIsComplete: Bool {
@@ -161,7 +189,10 @@ struct CollectionsLockedFolderPage: View {
                 return
             }
             self.status = status
-            guard status.isElevated else { throw ImmichError.http(403, String(localized: "The server did not unlock this session.")) }
+            guard status.isElevated else {
+                throw ImmichError.http(403, tr("The server did not unlock this session.",
+                                               comment: "An alert's message when the server took the Locked Folder PIN but did not open the Locked Folder."))
+            }
             if typed, let key {
                 do { try LockedFolderFaceID.save(code, for: key, since: epoch) }
                 catch { self.error = error.localizedDescription }
@@ -203,12 +234,14 @@ struct CollectionsLockedFolderPage: View {
                 scheduleCheck(status.pinExpiresAt)
             } else {
                 lock()
-                error = String(localized: "Locked Folder access expired. Unlock again to continue.")
+                error = tr("Locked Folder access expired. Unlock again to continue.",
+                           comment: "An alert's message when the server closed the Locked Folder after a while; it is locked again.")
             }
         } catch {
             guard unlocked?.lockedFolder === media else { return }
             lock()
-            self.error = String(localized: "Could not verify Locked Folder access. Unlock again to continue.")
+            self.error = tr("Could not verify Locked Folder access. Unlock again to continue.",
+                            comment: "An alert's message when Verso could not ask the server whether the Locked Folder is still open; it is locked.")
         }
     }
 

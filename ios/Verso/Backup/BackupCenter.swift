@@ -202,7 +202,7 @@ final class BackupCenter {
             // The first run's check goes on in the background too, with the system's progress, asked for before the
             // check starts, so Verso's own Live Activity never shows for a moment beside it.
             if services != nil, !snapshot.firstRunStarted, BackupLibrary.hasFullAccess, !isPublicDemo {
-                BackupScheduler.submitContinued(title: "Checking with Immich")
+                BackupScheduler.submitContinued(title: BackupScheduler.checkingTitle)
             }
             await engine?.kick()
             BackupScheduler.scheduleOwnBackups()
@@ -244,7 +244,7 @@ final class BackupCenter {
     func startFirstRun() {
         personRunActive = true
         Task { await engine?.startFirstRun() }
-        BackupScheduler.submitContinued(title: "Backing Up to Immich")
+        BackupScheduler.submitContinued(title: BackupScheduler.backingUpTitle)
     }
 
     /// Opens the Backup page, from wherever Verso is, in the window in front.
@@ -398,7 +398,9 @@ final class BackupCenter {
     func freeUpVerify(_ candidates: [FreeUpCandidate], readBorrowed: Bool,
                       progress: @escaping @Sendable (Int) -> Void) async -> [String: String] {
         guard let engine else {
-            return Dictionary(uniqueKeysWithValues: candidates.map { ($0.photo.localID, String(localized: "Backing up is not running")) })
+            let reason = tr("Backing up is not running",
+                            comment: "Why a photo stays on the device in Free Up Space's review: backing up is switched off, so Verso cannot check the photo with Immich.")
+            return Dictionary(uniqueKeysWithValues: candidates.map { ($0.photo.localID, reason) })
         }
         return await engine.freeUpVerify(candidates, readBorrowed: readBorrowed, progress: progress)
     }
@@ -484,7 +486,7 @@ final class BackupCenter {
     func backUpNow() {
         personRunActive = true
         Task { await engine?.backUpNow() }
-        BackupScheduler.submitContinued(title: "Backing Up to Immich")
+        BackupScheduler.submitContinued(title: BackupScheduler.backingUpTitle)
     }
 
     func decide(_ identifiers: [String], _ decision: BackupDecision?) {
@@ -732,11 +734,20 @@ final class BackupCenter {
         for part in parts {
             guard let retry = part.retryAfter, retry > now else { continue }
             let time = retry.formatted(date: .omitted, time: .shortened)
-            return part.waitReason.map { String(localized: "\($0), trying again at \(time)") }
-                ?? String(localized: "Trying again at \(time)")
+            return part.waitReason.map {
+                tr("{reason}, trying again at {time}", ["reason": $0, "time": time],
+                   comment: "What a photo waiting to be backed up waits for, in a photo's details on the Backup page. {reason} is what it waits for, as Only in iCloud, waiting for Wi-Fi to download it; {time} is a time of day, as 14:32.")
+            } ?? tr("Trying again at {time}", ["time": time],
+                    comment: "What a photo waiting to be backed up waits for, in a photo's details on the Backup page. {time} is a time of day, as 14:32.")
         }
-        if parts.contains(where: { $0.checksum == nil }) { return String(localized: "Waiting its turn to be read") }
-        if parts.contains(where: { $0.role == .originalPair }) { return String(localized: "Its video goes first, then the photo") }
+        if parts.contains(where: { $0.checksum == nil }) {
+            return tr("Waiting its turn to be read",
+                      comment: "What a photo waiting to be backed up waits for, in a photo's details on the Backup page: Verso has not read it from the library yet.")
+        }
+        if parts.contains(where: { $0.role == .originalPair }) {
+            return tr("Its video goes first, then the photo",
+                      comment: "What a Live Photo waiting to be backed up waits for, in its details on the Backup page: its video part is uploaded before its still photo.")
+        }
         return nil
     }
 
@@ -762,62 +773,122 @@ final class BackupCenter {
         switch event {
         case .freeUpReady(let count, let bytes, let months):
             let size = bytes.formatted(.byteCount(style: .file))
-            notification = VersoNotification(title: String(localized: "Free up \(size) on this \(DeviceWords.model)"),
-                                             detail: String(localized: "\(count.formatted()) photos and videos older than \(FreeUpPeriod.phrase(months)) are safe in Immich. Review them to free the space."),
-                                             needsLook: false)
+            notification = VersoNotification(
+                title: tr("Free up {size} on this {device}", ["size": size, "device": DeviceWords.model],
+                          comment: "A notification's title, Free Up Space's reminder. {size} is how much room deleting backed-up photos from the device would give, as 2.3 GB; {device} is iPhone or iPad."),
+                detail: tr(one: "{count} photo or video older than {period} is safe in Immich. Review it to free the space.",
+                           other: "{count} photos and videos older than {period} are safe in Immich. Review them to free the space.",
+                           count: count, ["period": FreeUpPeriod.phrase(months)],
+                           comment: "The text of Free Up Space's reminder, a notification. {count} is how many photos and videos; {period} is how long Verso keeps photos on the device, as 6 months or a year."),
+                needsLook: false)
         case .freedMissing(let count, let until):
-            notification = VersoNotification(title: count == 1 ? String(localized: "A photo you freed is not in Immich")
-                                                 : String(localized: "\(count.formatted()) photos you freed are not in Immich"),
-                                             detail: String(localized: "Bring them back from Recently Deleted in Photos before \(until.formatted(date: .abbreviated, time: .omitted))."),
-                                             needsLook: true)
+            notification = VersoNotification(
+                title: tr(one: "{count} photo you freed is not in Immich", other: "{count} photos you freed are not in Immich",
+                          count: count,
+                          comment: "A notification's title: photos deleted from the device by Free Up Space are no longer in Immich. {count} is how many."),
+                detail: tr("Bring them back from Recently Deleted in Photos before {date}.",
+                           ["date": until.formatted(date: .abbreviated, time: .omitted)],
+                           comment: "The text of the notification that photos freed from the device are not in Immich. Recently Deleted is the album in Apple's Photos app; use its name there. {date} is a date, as 12 Dec 2026."),
+                needsLook: true)
         case .readyToStart(let toUpload, let bytes, let inImmich, let toCheck):
             let size = bytes.formatted(.byteCount(style: .file))
-            var detail = toUpload == 0 ? "Nothing to upload yet." : toUpload == 1 ? "1 item, \(size), to upload." : "\(toUpload.formatted()) items, \(size), to upload."
-            detail += inImmich == 1 ? " 1 is already in Immich." : " \(inImmich.formatted()) are already in Immich."
-            if toCheck > 0 { detail += " \(toCheck.formatted()) more are checked once it starts." }
-            notification = VersoNotification(title: "Ready to back up", detail: detail, needsLook: false)
+            // Separate sentences, each translated by itself.
+            var sentences = [toUpload == 0
+                ? tr("Nothing to upload yet.",
+                     comment: "In the text of the Ready to back up notification: the library is checked and nothing needs uploading.")
+                : tr(one: "{count} item, {size}, to upload.", other: "{count} items, {size}, to upload.", count: toUpload,
+                     ["size": size],
+                     comment: "In the text of the Ready to back up notification. {count} is how many photos and videos are to upload; {size} is how big they are together, as 403 MB.")]
+            sentences.append(tr(one: "{count} is already in Immich.", other: "{count} are already in Immich.", count: inImmich,
+                                comment: "In the text of the Ready to back up notification. {count} is how many of the device's photos and videos the Immich server has already."))
+            if toCheck > 0 {
+                sentences.append(tr(one: "{count} more is checked once it starts.", other: "{count} more are checked once it starts.",
+                                    count: toCheck,
+                                    comment: "In the text of the Ready to back up notification. {count} is how many photos and videos are still to be checked with Immich once backing up starts."))
+            }
+            notification = VersoNotification(
+                title: tr("Ready to back up",
+                          comment: "A notification's title once the library is checked, before backing up first starts; it offers Start Backup."),
+                detail: sentences.joined(separator: " "), needsLook: false)
         case .runEnded(let uploaded):
             personRunActive = false
             // What the run sent shows in the Library.
             if uploaded > 0 { noteArrival() }
             BackupScheduler.finishContinued(success: true)
-            let title = uploaded == 0 ? "Backup is up to date" : uploaded == 1 ? "Backed up 1 item" : "Backed up \(uploaded) items"
-            notification = VersoNotification(title: title, detail: snapshot.tally.needsLook > 0
-                                             ? "\(snapshot.tally.needsLook) need a look on the Backup page." : nil,
-                                             needsLook: snapshot.tally.needsLook > 0)
+            let title = uploaded == 0
+                ? tr("Backup is up to date",
+                     comment: "A notification's title when a backup run ends and nothing was left to upload.")
+                : tr(one: "Backed up {count} item", other: "Backed up {count} items", count: uploaded,
+                     comment: "A notification's title when a backup run ends. {count} is how many photos and videos it uploaded.")
+            let needsLook = snapshot.tally.needsLook
+            notification = VersoNotification(
+                title: title,
+                detail: needsLook > 0
+                    ? tr(one: "{count} needs a look on the Backup page.", other: "{count} need a look on the Backup page.",
+                         count: needsLook,
+                         comment: "The text of the notification that a backup run ended. {count} is how many photos or videos could not be backed up and need the person to look at them.")
+                    : nil,
+                needsLook: needsLook > 0)
         case .missing(let count):
-            notification = VersoNotification(title: count == 1 ? "1 photo is missing from Immich" : "\(count) photos are missing from Immich",
-                                             detail: "Verso backed them up, and they are gone from your server. Send them again or let them go on the Backup page.",
-                                             needsLook: true)
+            notification = VersoNotification(
+                title: tr(one: "{count} photo is missing from Immich", other: "{count} photos are missing from Immich",
+                          count: count,
+                          comment: "A notification's title: photos Verso backed up are gone from the Immich server. {count} is how many."),
+                detail: tr("Verso backed them up, and they are gone from your server. Send them again or let them go on the Backup page.",
+                           comment: "The text of the notification that backed-up photos are missing from Immich. Send Them Again and Let Them Go are buttons on the Backup page."),
+                needsLook: true)
         case .mostGone(let gone, let total):
             personRunActive = false
             BackupScheduler.finishContinued(success: false)
-            notification = VersoNotification(title: "Backing up stopped",
-                                             detail: "\(gone) of the \(total) photos Verso backed up are gone from Immich at once, which looks like a problem with the server rather than deletions. Nothing changes until you answer on the Backup page.",
-                                             needsLook: true)
+            notification = VersoNotification(
+                title: tr("Backing up stopped",
+                          comment: "A notification's title when backing up stopped and waits for the person, as when many backed-up photos are suddenly gone from Immich."),
+                detail: tr(one: "{gone} of the {count} photo Verso backed up is gone from Immich at once, which looks like a problem with the server rather than deletions. Nothing changes until you answer on the Backup page.",
+                           other: "{gone} of the {count} photos Verso backed up are gone from Immich at once, which looks like a problem with the server rather than deletions. Nothing changes until you answer on the Backup page.",
+                           count: total, ["gone": gone.formatted()],
+                           comment: "The text of the notification that backing up stopped. {count} is how many photos Verso has backed up, {gone} how many of them are gone from the server, as 812 of the 3,520."),
+                needsLook: true)
         case .serverFull:
             personRunActive = false
             BackupScheduler.finishContinued(success: false)
-            notification = VersoNotification(title: "Your Immich server is full",
-                                             detail: "Backing up stopped. Verso tries again each day.", needsLook: true)
+            notification = VersoNotification(
+                title: tr("Your Immich server is full",
+                          comment: "A notification's title when the Immich server or the account's quota has no room left for uploads."),
+                detail: tr("Backing up stopped. Verso tries again each day.",
+                           comment: "The text of the notification that the Immich server is full."),
+                needsLook: true)
         case .signInAgain:
             personRunActive = false
             BackupScheduler.finishContinued(success: false)
-            notification = VersoNotification(title: "Sign in again to back up",
-                                             detail: "Your Immich server no longer accepts this sign-in.", needsLook: true)
+            notification = VersoNotification(
+                title: tr("Sign in again to back up",
+                          comment: "A notification's title when the Immich server no longer accepts the sign-in, so backing up stopped."),
+                detail: tr("Your Immich server no longer accepts this sign-in.",
+                           comment: "The text of the notification that asks the person to sign in again to back up."),
+                needsLook: true)
         case .unreachable(let until, let reason):
             personRunActive = false
             BackupScheduler.finishContinued(success: false)
-            let when = until.map { "at \($0.formatted(date: .omitted, time: .shortened))" } ?? "soon"
-            notification = VersoNotification(title: "Backing up paused",
-                                             detail: "Immich can't be reached (\(reason)). Verso tries again \(when), and when the connection changes.",
-                                             needsLook: false)
+            let detail = until.map {
+                tr("Immich can't be reached ({reason}). Verso tries again at {time}, and when the connection changes.",
+                   ["reason": reason, "time": $0.formatted(date: .omitted, time: .shortened)],
+                   comment: "The text of the notification that backing up paused. {reason} is the system's or server's error, as it gives it; {time} is a time of day, as 14:32.")
+            } ?? tr("Immich can't be reached ({reason}). Verso tries again soon, and when the connection changes.",
+                    ["reason": reason],
+                    comment: "The text of the notification that backing up paused. {reason} is the system's or server's error, as it gives it.")
+            notification = VersoNotification(
+                title: tr("Backing up paused",
+                          comment: "A notification's title when the Immich server cannot be reached and backing up waits to try again."),
+                detail: detail, needsLook: false)
         case .notAllowed(let reason):
             personRunActive = false
             BackupScheduler.finishContinued(success: false)
-            notification = VersoNotification(title: "Immich doesn't let Verso upload",
-                                             detail: "Backing up stopped: \(reason). Try again on the Backup page once it is put right.",
-                                             needsLook: true)
+            notification = VersoNotification(
+                title: tr("Immich doesn't let Verso upload",
+                          comment: "A notification's title when the Immich server refuses uploads, as when the API key lacks the permission."),
+                detail: tr("Backing up stopped: {reason}. Try again on the Backup page once it is put right.", ["reason": reason],
+                           comment: "The text of the notification that Immich refuses uploads. {reason} is the server's own message, in English as it gives it, as Forbidden."),
+                needsLook: true)
         }
         services?.versoNotifications.add(notification)
         Task { await BackupNotifications.post(notification, kind: event) }
@@ -933,7 +1004,9 @@ enum BackupNotifications {
 
     /// The categories backing up's notifications use: Ready to back up's Start Backup, which opens Verso and starts.
     static func registerCategories() {
-        let start = UNNotificationAction(identifier: startAction, title: String(localized: "Start Backup"), options: [.foreground])
+        let start = UNNotificationAction(identifier: startAction,
+                                         title: tr("Start Backup", comment: "A button on the Ready to back up notification that opens Verso and starts backing up."),
+                                         options: [.foreground])
         let ready = UNNotificationCategory(identifier: readyCategory, actions: [start], intentIdentifiers: [])
         UNUserNotificationCenter.current().setNotificationCategories([ready])
     }
@@ -962,19 +1035,27 @@ private final class DeleteAnswer: @unchecked Sendable {
 enum FreeUpPeriod {
     static func name(_ months: Int) -> String {
         switch months {
-        case 12: String(localized: "1 Year")
-        case 24: String(localized: "2 Years")
-        case 1: String(localized: "1 Month")
-        default: String(localized: "\(months) Months")
+        case 12, 24:
+            tr(one: "{count} Year", other: "{count} Years", count: months / 12,
+               comment: "A choice in Free Up Space's setting for how long photos stay on the device, as 1 Year.")
+        default:
+            tr(one: "{count} Month", other: "{count} Months", count: months,
+               comment: "A choice in Free Up Space's setting for how long photos stay on the device, as 6 Months.")
         }
     }
 
     static func phrase(_ months: Int) -> String {
         switch months {
-        case 12: String(localized: "a year")
-        case 24: String(localized: "2 years")
-        case 1: String(localized: "a month")
-        default: String(localized: "\(months) months")
+        case 12:
+            tr("a year", comment: "Filled into Free Up Space's sentences as how long photos stay on the device, as in photos older than a year.")
+        case 1:
+            tr("a month", comment: "Filled into Free Up Space's sentences as how long photos stay on the device, as in photos older than a month.")
+        case 24:
+            tr(one: "{count} year", other: "{count} years", count: 2,
+               comment: "Filled into Free Up Space's sentences as how long photos stay on the device, as in photos older than 2 years.")
+        default:
+            tr(one: "{count} month", other: "{count} months", count: months,
+               comment: "Filled into Free Up Space's sentences as how long photos stay on the device, as in photos older than 6 months.")
         }
     }
 }

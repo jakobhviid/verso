@@ -30,11 +30,11 @@ struct BackupOnItsWaySection: View {
                 NavigationLink {
                     BackupOnItsWayPage()
                 } label: {
-                    Text("Show All \(count.formatted())")
+                    Text(tr("Show All {count}", ["count": count.formatted()], comment: "The link under the few photos of On Its Way on the Backup page that opens all of them. {count} is how many there are."))
                 }
             }
         } header: {
-            Text("On Its Way")
+            Text(tr("On Its Way", comment: "The title of the group and page on the Backup page with the photos not yet in Immich."))
                 .accessibilityIdentifier("On Its Way")
         }
     }
@@ -66,10 +66,10 @@ struct BackupOnItsWayPage: View {
         }
         .overlay {
             if finished && photos.isEmpty {
-                ContentUnavailableView("Everything Is in Immich", systemImage: "checkmark.icloud")
+                ContentUnavailableView(tr("Everything Is in Immich", comment: "Shown on the On Its Way page when no photo of the device waits to be backed up."), systemImage: "checkmark.icloud")
             }
         }
-        .navigationTitle("On Its Way")
+        .navigationTitle(tr("On Its Way", comment: "The title of the group and page on the Backup page with the photos not yet in Immich."))
         .navigationBarTitleDisplayMode(.inline)
         .task(id: center.snapshot) { await reload() }
         .fullScreenCover(item: $opened) { opened in
@@ -127,10 +127,10 @@ private struct BackupOnItsWayGrid: View {
 /// What VoiceOver says of a photo on its way: its kind, its day, a favourite, and where it stands.
 enum BackupPhoneTileLabel {
     static func text(_ photo: BackupWaitingPhoto, mark: BackupTileMark?) -> String {
-        var parts = [photo.isVideo ? "Video" : "Photo"]
+        var parts = [photo.isVideo ? tr("Video", comment: "VoiceOver's first word for a video on its way to Immich, before its date and state.") : tr("Photo", comment: "VoiceOver's first word for a photo on its way to Immich, before its date and state.")]
         if let created = photo.created { parts.append(created.formatted(date: .abbreviated, time: .shortened)) }
-        if photo.favorite { parts.append("Favorite") }
-        parts.append(mark?.words ?? "In Immich")
+        if photo.favorite { parts.append(tr("Favorite", context: "adjective", comment: "VoiceOver's word for a photo marked as a favorite, among the facts it reads of a photo.")) }
+        parts.append(mark?.words ?? tr("In Immich", comment: "VoiceOver's word for a photo of the device already backed up to Immich."))
         return parts.joined(separator: ", ")
     }
 }

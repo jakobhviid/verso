@@ -108,8 +108,8 @@ struct AlbumCard: View {
 
     /// How many, and the years they span.
     private var facts: String {
-        let count = album.assetCount == 1 ? String(localized: "1 item")
-            : String(localized: "\(album.assetCount.formatted()) items")
+        let count = tr(one: "{count} item", other: "{count} items", count: album.assetCount,
+                       comment: "How many photos and videos a page or album holds, under its title or on its card. {count} is the number, as 12,345.")
         guard let years = AlbumsDateRange.years(start: album.startDate, end: album.endDate) else { return count }
         return "\(count) · \(years)"
     }

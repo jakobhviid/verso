@@ -82,7 +82,8 @@ struct DateScroller: View {
                         .allowsHitTesting(visible || probing)
                         .sensoryFeedback(.selection, trigger: hold == nil ? nil : title)
                         .accessibilityElement(children: .ignore)
-                        .accessibilityLabel("Date Scroller")
+                        .accessibilityLabel(tr("Date Scroller",
+                                               comment: "The handle at the side of a timeline that scrolls it by month, as a view option's switch and VoiceOver's label."))
                         .accessibilityValue(title)
                         .accessibilityAdjustableAction { direction in
                             step(direction == .increment ? 1 : -1, rail: rail, from: fraction)
@@ -153,7 +154,10 @@ struct DateScroller: View {
             // By place, not month: Now and a year of one month so far share their month, and SwiftUI kept one of the
             // two labels by a month alone.
             ForEach(Array(marks.enumerated()), id: \.offset) { _, mark in
-                Text(mark.now ? String(localized: "Now") : String(mark.year))
+                Text(mark.now
+                     ? tr("Now",
+                          comment: "The top mark on the date scroller's track of years, standing for the newest photos: short, as a year is.")
+                     : String(mark.year))
                     .font(.caption2.weight(.semibold))
                     .monospacedDigit()
                     .foregroundStyle(.secondary)

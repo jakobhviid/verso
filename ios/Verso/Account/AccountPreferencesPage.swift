@@ -16,13 +16,41 @@ struct AccountPreferencesPage: View {
 
     /// The features, with what each one is.
     private var features: [AccountFeature] {
-        [AccountFeature(title: "Memories", about: "Photos from this day in past years.", keyPath: \.memories),
-         AccountFeature(title: "People", about: "The faces Immich recognises, and their pages.", keyPath: \.people),
-         AccountFeature(title: "Ratings", about: "Stars from one to five on each photo.", keyPath: \.ratings),
-         AccountFeature(title: "Tags", about: "Tags on photos, and a page for each.", keyPath: \.tags),
-         AccountFeature(title: "Folders", about: "The library by the folders its files are in on the server.",
+        [AccountFeature(title: tr("Memories", comment: "Memories the page or row: photos from this day in earlier years, as a tab, title or row."),
+                        about: tr("Photos from this day in past years.",
+                                  comment: "What the Memories feature is, under its switch on the Immich Features page."),
+                        sidebar: tr("Memories in the Sidebar",
+                                    comment: "A switch on the Immich Features page, Immich Web App: shows the page in the sidebar of Immich's web app."),
+                        keyPath: \.memories),
+         AccountFeature(title: tr("People", comment: "People the page or group: the people Immich recognised in the photos, as a tab, title or settings group."),
+                        about: tr("The faces Immich recognises, and their pages.",
+                                  comment: "What the People feature is, under its switch on the Immich Features page."),
+                        sidebar: tr("People in the Sidebar",
+                                    comment: "A switch on the Immich Features page, Immich Web App: shows the page in the sidebar of Immich's web app."),
+                        keyPath: \.people),
+         AccountFeature(title: tr("Ratings", comment: "A switch on the Immich Features page that turns on rating photos with stars."),
+                        about: tr("Stars from one to five on each photo.",
+                                  comment: "What the Ratings feature is, under its switch on the Immich Features page."),
+                        sidebar: tr("Ratings in the Sidebar",
+                                    comment: "A switch on the Immich Features page, Immich Web App: shows the page in the sidebar of Immich's web app."),
+                        keyPath: \.ratings),
+         AccountFeature(title: tr("Tags", comment: "A switch on the Immich Features page that turns on tags on photos, with a page for each."),
+                        about: tr("Tags on photos, and a page for each.",
+                                  comment: "What the Tags feature is, under its switch on the Immich Features page."),
+                        sidebar: tr("Tags in the Sidebar",
+                                    comment: "A switch on the Immich Features page, Immich Web App: shows the page in the sidebar of Immich's web app."),
+                        keyPath: \.tags),
+         AccountFeature(title: tr("Folders", comment: "A switch on the Immich Features page that turns on the library by the folders its files are in on the server."),
+                        about: tr("The library by the folders its files are in on the server.",
+                                  comment: "What the Folders feature is, under its switch on the Immich Features page."),
+                        sidebar: tr("Folders in the Sidebar",
+                                    comment: "A switch on the Immich Features page, Immich Web App: shows the page in the sidebar of Immich's web app."),
                         keyPath: \.folders),
-         AccountFeature(title: "Shared Links", about: "Links that share albums and photos with anyone who has them.",
+         AccountFeature(title: tr("Shared Links", comment: "A switch on the Immich Features page that turns on links that share albums and photos."),
+                        about: tr("Links that share albums and photos with anyone who has them.",
+                                  comment: "What the Shared Links feature is, under its switch on the Immich Features page."),
+                        sidebar: tr("Shared Links in the Sidebar",
+                                    comment: "A switch on the Immich Features page, Immich Web App: shows the page in the sidebar of Immich's web app."),
                         keyPath: \.sharedLinks)]
     }
 
@@ -40,7 +68,7 @@ struct AccountPreferencesPage: View {
                 Text(error).foregroundStyle(.red)
             }
         }
-        .navigationTitle("Immich Features")
+        .navigationTitle(tr("Immich Features", comment: "The title of the page in the account's sheet with the account's features and settings kept on the Immich server. Keep Immich's name."))
         .navigationBarTitleDisplayMode(.inline)
         // As on the Mac: a switch or a stepper saves after a brief pause, and anything still waiting as the page goes.
         .onChange(of: draft) {
@@ -50,10 +78,10 @@ struct AccountPreferencesPage: View {
             pendingSave?.cancel()
             if loaded { save(draft) }
         }
-        .alert("Couldn't Save Your Changes", isPresented: Binding(
+        .alert(tr("Couldn't Save Your Changes", comment: "The title of an alert when the server does not save a change made on the Immich Features page."), isPresented: Binding(
             get: { loaded && services.preferencesSaveError != nil },
             set: { shown in if !shown { services.preferencesSaveError = nil } })) {
-            Button("OK") { services.preferencesSaveError = nil }
+            Button(tr("OK", comment: "A button that closes a message after it has been read.")) { services.preferencesSaveError = nil }
         } message: {
             Text(services.preferencesSaveError ?? "")
         }
@@ -81,9 +109,10 @@ struct AccountPreferencesPage: View {
                     }
                 }
             } header: {
-                Text("Features")
+                Text(tr("Features", comment: "A group's title on the Immich Features page, over the switches that turn the account's Immich features on and off."))
             } footer: {
-                Text("They are your account's, on your Immich server: a feature turned off here is off in every app you use with it.")
+                Text(tr("They are your account's, on your Immich server: a feature turned off here is off in every app you use with it.",
+                         comment: "The footer under the feature switches on the Immich Features page."))
             }
         }
     }
@@ -91,61 +120,68 @@ struct AccountPreferencesPage: View {
     @ViewBuilder
     private var detailSections: some View {
         if draft.memories?.enabled != false, draft.memories?.duration != nil {
-            Section("Memories") {
-                Stepper("Memory Duration: \(draft.memories?.duration ?? 5) seconds", value: Binding(
+            Section(tr("Memories", comment: "Memories the page or row: photos from this day in earlier years, as a tab, title or row.")) {
+                Stepper(tr(one: "Memory Duration: {count} second", other: "Memory Duration: {count} seconds",
+                           count: draft.memories?.duration ?? 5,
+                           comment: "A stepper on the Immich Features page: how long each photo of a memory shows. {count} is the number of seconds."),
+                        value: Binding(
                     get: { draft.memories?.duration ?? 5 }, set: { draft.memories?.duration = $0 }), in: 1...60)
             }
         }
         if draft.people != nil {
             Section {
-                Stepper("Minimum Faces: \(draft.people?.minimumFaces ?? 1)", value: Binding(
+                Stepper(tr("Minimum Faces: {count}", ["count": (draft.people?.minimumFaces ?? 1).formatted()],
+                           comment: "A stepper on the Immich Features page: in how many photos Immich must find a face before it shows the person. {count} is that number."),
+                        value: Binding(
                     get: { draft.people?.minimumFaces ?? 1 }, set: { draft.people?.minimumFaces = $0 }), in: 1...1000)
-                Picker("Changes to a Person", selection: Binding(
+                Picker(tr("Changes to a Person", comment: "A choice on the Immich Features page: whether a change to a person, as a name, applies to this person alone or to everyone."),
+                       selection: Binding(
                     get: { draft.people?.updateStrategy ?? "self" }, set: { draft.people?.updateStrategy = $0 })) {
-                    Text("Only This Person").tag("self")
-                    Text("Everyone").tag("everyone")
+                    Text(tr("Only This Person", comment: "A choice of Changes to a Person on the Immich Features page: a change applies to this person alone.")).tag("self")
+                    Text(tr("Everyone", comment: "A choice of Changes to a Person on the Immich Features page: a change applies to everyone.")).tag("everyone")
                 }
             } header: {
-                Text("People")
+                Text(tr("People", comment: "People the page or group: the people Immich recognised in the photos, as a tab, title or settings group."))
             } footer: {
-                Text("A person is shown once Immich has found their face in this many photos.")
+                Text(tr("A person is shown once Immich has found their face in this many photos.", comment: "The footer under Minimum Faces on the Immich Features page."))
             }
         }
         if draft.albums != nil {
-            Section("Albums") {
-                Picker("Order of Photos", selection: Binding(
+            Section(tr("Albums", comment: "Albums the page or group: the library's albums, as a tab, title or settings group.")) {
+                Picker(tr("Order of Photos", comment: "A choice on the Immich Features page: the order an album's photos show in, unless the album says otherwise."),
+                       selection: Binding(
                     get: { draft.albums?.defaultAssetOrder ?? "desc" }, set: { draft.albums?.defaultAssetOrder = $0 })) {
-                    Text("Newest First").tag("desc")
-                    Text("Oldest First").tag("asc")
+                    Text(tr("Newest First", comment: "A choice of an order of photos: the newest photo first.")).tag("desc")
+                    Text(tr("Oldest First", comment: "A choice of an order of photos: the oldest photo first.")).tag("asc")
                 }
             }
         }
         if draft.download != nil {
             Section {
-                LabeledContent("Archive Size") {
-                    TextField("GiB", value: archiveSize, format: .number)
+                LabeledContent(tr("Archive Size", comment: "A row on the Immich Features page: the largest size of each zip file a download of many photos is split into.")) {
+                    TextField(tr("GiB", comment: "The unit shown in the archive size field while it is empty: gibibytes, 1024 × 1024 × 1024 bytes."), value: archiveSize, format: .number)
                         .keyboardType(.decimalPad)
                         .multilineTextAlignment(.trailing)
                 }
                 if draft.download?.includeEmbeddedVideos != nil {
-                    Toggle("Include Embedded Videos", isOn: Binding(
+                    Toggle(tr("Include Embedded Videos", comment: "A switch on the Immich Features page: downloads include the videos inside motion photos."), isOn: Binding(
                         get: { draft.download?.includeEmbeddedVideos ?? false },
                         set: { draft.download?.includeEmbeddedVideos = $0 }))
                 }
             } header: {
-                Text("Downloads")
+                Text(tr("Downloads", comment: "A group's title on the Immich Features page, over the settings for downloading photos."))
             } footer: {
-                Text("A download of many photos is split into archives of at most this many GiB.")
+                Text(tr("A download of many photos is split into archives of at most this many GiB.", comment: "The footer under Archive Size on the Immich Features page. GiB is gibibytes."))
             }
         }
         if draft.emailNotifications != nil {
-            Section("Email Notifications") {
-                Toggle("Email Notifications", isOn: Binding(
+            Section(tr("Email Notifications", comment: "On the Immich Features page: the group's title, and its switch, for the emails the Immich server sends the account.")) {
+                Toggle(tr("Email Notifications", comment: "On the Immich Features page: the group's title, and its switch, for the emails the Immich server sends the account."), isOn: Binding(
                     get: { draft.emailNotifications?.enabled ?? false }, set: { draft.emailNotifications?.enabled = $0 }))
-                Toggle("Album Invitations", isOn: Binding(
+                Toggle(tr("Album Invitations", comment: "A switch on the Immich Features page: an email when someone shares an album with the account."), isOn: Binding(
                     get: { draft.emailNotifications?.albumInvite ?? false }, set: { draft.emailNotifications?.albumInvite = $0 }))
                     .disabled(draft.emailNotifications?.enabled == false)
-                Toggle("Album Updates", isOn: Binding(
+                Toggle(tr("Album Updates", comment: "A switch on the Immich Features page: an email when photos are added to a shared album."), isOn: Binding(
                     get: { draft.emailNotifications?.albumUpdate ?? false }, set: { draft.emailNotifications?.albumUpdate = $0 }))
                     .disabled(draft.emailNotifications?.enabled == false)
             }
@@ -161,26 +197,26 @@ struct AccountPreferencesPage: View {
         if !sidebar.isEmpty || others {
             Section {
                 ForEach(sidebar) { feature in
-                    Toggle("\(feature.title) in the Sidebar", isOn: Binding(
+                    Toggle(feature.sidebar, isOn: Binding(
                         get: { draft[keyPath: feature.keyPath]?.sidebarWeb ?? false },
                         set: { draft[keyPath: feature.keyPath]?.sidebarWeb = $0 }))
                 }
                 if draft.recentlyAdded?.sidebarWeb != nil {
-                    Toggle("Recently Added in the Sidebar", isOn: Binding(
+                    Toggle(tr("Recently Added in the Sidebar", comment: "A switch on the Immich Features page, Immich Web App: shows the page in the sidebar of Immich's web app."), isOn: Binding(
                         get: { draft.recentlyAdded?.sidebarWeb ?? false }, set: { draft.recentlyAdded?.sidebarWeb = $0 }))
                 }
                 if draft.cast?.gCastEnabled != nil {
-                    Toggle("Google Cast", isOn: Binding(
+                    Toggle(tr("Google Cast", comment: "A switch on the Immich Features page: lets Immich's web app cast photos to a TV with Google Cast. Keep the name Google Cast."), isOn: Binding(
                         get: { draft.cast?.gCastEnabled ?? false }, set: { draft.cast?.gCastEnabled = $0 }))
                 }
                 if draft.purchase?.showSupportBadge != nil {
-                    Toggle("Show Support Badge", isOn: Binding(
+                    Toggle(tr("Show Support Badge", comment: "A switch on the Immich Features page: shows the badge Immich's web app gives an account that bought Immich's supporter licence."), isOn: Binding(
                         get: { draft.purchase?.showSupportBadge ?? false }, set: { draft.purchase?.showSupportBadge = $0 }))
                 }
             } header: {
-                Text("Immich Web App")
+                Text(tr("Immich Web App", comment: "A group's title on the Immich Features page, over the settings of Immich's web app in a browser. Keep Immich's name."))
             } footer: {
-                Text("These change Immich's web app in your browser, not Verso.")
+                Text(tr("These change Immich's web app in your browser, not Verso.", comment: "The footer of the Immich Web App group on the Immich Features page."))
             }
         }
     }
@@ -243,6 +279,8 @@ struct AccountPreferencesPage: View {
 private struct AccountFeature: Identifiable {
     let title: String
     let about: String
+    /// Its switch in Immich's web app's sidebar.
+    let sidebar: String
     let keyPath: WritableKeyPath<AccountPreferences, AccountPreferences.Feature?>
     var id: String { title }
 }

@@ -19,7 +19,7 @@ struct MemoryCard: View {
             .clipShape(.rect(cornerRadius: 12, style: .continuous))
             .overlay(alignment: .topLeading) {
                 if memory.seenAt == nil {
-                    Text("New")
+                    Text(tr("New", comment: "A small badge on the card of a memory not seen yet."))
                         .font(.caption.weight(.semibold))
                         .foregroundStyle(.white)
                         .padding(.horizontal, 8)
@@ -87,13 +87,13 @@ struct MemoryCard: View {
             }
             .buttonStyle(.plain)
             .padding(4)
-            .accessibilityLabel(kept ? "Kept" : "Keep")
-            .accessibilityHint(kept ? "Lets Immich remove it after 30 days"
-                               : "Immich removes a memory after 30 days unless it is kept")
+            .accessibilityLabel(kept ? tr("Kept", comment: "VoiceOver's name for the bookmark on a kept memory's card, or its button.") : tr("Keep", comment: "A menu item or button for a memory that keeps it, so Immich does not remove it after 30 days."))
+            .accessibilityHint(kept ? tr("Lets Immich remove it after 30 days", comment: "VoiceOver's hint for the bookmark button of a kept memory's card.")
+                               : tr("Immich removes a memory after 30 days unless it is kept", comment: "VoiceOver's hint for the bookmark button of a memory's card that is not kept."))
         } else if kept {
             bookmarkImage(true)
                 .padding(4)
-                .accessibilityLabel("Kept")
+                .accessibilityLabel(tr("Kept", comment: "VoiceOver's name for the bookmark on a kept memory's card, or its button."))
         }
     }
 
@@ -112,7 +112,8 @@ extension ExploreMemory {
     /// The day it recalls, with its year, and how many photos. Immich keeps the day as its UTC midnight, so it is read in
     /// UTC, or west of it shows the day before.
     var dayLine: String {
-        let count = assets.count == 1 ? String(localized: "1 photo") : String(localized: "\(assets.count) photos")
+        let count = tr(one: "{count} photo", other: "{count} photos", count: assets.count,
+                       comment: "How many photos a memory holds, on its card after its day, as 12 photos.")
         guard let day = memoryAt.flatMap(ImmichDate.parse) else { return "\(data.year) · \(count)" }
         var style = Date.FormatStyle(date: .long, time: .omitted)
         style.timeZone = TimeZone(identifier: "UTC") ?? .gmt

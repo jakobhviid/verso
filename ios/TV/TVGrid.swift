@@ -27,7 +27,9 @@ struct TVGridTile: View {
         let hashed = thumbnail == nil ? item.thumbhash.flatMap { ThumbHash.cachedImage(base64: $0) } : nil
         square(thumbnail ?? hashed)
             .task(id: item.id) { await load() }
-            .accessibilityLabel(item.isVideo ? Text("Video") : Text("Photo"))
+            .accessibilityLabel(item.isVideo
+                                ? tr("Video", comment: "The VoiceOver label of a video's tile in a grid of photos.")
+                                : tr("Photo", comment: "The VoiceOver label of a photo's tile in a grid of photos."))
     }
 
     private func square(_ picture: CGImage?) -> some View {
@@ -158,9 +160,11 @@ struct TVPhotos: View {
         case .loading:
             ProgressView().frame(maxWidth: .infinity, minHeight: 400)
         case .failed(let message):
-            TVNotice(title: "Can't Load Photos", systemImage: "wifi.exclamationmark", message: message, retry: retry)
+            TVNotice(title: tr("Can't Load Photos", comment: "The title shown in place of the photos when they could not be read; the reason is under it."),
+                     systemImage: "wifi.exclamationmark", message: message, retry: retry)
         case .loaded where content.sections.allSatisfy { $0.count == 0 }:
-            TVNotice(title: "No Photos", systemImage: "photo.on.rectangle")
+            TVNotice(title: tr("No Photos", comment: "The title shown in place of the photos when a page has none."),
+                     systemImage: "photo.on.rectangle")
         case .loaded:
             TVPhotoGrid(content: content, revision: content.revision, open: open)
                 .ignoresSafeArea(edges: .bottom)
@@ -170,8 +174,12 @@ struct TVPhotos: View {
 
 /// "1 item" or "12,345 items"; with `more`, "100+ items" for a list that reads on.
 func itemCount(_ count: Int, more: Bool = false) -> String {
-    if more { return String(localized: "\(count.formatted())+ items") }
-    return count == 1 ? String(localized: "1 item") : String(localized: "\(count.formatted()) items")
+    if more {
+        return tr(one: "{count}+ items", other: "{count}+ items", count: count,
+                  comment: "How many photos and videos a list shows, under a page's title, while it has more to read. {count} is how many are read so far, as 100.")
+    }
+    return tr(one: "{count} item", other: "{count} items", count: count,
+              comment: "How many photos and videos a page or album holds, under its title or on its card. {count} is the number, as 12,345.")
 }
 
 // MARK: Results

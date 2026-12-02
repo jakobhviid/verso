@@ -24,7 +24,7 @@ struct LibraryImportLine: View {
         .buttonStyle(.plain)
         .accessibilityLabel(status.title)
         .accessibilityValue(status.detail ?? "")
-        .accessibilityHint("Shows each file")
+        .accessibilityHint(tr("Shows each file", comment: "VoiceOver's hint for an import's line under the Library's title, which opens the import's details."))
         .sheet(isPresented: $showingDetails) {
             ImportDetailsSheet(queue: queue)
         }

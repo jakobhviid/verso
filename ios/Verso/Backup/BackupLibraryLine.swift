@@ -34,7 +34,7 @@ struct BackupLibraryLine: View {
         }
         .buttonStyle(.plain)
         .accessibilityIdentifier("Backup Line")
-        .accessibilityHint("Shows the backup")
+        .accessibilityHint(tr("Shows the backup", comment: "VoiceOver's hint for backing up's line under the Library's title, which opens the Backup page."))
     }
 
     /// What the line says, or nil when backing up has nothing to say.
@@ -45,35 +45,35 @@ struct BackupLibraryLine: View {
         case .off, .signedOut, .publicDemo: return nil
         case .upToDate:
             guard needsLook > 0 else { return nil }
-            return needsLook == 1 ? "1 Needs a Look" : "\(needsLook.formatted()) Need a Look"
-        case .noAccess: return "Backup Needs All Photos"
-        case .reading: return "Reading Your Library…"
-        case .checking: return snapshot.immichOutOfReachSince != nil ? "Waiting for Immich" : "Checking with Immich…"
-        case .waitingForStart: return "Ready to Back Up"
+            return tr(one: "{count} Needs a Look", other: "{count} Need a Look", count: needsLook, comment: "Backing up's short line under the Library's title: how many photos could not be backed up and need the person to look at them on the Backup page.")
+        case .noAccess: return tr("Backup Needs All Photos", comment: "Backing up's short line under the Library's title when Verso may not read every photo of the device.")
+        case .reading: return tr("Reading Your Library…", comment: "Backing up's short line under the Library's title while it reads the device's photo library.")
+        case .checking: return snapshot.immichOutOfReachSince != nil ? tr("Waiting for Immich", comment: "Backing up's short line under the Library's title, and its state in Settings, while the Immich server cannot be reached; it goes on by itself.") : tr("Checking with Immich…", comment: "Backing up's short line under the Library's title while it asks the server which photos it already has.")
+        case .waitingForStart: return tr("Ready to Back Up", comment: "Backing up's short line under the Library's title once the first check is done and it waits for Start on the Backup page.")
         case .backingUp:
             if let waiting = waiting(snapshot) { return waiting }
-            if BackupStatus.retry(snapshot) != nil { return "Waiting to Try Again" }
+            if BackupStatus.retry(snapshot) != nil { return tr("Waiting to Try Again", comment: "Backing up's short line under the Library's title while it waits before trying failed uploads again.") }
             guard going > 0 else {
                 let toCheck = snapshot.tally.total - snapshot.tally.checked
-                return toCheck > 0 ? "Checking with Immich…" : nil
+                return toCheck > 0 ? tr("Checking with Immich…", comment: "Backing up's short line under the Library's title while it asks the server which photos it already has.") : nil
             }
             return BackupOnItsWay.line(going: going)
-        case .stopped(.unauthorized): return "Backup Needs Sign-In"
-        case .stopped(.notAllowed): return "Backup Not Allowed"
-        case .stopped(.unreachable): return "Waiting for Immich"
-        case .stopped(.full): return "Immich Is Full"
-        case .stopped(.mostGone): return "Backup Stopped"
+        case .stopped(.unauthorized): return tr("Backup Needs Sign-In", comment: "Backing up's short line under the Library's title when the server no longer takes the sign-in.")
+        case .stopped(.notAllowed): return tr("Backup Not Allowed", comment: "Backing up's short line under the Library's title when the account's key may not upload.")
+        case .stopped(.unreachable): return tr("Waiting for Immich", comment: "Backing up's short line under the Library's title, and its state in Settings, while the Immich server cannot be reached; it goes on by itself.")
+        case .stopped(.full): return tr("Immich Is Full", comment: "Backing up's short line under the Library's title when the server or the account has no room left.")
+        case .stopped(.mostGone): return tr("Backup Stopped", comment: "Backing up's short line under the Library's title when it stopped by itself to keep the photos safe; the Backup page says why.")
         }
     }
 
     /// What backing up waits for, in the line's own short words (BackupStatus has the page's).
     private static func waiting(_ snapshot: BackupSnapshot) -> String? {
         guard BackupStatus.waiting(snapshot) != nil else { return nil }
-        if snapshot.needsSpace != nil { return "Needs Free Space" }
-        if !snapshot.connected { return "Waiting for a Connection" }
-        if snapshot.constrained { return "Paused for Low Data Mode" }
-        if snapshot.onCellular { return "Waiting for Wi-Fi" }
-        return "Waiting for Immich"
+        if snapshot.needsSpace != nil { return tr("Needs Free Space", comment: "Backing up's short line under the Library's title while the device has too little free space to prepare uploads.") }
+        if !snapshot.connected { return tr("Waiting for a Connection", comment: "Backing up's short line under the Library's title while the device is offline.") }
+        if snapshot.constrained { return tr("Paused for Low Data Mode", comment: "Backing up's short line under the Library's title while the system's Low Data Mode is on. Low Data Mode is the name of the system's setting.") }
+        if snapshot.onCellular { return tr("Waiting for Wi-Fi", comment: "Backing up's short line under the Library's title while it waits for Wi-Fi, as it uses no cellular data.") }
+        return tr("Waiting for Immich", comment: "Backing up's short line under the Library's title, and its state in Settings, while the Immich server cannot be reached; it goes on by itself.")
     }
 
     /// Photos are going, which the cloud says beside their count, as Photos' line has it.
@@ -133,7 +133,7 @@ struct BackupCountAccessory: View {
         }
         .buttonStyle(.plain)
         .accessibilityIdentifier("Backup Count Line")
-        .accessibilityHint(toFree ? "Reviews what can go" : "Shows the backup")
+        .accessibilityHint(toFree ? tr("Reviews what can go", comment: "VoiceOver's hint for the backup words after the Library's count when photos can be freed: it opens Free Up Space's review.") : tr("Shows the backup", comment: "VoiceOver's hint for backing up's line under the Library's title, which opens the Backup page."))
     }
 
     /// Something is ready to free: the words are a link, in the tint, to the review.
@@ -143,8 +143,8 @@ struct BackupCountAccessory: View {
 
     static func words(_ snapshot: BackupSnapshot) -> String {
         if let freeable = snapshot.freeable, freeable.count > 0 {
-            return String(localized: " · \(freeable.bytes.formatted(.byteCount(style: .file))) to Free")
+            return tr(" · {size} to Free", ["size": freeable.bytes.formatted(.byteCount(style: .file))], comment: "Backing up's words after the Library's count of photos, as ' · 2.3 GB to Free': the space Free Up Space can give back on the device. Keep the leading space and dot. {size} is a size, as 2.3 GB.")
         }
-        return String(localized: " · Backed Up")
+        return tr(" · Backed Up", comment: "Backing up's words after the Library's count of photos when everything is in Immich, as '3,204 Photos · Backed Up'. Keep the leading space and dot.")
     }
 }

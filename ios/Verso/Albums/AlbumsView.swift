@@ -75,22 +75,29 @@ struct AlbumsView: View {
             })
         .cardPageWidth($page, regular: horizontalSizeClass == .regular)
         // Large in the bar's row, where it stays put, as Photos' Library has it, also while the search field is hidden.
-        .cardPageTitle(String(localized: "Albums"))
+        .cardPageTitle(tr("Albums",
+                          comment: "Albums the page or group: the library's albums, as a tab, title or settings group."))
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) { viewOptions }
             ToolbarItem(placement: .topBarTrailing) {
                 if smartAlbumsOn {
                     Menu {
-                        Button("New Album", systemImage: "rectangle.stack") {
+                        Button(tr("New Album",
+                                  comment: "The title of the sheet or question that makes a new album, and the button that opens it."), systemImage: "rectangle.stack") {
                             newName = ""
                             naming = true
                         }
-                        Button("New Smart Album", systemImage: "gearshape") { smartDraft = SmartAlbumDraft() }
+                        Button(tr("New Smart Album",
+                                  comment: "A menu item that opens the sheet making a smart album: one that shows the photos matching rules, kept on the person's Apple devices."), systemImage: "gearshape") {
+                            smartDraft = SmartAlbumDraft()
+                        }
                     } label: {
-                        Label("New Album", systemImage: "rectangle.stack.badge.plus")
+                        Label(tr("New Album",
+                                 comment: "The title of the sheet or question that makes a new album, and the button that opens it."), systemImage: "rectangle.stack.badge.plus")
                     }
                 } else {
-                    Button("New Album", systemImage: "rectangle.stack.badge.plus") {
+                    Button(tr("New Album",
+                              comment: "The title of the sheet or question that makes a new album, and the button that opens it."), systemImage: "rectangle.stack.badge.plus") {
                         newName = ""
                         naming = true
                     }
@@ -103,45 +110,70 @@ struct AlbumsView: View {
                 if draft.albumID == nil { pushRoute(.smartAlbum(saved.id)) }
             }
         }
-        .confirmationDialog("Delete “\(deletingSmart?.name ?? "")”?", isPresented: deletingSmartShown, titleVisibility: .visible,
-                            presenting: deletingSmart) { album in
-            Button("Delete Smart Album", role: .destructive) { session.services.smartAlbums.delete(album.id) }
+        .confirmationDialog(tr("Delete “{album}”?", ["album": deletingSmart?.name ?? ""],
+                               comment: "The question asked before a smart album is deleted. {album} is its name, as Beach Days."), isPresented: deletingSmartShown,
+                            titleVisibility: .visible, presenting: deletingSmart) { album in
+            Button(tr("Delete Smart Album",
+                      comment: "A menu item, and the button that confirms it, that deletes a smart album; the photos it shows stay in the library."), role: .destructive) {
+                session.services.smartAlbums.delete(album.id)
+            }
         } message: { _ in
-            Text("The smart album goes from your Apple devices. The photos it shows stay in your library.")
+            Text(tr("The smart album goes from your Apple devices. The photos it shows stay in your library.",
+                    comment: "The message of the question asked before a smart album is deleted. Smart albums are kept in iCloud, on the person's Apple devices alone."))
         }
         .task {
             await session.reloadAlbums()
             await session.sharing.reload()
         }
-        .alert("New Album", isPresented: $naming) {
-            TextField("Title", text: $newName)
-            Button("Cancel", role: .cancel) {}
-            Button("Save") { createAlbum() }
+        .alert(tr("New Album",
+                  comment: "The title of the sheet or question that makes a new album, and the button that opens it."), isPresented: $naming) {
+            TextField(tr("Title", comment: "A text field for a new album's name."), text: $newName)
+            Button(tr("Cancel",
+                      comment: "A button that closes a sheet, dialog or question without doing anything."), role: .cancel) {}
+            Button(tr("Save",
+                      comment: "A button that keeps the changes made on the sheet or page it is on.")) { createAlbum() }
                 .disabled(newName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
         } message: {
-            Text("Enter a name for this album.")
+            Text(tr("Enter a name for this album.",
+                    comment: "The message of the question that asks for a new album's name."))
         }
-        .alert("Rename Album", isPresented: renamingShown, presenting: renamingAlbum) { album in
-            TextField("Title", text: $newName)
-            Button("Cancel", role: .cancel) {}
-            Button("Save") { rename(album) }
+        .alert(tr("Rename Album",
+                  comment: "The title of the question that asks for an album's new name."), isPresented: renamingShown, presenting: renamingAlbum) { album in
+            TextField(tr("Title", comment: "A text field for a new album's name."), text: $newName)
+            Button(tr("Cancel",
+                      comment: "A button that closes a sheet, dialog or question without doing anything."), role: .cancel) {}
+            Button(tr("Save",
+                      comment: "A button that keeps the changes made on the sheet or page it is on.")) { rename(album) }
                 .disabled(newName.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
         }
-        .confirmationDialog("Delete Album?", isPresented: deletingShown, titleVisibility: .visible, presenting: deletingAlbum) { album in
-            Button("Delete Album", role: .destructive) { remove(album, leaving: false) }
+        .confirmationDialog(tr("Delete Album?",
+                               comment: "The question asked before an album is deleted."), isPresented: deletingShown, titleVisibility: .visible,
+                            presenting: deletingAlbum) { album in
+            Button(tr("Delete Album",
+                      comment: "A menu item, and the button that confirms it, that deletes an album for everyone; its photos stay in the library."), role: .destructive) {
+                remove(album, leaving: false)
+            }
         } message: { _ in
-            Text("The album will be deleted for everyone. Its photos and videos stay in the library.")
+            Text(tr("The album will be deleted for everyone. Its photos and videos stay in the library.",
+                    comment: "The message of the question asked before an album is deleted."))
         }
-        .confirmationDialog("Leave Album?", isPresented: leavingShown, titleVisibility: .visible, presenting: leavingAlbum) { album in
-            Button("Leave Album", role: .destructive) { remove(album, leaving: true) }
+        .confirmationDialog(tr("Leave Album?",
+                               comment: "The question asked before the account leaves an album another shares with it."), isPresented: leavingShown, titleVisibility: .visible,
+                            presenting: leavingAlbum) { album in
+            Button(tr("Leave Album",
+                      comment: "A menu item, and the button that confirms it, that takes the account out of an album another shares with it."), role: .destructive) {
+                remove(album, leaving: true)
+            }
         } message: { _ in
-            Text("You will no longer see this album until its owner shares it with you again.")
+            Text(tr("You will no longer see this album until its owner shares it with you again.",
+                    comment: "The message of the question asked before the account leaves an album another shares with it."))
         }
         .sheet(item: $sharingAlbum, onDismiss: { Task { await session.reloadAlbums() } }) { album in
             AlbumSharingSheet(session: session, albumID: album.id)
         }
-        .alert("Album Error", isPresented: errorShown) {
-            Button("OK") { error = nil }
+        .alert(tr("Album Error",
+                  comment: "The title of an alert that shows what went wrong making or changing an album."), isPresented: errorShown) {
+            Button(tr("OK", comment: "A button that closes a message after it has been read.")) { error = nil }
         } message: {
             Text(error ?? "")
         }
@@ -161,8 +193,12 @@ struct AlbumsView: View {
     /// albums' titles, and which albums show, all of them, the account's own or those shared with it.
     private var finder: some View {
         VStack(spacing: 10) {
-            PageSearchField(prompt: "Search Albums", text: $query, isFocused: $searching)
-            Picker("Show", selection: ownershipBinding) {
+            PageSearchField(prompt: tr("Search Albums",
+                                       comment: "The placeholder of the search field on the Albums page, which finds albums by name."),
+                            text: $query, isFocused: $searching)
+            Picker(tr("Show",
+                      comment: "The name of the choice of which items a page shows, as all albums or only those shared with me."),
+                   selection: ownershipBinding) {
                 ForEach(AlbumsOwnership.allCases) { option in Text(option.title).tag(option) }
             }
             .pickerStyle(.segmented)
@@ -211,16 +247,21 @@ struct AlbumsView: View {
         // Photos' own sections: the account's albums, then the ones others share with it.
         let mine = sorted.filter { AlbumsOwnership.mine.includes($0, userID: userID) }
         let others = sorted.filter { AlbumsOwnership.sharedWithMe.includes($0, userID: userID) }
-        return [AlbumsSection(id: "mine", title: "My Albums", albums: mine),
-                AlbumsSection(id: "shared-with-me", title: "Shared with Me", albums: others)]
+        return [AlbumsSection(id: "mine", title: tr("My Albums",
+                                                    comment: "A section of the Mac's sidebar and the Albums page: the account's own albums."), albums: mine),
+                AlbumsSection(id: "shared-with-me", title: tr("Shared with Me",
+                                                              comment: "A section of the Albums page, and a choice of which albums it shows: the albums others share with the account."), albums: others)]
             .filter { !$0.albums.isEmpty }
     }
 
     private func title(_ header: AlbumsGroup.Header) -> String {
         switch header {
         case .year(let year): String(year)
-        case .unknownYear: "Unknown Year"
-        case .mine: "My Albums"
+        case .unknownYear:
+            tr("Unknown Year",
+               comment: "The title of the Albums page's section of albums whose photos have no date, among sections by year.")
+        case .mine: tr("My Albums",
+                       comment: "A section of the Mac's sidebar and the Albums page: the account's own albums.")
         case .owner(let name): name
         }
     }
@@ -247,16 +288,24 @@ struct AlbumsView: View {
         if !query.isEmpty {
             ContentUnavailableView.search(text: query)
         } else if ownership == .sharedWithMe {
-            ContentUnavailableView("No Shared Albums", systemImage: "rectangle.stack.badge.person.crop",
-                                   description: Text("Albums others share with you appear here."))
+            ContentUnavailableView(tr("No Shared Albums",
+                                      comment: "The title of the Albums page, showing albums shared with me, when there are none."),
+                                   systemImage: "rectangle.stack.badge.person.crop",
+                                   description: Text(tr("Albums others share with you appear here.",
+                                                        comment: "The message of the Albums page, showing albums shared with me, when there are none.")))
         } else {
             ContentUnavailableView {
-                Label("No Albums", systemImage: "rectangle.stack")
+                Label(tr("No Albums", comment: "The title of the Albums page when there are no albums to show."),
+                      systemImage: "rectangle.stack")
             } description: {
-                Text(ownership == .mine ? "Albums you create appear here."
-                     : "Albums you create or that are shared with you appear here.")
+                Text(ownership == .mine
+                     ? tr("Albums you create appear here.",
+                          comment: "The message of the Albums page, showing my albums, when there are none.")
+                     : tr("Albums you create or that are shared with you appear here.",
+                          comment: "The message of the Albums page, showing all albums, when there are none."))
             } actions: {
-                Button("New Album") {
+                Button(tr("New Album",
+                          comment: "The title of the sheet or question that makes a new album, and the button that opens it.")) {
                     newName = ""
                     naming = true
                 }
@@ -269,7 +318,8 @@ struct AlbumsView: View {
     /// The smart albums' section's title and how many there are, as an album section's.
     private func smartHeader(count: Int) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 8) {
-            Text("Smart Albums")
+            Text(tr("Smart Albums",
+                    comment: "The title of the Albums page's first section: the smart albums, which show the photos matching rules."))
                 .font(.title3.weight(.semibold))
                 .foregroundStyle(.primary)
             Text(count.formatted())
@@ -286,9 +336,15 @@ struct AlbumsView: View {
         SmartAlbumCard(session: session, album: album)
             .cardOpens { pushRoute(.smartAlbum(album.id)) }
             .contextMenu {
-                Button("Edit Smart Album", systemImage: "slider.horizontal.3") { smartDraft = SmartAlbumDraft(editing: album) }
+                Button(tr("Edit Smart Album",
+                          comment: "A menu item that opens a smart album's rules to change them."), systemImage: "slider.horizontal.3") {
+                    smartDraft = SmartAlbumDraft(editing: album)
+                }
                 Divider()
-                Button("Delete Smart Album", systemImage: "trash", role: .destructive) { deletingSmart = album }
+                Button(tr("Delete Smart Album",
+                          comment: "A menu item, and the button that confirms it, that deletes a smart album; the photos it shows stay in the library."), systemImage: "trash", role: .destructive) {
+                    deletingSmart = album
+                }
             }
     }
 
@@ -301,17 +357,26 @@ struct AlbumsView: View {
         return AlbumCard(session: session, album: album)
             .cardOpens { pushRoute(.album(album)) }
             .contextMenu {
-                Button("Share Album", systemImage: "person.2") { sharingAlbum = album }
+                Button(tr("Share Album",
+                          comment: "The title of the sheet, and a menu item opening it, that shares an album with people on the server and by links."),
+                       systemImage: "person.2") { sharingAlbum = album }
                 if isOwner {
-                    Button("Rename", systemImage: "pencil") {
+                    Button(tr("Rename",
+                              comment: "A button or menu item that gives the item it is on a new name."), systemImage: "pencil") {
                         newName = album.albumName
                         renamingAlbum = album
                     }
                     Divider()
-                    Button("Delete Album", systemImage: "trash", role: .destructive) { deletingAlbum = album }
+                    Button(tr("Delete Album",
+                              comment: "A menu item, and the button that confirms it, that deletes an album for everyone; its photos stay in the library."), systemImage: "trash", role: .destructive) {
+                        deletingAlbum = album
+                    }
                 } else {
                     Divider()
-                    Button("Leave Album", systemImage: "rectangle.portrait.and.arrow.right", role: .destructive) { leavingAlbum = album }
+                    Button(tr("Leave Album",
+                              comment: "A menu item, and the button that confirms it, that takes the account out of an album another shares with it."), systemImage: "rectangle.portrait.and.arrow.right", role: .destructive) {
+                        leavingAlbum = album
+                    }
                 }
             }
     }
@@ -328,14 +393,18 @@ struct AlbumsView: View {
                     Text(option.title).tag(option)
                 }
             } label: {
-                Label("Sections", systemImage: "square.grid.2x2")
+                Label(tr("Sections",
+                         comment: "A choice in the Albums page's View Options: how the albums are cut into sections."),
+                      systemImage: "square.grid.2x2")
             }
             .pickerStyle(.menu)
             if sectioning == .year || sectioning == .owner {
                 Picker(selection: $groupOrder) {
                     ForEach(AlbumsSortOrder.allCases) { order in Text(order.title).tag(order) }
                 } label: {
-                    Label("Section Order", systemImage: "arrow.up.arrow.down.square")
+                    Label(tr("Section Order",
+                             comment: "A choice in the Albums page's View Options: the order of the sections, as newest year first."),
+                          systemImage: "arrow.up.arrow.down.square")
                 }
                 .pickerStyle(.menu)
             }
@@ -343,18 +412,22 @@ struct AlbumsView: View {
                 Picker(selection: sortByBinding) {
                     ForEach(AlbumsSortBy.allCases) { option in Text(option.title).tag(option) }
                 } label: {
-                    Label("Sort By", systemImage: "arrow.up.arrow.down")
+                    Label(tr("Sort By",
+                             comment: "The heading of the choice of order in a page's View Options menu."), systemImage: "arrow.up.arrow.down")
                 }
                 .pickerStyle(.menu)
                 Picker(selection: $sortOrder) {
                     ForEach(AlbumsSortOrder.allCases) { order in Text(order.title).tag(order) }
                 } label: {
-                    Label("Album Order", systemImage: "arrow.up.arrow.down.circle")
+                    Label(tr("Album Order",
+                             comment: "A choice in the Albums page's View Options: the order of the albums within a section."),
+                          systemImage: "arrow.up.arrow.down.circle")
                 }
                 .pickerStyle(.menu)
             }
         } label: {
-            Label("View Options", systemImage: "line.3.horizontal.decrease")
+            Label(tr("View Options",
+                     comment: "The name of the menu in a page's bar with the page's sizes, sorting and filters; read by VoiceOver."), systemImage: "line.3.horizontal.decrease")
         }
     }
 
@@ -455,11 +528,13 @@ enum AlbumsOwnership: CaseIterable, Identifiable {
 
     var id: Self { self }
 
-    var title: LocalizedStringResource {
+    var title: String {
         switch self {
-        case .all: "All"
-        case .mine: "Mine"
-        case .sharedWithMe: "Shared with Me"
+        case .all: tr("All",
+                      comment: "A choice at the top of the Albums page: show every album, one's own and those shared with one.")
+        case .mine: tr("Mine", comment: "A choice at the top of the Albums page: show the account's own albums.")
+        case .sharedWithMe: tr("Shared with Me",
+                               comment: "A section of the Albums page, and a choice of which albums it shows: the albums others share with the account.")
         }
     }
 
@@ -490,10 +565,13 @@ enum AlbumsSectioning: String, CaseIterable, Identifiable {
 
     var title: String {
         switch self {
-        case .ownership: "Mine and Shared with Me"
-        case .year: "Year"
-        case .owner: "Owner"
-        case .flat: "No Sections"
+        case .ownership:
+            tr("Mine and Shared with Me",
+               comment: "A choice of the Albums page's Sections: the account's own albums, then those others share with it.")
+        case .year: tr("Year",
+                       comment: "A choice of the Albums page's Sections: a section for each year of the albums' photos.")
+        case .owner: tr("Owner", comment: "A choice of the Albums page's Sections: a section for each album owner.")
+        case .flat: tr("No Sections", comment: "A choice of the Albums page's Sections: every album in one list.")
         }
     }
 

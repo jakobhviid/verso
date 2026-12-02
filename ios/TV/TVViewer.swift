@@ -182,7 +182,7 @@ struct TVViewer: View {
                 .shadow(color: .black.opacity(0.5), radius: 4)
                 .padding(36)
                 .ignoresSafeArea()
-                .accessibilityLabel(Text("Live Photo"))
+                .accessibilityLabel(tr("Live Photo", comment: "The VoiceOver label of the mark on a Live Photo in the Apple TV's viewer. Keep Apple's name for it."))
         }
     }
 
@@ -314,7 +314,8 @@ struct TVViewer: View {
         }
         var asset = client.videoAsset(item.id)
         var format = await Self.format(of: asset)
-        var source = String(localized: "the server's version for playback")
+        var source = tr("the server's version for playback",
+                        comment: "A piece of the Apple TV's notice where a video's sound plays with no picture: which file played: the copy Immich made for playback. It fills {source} in that notice.")
         // The server's version in a codec this box has no decoder for (an Immich that encodes its videos in AV1, on an
         // Apple TV before AV1): its sound plays and its picture never comes, with no error. The original instead, where
         // the box can decode that.
@@ -322,7 +323,8 @@ struct TVViewer: View {
             let original = client.videoAsset(item.id, original: true)
             if let read = await Self.format(of: original), TVDevice.decodes(read.codec) {
                 videoLog.notice("the server's \(format?.summary ?? "", privacy: .public) has no decoder here: the original instead")
-                source = String(localized: "the original, as this Apple TV cannot decode the server's \(format?.summary ?? "")")
+                source = tr("the original, as this Apple TV cannot decode the server's {format}", ["format": format?.summary ?? ""],
+                            comment: "A piece of the Apple TV's notice where a video's sound plays with no picture: which file played. It fills {source} in that notice. {format} is the playback copy's format, as hvc1, 1920×1080, 30 fps, SDR.")
                 asset = original
                 format = read
             }
@@ -332,12 +334,13 @@ struct TVViewer: View {
         // On a box without HLG (TVDevice), an iPhone's HDR video plays converted to SDR; should the box refuse that, as
         // recorded, and only then does the viewer say why.
         var playing: AVPlayerItem?
-        var how = String(localized: "as recorded")
+        var how = tr("as recorded", comment: "A piece of the Apple TV's notice where a video's sound plays with no picture: how the video played: unchanged. It fills {how} in that notice.")
         if hlg, !TVDevice.playsHLG, let converted = await Self.convertedToSDR(asset, framesPerSecond: format?.framesPerSecond) {
             playing = await play(converted.item, of: item)
             if playing == nil, !Task.isCancelled, self.item?.id == item.id {
                 videoLog.error("the video converted to SDR cannot play: \(videoFailure ?? "", privacy: .public); playing it as recorded")
-                how = String(localized: "as recorded, the conversion to SDR refused: \(videoFailure ?? "")")
+                how = tr("as recorded, the conversion to SDR refused: {error}", ["error": videoFailure ?? ""],
+                         comment: "A piece of the Apple TV's notice where a video's sound plays with no picture: how the video played, after the box refused it converted. It fills {how} in that notice. {error} is the system's reason.")
                 videoFailure = nil
             } else {
                 how = converted.how
@@ -349,13 +352,16 @@ struct TVViewer: View {
         guard let playing, !Task.isCancelled, self.item?.id == item.id, let player else { return }
         // The sound can play while the picture never comes, which AVFoundation reports as no error: after three
         // seconds of sound with no frame drawn, the viewer says so, with what the video is and how it was played.
-        let described = format?.summary ?? String(localized: "a video of an unknown format")
+        let described = format?.summary
+            ?? tr("a video of an unknown format", comment: "A piece of the Apple TV's notice where a video's sound plays with no picture: what the video is, when its format could not be read. It fills {video} in that notice.")
         videoLog.notice("a video plays: \(described, privacy: .public), \(source, privacy: .public), \(how, privacy: .public)")
         Task {
             try? await Task.sleep(for: .seconds(3))
             guard self.player === player, videoFailure == nil, pictureCame != ObjectIdentifier(player),
                   player.currentTime().seconds > 1 else { return }
-            videoFailure = String(localized: "The sound plays, but no picture has come. The video: \(described), \(source), played \(how).")
+            videoFailure = tr("The sound plays, but no picture has come. The video: {video}, {source}, played {how}.",
+                              ["video": described, "source": source, "how": how],
+                              comment: "Shown on the Apple TV's viewer when a video's sound plays with no picture. {video} is its format, as hvc1, 3840×2160, 60 fps, HLG; {source} which file played, as the server's version for playback; {how} how, as as recorded.")
             videoLog.error("no picture: \(described, privacy: .public), played \(how, privacy: .public); presentation size \(playing.presentationSize.debugDescription, privacy: .public)")
         }
         // The TV goes to HDR for a video in HDR, but not to an HLG the box cannot give it.
@@ -453,14 +459,17 @@ struct TVViewer: View {
         let rate = configuration.frameDuration.seconds > 0 ? Int((1 / configuration.frameDuration.seconds).rounded()) : 0
         // Plain numbers, without the grouping a localized number takes ("1.920").
         let wide = String(Int((width * CGFloat(configuration.renderScale)).rounded()))
-        let how = String(localized: "converted to SDR at \(wide) wide, \(String(rate)) fps")
+        let how = tr("converted to SDR at {width} wide, {rate} fps", ["width": wide, "rate": String(rate)],
+                     comment: "A piece of the Apple TV's notice where a video's sound plays with no picture: how the video played, converted from HDR to SDR. It fills {how} in that notice. {width} is its width in pixels, as 1920, {rate} its frames a second, as 30.")
         videoLog.notice("an HLG video plays \(how, privacy: .public)")
         return (playing, how)
     }
 
     /// Why a video cannot play, as the system says it, with its error's domain and code for a report.
     private static func reason(_ error: Error?) -> String {
-        guard let error = error as NSError? else { return String(localized: "The video stopped.") }
+        guard let error = error as NSError? else {
+            return tr("The video stopped.", comment: "Shown under Can't Play This Video on the Apple TV's viewer when the system gave no reason.")
+        }
         var codes = "\(error.domain) \(error.code)"
         if let underlying = error.userInfo[NSUnderlyingErrorKey] as? NSError {
             codes += ", \(underlying.domain) \(underlying.code)"
@@ -578,7 +587,7 @@ private struct TVViewerPage: View {
             if tile == nil, item.isVideo, let failure {
                 VStack(spacing: 12) {
                     Image(systemName: "exclamationmark.triangle.fill").font(.system(size: 64))
-                    Text("Can't Play This Video").font(.headline)
+                    Text(tr("Can't Play This Video", comment: "The title shown on the Apple TV's viewer when a video cannot play; the reason is under it.")).font(.headline)
                     Text(failure).font(.caption).multilineTextAlignment(.center).frame(maxWidth: 900)
                 }
                 .foregroundStyle(.white)
@@ -597,7 +606,7 @@ private struct TVViewerPage: View {
                     }
                 }
                 .accessibilityElement(children: .combine)
-                .accessibilityLabel(Text("Paused"))
+                .accessibilityLabel(tr("Paused", comment: "The VoiceOver label of the play sign over a paused video in the Apple TV's viewer."))
             }
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)

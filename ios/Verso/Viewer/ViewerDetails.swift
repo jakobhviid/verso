@@ -75,9 +75,10 @@ struct ViewerDetails: View {
                 .padding(.top, 48)
         case .failed:
             ContentUnavailableView {
-                Label("Can't Load the Details", systemImage: "exclamationmark.triangle")
+                Label(tr("Can't Load the Details", comment: "The title shown under a photo in place of its details when they could not be read from the server."),
+                      systemImage: "exclamationmark.triangle")
             } actions: {
-                Button("Try Again") { state.detailsAttempt += 1 }
+                Button(tr("Try Again", comment: "A button that tries again what just failed.")) { state.detailsAttempt += 1 }
             }
         case .current, .stale:
             if let asset = state.inspector.asset {
@@ -155,7 +156,7 @@ private struct ViewerDetailsCards: View {
         let rating = exif?.rating ?? 0
         if state.ratingsEnabled, canChange || rating > 0 {
             HStack(spacing: 4) {
-                Text("Rating")
+                Text(tr("Rating", comment: "The name of the row of one to five stars in a photo's details."))
                 Spacer(minLength: 8)
                 ForEach(1...5, id: \.self) { stars in
                     Button {
@@ -168,11 +169,14 @@ private struct ViewerDetailsCards: View {
                     }
                     .buttonStyle(.plain)
                     .disabled(!canChange)
-                    .accessibilityLabel(stars == 1 ? Text("1 Star") : Text("\(stars) Stars"))
+                    .accessibilityLabel(tr(one: "{count} Star", other: "{count} Stars", count: stars,
+                                           comment: "VoiceOver's name for one of the five star buttons in a photo's details, which gives the photo that many stars, as 3 Stars."))
                     .accessibilityAddTraits(stars == rating ? .isSelected : [])
                 }
                 if canChange, rating > 0 {
-                    Button("Clear") { setRating(nil) }
+                    Button(tr("Clear", context: "rating", comment: "A button beside the stars in a photo's details that takes its stars away.")) {
+                        setRating(nil)
+                    }
                         .buttonStyle(.borderless)
                         .padding(.leading, 8)
                 }
@@ -242,7 +246,10 @@ private struct ViewerDetailsCards: View {
                 }
                 HStack(spacing: 6) {
                     Image(systemName: local ? "iphone" : "cloud")
-                        .accessibilityLabel(local ? Text("Original on This \(DeviceWords.model)") : Text("Original on the Server"))
+                        .accessibilityLabel(local
+                                            ? tr("Original on This {device}", ["device": DeviceWords.model],
+                                                 comment: "VoiceOver's name for the symbol beside a photo's file name when its original is kept on this device. {device} is iPhone or iPad; keep Apple's names.")
+                                            : tr("Original on the Server", comment: "VoiceOver's name for the cloud beside a photo's file name when its original is only on the Immich server."))
                     Text(fileName)
                         .lineLimit(1)
                         .truncationMode(.middle)
@@ -252,7 +259,9 @@ private struct ViewerDetailsCards: View {
             }
             Spacer(minLength: 8)
             if canChange {
-                Button("Adjust") { state.present(.date(asset)) }
+                Button(tr("Adjust", comment: "A button in a photo's details that changes its date and time, or its location.")) {
+                    state.present(.date(asset))
+                }
                     .buttonStyle(.borderless)
             }
         }
@@ -261,7 +270,9 @@ private struct ViewerDetailsCards: View {
     private var cameraRow: some View {
         let camera = cameraName
         return HStack(spacing: 8) {
-            Text(camera.isEmpty ? String(localized: "No Camera Details") : camera)
+            Text(camera.isEmpty
+                 ? tr("No Camera Details", comment: "Shown in a photo's details in place of the camera's name when the photo does not say which camera took it.")
+                 : camera)
                 .foregroundStyle(camera.isEmpty ? .secondary : .primary)
             Spacer(minLength: 8)
             if !format.isEmpty {
@@ -276,7 +287,7 @@ private struct ViewerDetailsCards: View {
                     .font(.footnote.weight(.medium))
                     .padding(5)
                     .background(.quaternary, in: .circle)
-                    .accessibilityLabel(Text("Live Photo"))
+                    .accessibilityLabel(tr("Live Photo", comment: "VoiceOver's name for the Live Photo symbol in a photo's details. Keep Apple's name for a Live Photo."))
             }
         }
     }
@@ -374,11 +385,15 @@ private struct ViewerDetailsCards: View {
                 }
                 .buttonStyle(.plain)
                 HStack(alignment: .firstTextBaseline) {
-                    Text(place.isEmpty ? String(localized: "Location") : place)
+                    Text(place.isEmpty
+                         ? tr("Location", comment: "Under the small map in a photo's details, or the title of the map it opens, when the place has no name.")
+                         : place)
                         .lineLimit(2)
                     Spacer(minLength: 8)
                     if canChange {
-                        Button("Adjust") { state.present(.location(asset)) }
+                        Button(tr("Adjust", comment: "A button in a photo's details that changes its date and time, or its location.")) {
+                            state.present(.location(asset))
+                        }
                             .buttonStyle(.borderless)
                     }
                 }
@@ -387,7 +402,8 @@ private struct ViewerDetailsCards: View {
             .viewerCard()
         } else if canChange {
             Button { state.present(.location(asset)) } label: {
-                Label("Add a Location", systemImage: "mappin.and.ellipse")
+                Label(tr("Add a Location", comment: "A button in the details of a photo with no location that sets where it was taken."),
+                      systemImage: "mappin.and.ellipse")
                     .frame(maxWidth: .infinity, alignment: .leading)
                     .padding(16)
                     .contentShape(.rect)
@@ -403,7 +419,7 @@ private struct ViewerDetailsCards: View {
     private var peopleCard: some View {
         if let people = asset.people, !people.isEmpty {
             VStack(alignment: .leading, spacing: 12) {
-                Text("People")
+                Text(tr("People", comment: "People the page or group: the people Immich recognised in the photos, as a tab, title or settings group."))
                     .font(.headline)
                 ScrollView(.horizontal) {
                     HStack(alignment: .top, spacing: 16) {
@@ -427,7 +443,7 @@ private struct ViewerDetailsCards: View {
         let albums = state.inspector.albums
         if !albums.isEmpty {
             VStack(alignment: .leading, spacing: 0) {
-                Text("Albums")
+                Text(tr("Albums", comment: "Albums the page or group: the library's albums, as a tab, title or settings group."))
                     .font(.headline)
                     .padding(.horizontal, 16)
                     .padding(.top, 16)
@@ -459,7 +475,7 @@ private struct ViewerDetailsCards: View {
     private var tagsCard: some View {
         if let tags, tags.assetID == asset.id, !tags.list.isEmpty {
             VStack(alignment: .leading, spacing: 12) {
-                Text("Tags")
+                Text(tr("Tags", comment: "The heading of the group in a photo's details listing its tags, Immich's labels for photos."))
                     .font(.headline)
                 ScrollView(.horizontal) {
                     HStack(spacing: 8) {
@@ -531,7 +547,8 @@ private struct ViewerDescriptionField: View {
     }
 
     var body: some View {
-        TextField("Add a Caption", text: $draft.text, axis: .vertical)
+        TextField(tr("Add a Caption", comment: "The placeholder in the field under a photo for its caption, Immich's description of the photo."),
+                  text: $draft.text, axis: .vertical)
             .lineLimit(1...8)
             .focused($focused)
             .onChange(of: focused) { _, isFocused in if !isFocused { save() } }
@@ -547,7 +564,7 @@ private struct ViewerDescriptionField: View {
             .toolbar {
                 if focused {
                     ToolbarItem(placement: .keyboard) {
-                        Button("Done") { focused = false }
+                        Button(tr("Done", comment: "A button that closes a sheet or ends editing, keeping what was done.")) { focused = false }
                     }
                 }
             }
@@ -587,7 +604,9 @@ private struct ViewerFace: View {
             }
             .frame(width: 64, height: 64)
             .clipShape(.circle)
-            Text(person.name.isEmpty ? String(localized: "Unnamed") : person.name)
+            Text(person.name.isEmpty
+                 ? tr("Unnamed", comment: "Under the face of a person with no name in a photo's details, in place of the name.")
+                 : person.name)
                 .font(.caption)
                 .foregroundStyle(person.name.isEmpty ? .secondary : .primary)
                 .lineLimit(1)
@@ -608,11 +627,16 @@ private struct ViewerSmallMap: View {
         let coordinate = CLLocationCoordinate2D(latitude: latitude, longitude: longitude)
         Map(initialPosition: .region(MKCoordinateRegion(center: coordinate, latitudinalMeters: 3000, longitudinalMeters: 3000)),
             interactionModes: []) {
-            Marker(title.isEmpty ? String(localized: "Photo") : title, coordinate: coordinate)
+            Marker(title.isEmpty
+                   ? tr("Photo", comment: "The name on the pin that marks where a photo was taken, on a map in its details, when the place has no name.")
+                   : title,
+                   coordinate: coordinate)
         }
         .allowsHitTesting(false)
         .id("\(latitude),\(longitude)")
-        .accessibilityLabel(Text(title.isEmpty ? String(localized: "Map") : title))
+        .accessibilityLabel(title.isEmpty
+                            ? tr("Map", comment: "VoiceOver's name for the small map in a photo's details when the place has no name; a tap opens it larger.")
+                            : title)
     }
 }
 
@@ -625,13 +649,18 @@ struct ViewerPlaceMap: View {
     var body: some View {
         let coordinate = CLLocationCoordinate2D(latitude: latitude, longitude: longitude)
         Map(initialPosition: .region(MKCoordinateRegion(center: coordinate, latitudinalMeters: 3000, longitudinalMeters: 3000))) {
-            Marker(title.isEmpty ? String(localized: "Photo") : title, coordinate: coordinate)
+            Marker(title.isEmpty
+                   ? tr("Photo", comment: "The name on the pin that marks where a photo was taken, on a map in its details, when the place has no name.")
+                   : title,
+                   coordinate: coordinate)
         }
         .mapControls {
             MapCompass()
             MapScaleView()
         }
-        .navigationTitle(title.isEmpty ? String(localized: "Location") : title)
+        .navigationTitle(title.isEmpty
+                         ? tr("Location", comment: "Under the small map in a photo's details, or the title of the map it opens, when the place has no name.")
+                         : title)
         .navigationBarTitleDisplayMode(.inline)
         .ignoresSafeArea(edges: .bottom)
     }

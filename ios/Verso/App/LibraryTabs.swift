@@ -225,7 +225,8 @@ extension LibraryChrome {
                 await library.loadIfNeeded()
                 try await library.loadForReveal(asset)
                 guard library.item(id) != nil else {
-                    model.lastError = "This item isn't in All Photos. It may be archived, hidden, trashed, or part of a stack."
+                    model.lastError = tr("This item isn't in All Photos. It may be archived, hidden, trashed, or part of a stack.",
+                                         comment: "An error shown when Show in All Photos cannot find the photo in the library's timeline.")
                     return
                 }
                 libraryMode = .all
@@ -251,7 +252,8 @@ extension LibraryChrome {
                 await archive.loadIfNeeded()
                 try await archive.loadForReveal(asset)
                 guard archive.item(id) != nil else {
-                    model.lastError = String(localized: "This item isn't in the Archive. It may be in the library again, hidden, trashed, or part of a stack.")
+                    model.lastError = tr("This item isn't in the Archive. It may be in the library again, hidden, trashed, or part of a stack.",
+                                         comment: "An error shown when Show in Archive cannot find the photo in Immich's archive.")
                     return
                 }
                 let stored = UserDefaults.standard.string(forKey: TabBarChoice.storageKey) ?? ""
@@ -259,7 +261,8 @@ extension LibraryChrome {
                     path(for: .choice(.archive)).routes = []
                     selectedTab = .choice(.archive)
                 } else {
-                    path(for: .collections).routes = [.photos(.archive, title: String(localized: "Archive"))]
+                    path(for: .collections).routes = [.photos(.archive, title: tr("Archive", context: "page",
+                                                        comment: "The Archive page: the photos moved out of the timeline into Immich's archive, as a tab, title or list item."))]
                     selectedTab = .collections
                 }
                 archive.viewerScrollTarget = id
@@ -316,7 +319,8 @@ struct LibraryTabs: View {
             if tab == chrome.selectedTab { reselected(tab) }
             chrome.selectedTab = tab
         })) {
-            Tab("Library", systemImage: "photo.on.rectangle", value: LibraryTab.library) {
+            Tab(tr("Library", comment: "Library the page: every photo and video of the account, as a tab or title."),
+                systemImage: "photo.on.rectangle", value: LibraryTab.library) {
                 TabStack(session: session, tab: .library) {
                     LibraryTabView(session: session)
                         .accountToolbar()
@@ -330,7 +334,8 @@ struct LibraryTabs: View {
                     }
                 }
             }
-            Tab("Collections", systemImage: "rectangle.stack", value: LibraryTab.collections) {
+            Tab(tr("Collections", comment: "The Collections tab and page: the albums, people, places and the library's other groups of photos, as a tab or title."),
+                systemImage: "rectangle.stack", value: LibraryTab.collections) {
                 TabStack(session: session, tab: .collections) {
                     CollectionsTabView(session: session)
                 }
@@ -371,8 +376,9 @@ struct LibraryTabs: View {
         .modifier(LibraryWindowPresentations(session: session, chrome: chrome))
         .modifier(CertificateBanner(services: session.services))
         .environment(chrome)
-        .alert("Album Error", isPresented: albumErrorShown(session)) {
-            Button("OK") { session.albumActions.error = nil }
+        .alert(tr("Album Error", comment: "The title of an alert that shows what went wrong making or changing an album."),
+               isPresented: albumErrorShown(session)) {
+            Button(tr("OK", comment: "A button that closes a message after it has been read.")) { session.albumActions.error = nil }
         } message: {
             Text(session.albumActions.error ?? "")
         }
@@ -455,7 +461,9 @@ private struct ChosenTabPage: View {
         case .sharedLinks: SharedLinksView(session: session)
         // The Archive's photos, as Collections opens them, going to the newest on a tap on its tab.
         case .archive:
-            AssetGridPage(session: session, source: .archive, title: String(localized: "Archive"), landsOnTab: .choice(.archive))
+            AssetGridPage(session: session, source: .archive, title: tr("Archive", context: "page",
+                          comment: "The Archive page: the photos moved out of the timeline into Immich's archive, as a tab, title or list item."),
+                          landsOnTab: .choice(.archive))
         }
     }
 }

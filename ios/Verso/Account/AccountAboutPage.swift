@@ -19,7 +19,8 @@ struct AccountAboutPage: View {
                     }
                     Text(verbatim: "Verso")
                         .font(.title2.weight(.semibold))
-                    Text("Version \(Self.version)")
+                    Text(tr("Version {version}", ["version": Self.version],
+                            comment: "The line under Verso's name on the About page. {version} is the version and build, as 0.78.0 (123)."))
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                         .textSelection(.enabled)
@@ -28,29 +29,35 @@ struct AccountAboutPage: View {
                 .listRowBackground(Color.clear)
             }
             Section {
-                Text("Your Immich photos and videos, on your \(UIDevice.current.model). By Jakob Hviid, under the MIT license.")
+                Text(tr("Your Immich photos and videos, on your {device}. By Jakob Hviid, under the MIT license.",
+                         ["device": UIDevice.current.model],
+                         comment: "What Verso is, on the About page. {device} is iPhone or iPad, the device's name, untranslated. Keep Immich's and Jakob Hviid's names."))
                 Text(Self.notice)
                     .font(.footnote)
                     .foregroundStyle(.secondary)
             }
-            Section("Built from Immich Gallery") {
+            Section(tr("Built from Immich Gallery", comment: "A group's title on the About page, over the credit to the app Verso on the iPhone and the Mac started from. Keep the name Immich Gallery.")) {
                 Link(destination: URL(string: "https://github.com/IGOLz/ImmichGallery")!) {
-                    Text("Immich Gallery for the Mac, by Alessandro Craciun, with contributions by Jakob Hviid")
+                    Text(tr("Immich Gallery for the Mac, by Alessandro Craciun, with contributions by Jakob Hviid",
+                             comment: "A link on the About page to the project Verso is built from. Keep the names Immich Gallery, Alessandro Craciun and Jakob Hviid."))
                 }
             }
-            Section("The Drive and the Immich API Layer") {
-                Text("[Immich Mount](https://jakob.hviid.phd/immich-mount/), whose API layer started from [immich-rs](https://github.com/boul2gom/immich-rs)")
+            Section(tr("The Drive and the Immich API Layer", comment: "A group's title on the About page, over the credit to the projects Verso Drive and Verso's way of talking to Immich come from.")) {
+                let credit = tr("[Immich Mount](https://jakob.hviid.phd/immich-mount/), whose API layer started from [immich-rs](https://github.com/boul2gom/immich-rs)",
+                                comment: "A credit on the About page: the project Verso Drive comes from, and the one its API layer started from. Keep the Markdown links: the words in brackets are shown, the address in parentheses is opened. Keep the names Immich Mount and immich-rs.")
+                Text((try? AttributedString(markdown: credit)) ?? AttributedString(credit))
             }
-            Section("AI Disclosure") {
-                Text("Parts of this project were written with the assistance of AI coding agents. All changes are reviewed by the maintainer.")
+            Section(tr("AI Disclosure", comment: "A group's title on the About page, over the sentence on how AI was used in writing Verso.")) {
+                Text(tr("Parts of this project were written with the assistance of AI coding agents. All changes are reviewed by the maintainer.",
+                         comment: "The AI disclosure on the About page."))
             }
             Section {
-                NavigationLink("Third-Party Notices") {
+                NavigationLink(tr("Third-Party Notices", comment: "A row on the About page, and the title of the page it opens, with the licenses of the code Verso is built from.")) {
                     AccountNoticesPage()
                 }
             }
         }
-        .navigationTitle("About Verso")
+        .navigationTitle(tr("About Verso", comment: "The title of the About page in the account's sheet. Keep Verso's name."))
         .navigationBarTitleDisplayMode(.inline)
     }
 
@@ -80,7 +87,7 @@ private struct AccountNoticesPage: View {
                 if let notices {
                     Text(notices)
                 } else {
-                    Text("The notices could not be read.")
+                    Text(tr("The notices could not be read.", comment: "Shown on the Third-Party Notices page when the licenses' file the app carries cannot be read."))
                         .foregroundStyle(.secondary)
                 }
             }
@@ -89,7 +96,7 @@ private struct AccountNoticesPage: View {
             .frame(maxWidth: .infinity, alignment: .leading)
             .padding()
         }
-        .navigationTitle("Third-Party Notices")
+        .navigationTitle(tr("Third-Party Notices", comment: "A row on the About page, and the title of the page it opens, with the licenses of the code Verso is built from."))
         .navigationBarTitleDisplayMode(.inline)
         .task {
             guard let url = Bundle.main.url(forResource: "THIRD-PARTY-NOTICES", withExtension: "md"),

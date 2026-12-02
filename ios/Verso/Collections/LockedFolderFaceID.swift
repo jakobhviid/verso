@@ -119,7 +119,9 @@ enum LockedFolderFaceID {
     /// Asks for Face ID once, through the Keychain, and gives the kept PIN; `reason` says what it opens. A PIN kept with
     /// other faces enrolled, or one the Keychain no longer gives, is forgotten; a cancelled or failed face keeps it for
     /// the next time.
-    static func pin(for key: String, reason: String = String(localized: "Unlock the Locked Folder")) async -> Outcome {
+    static func pin(for key: String,
+                    reason: String = tr("Unlock the Locked Folder",
+                                        comment: "What the system's Face ID prompt says it is for, as Verso opens the Locked Folder with the PIN kept on the device.")) async -> Outcome {
         guard let kept = keptEnrollment(key) else { return .unavailable }
         guard kept == enrollment else {
             forget(key)
@@ -183,7 +185,8 @@ enum LockedFolderFaceID {
     struct KeychainFailure: LocalizedError {
         let status: OSStatus
         var errorDescription: String? {
-            String(localized: "The Keychain could not keep the Locked Folder PIN for Face ID (\(String(status))).")
+            tr("The Keychain could not keep the Locked Folder PIN for Face ID ({code}).", ["code": String(status)],
+               comment: "An alert's message when the PIN could not be kept for Face ID. {code} is the system's error number, as -25293.")
         }
     }
 }

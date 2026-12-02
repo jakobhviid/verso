@@ -51,8 +51,8 @@ struct ViewerSlideshow: View {
         .contentShape(.rect)
         .onTapGesture { finish() }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text("Slideshow"))
-        .accessibilityHint(Text("Double-tap to stop the slideshow."))
+        .accessibilityLabel(tr("Slideshow", comment: "VoiceOver's name for the slideshow, which shows the photos one after another, full screen."))
+        .accessibilityHint(tr("Double-tap to stop the slideshow.", comment: "VoiceOver's hint on the slideshow."))
         .accessibilityAddTraits(.isButton)
         .accessibilityAction { finish() }
         .statusBarHidden()

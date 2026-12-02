@@ -34,37 +34,47 @@ struct AlbumSharingSheet: View {
                     form(album)
                 } else if let error {
                     ContentUnavailableView {
-                        Label("Couldn't Load the Album", systemImage: "rectangle.stack.badge.minus")
+                        Label(tr("Couldn't Load the Album",
+                                 comment: "The title of the sheet that shares an album when the album could not be read; the error is under it."),
+                              systemImage: "rectangle.stack.badge.minus")
                     } description: {
                         Text(error)
                     } actions: {
-                        Button("Try Again") { Task { await load() } }
+                        Button(tr("Try Again",
+                                  comment: "A button that tries again what just failed.")) { Task { await load() } }
                     }
                 } else {
                     ProgressView()
                 }
             }
-            .navigationTitle("Share Album")
+            .navigationTitle(tr("Share Album",
+                                comment: "The title of the sheet, and a menu item opening it, that shares an album with people on the server and by links."))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Done") { dismiss() }
+                    Button(tr("Done",
+                              comment: "A button that closes a sheet or ends editing, keeping what was done.")) { dismiss() }
                 }
                 if busy {
                     ToolbarItem(placement: .topBarLeading) { ProgressView() }
                 }
             }
-            .alert("Sharing Failed", isPresented: errorShown) {
-                Button("OK") { error = nil }
+            .alert(tr("Sharing Failed",
+                      comment: "The title of an alert that shows what went wrong sharing an album or changing a shared link."), isPresented: errorShown) {
+                Button(tr("OK", comment: "A button that closes a message after it has been read.")) { error = nil }
             } message: {
                 Text(error ?? "")
             }
-            .confirmationDialog("Delete Link?", isPresented: deletingShown, titleVisibility: .visible, presenting: deletingLink) { link in
-                Button("Delete Link", role: .destructive) {
+            .confirmationDialog(tr("Delete Link?",
+                                   comment: "The question asked before a shared link is deleted."), isPresented: deletingShown, titleVisibility: .visible,
+                                presenting: deletingLink) { link in
+                Button(tr("Delete Link",
+                          comment: "A button or menu item, and the button that confirms it, that deletes a shared link, so it no longer opens."), role: .destructive) {
                     change { try await session.client.deleteSharedLink(link.id) }
                 }
             } message: { _ in
-                Text("Anyone with the link loses access to the album.")
+                Text(tr("Anyone with the link loses access to the album.",
+                        comment: "The message of the question asked before an album's shared link is deleted."))
             }
             .sheet(isPresented: $creatingLink, onDismiss: { Task { await session.sharing.reload() } }) {
                 SharedLinkForm(session: session, albumID: albumID)
@@ -116,32 +126,44 @@ struct AlbumSharingSheet: View {
         Section {
             if let owner = album.albumOwner {
                 personRow(owner) {
-                    Text("Owner").foregroundStyle(.secondary)
+                    Text(tr("Owner",
+                            comment: "Beside the album's owner in the list of whom a shared album is shared with."))
+                        .foregroundStyle(.secondary)
                 }
             }
             ForEach(members) { member in
                 personRow(member.user) {
                     if isOwner {
-                        Picker("Role", selection: roleBinding(member)) {
-                            Text("Viewer").tag("viewer")
-                            Text("Editor").tag("editor")
+                        Picker(tr("Role",
+                                  comment: "The name of the choice of a person's role in a shared album: Viewer or Editor."), selection: roleBinding(member)) {
+                            Text(tr("Viewer",
+                                    comment: "The role of a person an album is shared with who may see it but not add to it.")).tag("viewer")
+                            Text(tr("Editor",
+                                    comment: "The role of a person an album is shared with who may also add their photos to it.")).tag("editor")
                         }
                         .pickerStyle(.menu)
                         .labelsHidden()
                     } else {
-                        Text(member.role == "editor" ? "Editor" : "Viewer").foregroundStyle(.secondary)
+                        Text(member.role == "editor" ? tr("Editor",
+                                                          comment: "The role of a person an album is shared with who may also add their photos to it.")
+                             : tr("Viewer",
+                                  comment: "The role of a person an album is shared with who may see it but not add to it."))
+                            .foregroundStyle(.secondary)
                     }
                 }
                 .swipeActions {
                     if isOwner {
-                        Button("Remove", role: .destructive) {
+                        Button(tr("Remove",
+                                  comment: "A button or menu item that takes the chosen item out of where it is (an album, a list), without deleting it from the library."), role: .destructive) {
                             change { try await session.client.removeAlbumUser(albumID, userID: member.id) }
                         }
                     }
                 }
                 .contextMenu {
                     if isOwner {
-                        Button("Stop Sharing with \(member.user.name)", systemImage: "person.crop.circle.badge.minus", role: .destructive) {
+                        Button(tr("Stop Sharing with {name}", ["name": member.user.name],
+                                  comment: "A menu item on a person in a shared album's list that takes them out of it. {name} is the person's name, as Anna."),
+                               systemImage: "person.crop.circle.badge.minus", role: .destructive) {
                             change { try await session.client.removeAlbumUser(albumID, userID: member.id) }
                         }
                     }
@@ -156,15 +178,19 @@ struct AlbumSharingSheet: View {
                         await reloadAfterChange()
                     }
                 } label: {
-                    Label("Add People", systemImage: "person.badge.plus")
+                    Label(tr("Add People",
+                             comment: "A row of the sheet sharing an album, and the title of the page it opens, that chooses people on the server to share it with."),
+                          systemImage: "person.badge.plus")
                 }
                 .disabled(candidates.isEmpty)
             }
         } header: {
-            Text("People")
+            Text(tr("People", context: "shared with",
+                    comment: "The header of the list of the people an album is shared with, in the sheet that shares it."))
         } footer: {
             if isOwner {
-                Text("Viewers see the album in Immich and Verso. Editors can also add their photos to it.")
+                Text(tr("Viewers see the album in Immich and Verso. Editors can also add their photos to it.",
+                        comment: "The footer under the people an album is shared with, saying what the roles Viewer and Editor allow."))
             }
         }
     }
@@ -205,15 +231,22 @@ struct AlbumSharingSheet: View {
                 linkRow(link)
             }
             if isOwner && session.sharing.linksAvailable {
-                Button("Create Link", systemImage: "link.badge.plus") { creatingLink = true }
+                Button(tr("Create Link",
+                          comment: "A button in the sheet sharing an album that makes a new shared link to it."),
+                       systemImage: "link.badge.plus") { creatingLink = true }
             }
         } header: {
-            Text("Links")
+            Text(tr("Links",
+                    comment: "The header of the list of an album's shared links, in the sheet that shares it."))
         }
     }
 
     private var noLinks: String {
-        isOwner ? "No links yet. A link lets anyone who has it see the album." : "You have no links to this album."
+        isOwner
+            ? tr("No links yet. A link lets anyone who has it see the album.",
+                 comment: "In the sheet sharing an album, where its links are listed, when its owner has made none.")
+            : tr("You have no links to this album.",
+                 comment: "In the sheet sharing an album another shares with you, where links are listed, when you have made none.")
     }
 
     private func linkRow(_ link: SharedLink) -> some View {
@@ -238,40 +271,53 @@ struct AlbumSharingSheet: View {
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
-            .accessibilityHint(Text("Edits the link"))
+            .accessibilityHint(tr("Edits the link",
+                                  comment: "VoiceOver's hint for a shared link's card or row: it opens its settings."))
             Button {
                 copy(link)
             } label: {
-                Label("Copy Link", systemImage: "doc.on.doc")
+                Label(tr("Copy Link",
+                         comment: "A button or menu item that copies a shared link's address."), systemImage: "doc.on.doc")
             }
             .labelStyle(.iconOnly)
             if let address {
                 ShareLink(item: address) {
-                    Label("Share Link", systemImage: "square.and.arrow.up")
+                    Label(tr("Share Link",
+                             comment: "A button or menu item that opens the system's share sheet for a shared link's address."), systemImage: "square.and.arrow.up")
                 }
                 .labelStyle(.iconOnly)
             }
         }
         .buttonStyle(.borderless)
         .swipeActions {
-            Button("Delete", systemImage: "trash", role: .destructive) { deletingLink = link }
-            Button("Edit", systemImage: "pencil") { editingLink = link }
+            Button(tr("Delete",
+                      comment: "A button or menu item that deletes the chosen item or photos; it may ask first."), systemImage: "trash", role: .destructive) { deletingLink = link }
+            Button(tr("Edit",
+                      comment: "A button or menu item that starts editing the item it is on."), systemImage: "pencil") { editingLink = link }
         }
         .contextMenu {
-            Button("Copy Link", systemImage: "doc.on.doc") { copy(link) }
+            Button(tr("Copy Link",
+                      comment: "A button or menu item that copies a shared link's address."), systemImage: "doc.on.doc") { copy(link) }
             if let address {
-                ShareLink(item: address) { Label("Share Link", systemImage: "square.and.arrow.up") }
+                ShareLink(item: address) { Label(tr("Share Link",
+                                                    comment: "A button or menu item that opens the system's share sheet for a shared link's address."), systemImage: "square.and.arrow.up") }
             }
-            Button("Edit Link", systemImage: "pencil") { editingLink = link }
+            Button(tr("Edit Link",
+                      comment: "A button or menu item that opens a shared link's settings: its password, expiry and what visitors may do."), systemImage: "pencil") { editingLink = link }
             Divider()
-            Button("Delete Link", systemImage: "trash", role: .destructive) { deletingLink = link }
+            Button(tr("Delete Link",
+                      comment: "A button or menu item, and the button that confirms it, that deletes a shared link, so it no longer opens."), systemImage: "trash", role: .destructive) { deletingLink = link }
         }
     }
 
     /// A link to the album is named by its description, or by how far it reaches.
     private func linkName(_ link: SharedLink) -> String {
         if let description = link.description, !description.isEmpty { return description }
-        return link.hasPassword ? "Link with a password" : "Public link"
+        return link.hasPassword
+            ? tr("Link with a password",
+                 comment: "The name of a shared link without a description, when it has a password.")
+            : tr("Public link",
+                 comment: "The name of an album's shared link without a description, when it has no password.")
     }
 
     private func copy(_ link: SharedLink) {
@@ -355,15 +401,22 @@ private struct AlbumAddPeopleView: View {
     var body: some View {
         List {
             Section {
-                Picker("Role", selection: $role) {
-                    Text("Viewer").tag("viewer")
-                    Text("Editor").tag("editor")
+                Picker(tr("Role",
+                          comment: "The name of the choice of a person's role in a shared album: Viewer or Editor."), selection: $role) {
+                    Text(tr("Viewer",
+                            comment: "The role of a person an album is shared with who may see it but not add to it.")).tag("viewer")
+                    Text(tr("Editor",
+                            comment: "The role of a person an album is shared with who may also add their photos to it.")).tag("editor")
                 }
                 .pickerStyle(.segmented)
                 .listRowBackground(Color.clear)
                 .listRowInsets(EdgeInsets())
             } footer: {
-                Text(role == "editor" ? "Editors can see the album and add their photos to it." : "Viewers can see the album.")
+                Text(role == "editor"
+                     ? tr("Editors can see the album and add their photos to it.",
+                          comment: "Under the choice of role on Add People, when Editor is chosen.")
+                     : tr("Viewers can see the album.",
+                          comment: "Under the choice of role on Add People, when Viewer is chosen."))
             }
             Section {
                 ForEach(shown) { user in
@@ -391,27 +444,36 @@ private struct AlbumAddPeopleView: View {
         }
         .overlay {
             if candidates.isEmpty {
-                ContentUnavailableView("No One to Add", systemImage: "person.2",
-                                       description: Text("Everyone on the server can already see the album."))
+                ContentUnavailableView(tr("No One to Add",
+                                          comment: "The title of Add People when everyone on the server already has the album."),
+                                       systemImage: "person.2",
+                                       description: Text(tr("Everyone on the server can already see the album.",
+                                                            comment: "The message of Add People when everyone on the server already has the album.")))
             } else if shown.isEmpty {
                 ContentUnavailableView.search(text: query)
             }
         }
-        .searchable(text: $query, prompt: "Name or Email")
-        .navigationTitle("Add People")
+        .searchable(text: $query,
+                    prompt: tr("Name or Email",
+                               comment: "The placeholder of the search field on Add People, which finds people on the server."))
+        .navigationTitle(tr("Add People",
+                            comment: "A row of the sheet sharing an album, and the title of the page it opens, that chooses people on the server to share it with."))
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
             ToolbarItem(placement: .confirmationAction) {
                 if busy {
                     ProgressView()
                 } else {
-                    Button("Add") { Task { await addChosen() } }
+                    Button(tr("Add",
+                              comment: "A button that adds what is chosen or typed.")) { Task { await addChosen() } }
                         .disabled(chosen.isEmpty)
                 }
             }
         }
-        .alert("Couldn't Add People", isPresented: Binding(get: { error != nil }, set: { shown in if !shown { error = nil } })) {
-            Button("OK") { error = nil }
+        .alert(tr("Couldn't Add People",
+                  comment: "The title of an alert when the people chosen could not be added to a shared album."),
+               isPresented: Binding(get: { error != nil }, set: { shown in if !shown { error = nil } })) {
+            Button(tr("OK", comment: "A button that closes a message after it has been read.")) { error = nil }
         } message: {
             Text(error ?? "")
         }

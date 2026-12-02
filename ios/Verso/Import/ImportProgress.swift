@@ -28,21 +28,21 @@ struct ImportProgress {
     @MainActor init(queue: UploadQueue, coordinator: ImportCoordinator) {
         if let preparing = coordinator.preparing {
             phase = .preparing
-            title = "Preparing \(preparing.done) of \(preparing.total)"
-            detail = "From Photos"
+            title = tr("Preparing {done} of {total}", ["done": preparing.done.formatted(), "total": preparing.total.formatted()], comment: "The import's line under the Library's title while photos chosen in Photos are made ready. {done} and {total} are counts.")
+            detail = tr("From Photos", comment: "Under Preparing 3 of 12 in an import's details: the photos come from the Photos library.")
             progress = preparing.total == 0 ? nil : Double(preparing.done) / Double(preparing.total)
         } else if queue.isRunning {
             if queue.discovering && queue.items.isEmpty {
                 phase = .looking
-                title = "Looking for files…"
+                title = tr("Looking for files…", comment: "The import's line under the Library's title while the chosen folders are read.")
                 progress = nil
             } else {
                 phase = .working
-                title = "Importing \(queue.completed) of \(queue.items.count)"
+                title = tr("Importing {done} of {total}", ["done": queue.completed.formatted(), "total": queue.items.count.formatted()], comment: "The import's line under the Library's title while files go to Immich. {done} and {total} are counts.")
                 progress = queue.progress
                 var others: [String] = []
-                if queue.duplicates > 0 { others.append("\(queue.duplicates) already in the library") }
-                if queue.failed > 0 { others.append("\(queue.failed) not imported") }
+                if queue.duplicates > 0 { others.append(tr(one: "{count} already in the library", other: "{count} already in the library", count: queue.duplicates, context: "files", comment: "Part of an import's detail line: how many files Immich already had.")) }
+                if queue.failed > 0 { others.append(tr(one: "{count} not imported", other: "{count} not imported", count: queue.failed, context: "files", comment: "Part of an import's detail line: how many files failed.")) }
                 detail = others.isEmpty ? nil : others.joined(separator: ", ")
             }
         } else {

@@ -222,7 +222,9 @@ enum BackupAnswers {
                 try store.refreshState(account: step.account, step.localID, now: now)
             case .refused(let reason):
                 guard try store.finishStep(id, result: "refused", now: now) else { return nil }
-                try store.setUploadFailure(account: step.account, step.localID, "Immich did not take it: \(reason)")
+                try store.setUploadFailure(account: step.account, step.localID,
+                                           tr("Immich did not take it: {reason}", ["reason": reason],
+                                              comment: "Why a photo needs a look, on the Backup page: the Immich server refused its upload. {reason} is the server's own message, in English as it gives it, or Verso's words for it."))
             case .retryLater(let reason):
                 guard try store.finishStep(id, result: "retry: \(reason)", now: now) else { return nil }
                 if let role = step.role {
@@ -231,7 +233,8 @@ enum BackupAnswers {
                       AND finished > ?
                     """, [step.account, step.localID, role.rawValue, now.addingTimeInterval(-3 * 24 * 3600)]) { $0.int(0) } ?? 1
                     try store.postpone(step.localID, role, until: now.addingTimeInterval(BackupBackoff.delay(attempt: earlier)),
-                                       reason: "Immich didn't take it this time (\(reason))")
+                                       reason: tr("Immich didn't take it this time ({reason})", ["reason": reason],
+                                                  comment: "Why a photo waits to be backed up, in its details on the Backup page: an upload failed and is tried again. {reason} is the server's or system's message, as it gives it, or Verso's words for it."))
                 }
                 if try BackupOutage.failed(store: store, account: step.account, reason: reason, now: now) { outcome = .paused(reason) }
             case .paused:
@@ -268,7 +271,10 @@ enum BackupAnswers {
             if (error as NSError).code == NSURLErrorCancelled { return .cancelled }
             return .retryLater(error.localizedDescription)
         }
-        guard let status else { return .retryLater("no answer") }
+        guard let status else {
+            return .retryLater(tr("no answer",
+                                  comment: "Filled into a sentence on the Backup page as why an upload failed: the Immich server gave no answer, as in Immich didn't take it this time (no answer)."))
+        }
         struct Answer: Decodable { let id: String?; let status: String?; let message: FlexibleMessage? }
         struct FlexibleMessage: Decodable {
             let text: String
@@ -281,12 +287,17 @@ enum BackupAnswers {
         let message = answer?.message?.text ?? HTTPURLResponse.localizedString(forStatusCode: status)
         switch status {
         case 200..<300:
-            guard let id = answer?.id, !id.isEmpty else { return .retryLater("an answer without an asset") }
+            guard let id = answer?.id, !id.isEmpty else {
+                return .retryLater(tr("an answer without an asset",
+                                      comment: "Filled into a sentence on the Backup page as why an upload failed: the Immich server answered without naming the photo it made, as in Immich didn't take it this time (an answer without an asset)."))
+            }
             return .uploaded(assetID: id, created: answer?.status != "duplicate")
         case 401: return .unauthorized
         // Too large for the server, or for a proxy in front of it (nginx's default limit, Cloudflare's 100 MB): this
         // file's own refusal, which the person can look at, not a full server that stops everything.
-        case 413: return .refused("it is larger than the server takes; a proxy in front of Immich may limit the size of uploads")
+        case 413:
+            return .refused(tr("it is larger than the server takes; a proxy in front of Immich may limit the size of uploads",
+                               comment: "Filled into a sentence on the Backup page as why the Immich server refused a photo, as in Immich did not take it: it is larger than the server takes."))
         case 507: return .serverFull
         case 400..<500 where message.localizedCaseInsensitiveContains("quota"): return .serverFull
         case 403: return .notAllowed(message)

@@ -28,7 +28,8 @@ struct SmartAlbumCard: View {
             .contentShape(.rect(cornerRadius: 12, style: .continuous))
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(Text(verbatim: album.name))
-            .accessibilityValue(Text("Smart Album: \(album.summary)"))
+            .accessibilityValue(tr("Smart Album: {rules}", ["rules": album.summary],
+                                   comment: "VoiceOver's value for a smart album's card. {rules} is what it looks for, as Beach, 2024, rated 4 or more."))
             .task(id: album.query) {
                 await session.services.smartAlbums.readCover(album, client: session.client, smartSearch: session.features.smartSearch)
             }
@@ -108,10 +109,18 @@ struct SmartAlbumPage: View {
                 .toolbar {
                     ToolbarItem(placement: .topBarTrailing) {
                         Menu {
-                            Button("Edit Smart Album", systemImage: "slider.horizontal.3") { editing = SmartAlbumDraft(editing: album) }
-                            Button("Delete Smart Album", systemImage: "trash", role: .destructive) { deleting = true }
+                            Button(tr("Edit Smart Album",
+                                      comment: "A menu item that opens a smart album's rules to change them."), systemImage: "slider.horizontal.3") {
+                                editing = SmartAlbumDraft(editing: album)
+                            }
+                            Button(tr("Delete Smart Album",
+                                      comment: "A menu item, and the button that confirms it, that deletes a smart album; the photos it shows stay in the library."), systemImage: "trash", role: .destructive) {
+                                deleting = true
+                            }
                         } label: {
-                            Label("Smart Album", systemImage: "gearshape")
+                            Label(tr("Smart Album",
+                                     comment: "VoiceOver's name for the menu in a smart album's page bar that edits or deletes it."),
+                                  systemImage: "gearshape")
                         }
                     }
                 }
@@ -121,16 +130,23 @@ struct SmartAlbumPage: View {
                     if model.state == .loaded { await model.reload() }
                 }
                 .sheet(item: $editing) { draft in SmartAlbumSheet(session: session, draft: draft) }
-                .confirmationDialog("Delete “\(album.name)”?", isPresented: $deleting, titleVisibility: .visible) {
-                    Button("Delete Smart Album", role: .destructive) {
+                .confirmationDialog(tr("Delete “{album}”?", ["album": album.name],
+                                       comment: "The question asked before a smart album is deleted. {album} is its name, as Beach Days."), isPresented: $deleting, titleVisibility: .visible) {
+                    Button(tr("Delete Smart Album",
+                              comment: "A menu item, and the button that confirms it, that deletes a smart album; the photos it shows stay in the library."), role: .destructive) {
                         session.services.smartAlbums.delete(id)
                         dismiss()
                     }
                 } message: {
-                    Text("The smart album goes from your Apple devices. The photos it shows stay in your library.")
+                    Text(tr("The smart album goes from your Apple devices. The photos it shows stay in your library.",
+                            comment: "The message of the question asked before a smart album is deleted. Smart albums are kept in iCloud, on the person's Apple devices alone."))
                 }
         } else {
-            ContentUnavailableView("No Smart Album", systemImage: "gearshape", description: Text("This smart album was deleted."))
+            ContentUnavailableView(tr("No Smart Album",
+                                      comment: "The title of a smart album's page after the smart album was deleted."),
+                                   systemImage: "gearshape",
+                                   description: Text(tr("This smart album was deleted.",
+                                                        comment: "The message of a smart album's page after the smart album was deleted.")))
         }
     }
 }

@@ -39,7 +39,7 @@ struct SearchTabView: View {
 
     var body: some View {
         content
-            .navigationTitle("Search")
+            .navigationTitle(tr("Search", comment: "The Search tab, or a search field's name, where the library is searched."))
             .toolbar { toolbar }
             // On the iPad the field shows under the bar, as Photos' Search has it there: in the bar it is folded into a
             // button of its own, which Find (⌘F) cannot unfold.
@@ -97,7 +97,8 @@ struct SearchTabView: View {
     private var content: some View {
         if let submitted {
             let source = source(for: submitted)
-            AssetGridPage(session: session, source: source, title: submitted.text.isEmpty ? String(localized: "Search") : submitted.text,
+            AssetGridPage(session: session, source: source, title: submitted.text.isEmpty ? tr("Search",
+                                                                                               comment: "The Search tab, or a search field's name, where the library is searched.") : submitted.text,
                           header: resultsHeader(submitted),
                           viewOptions: AnyView(optionsMenu(results: submitted)))
                 .id(source)
@@ -119,7 +120,8 @@ struct SearchTabView: View {
                     SearchFilterChips(query: query, remove: removeFilter, clear: clearFilters)
                 }
                 if smartDateOrder {
-                    Text("Showing up to the 500 most relevant smart search results, sorted by date.")
+                    Text(tr("Showing up to the 500 most relevant smart search results, sorted by date.",
+                            comment: "A note above a search's results when smart search's results are sorted by date: only the 500 that match best are shown."))
                         .font(.caption)
                         .foregroundStyle(.secondary)
                         .padding(.horizontal, 16)
@@ -147,13 +149,18 @@ struct SearchTabView: View {
     /// on, as View Options is.
     private func optionsMenu(results: SearchQuery?) -> some View {
         Menu {
-            Section("Sort Results") {
+            Section(tr("Sort Results",
+                       comment: "A group's title and a picker's name in the Search page's menu: the order a search's results are shown in.")) {
                 sortPicker
             }
             Section {
-                Button("Filters…", systemImage: "line.3.horizontal.decrease.circle") { showingFilters = true }
+                Button(tr("Filters…",
+                          comment: "A menu item on the Search page that opens the sheet that sets a search's filters."),
+                       systemImage: "line.3.horizontal.decrease.circle") { showingFilters = true }
                 if let results, smartAlbumsOn {
-                    Button("Save as Smart Album", systemImage: "gearshape") { savingSmart = SmartAlbumDraft(newFrom: results) }
+                    Button(tr("Save as Smart Album",
+                              comment: "A menu item over a search's results that keeps the search as a smart album, an album whose photos are the search's results."),
+                           systemImage: "gearshape") { savingSmart = SmartAlbumDraft(newFrom: results) }
                 }
             }
             if results != nil {
@@ -168,7 +175,8 @@ struct SearchTabView: View {
 
     /// The search's order: before a search the one the next takes, after it the results sorted again.
     private var sortPicker: some View {
-        Picker("Sort Results", selection: Binding(get: { submitted?.sort ?? filters.sort }, set: { sort in
+        Picker(tr("Sort Results",
+                  comment: "A group's title and a picker's name in the Search page's menu: the order a search's results are shown in."), selection: Binding(get: { submitted?.sort ?? filters.sort }, set: { sort in
             filters.sort = sort
             guard var sorted = submitted else { return }
             sorted.sort = sort
@@ -186,10 +194,18 @@ struct SearchTabView: View {
         var mode = filters
         mode.clampMode(smartEnabled: session.features.smartSearch, ocrEnabled: session.features.ocr)
         switch mode.mode {
-        case .context: return Text("Search photos")
-        case .fileName: return Text("Search file names")
-        case .description: return Text("Search descriptions")
-        case .ocr: return Text("Search text in photos")
+        case .context:
+            return Text(tr("Search photos",
+                           comment: "The Search page's search field's placeholder when it searches what is in the photos (smart search)."))
+        case .fileName:
+            return Text(tr("Search file names",
+                           comment: "The Search page's search field's placeholder when it searches the photos' file names."))
+        case .description:
+            return Text(tr("Search descriptions",
+                           comment: "The Search page's search field's placeholder when it searches the photos' descriptions."))
+        case .ocr:
+            return Text(tr("Search text in photos",
+                           comment: "The Search page's search field's placeholder when it searches the text that shows in the photos."))
         }
     }
 

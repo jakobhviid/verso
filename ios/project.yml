@@ -150,6 +150,14 @@ targets:
       # The privacy manifest the App Store asks of each bundle (ARCHITECTURE.md, "Privacy manifests").
       - path: Config/Privacy/Verso/PrivacyInfo.xcprivacy
         buildPhase: resources
+      # The texts in the person's language (ARCHITECTURE.md, "Translations"): tr(), the `Verso` tables that
+      # `mac/build-rust.sh` writes from po/, and the Info.plist's texts. Every target that shows text carries
+      # Translation.swift and the tables; the app's own copy of tr() shadows VersoCore's where a file imports both.
+      - ../mac/Shared/Translation.swift
+      - path: ../mac/build/Localization/App
+        buildPhase: resources
+      - path: ../mac/build/Localization/InfoPlist-ios
+        buildPhase: resources
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: $(VERSO_IDENTITY)
@@ -191,6 +199,9 @@ targets:
       - ../mac/build/Generated
       - path: Config/Privacy/VersoDrive/PrivacyInfo.xcprivacy
         buildPhase: resources
+      # Its texts in the person's language, as the app's (Translation.swift comes with mac/Shared).
+      - path: ../mac/build/Localization/App
+        buildPhase: resources
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: $(VERSO_IDENTITY).Drive
@@ -224,6 +235,10 @@ targets:
       - ../mac/Verso/Verso/Support/ThumbHash.swift
       - path: Config/Privacy/VersoMessages/PrivacyInfo.xcprivacy
         buildPhase: resources
+      # Its texts in the person's language, as the app's.
+      - ../mac/Shared/Translation.swift
+      - path: ../mac/build/Localization/App
+        buildPhase: resources
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: $(VERSO_IDENTITY).Messages
@@ -244,6 +259,10 @@ targets:
     platform: iOS
     sources:
       - Widgets
+      # Its texts in the person's language, as the app's.
+      - ../mac/Shared/Translation.swift
+      - path: ../mac/build/Localization/App
+        buildPhase: resources
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: $(VERSO_IDENTITY).Widgets
@@ -274,6 +293,8 @@ targets:
       - Verso/Backup/BackupStore.swift
       - Verso/Backup/BackupTransport.swift
       - Verso/Grid/TimelinePhoneMerge.swift
+      # Their texts go through tr().
+      - ../mac/Shared/Translation.swift
       - ../mac/Verso/Verso/API/ServerAddress.swift
       - ../mac/Verso/Verso/API/ServerTrust.swift
     settings:
@@ -360,6 +381,12 @@ targets:
       - Verso/Memories/MemoryCard.swift
       - Verso/Cards/CardSize.swift
       - Verso/Search/SearchChips.swift
+      # Its texts in the person's language, as the iPhone's, with the TV's Info.plist texts.
+      - ../mac/Shared/Translation.swift
+      - path: ../mac/build/Localization/App
+        buildPhase: resources
+      - path: ../mac/build/Localization/InfoPlist-tv
+        buildPhase: resources
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: $(VERSO_IDENTITY)
@@ -394,6 +421,10 @@ targets:
     platform: tvOS
     sources:
       - TVTopShelf
+      # The rows' titles in the person's language, as the app's.
+      - ../mac/Shared/Translation.swift
+      - path: ../mac/build/Localization/App
+        buildPhase: resources
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: $(VERSO_IDENTITY).TopShelf

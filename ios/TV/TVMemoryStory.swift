@@ -94,7 +94,9 @@ struct TVMemoryStory: View {
             if let image {
                 Image(decorative: image, scale: 1).resizable().scaledToFit().frame(maxWidth: .infinity, maxHeight: .infinity)
             } else if let asset, readyAssetID == asset.id {
-                ContentUnavailableView("Can't Load This Photo", systemImage: "photo").foregroundStyle(.white)
+                ContentUnavailableView(tr("Can't Load This Photo", comment: "Shown in place of a photo of a memory playing on the Apple TV when it could not be read."),
+                                       systemImage: "photo")
+                    .foregroundStyle(.white)
             } else {
                 ProgressView().tint(.white)
             }

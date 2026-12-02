@@ -42,46 +42,68 @@ struct CollectionsCustomizeSheet: View {
                                     .foregroundStyle(.tertiary)
                             }
                             .buttonStyle(.borderless)
-                            .accessibilityLabel(Text("Edit \(section.collectionsLabel)"))
+                            .accessibilityLabel(tr("Edit {section}", ["section": section.collectionsName],
+                                                   comment: "VoiceOver's label for the arrow in Customize that opens a section of Collections to edit it. {section} is the section's name, as Explore."))
                         }
                     }
                     .onMove { source, destination in moveSection(from: source, to: destination, among: sections) }
                 } header: {
-                    Text("Sections")
+                    Text(tr("Sections", comment: "The header of Customize's list of the sections Collections shows."))
                 } footer: {
-                    Text("Drag sections into the order you want, and tick those to show. Open a section to choose and order what it shows.")
+                    Text(tr("Drag sections into the order you want, and tick those to show. Open a section to choose and order what it shows.",
+                            comment: "The footer under Customize's list of the sections of Collections."))
                 }
                 Section {
                     // Controls of their own, which editing leaves working.
-                    Button("New Section", systemImage: "plus") {
+                    Button(tr("New Section",
+                              comment: "A button in Customize that adds a section of one's own to Collections; it asks for its name."),
+                           systemImage: "plus") {
                         newName = ""
                         naming = true
                     }
                     .buttonStyle(.borderless)
-                    Button("Reset Collections", role: .destructive) { confirmingReset = true }
+                    Button(tr("Reset Collections",
+                              comment: "A button in Customize that puts Collections' sections and order back as they were at first; it asks first."),
+                           role: .destructive) { confirmingReset = true }
                         .buttonStyle(.borderless)
                 }
             }
             .environment(\.editMode, .constant(.active))
-            .navigationTitle("Customize")
+            .navigationTitle(tr("Customize",
+                                comment: "The title of the sheet that chooses the tab bar's pages and Collections' sections and their order."))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .confirmationAction) {
-                    Button("Done") { dismiss() }
+                    Button(tr("Done",
+                              comment: "A button that closes a sheet or ends editing, keeping what was done.")) {
+                        dismiss()
+                    }
                 }
             }
             .navigationDestination(for: String.self) { sectionID in
                 CollectionsCustomizeSectionPage(session: session, sectionID: sectionID)
             }
-            .alert("New Section", isPresented: $naming) {
-                TextField("Name", text: $newName)
-                Button("Cancel", role: .cancel) {}
-                Button("Add") { update { $0.addSection(named: newName) } }
+            .alert(tr("New Section",
+                      comment: "The title of the question that asks for the name of a new section of Collections."),
+                   isPresented: $naming) {
+                TextField(tr("Name", comment: "The placeholder of the field where a section of Collections is named."),
+                          text: $newName)
+                Button(tr("Cancel",
+                          comment: "A button that closes a sheet, dialog or question without doing anything."),
+                       role: .cancel) {}
+                Button(tr("Add", comment: "A button that adds what is chosen or typed.")) {
+                    update { $0.addSection(named: newName) }
+                }
             }
-            .confirmationDialog("Reset Collections?", isPresented: $confirmingReset, titleVisibility: .visible) {
-                Button("Reset Collections", role: .destructive) { storedLayout = "" }
+            .confirmationDialog(tr("Reset Collections?",
+                                   comment: "The question asked before Collections' sections and order are put back as they were at first."),
+                                isPresented: $confirmingReset, titleVisibility: .visible) {
+                Button(tr("Reset Collections",
+                          comment: "A button in Customize that puts Collections' sections and order back as they were at first; it asks first."),
+                       role: .destructive) { storedLayout = "" }
             } message: {
-                Text("This restores the default sections and order, shows hidden items, and removes custom sections. Your photos and albums are not affected.")
+                Text(tr("This restores the default sections and order, shows hidden items, and removes custom sections. Your photos and albums are not affected.",
+                        comment: "The message of the question asked before Collections' sections and order are put back as they were at first."))
             }
         }
     }
@@ -107,17 +129,22 @@ struct CollectionsCustomizeSheet: View {
                     .disabled(full)
             }
         } header: {
-            Text("Tab Bar")
+            Text(tr("Tab Bar", comment: "The header of Customize's list of the pages the tab bar holds."))
         } footer: {
-            Text("Library and Collections are always in the tab bar. Tick up to \(TabBarChoice.most) pages to go between them, and drag them into order. A page in the tab bar leaves Collections.")
+            Text(tr(one: "Library and Collections are always in the tab bar. Tick up to {count} page to go between them, and drag them into order. A page in the tab bar leaves Collections.",
+                    other: "Library and Collections are always in the tab bar. Tick up to {count} pages to go between them, and drag them into order. A page in the tab bar leaves Collections.",
+                    count: TabBarChoice.most,
+                    comment: "The footer under Customize's list of the tab bar's pages. {count} is how many pages may be added, as 2 on an iPhone and 3 on an iPad."))
         }
     }
 
     private func tabBarRow(_ choice: TabBarChoice, chosen: Bool, toggle: @escaping () -> Void) -> some View {
         HStack(spacing: 12) {
-            CollectionsShownButton(shown: chosen, title: Text(LocalizedStringKey(choice.title)),
-                                   hint: Text("Puts it in the tab bar or takes it out"), action: toggle)
-            Label { Text(LocalizedStringKey(choice.title)) } icon: { Image(systemName: choice.systemImage) }
+            CollectionsShownButton(shown: chosen, title: Text(choice.title),
+                                   hint: Text(tr("Puts it in the tab bar or takes it out",
+                                                 comment: "VoiceOver's hint for the tick beside a page in Customize's list of the tab bar's pages.")),
+                                   action: toggle)
+            Label { Text(choice.title) } icon: { Image(systemName: choice.systemImage) }
                 .foregroundStyle(chosen ? .primary : .secondary)
         }
     }
@@ -198,43 +225,59 @@ private struct CollectionsCustomizeSectionPage: View {
                 }
             } footer: {
                 if links.isEmpty {
-                    Text("Move items here from another section with the arrow beside them.")
+                    Text(tr("Move items here from another section with the arrow beside them.",
+                            comment: "The footer of an empty section's page in Customize, where the section's items are listed."))
                 }
             }
             if section?.isCustom == true {
                 Section {
-                    Button("Rename Section") {
+                    Button(tr("Rename Section",
+                              comment: "A button on the page of a section of one's own in Customize that gives it a new name.")) {
                         newName = section?.name ?? ""
                         renaming = true
                     }
                     .buttonStyle(.borderless)
-                    Button("Delete Section", role: .destructive) { confirmingDelete = true }
+                    Button(tr("Delete Section",
+                              comment: "A button on the page of a section of one's own in Customize that deletes the section; it asks first."),
+                           role: .destructive) { confirmingDelete = true }
                         .buttonStyle(.borderless)
                 }
             }
         }
         .environment(\.editMode, .constant(.active))
-        .navigationTitle(section?.collectionsLabel ?? Text(verbatim: ""))
+        .navigationTitle(section?.collectionsName ?? "")
         .navigationBarTitleDisplayMode(.inline)
-        .alert("Rename Section", isPresented: $renaming) {
-            TextField("Name", text: $newName)
-            Button("Cancel", role: .cancel) {}
-            Button("Rename") { update { $0.renameSection(id: sectionID, to: newName) } }
+        .alert(tr("Rename Section",
+                  comment: "The title of the question that asks for a new name for a section of Collections."),
+               isPresented: $renaming) {
+            TextField(tr("Name", comment: "The placeholder of the field where a section of Collections is named."),
+                      text: $newName)
+            Button(tr("Cancel", comment: "A button that closes a sheet, dialog or question without doing anything."),
+                   role: .cancel) {}
+            Button(tr("Rename", comment: "A button or menu item that gives the item it is on a new name.")) {
+                update { $0.renameSection(id: sectionID, to: newName) }
+            }
         }
-        .confirmationDialog("Delete this custom section?", isPresented: $confirmingDelete, titleVisibility: .visible) {
-            Button("Delete Section", role: .destructive) {
+        .confirmationDialog(tr("Delete this custom section?",
+                               comment: "The question asked before a section of one's own is deleted from Collections."),
+                            isPresented: $confirmingDelete, titleVisibility: .visible) {
+            Button(tr("Delete Section",
+                      comment: "A button on the page of a section of one's own in Customize that deletes the section; it asks first."),
+                   role: .destructive) {
                 update { $0.removeSection(id: sectionID) }
                 dismiss()
             }
         } message: {
-            Text("Items return to their default sections. Your photos and albums are not deleted.")
+            Text(tr("Items return to their default sections. Your photos and albums are not deleted.",
+                    comment: "The message of the question asked before a section of one's own is deleted from Collections."))
         }
     }
 
     /// Move to Section, beside the link: the other sections, by name.
     private func moveMenu(_ link: SidebarLink, layout: SidebarLayout) -> some View {
         Menu {
-            Section("Move to Section") {
+            Section(tr("Move to Section",
+                       comment: "The title of the menu beside an item in Customize that moves it to another section of Collections.")) {
                 ForEach(layout.sections.filter { $0.id != sectionID }) { destination in
                     Button {
                         update { $0.move(link, to: destination.id) }
@@ -247,7 +290,8 @@ private struct CollectionsCustomizeSectionPage: View {
             Image(systemName: "arrow.turn.up.right")
         }
         .buttonStyle(.borderless)
-        .accessibilityLabel(Text("Move to Section"))
+        .accessibilityLabel(tr("Move to Section",
+                               comment: "The title of the menu beside an item in Customize that moves it to another section of Collections."))
     }
 
     private func update(_ change: (inout SidebarLayout) -> Void) {
@@ -261,7 +305,8 @@ private struct CollectionsCustomizeSectionPage: View {
 private struct CollectionsShownButton: View {
     let shown: Bool
     let title: Text
-    var hint = Text("Shows or hides it in Collections")
+    var hint = Text(tr("Shows or hides it in Collections",
+                       comment: "VoiceOver's hint for the tick beside a section or item in Customize."))
     let action: () -> Void
 
     var body: some View {
@@ -272,7 +317,11 @@ private struct CollectionsShownButton: View {
         }
         .buttonStyle(.borderless)
         .accessibilityLabel(title)
-        .accessibilityValue(shown ? Text("Shown") : Text("Hidden"))
+        .accessibilityValue(shown
+                            ? tr("Shown",
+                                 comment: "VoiceOver's value for a ticked section, item or page in Customize: it is shown.")
+                            : tr("Hidden",
+                                 comment: "VoiceOver's value for an unticked section, item or page in Customize: it is hidden."))
         .accessibilityHint(hint)
     }
 }

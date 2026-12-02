@@ -80,7 +80,8 @@ struct SignInView: View {
                 if noticeInBar && !serverFocused {
                     NonAffiliationNotice()
                 }
-                SignInButton(Text("Continue"), prominent: true, working: isConnecting, action: connect)
+                SignInButton(Text(tr("Continue", comment: "The button at the foot of the welcome screen that looks for the Immich server at the address typed and goes on to signing in.")),
+                             prominent: true, working: isConnecting, action: connect)
                     .disabled(serverText.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || tryingDemo)
             }
             .frame(maxWidth: columnWidth)
@@ -101,7 +102,8 @@ struct SignInView: View {
                             .foregroundStyle(.secondary)
                             .accessibilityHidden(true)
                     }
-                    TextField("Server Address", text: $serverText, prompt: Text(verbatim: "photos.example.com"))
+                    TextField(tr("Server Address", comment: "The name of the field on the welcome screen where the Immich server's address is typed."),
+                              text: $serverText, prompt: Text(verbatim: "photos.example.com"))
                         .keyboardType(.URL)
                         .textContentType(.URL)
                         .textInputAutocapitalization(.never)
@@ -113,7 +115,8 @@ struct SignInView: View {
                 }
                 .fieldRow()
             }
-            FieldNote(problem: serverProblem, note: "Enter the address of your Immich server.")
+            FieldNote(problem: serverProblem,
+                      note: tr("Enter the address of your Immich server.", comment: "The line under the server address field on the welcome screen."))
         }
         .onChange(of: serverText) { serverProblem = nil }
     }
@@ -121,12 +124,14 @@ struct SignInView: View {
     /// What Verso needs, and a way to look around without it.
     private var demoOffer: some View {
         VStack(spacing: 12) {
-            Text("Verso shows the photos on an Immich server: one you run yourself, or one from a hosting provider. No server yet? Try Verso on Immich's public demo.")
+            Text(tr("Verso shows the photos on an Immich server: one you run yourself, or one from a hosting provider. No server yet? Try Verso on Immich's public demo.",
+                     comment: "A note on the welcome screen, above the Try the Demo button, on what Verso needs. Keep Verso's and Immich's names."))
                 .font(.footnote)
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
                 .fixedSize(horizontal: false, vertical: true)
-            SignInButton(Text("Try the Demo"), systemImage: "play.circle", prominent: false, working: tryingDemo,
+            SignInButton(Text(tr("Try the Demo", comment: "A button on the welcome screen that signs in to Immich's public demo server, to look around without a server of one's own.")),
+                         systemImage: "play.circle", prominent: false, working: tryingDemo,
                          action: tryDemo)
                 .disabled(isConnecting)
                 .accessibilityIdentifier("tryDemo")
@@ -260,7 +265,7 @@ private struct SignInMethodsPage: View {
 
     private var header: some View {
         VStack(spacing: 20) {
-            Text("Sign In")
+            Text(tr("Sign In", comment: "The title of the sign-in page, above the server found and the ways to sign in to it."))
                 .font(.largeTitle.bold())
                 .accessibilityAddTraits(.isHeader)
             ServerCard(server: server)
@@ -272,7 +277,8 @@ private struct SignInMethodsPage: View {
             SignInButton(Text(verbatim: title), systemImage: "person.badge.key", prominent: true,
                          working: working == .singleSignOn, action: signInWithBrowser)
             FieldNote(problem: problem(for: .singleSignOn),
-                      note: "Opens your server's sign-in page, where passkeys and password managers work.",
+                      note: tr("Opens your server's sign-in page, where passkeys and password managers work.",
+                               comment: "The line under the single sign-on button, whose text the server gives, on the sign-in page."),
                       alignment: .center)
         }
     }
@@ -281,7 +287,8 @@ private struct SignInMethodsPage: View {
         VStack(spacing: 16) {
             VStack(alignment: .leading, spacing: 8) {
                 FieldBox {
-                    TextField("Email", text: $email, prompt: Text("Email"))
+                    TextField(tr("Email", comment: "The field on the sign-in page where the account's email address is typed."), text: $email,
+                              prompt: Text(tr("Email", comment: "The field on the sign-in page where the account's email address is typed.")))
                         .keyboardType(.emailAddress)
                         .textContentType(.username)
                         .textInputAutocapitalization(.never)
@@ -293,7 +300,8 @@ private struct SignInMethodsPage: View {
                         .fieldRow()
                     Divider()
                         .padding(.leading, 16)
-                    SecureField("Password", text: $password, prompt: Text("Password"))
+                    SecureField(tr("Password", comment: "The field on the sign-in page where the account's password is typed."), text: $password,
+                                prompt: Text(tr("Password", comment: "The field on the sign-in page where the account's password is typed.")))
                         .textContentType(.password)
                         .submitLabel(.go)
                         .focused($focused, equals: .password)
@@ -303,7 +311,8 @@ private struct SignInMethodsPage: View {
                 }
                 FieldNote(problem: problem(for: .password))
             }
-            SignInButton(Text("Sign In"), prominent: server.oauthButton == nil, working: working == .password,
+            SignInButton(Text(tr("Sign In", comment: "The button that signs in to the Immich server with what was typed or chosen above it.")),
+                         prominent: server.oauthButton == nil, working: working == .password,
                          action: signInWithPassword)
                 .disabled(email.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || password.isEmpty)
         }
@@ -314,7 +323,7 @@ private struct SignInMethodsPage: View {
             if !apiKeyOnly {
                 Button(action: toggleAPIKey) {
                     HStack(spacing: 6) {
-                        Text("Use an API Key Instead")
+                        Text(tr("Use an API Key Instead", comment: "A button on the sign-in page that shows or hides the field for signing in with an Immich API key."))
                         Image(systemName: "chevron.down")
                             .font(.footnote.weight(.semibold))
                             .rotationEffect(.degrees(showsAPIKey ? 180 : 0))
@@ -322,15 +331,18 @@ private struct SignInMethodsPage: View {
                     }
                 }
                 .buttonStyle(.borderless)
-                .accessibilityLabel("Use an API Key Instead")
-                .accessibilityValue(showsAPIKey ? Text("Shown") : Text("Hidden"))
+                .accessibilityLabel(tr("Use an API Key Instead", comment: "A button on the sign-in page that shows or hides the field for signing in with an Immich API key."))
+                .accessibilityValue(showsAPIKey
+                    ? tr("Shown", comment: "A VoiceOver value: the API key's field under the button is shown.")
+                    : tr("Hidden", comment: "A VoiceOver value: the API key's field under the button is hidden."))
                 .accessibilityIdentifier("apiKeyDisclosure")
             }
             if showsAPIKey || apiKeyOnly {
                 VStack(spacing: 16) {
                     VStack(alignment: .leading, spacing: 8) {
                         FieldBox {
-                            SecureField("API Key", text: $apiKey, prompt: Text("API Key"))
+                            SecureField(tr("API Key", comment: "The field on the sign-in page where an Immich API key is pasted."), text: $apiKey,
+                                        prompt: Text(tr("API Key", comment: "The field on the sign-in page where an Immich API key is pasted.")))
                                 .textInputAutocapitalization(.never)
                                 .autocorrectionDisabled()
                                 .submitLabel(.go)
@@ -340,9 +352,11 @@ private struct SignInMethodsPage: View {
                                 .fieldRow()
                         }
                         FieldNote(problem: problem(for: .apiKey),
-                                  note: "Create an API key in Immich under Account Settings → API Keys. Its permissions limit what Verso can change.")
+                                  note: tr("Create an API key in Immich under Account Settings → API Keys. Its permissions limit what Verso can change.",
+                                           comment: "The line under the API key field. Account Settings and API Keys are the names of Immich's own pages, as its web app shows them."))
                     }
-                    SignInButton(Text("Sign In with Key"), prominent: apiKeyOnly, working: working == .apiKey,
+                    SignInButton(Text(tr("Sign In with Key", comment: "The button that signs in to the Immich server with the API key pasted above it.")),
+                                 prominent: apiKeyOnly, working: working == .apiKey,
                                  action: signInWithAPIKey)
                         .disabled(apiKey.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty)
                 }
@@ -431,9 +445,11 @@ private struct SignInMethodsPage: View {
         }
         if let refused { return refused }
         return switch way {
-        case .password: String(localized: "The email or password is wrong.")
-        case .apiKey: String(localized: "Immich didn't accept this API key. Check that it's whole and hasn't been deleted.")
-        case .singleSignOn: String(localized: "Immich didn't accept the sign-in. Please try again.")
+        case .password: tr("The email or password is wrong.", comment: "An error under the email and password fields when the server refuses them.")
+        case .apiKey: tr("Immich didn't accept this API key. Check that it's whole and hasn't been deleted.",
+                          comment: "An error under the API key field when the server refuses the key.")
+        case .singleSignOn: tr("Immich didn't accept the sign-in. Please try again.",
+                                comment: "An error under the single sign-on button when the server refuses the sign-in from the browser.")
         }
     }
 }
@@ -480,7 +496,8 @@ private struct WelcomeHeader: View {
             Text(verbatim: "Verso for Immich")
                 .font(compact ? .title.bold() : .largeTitle.bold())
                 .accessibilityAddTraits(.isHeader)
-            Text("Browse, search and organise your Immich photos and videos.")
+            Text(tr("Browse, search and organise your Immich photos and videos.",
+                    comment: "What Verso is, under its name and icon on the welcome screen. Keep Immich's name."))
                 .foregroundStyle(.secondary)
         }
         .multilineTextAlignment(.center)
@@ -509,14 +526,16 @@ private struct ServerCard: View {
                 Image(systemName: isSupported ? "checkmark.circle.fill" : "exclamationmark.triangle.fill")
                     .font(.title2)
                     .foregroundStyle(isSupported ? .green : .orange)
-                    .accessibilityLabel(isSupported ? Text("Server found") : Text("Server found, with a warning"))
+                    .accessibilityLabel(isSupported
+                        ? tr("Server found", comment: "A VoiceOver label for the tick beside the server's name on the sign-in page.")
+                        : tr("Server found, with a warning", comment: "A VoiceOver label for the warning sign beside the server's name on the sign-in page, when its Immich is older than Verso supports."))
                 VStack(alignment: .leading, spacing: 2) {
                     // A break allowed after each dot, where the largest text wraps the name rather than hyphenating it.
                     Text(verbatim: server.name.replacingOccurrences(of: ".", with: ".\u{200B}"))
                         .font(.headline)
                         .accessibilityLabel(Text(verbatim: server.name))
                     if let version = server.version {
-                        Text("Immich \(version.description)")
+                        Text(verbatim: "Immich \(version.description)")
                             .font(.subheadline)
                             .foregroundStyle(.secondary)
                     } else {
@@ -532,7 +551,8 @@ private struct ServerCard: View {
             .accessibilityElement(children: .combine)
             .accessibilityIdentifier("serverCard")
             if !isSupported {
-                Text("This server is older than Immich 3.2 and may not work correctly.")
+                Text(tr("This server is older than Immich 3.2 and may not work correctly.",
+                         comment: "A warning under the server found on the sign-in page, when its Immich version is older than Verso supports."))
                     .font(.footnote)
                     .foregroundStyle(.secondary)
                     .padding(.horizontal, 16)
@@ -562,7 +582,7 @@ private extension View {
 /// The line under a field or a button: what went wrong there, in red with its mark, or else a quiet note.
 private struct FieldNote: View {
     let problem: String?
-    var note: LocalizedStringKey?
+    var note: String?
     var alignment: TextAlignment = .leading
 
     var body: some View {
@@ -639,7 +659,7 @@ private struct OrDivider: View {
     var body: some View {
         HStack(spacing: 12) {
             VStack { Divider() }
-            Text("or")
+            Text(tr("or", comment: "The word on the line between the single sign-on button and the email and password fields: one way or the other."))
                 .font(.footnote)
                 .foregroundStyle(.secondary)
             VStack { Divider() }

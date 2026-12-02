@@ -17,10 +17,11 @@ struct CertificateBanner: ViewModifier {
                         Image(systemName: "lock.trianglebadge.exclamationmark")
                             .foregroundStyle(.orange)
                             .accessibilityHidden(true)
-                        Text("\(refused.host)'s certificate is not trusted, so Verso does not connect to it.")
+                        Text(tr("{server}'s certificate is not trusted, so Verso does not connect to it.", ["server": refused.host],
+                                comment: "A banner across the top of the library while the server's certificate is refused. {server} is the server's host name, as photos.example.org."))
                             .font(.footnote)
                             .frame(maxWidth: .infinity, alignment: .leading)
-                        Button("Check Certificate…") { services.certificateRefused(asked: true) }
+                        Button(tr("Check Certificate…", comment: "A button on the banner about a refused certificate that opens the question about trusting it.")) { services.certificateRefused(asked: true) }
                             .font(.footnote.weight(.semibold))
                             .buttonStyle(.glass)
                             .accessibilityIdentifier("checkCertificate")

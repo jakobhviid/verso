@@ -184,26 +184,47 @@ final class SharedLinkAddresses {
 enum SharedLinkWords {
     /// Until when it works, or that it has stopped.
     static func expiry(_ link: SharedLink) -> String {
-        if link.isExpired { return "Expired" }
-        guard let date = link.expiresAt.flatMap(ImmichDate.parse) else { return "Never expires" }
-        return "Works until \(date.formatted(date: .abbreviated, time: .shortened))"
+        if link.isExpired { return tr("Expired",
+                                      comment: "Under a shared link's name, or on its card: the link has stopped working.") }
+        guard let date = link.expiresAt.flatMap(ImmichDate.parse) else {
+            return tr("Never expires", comment: "Under a shared link's name: the link works until it is deleted.")
+        }
+        return tr("Works until {date}", ["date": date.formatted(date: .abbreviated, time: .shortened)],
+                  comment: "Under a shared link's name: when it stops working. {date} is a date and time, as 3 Dec 2026 at 14:30.")
     }
 
     /// What visitors may do besides looking, in one line.
     static func visitorsMay(_ link: SharedLink) -> String {
         var abilities: [String] = []
-        if link.showMetadata { abilities.append("see each photo's details") }
-        if link.allowDownload { abilities.append("download") }
-        if link.allowUpload { abilities.append("add photos") }
-        guard !abilities.isEmpty else { return "Visitors may only look" }
-        return "Visitors may \(abilities.formatted(.list(type: .and)))"
+        if link.showMetadata {
+            abilities.append(tr("see each photo's details",
+                                comment: "One of what a shared link's visitors may do, put into the list in Visitors may {abilities}."))
+        }
+        if link.allowDownload {
+            abilities.append(tr("download",
+                                comment: "One of what a shared link's visitors may do, put into the list in Visitors may {abilities}."))
+        }
+        if link.allowUpload {
+            abilities.append(tr("add photos",
+                                comment: "One of what a shared link's visitors may do, put into the list in Visitors may {abilities}."))
+        }
+        guard !abilities.isEmpty else {
+            return tr("Visitors may only look",
+                      comment: "On a shared link's page: visitors may neither download, upload nor see the photos' details.")
+        }
+        return tr("Visitors may {abilities}", ["abilities": abilities.formatted(.list(type: .and))],
+                  comment: "On a shared link's page: what its visitors may do besides looking. {abilities} is a list, as download and add photos.")
     }
 
     /// The name of a link without a description: the album's, or what kind of link it is.
     static func title(_ link: SharedLink) -> String {
         if let description = link.description, !description.isEmpty { return description }
         if let album = link.album { return album.albumName }
-        return link.hasPassword ? "Link with a password" : "Shared Photos"
+        return link.hasPassword
+            ? tr("Link with a password",
+                 comment: "The name of a shared link without a description, when it has a password.")
+            : tr("Shared Photos",
+                 comment: "The name of a shared link to chosen photos, not an album, without a description.")
     }
 }
 

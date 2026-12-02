@@ -18,28 +18,34 @@ struct AccountVersoSettingsPage: View {
     var body: some View {
         Form {
             Section {
-                Toggle("Show Tags on Photos", isOn: $showsTags)
-                Toggle("Look Up Place Names with Apple Maps", isOn: $looksUpPlaceNames)
+                Toggle(tr("Show Tags on Photos", comment: "A switch in Verso Settings, Photos: shows the tags Immich has on a photo with its details."),
+                       isOn: $showsTags)
+                Toggle(tr("Look Up Place Names with Apple Maps", comment: "A switch in Verso Settings, Photos: asks Apple Maps for the names of the places photos were taken. Keep Apple Maps' name."),
+                       isOn: $looksUpPlaceNames)
             } header: {
-                Text("Photos")
+                Text(tr("Photos", comment: "Photos the page: the library's photos and videos by date, as a tab, title or settings group."))
             } footer: {
-                Text("Place names come from Apple Maps, which is sent the photo's location; off, from your Immich server alone.")
+                Text(tr("Place names come from Apple Maps, which is sent the photo's location; off, from your Immich server alone.",
+                         comment: "The footer under the Look Up Place Names with Apple Maps switch in Verso Settings."))
             }
             Section {
-                Toggle("Smart Albums", isOn: $smartAlbumsOn)
+                Toggle(tr("Smart Albums", comment: "A switch in Verso Settings, Albums: turns on smart albums, searches saved as albums."), isOn: $smartAlbumsOn)
             } header: {
-                Text("Albums")
+                Text(tr("Albums", comment: "Albums the page or group: the library's albums, as a tab, title or settings group."))
             } footer: {
-                Text("Searches saved as albums, kept in your iCloud, not on your Immich server.")
+                Text(tr("Searches saved as albums, kept in your iCloud, not on your Immich server.",
+                         comment: "The footer under the Smart Albums switch in Verso Settings: what smart albums are and where they are kept."))
             }
             Section {
-                LabeledContent("Image Cache", value: cacheSize.formatted(.byteCount(style: .file)))
-                Button("Clear Image Cache", action: clearCache)
+                LabeledContent(tr("Image Cache", comment: "A row in Verso Settings, Storage, beside how much room the thumbnails and photos kept on the device take."),
+                               value: cacheSize.formatted(.byteCount(style: .file)))
+                Button(tr("Clear Image Cache", comment: "A button in Verso Settings, Storage, that deletes the thumbnails and photos kept on the device."),
+                       action: clearCache)
                     .disabled(cacheSize == 0)
             } header: {
-                Text("Storage")
+                Text(tr("Storage", comment: "A group's title in Verso Settings, over the image cache's size and the button that clears it."))
             } footer: {
-                Text("Thumbnails and photos kept to show them again quickly.")
+                Text(tr("Thumbnails and photos kept to show them again quickly.", comment: "The footer of Verso Settings' Storage group: what the image cache is."))
             }
             Section {
                 // Verso Drive belongs to this device: its location is in this device's Files app, and its switch and
@@ -47,16 +53,18 @@ struct AccountVersoSettingsPage: View {
                 NavigationLink {
                     AccountDrivePage(services: services)
                 } label: {
-                    LabeledContent("Verso Drive",
-                                   value: VersoDrive.shared.isOn ? String(localized: "On") : String(localized: "Off"))
+                    LabeledContent(tr("Verso Drive", comment: "Verso Drive's name, as a row, switch or page title: the library as folders in the Files app. Keep the name."),
+                                   value: VersoDrive.shared.isOn
+                                       ? tr("On", comment: "A setting's value when it is turned on, shown beside its name.")
+                                       : tr("Off", comment: "A setting's value when it is turned off, shown beside its name."))
                 }
             }
-            Section("Appearance") {
+            Section(tr("Appearance", comment: "A group's title in Verso Settings, over the choice of the app's icon.")) {
                 // The Home Screen's icon is this device's too (AccountAppIconPage).
                 AccountAppIconRow()
             }
             Section {
-                Button("Welcome to Verso…") {
+                Button(tr("Welcome to Verso…", comment: "A button in Verso Settings that shows the welcome pages, met at the first sign-in, again.")) {
                     welcome = WelcomeModel(services: services,
                                            pages: WelcomeModel.all(backup: !BackupCenter.isPublicDemo(services.client.serverURL)),
                                            choiceNeeded: false)
@@ -70,7 +78,7 @@ struct AccountVersoSettingsPage: View {
                 if setUpBackup { BackupCenter.shared.showPage() }
             }
         }
-        .navigationTitle("Verso Settings")
+        .navigationTitle(tr("Verso Settings", comment: "The title of the page in the account's sheet with what Verso itself does on this device. Keep Verso's name."))
         .navigationBarTitleDisplayMode(.inline)
         .onAppear { cacheSize = currentCacheSize }
     }

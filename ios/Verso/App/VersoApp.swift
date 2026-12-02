@@ -57,8 +57,9 @@ struct VersoRoot: View {
                     .id(ObjectIdentifier(services))
             }
         }
-        .alert("Account Error", isPresented: accountErrorShown) {
-            Button("OK") { app.accountError = nil }
+        .alert(tr("Account Error", comment: "The title of an alert that shows what went wrong with the account, as signing in again or reading the Keychain."),
+               isPresented: accountErrorShown) {
+            Button(tr("OK", comment: "A button that closes a message after it has been read.")) { app.accountError = nil }
         } message: {
             Text(app.accountError ?? "")
         }

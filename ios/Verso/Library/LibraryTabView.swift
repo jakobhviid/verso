@@ -50,7 +50,7 @@ struct LibraryTabView: View {
                 LibraryOverviewPage(session: session, mode: chrome.libraryMode)
                     .transition(.opacity)
             } else {
-                AssetGridPage(session: session, source: filter.source, title: "Library",
+                AssetGridPage(session: session, source: filter.source, title: tr("Library", comment: "Library the page: every photo and video of the account, as a tab or title."),
                               titleLine: importShown ? AnyView(LibraryImportLine(queue: session.upload))
                                   : BackupLibraryLine.isShown ? AnyView(BackupLibraryLine(services: session.services)) : nil,
                               countAccessory: BackupCountAccessory.isShown ? AnyView(BackupCountAccessory()) : nil,
@@ -168,10 +168,10 @@ struct LibraryModePicker: View {
     @Binding var mode: LibraryMode
 
     var body: some View {
-        Picker("Years, Months or All", selection: $mode.animation(.easeInOut(duration: 0.25))) {
-            Text("Years").tag(LibraryMode.years)
-            Text("Months").tag(LibraryMode.months)
-            Text("All").tag(LibraryMode.all)
+        Picker(tr("Years, Months or All", comment: "VoiceOver's name for the control at the foot of the Library that chooses Years, Months or All."), selection: $mode.animation(.easeInOut(duration: 0.25))) {
+            Text(tr("Years", comment: "A choice of the Library's view: a card for each year.")).tag(LibraryMode.years)
+            Text(tr("Months", comment: "A choice of the Library's view: a few photos of each month.")).tag(LibraryMode.months)
+            Text(tr("All", context: "library view", comment: "A choice of the Library's view: every photo, in one grid.")).tag(LibraryMode.all)
         }
         .pickerStyle(.segmented)
         .labelsHidden()

@@ -38,11 +38,14 @@ struct SharedLinkForm: View {
                     fields
                 }
             }
-            .navigationTitle(link == nil ? "New Link" : "Edit Link")
+            .navigationTitle(link == nil
+                             ? tr("New Link", comment: "The title of the sheet that makes a new shared link.")
+                             : tr("Edit Link",
+                                  comment: "A button or menu item that opens a shared link's settings: its password, expiry and what visitors may do."))
             .navigationBarTitleDisplayMode(.inline)
             .toolbar { toolbar }
             .alert(errorTitle, isPresented: errorShown) {
-                Button("OK") { error = nil }
+                Button(tr("OK", comment: "A button that closes a message after it has been read.")) { error = nil }
             } message: {
                 Text(error ?? "")
             }
@@ -63,18 +66,24 @@ struct SharedLinkForm: View {
     @ToolbarContentBuilder private var toolbar: some ToolbarContent {
         if madeAddress != nil {
             ToolbarItem(placement: .confirmationAction) {
-                Button("Done") { close(made: true) }
+                Button(tr("Done",
+                          comment: "A button that closes a sheet or ends editing, keeping what was done.")) { close(made: true) }
             }
         } else {
             ToolbarItem(placement: .cancellationAction) {
-                Button("Cancel", role: .cancel) { close(made: false) }
+                Button(tr("Cancel",
+                          comment: "A button that closes a sheet, dialog or question without doing anything."), role: .cancel) { close(made: false) }
                     .disabled(busy)
             }
             ToolbarItem(placement: .confirmationAction) {
                 if busy {
                     ProgressView()
                 } else {
-                    Button(link == nil ? "Create" : "Save") { Task { await save() } }
+                    Button(link == nil
+                           ? tr("Create",
+                                comment: "The button of the sheet making a shared link that makes it with the settings above.")
+                           : tr("Save",
+                                comment: "A button that keeps the changes made on the sheet or page it is on.")) { Task { await save() } }
                 }
             }
         }
@@ -82,57 +91,91 @@ struct SharedLinkForm: View {
 
     @ViewBuilder private var fields: some View {
         Section {
-            TextField("Description", text: $options.description)
-            TextField("Custom Address", text: $options.slug)
+            TextField(tr("Description",
+                         comment: "The field for a shared link's description, which names it in Verso and Immich."),
+                      text: $options.description)
+            TextField(tr("Custom Address",
+                         comment: "The field for the last part of a shared link's address, in place of its random one."),
+                      text: $options.slug)
                 .textInputAutocapitalization(.never)
                 .autocorrectionDisabled()
         } footer: {
-            Text("A custom address replaces the link's random one, so it is easier to type.")
+            Text(tr("A custom address replaces the link's random one, so it is easier to type.",
+                    comment: "The footer under a shared link's description and custom address, in its settings."))
         }
         Section {
             if link?.hasPassword == true {
-                Toggle("Keep the Password", isOn: $keepsPassword)
+                Toggle(tr("Keep the Password",
+                          comment: "A switch in a shared link's settings that keeps the password it has; off, a new one is typed."),
+                       isOn: $keepsPassword)
             }
             if link?.hasPassword != true || !keepsPassword {
-                SecureField("Password", text: $options.password)
+                SecureField(tr("Password",
+                               comment: "The field for a shared link's password, and the header of its group in the link's settings."), text: $options.password)
             }
         } header: {
-            Text("Password")
+            Text(tr("Password",
+                    comment: "The field for a shared link's password, and the header of its group in the link's settings."))
         } footer: {
-            Text("Without a password, anyone with the link can open it.")
+            Text(tr("Without a password, anyone with the link can open it.",
+                    comment: "The footer under a shared link's password, in its settings."))
         }
         Section {
-            Toggle("Expires", isOn: $expires)
+            Toggle(tr("Expires",
+                      comment: "A switch in a shared link's settings: the link stops working at a set time."), isOn: $expires)
             if expires {
-                DatePicker("Works Until", selection: $expiry, in: min(Date(), expiry)...)
+                DatePicker(tr("Works Until",
+                              comment: "The date and time a shared link stops working, chosen in its settings."),
+                           selection: $expiry, in: min(Date(), expiry)...)
             }
         }
         Section {
-            Toggle("Show Metadata", isOn: $options.showMetadata)
+            Toggle(tr("Show Metadata",
+                      comment: "A switch in a shared link's settings: visitors see each photo's details, as its date, place and camera."),
+                   isOn: $options.showMetadata)
                 .onChange(of: options.showMetadata) { _, shown in if !shown { options.allowDownload = false } }
-            Toggle("Allow Download", isOn: $options.allowDownload)
+            Toggle(tr("Allow Download",
+                      comment: "A switch in a shared link's settings: visitors may download the photos."),
+                   isOn: $options.allowDownload)
                 .disabled(!options.showMetadata)
-            Toggle("Allow Upload", isOn: $options.allowUpload)
+            Toggle(tr("Allow Upload",
+                      comment: "A switch in a shared link's settings: visitors may upload photos to the account."),
+                   isOn: $options.allowUpload)
         } header: {
-            Text("Visitors")
+            Text(tr("Visitors",
+                    comment: "The header of the group in a shared link's settings with what the people who open it may do."))
         } footer: {
             if options.allowUpload {
-                Text("Visitors can upload photos to your account.")
+                Text(tr("Visitors can upload photos to your account.",
+                        comment: "The footer under what a shared link's visitors may do, when they may upload."))
             } else {
-                Text("Metadata is each photo's details, such as its date, place and camera.")
+                Text(tr("Metadata is each photo's details, such as its date, place and camera.",
+                        comment: "The footer under what a shared link's visitors may do, saying what Show Metadata shows."))
             }
         }
     }
 
     private func made(_ address: URL) -> some View {
-        SharedLinkAddressSection(address: address, title: "Link Created", footer: madeFooter, copied: $copied)
+        SharedLinkAddressSection(address: address,
+                                 title: tr("Link Created",
+                                           comment: "A heading above a new shared link's address, once it is made."),
+                                 footer: madeFooter, copied: $copied)
     }
 
-    private var errorTitle: String { link == nil ? "Couldn't Make the Link" : "Couldn't Save the Link" }
+    private var errorTitle: String {
+        link == nil
+            ? tr("Couldn't Make the Link", comment: "The title of an alert when a new shared link could not be made.")
+            : tr("Couldn't Save the Link",
+                 comment: "The title of an alert when a shared link's changed settings could not be saved.")
+    }
 
     /// Who can open the new link.
     private var madeFooter: String {
-        options.password.isEmpty ? "Anyone with the link can open it." : "Anyone with the link and its password can open it."
+        options.password.isEmpty
+            ? tr("Anyone with the link can open it.",
+                 comment: "Under a new shared link's address: who may open it, when it has no password.")
+            : tr("Anyone with the link and its password can open it.",
+                 comment: "Under a new shared link's address: who may open it, when it has a password.")
     }
 
     private var errorShown: Binding<Bool> {
@@ -182,7 +225,7 @@ struct SharedLinkForm: View {
 /// A link's address with Copy Link and Share Link, once it is made or photos were added to it.
 struct SharedLinkAddressSection: View {
     let address: URL
-    let title: LocalizedStringKey
+    let title: String
     let footer: String
     @Binding var copied: Bool
 
@@ -191,12 +234,14 @@ struct SharedLinkAddressSection: View {
             Text(address.absoluteString)
                 .textSelection(.enabled)
                 .font(.callout.monospaced())
-            Button("Copy Link", systemImage: "doc.on.doc") {
+            Button(tr("Copy Link",
+                      comment: "A button or menu item that copies a shared link's address."), systemImage: "doc.on.doc") {
                 SharedLinkAddresses.copy(address)
                 copied.toggle()
             }
             ShareLink(item: address) {
-                Label("Share Link", systemImage: "square.and.arrow.up")
+                Label(tr("Share Link",
+                         comment: "A button or menu item that opens the system's share sheet for a shared link's address."), systemImage: "square.and.arrow.up")
             }
         } header: {
             Text(title)

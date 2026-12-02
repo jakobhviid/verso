@@ -119,7 +119,7 @@ extension View {
 
 /// What a page says where it has nothing to show, or could not: the iPhone's empty states, a retry the remote can click.
 struct TVNotice: View {
-    let title: LocalizedStringKey
+    let title: String
     let systemImage: String
     var message: String?
     var retry: (() -> Void)?
@@ -130,7 +130,7 @@ struct TVNotice: View {
         } description: {
             if let message { Text(message) }
         } actions: {
-            if let retry { Button("Try Again", action: retry) }
+            if let retry { Button(tr("Try Again", comment: "A button that tries again what just failed."), action: retry) }
         }
         .frame(maxWidth: .infinity, minHeight: 500)
     }

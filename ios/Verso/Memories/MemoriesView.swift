@@ -37,13 +37,13 @@ struct MemoriesView: View {
         content
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .cardPageWidth($page, regular: horizontalSizeClass == .regular)
-            .cardPageTitle(String(localized: "Memories"))
+            .cardPageTitle(tr("Memories", comment: "Memories the page or row: photos from this day in earlier years, as a tab, title or row."))
             .toolbar {
                 ToolbarItem(placement: .topBarTrailing) {
                     Menu {
                         CardZoomControls(size: $cardSize, ladder: Self.ladder, page: cardPage)
                     } label: {
-                        Label("View Options", systemImage: "line.3.horizontal.decrease")
+                        Label(tr("View Options", comment: "The name of the menu in a page's bar with the page's sizes, sorting and filters; read by VoiceOver."), systemImage: "line.3.horizontal.decrease")
                     }
                 }
                 AccountToolbarItems(session: session, chrome: accountChrome, shown: accountInTopBar)
@@ -54,13 +54,13 @@ struct MemoriesView: View {
                 }
                 .navigationTransition(.zoom(sourceID: chosen.id, in: zoomNamespace))
             }
-            .confirmationDialog("Delete This Memory?", isPresented: deletingShown, titleVisibility: .visible, presenting: deleting) { chosen in
-                Button("Delete Memory", role: .destructive) { delete(chosen.id) }
+            .confirmationDialog(tr("Delete This Memory?", comment: "The question before a memory is deleted, from its card's menu or its story's menu."), isPresented: deletingShown, titleVisibility: .visible, presenting: deleting) { chosen in
+                Button(tr("Delete Memory", comment: "The button in the question before a memory is deleted that deletes it."), role: .destructive) { delete(chosen.id) }
             } message: { _ in
-                Text("The photos in it stay in your library.")
+                Text(tr("The photos in it stay in your library.", comment: "The message of the question before a memory is deleted."))
             }
-            .alert("Can't Change This Memory", isPresented: actionErrorShown) {
-                Button("OK") { actionError = nil }
+            .alert(tr("Can't Change This Memory", comment: "The title of an alert that shows why keeping, deleting or changing a memory failed; the server's message is under it."), isPresented: actionErrorShown) {
+                Button(tr("OK", comment: "A button that closes a message after it has been read.")) { actionError = nil }
             } message: {
                 Text(actionError ?? "")
             }
@@ -78,20 +78,20 @@ struct MemoriesView: View {
         case .loading:
             ProgressView()
         case .disabled:
-            ContentUnavailableView("Memories Are Off", systemImage: "sparkles.rectangle.stack",
-                                   description: Text("Memories are turned off in your Immich account's settings."))
+            ContentUnavailableView(tr("Memories Are Off", comment: "The title of the Memories page when memories are turned off in the Immich account."), systemImage: "sparkles.rectangle.stack",
+                                   description: Text(tr("Memories are turned off in your Immich account's settings.", comment: "The line under Memories Are Off on the Memories page.")))
         case .failed(let message):
             ContentUnavailableView {
-                Label("Can't Load Memories", systemImage: "sparkles.rectangle.stack")
+                Label(tr("Can't Load Memories", comment: "The title of the Memories page when they could not be read from the server; the reason is under it."), systemImage: "sparkles.rectangle.stack")
             } description: {
                 Text(message)
             } actions: {
-                Button("Try Again") { Task { await model.reload() } }
+                Button(tr("Try Again", comment: "A button that tries again what just failed.")) { Task { await model.reload() } }
             }
         case .loaded:
             if model.memories.isEmpty {
-                ContentUnavailableView("No Memories Today", systemImage: "sparkles.rectangle.stack",
-                                       description: Text("Immich makes memories of this day in earlier years."))
+                ContentUnavailableView(tr("No Memories Today", comment: "The title of the Memories page when the server has no memories for today."), systemImage: "sparkles.rectangle.stack",
+                                       description: Text(tr("Immich makes memories of this day in earlier years.", comment: "The line under No Memories Today on the Memories page.")))
             } else {
                 cards
             }
@@ -136,12 +136,12 @@ struct MemoriesView: View {
 
     @ViewBuilder private func menu(_ memory: ExploreMemory) -> some View {
         let kept = memory.isSaved == true
-        Button(kept ? "Don't Keep" : "Keep", systemImage: kept ? "bookmark.slash" : "bookmark") {
+        Button(kept ? tr("Don't Keep", comment: "A menu item for a kept memory that lets Immich remove it again after 30 days.") : tr("Keep", comment: "A menu item or button for a memory that keeps it, so Immich does not remove it after 30 days."), systemImage: kept ? "bookmark.slash" : "bookmark") {
             setKept(memory.id, !kept)
         }
-        Button("Show as Grid", systemImage: "square.grid.2x2") { showGrid(ChosenMemory(memory)) }
+        Button(tr("Show as Grid", comment: "A menu item for a memory that shows its photos as a grid page instead of the story."), systemImage: "square.grid.2x2") { showGrid(ChosenMemory(memory)) }
         Divider()
-        Button("Delete Memory…", systemImage: "trash", role: .destructive) { deleting = ChosenMemory(memory) }
+        Button(tr("Delete Memory…", comment: "A menu item for a memory that asks before deleting it."), systemImage: "trash", role: .destructive) { deleting = ChosenMemory(memory) }
     }
 
     /// Pushes a memory's photos as a grid.

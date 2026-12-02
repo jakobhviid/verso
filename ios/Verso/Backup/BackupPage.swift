@@ -67,20 +67,24 @@ struct BackupPage: View {
             }
             if center.settings.isOn {
                 Section {
-                    Button("Turn Off Backup", role: .destructive) { confirmingOff = true }
+                    Button(tr("Turn Off Backup", comment: "A button at the foot of the Backup page that switches backing up off; it asks first."),
+                           role: .destructive) { confirmingOff = true }
                 }
             }
             #if DEBUG
             if !Self.forPictures {
             Section {
-                Button("Reset Backup", role: .destructive) { confirmingReset = true }
+                Button(tr("Reset Backup", comment: "A button on the Backup page of a development build (Verso Dev) that forgets all that backing up knows; it asks first."),
+                       role: .destructive) { confirmingReset = true }
             } footer: {
-                Text("Verso Dev only: forgets everything backing up knows on this \(DeviceWords.model) and switches it off, to walk the first run again from the Library's card. Nothing in Immich changes.")
+                Text(tr("Verso Dev only: forgets everything backing up knows on this {device} and switches it off, to walk the first run again from the Library's card. Nothing in Immich changes.",
+                        ["device": DeviceWords.model],
+                        comment: "The footer under Reset Backup, in a development build only. {device} is iPhone or iPad. Keep Verso Dev's name."))
             }
             }
             #endif
         }
-        .navigationTitle("Backup")
+        .navigationTitle(tr("Backup", comment: "The Backup page's title: backing up this iPhone's or iPad's photos to Immich."))
         .navigationBarTitleDisplayMode(.inline)
         // Free Up Space's review, asked for by the Library's card and line, or its reminder.
         .navigationDestination(isPresented: Binding(get: { center.reviewRequested }, set: { center.reviewRequested = $0 })) {
@@ -106,24 +110,36 @@ struct BackupPage: View {
         }
         .confirmationDialog(mostGoneTitle, isPresented: mostGoneAsked, titleVisibility: .visible,
                             presenting: confirmingMostGone) { answer in
-            Button(answer == .deleted ? "Let Them Go" : "Send Them Again", role: answer == .deleted ? .destructive : nil) {
+            Button(answer == .deleted
+                   ? tr("Let Them Go", comment: "A button that counts the photos gone from Immich as deleted there, so Verso never sends them again.")
+                   : tr("Send Them Again", comment: "A button that uploads the photos gone from Immich to the server again."),
+                   role: answer == .deleted ? .destructive : nil) {
                 center.answerMostGone(answer)
             }
         } message: { answer in
             Text(answer == .deleted
-                 ? "Verso counts them as deleted in Immich and never sends them again on its own."
-                 : "Verso uploads them to your server again.")
+                 ? tr("Verso counts them as deleted in Immich and never sends them again on its own.",
+                      comment: "The message of the question before letting the photos gone from Immich go.")
+                 : tr("Verso uploads them to your server again.",
+                      comment: "The message of the question before sending the photos gone from Immich again."))
         }
-        .confirmationDialog("Turn off backup?", isPresented: $confirmingOff, titleVisibility: .visible) {
-            Button("Turn Off Backup", role: .destructive) { Task { await center.setOn(false) } }
+        .confirmationDialog(tr("Turn off backup?", comment: "The title of the question before switching backing up off."),
+                            isPresented: $confirmingOff, titleVisibility: .visible) {
+            Button(tr("Turn Off Backup", comment: "A button at the foot of the Backup page that switches backing up off; it asks first."),
+                   role: .destructive) { Task { await center.setOn(false) } }
         } message: {
-            Text("Backing up stops. Nothing is deleted, on this \(DeviceWords.model) or in Immich, and turning it on again goes on from where it stopped.")
+            Text(tr("Backing up stops. Nothing is deleted, on this {device} or in Immich, and turning it on again goes on from where it stopped.",
+                    ["device": DeviceWords.model],
+                    comment: "The message of the question before switching backing up off. {device} is iPhone or iPad."))
         }
         #if DEBUG
-        .confirmationDialog("Reset backup?", isPresented: $confirmingReset, titleVisibility: .visible) {
-            Button("Reset Backup", role: .destructive) { Task { await center.resetForWalk() } }
+        .confirmationDialog(tr("Reset backup?", comment: "The title of the question before Reset Backup, in a development build only."),
+                            isPresented: $confirmingReset, titleVisibility: .visible) {
+            Button(tr("Reset Backup", comment: "A button on the Backup page of a development build (Verso Dev) that forgets all that backing up knows; it asks first."),
+                   role: .destructive) { Task { await center.resetForWalk() } }
         } message: {
-            Text("Verso forgets every fingerprint and the first run, and the Library's card comes back. Nothing in Immich changes.")
+            Text(tr("Verso forgets every fingerprint and the first run, and the Library's card comes back. Nothing in Immich changes.",
+                    comment: "The message of the question before Reset Backup, in a development build only."))
         }
         #endif
     }
@@ -164,28 +180,31 @@ struct BackupPage: View {
     /// What Verso did, for trust: what it sent, and the last check with Immich, with Check Again.
     private func checked(_ snapshot: BackupSnapshot) -> some View {
         Section {
-            LabeledContent("Sent by Verso", value: BackupStatus.itemCount(snapshot.sentByVerso))
+            LabeledContent(tr("Sent by Verso", comment: "A row's name on the Backup page; its value is how many photos and videos Verso has uploaded."),
+                           value: BackupStatus.itemCount(snapshot.sentByVerso))
             #if DEBUG
             // Verso Dev: iCloud originals known through Immich's own app's metadata, rather than downloaded.
             if !Self.forPictures {
-                LabeledContent("Known by iCloud Identifier", value: snapshot.borrowedFingerprints.formatted())
+                LabeledContent(tr("Known by iCloud Identifier", comment: "A row's name on the Backup page of a development build only; its value is how many photos were matched with Immich by their iCloud identifier."),
+                               value: snapshot.borrowedFingerprints.formatted())
             }
             #endif
             HStack {
                 VStack(alignment: .leading, spacing: 2) {
-                    Text("Last Checked with Immich")
-                    Text(snapshot.lastChecked.map { $0.formatted(.relative(presentation: .named)) } ?? String(localized: "Not yet"))
+                    Text(tr("Last Checked with Immich", comment: "A row's name on the Backup page; under it, how long ago Verso last checked that what it sent is still in Immich."))
+                    Text(snapshot.lastChecked.map { $0.formatted(.relative(presentation: .named)) }
+                         ?? tr("Not yet", comment: "Under Last Checked with Immich on the Backup page, when Verso has not checked yet."))
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
                 }
                 Spacer()
-                Button("Check Again") { center.checkNow() }
+                Button(tr("Check Again", comment: "A button on the Backup page that checks with Immich again, now.")) { center.checkNow() }
                     .buttonStyle(.bordered)
             }
         } header: {
-            Text("Checked with Immich")
+            Text(tr("Checked with Immich", comment: "A group's header on the Backup page: what Verso sent and when it last checked that it is still in Immich."))
         } footer: {
-            Text("Verso checks each week that what it sent is still in Immich.")
+            Text(tr("Verso checks each week that what it sent is still in Immich.", comment: "The footer of the Checked with Immich group on the Backup page."))
         }
     }
 
@@ -196,21 +215,28 @@ struct BackupPage: View {
     private var options: some View {
         let settings = center.settings
         Section {
-            Toggle("Use Cellular for Photos", isOn: binding(BackupSettings.Key.cellularPhotos, settings.cellularPhotos))
-            Toggle("Use Cellular for Videos", isOn: binding(BackupSettings.Key.cellularVideos, settings.cellularVideos))
-            Toggle("Only While Charging", isOn: binding(BackupSettings.Key.onlyWhileCharging, settings.onlyWhileCharging))
+            Toggle(tr("Use Cellular for Photos", comment: "A switch on the Backup page: photos may be uploaded over the mobile network, not only Wi-Fi."),
+                   isOn: binding(BackupSettings.Key.cellularPhotos, settings.cellularPhotos))
+            Toggle(tr("Use Cellular for Videos", comment: "A switch on the Backup page: videos may be uploaded over the mobile network, not only Wi-Fi."),
+                   isOn: binding(BackupSettings.Key.cellularVideos, settings.cellularVideos))
+            Toggle(tr("Only While Charging", comment: "A switch on the Backup page: backing up on its own waits until the device is charging."),
+                   isOn: binding(BackupSettings.Key.onlyWhileCharging, settings.onlyWhileCharging))
         } header: {
-            Text("Uploading")
+            Text(tr("Uploading", comment: "A group's header on the Backup page: the switches for when photos are uploaded."))
         } footer: {
-            Text("Low Data Mode is always respected. Only While Charging is for backing up on its own; Back Up Now goes at once.")
+            Text(tr("Low Data Mode is always respected. Only While Charging is for backing up on its own; Back Up Now goes at once.",
+                    comment: "The footer of the Uploading group on the Backup page. Low Data Mode is iOS's setting; Only While Charging and Back Up Now are Verso's switch and button: use their translations."))
         }
         Section {
-            Toggle("Screenshots", isOn: binding(BackupSettings.Key.screenshots, settings.screenshots))
-            Toggle("Hidden Photos", isOn: binding(BackupSettings.Key.hiddenPhotos, settings.hiddenPhotos))
+            Toggle(tr("Screenshots", comment: "A switch on the Backup page, in the Included group: screenshots are backed up too."),
+                   isOn: binding(BackupSettings.Key.screenshots, settings.screenshots))
+            Toggle(tr("Hidden Photos", comment: "A switch on the Backup page, in the Included group: the photos hidden in Photos are backed up too."),
+                   isOn: binding(BackupSettings.Key.hiddenPhotos, settings.hiddenPhotos))
         } header: {
-            Text("Included")
+            Text(tr("Included", comment: "A group's header on the Backup page: the switches for which photos are backed up."))
         } footer: {
-            Text("Hidden photos go to Immich's Locked Folder, never your timeline. iOS shows them to Verso only while Use Face ID is off for Photos' hidden album: Settings, Apps, Photos. Shared Albums and photos synced from a computer are never backed up.")
+            Text(tr("Hidden photos go to Immich's Locked Folder, never your timeline. iOS shows them to Verso only while Use Face ID is off for Photos' hidden album: Settings, Apps, Photos. Shared Albums and photos synced from a computer are never backed up.",
+                    comment: "The footer of the Included group on the Backup page. Locked Folder is Immich's; Use Face ID, Settings, Apps and Photos are iOS's own names: use the ones iOS shows in the language."))
         }
     }
 
@@ -221,7 +247,9 @@ struct BackupPage: View {
     // MARK: Most of the library gone
 
     private var mostGoneTitle: String {
-        confirmingMostGone == .deleted ? "Let the photos gone from Immich go?" : "Send the photos gone from Immich again?"
+        confirmingMostGone == .deleted
+            ? tr("Let the photos gone from Immich go?", comment: "The title of the question before counting the photos gone from Immich as deleted there.")
+            : tr("Send the photos gone from Immich again?", comment: "The title of the question before uploading the photos gone from Immich again.")
     }
 
     private var mostGoneAsked: Binding<Bool> {
@@ -236,12 +264,14 @@ struct BackupPage: View {
         let toCheck = tally.total - tally.checked
         let leftOut = BackupLeftOutPage.count(tally, snapshot: snapshot)
         return Section {
-            BackupGroupRow(title: String(localized: "In Immich"), value: tally.alreadyInImmich.formatted(), color: BackupBar.inImmich)
+            BackupGroupRow(title: tr("In Immich", comment: "A row on the Backup page, beside its colour in the bar: how many of the device's photos are in Immich already."),
+                           value: tally.alreadyInImmich.formatted(), color: BackupBar.inImmich)
             if tally.toUpload > 0 {
                 NavigationLink {
                     BackupPhotosPage(services: services, kind: .toUpload)
                 } label: {
-                    BackupGroupRow(title: String(localized: "To Upload"), value: BackupStatus.toGo(tally.toUpload, bytes: tally.toUploadBytes),
+                    BackupGroupRow(title: tr("To Upload", comment: "A row on the Backup page, and the title of its page: the photos that are still to be uploaded to Immich."),
+                                  value: BackupStatus.toGo(tally.toUpload, bytes: tally.toUploadBytes),
                                   color: BackupBar.toUpload)
                 }
             }
@@ -252,19 +282,28 @@ struct BackupPage: View {
                 NavigationLink {
                     BackupLeftOutPage(services: services)
                 } label: {
-                    BackupGroupRow(title: String(localized: "Left Out"), value: leftOut.formatted(), color: BackupBar.leftOut)
+                    BackupGroupRow(title: tr("Left Out", comment: "A row on the Backup page, and the title of its page: the photos Verso leaves out of backing up on purpose."),
+                                  value: leftOut.formatted(), color: BackupBar.leftOut)
                 }
             }
             BackupGroupLink(services: services, kind: .toCheck, count: toCheck, color: BackupBar.toCheck)
         } header: {
-            Text("On This \(DeviceWords.model) · \(BackupStatus.itemCount(tally.total))")
+            Text(tr("On This {device}", ["device": DeviceWords.model],
+                    comment: "A group's header on the Backup page, followed by how many photos and videos the device has. {device} is iPhone or iPad.")
+                 + " · " + BackupStatus.itemCount(tally.total))
         } footer: {
             if !snapshot.firstRunStarted {
-                Text("Look through what goes before you say Start. Don't Send keeps a photo on this \(DeviceWords.model) alone, as one you deleted in Immich long ago and kept here: once Immich's trash is emptied, nothing tells it from a new photo.")
+                Text(tr("Look through what goes before you say Start. Don't Send keeps a photo on this {device} alone, as one you deleted in Immich long ago and kept here: once Immich's trash is emptied, nothing tells it from a new photo.",
+                        ["device": DeviceWords.model],
+                        comment: "The footer of the device's group on the Backup page, before backing up first starts. {device} is iPhone or iPad. Start and Don't Send are buttons: use their translations."))
             } else if tally.anotherForm > 0 {
-                Text("\(tally.anotherForm.formatted()) look like they are in Immich already, in another form: taken at the same second under the same name, with other bytes, such as an export or an edit sent alone. They go only if you send them.")
+                Text(tr(one: "{count} looks like it is in Immich already, in another form: taken at the same second under the same name, with other bytes, such as an export or an edit sent alone. It goes only if you send it.",
+                        other: "{count} look like they are in Immich already, in another form: taken at the same second under the same name, with other bytes, such as an export or an edit sent alone. They go only if you send them.",
+                        count: tally.anotherForm,
+                        comment: "The footer of the device's group on the Backup page. {count} is how many photos or videos, as 3."))
             } else if tally.missingFromImmich > 0 {
-                Text("Photos Verso backed up that are no longer in Immich. Verso never sends one again without your yes.")
+                Text(tr("Photos Verso backed up that are no longer in Immich. Verso never sends one again without your yes.",
+                        comment: "The footer of the device's group on the Backup page, when some photos Verso sent are gone from Immich."))
             }
         }
     }
@@ -333,18 +372,21 @@ private struct BackupLeftOutPage: View {
                 BackupGroupLink(services: services, kind: .deleted, count: tally.deletedInImmich)
                 BackupGroupLink(services: services, kind: .skipped, count: tally.skipped)
                 if snapshot.screenshotsLeftOut > 0 {
-                    LabeledContent("Screenshots", value: snapshot.screenshotsLeftOut.formatted())
+                    LabeledContent(tr("Screenshots", comment: "A row on the Left Out page; its value is how many screenshots are left out while the Screenshots switch is off."),
+                                   value: snapshot.screenshotsLeftOut.formatted())
                 }
             } footer: {
-                Text("Verso leaves these out on purpose: deleted in Immich, or kept off it by you. Nothing here is uploaded unless you say so. Screenshots go once Screenshots is on, under Included.")
+                Text(tr("Verso leaves these out on purpose: deleted in Immich, or kept off it by you. Nothing here is uploaded unless you say so. Screenshots go once Screenshots is on, under Included.",
+                        comment: "The footer of the Left Out page. The second Screenshots and Included are a switch and a group of the Backup page: use their translations."))
             }
         }
         .overlay {
             if Self.count(tally, snapshot: snapshot) == 0 {
-                ContentUnavailableView("None", systemImage: "checkmark.circle")
+                ContentUnavailableView(tr("None", comment: "Shown in place of an empty list of photos in one of the Backup page's groups."),
+                                       systemImage: "checkmark.circle")
             }
         }
-        .navigationTitle("Left Out")
+        .navigationTitle(tr("Left Out", comment: "A row on the Backup page, and the title of its page: the photos Verso leaves out of backing up on purpose."))
         .navigationBarTitleDisplayMode(.inline)
     }
 }
@@ -411,13 +453,19 @@ private struct BackupHead: View {
                 Button {
                     act(.checkAgain)
                 } label: {
-                    Text("Check Again").frame(maxWidth: .infinity)
+                    Text(tr("Check Again", comment: "A button on the Backup page that checks with Immich again, now.")).frame(maxWidth: .infinity)
                 }
                 .buttonStyle(.glassProminent)
                 .controlSize(.large)
                 HStack(spacing: 12) {
-                    Button { act(.sendAgain) } label: { Text("Send Them Again").frame(maxWidth: .infinity) }
-                    Button(role: .destructive) { act(.letGo) } label: { Text("Let Them Go").frame(maxWidth: .infinity) }
+                    Button { act(.sendAgain) } label: {
+                        Text(tr("Send Them Again", comment: "A button that uploads the photos gone from Immich to the server again."))
+                            .frame(maxWidth: .infinity)
+                    }
+                    Button(role: .destructive) { act(.letGo) } label: {
+                        Text(tr("Let Them Go", comment: "A button that counts the photos gone from Immich as deleted there, so Verso never sends them again."))
+                            .frame(maxWidth: .infinity)
+                    }
                 }
                 .buttonStyle(.glass)
                 .controlSize(.large)
@@ -436,22 +484,32 @@ private struct BackupHead: View {
         let tally = snapshot.tally
         switch snapshot.phase {
         case .off:
-            return (.turnOn, String(localized: "Turn On Backup"), false,
-                    String(localized: "Verso asks for all of your photos, and for notifications to say when it needs you."))
+            return (.turnOn, tr("Turn On Backup", comment: "The big button at the top of the Backup page that switches backing up on."), false,
+                    tr("Verso asks for all of your photos, and for notifications to say when it needs you.",
+                       comment: "A line under Turn On Backup on the Backup page."))
         case .noAccess:
-            return (.openSettings, String(localized: "Open Settings"), false, nil)
+            return (.openSettings, tr("Open Settings", comment: "A button on the Backup page that opens iOS's Settings for Verso, to give it all photos."),
+                    false, nil)
         case .reading, .checking:
-            return (.start, String(localized: "Start"), tally.checked == 0,
-                    String(localized: "You can start now: photos already in Immich are never sent, and the check goes on."))
+            return (.start, start, tally.checked == 0,
+                    tr("You can start now: photos already in Immich are never sent, and the check goes on.",
+                       comment: "A line under Start on the Backup page, while Verso still checks the library with Immich."))
         case .waitingForStart:
-            return (.start, String(localized: "Start"), tally.checked == 0, String(localized: "Nothing is uploaded until you say Start."))
+            return (.start, start, tally.checked == 0,
+                    tr("Nothing is uploaded until you say Start.", comment: "A line under Start on the Backup page. Start is the button above it: use its translation."))
         case .backingUp, .upToDate:
-            return (.backUpNow, String(localized: "Back Up Now"), personRunActive, nil)
+            return (.backUpNow, tr("Back Up Now", comment: "The big button at the top of the Backup page that backs up at once, whatever the switches say."),
+                    personRunActive, nil)
         case .stopped(.unreachable), .stopped(.full), .stopped(.notAllowed):
-            return (.backUpNow, String(localized: "Try Now"), personRunActive, nil)
+            return (.backUpNow, tr("Try Now", comment: "The big button at the top of the Backup page that tries uploading again at once after it stopped."),
+                    personRunActive, nil)
         case .stopped, .signedOut, .publicDemo:
             return nil
         }
+    }
+
+    private var start: String {
+        tr("Start", comment: "The big button at the top of the Backup page that starts backing up for the first time.")
     }
 
     struct Words {
@@ -464,69 +522,100 @@ private struct BackupHead: View {
 
     static func words(_ snapshot: BackupSnapshot, settings: BackupSettings) -> Words {
         let tally = snapshot.tally
+        let backingUp = tr("Backing up", comment: "The Backup page's headline while photos are being backed up to Immich.")
         let waiting = BackupStatus.waiting(snapshot, settings: settings)
         switch snapshot.phase {
         case .off:
-            return Words(symbol: "icloud.and.arrow.up", tint: .accentColor, headline: String(localized: "Back Up This \(DeviceWords.model)"),
-                         line: String(localized: "Send the photos and videos on this \(DeviceWords.model) to Immich, each once. Nothing goes until you have seen what is already there and said Start."))
+            return Words(symbol: "icloud.and.arrow.up", tint: .accentColor,
+                         headline: tr("Back Up This {device}", ["device": DeviceWords.model],
+                                      comment: "The Backup page's headline while backing up is off. {device} is iPhone or iPad."),
+                         line: tr("Send the photos and videos on this {device} to Immich, each once. Nothing goes until you have seen what is already there and said Start.",
+                                  ["device": DeviceWords.model],
+                                  comment: "The line under the Backup page's headline while backing up is off. {device} is iPhone or iPad. Start is a button: use its translation."))
         case .noAccess:
-            return Words(symbol: "photo.badge.exclamationmark", tint: .orange, headline: String(localized: "Verso needs all of your photos"),
-                         line: String(localized: "Backing up needs access to all of your photos, so that none is missed. Choose Full Access for Verso under Photos in Settings."))
+            return Words(symbol: "photo.badge.exclamationmark", tint: .orange, headline: tr("Verso needs all of your photos", comment: "The Backup page's headline when Verso may not see all of the photos."),
+                         line: tr("Backing up needs access to all of your photos, so that none is missed. Choose Full Access for Verso under Photos in Settings.",
+                                  comment: "The line under the Backup page's headline when Verso may not see all of the photos. Full Access, Photos and Settings are iOS's own names: use the ones iOS shows in the language."))
         case .signedOut:
-            return Words(symbol: "icloud", tint: .secondary, headline: String(localized: "Sign in to back up"))
+            return Words(symbol: "icloud", tint: .secondary, headline: tr("Sign in to back up", comment: "The Backup page's headline when no one is signed in to an Immich server."))
         case .publicDemo:
-            return Words(symbol: "hand.raised", tint: .secondary, headline: String(localized: "Not for Immich's demo"),
-                         line: String(localized: "This is Immich's public demo server, where anyone can see what is sent, so Verso does not back up to it. Sign in to your own server to back up."))
+            return Words(symbol: "hand.raised", tint: .secondary, headline: tr("Not for Immich's demo", comment: "The Backup page's headline when signed in to Immich's public demo server, which Verso does not back up to."),
+                         line: tr("This is Immich's public demo server, where anyone can see what is sent, so Verso does not back up to it. Sign in to your own server to back up.",
+                                  comment: "The line under the Backup page's headline when signed in to Immich's public demo server."))
         case .reading(let count):
-            return Words(symbol: "photo.stack", tint: .accentColor, headline: String(localized: "Reading your library"),
-                         line: String(localized: "\(count.formatted()) items so far"), working: true)
+            return Words(symbol: "photo.stack", tint: .accentColor, headline: tr("Reading your library", comment: "The Backup page's headline while Verso reads the device's photo library for the first time."),
+                         line: tr(one: "{count} item so far", other: "{count} items so far", count: count,
+                                  comment: "The line under Reading your library on the Backup page: how many photos and videos are read so far."),
+                         working: true)
         case .checking:
-            return Words(symbol: "icloud.and.arrow.up", tint: .accentColor, headline: String(localized: "Checking with Immich"),
-                         line: waiting ?? String(localized: "\(tally.checked.formatted()) of \(tally.total.formatted()) checked"),
+            return Words(symbol: "icloud.and.arrow.up", tint: .accentColor, headline: tr("Checking with Immich", comment: "The Backup page's headline while Verso checks which of the device's photos Immich has."),
+                         line: waiting ?? tr("{checked} of {total} checked", ["checked": tally.checked.formatted(), "total": tally.total.formatted()],
+                                             comment: "The line under Checking with Immich on the Backup page. {checked} is how many photos are checked so far, {total} how many there are, as 120 of 3,523."),
                          working: waiting == nil)
         case .waitingForStart:
-            var line = String(localized: "\(BackupStatus.toGo(tally.toUpload, bytes: tally.toUploadBytes)) to upload")
+            var line = tr("{amount} to upload", ["amount": BackupStatus.toGo(tally.toUpload, bytes: tally.toUploadBytes)],
+                          comment: "The line under Ready to back up on the Backup page. {amount} is how many photos and videos, and how big, as 69 items · 403 MB.")
             if let retry = BackupStatus.retry(snapshot) { line += " · " + retry }
-            return Words(symbol: "icloud.and.arrow.up", tint: .accentColor, headline: String(localized: "Ready to back up"),
+            return Words(symbol: "icloud.and.arrow.up", tint: .accentColor, headline: tr("Ready to back up", comment: "The Backup page's headline once the library is checked, before backing up first starts."),
                          line: line)
         case .backingUp:
             if let waiting = waiting ?? BackupStatus.retry(snapshot) {
-                return Words(symbol: "icloud", tint: .secondary, headline: String(localized: "Backing up"), line: waiting)
+                return Words(symbol: "icloud", tint: .secondary, headline: backingUp, line: waiting)
             }
             let toCheck = tally.total - tally.checked
             if snapshot.going == 0 && toCheck > 0 {
-                return Words(symbol: "icloud.and.arrow.up", tint: .accentColor, headline: String(localized: "Backing up"),
-                             line: toCheck == 1 ? String(localized: "1 still to check")
-                                 : String(localized: "\(toCheck.formatted()) still to check"),
+                return Words(symbol: "icloud.and.arrow.up", tint: .accentColor, headline: backingUp,
+                             line: tr(one: "{count} still to check", other: "{count} still to check", count: toCheck,
+                                      comment: "The line under Backing up on the Backup page: how many photos and videos are not checked with Immich yet."),
                              working: true)
             }
-            return Words(symbol: "icloud.and.arrow.up", tint: .accentColor, headline: String(localized: "Backing up"),
-                         line: snapshot.going > 0 ? String(localized: "\(BackupStatus.toGo(snapshot.going, bytes: tally.toUploadBytes)) to go") : nil,
+            return Words(symbol: "icloud.and.arrow.up", tint: .accentColor, headline: backingUp,
+                         line: snapshot.going > 0
+                             ? tr("{amount} to go", ["amount": BackupStatus.toGo(snapshot.going, bytes: tally.toUploadBytes)],
+                                  comment: "The line under Backing up on the Backup page. {amount} is how many photos and videos are still to upload, and how big, as 69 items · 403 MB.")
+                             : nil,
                          working: true)
         case .upToDate:
             let line = tally.needsLook > 0 ? BackupStatus.needLook(tally.needsLook)
-                : String(localized: "\(tally.alreadyInImmich.formatted()) of \(tally.total.formatted()) in Immich")
-            return Words(symbol: "checkmark.icloud", tint: .green, headline: String(localized: "Backed up"), line: line)
+                : tr("{done} of {total} in Immich", ["done": tally.alreadyInImmich.formatted(), "total": tally.total.formatted()],
+                     comment: "The line under Backed up on the Backup page. {done} is how many of the device's photos and videos are in Immich, {total} how many it has, as 3,520 of 3,523.")
+            return Words(symbol: "checkmark.icloud", tint: .green,
+                         headline: tr("Backed up", comment: "The Backup page's headline when everything on the device is in Immich."), line: line)
         case .stopped(.unreachable):
-            let again = snapshot.pausedUntil.map { String(localized: "at \($0.formatted(date: .omitted, time: .shortened))") }
-                ?? String(localized: "soon")
-            return Words(symbol: "icloud", tint: .secondary, headline: String(localized: "Waiting for Immich"),
-                         line: String(localized: "Uploads failed several times in a row, so Verso waits rather than reading photo after photo for nothing. It tries again \(again), and when the connection changes."))
+            let line = snapshot.pausedUntil.map { until in
+                tr("Uploads failed several times in a row, so Verso waits rather than reading photo after photo for nothing. It tries again at {time}, and when the connection changes.",
+                   ["time": until.formatted(date: .omitted, time: .shortened)],
+                   comment: "The line under Waiting for Immich on the Backup page. {time} is the time of day it tries again, as 14:30.")
+            } ?? tr("Uploads failed several times in a row, so Verso waits rather than reading photo after photo for nothing. It tries again soon, and when the connection changes.",
+                    comment: "The line under Waiting for Immich on the Backup page, when the time it tries again is not known.")
+            return Words(symbol: "icloud", tint: .secondary,
+                         headline: tr("Waiting for Immich", comment: "The Backup page's headline while uploads keep failing and Verso waits before it tries again."),
+                         line: line)
         case .stopped(.unauthorized):
-            return Words(symbol: "exclamationmark.icloud", tint: .orange, headline: String(localized: "Sign in again"),
-                         line: String(localized: "Your Immich server no longer accepts this sign-in. Sign out and in again in your account; backing up goes on from where it stopped."))
+            return Words(symbol: "exclamationmark.icloud", tint: .orange, headline: tr("Sign in again", comment: "The Backup page's headline when the Immich server no longer accepts the sign-in."),
+                         line: tr("Your Immich server no longer accepts this sign-in. Sign out and in again in your account; backing up goes on from where it stopped.",
+                                  comment: "The line under Sign in again on the Backup page."))
         case .stopped(.notAllowed):
-            let reason = snapshot.stopReason ?? String(localized: "no reason given")
-            return Words(symbol: "exclamationmark.icloud", tint: .orange, headline: String(localized: "Immich doesn't let Verso upload"),
-                         line: String(localized: "Your Immich server refused: \(reason). An API key needs permission to upload as well as to read your library, and a proxy in front of Immich may refuse too. Sign in again with a key that has it, or try again once it is put right; backing up goes on from where it stopped."))
+            let reason = snapshot.stopReason
+                ?? tr("no reason given", comment: "Filled into a sentence on the Backup page in place of the server's reason for refusing uploads, when it gave none.")
+            return Words(symbol: "exclamationmark.icloud", tint: .orange,
+                         headline: tr("Immich doesn't let Verso upload", comment: "The Backup page's headline when the Immich server refuses uploads."),
+                         line: tr("Your Immich server refused: {reason}. An API key needs permission to upload as well as to read your library, and a proxy in front of Immich may refuse too. Sign in again with a key that has it, or try again once it is put right; backing up goes on from where it stopped.",
+                                  ["reason": reason],
+                                  comment: "The line under Immich doesn't let Verso upload on the Backup page. {reason} is the server's own message, in English as it gives it, as Forbidden."))
         case .stopped(.full):
-            return Words(symbol: "exclamationmark.icloud", tint: .orange, headline: String(localized: "Your server is full"),
-                         line: String(localized: "Backing up stopped. Verso tries again each day; free space on the server, or raise your quota."))
+            return Words(symbol: "exclamationmark.icloud", tint: .orange, headline: tr("Your server is full", comment: "The Backup page's headline when the Immich server or the account's quota has no room left."),
+                         line: tr("Backing up stopped. Verso tries again each day; free space on the server, or raise your quota.",
+                                  comment: "The line under Your server is full on the Backup page."))
         case .stopped(.mostGone):
             let line = snapshot.mostGone.map { mostGone in
-                String(localized: "\(mostGone.gone.formatted()) of the \(mostGone.of.formatted()) photos Verso backed up are gone from Immich at once. That looks like a problem with the server, such as another server or account, or its storage offline, rather than deletions. Nothing changes until you answer.")
+                tr(one: "{gone} of the {count} photo Verso backed up is gone from Immich at once. That looks like a problem with the server, such as another server or account, or its storage offline, rather than deletions. Nothing changes until you answer.",
+                   other: "{gone} of the {count} photos Verso backed up are gone from Immich at once. That looks like a problem with the server, such as another server or account, or its storage offline, rather than deletions. Nothing changes until you answer.",
+                   count: mostGone.of, ["gone": mostGone.gone.formatted()],
+                   comment: "The line under Most of your backup is gone from Immich on the Backup page. {count} is how many photos Verso backed up, {gone} how many of them are gone, as 2,900 of the 3,000.")
             }
-            return Words(symbol: "exclamationmark.icloud", tint: .orange, headline: String(localized: "Most of your backup is gone from Immich"),
+            return Words(symbol: "exclamationmark.icloud", tint: .orange,
+                         headline: tr("Most of your backup is gone from Immich", comment: "The Backup page's headline when most photos Verso backed up are suddenly gone from Immich."),
                          line: line)
         }
     }
@@ -590,14 +679,22 @@ struct BackupPhotosPage: View {
 
         var title: String {
             switch self {
-            case .toUpload: "To Upload"
-            case .toCheck: "To Check"
-            case .anotherForm: "In Immich in Another Form"
-            case .needsLook: "Needs a Look"
-            case .missing: "Missing from Immich"
-            case .trash: "In Immich's Trash"
-            case .deleted: "Deleted in Immich"
-            case .skipped: "You Chose Not to Send"
+            case .toUpload:
+                tr("To Upload", comment: "A row on the Backup page, and the title of its page: the photos that are still to be uploaded to Immich.")
+            case .toCheck:
+                tr("To Check", comment: "A row on the Backup page, and the title of its page: the photos not yet checked with Immich.")
+            case .anotherForm:
+                tr("In Immich in Another Form", comment: "A row on the Backup page, and the title of its page: photos Immich seems to have already, with other bytes (an export or an edit).")
+            case .needsLook:
+                tr("Needs a Look", comment: "A row on the Backup page, and the title of its page: photos that failed to upload for a while and need the person to decide.")
+            case .missing:
+                tr("Missing from Immich", comment: "A row on the Backup page, and the title of its page: photos Verso backed up that are gone from Immich without being deleted there.")
+            case .trash:
+                tr("In Immich's Trash", comment: "A row on the Left Out page, and the title of its page: photos deleted in Immich and still in its trash.")
+            case .deleted:
+                tr("Deleted in Immich", comment: "A row on the Left Out page, and the title of its page: photos deleted in Immich, which Verso does not send again.")
+            case .skipped:
+                tr("You Chose Not to Send", comment: "A row on the Left Out page, and the title of its page: the photos the person chose to keep out of backing up.")
             }
         }
 
@@ -616,14 +713,30 @@ struct BackupPhotosPage: View {
 
         var explanation: String {
             switch self {
-            case .toCheck: "Not checked with Immich yet. Each says what it waits for, and Verso goes on with it by itself. Don't Send keeps one on this \(DeviceWords.model) alone."
-            case .toUpload: "What goes once you say Start, or next while backing up runs. Don't Send keeps a photo on this \(DeviceWords.model) alone, as after one you deleted in Immich long ago and kept here; it waits under You Chose Not to Send, where you can still send it."
-            case .anotherForm: "Immich has a photo taken at the same second under the same name, with other bytes. Send one to upload it as well, or skip it."
-            case .needsLook: "Verso tried these by itself for a while and needs you: each says why. Retry tries again now; Don't Send leaves it on the phone alone, which you can change under You Chose Not to Send."
-            case .missing: "Verso backed these up and they are gone from Immich without being deleted there, as after a server restored from an older backup."
-            case .trash: "Deleted in Immich, and still in its trash for up to 30 days. Restore one in Immich to have it back; Verso doesn't upload them again, which would undo the deletion."
-            case .deleted: "These were deleted in Immich. Verso never sends them again on its own."
-            case .skipped: "You chose not to send these. Send one to upload it."
+            case .toCheck:
+                tr("Not checked with Immich yet. Each says what it waits for, and Verso goes on with it by itself. Don't Send keeps one on this {device} alone.",
+                   ["device": DeviceWords.model],
+                   comment: "The footer of the To Check page. {device} is iPhone or iPad. Don't Send is a button: use its translation.")
+            case .toUpload:
+                tr("What goes once you say Start, or next while backing up runs. Don't Send keeps a photo on this {device} alone, as after one you deleted in Immich long ago and kept here; it waits under You Chose Not to Send, where you can still send it.",
+                   ["device": DeviceWords.model],
+                   comment: "The footer of the To Upload page. {device} is iPhone or iPad. Start, Don't Send and You Chose Not to Send are a button, a button and a page: use their translations.")
+            case .anotherForm:
+                tr("Immich has a photo taken at the same second under the same name, with other bytes. Send one to upload it as well, or skip it.",
+                   comment: "The footer of the In Immich in Another Form page.")
+            case .needsLook:
+                tr("Verso tried these by itself for a while and needs you: each says why. Retry tries again now; Don't Send leaves it on the phone alone, which you can change under You Chose Not to Send.",
+                   comment: "The footer of the Needs a Look page. Retry, Don't Send and You Chose Not to Send are two buttons and a page: use their translations.")
+            case .missing:
+                tr("Verso backed these up and they are gone from Immich without being deleted there, as after a server restored from an older backup.",
+                   comment: "The footer of the Missing from Immich page.")
+            case .trash:
+                tr("Deleted in Immich, and still in its trash for up to 30 days. Restore one in Immich to have it back; Verso doesn't upload them again, which would undo the deletion.",
+                   comment: "The footer of the In Immich's Trash page.")
+            case .deleted:
+                tr("These were deleted in Immich. Verso never sends them again on its own.", comment: "The footer of the Deleted in Immich page.")
+            case .skipped:
+                tr("You chose not to send these. Send one to upload it.", comment: "The footer of the You Chose Not to Send page. Send is a button: use its translation.")
             }
         }
     }
@@ -652,7 +765,8 @@ struct BackupPhotosPage: View {
         }
         .overlay {
             if loaded && identifiers.isEmpty {
-                ContentUnavailableView("None", systemImage: "checkmark.circle")
+                ContentUnavailableView(tr("None", comment: "Shown in place of an empty list of photos in one of the Backup page's groups."),
+                                       systemImage: "checkmark.circle")
             }
         }
         .environment(\.editMode, $editMode)
@@ -661,7 +775,9 @@ struct BackupPhotosPage: View {
         .toolbar {
             if !identifiers.isEmpty && kind != .trash {
                 ToolbarItem(placement: .primaryAction) {
-                    Button(editMode.isEditing ? "Done" : "Select") {
+                    Button(editMode.isEditing
+                           ? tr("Done", comment: "A button that closes a sheet or ends editing, keeping what was done.")
+                           : tr("Select", comment: "A button in a page's bar that starts choosing photos or items on the page.")) {
                         editMode = editMode.isEditing ? .inactive : .active
                         selection = []
                     }
@@ -671,7 +787,8 @@ struct BackupPhotosPage: View {
                         Menu {
                             actions(for: identifiers, all: true)
                         } label: {
-                            Label("All", systemImage: "ellipsis")
+                            Label(tr("All", comment: "A menu in the bar of a page of the Backup page's photos, whose items act on every photo on the page."),
+                                  systemImage: "ellipsis")
                         }
                     }
                 } else if !selection.isEmpty {
@@ -696,24 +813,50 @@ struct BackupPhotosPage: View {
     private func actions(for chosen: [String], all: Bool = false) -> some View {
         switch kind {
         case .toUpload, .toCheck:
-            Button(all ? "Don't Send Any" : "Don't Send", systemImage: "xmark.circle") { center.decide(chosen, .skip) }
+            dontSend(chosen, all: all)
         case .anotherForm, .skipped:
-            Button(all ? "Send All" : "Send", systemImage: "arrow.up.circle") { center.decide(chosen, .send) }
+            Button(all
+                   ? tr("Send All", comment: "A menu item on a page of the Backup page's photos that uploads every photo on the page.")
+                   : tr("Send", comment: "A button or menu item on a page of the Backup page's photos that uploads the chosen photos."),
+                   systemImage: "arrow.up.circle") { center.decide(chosen, .send) }
             if kind == .anotherForm {
-                Button(all ? "Skip All" : "Skip", systemImage: "xmark.circle") { center.decide(chosen, .skip) }
+                Button(all
+                       ? tr("Skip All", comment: "A menu item on the In Immich in Another Form page that keeps every photo on it from being uploaded.")
+                       : tr("Skip", comment: "A button or menu item on the In Immich in Another Form page that keeps the chosen photos from being uploaded."),
+                       systemImage: "xmark.circle") { center.decide(chosen, .skip) }
             }
         case .needsLook:
-            Button(all ? "Retry All" : "Retry", systemImage: "arrow.clockwise") { center.retry(chosen) }
-            Button(all ? "Don't Send Any" : "Don't Send", systemImage: "xmark.circle") { center.decide(chosen, .skip) }
+            Button(all
+                   ? tr("Retry All", comment: "A menu item on the Needs a Look page that tries to upload every photo on it again, now.")
+                   : tr("Retry", comment: "A button or menu item on the Needs a Look page that tries to upload the chosen photos again, now."),
+                   systemImage: "arrow.clockwise") { center.retry(chosen) }
+            dontSend(chosen, all: all)
         case .missing:
-            Button(all ? "Send All Again" : "Send Again", systemImage: "arrow.up.circle") { center.decide(chosen, .sendAgain) }
-            Button(all ? "Let All Go" : "Let Go", systemImage: "trash", role: .destructive) { center.decide(chosen, .letGo) }
+            sendAgain(chosen, all: all)
+            Button(all
+                   ? tr("Let All Go", comment: "A menu item on the Missing from Immich page that counts every photo on it as deleted in Immich, so Verso never sends them again.")
+                   : tr("Let Go", comment: "A button or menu item on the Missing from Immich page that counts the chosen photos as deleted in Immich, so Verso never sends them again."),
+                   systemImage: "trash", role: .destructive) { center.decide(chosen, .letGo) }
         case .deleted:
-            Button(all ? "Send All Again" : "Send Again", systemImage: "arrow.up.circle") { center.decide(chosen, .sendAgain) }
+            sendAgain(chosen, all: all)
         case .trash:
             // Uploading a photo in Immich's trash would only meet it there: it comes back by a restore in Immich.
             EmptyView()
         }
+    }
+
+    private func dontSend(_ chosen: [String], all: Bool) -> some View {
+        Button(all
+               ? tr("Don't Send Any", comment: "A menu item on a page of the Backup page's photos that keeps every photo on the page on the device alone, never uploaded.")
+               : tr("Don't Send", comment: "A button or menu item on a page of the Backup page's photos that keeps the chosen photos on the device alone, never uploaded."),
+               systemImage: "xmark.circle") { center.decide(chosen, .skip) }
+    }
+
+    private func sendAgain(_ chosen: [String], all: Bool) -> some View {
+        Button(all
+               ? tr("Send All Again", comment: "A menu item on a page of the Backup page's photos that uploads every photo on the page to Immich again.")
+               : tr("Send Again", comment: "A button or menu item on a page of the Backup page's photos that uploads the chosen photos to Immich again."),
+               systemImage: "arrow.up.circle") { center.decide(chosen, .sendAgain) }
     }
 }
 
@@ -739,13 +882,15 @@ private struct BackupPhotoRowView: View {
                 picture(immichThumbnail.map { Image(decorative: $0, scale: 1) })
             }
             VStack(alignment: .leading, spacing: 2) {
-                Text(taken?.formatted(date: .abbreviated, time: .shortened) ?? "No date")
+                Text(taken?.formatted(date: .abbreviated, time: .shortened)
+                     ?? tr("No date", comment: "In a row of a photo on the Backup page's lists, in place of when it was taken, when the photo has no date."))
                 if let reason {
                     Text(reason)
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                 } else if kind == .anotherForm {
-                    Text("On this \(DeviceWords.model), and in Immich")
+                    Text(tr("On this {device}, and in Immich", ["device": DeviceWords.model],
+                            comment: "Under a photo's date on the In Immich in Another Form page, beside the device's picture and Immich's. {device} is iPhone or iPad."))
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                 }
@@ -761,7 +906,7 @@ private struct BackupPhotoRowView: View {
             if hidden {
                 Image(systemName: "lock.fill")
                     .foregroundStyle(.secondary)
-                    .accessibilityLabel("Hidden")
+                    .accessibilityLabel(tr("Hidden", comment: "The VoiceOver label of the lock shown in place of a hidden photo's picture."))
             }
         }
         .frame(width: 56, height: 56)

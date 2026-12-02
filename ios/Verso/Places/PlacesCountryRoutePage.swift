@@ -40,15 +40,18 @@ struct PlacesCountryRoutePage: View {
         if cities.isEmpty {
             if let error {
                 ContentUnavailableView {
-                    Label("Can't Load Places", systemImage: "globe")
+                    Label(tr("Can't Load Places", comment: "The title shown in place of the places when they could not be read from the server; the reason is under it."),
+                          systemImage: "globe")
                 } description: {
                     Text(error)
                 } actions: {
-                    Button("Try Again") { Task { await load() } }
+                    Button(tr("Try Again", comment: "A button that tries again what just failed.")) { Task { await load() } }
                 }
             } else if loaded {
-                ContentUnavailableView("No Places", systemImage: "globe",
-                                       description: Text("Photos taken in this country appear here."))
+                ContentUnavailableView(tr("No Places", comment: "The title shown on Places, or on a country's page, when no photo has a place it was taken."),
+                                       systemImage: "globe",
+                                       description: Text(tr("Photos taken in this country appear here.",
+                                                            comment: "The explanation under No Places on a country's page in Places.")))
             } else {
                 ProgressView()
             }
