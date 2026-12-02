@@ -3264,8 +3264,10 @@ about the photo under them, and each square fades from its photo at the level sh
 - **The photo grid pinches so** (`ios/Verso/Grid/GridPinch.swift`, `TimelineCollection.swift`): the two levels'
   squares are made the same size and laid on each other at the photo under the fingers, making one grid that scales
   with them and slides that photo from its place at one level to its place at the next. The next level's tiles are the
-  grid's own, under a picture of the level shown (a snapshot of each tile) that scales with them and fades, so where
-  the picture has shrunk from the edges the next level's photos already fill the squares. It fades only where the next
+  grid's own, under a picture of the level shown that scales with them and fades, so where the picture has shrunk
+  from the edges the next level's photos already fill the squares. The picture is one snapshot of the grid's view,
+  as one of each tile costs a few milliseconds a tile, which would hold the grid still at each level a pinch goes
+  through. It fades only where the next
   level's rows lie under it: zooming in, they start narrower than the view, as a grid has no columns beyond its
   sides, and the picture stays whole at the sides until they reach them, so the page's bare background never shows
   there and no photos appear there at the end (`GridPictureMask`, which the Mac's pinch uses too). The mask's edge is

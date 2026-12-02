@@ -220,9 +220,11 @@ struct GridZoomActions {
     }
 
     /// A picture of the grid as it shows, its cells on the page's background: the level shown, which lies over the
-    /// next level's cells while they are on their way.
+    /// next level's cells while they are on their way. One snapshot of the whole view, which holds nothing but its cells
+    /// and the refresh control, rather than one of each cell: those cost a few milliseconds a cell, and a pinch takes a
+    /// picture at every level it goes through, where they would hold the grid still for a tenth of a second or more.
     private func takePicture() {
-        guard picture == nil, let view else { return }
+        guard picture == nil, let view, let snapshot = view.snapshotView(afterScreenUpdates: false) else { return }
         let frame = CGRect(x: 0, y: view.contentOffset.y, width: view.bounds.width, height: view.bounds.height)
         let picture = UIView(frame: frame)
         picture.backgroundColor = .systemBackground
@@ -230,13 +232,8 @@ struct GridZoomActions {
         // Over the cells, which a pinch puts deeper (`GridPinch.cellDepth`), and under the views of the scroll edge
         // effect, which blur what is under the bars.
         picture.layer.zPosition = -0.5
-        for cell in view.visibleCells {
-            guard let snapshot = cell.snapshotView(afterScreenUpdates: false) else { continue }
-            snapshot.bounds = cell.bounds
-            snapshot.center = CGPoint(x: cell.center.x, y: cell.center.y - frame.minY)
-            snapshot.transform = cell.transform
-            picture.addSubview(snapshot)
-        }
+        snapshot.frame = picture.bounds
+        picture.addSubview(snapshot)
         view.addSubview(picture)
         self.picture = picture
     }
