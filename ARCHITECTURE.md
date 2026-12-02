@@ -4069,8 +4069,8 @@ also offer to Portugal.
   Mac, the iPhone and Android, so a person whose desktop is in one language and who wants Verso in another (a
   household's shared computer, a translation that reads badly) would have only `LANGUAGE=da verso` in a terminal.
   Verso's Preferences have a Language row, first on the General page, where a person looks for it: System first,
-  naming the system's language in its own name ("System (Dansk)"), then English and each language offered, each by
-  its own name, never translated, so a person who reads only that language finds it. It is kept in `config.toml`, so
+  naming the system's language in its own name ("System (Dansk)"), then English, each language offered and the one
+  chosen, each by its own name, never translated, so a person who reads only that language finds it. It is kept in `config.toml`, so
   the window and the service (the top bar's menu, the notifications) follow one choice; each puts it first in
   `LANGUAGE` as it starts, before GTK and before a text is looked up, as gettext, GTK and `tr` all follow `LANGUAGE`,
   and keeps the system's own in `VERSO_SYSTEM_LANGUAGE`, so a program it starts (the service, the window opened again)

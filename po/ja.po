@@ -1252,7 +1252,7 @@ msgstr ""
 #. A toggle in the Adjust Date and Time dialog's Direction row: move the dates later in time.
 #. A button of the question after a language is chosen in Preferences: Verso stays as it is, and shows the language chosen from its next start.
 #: linux/verso/src/edit.rs:45
-#: linux/verso/src/language.rs:118
+#: linux/verso/src/language.rs:123
 msgid "Later"
 msgstr ""
 
@@ -1705,7 +1705,7 @@ msgstr ""
 #. The button that closes the question after a language is chosen in a version of Verso that cannot start itself again (the Flatpak).
 #. A button that closes a dialog or a panel: the dialog shown once a public link is made, and the import panel's button once its work is done.
 #: linux/verso/src/imports.rs:495
-#: linux/verso/src/language.rs:128
+#: linux/verso/src/language.rs:133
 #: linux/verso/src/links_page.rs:904
 msgid "Close"
 msgstr ""
@@ -1830,37 +1830,37 @@ msgid "Couldn't Load Info"
 msgstr ""
 
 #. The first choice of the Language row in Preferences, General: the language the system is set to, which Verso follows unless another is chosen. {language} is that language's name in itself (English, Dansk), shown so a person sees what System means.
-#: linux/verso/src/language.rs:64
+#: linux/verso/src/language.rs:69
 msgid "System ({language})"
 msgstr ""
 
 #. The first choice of the Language row in Preferences, General, when the system's language is none Verso has: the system's language, which Verso follows unless another is chosen.
-#: linux/verso/src/language.rs:67
+#: linux/verso/src/language.rs:72
 msgid "System"
 msgstr ""
 
 #. The row in Preferences, General, that chooses the language Verso's window, its top bar icon and its notifications show their texts in.
-#: linux/verso/src/language.rs:80
+#: linux/verso/src/language.rs:85
 msgid "Language"
 msgstr ""
 
 #. The heading of the question after a language is chosen in Preferences, General.
-#: linux/verso/src/language.rs:104
+#: linux/verso/src/language.rs:109
 msgid "Restart Verso?"
 msgstr ""
 
 #. The text of the question after a language is chosen in Preferences, General, above its Later and Restart buttons.
-#: linux/verso/src/language.rs:108
+#: linux/verso/src/language.rs:113
 msgid "Verso and its top bar icon show the language chosen once they start again."
 msgstr ""
 
 #. The text of the question after a language is chosen in Preferences, General, in a version of Verso that cannot start itself again (the Flatpak), above its Close button.
-#: linux/verso/src/language.rs:112
+#: linux/verso/src/language.rs:117
 msgid "Verso shows the language chosen once you close it and open it again."
 msgstr ""
 
 #. A button of the question after a language is chosen in Preferences: Verso closes and starts again at once, its top bar icon too, in the language chosen.
-#: linux/verso/src/language.rs:121
+#: linux/verso/src/language.rs:126
 msgid "Restart"
 msgstr ""
 

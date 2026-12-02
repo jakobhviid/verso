@@ -33,9 +33,14 @@ pub fn prepare() {
     }
 }
 
-/// What the Language row offers: System, then English and each language offered (`verso-languages`), by its own name.
+/// What the Language row offers: System, then English and each language offered (`verso-languages`), by its own name,
+/// and the language chosen where it is none of them (set with `configure`, or offered no longer), so the row shows it.
 fn choices() -> Vec<&'static str> {
     let mut languages: Vec<&'static str> = i18n::offered_languages().into_iter().filter(|language| *language != "en").collect();
+    let chosen = chosen();
+    if let Some((known, _)) = i18n::LANGUAGE_NAMES.iter().find(|(known, _)| *known == chosen && *known != "en" && !languages.contains(known)) {
+        languages.push(known);
+    }
     languages.sort_by_key(|language| i18n::language_name(language).unwrap_or(language).to_lowercase());
     [SYSTEM, "en"].into_iter().chain(languages).collect()
 }
