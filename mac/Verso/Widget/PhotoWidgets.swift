@@ -33,8 +33,8 @@ private extension WidgetConfiguration {
 struct FeaturedPhotosWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: WidgetFeed.featuredKind, provider: FixedPhotosProvider(source: .featured)) { PhotoWidgetView(entry: $0) }
-            .configurationDisplayName("Featured Photos")
-            .description("Today's memories and highlights from your library.")
+            .configurationDisplayName(tr("Featured Photos", comment: "The name of the widget that shows today's memories and highlights of the library, in the widget gallery."))
+            .description(tr("Today's memories and highlights from your library.", comment: "The description of the Featured Photos widget in the widget gallery."))
             .supportedFamilies(photoFamilies)
             .photoWidget()
     }
@@ -43,8 +43,8 @@ struct FeaturedPhotosWidget: Widget {
 struct FavoritePhotosWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: WidgetFeed.favoritesKind, provider: FixedPhotosProvider(source: .favorites)) { PhotoWidgetView(entry: $0) }
-            .configurationDisplayName("Favorites")
-            .description("Your favorite photos.")
+            .configurationDisplayName(tr("Favorites", context: "noun", comment: "The name of the widget that shows the photos marked as favorites, in the widget gallery."))
+            .description(tr("Your favorite photos.", comment: "The description of the Favorites widget in the widget gallery."))
             .supportedFamilies(photoFamilies)
             .photoWidget()
     }
@@ -53,8 +53,8 @@ struct FavoritePhotosWidget: Widget {
 struct AlbumPhotosWidget: Widget {
     var body: some WidgetConfiguration {
         AppIntentConfiguration(kind: WidgetFeed.albumKind, intent: AlbumWidgetIntent.self, provider: IntentPhotosProvider<AlbumWidgetIntent>()) { PhotoWidgetView(entry: $0) }
-            .configurationDisplayName("Album")
-            .description("Photos from an album. Right-click the widget to choose which one.")
+            .configurationDisplayName(tr("Album", comment: "The name of the widget that shows the photos of one album, in the widget gallery."))
+            .description(tr("Photos from an album. Right-click the widget to choose which one.", comment: "The description of the Album widget in the widget gallery."))
             .supportedFamilies(photoFamilies)
             .photoWidget()
     }
@@ -63,8 +63,8 @@ struct AlbumPhotosWidget: Widget {
 struct PersonPhotosWidget: Widget {
     var body: some WidgetConfiguration {
         AppIntentConfiguration(kind: WidgetFeed.personKind, intent: PersonWidgetIntent.self, provider: IntentPhotosProvider<PersonWidgetIntent>()) { PhotoWidgetView(entry: $0) }
-            .configurationDisplayName("Person")
-            .description("Photos of a person or pet. Right-click the widget to choose who.")
+            .configurationDisplayName(tr("Person", comment: "The name of the widget that shows the photos of one person or pet, in the widget gallery."))
+            .description(tr("Photos of a person or pet. Right-click the widget to choose who.", comment: "The description of the Person widget in the widget gallery."))
             .supportedFamilies(photoFamilies)
             .photoWidget()
     }
@@ -73,8 +73,8 @@ struct PersonPhotosWidget: Widget {
 struct PlacePhotosWidget: Widget {
     var body: some WidgetConfiguration {
         AppIntentConfiguration(kind: WidgetFeed.placeKind, intent: PlaceWidgetIntent.self, provider: IntentPhotosProvider<PlaceWidgetIntent>()) { PhotoWidgetView(entry: $0) }
-            .configurationDisplayName("Place")
-            .description("Photos taken in a place. Right-click the widget to choose where.")
+            .configurationDisplayName(tr("Place", comment: "The name of the widget that shows the photos taken in one place, in the widget gallery."))
+            .description(tr("Photos taken in a place. Right-click the widget to choose where.", comment: "The description of the Place widget in the widget gallery."))
             .supportedFamilies(photoFamilies)
             .photoWidget()
     }
@@ -83,8 +83,8 @@ struct PlacePhotosWidget: Widget {
 struct ChosenPhotosWidget: Widget {
     var body: some WidgetConfiguration {
         StaticConfiguration(kind: WidgetFeed.chosenKind, provider: FixedPhotosProvider(source: .chosen)) { PhotoWidgetView(entry: $0) }
-            .configurationDisplayName("Chosen Photos")
-            .description("Photos you add with Show in Widget in Verso.")
+            .configurationDisplayName(tr("Chosen Photos", comment: "In the photo mosaic widget's settings, a choice of where its photos come from: the photos chosen in Verso with Show in Widget. Also the name of the widget that shows only those."))
+            .description(tr("Photos you add with Show in Widget in Verso.", comment: "The description of the Chosen Photos widget in the widget gallery. Show in Widget is the name of a menu item in Verso."))
             .supportedFamilies(photoFamilies)
             .photoWidget()
     }
@@ -93,8 +93,8 @@ struct ChosenPhotosWidget: Widget {
 struct PhotoMosaicWidget: Widget {
     var body: some WidgetConfiguration {
         AppIntentConfiguration(kind: WidgetFeed.mosaicKind, intent: PhotoWidgetIntent.self, provider: IntentPhotosProvider<PhotoWidgetIntent>(mosaic: true)) { PhotoMosaicView(entry: $0) }
-            .configurationDisplayName("Photo Mosaic")
-            .description("Several photos at once. Right-click the widget to choose which ones.")
+            .configurationDisplayName(tr("Photo Mosaic", comment: "The name of the widget that shows several photos at once, in the widget gallery and in its settings."))
+            .description(tr("Several photos at once. Right-click the widget to choose which ones.", comment: "The description of the Photo Mosaic widget in the widget gallery."))
             .supportedFamilies([.systemMedium, .systemLarge, .systemExtraLarge])
             .photoWidget()
     }
@@ -314,7 +314,7 @@ struct NextPhotoButton: View {
                 .background(.black.opacity(0.35), in: Circle())
         }
         .buttonStyle(.plain)
-        .accessibilityLabel(Text("Next Photo"))
+        .accessibilityLabel(tr("Next Photo", comment: "The button on a photo widget that shows the next photo; also its name for the system."))
         .padding(compact ? 8 : 10)
     }
 }
@@ -323,14 +323,14 @@ struct WidgetMessage: View {
     @Environment(\.widgetFamily) private var family
     let state: PhotoEntry.State
 
-    private var text: LocalizedStringKey? {
+    private var text: String? {
         switch state {
         case .ready, .placeholder: nil
-        case .signedOut: "Open Verso to see your photos here."
-        case .loading: "Open Verso to load these photos."
-        case .choose: "Edit the widget to choose what it shows."
-        case .empty: "There are no photos to show here."
-        case .noneChosen: "Choose photos in Verso with Show in Widget."
+        case .signedOut: tr("Open Verso to see your photos here.", comment: "Shown in a photo widget while Verso is signed out.")
+        case .loading: tr("Open Verso to load these photos.", comment: "Shown in a photo widget whose photos Verso has not fetched yet; Verso fetches them when it runs.")
+        case .choose: tr("Edit the widget to choose what it shows.", comment: "Shown in a photo widget whose album, person or place has not been chosen yet.")
+        case .empty: tr("There are no photos to show here.", comment: "Shown in a photo widget whose album, person or place has no photos.")
+        case .noneChosen: tr("Choose photos in Verso with Show in Widget.", comment: "Shown in the Chosen Photos widget before any photo is chosen. Show in Widget is the name of a menu item in Verso.")
         }
     }
 

@@ -419,7 +419,7 @@ private struct ViewerDetailsCards: View {
     private var peopleCard: some View {
         if let people = asset.people, !people.isEmpty {
             VStack(alignment: .leading, spacing: 12) {
-                Text(tr("People", comment: "People the page or group: the people Immich recognised in the photos, as a tab, title or settings group."))
+                Text(tr("People", context: "page", comment: "People the page or group: the people Immich recognised in the photos, as a tab, title or settings group."))
                     .font(.headline)
                 ScrollView(.horizontal) {
                     HStack(alignment: .top, spacing: 16) {
@@ -443,7 +443,7 @@ private struct ViewerDetailsCards: View {
         let albums = state.inspector.albums
         if !albums.isEmpty {
             VStack(alignment: .leading, spacing: 0) {
-                Text(tr("Albums", comment: "Albums the page or group: the library's albums, as a tab, title or settings group."))
+                Text(tr("Albums", context: "page", comment: "Albums the page or group: the library's albums, as a tab, title or settings group."))
                     .font(.headline)
                     .padding(.horizontal, 16)
                     .padding(.top, 16)

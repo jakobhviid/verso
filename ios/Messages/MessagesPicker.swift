@@ -58,7 +58,7 @@ private struct CompactPicker: View {
                     .font(.headline)
                 Spacer()
                 OriginalToggle(model: model)
-                Button(tr("Albums", comment: "A button in Verso's Messages app that opens the expanded picker on the library's albums."),
+                Button(tr("Albums", context: "noun", comment: "A button in Verso's Messages app that opens the expanded picker on the library's albums."),
                        systemImage: "rectangle.stack") {
                     model.section = .albums
                     model.expand(searching: false)
@@ -174,7 +174,7 @@ private struct SignedOutView: View {
     let openVerso: () -> Void
 
     private var appName: String {
-        Bundle.main.object(forInfoDictionaryKey: "CFBundleDisplayName") as? String ?? "Verso"
+        Bundle.main.object(forInfoDictionaryKey: "CFBundleDisplayName") as? String ?? "Verso"  // Untranslated: the app's name
     }
 
     var body: some View {

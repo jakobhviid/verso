@@ -18,7 +18,7 @@ enum PlacesMode: String, CaseIterable, Identifiable {
     var title: String {
         switch self {
         case .map: tr("Map", comment: "One side of the switch at the top of Places that shows the photos on a map.")
-        case .places: tr("Places", comment: "Places the page or group: the photos by where they were taken, as a tab, title or settings group.")
+        case .places: tr("Places", context: "page", comment: "Places the page or group: the photos by where they were taken, as a tab, title or settings group.")
         }
     }
 }
@@ -58,7 +58,7 @@ struct PlacesView: View {
                 countries
             }
         }
-        .navigationTitle(tr("Places", comment: "Places the page or group: the photos by where they were taken, as a tab, title or settings group."))
+        .navigationTitle(tr("Places", context: "page", comment: "Places the page or group: the photos by where they were taken, as a tab, title or settings group."))
         .toolbarTitleDisplayMode(.inline)
         .cardPageTop()
         .toolbar {

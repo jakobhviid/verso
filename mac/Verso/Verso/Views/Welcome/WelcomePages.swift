@@ -19,11 +19,11 @@ struct WelcomeLookPage: View {
                 }
             }
             if model.choiceNeeded && model.look == nil {
-                Text("Choose one to go on.")
+                Text(tr("Choose one to go on.", comment: "Under the two looks on the first page of Welcome to Verso, while one must still be chosen."))
                     .font(.footnote)
                     .foregroundStyle(.secondary)
             } else if !model.choiceNeeded && model.look == nil {
-                Text("Your own mix is kept unless you choose one.")
+                Text(tr("Your own mix is kept unless you choose one.", comment: "Under the two looks on the first page of Welcome to Verso, for an account whose grid settings were changed before."))
                     .font(.footnote)
                     .foregroundStyle(.secondary)
             }
@@ -45,9 +45,9 @@ private struct WelcomeLookChoice: View {
             VStack(spacing: 12) {
                 WelcomeLookPicture(look: look, photos: photos, pipeline: pipeline)
                 VStack(spacing: 3) {
-                    Text(look == .photos ? "Like Apple Photos" : "Like Immich")
+                    Text(look == .photos ? tr("Like Apple Photos", comment: "The name of one of the two looks offered in Welcome to Verso: the grid as Apple's Photos app shows it.") : tr("Like Immich", comment: "The name of one of the two looks offered in Welcome to Verso: the grid as Immich's apps show it."))
                         .font(.headline)
-                    Text(look == .photos ? "Newest at the bottom, one grid" : "Newest at the top, by month")
+                    Text(look == .photos ? tr("Newest at the bottom, one grid", comment: "Under Like Apple Photos in Welcome to Verso: what that look is.") : tr("Newest at the top, by month", comment: "Under Like Immich in Welcome to Verso: what that look is."))
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
@@ -228,25 +228,25 @@ struct WelcomeMorePage: View {
         VStack(spacing: 10) {
             VStack(spacing: 0) {
                 if let folders = model.preferences?.folders?.enabled {
-                    row(title: "Folders", symbol: "folder",
-                        line: "Your photos by the folders your server keeps them in. Changed in Immich too, for all its apps.",
+                    row(title: tr("Folders", comment: "A switch on the More in Your Library page of Welcome to Verso: the Folders page, photos by the server's folders."), symbol: "folder",
+                        line: tr("Your photos by the folders your server keeps them in. Changed in Immich too, for all its apps.", comment: "The line under Folders in Welcome to Verso."),
                         isOn: Binding(get: { folders }, set: { model.setFeature(\.folders, on: $0) }))
                     Divider()
                 }
                 if let tags = model.preferences?.tags?.enabled {
-                    row(title: "Tags", symbol: "tag",
-                        line: "Your tags as a page of their own, and a tag on each photo that has one. Changed in Immich too, for all its apps.",
+                    row(title: tr("Tags", comment: "A switch on the More in Your Library page of Welcome to Verso: the Tags page and tag marks on photos."), symbol: "tag",
+                        line: tr("Your tags as a page of their own, and a tag on each photo that has one. Changed in Immich too, for all its apps.", comment: "The line under Tags in Welcome to Verso."),
                         isOn: Binding(get: { tags }, set: { model.setFeature(\.tags, on: $0) }))
                     Divider()
                 }
-                row(title: "Smart Albums", symbol: "sparkles.rectangle.stack",
-                    line: "Searches kept as albums, which fill themselves. They are kept in your iCloud, so Immich's own apps don't show them.",
+                row(title: tr("Smart Albums", comment: "Verso's name for saved searches shown among the albums; here a switch in Settings that turns them on."), symbol: "sparkles.rectangle.stack",
+                    line: tr("Searches kept as albums, which fill themselves. They are kept in your iCloud, so Immich's own apps don't show them.", comment: "The line under Smart Albums in Welcome to Verso."),
                     isOn: $smartAlbums)
             }
             .padding(.horizontal, 16)
             .background(RoundedRectangle(cornerRadius: 14, style: .continuous).fill(.quaternary.opacity(0.6)))
             if let error = model.preferencesError {
-                Text("Couldn't change it in Immich: \(error)")
+                Text(tr("Couldn't change it in Immich: {error}", ["error": error], comment: "In Welcome to Verso, when a switch could not change the account's setting in Immich. {error} is the reason, often the server's own words."))
                     .font(.footnote)
                     .foregroundStyle(.red)
             }
@@ -254,7 +254,7 @@ struct WelcomeMorePage: View {
         .frame(maxWidth: 560)
     }
 
-    private func row(title: LocalizedStringKey, symbol: String, line: LocalizedStringKey, isOn: Binding<Bool>) -> some View {
+    private func row(title: String, symbol: String, line: String, isOn: Binding<Bool>) -> some View {
         Toggle(isOn: isOn) {
             HStack(alignment: .top, spacing: 12) {
                 Image(systemName: symbol)
@@ -289,7 +289,7 @@ struct WelcomeDrivePage: View {
     /// (SPEC.md, "In the Files app").
     private var name: String {
         #if os(iOS)
-        Bundle.main.object(forInfoDictionaryKey: "CFBundleDisplayName") as? String ?? "Verso"
+        Bundle.main.object(forInfoDictionaryKey: "CFBundleDisplayName") as? String ?? "Verso" // Untranslated: the app's name
         #else
         drive.name
         #endif
@@ -301,13 +301,13 @@ struct WelcomeDrivePage: View {
                 .frame(maxWidth: 520)
             if drive.isOn {
                 VStack(spacing: 4) {
-                    Label("Verso Drive is on", systemImage: "checkmark.circle.fill")
+                    Label(tr("Verso Drive is on", comment: "On the Verso Drive page of Welcome to Verso, once Verso Drive is switched on."), systemImage: "checkmark.circle.fill")
                         .font(.headline)
                         .foregroundStyle(.tint)
                     #if os(iOS)
-                    Text("In the Files app, open Browse, choose \(name) and turn it on.")
+                    Text(tr("In the Files app, open Browse, choose {name} and turn it on.", ["name": name], comment: "On the Verso Drive page of Welcome to Verso on the iPhone and the iPad, once it is on. {name} is the drive's name in the Files app. Use the names your language's iOS gives the Files app and Browse."))
                     #else
-                    Text("The first time, click Enable at the top of its Finder window.")
+                    Text(tr("The first time, click Enable at the top of its Finder window.", comment: "On the Verso Drive page of Welcome to Verso on the Mac, once it is on. Enable is the button Finder shows; use your language's macOS name for it."))
                     #endif
                 }
                 .font(.subheadline)
@@ -321,7 +321,7 @@ struct WelcomeDrivePage: View {
                         turningOn = false
                     }
                 } label: {
-                    Text("Turn On Verso Drive")
+                    Text(tr("Turn On Verso Drive", comment: "The button on the Verso Drive page of Welcome to Verso that switches Verso Drive on."))
                         .padding(.horizontal, 8)
                 }
                 #if os(iOS)
@@ -388,7 +388,7 @@ struct WelcomeDrivePicture: View {
         .clipShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
         .shadow(color: .black.opacity(0.12), radius: 10, y: 4)
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(Text("\(name) in the file manager, with your photos as files"))
+        .accessibilityLabel(Text(tr("{name} in the file manager, with your photos as files", ["name": name], comment: "The accessibility label of the drawing on the Verso Drive page of Welcome to Verso. {name} is the drive's name.")))
     }
 
     /// The month open: the newest photo's, in the drive's folder names.
@@ -408,11 +408,11 @@ struct WelcomeDrivePicture: View {
     #if os(macOS)
     private var sidebar: some View {
         VStack(alignment: .leading, spacing: 7) {
-            Text("Favorites").font(.caption2.weight(.semibold)).foregroundStyle(.secondary)
-            Label("Desktop", systemImage: "menubar.dock.rectangle")
-            Label("Documents", systemImage: "doc")
-            Label("Downloads", systemImage: "arrow.down.circle")
-            Text("Locations").font(.caption2.weight(.semibold)).foregroundStyle(.secondary).padding(.top, 6)
+            Text(tr("Favorites", context: "finder", comment: "The heading of Finder's sidebar section of favorite places in the drawing of a Finder window on the Verso Drive page of Welcome to Verso. Use the name your language's macOS gives it.")).font(.caption2.weight(.semibold)).foregroundStyle(.secondary)
+            Label(tr("Desktop", comment: "The Desktop folder in the drawing of a Finder window on the Verso Drive page of Welcome to Verso. Use the name your language's macOS gives it."), systemImage: "menubar.dock.rectangle")
+            Label(tr("Documents", comment: "The Documents folder in the drawing of a Finder window on the Verso Drive page of Welcome to Verso. Use the name your language's macOS gives it."), systemImage: "doc")
+            Label(tr("Downloads", comment: "The Downloads folder in the drawing of a Finder window on the Verso Drive page of Welcome to Verso. Use the name your language's macOS gives it."), systemImage: "arrow.down.circle")
+            Text(tr("Locations", comment: "The heading of Finder's sidebar section of drives and locations in the drawing of a Finder window on the Verso Drive page of Welcome to Verso. Use the name your language's macOS gives it.")).font(.caption2.weight(.semibold)).foregroundStyle(.secondary).padding(.top, 6)
             Label(name, systemImage: "externaldrive.fill")
                 .padding(.horizontal, 6)
                 .padding(.vertical, 3)

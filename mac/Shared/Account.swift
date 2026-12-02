@@ -148,7 +148,8 @@ struct KeychainError: LocalizedError {
     let status: OSStatus
 
     var errorDescription: String? {
-        let detail = (SecCopyErrorMessageString(status, nil) as String?) ?? "error \(status)"
-        return "The Keychain refused the credential: \(detail)"
+        let detail = (SecCopyErrorMessageString(status, nil) as String?) ?? "\(status)"
+        return tr("The Keychain refused the credential: {detail}", ["detail": detail],
+                  comment: "An error when Verso cannot keep or read the account's credential in the Mac's Keychain. {detail} is the system's own explanation, or its error number.")
     }
 }

@@ -137,13 +137,17 @@ else
   app="$archive/Products/Applications/$app_name"
 fi
 
-# Every language build-rust.sh made from po/ is in Verso Drive, whose Finder actions are named from it (ARCHITECTURE.md,
-# "Translations").
+# Every language build-rust.sh made from po/ is in Verso Drive, whose Finder actions are named from it, and every
+# language offered is in the app, its widget and Verso Drive (ARCHITECTURE.md, "Translations").
 drive="$app/Contents/PlugIns/VersoDrive.appex"
-for table in build/Localization/*.lproj; do
+for table in build/Localization/Drive/*.lproj; do
   language=$(basename "$table")
-  for file in Localizable.strings InfoPlist.strings; do
-    [ -f "$drive/Contents/Resources/$language/$file" ] || { echo "Verso Drive lacks $language/$file" >&2; exit 1; }
+  [ -f "$drive/Contents/Resources/$language/Localizable.strings" ] || { echo "Verso Drive lacks $language/Localizable.strings" >&2; exit 1; }
+done
+for table in build/Localization/App/*.lproj; do
+  language=$(basename "$table")
+  for bundle in "$app" "$drive" "$app/Contents/PlugIns/VersoWidget.appex"; do
+    [ -f "$bundle/Contents/Resources/$language/Verso.strings" ] || { echo "$(basename "$bundle") lacks $language/Verso.strings" >&2; exit 1; }
   done
 done
 

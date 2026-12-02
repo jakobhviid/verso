@@ -21,13 +21,13 @@ struct AssetInspector: View {
         Group {
             switch state.phase(for: assetID) {
             case .none:
-                ContentUnavailableView("No Selection", systemImage: "info.circle",
-                                       description: Text("Select a single photo to see its details."))
+                ContentUnavailableView(tr("No Selection", comment: "In the photo inspector (the panel of a photo's details) while no single photo is selected."), systemImage: "info.circle",
+                                       description: Text(tr("Select a single photo to see its details.", comment: "In the photo inspector, under No Selection.")))
             case .failed:
                 ContentUnavailableView {
-                    Label("Couldn't Load Info", systemImage: "exclamationmark.triangle")
+                    Label(tr("Couldn't Load Info", comment: "In the photo inspector when the photo's details could not be read from the server."), systemImage: "exclamationmark.triangle")
                 } actions: {
-                    Button("Try Again") { attempt += 1 }
+                    Button(tr("Try Again", comment: "A button that tries a failed action again.")) { attempt += 1 }
                 }
             case .loading:
                 ProgressView().frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -70,7 +70,7 @@ struct AssetInspector: View {
             if layout == .belowPhoto {
                 if let people = asset.people, !people.isEmpty {
                     VStack(alignment: .leading, spacing: 10) {
-                        Text("People").font(.title2)
+                        Text(tr("People", context: "noun", comment: "In the photo inspector: the heading of the people and pets recognised in the photo.")).font(.title2)
                         PhotoPeopleRow(assetID: asset.id, people: people, source: source)
                     }
                     .padding(.bottom, 10)

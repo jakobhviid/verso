@@ -2,15 +2,15 @@ import SwiftUI
 import VersoCore
 
 enum ExplorePage: String, CaseIterable, Hashable {
-    case map = "Map", places = "Places", memories = "Memories", tags = "Tags", folders = "Folders", locked = "Locked Folder"
-    var title: LocalizedStringResource {
+    case map = "Map", places = "Places", memories = "Memories", tags = "Tags", folders = "Folders", locked = "Locked Folder" // Untranslated: identifiers
+    var title: String {
         switch self {
-        case .map: "Map"
-        case .places: "Places"
-        case .memories: "Memories"
-        case .tags: "Tags"
-        case .folders: "Folders"
-        case .locked: "Locked Folder"
+        case .map: tr("Map", comment: "The name of the page of the map of where photos were taken, in the sidebar and as the window's title.")
+        case .places: tr("Places", context: "page", comment: "The name of the page of the places photos were taken, by city or country, in the sidebar and as the window's title.")
+        case .memories: tr("Memories", comment: "The name of the page of Immich's memories (photos from this day in years before), in the sidebar and as the window's title.")
+        case .tags: tr("Tags", comment: "The name of the page of the library's tags, in the sidebar and as the window's title.")
+        case .folders: tr("Folders", comment: "The name of the page of the folders the server keeps photos in, in the sidebar and as the window's title.")
+        case .locked: tr("Locked Folder", comment: "The name of the page of Immich's Locked Folder, photos kept apart behind a PIN code, in the sidebar and as the window's title.")
         }
     }
     var icon: String {
@@ -37,7 +37,7 @@ struct ExploreView: View {
             case .folders: ExploreFoldersView()
             case .locked: ExploreLockedView()
             }
-        }.navigationTitle(String(localized: page.title))
+        }.navigationTitle(page.title)
     }
 }
 
@@ -105,16 +105,16 @@ struct ExplorePlacesView: View {
             // Sorting, always in the top bar (DESIGN.md, "The toolbar's places").
             ToolbarItem(id: "placesSort") {
                 Menu {
-                    Picker("Sort By", selection: $sortBy) {
+                    Picker(tr("Sort By", comment: "The label of a menu that chooses the order of a list."), selection: $sortBy) {
                         ForEach(PlacesSortBy.allCases) { Text($0.title).tag($0) }
                     }
                     .pickerStyle(.inline)
-                } label: { Label("Sort", systemImage: "arrow.up.arrow.down") }
+                } label: { Label(tr("Sort", comment: "On the Places page: the toolbar menu of the places' order."), systemImage: "arrow.up.arrow.down") }
                 .menuIndicator(.hidden)
-                .help("Sort Places")
+                .help(tr("Sort Places", comment: "On the Places page: the tooltip of the Sort menu."))
             }
         }
-        .overlay { if let error { ContentUnavailableView("Places Unavailable", systemImage: "globe", description: Text(error)) } }
+        .overlay { if let error { ContentUnavailableView(tr("Places Unavailable", comment: "On the Places page, when its places could not be loaded."), systemImage: "globe", description: Text(error)) } }
         .task(id: session.services.reconnections) {
             do {
                 cities = try await session.client.exploreCities().filter { $0.visibility != "locked" }
@@ -128,7 +128,7 @@ struct ExplorePlacesView: View {
     static func title(_ header: PlacesGroup.Header?) -> String {
         switch header {
         case .country(let country): country
-        case .unknownCountry, nil: String(localized: "Unknown Country")
+        case .unknownCountry, nil: tr("Unknown Country", comment: "On the Places page: the group of places whose country is not known.")
         }
     }
 }
@@ -214,7 +214,7 @@ private struct ExploreCountryCard: View {
     private var foot: some View {
         VStack(alignment: .leading, spacing: 2) {
             Text(title).font(.headline).lineLimit(1)
-            Text(places.count == 1 ? String(localized: "1 place") : String(localized: "\(places.count) places"))
+            Text(tr(one: "{count} place", other: "{count} places", count: places.count, comment: "On the Places page, under a country: how many places it has."))
                 .font(.caption).opacity(0.85)
         }
         .foregroundStyle(.white)

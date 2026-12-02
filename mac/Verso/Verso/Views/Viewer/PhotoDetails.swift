@@ -33,7 +33,7 @@ struct PhotoPeopleRow: View {
                         session.showFace(of: person.id, in: assetID, shownFrom: source)
                     } label: { PhotoPersonFace(person: person) }
                         .buttonStyle(.plain)
-                        .help(person.name.isEmpty ? String(localized: "Unnamed Person") : person.name)
+                        .help(person.name.isEmpty ? tr("Unnamed Person", comment: "Shown for a person or pet Immich recognised that has no name yet.") : person.name)
                 }
             }
             .padding(.vertical, 2)
@@ -104,7 +104,7 @@ private struct PhotoPersonFace: View {
             }
             .frame(width: 110, height: 110)
             .clipShape(PersonShape())
-            Text(person.name.isEmpty ? String(localized: "Unnamed Person") : person.name)
+            Text(person.name.isEmpty ? tr("Unnamed Person", comment: "Shown for a person or pet Immich recognised that has no name yet.") : person.name)
                 .font(.callout)
                 .foregroundStyle(person.name.isEmpty ? .secondary : .primary)
                 .lineLimit(1)
@@ -129,15 +129,15 @@ struct PhotoPlaceSection: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(alignment: .firstTextBaseline, spacing: 12) {
-                Text("Places").font(.title2)
+                Text(tr("Places", context: "details", comment: "In a photo's details in the viewer: the heading of the photo's place and map.")).font(.title2)
                 if !place.title.isEmpty { Text(place.title).foregroundStyle(.secondary).lineLimit(1) }
                 Spacer()
                 if navigation != nil {
-                    Button("Nearby Photos") {
+                    Button(tr("Nearby Photos", comment: "In a photo's details in the viewer: a button that shows the photos taken near this one; also the title of that page when the place has no name.")) {
                         let query = ExploreMapQuery(bbox: place.nearbyBox, favorites: false, archived: false, partners: false,
                                                     after: nil, before: nil)
                         navigation?.open(GridRoute(source: .explore(.map(query)),
-                                                   title: place.title.isEmpty ? String(localized: "Nearby Photos") : place.title))
+                                                   title: place.title.isEmpty ? tr("Nearby Photos", comment: "In a photo's details in the viewer: a button that shows the photos taken near this one; also the title of that page when the place has no name.") : place.title))
                     }
                     .buttonStyle(.link)
                 }
@@ -155,9 +155,9 @@ struct PhotoPlaceSection: View {
             .clipShape(.rect(cornerRadius: 12))
             .contentShape(.rect(cornerRadius: 12))
             .onTapGesture(count: 2) { onExpand(place) }
-            .help("Double-click to open the map")
+            .help(tr("Double-click to open the map", comment: "In a photo's details in the viewer: the tooltip of the small map."))
             .accessibilityElement(children: .ignore)
-            .accessibilityLabel(Text(place.title.isEmpty ? String(localized: "Map") : place.title))
+            .accessibilityLabel(Text(place.title.isEmpty ? tr("Map", comment: "In a photo's details in the viewer: the accessibility label of the small map when the place has no name.") : place.title))
             .accessibilityAddTraits(.isButton)
             .accessibilityAction { onExpand(place) }
         }
@@ -254,7 +254,7 @@ struct PhotoZoomSlider: View {
         Slider(value: Binding(get: { log(max(1, scale)) / log(Self.maximum) },
                               set: { zoom(pow(Self.maximum, $0)) }),
                in: 0...1) {
-            Text("Zoom")
+            Text(tr("Zoom", comment: "In the viewer: the label of the zoom control; also its tooltip."))
         } minimumValueLabel: {
             Image(systemName: "minus").font(.caption2)
         } maximumValueLabel: {
@@ -266,6 +266,6 @@ struct PhotoZoomSlider: View {
         .padding(.horizontal, 12)
         .padding(.vertical, 6)
         .adaptiveGlass(in: .capsule)
-        .help("Zoom")
+        .help(tr("Zoom", comment: "In the viewer: the label of the zoom control; also its tooltip."))
     }
 }

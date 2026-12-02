@@ -14,7 +14,7 @@ extension SidebarGroup {
     var collectionsTitle: String {
         switch self {
         case .photos:
-            tr("Photos",
+            tr("Photos", context: "page",
                comment: "Photos the page: the library's photos and videos by date, as a tab, title or settings group.")
         case .explore:
             tr("Explore",
@@ -53,14 +53,14 @@ extension SidebarLink {
         case .library:
             tr("Library", comment: "Library the page: every photo and video of the account, as a tab or title.")
         case .favorites:
-            tr("Favorites", comment: "Favorites the page: the photos marked as favorites, as a tab or title.")
+            tr("Favorites", context: "page", comment: "Favorites the page: the photos marked as favorites, as a tab or title.")
         case .videos:
             tr("Videos", comment: "A page, row or filter with the library's videos alone.")
         case .map:
             tr("Map",
                comment: "The Map page: the photos on a map by where they were taken, as a tab, title or list item.")
         case .places:
-            tr("Places",
+            tr("Places", context: "page",
                comment: "Places the page or group: the photos by where they were taken, as a tab, title or settings group.")
         case .memories:
             tr("Memories",
@@ -70,9 +70,9 @@ extension SidebarLink {
         case .folders:
             tr("Folders", comment: "A page or row with the photos by the folders they were uploaded from.")
         case .albums:
-            tr("Albums", comment: "Albums the page or group: the library's albums, as a tab, title or settings group.")
+            tr("Albums", context: "page", comment: "Albums the page or group: the library's albums, as a tab, title or settings group.")
         case .people:
-            tr("People",
+            tr("People", context: "page",
                comment: "People the page or group: the people Immich recognised in the photos, as a tab, title or settings group.")
         case .sharedLinks:
             tr("Shared Links",

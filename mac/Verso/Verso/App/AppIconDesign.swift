@@ -10,13 +10,13 @@ enum AppIconDesign: String, CaseIterable, Identifiable, Sendable {
     /// The design's name, as Linux's Preferences name it.
     var title: String {
         switch self {
-        case .mist: String(localized: "Mist")
-        case .sand: String(localized: "Sand")
-        case .dark: String(localized: "Dark")
-        case .paper: String(localized: "Paper")
-        case .frame: String(localized: "Frame")
-        case .slate: String(localized: "Slate")
-        case .sky: String(localized: "Sky")
+        case .mist: tr("Mist", comment: "The name of one of the app icon's seven designs: the picture on its photo print, a gradient named after its colour. Mist: a pale blue-grey, the default.")
+        case .sand: tr("Sand", comment: "The name of one of the app icon's seven designs: the picture on its photo print, a gradient named after its colour. Sand: a pale beige.")
+        case .dark: tr("Dark", comment: "The name of one of the app icon's seven designs: the picture on its photo print, a gradient named after its colour. Dark: a dark blue-grey.")
+        case .paper: tr("Paper", context: "design", comment: "The name of one of the app icon's seven designs: the picture on its photo print, a gradient named after its colour. Paper: near white.")
+        case .frame: tr("Frame", comment: "The name of one of the app icon's seven designs: the picture on its photo print, a gradient named after its colour. Frame: near white, with a grey line inside its edge like a frame.")
+        case .slate: tr("Slate", comment: "The name of one of the app icon's seven designs: the picture on its photo print, a gradient named after its colour. Slate: a darker blue-grey.")
+        case .sky: tr("Sky", comment: "The name of one of the app icon's seven designs: the picture on its photo print, a gradient named after its colour. Sky: a light blue.")
         }
     }
 
@@ -38,8 +38,8 @@ enum AppIconPaper: String, CaseIterable, Identifiable, Sendable {
 
     var title: String {
         switch self {
-        case .day: String(localized: "Day")
-        case .night: String(localized: "Night")
+        case .day: tr("Day", comment: "One of two toggles beside Paper in the app icon's row in Preferences: the icon's photo print on white paper, as by day (the other is Night). Also a part of the icon's look under its row.")
+        case .night: tr("Night", comment: "One of two toggles beside Paper in the app icon's row in Preferences: the icon's photo print on dark paper, as by night (the other is Day). Also a part of the icon's look under its row.")
         }
     }
 }
@@ -52,8 +52,8 @@ enum AppIconLens: String, CaseIterable, Identifiable, Sendable {
 
     var title: String {
         switch self {
-        case .colour: String(localized: "Color")
-        case .graphite: String(localized: "Graphite")
+        case .colour: tr("Color", comment: "In Settings, Appearance, App Icon: one of two choices for the lens drawn on the app icon, in its colors (the other is Graphite).")
+        case .graphite: tr("Graphite", comment: "One of two toggles beside Lens in the app icon's row in Preferences: the camera lens drawn on the icon in shades of grey (the other is Colour). Also a part of the icon's look under its row.")
         }
     }
 }

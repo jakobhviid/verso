@@ -314,7 +314,7 @@ final class AppleTVSetup {
             Task { @MainActor in
                 guard let self else { return connection.cancel() }
                 let fields = data.flatMap { try? JSONDecoder().decode([String: String].self, from: $0) } ?? [:]
-                let name = fields["name"].flatMap { $0.isEmpty ? nil : $0 } ?? "Apple TV"
+                let name = fields["name"].flatMap { $0.isEmpty ? nil : $0 } ?? "Apple TV"  // Untranslated: the product's name
                 if self.pagesOnScreen == 0 {
                     self.pageWindow = self.frontWindow()
                     self.pageShown = true
@@ -511,7 +511,7 @@ final class AppleTVSetup {
 
     /// The TV a key was made for, by the name it was made with under `prefix`; nil for another key.
     nonisolated private static func tvName(_ keyName: String, prefix: String) -> String? {
-        if keyName == prefix { return "Apple TV" }
+        if keyName == prefix { return "Apple TV" }  // Untranslated: the product's name
         guard keyName.hasPrefix(prefix + " ("), keyName.hasSuffix(")") else { return nil }
         return String(keyName.dropFirst(prefix.count + 2).dropLast())
     }

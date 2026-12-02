@@ -159,7 +159,7 @@ final class BackupNetwork: @unchecked Sendable {
             lock.unlock()
             if changed { onChange() }
         }
-        monitor.start(queue: DispatchQueue(label: "Backup network"))
+        monitor.start(queue: DispatchQueue(label: "Backup network"))  // Untranslated: a queue's label
     }
 
     var connected: Bool { lock.withLock { path?.status != .unsatisfied } }

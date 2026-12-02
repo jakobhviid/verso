@@ -27,17 +27,17 @@ struct TVRootView: View {
         } else {
             TabView(selection: $place) {
                 Tab(tr("Library", comment: "Library the page: every photo and video of the account, as a tab or title."), systemImage: "photo.on.rectangle", value: TVPlace.library) { NavigationStack { TVLibrary() } }
-                Tab(tr("Albums", comment: "Albums the page or group: the library's albums, as a tab, title or settings group."), systemImage: "rectangle.stack", value: TVPlace.albums) { NavigationStack { TVAlbums() } }
+                Tab(tr("Albums", context: "page", comment: "Albums the page or group: the library's albums, as a tab, title or settings group."), systemImage: "rectangle.stack", value: TVPlace.albums) { NavigationStack { TVAlbums() } }
                 Tab(tr("Memories", comment: "Memories the page or row: photos from this day in earlier years, as a tab, title or row."),
                     systemImage: "sparkles.rectangle.stack", value: TVPlace.memories) { NavigationStack { TVMemories() } }
                 Tab(value: TVPlace.search, role: .search) { TVSearch() }
                 TabSection(tr("Collections", comment: "The heading of the Apple TV's sidebar group of Favorites, People, Places and the Archive.")) {
-                    Tab(tr("Favorites", comment: "Favorites the page: the photos marked as favorites, as a tab or title."), systemImage: "heart", value: TVPlace.favorites) {
-                        NavigationStack { TVTimeline(query: TimelineQuery(isFavorite: true), title: tr("Favorites", comment: "Favorites the page: the photos marked as favorites, as a tab or title.")) }
+                    Tab(tr("Favorites", context: "page", comment: "Favorites the page: the photos marked as favorites, as a tab or title."), systemImage: "heart", value: TVPlace.favorites) {
+                        NavigationStack { TVTimeline(query: TimelineQuery(isFavorite: true), title: tr("Favorites", context: "page", comment: "Favorites the page: the photos marked as favorites, as a tab or title.")) }
                     }
-                    Tab(tr("People", comment: "People the page or group: the people Immich recognised in the photos, as a tab, title or settings group."),
+                    Tab(tr("People", context: "page", comment: "People the page or group: the people Immich recognised in the photos, as a tab, title or settings group."),
                         systemImage: "person.2", value: TVPlace.people) { NavigationStack { TVPeople() } }
-                    Tab(tr("Places", comment: "Places the page or group: the photos by where they were taken, as a tab, title or settings group."),
+                    Tab(tr("Places", context: "page", comment: "Places the page or group: the photos by where they were taken, as a tab, title or settings group."),
                         systemImage: "map", value: TVPlace.places) { NavigationStack { TVPlaces() } }
                     Tab(tr("Archive", context: "page", comment: "The Archive the page: the photos moved out of the library's view, as a tab or title."), systemImage: "archivebox", value: TVPlace.archive) {
                         NavigationStack { TVTimeline(query: TimelineQuery(visibility: "archive"), title: tr("Archive", context: "page", comment: "The Archive the page: the photos moved out of the library's view, as a tab or title.")) }

@@ -37,10 +37,10 @@ enum SharingReach: Equatable {
 
     var title: String {
         switch self {
-        case .personal: String(localized: "Private")
-        case .people(let count): count == 1 ? String(localized: "Shared with 1 person") : String(localized: "Shared with \(count) people")
-        case .passwordLink: String(localized: "Shared with a password")
-        case .publicLink: String(localized: "Shared publicly")
+        case .personal: tr("Private", comment: "How far an album reaches, beside its icon at the top of the album's page: shared with no one.")
+        case .people(let count): tr(one: "Shared with {count} person", other: "Shared with {count} people", count: count, comment: "How far an album reaches, beside its icon at the top of the album's page, and the heading of its Share dialog's People page. {count} is how many people on the server it is shared with.")
+        case .passwordLink: tr("Shared with a password", comment: "How far an album or link reaches, beside its icon (an album's page, a link's page): by a public link that needs a password.")
+        case .publicLink: tr("Shared publicly", comment: "How far an album or link reaches, beside its icon (an album's page, a link's page): by a public link anyone can open.")
         }
     }
 

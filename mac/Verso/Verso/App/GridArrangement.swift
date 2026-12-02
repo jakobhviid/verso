@@ -68,7 +68,7 @@ enum GridShow: String, GridOption, Identifiable {
         self = kept
     }
     var id: Self { self }
-    var title: LocalizedStringResource { self == .all ? "All Items" : "Favorites" }
+    var title: String { self == .all ? tr("All Items", comment: "In a photo grid's View Options menu: show every photo and video, no filter.") : tr("Favorites", context: "filter", comment: "In a photo grid's View Options menu: show only the photos marked as favorites.") }
 }
 
 enum GridMediaType: String, GridOption, Identifiable {
@@ -79,11 +79,11 @@ enum GridMediaType: String, GridOption, Identifiable {
         self = kept
     }
     var id: Self { self }
-    var title: LocalizedStringResource {
+    var title: String {
         switch self {
-        case .all: "Photos and Videos"
-        case .photos: "Photos"
-        case .videos: "Videos"
+        case .all: tr("Photos and Videos", comment: "In a photo grid's View Options menu: show photos and videos both.")
+        case .photos: tr("Photos", context: "filter", comment: "In a photo grid's View Options menu: show only photos.")
+        case .videos: tr("Videos", context: "filter", comment: "In a photo grid's View Options menu: show only videos.")
         }
     }
 }
@@ -106,7 +106,7 @@ enum GridLocation: String, GridOption, Identifiable {
         self = kept
     }
     var id: Self { self }
-    var title: LocalizedStringResource { self == .missing ? "Without Location" : "All Items" }
+    var title: String { self == .missing ? tr("Without Location", comment: "In a photo grid's View Options menu, on the Assign Location page: show only photos with no place.") : tr("All Items", comment: "In a photo grid's View Options menu: show every photo and video, no filter.") }
 }
 
 enum GridSortBy: String, GridOption, Identifiable {
@@ -117,7 +117,7 @@ enum GridSortBy: String, GridOption, Identifiable {
         self = kept
     }
     var id: Self { self }
-    var title: LocalizedStringResource { self == .dateTaken ? "Date Taken" : "Date Added" }
+    var title: String { self == .dateTaken ? tr("Date Taken", comment: "In a photo grid's View Options menu: sort by the day photos were taken.") : tr("Date Added", comment: "In a photo grid's View Options menu: sort by the day photos were uploaded.") }
 }
 
 enum GridOrder: String, GridOption, Identifiable {
@@ -129,7 +129,7 @@ enum GridOrder: String, GridOption, Identifiable {
         self = kept
     }
     var id: Self { self }
-    var title: LocalizedStringResource { self == .newestFirst ? "Newest First" : "Oldest First" }
+    var title: String { self == .newestFirst ? tr("Newest First", comment: "A choice of order: the newest photos first.") : tr("Oldest First", comment: "A choice of order: the oldest photos first.") }
 }
 
 struct GridArrangement: Equatable {

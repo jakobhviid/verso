@@ -49,15 +49,19 @@ struct NotificationsPanel: View {
     var body: some View {
         VStack(spacing: 0) {
             HStack(spacing: 8) {
-                Text("Notifications").font(.headline)
+                Text(tr("Notifications", comment: "The title of the notifications popover that the bell at the foot of the sidebar opens.")).font(.headline)
                 if busy { ProgressView().controlSize(.small) }
                 Spacer()
-                if anyUnread { Button("Mark All Read", action: markAllRead).buttonStyle(.borderless) }
+                if anyUnread {
+                    Button(tr("Mark All Read", comment: "A button at the top of the notifications popover that marks every notification as read."),
+                           action: markAllRead).buttonStyle(.borderless)
+                }
             }
             .padding(.horizontal, 14).padding(.vertical, 10)
             Divider()
             if empty {
-                ContentUnavailableView("No Notifications", systemImage: "bell")
+                ContentUnavailableView(tr("No Notifications", comment: "Shown in the notifications popover when there are none."),
+                                       systemImage: "bell")
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else {
                 List {
@@ -65,7 +69,7 @@ struct NotificationsPanel: View {
                         Section {
                             ForEach(verso) { NotificationRow(entry: $0, markRead: markRead, delete: delete) }
                         } header: {
-                            SourceHeading(source: .verso, place: String(localized: "On this Mac"),
+                            SourceHeading(source: .verso, place: tr("On this Mac", comment: "In the notifications popover, beside Verso's name: the heading of the section of notifications Verso keeps on this Mac, such as imports that ended."),
                                           clearAll: verso.count > 1 ? { clearAll(.verso) } : nil)
                         }
                     }
@@ -113,7 +117,10 @@ private struct SourceHeading: View {
             }
             .accessibilityElement(children: .combine)
             Spacer(minLength: 0)
-            if let clearAll { Button("Clear All", action: clearAll).buttonStyle(.borderless) }
+            if let clearAll {
+                Button(tr("Clear All", comment: "A button at the end of a section's heading in the notifications popover that deletes every notification of that section."),
+                       action: clearAll).buttonStyle(.borderless)
+            }
         }
         .font(.subheadline)
     }
@@ -127,6 +134,13 @@ private struct NotificationRow: View {
     let delete: (NotificationEntry) -> Void
     @State private var hovering = false
     @State private var expanded = false
+
+    static var markReadText: String {
+        tr("Mark Read", comment: "A menu item, swipe action and accessibility action on one notification in the notifications popover that marks it as read.")
+    }
+    static var deleteText: String {
+        tr("Delete", comment: "A button or menu item that deletes the item it belongs to, after any question the app asks first.")
+    }
 
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
@@ -146,7 +160,8 @@ private struct NotificationRow: View {
                     ZStack {
                         if hovering {
                             Button { delete(entry) } label: { Image(systemName: "xmark.circle.fill") }
-                                .buttonStyle(.borderless).foregroundStyle(.secondary).help("Delete")
+                                .buttonStyle(.borderless).foregroundStyle(.secondary)
+                                .help(tr("Delete", comment: "A button or menu item that deletes the item it belongs to, after any question the app asks first."))
                         } else if entry.unread {
                             Circle().fill(.tint).frame(width: 8, height: 8)
                         }
@@ -182,15 +197,15 @@ private struct NotificationRow: View {
             if !entry.lines.isEmpty { withAnimation(.snappy(duration: 0.2)) { expanded.toggle() } }
         }
         .contextMenu {
-            if entry.unread { Button("Mark Read") { markRead(entry) } }
-            Button("Delete", role: .destructive) { delete(entry) }
+            if entry.unread { Button(Self.markReadText) { markRead(entry) } }
+            Button(Self.deleteText, role: .destructive) { delete(entry) }
         }
-        .swipeActions(edge: .trailing) { Button("Delete", role: .destructive) { delete(entry) } }
+        .swipeActions(edge: .trailing) { Button(Self.deleteText, role: .destructive) { delete(entry) } }
         .swipeActions(edge: .leading) {
-            if entry.unread { Button("Mark Read") { markRead(entry) }.tint(.accentColor) }
+            if entry.unread { Button(Self.markReadText) { markRead(entry) }.tint(.accentColor) }
         }
         .accessibilityElement(children: .combine)
-        .accessibilityAction(named: "Delete") { delete(entry) }
+        .accessibilityAction(named: Self.deleteText) { delete(entry) }
         .modifier(MarkReadAccessibilityAction(enabled: entry.unread) { markRead(entry) })
     }
 }
@@ -199,6 +214,6 @@ private struct MarkReadAccessibilityAction: ViewModifier {
     let enabled: Bool
     let markRead: () -> Void
     func body(content: Content) -> some View {
-        if enabled { content.accessibilityAction(named: "Mark Read", markRead) } else { content }
+        if enabled { content.accessibilityAction(named: NotificationRow.markReadText, markRead) } else { content }
     }
 }

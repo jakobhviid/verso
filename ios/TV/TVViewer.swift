@@ -582,7 +582,7 @@ private struct TVViewerPage: View {
             }
             if tile == nil, let player {
                 TVPlayerView(player: player, pictureCame: pictureCame)
-                    .accessibilityIdentifier(item.isVideo ? "Playing Video" : "Live Photo Movie")
+                    .accessibilityIdentifier(item.isVideo ? "Playing Video" : "Live Photo Movie")  // Untranslated: identifiers
             }
             if tile == nil, item.isVideo, let failure {
                 VStack(spacing: 12) {

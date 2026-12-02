@@ -74,20 +74,20 @@ struct ImportStatusRow: View {
             }
             .contentShape(Rectangle())
             .onTapGesture(perform: showDetails)
-            .help("Show Each File")
+            .help(tr("Show Each File", comment: "The tooltip of the button on the sidebar's import status that opens the Import panel's list of files."))
             .accessibilityElement(children: .combine)
             .accessibilityAddTraits(.isButton)
-            .accessibilityAction(named: Text("Show Each File"), showDetails)
+            .accessibilityAction(named: Text(tr("Show Each File", comment: "The tooltip of the button on the sidebar's import status that opens the Import panel's list of files.")), showDetails)
             if status.canRetry {
                 Button(action: retry) { Image(systemName: "arrow.clockwise") }
                     .foregroundStyle(.secondary)
-                    .help("Retry")
-                    .accessibilityLabel("Retry")
+                    .help(tr("Retry", comment: "A button that tries a failed action again."))
+                    .accessibilityLabel(tr("Retry", comment: "A button that tries a failed action again."))
             }
             Button(action: stop) { Image(systemName: "xmark.circle.fill") }
                 .foregroundStyle(.secondary)
-                .help(status.phase == .working ? "Cancel" : "Close")
-                .accessibilityLabel(status.phase == .working ? "Cancel" : "Close")
+                .help(status.phase == .working ? tr("Cancel", comment: "The tooltip of the button on the sidebar's import status that stops the import under way.") : tr("Close", comment: "A button or menu item that closes the window, panel or sheet it is in."))
+                .accessibilityLabel(status.phase == .working ? tr("Cancel", comment: "The tooltip of the button on the sidebar's import status that stops the import under way.") : tr("Close", comment: "A button or menu item that closes the window, panel or sheet it is in."))
         }
         .buttonStyle(.borderless)
         .padding(.horizontal, 10)

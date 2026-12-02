@@ -13,7 +13,7 @@ struct SearchLandingView<Controls: View>: View {
         ScrollView {
             VStack(alignment: .leading, spacing: 28) {
                 VStack(alignment: .leading, spacing: 10) {
-                    Text("Search Your Photos")
+                    Text(tr("Search Your Photos", comment: "On Search's page before anything is searched: its title."))
                         .font(.largeTitle.bold()).accessibilityAddTraits(.isHeader)
                     Text(introduction)
                         .font(.body).foregroundStyle(.secondary)
@@ -28,9 +28,9 @@ struct SearchLandingView<Controls: View>: View {
                 if !recent.isEmpty {
                     VStack(alignment: .leading, spacing: 12) {
                         HStack {
-                            Text("Recent Searches").font(.title3.weight(.semibold)).accessibilityAddTraits(.isHeader)
+                            Text(tr("Recent Searches", comment: "The heading of the searches made before, on Search's page and in its toolbar menu.")).font(.title3.weight(.semibold)).accessibilityAddTraits(.isHeader)
                             Spacer()
-                            Button("Clear History", action: clearHistory)
+                            Button(tr("Clear History", comment: "A button that forgets the searches made before."), action: clearHistory)
                                 .buttonStyle(.borderless).foregroundStyle(.secondary)
                         }
                         LazyVGrid(columns: [GridItem(.adaptive(minimum: 250), spacing: 12)], spacing: 10) {
@@ -43,8 +43,8 @@ struct SearchLandingView<Controls: View>: View {
                                         VStack(alignment: .leading, spacing: 3) {
                                             Text(entry.text.isEmpty ? entry.chips.joined(separator: ", ") : entry.text)
                                                 .fontWeight(.medium).lineLimit(1)
-                                            Text(entry.text.isEmpty ? String(localized: "Filtered Search")
-                                                 : entry.chips.isEmpty ? String(localized: entry.mode.title) : entry.chips.joined(separator: ", "))
+                                            Text(entry.text.isEmpty ? tr("Filtered Search", comment: "In Recent Searches: a search made with filters and no words.")
+                                                 : entry.chips.isEmpty ? entry.mode.title : entry.chips.joined(separator: ", "))
                                                 .font(.caption).foregroundStyle(.secondary).lineLimit(1)
                                         }
                                         Spacer(minLength: 0)
@@ -65,7 +65,7 @@ struct SearchLandingView<Controls: View>: View {
 
                 if !places.isEmpty {
                     VStack(alignment: .leading, spacing: 14) {
-                        Text("Places in Your Library").font(.title3.weight(.semibold)).accessibilityAddTraits(.isHeader)
+                        Text(tr("Places in Your Library", comment: "On Search's page before anything is searched: the heading of the places photos were taken.")).font(.title3.weight(.semibold)).accessibilityAddTraits(.isHeader)
                         LazyVGrid(columns: [GridItem(.adaptive(minimum: 160, maximum: 240), spacing: 16)], alignment: .leading, spacing: 20) {
                             ForEach(Array(places.enumerated()), id: \.offset) { _, place in
                                 Button {
@@ -95,24 +95,24 @@ struct SearchLandingView<Controls: View>: View {
         }
     }
 
-    private var introduction: LocalizedStringKey {
+    private var introduction: String {
         switch query.mode {
-        case .context: "Find a scene, a place, or a detail you remember."
-        case .fileName: "Search by file name or extension."
-        case .description: "Find words in your photo descriptions."
-        case .ocr: "Find text captured in your photos."
+        case .context: tr("Find a scene, a place, or a detail you remember.", comment: "On Search's page before anything is searched, for Immich's smart search by what photos show.")
+        case .fileName: tr("Search by file name or extension.", comment: "On Search's page before anything is searched, when it searches file names.")
+        case .description: tr("Find words in your photo descriptions.", comment: "On Search's page before anything is searched, when it searches descriptions.")
+        case .ocr: tr("Find text captured in your photos.", comment: "On Search's page before anything is searched, when it searches the text Immich read in photos.")
         }
     }
 
     private var quickFilters: some View {
         Group {
-            quickFilter("Favorites", icon: "heart") { $0.favorites = true }
-            quickFilter("Photos", icon: "photo") { $0.mediaType = "IMAGE" }
-            quickFilter("Videos", icon: "video") { $0.mediaType = "VIDEO" }
+            quickFilter(tr("Favorites", context: "filter", comment: "On Search's page before anything is searched: a quick filter that searches the photos marked as favorites."), icon: "heart") { $0.favorites = true }
+            quickFilter(tr("Photos", context: "filter", comment: "On Search's page before anything is searched: a quick filter that searches photos only."), icon: "photo") { $0.mediaType = "IMAGE" }
+            quickFilter(tr("Videos", context: "filter", comment: "On Search's page before anything is searched: a quick filter that searches videos only."), icon: "video") { $0.mediaType = "VIDEO" }
         }
     }
 
-    private func quickFilter(_ title: LocalizedStringKey, icon: String, update: @escaping (inout SearchQuery) -> Void) -> some View {
+    private func quickFilter(_ title: String, icon: String, update: @escaping (inout SearchQuery) -> Void) -> some View {
         Button {
             var next = query
             update(&next)

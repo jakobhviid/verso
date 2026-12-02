@@ -288,9 +288,9 @@ final class PhotoGridTileView: NSView {
         }
         fileSize?.isHidden = bytes == nil
         let place: String? = look.showsLocation ? asset.map { asset in
-            if !asset.hasLocation { return String(localized: "No GPS") }
+            if !asset.hasLocation { return tr("No GPS", comment: "On a grid tile, where its place shows (a choice in View Options): the photo has no location. Keep it short.") }
             if let city = asset.city, !city.isEmpty { return city }
-            return String(localized: "GPS")
+            return tr("GPS", comment: "On a grid tile, where its place shows: the photo has a location but no city name. Keep it short.")
         } : nil
         if let place {
             plate(\.location, alpha: 0.55, weight: .medium).text = place

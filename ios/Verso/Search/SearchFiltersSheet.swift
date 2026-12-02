@@ -45,7 +45,7 @@ struct SearchFiltersSheet: View {
                     .labelsHidden()
                 }
                 if session.features.facialRecognition {
-                    Section(tr("People",
+                    Section(tr("People", context: "page",
                                comment: "People the page or group: the people Immich recognised in the photos, as a tab, title or settings group.")) {
                         SearchPeoplePicker(session: session, query: $query)
                     }

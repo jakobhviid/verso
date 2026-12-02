@@ -47,9 +47,9 @@ enum PickerSection: String, CaseIterable, Identifiable {
         case .recents:
             tr("Recents", comment: "The title over the newest photos in Verso's Messages app, beneath the conversation, and a section of the expanded picker.")
         case .favorites:
-            tr("Favorites", comment: "Favorites the page: the photos marked as favorites, as a tab or title.")
+            tr("Favorites", context: "page", comment: "Favorites the page: the photos marked as favorites, as a tab or title.")
         case .albums:
-            tr("Albums", comment: "Albums the page or group: the library's albums, as a tab, title or settings group.")
+            tr("Albums", context: "page", comment: "Albums the page or group: the library's albums, as a tab, title or settings group.")
         }
     }
 }

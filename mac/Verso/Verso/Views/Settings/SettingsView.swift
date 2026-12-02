@@ -12,46 +12,47 @@ struct SettingsView: View {
 
     var body: some View {
         Form {
-            Section("Photos") {
+            LanguagePreference()
+            Section(tr("Photos", context: "settings", comment: "In Settings, General: the heading of the box of settings for how photos show and open.")) {
                 Toggle(isOn: $showsTags) {
-                    Text("Show Tags on Photos")
-                    Text("A tag at the foot of each photo that has one or more tags, after a favorite's heart.")
+                    Text(tr("Show Tags on Photos", comment: "A switch in Settings, General: show a tag mark on each photo in the grid that has tags."))
+                    Text(tr("A tag at the foot of each photo that has one or more tags, after a favorite's heart.", comment: "The line under Show Tags on Photos in Settings, General."))
                 }
                 Toggle(isOn: $showHDR) {
-                    Text("Show Photos in High Dynamic Range")
-                    Text("Full brightness on an HDR display. The viewer downloads the original of each photo you open.")
+                    Text(tr("Show Photos in High Dynamic Range", comment: "A switch in Settings, General: show HDR photos at full brightness on a display that can."))
+                    Text(tr("Full brightness on an HDR display. The viewer downloads the original of each photo you open.", comment: "The line under Show Photos in High Dynamic Range in Settings, General."))
                 }
                 Toggle(isOn: $spaceOpensPhoto) {
-                    Text("Space Opens the Photo")
-                    Text("As in Photos. Turned off, Space shows Quick Look, as in Finder; ⌘Y shows it either way.")
+                    Text(tr("Space Opens the Photo", comment: "A switch in Settings, General: whether the Space bar opens the selected photo in Verso's viewer."))
+                    Text(tr("As in Photos. Turned off, Space shows Quick Look, as in Finder; ⌘Y shows it either way.", comment: "The line under Space Opens the Photo in Settings, General. Photos is Apple's Photos app; Quick Look and Finder are the Mac's."))
                 }
                 Slider(value: $wheelMultiplier, in: 1...8, step: 0.5) {
-                    Text("Mouse Wheel Speed")
-                    Text("How far a notch scrolls the grid. Trackpads are not affected.")
+                    Text(tr("Mouse Wheel Speed", comment: "A slider in Settings, General: how far one notch of a mouse wheel scrolls the photo grid."))
+                    Text(tr("How far a notch scrolls the grid. Trackpads are not affected.", comment: "The line under Mouse Wheel Speed in Settings, General."))
                 } minimumValueLabel: {
                     Image(systemName: "tortoise")
                 } maximumValueLabel: {
                     Image(systemName: "hare")
                 }
             }
-            Section("Albums") {
+            Section(tr("Albums", context: "settings", comment: "In Settings, General: the heading of the box of settings for albums.")) {
                 Toggle(isOn: $smartAlbumsOn) {
-                    Text("Smart Albums")
-                    Text("Searches kept under a name among the albums. They are kept in your iCloud, not on your Immich server, so Immich's own apps don't show them.")
+                    Text(tr("Smart Albums", comment: "Verso's name for saved searches shown among the albums; here a switch in Settings that turns them on."))
+                    Text(tr("Searches kept under a name among the albums. They are kept in your iCloud, not on your Immich server, so Immich's own apps don't show them.", comment: "The line under the Smart Albums switch in Settings, General."))
                 }
             }
             MacNotificationPreference()
             if let session = app.services {
-                Section("Storage") {
+                Section(tr("Storage", comment: "In Settings, General: the heading of the box about what Verso keeps on this Mac.")) {
                     LabeledContent {
-                        Button("Clear Cache") {
+                        Button(tr("Clear Cache", comment: "A button in Settings, General, Storage: deletes the photos Verso keeps on this Mac to show them faster.")) {
                             session.pipeline.removeAll()
                             session.metadata.imageRevision += 1
                             session.invalidateGrids()
                             cacheSize = 0
                         }
                     } label: {
-                        Text("Image Cache")
+                        Text(tr("Image Cache", comment: "In Settings, General, Storage: the label of the space taken by the photos Verso keeps on this Mac to show them faster; the size shows under it."))
                         Text(cacheSize.formatted(.byteCount(style: .file)))
                     }
                 }
@@ -72,10 +73,10 @@ struct AppearanceSettingsView: View {
     var body: some View {
         Form {
             AppIconChoiceSection()
-            Section("Menu Bar Icon") {
+            Section(tr("Menu Bar Icon", comment: "In Settings, Appearance: the heading of the box about Verso's icon in the Mac's menu bar.")) {
                 Toggle(isOn: $menuBarIconInColour) {
-                    Text("Show the Menu Bar Icon in Color")
-                    Text("The lens in its five colors, gray while the server cannot be reached or you are signed out.")
+                    Text(tr("Show the Menu Bar Icon in Color", comment: "A switch in Settings, Appearance: draw Verso's menu bar icon in its colors rather than in one."))
+                    Text(tr("The lens in its five colors, gray while the server cannot be reached or you are signed out.", comment: "The line under Show the Menu Bar Icon in Color in Settings, Appearance. The lens is Verso's icon, a camera lens in five colors."))
                 }
             }
         }

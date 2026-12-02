@@ -75,7 +75,7 @@ struct AlbumsView: View {
             })
         .cardPageWidth($page, regular: horizontalSizeClass == .regular)
         // Large in the bar's row, where it stays put, as Photos' Library has it, also while the search field is hidden.
-        .cardPageTitle(tr("Albums",
+        .cardPageTitle(tr("Albums", context: "page",
                           comment: "Albums the page or group: the library's albums, as a tab, title or settings group."))
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) { viewOptions }

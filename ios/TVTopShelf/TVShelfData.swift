@@ -25,11 +25,11 @@ struct TVShelfData: Codable, Sendable {
             case .recent:
                 tr("Recent", comment: "A row of the Apple TV's Top Shelf, and its switch in Settings: the library's newest photos.")
             case .albums:
-                tr("Albums", comment: "Albums the page or group: the library's albums, as a tab, title or settings group.")
+                tr("Albums", context: "page", comment: "Albums the page or group: the library's albums, as a tab, title or settings group.")
             case .favorites:
-                tr("Favorites", comment: "Favorites the page: the photos marked as favorites, as a tab or title.")
+                tr("Favorites", context: "page", comment: "Favorites the page: the photos marked as favorites, as a tab or title.")
             case .people:
-                tr("People", comment: "People the page or group: the people Immich recognised in the photos, as a tab, title or settings group.")
+                tr("People", context: "page", comment: "People the page or group: the people Immich recognised in the photos, as a tab, title or settings group.")
             }
         }
 

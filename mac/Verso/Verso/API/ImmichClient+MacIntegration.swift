@@ -13,7 +13,7 @@ enum MacTransferCache {
     static let lockedRoot = FileManager.default.temporaryDirectory.appendingPathComponent("LockedFolder", isDirectory: true)
 
     static func create(preview: Bool, root: URL = MacTransferCache.root) throws -> URL {
-        let folder = root.appendingPathComponent(preview ? "Previews" : "Drags", isDirectory: true)
+        let folder = root.appendingPathComponent(preview ? "Previews" : "Drags", isDirectory: true) // Untranslated: folder names in the cache
             .appendingPathComponent(UUID().uuidString, isDirectory: true)
         try state.withLock { state in
             guard !state.discardedRoots.contains(root.standardizedFileURL.path) else { throw CancellationError() }

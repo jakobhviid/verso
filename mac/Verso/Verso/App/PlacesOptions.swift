@@ -10,18 +10,18 @@ enum PlacesGroupBy: String, CaseIterable, Identifiable {
     case none = "None", country = "Country"
     var id: Self { self }
     /// Grouped by country, the places page shows a card per country.
-    var title: LocalizedStringResource { self == .none ? "Cities" : "Countries" }
+    var title: String { self == .none ? tr("Cities", comment: "On the Places page: the choice that shows places by city.") : tr("Countries", comment: "On the Places page: the choice that shows places by country.") }
 }
 
 /// How places are sorted: by when each was last visited (its newest photo), most recent first by default, or by name.
 enum PlacesSortBy: String, CaseIterable, Identifiable {
-    case recentVisit = "RecentVisit", oldestVisit = "OldestVisit", name = "Name"
+    case recentVisit = "RecentVisit", oldestVisit = "OldestVisit", name = "Name" // Untranslated: kept in settings
     var id: Self { self }
-    var title: LocalizedStringResource {
+    var title: String {
         switch self {
-        case .recentVisit: "Most Recent Visit"
-        case .oldestVisit: "Oldest Visit"
-        case .name: "Name"
+        case .recentVisit: tr("Most Recent Visit", comment: "On the Places page, in View Options: sort places by their newest photo.")
+        case .oldestVisit: tr("Oldest Visit", comment: "On the Places page, in View Options: sort places by their oldest photo.")
+        case .name: tr("Name", comment: "A label or column for an item's name.")
         }
     }
 }

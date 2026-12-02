@@ -23,7 +23,7 @@ struct AccountVersoSettingsPage: View {
                 Toggle(tr("Look Up Place Names with Apple Maps", comment: "A switch in Verso Settings, Photos: asks Apple Maps for the names of the places photos were taken. Keep Apple Maps' name."),
                        isOn: $looksUpPlaceNames)
             } header: {
-                Text(tr("Photos", comment: "Photos the page: the library's photos and videos by date, as a tab, title or settings group."))
+                Text(tr("Photos", context: "page", comment: "Photos the page: the library's photos and videos by date, as a tab, title or settings group."))
             } footer: {
                 Text(tr("Place names come from Apple Maps, which is sent the photo's location; off, from your Immich server alone.",
                          comment: "The footer under the Look Up Place Names with Apple Maps switch in Verso Settings."))
@@ -31,7 +31,7 @@ struct AccountVersoSettingsPage: View {
             Section {
                 Toggle(tr("Smart Albums", comment: "A switch in Verso Settings, Albums: turns on smart albums, searches saved as albums."), isOn: $smartAlbumsOn)
             } header: {
-                Text(tr("Albums", comment: "Albums the page or group: the library's albums, as a tab, title or settings group."))
+                Text(tr("Albums", context: "page", comment: "Albums the page or group: the library's albums, as a tab, title or settings group."))
             } footer: {
                 Text(tr("Searches saved as albums, kept in your iCloud, not on your Immich server.",
                          comment: "The footer under the Smart Albums switch in Verso Settings: what smart albums are and where they are kept."))

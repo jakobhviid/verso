@@ -11,14 +11,14 @@ final class UploadQueue {
             case waiting, preparing, uploading, adding, done, duplicate, failed, cancelled
             var title: String {
                 switch self {
-                case .waiting: String(localized: "Waiting")
-                case .preparing: String(localized: "Preparing")
-                case .uploading: String(localized: "Uploading")
-                case .adding: String(localized: "Adding to album")
-                case .done: String(localized: "Imported")
-                case .duplicate: String(localized: "Duplicate")
-                case .failed: String(localized: "Failed")
-                case .cancelled: String(localized: "Cancelled")
+                case .waiting: tr("Waiting", comment: "The state of one file in the import panel's list: it waits its turn to be imported.")
+                case .preparing: tr("Preparing", comment: "The state of one file in the import panel's list: Verso reads it before sending it.")
+                case .uploading: tr("Uploading", comment: "The state of one file in the import panel's list: it is being sent to Immich.")
+                case .adding: tr("Adding to album", comment: "The state of one file in the import panel's list: it is in Immich and is being added to the album it was dropped on.")
+                case .done: tr("Imported", comment: "The state of one file in the import panel's list: it is now in the Immich library.")
+                case .duplicate: tr("Duplicate", comment: "The state of one file in the import panel's list: Immich had it already.")
+                case .failed: tr("Failed", comment: "The state of one file in the import panel's list: it could not be imported.")
+                case .cancelled: tr("Cancelled", comment: "The state of one file in the import panel's list: the import was cancelled before it.")
                 }
             }
         }
@@ -83,10 +83,10 @@ final class UploadQueue {
     var isRunning: Bool { discovering || !workers.isEmpty || completed < items.count }
     /// What the import came to, as Linux says it: "Imported 12, 2 already in the library".
     var summary: String {
-        var parts = [String(localized: "Imported \(imported)")]
-        if duplicates > 0 { parts.append(String(localized: "\(duplicates) already in the library")) }
-        if failed > 0 { parts.append(String(localized: "\(failed) not imported")) }
-        if cancelled > 0 { parts.append(String(localized: "\(cancelled) cancelled")) }
+        var parts = [tr(one: "Imported {count}", other: "Imported {count}", count: imported, comment: "How an import of files into Immich went, in a toast and as the heading in the sidebar once it ended; other parts may follow after commas (\"2 already in the library\"). {count} is how many files came in.")]
+        if duplicates > 0 { parts.append(tr(one: "{count} already in the library", other: "{count} already in the library", count: duplicates, comment: "A part of an import's summary, after \"Imported {count}\" and a comma: how many of the files were in the Immich library already. {count} is how many, as 2.")) }
+        if failed > 0 { parts.append(tr(one: "{count} not imported", other: "{count} not imported", count: failed, comment: "A part of an import's summary, after \"Imported {count}\" and a comma: how many files failed or were refused by Immich. {count} is how many, as 2.")) }
+        if cancelled > 0 { parts.append(tr(one: "{count} cancelled", other: "{count} cancelled", count: cancelled, comment: "A part of an import's summary, after \"Imported {count}\" and a comma: how many files were not imported because the import was cancelled. {count} is how many, as 3.")) }
         return parts.joined(separator: ", ")
     }
 
@@ -160,17 +160,17 @@ final class UploadQueue {
     /// imported" over why. The same words as on Linux.
     var outcome: VersoNotification {
         if let error = lastError {
-            return VersoNotification(title: String(localized: "Nothing imported"), detail: error, needsLook: true)
+            return VersoNotification(title: tr("Nothing imported", comment: "The heading at the foot of the sidebar, and of a notification, once an import into Immich ended with no file imported; under it why, or what happened to the files."), detail: error, needsLook: true)
         }
         var others: [String] = []
-        if duplicates > 0 { others.append(String(localized: "\(duplicates) already in the library")) }
-        if failed > 0 { others.append(String(localized: "\(failed) not imported")) }
-        if cancelled > 0 { others.append(String(localized: "\(cancelled) cancelled")) }
-        if unsupportedCount > 0 { others.append(String(localized: "\(unsupportedCount) not photos or videos")) }
-        if unreadableCount > 0 { others.append(String(localized: "\(unreadableCount) could not be read")) }
-        let title = if imported > 0 { String(localized: "Imported \(imported)") }
-            else if failed + cancelled == 0 && duplicates > 0 { String(localized: "Nothing new") }
-            else { String(localized: "Nothing imported") }
+        if duplicates > 0 { others.append(tr(one: "{count} already in the library", other: "{count} already in the library", count: duplicates, comment: "A part of an import's summary, after \"Imported {count}\" and a comma: how many of the files were in the Immich library already. {count} is how many, as 2.")) }
+        if failed > 0 { others.append(tr(one: "{count} not imported", other: "{count} not imported", count: failed, comment: "A part of an import's summary, after \"Imported {count}\" and a comma: how many files failed or were refused by Immich. {count} is how many, as 2.")) }
+        if cancelled > 0 { others.append(tr(one: "{count} cancelled", other: "{count} cancelled", count: cancelled, comment: "A part of an import's summary, after \"Imported {count}\" and a comma: how many files were not imported because the import was cancelled. {count} is how many, as 3.")) }
+        if unsupportedCount > 0 { others.append(tr(one: "{count} not photos or videos", other: "{count} not photos or videos", count: unsupportedCount, comment: "A part of an import's summary, under its heading at the foot of the sidebar, after a comma: how many of the chosen files were not photos or videos, and were left out. {count} is how many, as 4.")) }
+        if unreadableCount > 0 { others.append(tr(one: "{count} could not be read", other: "{count} could not be read", count: unreadableCount, comment: "A part of an import's summary, under its heading at the foot of the sidebar, after a comma: how many of the chosen files or folders could not be read. {count} is how many, as 1.")) }
+        let title = if imported > 0 { tr(one: "Imported {count}", other: "Imported {count}", count: imported, comment: "How an import of files into Immich went, in a toast and as the heading in the sidebar once it ended; other parts may follow after commas (\"2 already in the library\"). {count} is how many files came in.") }
+            else if failed + cancelled == 0 && duplicates > 0 { tr("Nothing new", comment: "The heading at the foot of the sidebar, and of a notification, once an import into Immich ended with every file in the library already.") }
+            else { tr("Nothing imported", comment: "The heading at the foot of the sidebar, and of a notification, once an import into Immich ended with no file imported; under it why, or what happened to the files.") }
         let files = items.filter { $0.state == .failed || $0.state == .cancelled }
             .map { VersoNotification.File(name: $0.url.lastPathComponent, reason: $0.error ?? $0.state.title) }
         return VersoNotification(title: title, detail: others.isEmpty ? nil : others.joined(separator: ", "),
@@ -184,11 +184,11 @@ final class UploadQueue {
         panel.canChooseFiles = true
         panel.canChooseDirectories = true
         panel.allowsMultipleSelection = true
-        panel.prompt = String(localized: "Import")
+        panel.prompt = tr("Import", context: "verb", comment: "The button of the Mac's file chooser that imports the files chosen into Immich.")
         panel.message = if let album {
-            String(localized: "Choose photos, videos, or folders to import into “\(album.name)”. Folders include their subfolders.")
+            tr("Choose photos, videos, or folders to import into “{album}”. Folders include their subfolders.", ["album": album.name], comment: "At the top of the Mac's file chooser when importing into an album. {album} is the album's name.")
         } else {
-            String(localized: "Choose photos, videos, or folders to import. Folders include their subfolders.")
+            tr("Choose photos, videos, or folders to import. Folders include their subfolders.", comment: "At the top of the Mac's file chooser when importing into Immich.")
         }
         panel.begin { [weak self] result in
             guard result == .OK else { return }
@@ -199,7 +199,7 @@ final class UploadQueue {
 
     /// Import files and folders, into album `albumID` too. An import after the last one ended starts the list afresh.
     func enqueue(_ urls: [URL], albumID: String? = nil) {
-        guard !discovering else { lastError = String(localized: "Please wait for the current folder scan to finish, then try again."); return }
+        guard !discovering else { lastError = tr("Please wait for the current folder scan to finish, then try again.", comment: "When files are chosen to import while Verso still reads the folders chosen before."); return }
         if !isRunning {
             // An import still shown goes into the bell before this one takes its place, so a failure is kept.
             if hasEnded { onEnded(outcome) }
@@ -238,7 +238,7 @@ final class UploadQueue {
                     items.append(Item(url: file, albumID: albumID))
                 }
                 if files.urls.isEmpty && files.unreadableCount == 0 {
-                    lastError = String(localized: "No files were found in the selected folders.")
+                    lastError = tr("No files were found in the selected folders.", comment: "When the folders chosen to import hold no files.")
                 }
             } catch {
                 if !Task.isCancelled { lastError = error.localizedDescription; onError(error) }

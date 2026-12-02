@@ -160,7 +160,7 @@ final class VersoDrive {
         guard isOn, UserDefaults.standard.object(forKey: Self.disconnectOnQuitKey) as? Bool ?? true,
               let manager = NSFileProviderManager(for: domain) else { return }
         do {
-            try await manager.disconnect(reason: String(localized: "Verso is not running."), options: [])
+            try await manager.disconnect(reason: tr("Verso is not running.", comment: "Finder's note on Verso Drive's location once Verso quits and disconnects it."), options: [])
             log.notice("Verso Drive disconnected as Verso quits")
         } catch {
             log.error("Verso Drive was not disconnected: \(String(describing: error), privacy: .public)")
@@ -214,7 +214,7 @@ final class VersoDrive {
             var address = URLComponents(url: root, resolvingAgainstBaseURL: false)
             address?.scheme = "shareddocuments"
             guard let url = address?.url, await UIApplication.shared.open(url) else {
-                self.error = String(localized: "The Files app did not open. Verso Drive is in Files under Browse, by the app's name.")
+                self.error = tr("The Files app did not open. Verso Drive is in Files under Browse, by the app's name.", comment: "On the iPhone and the iPad, when the Files app could not be opened at Verso Drive. Use your language's iOS names for Files and Browse.")
                 return
             }
         } catch {

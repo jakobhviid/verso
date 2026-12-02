@@ -314,7 +314,7 @@ enum BackupParts {
     static func parts(of asset: PHAsset) async -> [BackupPartRow] {
         let resources = PHAssetResource.assetResources(for: asset)
         let original = resources.first { [.photo, .video, .audio].contains($0.type) }
-        let stem = ((original?.originalFilename ?? "Photo") as NSString).deletingPathExtension
+        let stem = ((original?.originalFilename ?? "Photo") as NSString).deletingPathExtension  // Untranslated: a file name
         var adjustment: String?
         if resources.contains(where: { $0.type == .fullSizePhoto || $0.type == .fullSizeVideo }),
            let data = resources.first(where: { $0.type == .adjustmentData }) {

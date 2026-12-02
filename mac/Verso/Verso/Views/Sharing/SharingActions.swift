@@ -25,7 +25,7 @@ struct SharingMenu: View {
             SharePicker.show(session: session, assetIDs: assetIDs,
                              offersLinks: allowPublicLinks && session.sharing.linksAvailable, from: anchor.view)
         } label: {
-            Label("Share", systemImage: "square.and.arrow.up")
+            Label(tr("Share", comment: "A toolbar button that opens the system's sharing menu for the selected photos."), systemImage: "square.and.arrow.up")
         }
         .background(SharePickerAnchor.Marker(anchor: anchor))
         // With nothing to share, the button is dimmed.
@@ -40,7 +40,7 @@ struct SharingMenuItems: View {
     var allowPublicLinks = true
 
     var body: some View {
-        Button("Share…") {
+        Button(tr("Share…", comment: "A menu item or button that opens the system's sharing menu for what is chosen.")) {
             SharePicker.show(session: session, assetIDs: assetIDs,
                              offersLinks: allowPublicLinks && session.sharing.linksAvailable, from: nil)
         }
@@ -114,9 +114,9 @@ struct SharingMenuItems: View {
     private func items() -> [Any] {
         let videos = assetIDs.filter { session.loadedItem($0)?.isVideo == true }.count
         let count = assetIDs.count
-        let title = videos == 0 ? (count == 1 ? String(localized: "1 Photo") : String(localized: "\(count) Photos"))
-            : videos == count ? (count == 1 ? String(localized: "1 Video") : String(localized: "\(count) Videos"))
-            : String(localized: "\(count) Items")
+        let title = videos == 0 ? tr(one: "{count} Photo", other: "{count} Photos", count: count, comment: "The heading of the system's sharing menu: how many photos it shares.")
+            : videos == count ? tr(one: "{count} Video", other: "{count} Videos", count: count, comment: "The heading of the system's sharing menu: how many videos it shares.")
+            : tr(one: "{count} Item", other: "{count} Items", count: count, comment: "The heading of the system's sharing menu: how many photos and videos it shares.")
         return assetIDs.enumerated().map { position, id in
             let type: UTType = switch session.loadedItem(id)?.isVideo {
             case true?: .movie
@@ -133,11 +133,11 @@ struct SharingMenuItems: View {
                               proposedSharingServices proposedServices: [NSSharingService]) -> [NSSharingService] {
         guard offersLinks else { return proposedServices }
         let (session, assetIDs) = (session, assetIDs)
-        let create = NSSharingService(title: String(localized: "Create Link…"), image: Self.symbol("link.badge.plus"),
+        let create = NSSharingService(title: tr("Create Link…", comment: "In the system's sharing menu: Verso's item that makes a shared link of the photos."), image: Self.symbol("link.badge.plus"),
                                       alternateImage: nil) {
             session.sharing.presentation = .init(kind: .create, assetIDs: assetIDs)
         }
-        let add = NSSharingService(title: String(localized: "Add to Link…"), image: Self.symbol("link"),
+        let add = NSSharingService(title: tr("Add to Link…", comment: "In the system's sharing menu: Verso's item that adds the photos to a shared link."), image: Self.symbol("link"),
                                    alternateImage: nil) {
             session.sharing.presentation = .init(kind: .add, assetIDs: assetIDs)
         }
@@ -247,11 +247,11 @@ private final class ShareDownloads: Sendable {
         let (temporary, response) = try await client.session.download(for: client.originalRequest(id))
         defer { try? FileManager.default.removeItem(at: temporary) }
         guard let response = response as? HTTPURLResponse else {
-            throw ImmichError.http(400, String(localized: "Couldn't download an original."))
+            throw ImmichError.http(400, tr("Couldn't download an original.", comment: "An error when a photo's original file could not be downloaded to share it."))
         }
         if response.statusCode == 401 { throw ImmichError.unauthorized(nil) }
         guard (200..<300).contains(response.statusCode) else {
-            throw ImmichError.http(response.statusCode, String(localized: "Couldn't download an original."))
+            throw ImmichError.http(response.statusCode, tr("Couldn't download an original.", comment: "An error when a photo's original file could not be downloaded to share it."))
         }
         try Task.checkCancellation()
         let name = URL(fileURLWithPath: response.suggestedFilename ?? id).lastPathComponent
@@ -307,22 +307,22 @@ private struct AddToSharedLinkView: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
-            Text("Add to Link").font(.title2.bold())
+            Text(tr("Add to Link", comment: "In the sheet that adds photos to a shared link: its title.")).font(.title2.bold())
             if let added {
                 Text(added.absoluteString).textSelection(.enabled)
                 HStack {
-                    Button("Copy Link") { SharingClipboard.copy(added) }
+                    Button(tr("Copy Link", comment: "A button or menu item that copies a web address to the clipboard.")) { SharingClipboard.copy(added) }
                     ShareLink(item: added)
                     Spacer()
-                    Button("Done") { dismiss() }.keyboardShortcut(.defaultAction)
+                    Button(tr("Done", comment: "A button that closes a sheet or ends editing, keeping what was done.")) { dismiss() }.keyboardShortcut(.defaultAction)
                 }
             } else {
-                Text("The photos become visible to anyone who can open the link.")
+                Text(tr("The photos become visible to anyone who can open the link.", comment: "In the sheet that adds photos to a shared link: above the links."))
                 List(session.sharing.links.filter { $0.type == "INDIVIDUAL" }) { link in
                     Button(link.title) { Task { await add(to: link) } }
                         .disabled(session.sharing.busy)
                 }
-                Button("Cancel") { dismiss() }.keyboardShortcut(.cancelAction)
+                Button(tr("Cancel", comment: "A button that closes a dialog or sheet without doing anything.")) { dismiss() }.keyboardShortcut(.cancelAction)
             }
         }
         .padding(24).frame(width: 440, height: added == nil ? 360 : nil).sharingError()

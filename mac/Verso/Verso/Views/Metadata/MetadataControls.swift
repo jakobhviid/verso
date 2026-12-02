@@ -8,15 +8,15 @@ struct MetadataMenuItems: View {
 
     var body: some View {
         Group {
-            Button("Adjust Date and Time…") { session.metadata.present(.date, ids: ids) }
-            Button("Assign Location…") { session.metadata.present(.location, ids: ids) }
+            Button(tr("Adjust Date and Time…", comment: "A menu item that opens the sheet to change the date and time of the selected photos.")) { session.metadata.present(.date, ids: ids) }
+            Button(tr("Assign Location…", comment: "A menu item that opens the sheet to give the selected photos a place on the map.")) { session.metadata.present(.location, ids: ids) }
             if canEditImage, ids.count == 1, let id = ids.first,
                session.metadata.imageEligibility[id] == true, !session.metadata.unavailableEdits,
                session.version?.supportsMetadataEdits == true {
                 Divider()
-                rotateButton("Rotate Left", clockwise: false)
-                rotateButton("Rotate Right", clockwise: true)
-                Button("Crop…") { session.metadata.present(.crop, ids: ids) }
+                rotateButton(tr("Rotate Left", comment: "A menu item that turns the selected photos a quarter to the left, in Immich."), clockwise: false)
+                rotateButton(tr("Rotate Right", comment: "A menu item that turns the selected photos a quarter to the right, in Immich."), clockwise: true)
+                Button(tr("Crop…", comment: "A menu item that opens the sheet to crop the photo.")) { session.metadata.present(.crop, ids: ids) }
             }
         }
     }
@@ -49,7 +49,7 @@ struct MetadataInspectorControls: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 10) {
-            TextField("Add a Description", text: $draft.text, axis: .vertical)
+            TextField(tr("Add a Description", comment: "The placeholder of the field for a photo's description, in its details."), text: $draft.text, axis: .vertical)
                 .lineLimit(2...6)
                 .focused($descriptionFocused)
                 .onSubmit { saveDescription() }
@@ -60,7 +60,7 @@ struct MetadataInspectorControls: View {
                     return .handled
                 }
             if draft.text != (asset.exifInfo?.description ?? "") {
-                Button("Save Description", action: saveDescription)
+                Button(tr("Save Description", comment: "A button that saves the description typed for the photo."), action: saveDescription)
             }
             if ratingsEnabled {
                 HStack(spacing: 5) {
@@ -71,14 +71,14 @@ struct MetadataInspectorControls: View {
                             Image(systemName: rating <= (asset.exifInfo?.rating ?? 0) ? "star.fill" : "star")
                         }
                         .buttonStyle(.borderless)
-                        .accessibilityLabel("\(rating) stars")
+                        .accessibilityLabel(tr(one: "{count} star", other: "{count} stars", count: rating, comment: "The accessibility label of one of the five stars that rate a photo: rates it this many stars."))
                     }
-                    Button("Clear") {
+                    Button(tr("Clear", context: "rating", comment: "A button that takes away the photo's star rating.")) {
                         Task { _ = await session.metadata.update(.init(ids: [asset.id], clearRating: true), session: session) }
                     }
                 }
             }
-            Menu("Edit Metadata") {
+            Menu(tr("Edit Metadata", comment: "A submenu of the photo's menu with Adjust Date and Time, Assign Location and Crop.")) {
                 MetadataMenuItems(ids: [asset.id], canEditImage: asset.type == .image && asset.livePhotoVideoId == nil)
             }
         }
@@ -114,8 +114,8 @@ struct MetadataHost: ViewModifier {
             .sheet(item: $metadata.presentation) { request in
                 MetadataSheet(request: request)
             }
-            .alert("Metadata", isPresented: Binding(get: { metadata.error != nil }, set: { if !$0 { metadata.error = nil } })) {
-                Button("OK") { metadata.error = nil }
+            .alert(tr("Metadata", comment: "The title of the message when a change to a photo's date, place, description or rating failed."), isPresented: Binding(get: { metadata.error != nil }, set: { if !$0 { metadata.error = nil } })) {
+                Button(tr("OK", comment: "A button that closes a message once it is read.")) { metadata.error = nil }
             } message: { Text(metadata.error ?? "") }
             .task(id: model.viewerID.map { [$0] } ?? Array(model.selection).sorted()) {
                 await metadata.checkImageEligibility(model.viewerID.map { [$0] } ?? Array(model.selection), session: session)

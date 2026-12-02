@@ -22,7 +22,7 @@ struct ExploreMapView: View {
         let pipeline = session.pipeline
         return Map(position: $position) {
             ForEach(clusters) { cluster in
-                Annotation(String(localized: "\(cluster.assets.count) photos"), coordinate: .init(latitude: cluster.latitude, longitude: cluster.longitude)) {
+                Annotation(tr(one: "{count} photo", other: "{count} photos", count: cluster.assets.count, comment: "On the Map page: a cluster of photos taken near each other, and how many."), coordinate: .init(latitude: cluster.latitude, longitude: cluster.longitude)) {
                     ExploreMapAnnotation(assets: cluster.assets, pipeline: pipeline) { open(cluster) }
                         .environment(session)
                 }
@@ -54,12 +54,12 @@ struct ExploreMapView: View {
                 recluster()
             } catch { if !Task.isCancelled { self.error = error.localizedDescription } }
         }
-        .overlay { if let error { ContentUnavailableView("Map Unavailable", systemImage: "map", description: Text(error)) } }
+        .overlay { if let error { ContentUnavailableView(tr("Map Unavailable", comment: "On the Map page, when the map's photos could not be loaded."), systemImage: "map", description: Text(error)) } }
         .onDisappear { clusterTask?.cancel() }
     }
     private func open(_ cluster: MapCluster) {
         navigation.open(GridRoute(source: .explore(.map(ExploreMapQuery(bbox: cluster.bbox, favorites: filters.favorites, archived: filters.archived,
-            partners: filters.partners, after: filters.afterDay, before: filters.beforeDay))), title: String(localized: "Map Photos")))
+            partners: filters.partners, after: filters.afterDay, before: filters.beforeDay))), title: tr("Map Photos", comment: "The title of the grid of the photos of a cluster on the Map page.")))
     }
 
     private func recluster() {
@@ -95,15 +95,15 @@ private struct MapUnderBars: ViewModifier {
 enum ExploreMapDateRange: String, CaseIterable, Identifiable {
     case all, past24Hours, past7Days, past30Days, pastYear, past3Years, custom
     var id: Self { self }
-    var title: LocalizedStringResource {
+    var title: String {
         switch self {
-        case .all: "All Time"
-        case .past24Hours: "Past 24 Hours"
-        case .past7Days: "Past 7 Days"
-        case .past30Days: "Past 30 Days"
-        case .pastYear: "Past Year"
-        case .past3Years: "Past 3 Years"
-        case .custom: "Custom Range"
+        case .all: tr("All Time", comment: "On the Map page, in its settings: show photos from any time.")
+        case .past24Hours: tr("Past 24 Hours", comment: "On the Map page, in its settings: show photos from the last day.")
+        case .past7Days: tr("Past 7 Days", comment: "On the Map page, in its settings: show photos from the last week.")
+        case .past30Days: tr("Past 30 Days", comment: "On the Map page, in its settings: show photos from the last month.")
+        case .pastYear: tr("Past Year", comment: "On the Map page, in its settings: show photos from the last year.")
+        case .past3Years: tr("Past 3 Years", comment: "On the Map page, in its settings: show photos from the last three years.")
+        case .custom: tr("Custom Range", comment: "On the Map page, in its settings: show photos from the days chosen.")
         }
     }
 
@@ -156,7 +156,7 @@ private struct ExploreMapFiltersButton: View {
     let filters: ExploreMapFilters
     @State private var showing = false
     var body: some View {
-        Button { showing.toggle() } label: { Label("Map Filters", systemImage: "line.3.horizontal.decrease") }
+        Button { showing.toggle() } label: { Label(tr("Map Filters", comment: "On the Map page: the button that opens the map's settings."), systemImage: "line.3.horizontal.decrease") }
             .popover(isPresented: $showing) { ExploreMapFiltersForm(filters: filters) }
     }
 }
@@ -165,13 +165,13 @@ private struct ExploreMapFiltersForm: View {
     @Bindable var filters: ExploreMapFilters
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Toggle("Favorites Only", isOn: $filters.favorites)
-            Toggle("Include Archived", isOn: $filters.archived)
-            Toggle("Include Partners", isOn: $filters.partners)
-            Toggle("Custom Range", isOn: Binding(get: { filters.dateRange == .custom }, set: { filters.select($0 ? .custom : .all) }))
+            Toggle(tr("Favorites Only", comment: "On the Map page, in its settings: show only photos marked as favorites."), isOn: $filters.favorites)
+            Toggle(tr("Include Archived", comment: "On the Map page, in its settings: also show photos in Immich's Archive."), isOn: $filters.archived)
+            Toggle(tr("Include Partners", comment: "On the Map page, in its settings: also show photos partners share with the account."), isOn: $filters.partners)
+            Toggle(tr("Custom Range", comment: "On the Map page, in its settings: show photos from the days chosen."), isOn: Binding(get: { filters.dateRange == .custom }, set: { filters.select($0 ? .custom : .all) }))
             if filters.dateRange == .custom {
-                DatePicker("From", selection: $filters.after, in: ...filters.before, displayedComponents: .date)
-                DatePicker("Through", selection: $filters.before, in: filters.after..., displayedComponents: .date)
+                DatePicker(tr("From", comment: "On the Map page, in its settings: the first day of the custom range."), selection: $filters.after, in: ...filters.before, displayedComponents: .date)
+                DatePicker(tr("Through", comment: "On the Map page, in its settings: the last day of the custom range."), selection: $filters.before, in: filters.after..., displayedComponents: .date)
             }
         }
         .padding().frame(width: 300)

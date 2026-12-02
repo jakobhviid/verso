@@ -29,15 +29,18 @@ struct PeopleView: View {
                 ProgressView().controlSize(.large)
             } else if people.isEmpty && filter.isFiltered && error == nil {
                 ContentUnavailableView {
-                    Label("No Matching People", systemImage: "line.3.horizontal.decrease.circle")
+                    Label(tr("No Matching People", comment: "The title shown on the People page when its filter and view options leave no person to show."),
+                          systemImage: "line.3.horizontal.decrease.circle")
                 } description: {
-                    Text("No people match the selected view options.")
+                    Text(tr("No people match the selected view options.", comment: "Shown on the People page under No Matching People."))
                 } actions: {
-                    Button("Show All People") { show = .all; includeHidden = false }
+                    Button(tr("Show All People", comment: "The button on the People page that sets its filter and view options back to every person, when they left none to show.")) {
+                        show = .all; includeHidden = false
+                    }
                 }
             } else if people.isEmpty {
-                ContentUnavailableView("No People", systemImage: "person.crop.square",
-                                       description: Text(error ?? String(localized: "People recognized by Immich appear here.")))
+                ContentUnavailableView(tr("No People", comment: "The title shown on the People page when Immich has recognized no faces in the library."), systemImage: "person.crop.square",
+                                       description: Text(error ?? tr("People recognized by Immich appear here.", comment: "Shown on the People page under No People.")))
             } else {
                 ScrollView {
                     LazyVGrid(columns: Self.cards.columns(cardSize), spacing: 20) {
@@ -45,12 +48,16 @@ struct PeopleView: View {
                             NavigationLink(value: person) { PersonCell(person: person) }
                                 .buttonStyle(.plain)
                                 .contextMenu {
-                                    Button("Rename…") { editing = person }
-                                    Button(person.isHidden ? "Unhide Person" : "Hide Person") {
+                                    Button(tr("Rename…", comment: "A menu item that starts renaming the item it belongs to.")) { editing = person }
+                                    Button(person.isHidden
+                                           ? tr("Unhide Person", comment: "A menu item that shows a hidden person on the People page again.")
+                                           : tr("Hide Person", comment: "A menu item that hides a person from the People page, without deleting anything.")) {
                                         update(person, PersonEdit(isHidden: !person.isHidden))
                                     }
-                                    Button("Merge…") { merging = person }
-                                    Button(person.isFavorite == true ? "Unfavorite Person" : "Favorite Person") {
+                                    Button(tr("Merge…", comment: "A menu item or button that opens a sheet to choose another person to merge this person into, when both are the same person.")) { merging = person }
+                                    Button(person.isFavorite == true
+                                           ? tr("Unfavorite Person", comment: "A menu item that takes a person out of the favorites, which the People page shows first.")
+                                           : tr("Favorite Person", comment: "A menu item that marks a person as a favorite, which the People page shows first.")) {
                                         update(person, PersonEdit(isFavorite: person.isFavorite != true))
                                     }
                                     Divider()
@@ -71,7 +78,7 @@ struct PeopleView: View {
             if let error {
                 HStack {
                     Text(error).foregroundStyle(.secondary)
-                    Button("Retry") {
+                    Button(tr("Retry", comment: "A button that tries a failed action again.")) {
                         self.error = nil; hasMore = true
                         Task { await loadMore() }
                     }
@@ -84,12 +91,15 @@ struct PeopleView: View {
             PersonEditSheet(person: person) { _ in changed() }
         }
         .sheet(item: $merging) { person in
-            PeoplePicker(title: "Merge into \(person.displayName)", excludedID: person.id) {
+            PeoplePicker(title: tr("Merge into {name}", ["name": person.displayName],
+                                   comment: "The title of the sheet that picks a person to merge into another; {name} is the name of the person merged into."),
+                         excludedID: person.id) {
                 mergePair = (person, $0)
             }
         }
-        .confirmationDialog("Merge People?", isPresented: Binding(get: { mergePair != nil }, set: { if !$0 { mergePair = nil } }), titleVisibility: .visible) {
-            Button("Merge", role: .destructive) {
+        .confirmationDialog(tr("Merge People?", comment: "The title of the confirmation that asks before merging two people (faces Immich recognized) into one."),
+                            isPresented: Binding(get: { mergePair != nil }, set: { if !$0 { mergePair = nil } }), titleVisibility: .visible) {
+            Button(tr("Merge", comment: "The button in the confirmation that merges two people into one."), role: .destructive) {
                 guard let pair = mergePair else { return }
                 mergePair = nil
                 Task {
@@ -100,9 +110,13 @@ struct PeopleView: View {
                 }
             }
         } message: {
-            Text("All faces of \(mergePair?.source.displayName ?? "this person") will move to \(mergePair?.target.displayName ?? "the selected person"). This cannot be undone.")
+            if let pair = mergePair {
+                Text(tr("All faces of {source} will move to {target}. This cannot be undone.",
+                        ["source": pair.source.displayName, "target": pair.target.displayName],
+                        comment: "The message of the confirmation that asks before merging two people; {source} is the name of the person who goes, {target} the name of the one who stays."))
+            }
         }
-        .navigationTitle("People")
+        .navigationTitle(tr("People", context: "page", comment: "The name of the page of the people Immich recognized in the photos; also the title of a message when a change to a person failed."))
         .navigationDestination(for: Person.self) { person in
             // One page per person: the page keeps its person in its own state, and SwiftUI keeps a page while the
             // stack holds a value of its type in its place, so a link replacing one person with another would
@@ -131,13 +145,15 @@ struct PeopleView: View {
 
     private var viewOptions: some View {
         Menu {
-            Toggle("Include Hidden People", isOn: Binding(get: { filter.withHidden }, set: { includeHidden = $0 }))
+            Toggle(tr("Include Hidden People", comment: "The menu item, with a check mark, in the People page's View Options menu that shows hidden people among the others."),
+                   isOn: Binding(get: { filter.withHidden }, set: { includeHidden = $0 }))
                 .disabled(show == .hidden)
         } label: {
-            Label("View Options", systemImage: includeHidden && show != .hidden ? "line.3.horizontal.decrease.circle.fill" : "line.3.horizontal.decrease")
+            Label(tr("View Options", comment: "The name and tooltip of the toolbar menu on the People page that chooses which people are shown."),
+                  systemImage: includeHidden && show != .hidden ? "line.3.horizontal.decrease.circle.fill" : "line.3.horizontal.decrease")
         }
         .menuIndicator(.hidden)
-        .help("View Options")
+        .help(tr("View Options", comment: "The name and tooltip of the toolbar menu on the People page that chooses which people are shown."))
     }
 
     private func changed() {
@@ -228,7 +244,7 @@ struct PersonCell: View {
 
     /// The name on a fade at the face's foot; Add Name, dimmed, for someone unnamed.
     private var nameOnPhoto: some View {
-        Text(person.name.isEmpty ? String(localized: "Add Name") : person.name)
+        Text(person.name.isEmpty ? tr("Add Name", comment: "Dimmed on the face of a person Immich recognized who has no name yet, inviting one to name them.") : person.name)
             .font(.callout.weight(.semibold))
             .foregroundStyle(.white.opacity(person.name.isEmpty ? 0.6 : 1))
             .lineLimit(1)
@@ -241,8 +257,14 @@ struct PersonCell: View {
     @ViewBuilder private var marks: some View {
         if person.isFavorite == true || person.isHidden {
             HStack(spacing: 4) {
-                if person.isFavorite == true { Image(systemName: "heart.fill").accessibilityLabel("Favorite") }
-                if person.isHidden { Image(systemName: "eye.slash").accessibilityLabel("Hidden") }
+                if person.isFavorite == true {
+                    Image(systemName: "heart.fill")
+                        .accessibilityLabel(tr("Favorite", context: "noun", comment: "What VoiceOver says for the heart on a person's face: the person is a favorite."))
+                }
+                if person.isHidden {
+                    Image(systemName: "eye.slash")
+                        .accessibilityLabel(tr("Hidden", comment: "A status of a person Immich recognized: they are hidden from the People page."))
+                }
             }
             .font(.caption)
             .foregroundStyle(.white)

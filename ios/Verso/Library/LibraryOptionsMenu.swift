@@ -139,7 +139,7 @@ struct LibraryOptionsMenu: View {
             GridSortControl(sortBy: sortBinding, dateAddedAvailable: filter.ordersByDateAdded)
             Section(tr("Filter:", comment: "The heading of the filters in a page's View Options menu.")) {
                 toggle(tr("All Items", comment: "An item of the Library's View Options menu, under Filter, that shows every photo and video; ticked while no filter is on."), systemImage: "square.grid.3x3", .all)
-                toggle(tr("Favorites", comment: "An item of the Library's View Options menu, under Filter, that shows only the photos marked as favorites; ticked while it is on."), systemImage: "heart", .favorites)
+                toggle(tr("Favorites", context: "filter", comment: "An item of the Library's View Options menu, under Filter, that shows only the photos marked as favorites; ticked while it is on."), systemImage: "heart", .favorites)
                 sharedWithYou
                 toggle(tr("Captured by Me", comment: "An item of the Library's View Options menu, under Filter, that shows only the photos taken on this device; ticked while it is on."), systemImage: "person.fill.viewfinder", .capturedByMe)
                 toggle(tr("Not in an Album", comment: "An item of the Library's View Options menu, under Filter, that shows only the photos that are in no album; ticked while it is on."), systemImage: "rectangle.stack.badge.minus", .notInAlbum)

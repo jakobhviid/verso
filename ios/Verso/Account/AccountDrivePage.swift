@@ -87,7 +87,7 @@ struct AccountDrivePage: View {
 
     /// The location's name in Files: the app's.
     private var locationName: String {
-        Bundle.main.object(forInfoDictionaryKey: "CFBundleDisplayName") as? String ?? "Verso"
+        Bundle.main.object(forInfoDictionaryKey: "CFBundleDisplayName") as? String ?? "Verso"  // Untranslated: the app's name
     }
 
     /// What signing out or switching off costs while files wait in Upload; empty while none do.

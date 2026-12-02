@@ -113,7 +113,7 @@ struct TVAlbums: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 32) {
-                TVPageTitle(tr("Albums", comment: "Albums the page or group: the library's albums, as a tab, title or settings group."))
+                TVPageTitle(tr("Albums", context: "page", comment: "Albums the page or group: the library's albums, as a tab, title or settings group."))
                 switch phase {
                 case .loading:
                     ProgressView().frame(maxWidth: .infinity, minHeight: 400)
@@ -228,7 +228,7 @@ struct TVPeople: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 32) {
-                TVPageTitle(tr("People", comment: "People the page or group: the people Immich recognised in the photos, as a tab, title or settings group."))
+                TVPageTitle(tr("People", context: "page", comment: "People the page or group: the people Immich recognised in the photos, as a tab, title or settings group."))
                 switch phase {
                 case .loading:
                     ProgressView().frame(maxWidth: .infinity, minHeight: 400)
@@ -321,7 +321,7 @@ struct TVPlaces: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 32) {
-                TVPageTitle(tr("Places", comment: "Places the page or group: the photos by where they were taken, as a tab, title or settings group."))
+                TVPageTitle(tr("Places", context: "page", comment: "Places the page or group: the photos by where they were taken, as a tab, title or settings group."))
                 switch phase {
                 case .loading:
                     ProgressView().frame(maxWidth: .infinity, minHeight: 400)

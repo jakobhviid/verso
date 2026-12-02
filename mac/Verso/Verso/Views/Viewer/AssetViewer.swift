@@ -84,17 +84,17 @@ struct AssetViewer: View {
         .deferredContextMenu {
             if let viewer {
                 if !item.isVideo {
-                    Button("Copy Image") { viewer.copy() }
-                    Button("Copy Original Image") { viewer.copy(original: true) }
+                    Button(tr("Copy Image", comment: "A menu item that copies the photo, as shown, to the clipboard.")) { viewer.copy() }
+                    Button(tr("Copy Original Image", comment: "A menu item that copies the photo's original file's picture to the clipboard.")) { viewer.copy(original: true) }
                 }
-                Button("Copy as File") { viewer.copy(asFile: true) }
+                Button(tr("Copy as File", comment: "A menu item that copies the photo's original file to the clipboard, to paste in Finder.")) { viewer.copy(asFile: true) }
                 Divider()
             }
             if isPresentation {
-                if model.source != .locked, !item.archived(on: model.source) { Button("Show in All Photos") { viewer?.showInLibrary() } }
+                if model.source != .locked, !item.archived(on: model.source) { Button(tr("Show in All Photos", comment: "A menu item or button that shows the photo in the library's grid of all photos.")) { viewer?.showInLibrary() } }
                 AssetsExportMenu(ids: [item.id])
                 if model.canMutate([item.id]), model.source != .locked {
-                    Button("Move to Locked Folder") { Task { await model.moveToLockedFolder([item.id]) } }
+                    Button(tr("Move to Locked Folder", comment: "A menu item that moves the photo into Immich's Locked Folder, which only a PIN code opens.")) { Task { await model.moveToLockedFolder([item.id]) } }
                 }
             } else {
                 AssetActionsMenu(model: model, asset: item, ids: [item.id], onDelete: onDelete, onTags: onTags)

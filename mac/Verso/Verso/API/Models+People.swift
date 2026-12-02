@@ -54,7 +54,7 @@ struct PeopleFace: Decodable, Sendable, Identifiable {
 }
 
 extension Person {
-    var displayName: String { name.isEmpty ? String(localized: "Unnamed Person") : name }
+    var displayName: String { name.isEmpty ? tr("Unnamed Person", comment: "Shown for a person or pet Immich recognised that has no name yet.") : name }
     var birthday: Date? {
         guard let birthDate else { return nil }
         return Self.birthdayFormatter.date(from: String(birthDate.prefix(10)))

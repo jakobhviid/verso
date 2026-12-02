@@ -22,7 +22,7 @@ struct AccountPreferencesPage: View {
                         sidebar: tr("Memories in the Sidebar",
                                     comment: "A switch on the Immich Features page, Immich Web App: shows the page in the sidebar of Immich's web app."),
                         keyPath: \.memories),
-         AccountFeature(title: tr("People", comment: "People the page or group: the people Immich recognised in the photos, as a tab, title or settings group."),
+         AccountFeature(title: tr("People", context: "page", comment: "People the page or group: the people Immich recognised in the photos, as a tab, title or settings group."),
                         about: tr("The faces Immich recognises, and their pages.",
                                   comment: "What the People feature is, under its switch on the Immich Features page."),
                         sidebar: tr("People in the Sidebar",
@@ -141,13 +141,13 @@ struct AccountPreferencesPage: View {
                     Text(tr("Everyone", comment: "A choice of Changes to a Person on the Immich Features page: a change applies to everyone.")).tag("everyone")
                 }
             } header: {
-                Text(tr("People", comment: "People the page or group: the people Immich recognised in the photos, as a tab, title or settings group."))
+                Text(tr("People", context: "page", comment: "People the page or group: the people Immich recognised in the photos, as a tab, title or settings group."))
             } footer: {
                 Text(tr("A person is shown once Immich has found their face in this many photos.", comment: "The footer under Minimum Faces on the Immich Features page."))
             }
         }
         if draft.albums != nil {
-            Section(tr("Albums", comment: "Albums the page or group: the library's albums, as a tab, title or settings group.")) {
+            Section(tr("Albums", context: "page", comment: "Albums the page or group: the library's albums, as a tab, title or settings group.")) {
                 Picker(tr("Order of Photos", comment: "A choice on the Immich Features page: the order an album's photos show in, unless the album says otherwise."),
                        selection: Binding(
                     get: { draft.albums?.defaultAssetOrder ?? "desc" }, set: { draft.albums?.defaultAssetOrder = $0 })) {

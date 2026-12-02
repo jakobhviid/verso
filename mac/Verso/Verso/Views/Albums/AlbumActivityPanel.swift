@@ -17,8 +17,14 @@ struct AlbumActivityPanel: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text(assetID == nil ? "Album Activity" : "Photo Activity").font(.headline)
-            if unavailable { Text("Activity is unavailable on this server.").foregroundStyle(.secondary) }
+            Text(assetID == nil
+                 ? tr("Album Activity", comment: "The heading of the panel that shows an album's likes and comments (Immich's activity).")
+                 : tr("Photo Activity", comment: "The heading of the panel that shows the likes and comments on one photo in a shared album (Immich's activity)."))
+                .font(.headline)
+            if unavailable {
+                Text(tr("Activity is unavailable on this server.", comment: "Shown in the activity panel when the Immich server does not offer likes and comments on albums."))
+                    .foregroundStyle(.secondary)
+            }
             else if album.isActivityEnabled == true {
                 HStack {
                     Button {
@@ -27,10 +33,13 @@ struct AlbumActivityPanel: View {
                             if let like { try await session.client.deleteAlbumActivity(like.id) }
                             else { _ = try await session.client.createAlbumActivity(album.id, assetID: assetID, comment: nil) }
                         }
-                    } label: { Label("\(statistics?.likes ?? 0)", systemImage: ownLike == nil ? "heart" : "heart.fill") }
-                    Text("\(statistics?.comments ?? 0) comments").font(.caption).foregroundStyle(.secondary)
+                    } label: { Label((statistics?.likes ?? 0).formatted(), systemImage: ownLike == nil ? "heart" : "heart.fill") }
+                    Text(tr(one: "{count} comment", other: "{count} comments", count: statistics?.comments ?? 0,
+                            comment: "Beside the like button in the activity panel: how many comments the album or photo has."))
+                        .font(.caption).foregroundStyle(.secondary)
                     Spacer()
-                    Button { Task { await load() } } label: { Image(systemName: "arrow.clockwise") }.help("Refresh Activity")
+                    Button { Task { await load() } } label: { Image(systemName: "arrow.clockwise") }
+                        .help(tr("Refresh Activity", comment: "The tooltip of the button that loads the activity panel's likes and comments again from the server."))
                 }
                 ScrollView {
                     LazyVStack(alignment: .leading, spacing: 14) {
@@ -41,17 +50,22 @@ struct AlbumActivityPanel: View {
                                     Spacer()
                                     if activity.user.id == session.user?.id || album.isOwner(session.user?.id) {
                                         Button(role: .destructive) { mutate { try await session.client.deleteAlbumActivity(activity.id) } }
-                                        label: { Image(systemName: "trash").font(.caption) }.buttonStyle(.borderless).help("Delete Activity")
+                                        label: { Image(systemName: "trash").font(.caption) }.buttonStyle(.borderless)
+                                        .help(tr("Delete Activity", comment: "The tooltip of the button that deletes one like or comment in the activity panel."))
                                     }
                                 }
-                                Text(activity.comment ?? "Liked \(activity.assetId == nil ? "the album" : "a photo")").font(.callout)
+                                Text(activity.comment ?? (activity.assetId == nil
+                                    ? tr("Liked the album", comment: "In the activity panel, under a person's name: they liked the album.")
+                                    : tr("Liked a photo", comment: "In the activity panel, under a person's name: they liked a photo in the album.")))
+                                    .font(.callout)
                                 if let date = ImmichDate.parse(activity.createdAt) { Text(date, style: .relative).font(.caption2).foregroundStyle(.secondary) }
                             }
                         }
                     }
                 }
-                TextField("Add a comment", text: $comment, axis: .vertical).lineLimit(1...4)
-                Button("Post Comment") {
+                TextField(tr("Add a comment", comment: "The placeholder of the field in the activity panel in which a comment on the album or photo is typed."),
+                          text: $comment, axis: .vertical).lineLimit(1...4)
+                Button(tr("Post Comment", comment: "The button in the activity panel that posts the comment typed above it.")) {
                     let text = comment.trimmingCharacters(in: .whitespacesAndNewlines)
                     mutate {
                         _ = try await session.client.createAlbumActivity(album.id, assetID: assetID, comment: text)

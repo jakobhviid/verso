@@ -126,7 +126,7 @@ enum ServerTrust {
         }
 
         var errorDescription: String? {
-            String(localized: "The server's certificate isn't trusted.")
+            tr("The server's certificate isn't trusted.", comment: "An error when the Immich server's certificate is not trusted by the device or by the person.")
         }
     }
 

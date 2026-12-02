@@ -441,7 +441,7 @@ enum ImportStaging {
         var files: [URL] = []
         do {
             for resource in resources {
-                let fallback = resource.type == .photo ? "Live Photo.heic" : "Live Photo.mov"
+                let fallback = resource.type == .photo ? "Live Photo.heic" : "Live Photo.mov"  // Untranslated: file names
                 let file = folder.appendingPathComponent(fileName(resource.originalFilename, fallback: fallback))
                 let options = PHAssetResourceRequestOptions()
                 options.isNetworkAccessAllowed = true

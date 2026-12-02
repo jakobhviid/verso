@@ -24,14 +24,14 @@ struct MemoryDetailView: View {
     var body: some View {
         Group {
             if deleted {
-                ContentUnavailableView("Memory Deleted", systemImage: "rectangle.stack.badge.play")
+                ContentUnavailableView(tr("Memory Deleted", comment: "In a memory's window after it was deleted."), systemImage: "rectangle.stack.badge.play")
             } else if let memory {
                 AssetGridContainer(source: .memory(id), title: Text(verbatim: memory.title), headerScrolls: true) {
                     header(memory)
                 }
             } else if let error {
-                ContentUnavailableView { Label("Couldn't Load Memory", systemImage: "rectangle.stack.badge.play") }
-                description: { Text(error) } actions: { Button("Try Again") { Task { await load() } } }
+                ContentUnavailableView { Label(tr("Couldn't Load Memory", comment: "In a memory's window when it could not be loaded."), systemImage: "rectangle.stack.badge.play") }
+                description: { Text(error) } actions: { Button(tr("Try Again", comment: "A button that tries a failed action again.")) { Task { await load() } } }
                 .pageToolbar("memoryError")
             } else {
                 ProgressView().pageToolbar("memoryLoading")
@@ -43,11 +43,11 @@ struct MemoryDetailView: View {
         }
         // A photo taken out in the grid: the header's count follows.
         .onChange(of: model.totalCount) { Task { await load() } }
-        .confirmationDialog("Delete Memory?", isPresented: $deleting, titleVisibility: .visible) {
-            Button("Delete Memory", role: .destructive) { deleteMemory() }
-        } message: { Text("The photos in this memory are kept.") }
-        .alert("Memory", isPresented: Binding(get: { memory != nil && error != nil }, set: { if !$0 { error = nil } })) {
-            Button("OK") { error = nil }
+        .confirmationDialog(tr("Delete Memory?", comment: "On the Memories page or a memory's window, Immich's memories (photos from this day in years before): the question before deleting a memory."), isPresented: $deleting, titleVisibility: .visible) {
+            Button(tr("Delete Memory", comment: "On the Memories page or a memory's window, Immich's memories (photos from this day in years before): the button that deletes the memory, in the question before; also a toolbar button."), role: .destructive) { deleteMemory() }
+        } message: { Text(tr("The photos in this memory are kept.", comment: "On the Memories page or a memory's window, Immich's memories (photos from this day in years before): under the question before deleting a memory.")) }
+        .alert(tr("Memory", context: "title", comment: "In a memory's window: the title of a message when something failed."), isPresented: Binding(get: { memory != nil && error != nil }, set: { if !$0 { error = nil } })) {
+            Button(tr("OK", comment: "A button that closes a message once it is read.")) { error = nil }
         } message: { Text(error ?? "") }
     }
 
@@ -60,13 +60,13 @@ struct MemoryDetailView: View {
             HStack(spacing: 4) {
                 let kept = memory.isSaved == true
                 Button { setKept(!kept) } label: {
-                    Label(kept ? "Kept" : "Not Kept", systemImage: kept ? "bookmark.fill" : "bookmark")
+                    Label(kept ? tr("Kept", comment: "On the Memories page or a memory's window, Immich's memories (photos from this day in years before): the memory is kept, so Immich does not remove it.") : tr("Not Kept", comment: "On the Memories page or a memory's window, Immich's memories (photos from this day in years before): the memory is not kept, so Immich removes it after 30 days."), systemImage: kept ? "bookmark.fill" : "bookmark")
                 }
-                .help(kept ? "Kept: Immich won't remove it. Click to let it go."
-                           : "Immich removes a memory after 30 days unless it is kept. Click to keep it.")
+                .help(kept ? tr("Kept: Immich won't remove it. Click to let it go.", comment: "On the Memories page or a memory's window, Immich's memories (photos from this day in years before): the tooltip of the Kept button.")
+                           : tr("Immich removes a memory after 30 days unless it is kept. Click to keep it.", comment: "On the Memories page or a memory's window, Immich's memories (photos from this day in years before): the tooltip of the Not Kept button."))
                 Divider().frame(height: 18).padding(.horizontal, 8)
-                Button { deleting = true } label: { Label("Delete Memory", systemImage: "trash") }
-                    .help("Delete Memory…")
+                Button { deleting = true } label: { Label(tr("Delete Memory", comment: "On the Memories page or a memory's window, Immich's memories (photos from this day in years before): the button that deletes the memory, in the question before; also a toolbar button."), systemImage: "trash") }
+                    .help(tr("Delete Memory…", comment: "On the Memories page or a memory's window, Immich's memories (photos from this day in years before): a menu item that deletes the memory, after asking."))
             }
             .buttonStyle(.headerStatus)
             .padding(.leading, -8)
@@ -78,7 +78,7 @@ struct MemoryDetailView: View {
 
     /// The day it recalls, read in UTC as Immich keeps it, and how many.
     private func dayLine(_ memory: ExploreMemory) -> String {
-        let count = memory.assets.count == 1 ? String(localized: "1 photo") : String(localized: "\(memory.assets.count) photos")
+        let count = tr(one: "{count} photo", other: "{count} photos", count: memory.assets.count, comment: "Under a memory or in its window: how many photos it holds.")
         guard let day = memory.memoryAt.flatMap(ImmichDate.parse) else { return count }
         var style = Date.FormatStyle(date: .long, time: .omitted)
         style.timeZone = TimeZone(identifier: "UTC") ?? .gmt

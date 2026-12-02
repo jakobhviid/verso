@@ -144,18 +144,18 @@ struct TVSuggestionsView: View {
     private var landing: some View {
         // The quick filters, first and without a heading.
         chips {
-            SearchChip(Text(tr("Favorites", comment: "A quick filter on Search's start page that finds the photos marked as favorites.")),
+            SearchChip(Text(tr("Favorites", context: "filter", comment: "A quick filter on Search's start page that finds the photos marked as favorites.")),
                        systemImage: "heart") { run(with { $0.favorites = true }) }
-            SearchChip(Text(tr("Photos", comment: "A quick filter on Search's start page that finds the photos, without the videos.")),
+            SearchChip(Text(tr("Photos", context: "filter", comment: "A quick filter on Search's start page that finds the photos, without the videos.")),
                        systemImage: "photo") { run(with { $0.mediaType = "IMAGE" }) }
             SearchChip(Text(tr("Videos", comment: "A quick filter on Search's start page that finds the videos.")),
                        systemImage: "video") { run(with { $0.mediaType = "VIDEO" }) }
         }
         if !suggestions.people.isEmpty {
-            section(tr("People", comment: "People the page or group: the people Immich recognised in the photos, as a tab, title or settings group.")) { chips { ForEach(suggestions.people.prefix(12)) { personChip($0) } } }
+            section(tr("People", context: "page", comment: "People the page or group: the people Immich recognised in the photos, as a tab, title or settings group.")) { chips { ForEach(suggestions.people.prefix(12)) { personChip($0) } } }
         }
         if !suggestions.places.isEmpty {
-            section(tr("Places", comment: "Places the page or group: the photos by where they were taken, as a tab, title or settings group.")) { chips { ForEach(suggestions.places.prefix(12), id: \.self) { placeChip($0) } } }
+            section(tr("Places", context: "page", comment: "Places the page or group: the photos by where they were taken, as a tab, title or settings group.")) { chips { ForEach(suggestions.places.prefix(12), id: \.self) { placeChip($0) } } }
         }
         if !history.entries.isEmpty {
             section(tr("Recent Searches", comment: "The heading over the searches made before, on the Apple TV's Search.")) { recentRows(Array(history.entries.prefix(6))) }
@@ -176,11 +176,11 @@ struct TVSuggestionsView: View {
         .buttonStyle(.glass)
         let people = foundPeople
         if !people.isEmpty {
-            section(tr("People", comment: "People the page or group: the people Immich recognised in the photos, as a tab, title or settings group.")) { chips { ForEach(people.prefix(12)) { personChip($0) } } }
+            section(tr("People", context: "page", comment: "People the page or group: the people Immich recognised in the photos, as a tab, title or settings group.")) { chips { ForEach(people.prefix(12)) { personChip($0) } } }
         }
         let places = suggestions.places.filter { $0.localizedCaseInsensitiveContains(typed) }
         if !places.isEmpty {
-            section(tr("Places", comment: "Places the page or group: the photos by where they were taken, as a tab, title or settings group.")) { chips { ForEach(places.prefix(12), id: \.self) { placeChip($0) } } }
+            section(tr("Places", context: "page", comment: "Places the page or group: the photos by where they were taken, as a tab, title or settings group.")) { chips { ForEach(places.prefix(12), id: \.self) { placeChip($0) } } }
         }
         let recent = history.entries.filter { entry in
             ([entry.text] + entry.chips).contains { $0.localizedCaseInsensitiveContains(typed) }

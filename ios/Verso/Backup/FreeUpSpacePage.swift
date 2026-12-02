@@ -166,7 +166,7 @@ struct FreeUpKeepPage: View {
         let settings = center.settings
         List {
             Section {
-                Toggle(tr("Favorites", comment: "A switch in Always Keep: the photos marked as favorites in Photos stay on the device whatever their age."), isOn: Binding(get: { settings.keepFavorites }, set: { center.setKeepFavorites($0) }))
+                Toggle(tr("Favorites", context: "noun", comment: "A switch in Always Keep: the photos marked as favorites in Photos stay on the device whatever their age."), isOn: Binding(get: { settings.keepFavorites }, set: { center.setKeepFavorites($0) }))
                 Toggle(tr("Hidden", comment: "The photos hidden in Photos, as one of what Free Up Space keeps or as the group of them in its review."), isOn: Binding(get: { settings.keepHidden || !settings.hiddenPhotos },
                                                set: { center.setKeepHidden($0) }))
                     .disabled(!settings.hiddenPhotos)
@@ -189,7 +189,7 @@ struct FreeUpKeepPage: View {
                     }
                 }
             } header: {
-                Text(tr("Albums", comment: "The header over this device's albums in Always Keep, each of which can be ticked to keep its photos."))
+                Text(tr("Albums", context: "noun", comment: "The header over this device's albums in Always Keep, each of which can be ticked to keep its photos."))
             } footer: {
                 Text(tr("Photos in the albums you tick stay, whatever their age.",
                         comment: "The footer under the list of this device's albums in Always Keep."))
@@ -749,7 +749,7 @@ enum FreeUpKeep {
     static func summary(_ settings: BackupSettings) -> String {
         var parts: [String] = []
         if settings.keepFavorites {
-            parts.append(tr("Favorites", comment: "One of what Always Keep keeps, beside its row: the photos marked as favorites in Photos."))
+            parts.append(tr("Favorites", context: "noun", comment: "One of what Always Keep keeps, beside its row: the photos marked as favorites in Photos."))
         }
         if keepsHidden(settings) { parts.append(tr("Hidden", comment: "The photos hidden in Photos, as one of what Free Up Space keeps or as the group of them in its review.")) }
         let albums = settings.keepAlbums.count
@@ -841,7 +841,7 @@ struct FreeUpCard: View {
         .glassEffect(.regular, in: .rect(cornerRadius: 26))
         .padding(.horizontal, 16)
         .padding(.bottom, 8)
-        .accessibilityIdentifier(kind == .ready ? "Free Up Card" : "Short of Space Card")
+        .accessibilityIdentifier(kind == .ready ? "Free Up Card" : "Short of Space Card")  // Untranslated: identifiers
     }
 
     private func title(_ snapshot: BackupSnapshot) -> String {

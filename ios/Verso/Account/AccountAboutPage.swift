@@ -72,7 +72,7 @@ struct AccountAboutPage: View {
     /// The non-affiliation notice the app's Info.plist carries, which SPEC.md words.
     private static var notice: String {
         Bundle.main.object(forInfoDictionaryKey: "NSHumanReadableCopyright") as? String
-            ?? "Verso is an independent, unofficial project. It is not affiliated with, endorsed by, or sponsored by the Immich project or FUTO. “Immich” is used only to describe the server this software works with, and remains the mark of its owner."
+            ?? "Verso is an independent, unofficial project. It is not affiliated with, endorsed by, or sponsored by the Immich project or FUTO. “Immich” is used only to describe the server this software works with, and remains the mark of its owner."  // Untranslated: a fallback; the Info.plist's notice, translated, shows
     }
 
 }

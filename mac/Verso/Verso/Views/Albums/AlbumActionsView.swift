@@ -9,24 +9,24 @@ struct AlbumSelectionMenu: View {
 
     var body: some View {
         // A chooser with a search field rather than a submenu of every album, which grows too long to use.
-        Button("Add to Album…") { session.albumActions.chooseAlbum(ids: ids, model: model) }
+        Button(tr("Add to Album…", comment: "The menu item that opens a chooser with a search field to add the selected photos to one of the albums on the server.")) { session.albumActions.chooseAlbum(ids: ids, model: model) }
             .disabled(ids.isEmpty || model?.source == .trash)
-        Button("New Album with Selection…") { session.albumActions.newAlbum(ids: ids, model: model) }
+        Button(tr("New Album with Selection…", comment: "A menu item or button that opens a sheet to name a new album that will hold the selected photos.")) { session.albumActions.newAlbum(ids: ids, model: model) }
             .disabled(ids.isEmpty || model?.source == .trash)
         if model?.source.linkID != nil {
-            Button("Remove from Link") { Task { await model?.removeFromLink(ids) } }
+            Button(tr("Remove from Link", comment: "The menu item that takes the selected photos out of the shared link whose page is shown (Immich's Shared Links), without deleting them.")) { Task { await model?.removeFromLink(ids) } }
                 .disabled(ids.isEmpty)
         }
         if model?.source.memoryID != nil {
-            Button("Remove from Memory") { Task { await model?.removeFromMemory(ids) } }
+            Button(tr("Remove from Memory", comment: "The menu item that takes the selected photos out of the memory whose page is shown (Immich's Memories), without deleting them.")) { Task { await model?.removeFromMemory(ids) } }
                 .disabled(ids.isEmpty)
         }
         if let id = model?.source.albumID {
-            Button("Remove from Album") {
+            Button(tr("Remove from Album", comment: "The menu item that takes the selected photos out of the album whose page is shown, without deleting them.")) {
                 session.albumActions.perform(session: session, albumID: id) { try await model?.removeFromAlbum(ids) }
             }
             .disabled(ids.isEmpty || session.albumActions.details[id]?.canEdit(session.user?.id) != true)
-            let cover = Button("Use as Album Cover") {
+            let cover = Button(tr("Use as Album Cover", comment: "The menu item that makes the one selected photo the album's cover, the picture its card shows.")) {
                 guard let assetID = ids.first else { return }
                 session.albumActions.perform(session: session, albumID: id, reloadTimeline: false) {
                     _ = try await session.client.updateAlbum(id, AlbumUpdate(albumThumbnailAssetId: assetID))
@@ -38,7 +38,7 @@ struct AlbumSelectionMenu: View {
         if let path = model?.source.folderPath {
             // A folder's page holds the photos directly in it: one of them becomes its cards' first photo, kept on the
             // person's devices (FolderCovers).
-            Button("Use as Folder Cover") {
+            Button(tr("Use as Folder Cover", comment: "The menu item that makes the one selected photo the cover of the folder whose page is shown, the picture its card shows.")) {
                 guard let assetID = ids.first else { return }
                 session.services.folderCovers.choose(assetID, for: path)
             }
@@ -55,14 +55,14 @@ struct AlbumPresentation: ViewModifier {
         content
             .sheet(item: $actions.choosing) { choice in AlbumChooser(choice: choice) }
             .sheet(isPresented: $actions.creating) {
-                AlbumNameSheet(title: "New Album", name: "", description: "") { name, description in
+                AlbumNameSheet(title: tr("New Album", comment: "The title of the sheet that names a new album, and the name of the toolbar button that opens it."), name: "", description: "") { name, description in
                     let album = try await session.client.createAlbum(name: name, description: description, assetIDs: actions.initialAssetIDs)
                     await session.reloadAlbums()
                     actions.didCreate(album.id)
                 }
             }
-            .alert("Album Error", isPresented: Binding(get: { actions.error != nil }, set: { if !$0 { actions.error = nil } })) {
-                Button("OK") { actions.error = nil }
+            .alert(tr("Album Error", comment: "The title of the message shown when a change to an album failed on the server; the message under it says why."), isPresented: Binding(get: { actions.error != nil }, set: { if !$0 { actions.error = nil } })) {
+                Button(tr("OK", comment: "A button that closes a message once it is read.")) { actions.error = nil }
             } message: { Text(actions.error ?? "") }
     }
 }
@@ -79,16 +79,16 @@ struct AlbumNameSheet: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
             Text(title).font(.title2.bold())
-            TextField("Album Name", text: $name)
+            TextField(tr("Album Name", comment: "The placeholder of the field in which an album's name is typed, in the sheet that creates or edits an album."), text: $name)
             if description != nil {
-                TextField("Description", text: Binding(get: { description ?? "" }, set: { description = $0 }), axis: .vertical)
+                TextField(tr("Description", comment: "The placeholder of the field in which an album's description is typed, in the sheet that edits an album."), text: Binding(get: { description ?? "" }, set: { description = $0 }), axis: .vertical)
                     .lineLimit(3...6)
             }
             if let error { Text(error).foregroundStyle(.red).textSelection(.enabled) }
             HStack {
                 Spacer()
-                Button("Cancel") { dismiss() }.keyboardShortcut(.cancelAction).disabled(busy)
-                Button("Save") {
+                Button(tr("Cancel", comment: "A button that closes a dialog or sheet without doing anything.")) { dismiss() }.keyboardShortcut(.cancelAction).disabled(busy)
+                Button(tr("Save", comment: "A button that saves the changes made in a sheet or form.")) {
                     busy = true
                     Task {
                         do { try await save(name.trimmingCharacters(in: .whitespacesAndNewlines), description); dismiss() }

@@ -51,7 +51,7 @@ struct TVFilterMenu: View {
 
     var body: some View {
         Menu {
-            Toggle(tr("Favorites", comment: "An item of the Apple TV's Filter menu that, ticked, shows only the photos marked as favorites."),
+            Toggle(tr("Favorites", context: "filter", comment: "An item of the Apple TV's Filter menu that, ticked, shows only the photos marked as favorites."),
                    systemImage: "heart", isOn: $filter.favorites)
             if offersVideos {
                 Toggle(tr("Videos", comment: "An item of the Apple TV's Filter menu that, ticked, shows only the videos."),

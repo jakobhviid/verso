@@ -22,9 +22,9 @@ enum TabBarChoice: String, CaseIterable, Identifiable, Hashable {
 
     var title: String {
         switch self {
-        case .albums: tr("Albums",
+        case .albums: tr("Albums", context: "page",
                 comment: "Albums the page or group: the library's albums, as a tab, title or settings group.")
-        case .people: tr("People",
+        case .people: tr("People", context: "page",
                 comment: "People the page or group: the people Immich recognised in the photos, as a tab, title or settings group.")
         case .places: tr("Map",
                 comment: "The Map page: the photos on a map by where they were taken, as a tab, title or list item.")

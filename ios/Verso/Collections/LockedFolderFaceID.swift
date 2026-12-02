@@ -19,7 +19,7 @@ import SwiftUI
 enum LockedFolderFaceID {
     /// Account ▸ Locked Folder ▸ Unlock with Face ID; on unless turned off.
     static let enabledKey = "lockedFolder.faceID"
-    nonisolated private static let service = (Bundle.main.bundleIdentifier ?? "Verso") + ".locked-folder"
+    nonisolated private static let service = (Bundle.main.bundleIdentifier ?? "Verso") + ".locked-folder"  // Untranslated: a Keychain service
     /// The note beside each kept PIN: that it is kept, and the faces enrolled then.
     nonisolated private static let noteService = service + ".note"
 
@@ -35,9 +35,9 @@ enum LockedFolderFaceID {
         let context = LAContext()
         _ = context.canEvaluatePolicy(.deviceOwnerAuthenticationWithBiometrics, error: nil)
         switch context.biometryType {
-        case .faceID: return "Face ID"
-        case .touchID: return "Touch ID"
-        case .opticID: return "Optic ID"
+        case .faceID: return "Face ID"  // Untranslated: Apple's names
+        case .touchID: return "Touch ID"  // Untranslated: Apple's names
+        case .opticID: return "Optic ID"  // Untranslated: Apple's names
         default: return nil
         }
     }

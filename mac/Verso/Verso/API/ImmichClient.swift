@@ -26,15 +26,15 @@ enum ImmichError: LocalizedError {
     var errorDescription: String? {
         switch self {
         case .invalidServerURL:
-            String(localized: "That doesn't look like a valid server address.")
+            tr("That doesn't look like a valid server address.", comment: "An error shown at sign-in when what was typed as the Immich server's address cannot be an address.")
         case .serverUnreachable(let detail?):
-            String(localized: "Couldn't reach an Immich server at that address. \(detail)")
+            tr("Couldn't reach an Immich server at that address. {detail}", ["detail": detail], comment: "An error shown at sign-in when no Immich server answered at the address typed. {detail} is one or two more sentences on why, or what to type instead.")
         case .serverUnreachable(nil):
-            String(localized: "Couldn't reach an Immich server at that address.")
+            tr("Couldn't reach an Immich server at that address.", comment: "An error shown at sign-in when no Immich server answered at the address typed.")
         case .unauthorized(let message):
-            message ?? String(localized: "Your session has expired or the credentials are wrong.")
+            message ?? tr("Your session has expired or the credentials are wrong.", comment: "An error shown when the Immich server refuses the sign-in: the session ended, or the email, password or API key is wrong.")
         case .http(let code, let message):
-            message ?? String(localized: "The server returned an error (\(code)).")
+            message ?? tr("The server returned an error ({code}).", ["code": code], comment: "An error shown when the Immich server answered a request with an error and gave no message of its own. {code} is the HTTP status code, such as 500.")
         }
     }
 }
@@ -448,14 +448,14 @@ extension ImmichClient {
             guard let base = URL(string: candidate), let host = base.host() else { continue }
             if !typedScheme, base.scheme == "http" {
                 if certificateFailed {
-                    lastError = ImmichError.serverUnreachable(String(localized: "The server's certificate isn't trusted. To connect without encryption anyway, type the address with http://."))
+                    lastError = ImmichError.serverUnreachable(tr("The server's certificate isn't trusted. To connect without encryption anyway, type the address with http://.", comment: "Shown at sign-in after an error, when the server's certificate (for an encrypted connection) is not trusted. http:// is typed as it is, not translated."))
                     break
                 }
                 guard ServerAddress.isLocalNetwork(host) else {
                     // The https attempt's own word, if it had one, then the way to try without encryption.
                     var reason: String?
                     if case ImmichError.serverUnreachable(let detail) = lastError { reason = detail }
-                    let hint = String(localized: "To connect to a server on the internet without encryption, type the address with http://.")
+                    let hint = tr("To connect to a server on the internet without encryption, type the address with http://.", comment: "Shown at sign-in after an error, when an encrypted connection to a server outside the local network failed. http:// is typed as it is, not translated.")
                     lastError = ImmichError.serverUnreachable(reason.map { "\($0) \(hint)" } ?? hint)
                     break
                 }
@@ -467,7 +467,7 @@ extension ImmichClient {
                 if (try? JSONDecoder().decode(Pong.self, from: data))?.res == "pong" {
                     return ImmichClient(serverURL: base, apiURL: api, credential: nil)
                 }
-                lastError = ImmichError.serverUnreachable(String(localized: "The server answered, but it isn't Immich."))
+                lastError = ImmichError.serverUnreachable(tr("The server answered, but it isn't Immich.", comment: "Shown at sign-in after an error, when a web server answered at the address typed but it is not an Immich server."))
             } catch {
                 if let refused = ServerTrust.refused(in: error) { throw refused }
                 certificateFailed = certificateFailed || ServerAddress.isCertificateError(error)

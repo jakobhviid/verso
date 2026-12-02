@@ -135,7 +135,7 @@ private struct AccountAdminSectionPage: View {
         List {
             if let statistics = model.overview["Statistics"] {
                 Section(tr("Library", comment: "A group's title on Administration's Server page, over how many photos and videos the whole Immich server holds.")) {
-                    LabeledContent(tr("Photos", comment: "A row on Administration's Server page, beside how many photos the server holds."),
+                    LabeledContent(tr("Photos", context: "noun", comment: "A row on Administration's Server page, beside how many photos the server holds."),
                                    value: count(statistics["photos"]))
                     LabeledContent(tr("Videos", comment: "A row on Administration's Server page, beside how many videos the server holds."),
                                    value: count(statistics["videos"]))

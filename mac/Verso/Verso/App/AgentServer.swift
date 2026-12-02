@@ -71,7 +71,7 @@ final class AgentServer {
         failure = nil
         let path = Self.socketPath
         unlink(path)
-        guard var address = AgentSocket.address(path) else { failure = String(localized: "The socket's path is too long."); return }
+        guard var address = AgentSocket.address(path) else { failure = tr("The socket's path is too long.", comment: "In Settings, AI, when Verso cannot start its server for AI agents because the path of its socket file is too long."); return }
         let socket = Darwin.socket(AF_UNIX, SOCK_STREAM, 0)
         guard socket >= 0 else { failure = String(cString: strerror(errno)); return }
         let bound = withUnsafePointer(to: &address) {

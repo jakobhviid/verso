@@ -64,7 +64,7 @@ struct PeopleView: View {
             contentKey: shown,
             refresh: { if query.isEmpty { await reload() } else { await search() } })
         .cardPageWidth($pageWidth, regular: horizontalSizeClass == .regular)
-        .cardPageTitle(tr("People", comment: "People the page or group: the people Immich recognised in the photos, as a tab, title or settings group."))
+        .cardPageTitle(tr("People", context: "page", comment: "People the page or group: the people Immich recognised in the photos, as a tab, title or settings group."))
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) { viewOptions }
             AccountToolbarItems(session: session, chrome: accountChrome, shown: accountInTopBar)

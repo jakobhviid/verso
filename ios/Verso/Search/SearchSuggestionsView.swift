@@ -107,7 +107,7 @@ struct SearchSuggestionsView: View {
                        systemImage: "video") { run(with { $0.mediaType = "VIDEO" }) }
         }
         if !suggestions.people.isEmpty {
-            section(tr("People",
+            section(tr("People", context: "page",
                        comment: "People the page or group: the people Immich recognised in the photos, as a tab, title or settings group.")) {
                 ScrollView(.horizontal) {
                     GlassEffectContainer(spacing: 8) {
@@ -121,7 +121,7 @@ struct SearchSuggestionsView: View {
             }
         }
         if !suggestions.places.isEmpty {
-            section(tr("Places",
+            section(tr("Places", context: "page",
                        comment: "Places the page or group: the photos by where they were taken, as a tab, title or settings group.")) {
                 chips { ForEach(suggestions.places.prefix(12), id: \.self) { placeChip($0) } }
             }
@@ -169,14 +169,14 @@ struct SearchSuggestionsView: View {
         }
         let people = foundPeople
         if !people.isEmpty {
-            section(tr("People",
+            section(tr("People", context: "page",
                        comment: "People the page or group: the people Immich recognised in the photos, as a tab, title or settings group.")) {
                 chips { ForEach(people.prefix(12)) { personChip($0) } }
             }
         }
         let places = suggestions.places.filter { $0.localizedCaseInsensitiveContains(typed) }
         if !places.isEmpty {
-            section(tr("Places",
+            section(tr("Places", context: "page",
                        comment: "Places the page or group: the photos by where they were taken, as a tab, title or settings group.")) {
                 chips { ForEach(places.prefix(12), id: \.self) { placeChip($0) } }
             }

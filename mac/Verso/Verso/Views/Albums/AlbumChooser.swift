@@ -20,7 +20,8 @@ struct AlbumChooser: View {
     }
 
     private var title: String {
-        choice.ids.count == 1 ? String(localized: "Add 1 Photo to an Album") : String(localized: "Add \(choice.ids.count) Photos to an Album")
+        tr(one: "Add {count} Photo to an Album", other: "Add {count} Photos to an Album", count: choice.ids.count,
+           comment: "The title of the sheet that chooses an album to add the selected photos to; {count} is how many are selected.")
     }
 
     var body: some View {
@@ -29,7 +30,7 @@ struct AlbumChooser: View {
             Text(title).font(.headline).padding(.top, 16).padding(.bottom, 10)
             HStack(spacing: 6) {
                 Image(systemName: "magnifyingglass").foregroundStyle(.secondary)
-                TextField("Search Albums", text: $query)
+                TextField(tr("Search Albums", comment: "The placeholder of the search field that narrows the list of albums by name, in the sheet that adds photos to an album."), text: $query)
                     .textFieldStyle(.plain)
                     .focused($searching)
                     .onSubmit { if let marked { add(to: marked) } }
@@ -48,7 +49,9 @@ struct AlbumChooser: View {
                     }
                     .padding(8)
                     if albums.isEmpty {
-                        Text(query.isEmpty ? "No albums to add to." : "No album named “\(query)”.")
+                        Text(query.isEmpty
+                             ? tr("No albums to add to.", comment: "Shown in the sheet that adds photos to an album when there is no album the person may add to.")
+                             : tr("No album named “{query}”.", ["query": query], comment: "Shown in the sheet that adds photos to an album when no album's name matches the search; {query} is what was typed."))
                             .foregroundStyle(.secondary).padding(30)
                     }
                 }
@@ -59,10 +62,10 @@ struct AlbumChooser: View {
             .frame(minHeight: 320)
             Divider()
             HStack {
-                Button("New Album with Selection…") { newAlbum() }
+                Button(tr("New Album with Selection…", comment: "A menu item or button that opens a sheet to name a new album that will hold the selected photos.")) { newAlbum() }
                 Spacer()
-                Button("Cancel") { dismiss() }.keyboardShortcut(.cancelAction)
-                Button("Add") { if let marked { add(to: marked) } }
+                Button(tr("Cancel", comment: "A button that closes a dialog or sheet without doing anything.")) { dismiss() }.keyboardShortcut(.cancelAction)
+                Button(tr("Add", comment: "A button that adds what was typed or chosen.")) { if let marked { add(to: marked) } }
                     .keyboardShortcut(.defaultAction)
                     .disabled(marked == nil)
             }
@@ -85,7 +88,8 @@ struct AlbumChooser: View {
                 .clipShape(.rect(cornerRadius: 6))
             VStack(alignment: .leading, spacing: 1) {
                 Text(album.albumName).lineLimit(1)
-                Text(album.assetCount == 1 ? String(localized: "1 item") : String(localized: "\(album.assetCount) items"))
+                Text(tr(one: "{count} item", other: "{count} items", count: album.assetCount,
+                        comment: "How many photos and videos an album holds, on its card or in a list of albums."))
                     .font(.caption)
                     .foregroundStyle(isMarked ? AnyShapeStyle(.white.opacity(0.85)) : AnyShapeStyle(.secondary))
             }

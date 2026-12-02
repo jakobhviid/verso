@@ -4,12 +4,12 @@ import SwiftUI
 struct WidgetPhotoScene: Scene {
     let app: AppModel
     var body: some Scene {
-        WindowGroup("Photo", id: "widget-photo", for: String.self) { $id in
+        WindowGroup(tr("Photo", comment: "The title of the window that opens a photo clicked in a desktop widget, until its date is known."), id: "widget-photo", for: String.self) { $id in
             if let services = app.services, let id {
                 WidgetPhotoWindow(services: services, id: id).id(ObjectIdentifier(services))
             } else {
-                ContentUnavailableView("Sign In to View This Photo", systemImage: "photo",
-                                       description: Text("Sign in from the main library window to continue."))
+                ContentUnavailableView(tr("Sign In to View This Photo", comment: "In the window that opens a photo clicked in a desktop widget, while Verso is signed out."), systemImage: "photo",
+                                       description: Text(tr("Sign in from the main library window to continue.", comment: "Under Sign In to View This Photo, in the window that opens a photo clicked in a desktop widget.")))
             }
         }
         .defaultSize(width: 1100, height: 760)
@@ -30,17 +30,17 @@ private struct WidgetPhotoWindow: View {
             if let image {
                 Image(decorative: image, scale: 1).resizable().scaledToFit()
             } else if locked {
-                ContentUnavailableView("Photo in the Locked Folder", systemImage: "lock.fill",
-                                       description: Text("Open it from the Locked Folder in Verso."))
+                ContentUnavailableView(tr("Photo in the Locked Folder", comment: "In the window that opens a photo clicked in a desktop widget, when the photo is in Immich's Locked Folder."), systemImage: "lock.fill",
+                                       description: Text(tr("Open it from the Locked Folder in Verso.", comment: "Under Photo in the Locked Folder, in the window that opens a photo clicked in a desktop widget.")))
             } else if failed {
-                ContentUnavailableView("Photo Unavailable", systemImage: "photo",
-                                       description: Text("It may have been deleted, or it belongs to another account."))
+                ContentUnavailableView(tr("Photo Unavailable", comment: "In the window that opens a photo clicked in a desktop widget, when the photo cannot be found."), systemImage: "photo",
+                                       description: Text(tr("It may have been deleted, or it belongs to another account.", comment: "Under Photo Unavailable, in the window that opens a photo clicked in a desktop widget.")))
             } else {
                 ProgressView()
             }
         }
         .frame(minWidth: 480, minHeight: 320)
-        .navigationTitle(asset.flatMap { ImmichDate.parse($0.localDateTime) }.map { Text(ImmichDate.day($0)) } ?? Text("Photo"))
+        .navigationTitle(asset.flatMap { ImmichDate.parse($0.localDateTime) }.map { Text(ImmichDate.day($0)) } ?? Text(tr("Photo", comment: "The title of the window that opens a photo clicked in a desktop widget, until its date is known.")))
         .navigationSubtitle(asset?.originalFileName ?? "")
         .task(id: id) {
             let fetched: AssetResponse
@@ -68,9 +68,9 @@ struct WidgetChosenMenuItem: View {
     var body: some View {
         let updater = WidgetFeedUpdater.shared
         if updater.isChosen(ids) {
-            Button("Remove from Widget") { updater.setChosen(ids, false) }
+            Button(tr("Remove from Widget", comment: "A menu item that takes the selected photos out of the Chosen Photos widget.")) { updater.setChosen(ids, false) }
         } else {
-            Button("Show in Widget") { updater.setChosen(ids, true) }
+            Button(tr("Show in Widget", comment: "A menu item that adds the selected photos to the Chosen Photos widget on the desktop.")) { updater.setChosen(ids, true) }
                 .disabled(ids.isEmpty)
         }
     }

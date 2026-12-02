@@ -40,35 +40,35 @@ struct CertificateQuestion: Identifiable, Equatable, Sendable {
         changed = refused.trustedUntilNow != nil
         host = refused.host
         if changed {
-            heading = String(localized: "The Server's Certificate Changed")
+            heading = tr("The Server's Certificate Changed", comment: "The title of the question Verso asks when an Immich server's certificate is not one the device trusts, when the server presents another certificate than the one trusted for it before.")
         } else {
-            heading = String(localized: "Trust This Server's Certificate?")
+            heading = tr("Trust This Server's Certificate?", comment: "The title of the question Verso asks when an Immich server's certificate is not one the device trusts, the first time.")
         }
         let device = Self.thisDevice
         var sentences = [changed
-            ? String(localized: "\(host) presented another certificate than the one you trusted for it. If its certificate was renewed or replaced, that is expected; if not, someone between Verso and the server may be pretending to be it. Verso sends nothing to it until you decide.")
-            : String(localized: "The certificate \(host) presented is not one this \(device) trusts. A server at home often has a certificate of its own, but anyone between Verso and the server could also be pretending to be it.")]
+            ? tr("{server} presented another certificate than the one you trusted for it. If its certificate was renewed or replaced, that is expected; if not, someone between Verso and the server may be pretending to be it. Verso sends nothing to it until you decide.", ["server": host], comment: "In the question Verso asks when an Immich server's certificate is not one the device trusts, when the certificate changed. {server} is the server's address, as photos.example.org.")
+            : tr("The certificate {server} presented is not one this {device} trusts. A server at home often has a certificate of its own, but anyone between Verso and the server could also be pretending to be it.", ["server": host, "device": device], comment: "In the question Verso asks when an Immich server's certificate is not one the device trusts, the first time. {server} is the server's address, as photos.example.org; {device} is Mac, iPhone, iPad or Apple TV.")]
         if let until = said.validUntil, until < now {
-            sentences.append(String(localized: "It expired on \(Self.day(until))."))
+            sentences.append(tr("It expired on {date}.", ["date": Self.day(until)], comment: "In the question Verso asks when an Immich server's certificate is not one the device trusts: the certificate is out of date. {date} is a day, as the device writes dates."))
         } else if let from = said.validFrom, from > now {
-            sentences.append(String(localized: "It is not valid before \(Self.day(from))."))
+            sentences.append(tr("It is not valid before {date}.", ["date": Self.day(from)], comment: "In the question Verso asks when an Immich server's certificate is not one the device trusts: the certificate is not valid yet. {date} is a day, as the device writes dates."))
         } else if refused.otherName {
-            sentences.append(String(localized: "It was not made for \(host)."))
+            sentences.append(tr("It was not made for {server}.", ["server": host], comment: "In the question Verso asks when an Immich server's certificate is not one the device trusts: the certificate names another server. {server} is the server's address."))
         }
-        sentences.append(String(localized: "Trust it only if this fingerprint is your server's: on the server, “openssl x509 -noout -fingerprint -sha256 -in” with its certificate file shows it."))
+        sentences.append(tr("Trust it only if this fingerprint is your server's: on the server, “openssl x509 -noout -fingerprint -sha256 -in” with its certificate file shows it.", comment: "The last sentence of the question Verso asks when an Immich server's certificate is not one the device trusts. Keep the command in quotes as it is."))
         body = sentences.joined(separator: " ")
-        let unknown = String(localized: "Not stated")
+        let unknown = tr("Not stated", comment: "In the details of the question Verso asks when an Immich server's certificate is not one the device trusts: shown where the certificate does not say a value.")
         let stated = { (text: String) in text.trimmingCharacters(in: .whitespaces).isEmpty ? unknown : text }
         var details = [
-            Detail(title: String(localized: "Fingerprint (SHA-256)"), value: Self.lines(sha256), fingerprint: true),
-            Detail(title: String(localized: "Issued To"), value: stated(said.subject), fingerprint: false),
-            Detail(title: String(localized: "Issued By"),
-                   value: said.selfSigned ? String(localized: "Itself (self-signed)") : stated(said.issuer), fingerprint: false),
-            Detail(title: String(localized: "Valid From"), value: said.validFrom.map(Self.day) ?? unknown, fingerprint: false),
-            Detail(title: String(localized: "Valid Until"), value: said.validUntil.map(Self.day) ?? unknown, fingerprint: false),
+            Detail(title: tr("Fingerprint (SHA-256)", comment: "In the details of the question Verso asks when an Immich server's certificate is not one the device trusts: the label of the certificate's fingerprint."), value: Self.lines(sha256), fingerprint: true),
+            Detail(title: tr("Issued To", comment: "In the details of the question Verso asks when an Immich server's certificate is not one the device trusts: the label of whom the certificate was made for."), value: stated(said.subject), fingerprint: false),
+            Detail(title: tr("Issued By", comment: "In the details of the question Verso asks when an Immich server's certificate is not one the device trusts: the label of who made the certificate."),
+                   value: said.selfSigned ? tr("Itself (self-signed)", comment: "In the details of the question Verso asks when an Immich server's certificate is not one the device trusts: the certificate was made by the server itself.") : stated(said.issuer), fingerprint: false),
+            Detail(title: tr("Valid From", comment: "In the details of the question Verso asks when an Immich server's certificate is not one the device trusts: the label of the day the certificate is valid from."), value: said.validFrom.map(Self.day) ?? unknown, fingerprint: false),
+            Detail(title: tr("Valid Until", comment: "In the details of the question Verso asks when an Immich server's certificate is not one the device trusts: the label of the day the certificate is valid until."), value: said.validUntil.map(Self.day) ?? unknown, fingerprint: false),
         ]
         if let trusted = refused.trustedUntilNow {
-            details.append(Detail(title: String(localized: "Trusted Until Now"), value: Self.lines(trusted), fingerprint: true))
+            details.append(Detail(title: tr("Trusted Until Now", comment: "In the details of the question Verso asks when an Immich server's certificate is not one the device trusts: the label of the fingerprint of the certificate trusted before it changed."), value: Self.lines(trusted), fingerprint: true))
         }
         self.details = details
     }

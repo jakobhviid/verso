@@ -96,7 +96,7 @@ extension ImmichClient {
         let result: [ExploreBulkResult]
         if let typed = try await Self.core?(apiURL, credential)?.exploreTagAssets(ids, tag: tag, remove: remove) { result = typed }
         else { result = try await send(remove ? "DELETE" : "PUT", "tags/\(tag)/assets", body: ExploreIDs(ids: ids)) }
-        if result.contains(where: { !$0.isAccepted(removing: remove) }) { throw ImmichError.http(400, String(localized: "Some items could not be updated. Refresh and try again.")) }
+        if result.contains(where: { !$0.isAccepted(removing: remove) }) { throw ImmichError.http(400, tr("Some items could not be updated. Refresh and try again.", comment: "An error when the server did not take a change to some of the chosen items.")) }
     }
     func exploreMemories(page: Int) async throws -> [ExploreMemory] {
         let day = String(Date().ISO8601Format().prefix(10))
@@ -125,14 +125,14 @@ extension ImmichClient {
         let result: [ExploreBulkResult]
         if let typed = try await Self.core?(apiURL, credential)?.exploreRemoveMemoryAsset(memory, asset: asset) { result = typed }
         else { result = try await send("DELETE", "memories/\(memory)/assets", body: ExploreIDs(ids: [asset])) }
-        guard result.allSatisfy(\.success) else { throw ImmichError.http(400, String(localized: "The photo could not be removed from this memory.")) }
+        guard result.allSatisfy(\.success) else { throw ImmichError.http(400, tr("The photo could not be removed from this memory.", comment: "An error when a photo could not be taken out of one of Immich's memories.")) }
     }
     func exploreAuth() async throws -> ExploreAuthStatus {
         if let typed = try await Self.core?(apiURL, credential)?.exploreAuth() { return typed }
         return try await get("auth/status")
     }
     func exploreUnlock(_ pin: String, setup: Bool) async throws {
-        guard exploreSupportsLockedFolder else { throw ImmichError.http(400, String(localized: "Locked Folder requires a session-token login.")) }
+        guard exploreSupportsLockedFolder else { throw ImmichError.http(400, tr("Locked Folder requires a session-token login.", comment: "An error when Immich's Locked Folder is opened while Verso is signed in with an API key, which cannot open it.")) }
         if try await Self.core?(apiURL, credential)?.exploreUnlock(pin, setup: setup) == true { return }
         struct Body: Encodable { let pinCode: String }
         if setup { try await send("POST", "auth/pin-code", body: Body(pinCode: pin)) }

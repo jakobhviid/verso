@@ -201,7 +201,8 @@ final class FileProviderExtension: NSObject, NSFileProviderReplicatedExtension, 
                     return
                 }
                 guard let url, isFile else {
-                    throw FileProviderExtension.refusal("Only photos, videos and folders of them can be added; links cannot.")
+                    throw FileProviderExtension.refusal(tr("Only photos, videos and folders of them can be added; links cannot.",
+                                                           comment: "Finder's message when something other than a file or a folder (a link, say) is copied into Verso Drive's Upload folder."))
                 }
                 let item = try await library.upload(folder: folder, name: name, path: url.path, modified: modified, cancel: cancel)
                 logger.notice("uploaded a file of \(item.size ?? 0) bytes")

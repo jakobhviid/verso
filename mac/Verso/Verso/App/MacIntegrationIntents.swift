@@ -11,10 +11,10 @@ final class MacIntegrationRouter {
 }
 
 struct SearchPhotosIntent: AppIntent {
-    static let title: LocalizedStringResource = "Search Photos"
-    static let description = IntentDescription("Search your signed-in Immich library in a new window.")
+    static let title = LocalizedStringResource("Search Photos", table: "Verso", comment: "The name of Verso's Shortcuts action that searches the library in a new window, in the Shortcuts app and Spotlight.")
+    static let description = IntentDescription(LocalizedStringResource("Search your signed-in Immich library in a new window.", table: "Verso", comment: "The description of Verso's Search Photos action in the Shortcuts app."))
     static let openAppWhenRun = true
-    @Parameter(title: "Search") var query: String
+    @Parameter(title: LocalizedStringResource("Search", table: "Verso", comment: "In the Shortcuts app: the label of the Search Photos action's field for the words to search for. A noun, the search text.")) var query: String
 
     @MainActor func perform() async throws -> some IntentResult {
         _ = try MacIntentAccount.require()
@@ -24,10 +24,10 @@ struct SearchPhotosIntent: AppIntent {
 }
 
 struct OpenAlbumIntent: AppIntent {
-    static let title: LocalizedStringResource = "Open Album"
-    static let description = IntentDescription("Open an Immich album by its exact name.")
+    static let title = LocalizedStringResource("Open Album", table: "Verso", comment: "The name of Verso's Shortcuts action that opens an album by its name, in the Shortcuts app and Spotlight.")
+    static let description = IntentDescription(LocalizedStringResource("Open an Immich album by its exact name.", table: "Verso", comment: "The description of Verso's Open Album action in the Shortcuts app."))
     static let openAppWhenRun = true
-    @Parameter(title: "Album Name") var name: String
+    @Parameter(title: LocalizedStringResource("Album Name", table: "Verso", comment: "In the Shortcuts app: the label of the Open Album action's field for the name of the album to open.")) var name: String
 
     @MainActor func perform() async throws -> some IntentResult {
         let account = try MacIntentAccount.require()
@@ -55,15 +55,21 @@ private enum MacIntentError: LocalizedError {
     case signIn, albumName
     var errorDescription: String? {
         switch self {
-        case .signIn: String(localized: "Sign in to Verso first.")
-        case .albumName: String(localized: "Choose a unique, existing album name.")
+        case .signIn: tr("Sign in to Verso first.", comment: "The error a Shortcuts action of Verso's gives while Verso is signed out.")
+        case .albumName: tr("Choose a unique, existing album name.", comment: "The error Verso's Open Album action gives in Shortcuts when no album, or more than one, has the name given.")
         }
     }
 }
 
 struct VersoShortcuts: AppShortcutsProvider {
     static var appShortcuts: [AppShortcut] {
-        AppShortcut(intent: SearchPhotosIntent(), phrases: ["Search photos in \(.applicationName)"], shortTitle: "Search Photos", systemImageName: "magnifyingglass")
-        AppShortcut(intent: OpenAlbumIntent(), phrases: ["Open album in \(.applicationName)"], shortTitle: "Open Album", systemImageName: "rectangle.stack")
+        // Translators: What a person says to Siri, or types in Spotlight, to search Verso's library. Keep
+        // ${applicationName}, which is the app's name, Verso.
+        AppShortcut(intent: SearchPhotosIntent(), phrases: ["Search photos in \(.applicationName)"],
+                    shortTitle: LocalizedStringResource("Search Photos", table: "Verso", comment: "The name of Verso's Shortcuts action that searches the library in a new window, in the Shortcuts app and Spotlight."), systemImageName: "magnifyingglass")
+        // Translators: What a person says to Siri, or types in Spotlight, to open an album in Verso. Keep
+        // ${applicationName}, which is the app's name, Verso.
+        AppShortcut(intent: OpenAlbumIntent(), phrases: ["Open album in \(.applicationName)"],
+                    shortTitle: LocalizedStringResource("Open Album", table: "Verso", comment: "The name of Verso's Shortcuts action that opens an album by its name, in the Shortcuts app and Spotlight."), systemImageName: "rectangle.stack")
     }
 }
