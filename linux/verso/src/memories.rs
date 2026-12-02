@@ -15,7 +15,7 @@ use immich_api::asset::Visibility;
 use immich_api::{Memory, MemoryChanges, MemoryFilter, MemoryOrder};
 use verso_desktop::images::Kind as ImageKind;
 use verso_desktop::text;
-use verso_linux::i18n::tr;
+use verso_linux::i18n::{tr, tr_n};
 
 use crate::cards::{and_list, chip, joined, Card, Shown};
 use crate::collections::{add_card, card_page};
@@ -30,8 +30,9 @@ fn title(memory: &Memory) -> String {
     let this_year = chrono::Datelike::year(&verso_desktop::library::today());
     match this_year - memory.data.year {
         years if years <= 0 => memory.data.year.to_string(),
-        1 => tr("1 Year Ago").to_owned(),
-        years => tr("{count} Years Ago").replace("{count}", &years.to_string()),
+        // Translators: A memory's title, on its card on the Memories page and in its player: how long ago its photos
+        // were taken. {count} is the number of years.
+        years => tr_n("{count} Year Ago", "{count} Years Ago", years as u64).replace("{count}", &years.to_string()),
     }
 }
 
@@ -51,7 +52,12 @@ struct Paging {
 }
 
 pub fn memories_page(window: &Window) -> adw::NavigationPage {
-    let cards = card_page(tr("Memories"), tr("No Memories"), "document-open-recent-symbolic");
+    // Translators: The title of the Memories page, with Immich's memories: the photos of this day in earlier years;
+    // also its entry in the sidebar.
+    let page_title = tr("Memories");
+    // Translators: The heading on the Memories page when Immich has made no memories.
+    let cards = card_page(page_title,tr("No Memories"), "document-open-recent-symbolic");
+    // Translators: The text under No Memories on the Memories page, on what memories are.
     cards.empty.set_description(Some(tr("Immich makes memories from your library each day: the same day in earlier years.")));
     // Cards, as many on a line as fit, at most five, at the zoom's size.
     cards.page.add_css_class("verso-card-page");
@@ -97,7 +103,10 @@ pub fn memories_page(window: &Window) -> adw::NavigationPage {
                         paging.duration.set(preferences.memories.duration.max(1));
                         if !preferences.memories.enabled {
                             paging.more.set(false);
+                            // Translators: The heading on the Memories page when memories are turned off for the account.
                             empty.set_title(tr("Memories Are Off"));
+                            // Translators: The text under Memories Are Off on the Memories page, on where they are
+                            // turned on again.
                             empty.set_description(Some(tr("Memories are turned off in Immich's account settings.")));
                             stack.set_visible_child_name("empty");
                             return;
@@ -141,7 +150,13 @@ pub fn memories_page(window: &Window) -> adw::NavigationPage {
     actions.add_action(&string_action("delete", move |id| {
         let Some(window) = weak_window.upgrade() else { return };
         let (weak, flow, paging) = (window.downgrade(), flow.downgrade(), Rc::downgrade(&paging));
-        crate::dialogs::confirm(&window, tr("Delete the Memory?"), tr("The photos in it stay in your library."), tr("Delete Memory"), true, move || {
+        // Translators: The heading of the dialog that asks before deleting a memory from the Memories page.
+        let heading = tr("Delete the Memory?");
+        // Translators: The body of the dialog that asks before deleting a memory: only the memory goes.
+        let body = tr("The photos in it stay in your library.");
+        // Translators: The button that deletes the memory, in the dialog that asks first.
+        let yes = tr("Delete Memory");
+        crate::dialogs::confirm(&window, heading, body, yes, true, move || {
             let Some(window) = weak.upgrade() else { return };
             let Some(session) = window.session() else { return };
             let (client, id, shown, flow, paging) = (session.connection.client.clone(), id.clone(), window.clone(), flow.clone(), paging.clone());
@@ -171,7 +186,14 @@ fn memory_card(window: &Window, textures: &Rc<crate::textures::Textures>, memory
     let card = Card::new(&title(memory), true);
     card.set_photos(textures, &memory.assets.iter().take(3).map(|asset| Shown::photo(&asset.id)).collect::<Vec<_>>());
     let new = memory.seen_at.is_none().then(|| {
-        let new = chip(None, Some(tr("New")), tr("Not opened yet"));
+        let new = chip(
+            None,
+            // Translators: A small label on a memory's card on the Memories page while the memory has not been opened
+            // (an adjective).
+            Some(tr("New")),
+            // Translators: The tooltip of the New label on a memory's card.
+            tr("Not opened yet"),
+        );
         new.add_css_class("accent");
         card.chip_start(&new);
         new
@@ -184,10 +206,16 @@ fn memory_card(window: &Window, textures: &Rc<crate::textures::Textures>, memory
         .find_map(|asset| asset.local_date_time)
         .map(|taken| taken.date())
         .or_else(|| chrono::NaiveDate::from_ymd_opt(memory.data.year, chrono::Datelike::month(&memory.memory_at), chrono::Datelike::day(&memory.memory_at)));
-    let day = day.map(|day| format!("{} {} {}", chrono::Datelike::day(&day), text::month_name(chrono::Datelike::month(&day)), chrono::Datelike::year(&day))).unwrap_or_default();
+    let day = day.map(text::date).unwrap_or_default();
     card.line(&joined(&[day, text::items(memory.assets.len() as u64)]));
     let people = who(memory, 3);
-    let with = if people.is_empty() { String::new() } else { tr("with {people}").replace("{people}", &and_list(&people)) };
+    let with = if people.is_empty() {
+        String::new()
+    } else {
+        // Translators: Part of a line on a memory's card, after the place where its photos were taken and a dot: the
+        // people in them. {people} is up to three names, as "Anna, Ben and Carl".
+        tr("with {people}").replace("{people}", &and_list(&people))
+    };
     card.line(&joined(&[where_taken(memory).unwrap_or_default(), with]));
     (card.root.clone(), new)
 }
@@ -200,6 +228,7 @@ fn keep_button(window: &Window, memory: &Memory) -> gtk::ToggleButton {
         .icon_name(icon(memory.is_saved))
         .active(memory.is_saved)
         .css_classes(["verso-card-chip", "verso-card-chip-button"])
+        // Translators: The tooltip of the ribbon button on a memory's card that keeps the memory.
         .tooltip_text(tr("Keep: Immich removes a memory after 30 days unless it is kept"))
         .build();
     let (weak_window, id) = (window.downgrade(), memory.id.clone());
@@ -255,6 +284,7 @@ fn who(memory: &Memory, most: usize) -> Vec<String> {
 /// Delete Memory, on a right click on its card.
 fn memory_menu(card: &gtk::Box, id: &str) {
     let menu = gio::Menu::new();
+    // Translators: The item in a memory card's right-click menu that deletes the memory, after asking.
     menu.append(Some(tr("Delete Memory…")), Some(&format!("memories.delete::{id}")));
     let click = gtk::GestureClick::builder().button(gdk::BUTTON_SECONDARY).build();
     click.connect_pressed(move |gesture, _, x, y| {
@@ -299,6 +329,7 @@ fn memory_player(window: &Window, memory: Memory, duration: u32) -> adw::Navigat
     let play = button("media-playback-pause-symbolic", tr("Pause"));
     let next = button("media-skip-forward-symbolic", tr("Next"));
     let position = gtk::Label::builder().css_classes(["numeric"]).width_chars(7).build();
+    // Translators: The button under a memory's player that takes the photo shown out of the memory.
     let remove = gtk::Button::builder().label(tr("Remove from Memory")).build();
     let controls = gtk::Box::builder().spacing(6).halign(gtk::Align::Center).margin_top(6).margin_bottom(6).build();
     for widget in [previous.upcast_ref::<gtk::Widget>(), play.upcast_ref(), next.upcast_ref(), position.upcast_ref(), remove.upcast_ref()] {
@@ -308,6 +339,7 @@ fn memory_player(window: &Window, memory: Memory, duration: u32) -> adw::Navigat
     toolbar.add_top_bar(&header);
     toolbar.add_bottom_bar(&controls);
     toolbar.set_content(Some(&stage));
+    // Translators: The name of the page that plays one memory's photos, as the window's title says it (a noun).
     let page = adw::NavigationPage::builder().title(tr("Memory")).child(&toolbar).build();
     let player = Rc::new(Player { window: window.downgrade(), memory: RefCell::new(memory), index: Cell::new(0), paused: Cell::new(false), duration, picture, title, position, play: play.clone(), shown: Cell::new(0) });
     let on = |button: &gtk::Button, run: fn(&Rc<Player>)| {
@@ -386,7 +418,13 @@ impl Player {
     fn set_paused(self: &Rc<Self>, paused: bool) {
         self.paused.set(paused);
         self.play.set_icon_name(if paused { "media-playback-start-symbolic" } else { "media-playback-pause-symbolic" });
-        self.play.set_tooltip_text(Some(if paused { tr("Play") } else { tr("Pause") }));
+        self.play.set_tooltip_text(Some(if paused {
+            // Translators: The tooltip of the play button in a memory's player and in the slideshow, while they are
+            // paused: start them again (a verb).
+            tr("Play")
+        } else {
+            tr("Pause")
+        }));
         if !paused {
             // Play again: the photo shown gets its full time.
             self.show();

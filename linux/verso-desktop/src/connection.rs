@@ -72,7 +72,10 @@ pub fn client(server: &str, credential: Option<&Credential>, trusted: Option<Cer
         Credential::ApiKey(key) => immich_api::Credential::ApiKey(key.clone()),
         Credential::Session(token) => immich_api::Credential::Session(token.clone()),
     });
-    Client::trusting(server, credential, &user_agent(), trusted).map_err(|error| tr("That address cannot be used: {error}").replace("{error}", &error.to_string()))
+    Client::trusting(server, credential, &user_agent(), trusted)
+        // Translators: A message on the sign-in page, or as the window starts, when the server address cannot be used
+        // at all. {error} is why, in English from the network library, as "invalid URL".
+        .map_err(|error| tr("That address cannot be used: {error}").replace("{error}", &error.to_string()))
 }
 
 /// The stored credential, looked for where the daemon looks: a configured `credential.file`, the default file a
@@ -113,7 +116,11 @@ pub async fn connect() -> Result<Option<Connection>, String> {
     let with_api_key = matches!(credential, Credential::ApiKey(_));
     let account = match client.me().await {
         Ok(account) => Some(account),
-        Err(immich_api::ApiError::Unauthorized) => return Err(tr("The server refused the stored sign-in. Sign in again.").to_owned()),
+        Err(immich_api::ApiError::Unauthorized) => {
+            // Translators: A message as the window starts, when the Immich server no longer accepts the sign-in Verso
+            // kept on this computer.
+            return Err(tr("The server refused the stored sign-in. Sign in again.").to_owned());
+        }
         Err(_) => None,
     };
     Ok(Some(Connection { server, client, account, with_api_key }))

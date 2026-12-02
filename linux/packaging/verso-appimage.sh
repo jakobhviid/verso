@@ -146,8 +146,8 @@ mkdir -p "$stage/usr/share/icons/Adwaita"
 # The service's, the top bar's and Preferences' texts in the person's language.
 python3 po/i18n.py mo "$stage/usr/share/locale"
 test -f "$stage/usr/share/locale/da/LC_MESSAGES/verso.mo"
-# The entry, which AppImage tools read, and its icon.
-install -m 0644 linux/packaging/appimage/dev.hviid.Verso.desktop "$stage/dev.hviid.Verso.desktop"
+# The entry, which AppImage tools read, its description and keywords in every language, and its icon.
+python3 po/i18n.py desktop linux/packaging/appimage/dev.hviid.Verso.desktop "$stage/dev.hviid.Verso.desktop"
 cp linux/packaging/icons/hicolor/256/dev.hviid.Verso.png "$stage/dev.hviid.Verso.png"
 ln -s dev.hviid.Verso.png "$stage/.DirIcon"
 

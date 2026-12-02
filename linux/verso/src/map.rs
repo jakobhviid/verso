@@ -15,7 +15,7 @@ use verso_desktop::images::Kind as ImageKind;
 use verso_desktop::library::Source;
 use verso_desktop::map;
 use verso_desktop::text;
-use verso_linux::i18n::tr;
+use verso_linux::i18n::{tr, tr_in};
 use shumate::prelude::*;
 
 use crate::collections::SquareFrame;
@@ -39,7 +39,9 @@ pub fn map_page(window: &Window) -> adw::NavigationPage {
     let simple = shumate::SimpleMap::new();
     let styled = crate::map_style::styled(window, &simple, false);
     let (Some(map_widget), Some(viewport)) = (simple.map(), simple.viewport()) else {
-        return pages::message_page(tr("Map"), tr("The Map Cannot Be Shown"), "", "find-location-symbolic");
+        // Translators: The heading on the Map page when the map widget could not be made.
+        let heading = tr("The Map Cannot Be Shown");
+        return pages::message_page(tr("Map"), heading, "", "find-location-symbolic");
     };
     let layer = shumate::MarkerLayer::new(&viewport);
     map_widget.add_layer(&layer);
@@ -50,12 +52,15 @@ pub fn map_page(window: &Window) -> adw::NavigationPage {
     // and All Photos, and the map's filters with a custom range (not remembered).
     let ranges = adw::ToggleGroup::builder().tooltip_text(tr("Date Range")).build();
     for (label, _) in RANGES {
-        ranges.add(adw::Toggle::builder().label(tr(label)).build());
+        ranges.add(adw::Toggle::builder().label(label()).build());
     }
     ranges.set_active(0);
     let header = adw::HeaderBar::builder().title_widget(&ranges).build();
+    // Translators: A switch in the Map page's filters: show only favorite photos on the map.
     let favorites = adw::SwitchRow::builder().title(tr("Favorites Only")).build();
+    // Translators: A switch in the Map page's filters: show archived photos on the map too.
     let archived = adw::SwitchRow::builder().title(tr("Include Archived")).build();
+    // Translators: A switch in the Map page's filters: show the photos partners share with you on the map too.
     let partners = adw::SwitchRow::builder().title(tr("Include Partners")).active(true).build();
     let custom_range = adw::SwitchRow::builder().title(tr("Custom Range")).build();
     let from = date_button();
@@ -67,6 +72,8 @@ pub fn map_page(window: &Window) -> adw::NavigationPage {
         row
     };
     custom.add(&row(tr("From"), &from.0));
+    // Translators: The title of the row in the Map page's filters with the last day of a custom date range, after
+    // From; the day itself is included.
     custom.add(&row(tr("Through"), &through.0));
     let shown = adw::PreferencesGroup::new();
     shown.add(&favorites);
@@ -76,11 +83,14 @@ pub fn map_page(window: &Window) -> adw::NavigationPage {
     let content = gtk::Box::builder().orientation(gtk::Orientation::Vertical).spacing(12).margin_top(6).margin_bottom(6).width_request(300).build();
     content.append(&shown);
     content.append(&custom);
+    // Translators: The tooltip of the button in the Map page's header bar that opens its filters.
     let filters_button = gtk::MenuButton::builder().icon_name("view-sort-descending-symbolic").tooltip_text(tr("Map Filters")).popover(&gtk::Popover::builder().child(&content).build()).build();
     header.pack_end(&filters_button);
     let toolbar = adw::ToolbarView::new();
     toolbar.add_top_bar(&header);
     toolbar.set_content(Some(&overlay));
+    // Translators: The title of the Map page, which shows where the library's photos were taken; also its entry in the
+    // sidebar.
     let page = adw::NavigationPage::builder().title(tr("Map")).child(&toolbar).build();
     let state = Rc::new(State { window: window.downgrade(), map: simple.clone(), layer, markers: RefCell::default(), moved: Cell::new(0) });
     for property in ["zoom-level", "latitude", "longitude"] {
@@ -209,14 +219,24 @@ enum Range {
     Custom,
 }
 
-/// The ranges in the header, short enough to sit side by side; a custom range is in the filters.
-const RANGES: [(&str, Range); 6] = [
-    ("All", Range::All),
-    ("3 Years", Range::Since(3 * 365 * 24)),
-    ("1 Year", Range::Since(365 * 24)),
-    ("30 Days", Range::Since(30 * 24)),
-    ("7 Days", Range::Since(7 * 24)),
-    ("24 Hours", Range::Since(24)),
+/// A range's label, translated as it shows.
+type Label = fn() -> &'static str;
+
+/// The ranges in the header, each with its label, short enough to sit side by side; a custom range is in the filters.
+const RANGES: [(Label, Range); 6] = [
+    // Translators: The first of the date ranges side by side at the top of the Map page: photos from any time. The
+    // others are 3 Years, 1 Year, 30 Days, 7 Days and 24 Hours; keep them short.
+    (|| tr_in("date range", "All"), Range::All),
+    // Translators: A date range at the top of the Map page: the photos of the last three years.
+    (|| tr("3 Years"), Range::Since(3 * 365 * 24)),
+    // Translators: A date range at the top of the Map page: the photos of the last year.
+    (|| tr("1 Year"), Range::Since(365 * 24)),
+    // Translators: A date range at the top of the Map page: the photos of the last 30 days.
+    (|| tr("30 Days"), Range::Since(30 * 24)),
+    // Translators: A date range at the top of the Map page: the photos of the last 7 days.
+    (|| tr("7 Days"), Range::Since(7 * 24)),
+    // Translators: A date range at the top of the Map page: the photos of the last 24 hours.
+    (|| tr("24 Hours"), Range::Since(24)),
 ];
 
 /// What runs when a date button's date changes.

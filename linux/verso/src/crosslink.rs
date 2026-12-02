@@ -52,6 +52,8 @@ pub fn append(menu: &gio::Menu, kind: &str, prefix: &str) {
     }
     if verso_core::product::current().sandboxed {
         if config().is_some_and(|config| config.crosslink_enabled) {
+            // Translators: An item in the Show In submenu of a photo's right-click menu, in the Flatpak: asks the
+            // desktop which other app should show the photo.
             let item = gio::MenuItem::new(Some(tr("Another App…")), None);
             item.set_action_and_target_value(Some(&format!("{prefix}.show-in")), Some(&ANOTHER_APP.to_variant()));
             show_in.append_item(&item);
@@ -64,6 +66,8 @@ pub fn append(menu: &gio::Menu, kind: &str, prefix: &str) {
         }
     }
     if show_in.n_items() > 0 {
+        // Translators: A submenu in a photo's or album's right-click menu, listing Immich and other apps that can show
+        // it. Title case, short.
         menu.append_submenu(Some(tr("Show In")), &show_in);
     }
     if web_links() {
@@ -74,6 +78,8 @@ pub fn append(menu: &gio::Menu, kind: &str, prefix: &str) {
 /// Hand `link` to the system to show in the app the user chooses (the OpenURI portal, asking).
 fn ask_which_app(window: &Window, link: &str) {
     let Ok(bus) = gio::bus_get_sync(gio::BusType::Session, gio::Cancellable::NONE) else {
+        // Translators: A toast after Show In > Another App… when the desktop could not be asked which app should show
+        // the photo.
         return window.toast(tr("No app could be asked to show it."));
     };
     let options = glib::VariantDict::new(None);
@@ -92,6 +98,8 @@ fn ask_which_app(window: &Window, link: &str) {
         gio::Cancellable::NONE,
         move |outcome| {
             if let (Err(error), Some(window)) = (outcome, weak.upgrade()) {
+                // Translators: A toast after Show In > Another App… when the desktop could not be asked which app should
+                // show the photo. {error} is the system's reason, in English.
                 window.toast(&tr("No app could be asked to show it: {error}").replace("{error}", &error.to_string()));
             }
         },
@@ -107,10 +115,13 @@ pub fn send(window: &Window, id: &str, link: &str) {
     // Found as the protocol finds participants: among the apps registered for the scheme, by desktop entry id.
     let found = gio::AppInfo::all_for_type(crosslink_apps::SCHEME_TYPE).into_iter().find(|app| app.id().as_deref() == Some(id));
     let Some(app) = found else {
+        // Translators: A toast after choosing an app in the Show In submenu, when that app was removed since.
         return window.toast(tr("That app is no longer there."));
     };
     let context = WidgetExt::display(window).app_launch_context();
     if let Err(error) = app.launch_uris(&[link], Some(&context)) {
+        // Translators: A toast after choosing an app in the Show In submenu, when that app could not be started. {app}
+        // is the app's name, as Darktable; {error} the system's reason, in English.
         window.toast(&tr("{app} could not be opened: {error}").replace("{app}", &app.name()).replace("{error}", &error.to_string()));
     }
 }

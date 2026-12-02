@@ -24,7 +24,7 @@ use verso_core::folders::{self, Folder, FolderPhoto, FolderSummary, FolderTree};
 use verso_desktop::folders::{self as kept, Order};
 use verso_desktop::library::Source;
 use verso_desktop::{settings, text};
-use verso_linux::i18n::tr;
+use verso_linux::i18n::{tr, tr_n};
 
 use crate::cards::{Card, Shown};
 use crate::collections::{add_card, card_page};
@@ -290,18 +290,42 @@ struct FolderPage {
 impl FolderPage {
     /// A card page of folders, its size the zoom's, as the other card pages are, with View Options' order.
     fn new(window: &Window, title: &str, path: Option<String>) -> (adw::NavigationPage, Rc<FolderPage>) {
-        let cards = card_page(title, tr("No Folders"), "folder-symbolic");
+        let cards = card_page(
+            title,
+            // Translators: The heading on the Folders page, or a folder's page, when it has no folders to show.
+            tr("No Folders"),
+            "folder-symbolic",
+        );
         cards.page.add_css_class("verso-card-page");
         cards.header.pack_start(&crate::cards::zoom_buttons());
         cards.flow.set_max_children_per_line(5);
         cards.flow.add_css_class("verso-cards");
         let options = gio::Menu::new();
         let orders = gio::Menu::new();
-        for (order, label) in [(Order::Name, tr("Name A to Z")), (Order::NameReversed, tr("Name Z to A"))] {
+        let order_labels = [
+            // Translators: An item under Order in the View Options menu of the Folders page: folders by name,
+            // alphabetically.
+            (Order::Name, tr("Name A to Z")),
+            // Translators: An item under Order in the View Options menu of the Folders page: folders by name, in
+            // reverse alphabetical order.
+            (Order::NameReversed, tr("Name Z to A")),
+        ];
+        for (order, label) in order_labels {
             orders.append(Some(label), Some(&format!("folders.order::{}", order.code())));
         }
+        // Translators: A heading in a page's View Options menu (Folders, a photo grid), over the orders the page can
+        // show its items in; on the search page, the title of the row and the tooltip of the button that choose
+        // the order of the results. A noun.
         options.append_section(Some(tr("Order")), &orders);
-        cards.header.pack_end(&gtk::MenuButton::builder().icon_name("view-sort-descending-symbolic").tooltip_text(tr("View Options")).menu_model(&options).build());
+        cards.header.pack_end(
+            &gtk::MenuButton::builder()
+                .icon_name("view-sort-descending-symbolic")
+                // Translators: The tooltip of the button in a page's header (a photo grid, Albums, People, Folders,
+                // Shared Links, Duplicates) that opens a menu of what the page shows and in which order.
+                .tooltip_text(tr("View Options"))
+                .menu_model(&options)
+                .build(),
+        );
         let order = gio::SimpleAction::new_stateful("order", Some(glib::VariantTy::STRING), &kept::load_order(settings::shared()).code().to_variant());
         let actions = gio::SimpleActionGroup::new();
         actions.add_action(&order);
@@ -364,12 +388,18 @@ impl FolderPage {
         let path = self.path.clone().unwrap_or_else(|| tree.start().to_owned());
         let inside = tree.folders_in(&path);
         let subtitle = if inside.len() > FOLDER_CARDS {
-            tr("The first {count} of {total} folders").replace("{count}", &FOLDER_CARDS.to_string()).replace("{total}", &inside.len().to_string())
+            // Translators: The subtitle under a folder's name in the header of its page, when it holds more folders
+            // than the page shows. {count} is how many it shows (400), {total} how many there are (650).
+            tr_n("The first {count} of {total} folders", "The first {count} of {total} folders", inside.len() as u64)
+                .replace("{count}", &FOLDER_CARDS.to_string())
+                .replace("{total}", &inside.len().to_string())
         } else {
             path.clone()
         };
         self.header.set_title_widget(Some(&adw::WindowTitle::new(&self.title, &subtitle)));
         if let Some(folder) = tree.folder(&path).filter(|folder| folder.has_photos) {
+            // Translators: The title of the first card on a folder's page, which opens the photos the folder holds
+            // itself (not those in its subfolders).
             let photos_title = tr("Photos in This Folder");
             let (weak_window, shown) = (window.downgrade(), folder.clone());
             let open: Rc<dyn Fn()> = Rc::new(move || {
@@ -398,7 +428,10 @@ pub fn folders_page(window: &Window) -> adw::NavigationPage {
     let (page, state) = FolderPage::new(window, tr("Folders"), None);
     let empty = state.stack.child_by_name("empty").and_downcast::<adw::StatusPage>();
     if let Some(empty) = empty {
-        empty.set_description(Some(tr("The folders on the server that hold your originals, as Immich's folder view shows them.")));
+        empty.set_description(Some(
+            // Translators: The text under "No Folders" on the Folders page, saying what the page would show.
+            tr("The folders on the server that hold your originals, as Immich's folder view shows them."),
+        ));
     }
     let Some(session) = window.session() else { return page };
     let (client, contents) = (session.connection.client.clone(), session.folders.clone());
@@ -448,7 +481,13 @@ fn folder_card(window: &Window, in_view: &Rc<InView>, title: &str, folder: &Fold
     let line = card.line("");
     let subfolders = if own_photos { 0 } else { folder.subfolders.len() };
     if subfolders > 0 {
-        card.chip_end(&crate::cards::chip(Some(HOLDS_FOLDERS), None, tr("Holds Folders")));
+        card.chip_end(&crate::cards::chip(
+            Some(HOLDS_FOLDERS),
+            None,
+            // Translators: The tooltip of the small folder sign in the corner of a folder's card, when the folder
+            // holds other folders.
+            tr("Holds Folders"),
+        ));
     }
     let Some(session) = window.session() else { return card.root };
     let own = folder.has_photos.then(|| folder.path.clone());
@@ -508,11 +547,15 @@ fn card_menu(card: &gtk::Box, open: Rc<dyn Fn()>, contents: &Rc<FolderContents>,
         let Some(popover) = weak_popover.upgrade() else { return };
         menu.remove_all();
         let opening = gio::Menu::new();
+        // Translators: The item in the right-click menu of a photo, an album's card or a folder's card that opens it.
+        // A verb.
         opening.append(Some(tr("Open")), Some("folder.open"));
         menu.append_section(None, &opening);
         let chosen = own.as_deref().zip(weak_contents.upgrade()).is_some_and(|(path, contents)| contents.cover(path).is_some());
         if chosen {
             let covering = gio::Menu::new();
+            // Translators: An item in the right-click menu of a folder's card whose cover photo was chosen by hand,
+            // which goes back to the newest photos as its cover.
             covering.append(Some(tr("Use Automatic Cover")), Some("folder.automatic-cover"));
             menu.append_section(None, &covering);
         }
@@ -578,8 +621,9 @@ pub const SEARCH_SUGGESTIONS: usize = 5;
 fn facts(subfolders: usize, items: Option<usize>) -> String {
     let folders = match subfolders {
         0 => String::new(),
-        1 => tr("1 folder").to_owned(),
-        count => tr("{count} folders").replace("{count}", &count.to_string()),
+        // Translators: How many folders a folder holds, on its card, beside how many items it holds ("3 folders ·
+        // 120 items"). {count} is the number.
+        count => tr_n("{count} folder", "{count} folders", count as u64).replace("{count}", &count.to_string()),
     };
     let items = items.filter(|count| *count > 0).map(|count| text::items(count as u64)).unwrap_or_default();
     crate::cards::joined(&[folders, items])

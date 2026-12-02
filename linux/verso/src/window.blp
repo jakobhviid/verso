@@ -51,6 +51,8 @@ template $ImmichGalleryWindow: Adw.ApplicationWindow {
             MenuButton {
               primary: true;
               icon-name: "open-menu-symbolic";
+              /* Translators: The tooltip of the menu button at the right of the window's header bar, on the sign-in
+               * pages and beside the sidebar, which opens the app's main menu. */
               tooltip-text: _("Main Menu");
               menu-model: start_menu;
             }
@@ -58,7 +60,9 @@ template $ImmichGalleryWindow: Adw.ApplicationWindow {
 
           content: Adw.StatusPage welcome {
             icon-name: "dev.hviid.Verso";
+            /* Translators: The heading of the sign-in page's first step, shown before Verso is signed in. */
             title: _("Your Immich Library");
+            /* Translators: The text under "Your Immich Library" on the sign-in page's first step. */
             description: _("Browse, search and organise your photos and videos. Sign in to your Immich server to begin.");
 
             child: Adw.Clamp {
@@ -70,6 +74,8 @@ template $ImmichGalleryWindow: Adw.ApplicationWindow {
 
                 Adw.PreferencesGroup {
                   Adw.EntryRow server_row {
+                    /* Translators: The title of the field on the sign-in page where the Immich server's web address
+                     * is typed, as "photos.example.org". */
                     title: _("Server Address");
                     input-purpose: url;
                     entry-activated => $on_connect() swapped;
@@ -77,6 +83,8 @@ template $ImmichGalleryWindow: Adw.ApplicationWindow {
                 }
 
                 Button connect_button {
+                  /* Translators: The button under the server's address on the sign-in page, which checks the
+                   * server and goes on to signing in. The underscore marks the access key (Alt+C). */
                   label: _("_Continue");
                   use-underline: true;
                   halign: center;
@@ -93,6 +101,8 @@ template $ImmichGalleryWindow: Adw.ApplicationWindow {
                   spacing: 12;
 
                   Label {
+                    /* Translators: A note under Continue on the sign-in page's first step, above the Try the Demo
+                     * button. */
                     label: _("Verso shows the photos on an Immich server: one you run yourself, or one from a hosting provider. No server yet? Try Verso on Immich's public demo.");
                     wrap: true;
                     justify: center;
@@ -103,6 +113,8 @@ template $ImmichGalleryWindow: Adw.ApplicationWindow {
                   }
 
                   Button {
+                    /* Translators: A button on the sign-in page that signs in to Immich's public demo server at
+                     * once. The underscore marks the access key. */
                     label: _("_Try the Demo");
                     use-underline: true;
                     halign: center;
@@ -116,9 +128,13 @@ template $ImmichGalleryWindow: Adw.ApplicationWindow {
 
                 Adw.PreferencesGroup takeover_group {
                   visible: false;
+                  /* Translators: The heading of a group on the sign-in page, shown when Immich Mount (an older app
+                   * whose account Verso can take over) is signed in on this computer. */
                   title: _("Immich Mount Is Signed In");
 
                   Adw.ButtonRow {
+                    /* Translators: The button under "Immich Mount Is Signed In" on the sign-in page, which signs in
+                     * to the server and account Immich Mount uses. */
                     title: _("Use Immich Mount's Account");
                     activated => $on_take_over() swapped;
                   }
@@ -131,6 +147,7 @@ template $ImmichGalleryWindow: Adw.ApplicationWindow {
 
       Adw.NavigationPage {
         tag: "sign-in";
+        /* Translators: The title of the sign-in page's second step, where one signs in to the server chosen. */
         title: _("Sign In");
 
         child: Adw.ToolbarView {
@@ -139,6 +156,8 @@ template $ImmichGalleryWindow: Adw.ApplicationWindow {
 
           content: Adw.PreferencesPage {
             Adw.PreferencesGroup browser_group {
+              /* Translators: The text under the button that signs in through the web browser (the server's single
+               * sign-on), on the sign-in page. "Opens" is that button: it opens the browser. */
               description: _("Opens your browser, where you sign in as usual, with a passkey or a password manager.");
 
               Button browser_button {
@@ -153,10 +172,16 @@ template $ImmichGalleryWindow: Adw.ApplicationWindow {
             }
 
             Adw.PreferencesGroup password_group {
+              /* Translators: The heading of the sign-in page's group for signing in with an email address and a
+               * password. */
               title: _("Email and Password");
+              /* Translators: The text under "Email and Password" on the sign-in page, for accounts whose sign-in
+               * asks for a second factor, which only the browser's sign-in can do. */
               description: _("For two-factor sign-in, use your server's single sign-on instead.");
 
               Adw.EntryRow email_row {
+                /* Translators: The title of the field on the sign-in page where the account's email address is
+                 * typed. */
                 title: _("Email");
                 input-purpose: email;
               }
@@ -167,6 +192,8 @@ template $ImmichGalleryWindow: Adw.ApplicationWindow {
               }
 
               Adw.ButtonRow {
+                /* Translators: The button under the email and password on the sign-in page, which signs in with
+                 * them. The underscore marks the access key. */
                 title: _("Sign _In");
                 use-underline: true;
                 activated => $on_password_sign_in() swapped;
@@ -175,15 +202,22 @@ template $ImmichGalleryWindow: Adw.ApplicationWindow {
 
             Adw.PreferencesGroup {
               Adw.ExpanderRow {
+                /* Translators: The title of a row on the sign-in page that opens to sign in with an API key (a key
+                 * made in Immich's account settings) rather than with a password. */
                 title: _("Use an API Key Instead");
+                /* Translators: The subtitle of "Use an API Key Instead" on the sign-in page: the key's permissions,
+                 * chosen when it was made in Immich, limit what Verso can change. */
                 subtitle: _("Its permissions limit what the gallery can change");
 
                 Adw.PasswordEntryRow api_key_row {
+                  /* Translators: The title of the field on the sign-in page where an Immich API key is pasted. */
                   title: _("API Key");
                   entry-activated => $on_api_key_sign_in() swapped;
                 }
 
                 Adw.ButtonRow {
+                  /* Translators: The button under the API key on the sign-in page, which signs in with it. The
+                   * underscore marks the access key. */
                   title: _("Sign In With _Key");
                   use-underline: true;
                   activated => $on_api_key_sign_in() swapped;
@@ -215,6 +249,8 @@ template $ImmichGalleryWindow: Adw.ApplicationWindow {
                 [start]
                 Button {
                   icon-name: "system-search-symbolic";
+                  /* Translators: The tooltip of the magnifier button at the top of the window's sidebar, which opens
+                   * the Search page; also that page's title, a search field's placeholder and the shortcut's name. */
                   tooltip-text: _("Search");
                   action-name: "win.search";
                 }
@@ -265,26 +301,36 @@ template $ImmichGalleryWindow: Adw.ApplicationWindow {
 menu primary_menu {
   section {
     item {
+      /* Translators: An item in the window's main menu that opens another window. The underscore marks the access
+       * key. */
       label: _("_New Window");
       action: "app.new-window";
     }
 
     item {
+      /* Translators: An item in the window's main menu that asks for a name and makes a new, empty album. The
+       * underscore marks the access key. */
       label: _("New _Album…");
       action: "win.new-album";
     }
 
     item {
+      /* Translators: An item in the window's main menu that opens a file chooser to upload photos and videos from
+       * this computer to Immich. The underscore marks the access key. */
       label: _("_Import…");
       action: "win.import";
     }
 
     item {
+      /* Translators: An item in the window's main menu that opens a folder chooser to upload whole folders from this
+       * computer to Immich. The underscore marks the access key. */
       label: _("Import _Folders…");
       action: "win.import-folders";
     }
 
     item {
+      /* Translators: An item in the window's main menu that turns on editing the sidebar: which pages and sections
+       * show, and in which order. The underscore marks the access key. */
       label: _("_Edit Sidebar");
       action: "win.edit-sidebar";
     }
@@ -292,21 +338,29 @@ menu primary_menu {
 
   section {
     item {
+      /* Translators: An item in the window's main menu that opens Verso's settings window. The underscore marks the
+       * access key. */
       label: _("_Preferences");
       action: "app.preferences";
     }
 
     item {
+      /* Translators: An item in the main menu (in the window and on the sign-in page) that shows the keyboard
+       * shortcuts. The underscore marks the access key. */
       label: _("_Keyboard Shortcuts");
       action: "app.shortcuts";
     }
 
     item {
+      /* Translators: An item in the window's main menu that shows again the welcome pages a first start shows, on
+       * what Verso can do. The underscore marks the access key. */
       label: _("_Welcome to Verso…");
       action: "win.welcome";
     }
 
     item {
+      /* Translators: An item in the main menu (in the window and on the sign-in page) that opens Verso's About
+       * window. The underscore marks the access key. */
       label: _("_About Verso");
       action: "app.about";
     }

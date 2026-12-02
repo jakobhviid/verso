@@ -520,17 +520,62 @@ where
 /// The notification for a received link that shows nothing, in the user's language.
 pub fn refusal_message(result: &str, detail: &str) -> (String, String) {
     let (summary, body) = match result {
-        "off" => (tr("Links from other apps are off"), tr("Turn on Immich Crosslink in Verso's settings to show what other apps link to.")),
-        "no-drive" => (tr("Verso Drive is not mounted"), tr("Switch it on in Verso's Preferences, then open the link again.")),
-        "invalid" => (tr("A link from another app cannot be opened"), tr("It is not a valid Immich link.")),
-        "cannot-show" => (tr("Nothing to show"), tr("Verso Drive has no place for what this link points to.")),
-        "other-server" => (tr("Not signed in to {host}"), tr("Verso is signed in to another Immich server.")),
-        "other-user" => (tr("Another Immich account"), tr("The link is for another account than the one Verso is signed in with.")),
+        "off" => (
+            // Translators: The heading of a desktop notification when another app (Immich's web page, say) asked to
+            // show a photo on Verso Drive, and the setting that lets it is off.
+            tr("Links from other apps are off"),
+            // Translators: The body of the notification "Links from other apps are off". "Immich Crosslink" is the
+            // setting's name and stays as it is.
+            tr("Turn on Immich Crosslink in Verso's settings to show what other apps link to."),
+        ),
+        "no-drive" => (
+            // Translators: The heading of a desktop notification when a link from another app asks to show something on
+            // Verso Drive while the drive is switched off or its service is not running.
+            tr("Verso Drive is not mounted"),
+            // Translators: The body under "Verso Drive is not mounted": the drive is switched on in the Preferences
+            // window.
+            tr("Switch it on in Verso's Preferences, then open the link again."),
+        ),
+        "invalid" => (
+            // Translators: The heading of a desktop notification when another app sent Verso a link it cannot read.
+            tr("A link from another app cannot be opened"),
+            // Translators: The body under "A link from another app cannot be opened".
+            tr("It is not a valid Immich link."),
+        ),
+        "cannot-show" => (
+            // Translators: The heading of a desktop notification when a link from another app points to something
+            // Verso Drive has no folder or file for, or that the drive does not show.
+            tr("Nothing to show"),
+            // Translators: The body under "Nothing to show" when the drive has no place for the link's kind of thing.
+            tr("Verso Drive has no place for what this link points to."),
+        ),
+        "other-server" => (
+            // Translators: The heading of a desktop notification when a link from another app is for an Immich server
+            // Verso is not signed in to. {host} is that server's address, as photos.example.org.
+            tr("Not signed in to {host}"),
+            // Translators: The body under "Not signed in to {host}".
+            tr("Verso is signed in to another Immich server."),
+        ),
+        "other-user" => (
+            // Translators: The heading of a desktop notification when a link from another app is for another account
+            // on the same Immich server.
+            tr("Another Immich account"),
+            // Translators: The body under "Another Immich account".
+            tr("The link is for another account than the one Verso is signed in with."),
+        ),
         "not-found" => (
             tr("Nothing to show"),
+            // Translators: The body under "Nothing to show" when the photo or album a link from another app points to
+            // is not on Verso Drive.
             tr("The drive does not show this. It may be hidden, in a section that is switched off, or not shared with you."),
         ),
-        _ => (tr("Immich is unreachable"), tr("The Immich server cannot be reached. Try the link again later.")),
+        _ => (
+            // Translators: The heading of a desktop notification when the Immich server cannot be reached, after a
+            // link from another app or when the connection is lost.
+            tr("Immich is unreachable"),
+            // Translators: The body under "Immich is unreachable" when a link from another app could not be followed.
+            tr("The Immich server cannot be reached. Try the link again later."),
+        ),
     };
     (summary.replace("{host}", detail), body.to_owned())
 }
@@ -612,15 +657,23 @@ async fn changed_state(state: &std::sync::Mutex<State>, current: State, certific
     // The log and D-Bus keep the message in English; the notification says it in the user's language.
     match current {
         State::Offline if certificate => crate::notify::notify_in_background(
+            // Translators: The heading of a desktop notification when the Immich server's certificate is not one
+            // Verso trusts, so Verso stops talking to it.
             tr("Immich's certificate is not trusted").to_owned(),
+            // Translators: The body under "Immich's certificate is not trusted". {app} is the app's name, Verso.
             tr("The Immich server presented a certificate {app} does not trust, so nothing is sent to it. Open {app} to check the certificate. Files you opened before stay available.").replace("{app}", product),
         ),
         State::Offline => crate::notify::notify_in_background(
             tr("Immich is unreachable").to_owned(),
+            // Translators: The body under "Immich is unreachable" when the connection to the server is lost: files on
+            // Verso Drive that were opened before are kept on this computer.
             tr("The Immich server cannot be reached. Files you opened before stay available.").to_owned(),
         ),
         State::SignedOut => crate::notify::notify_in_background(
+            // Translators: The heading of a desktop notification when Immich stops accepting Verso's sign-in, and the
+            // first line of the top bar icon's menu while signed out.
             tr("Signed out of Immich").to_owned(),
+            // Translators: The body under "Signed out of Immich". {app} is the app's name, Verso.
             tr("Immich no longer accepts this sign-in. Open {app} to sign in again.").replace("{app}", product),
         ),
         State::Online | State::Connecting => {}

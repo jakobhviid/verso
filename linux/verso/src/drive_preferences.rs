@@ -40,7 +40,8 @@ pub fn page(page: &'static Page, context: &Context, window: &gtk::Window) -> adw
     let product = verso_core::product::current();
     for group in page.groups {
         // A group whose every row the product leaves out goes with them (Verso's Updates).
-        let rows: Vec<&'static Row> = group.rows.iter().filter(|row| product.shows(row.key)).collect();
+        // The Language row, while it offers a choice (`language::shown`).
+        let rows: Vec<&'static Row> = group.rows.iter().filter(|row| product.shows(row.key) && (row.key != "app.language" || crate::language::shown())).collect();
         if rows.is_empty() && !group.apps {
             continue;
         }
@@ -71,6 +72,9 @@ fn widget(row: &'static Row, context: &Context, window: &gtk::Window) -> gtk::Wi
     }
     if row.key == "app.icon" || row.key == "app.icon_dark" {
         return app_icon_row(row.key, context).upcast();
+    }
+    if row.key == "app.language" {
+        return crate::language::row(context.report.clone()).upcast();
     }
     match shown.kind {
         Kind::Bool if link(shown).is_some() => link_switch_row(row, &current, context),
@@ -188,6 +192,8 @@ fn look_icon(look: AppIconLook) -> String {
 
 /// A look by its parts, as the row names it: "Sand, Night, Graphite".
 fn look_label(look: AppIconLook) -> String {
+    // Translators: The app icon's look, under its row in Preferences, Appearance: its three parts, as "Sand, Night,
+    // Graphite". {picture} is the design's name (Mist, Sand...), {paper} Day or Night, {lens} Colour or Graphite.
     tr("{picture}, {paper}, {lens}")
         .replace("{picture}", choice_label(look.design))
         .replace("{paper}", if look.night { tr("Night") } else { tr("Day") })
@@ -212,15 +218,33 @@ fn app_icon_row(key: &'static str, context: &Context) -> adw::ExpanderRow {
     let expander = adw::ExpanderRow::builder().title(title(setting(key))).subtitle(look_label(look.get())).build();
     let icon = gtk::Image::builder().icon_name(look_icon(look.get())).pixel_size(32).build();
     expander.add_prefix(&icon);
+    // Translators: Picture: a row inside the app icon's row in Preferences, choosing the picture (design) on the icon's
+    // photo print; also the row of the account's profile picture in Preferences, Account.
     let pictures = adw::ComboRow::builder().title(tr("Picture")).build();
     pictures.set_factory(Some(&designs(&pictures, &look, 32, false)));
     pictures.set_list_factory(Some(&designs(&pictures, &look, 48, true)));
     pictures.set_model(Some(&gtk::StringList::new(APP_ICON_DESIGNS)));
     pictures.set_selected(APP_ICON_DESIGNS.iter().position(|design| *design == look.get().design).unwrap_or(0) as u32);
-    let paper = two_toggles(("day", "Day"), ("night", "Night"), look.get().night);
+    let paper = two_toggles(
+        // Translators: One of two toggles beside Paper in the app icon's row in Preferences: the icon's photo print on
+        // white paper, as by day (the other is Night). Also a part of the icon's look under its row.
+        ("day", "Day"),
+        // Translators: One of two toggles beside Paper in the app icon's row in Preferences: the icon's photo print on
+        // dark paper, as by night (the other is Day). Also a part of the icon's look under its row.
+        ("night", "Night"),
+        look.get().night,
+    );
     let paper_row = adw::ActionRow::builder().title(tr("Paper")).build();
     paper_row.add_suffix(&paper);
-    let lens = two_toggles(("colour", "Colour"), ("graphite", "Graphite"), look.get().graphite);
+    let lens = two_toggles(
+        ("colour", "Colour"),
+        // Translators: One of two toggles beside Lens in the app icon's row in Preferences: the camera lens drawn on
+        // the icon in shades of grey (the other is Colour). Also a part of the icon's look under its row.
+        ("graphite", "Graphite"),
+        look.get().graphite,
+    );
+    // Translators: Lens: a row inside the app icon's row in Preferences, choosing how the camera lens drawn on the icon
+    // looks (Colour or Graphite); also the camera lens a photo was taken with, in its details and in search.
     let lens_row = adw::ActionRow::builder().title(tr("Lens")).build();
     lens_row.add_suffix(&lens);
     expander.add_row(&pictures);
@@ -336,6 +360,8 @@ fn folder_row(key: &'static str, current: &str, context: &Context, window: &gtk:
     let expand = |written: &str| verso_linux::paths::Paths::from_environment().expand(written);
     let row = adw::ActionRow::builder().title(title(setting(key))).subtitle(expand(current).display().to_string()).build();
     row.add_css_class("property");
+    // Translators: Choose a Folder: the tooltip of the button beside the drive's Location in Preferences, and the title
+    // of the folder chooser it opens.
     let choose = gtk::Button::builder().icon_name("document-open-symbolic").valign(gtk::Align::Center).tooltip_text(tr("Choose a Folder")).build();
     choose.add_css_class("flat");
     let (shown_row, context, parent) = (row.clone(), context.clone(), window.clone());
@@ -371,6 +397,8 @@ fn link_switch_row(row: &'static Row, current: &str, context: &Context) -> gtk::
         action_row.set_subtitle(line);
     }
     let switch = gtk::Switch::builder().active(current == "true").valign(gtk::Align::Center).build();
+    // Translators: A link beside the switch Immich Crosslink in Preferences, Other Apps, to the web page that tells
+    // what it is.
     action_row.add_suffix(&link_button(link(shown).unwrap_or_default(), tr("Learn More")));
     action_row.add_suffix(&switch);
     action_row.set_activatable_widget(Some(&switch));
@@ -406,7 +434,11 @@ fn apps_group(context: &Context) -> adw::PreferencesGroup {
         let switch = gtk::Switch::builder().active(shown).valign(gtk::Align::Center).build();
         switch.update_property(&[gtk::accessible::Property::Label(app.name.as_str())]);
         if !listed.installed {
+            // Translators: The line under an app in the list of apps that take part, in Preferences, Other Apps: the
+            // app was seen before but is not installed now.
             app_row.set_subtitle(tr("Not found"));
+            // Translators: Forget: a button beside an app not found in Preferences, Other Apps, that removes it from
+            // the list; also the button of the question that asks to forget the server's certificate.
             let forget = gtk::Button::with_label(tr("Forget"));
             forget.set_valign(gtk::Align::Center);
             let (id, group, row_to_remove, remaining, context) = (app.id.clone(), group.clone(), app_row.clone(), remaining.clone(), context.clone());
@@ -434,7 +466,10 @@ fn apps_group(context: &Context) -> adw::PreferencesGroup {
 
 /// No app takes part: a sentence saying so, and a link to the protocol's list of those that do.
 fn no_apps_row() -> adw::ActionRow {
+    // Translators: In place of the list of apps that take part, in Preferences, Other Apps, when none is installed.
     let none = adw::ActionRow::builder().title(tr("No other app that takes part is installed.")).build();
+    // Translators: A link beside "No other app that takes part is installed." in Preferences, Other Apps, to a web
+    // page listing the apps that take part.
     none.add_suffix(&link_button(PARTICIPANTS_PAGE, tr("Find Apps That Take Part")));
     none
 }

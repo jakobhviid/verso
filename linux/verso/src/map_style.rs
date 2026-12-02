@@ -184,6 +184,8 @@ pub fn styled(window: &crate::window::Window, simple: &shumate::SimpleMap, compa
             .build()
     };
     let (status, trouble) = (line(), line());
+    // Translators: The heading shown on the map page, in place of the map, when it cannot be drawn; a sentence under it
+    // says why.
     let page = adw::StatusPage::builder().icon_name("find-location-symbolic").title(tr("Map Unavailable")).css_classes(["compact"]).visible(false).build();
     // The messages are words over the map: clicks go through them to the map and its markers.
     for message in [status.upcast_ref::<gtk::Widget>(), page.upcast_ref(), trouble.upcast_ref()] {

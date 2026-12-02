@@ -15,9 +15,9 @@ use verso_core::shared_links::{is_expired, Arrangement, Filter};
 use verso_desktop::library::{Source, Tile};
 use verso_desktop::shared_links;
 use verso_desktop::{settings, text};
-use verso_linux::i18n::tr;
+use verso_linux::i18n::{tr, tr_n};
 
-use crate::cards::{and_list, chip, fill, say, Card, Shown};
+use crate::cards::{chip, fill, say, Card, Shown};
 use crate::grid::WeakGrid;
 use crate::pages::{self, Kind, Spec};
 use crate::sharing::{Audience, AudienceLook};
@@ -32,7 +32,13 @@ pub enum LinkTarget {
 }
 
 pub fn shared_links_page(window: &Window) -> adw::NavigationPage {
-    let rows = RowsPage::new(tr("Shared Links"), tr("No Shared Links"), "verso-share-symbolic");
+    let rows = RowsPage::new(
+        // Translators: The title of the page that lists the public links made to albums and photos.
+        tr("Shared Links"),
+        // Translators: The heading the Shared Links page shows when there are no links.
+        tr("No Shared Links"),
+        "verso-share-symbolic",
+    );
     rows.page.add_css_class("verso-card-page");
     // The links as cards, two or three side by side as the window allows.
     let flow = crate::cards::flow();
@@ -42,24 +48,39 @@ pub fn shared_links_page(window: &Window) -> adw::NavigationPage {
     flow.set_margin_end(18);
     let cards = gtk::ScrolledWindow::builder().child(&flow).hscrollbar_policy(gtk::PolicyType::Never).vexpand(true).build();
     rows.stack.add_named(&cards, Some("cards"));
+    // Translators: The text under No Shared Links on the Shared Links page, saying how a link is made.
     rows.empty.set_description(Some(tr("No public links. Select photos or choose an album to make one.")));
+    // Translators: A button on the Shared Links page when View Options hide every link: shows them all again.
     let show_all = gtk::Button::builder().label(tr("Show All Links")).halign(gtk::Align::Center).css_classes(["pill"]).build();
-    let filtered = adw::StatusPage::builder().title(tr("No Matching Links")).description(tr("No links match the View Options.")).icon_name("funnel-symbolic").child(&show_all).build();
+    let filtered = adw::StatusPage::builder()
+        // Translators: The heading on the Shared Links page when there are links but View Options hide every one.
+        .title(tr("No Matching Links"))
+        // Translators: The text under No Matching Links on the Shared Links page.
+        .description(tr("No links match the View Options."))
+        .icon_name("funnel-symbolic")
+        .child(&show_all)
+        .build();
     rows.stack.add_named(&filtered, Some("filtered"));
+    // Translators: The tooltip of the + button on the Shared Links page, which picks an album to make a public link to.
     rows.header.pack_start(&gtk::Button::builder().icon_name("list-add-symbolic").tooltip_text(tr("Share Album…")).action_name("links.share-album").build());
     rows.header.pack_start(&crate::cards::zoom_buttons());
     let options = gio::Menu::new();
     let show = gio::Menu::new();
     for filter in Filter::ALL {
         let label = match filter {
+            // Translators: A choice in the Shared Links page's View Options menu, under Show: every link.
             Filter::All => tr("All Links"),
+            // Translators: A choice in the Shared Links page's View Options menu, under Show: only links to albums.
             Filter::Album => tr("Album Links"),
+            // Translators: A choice in the Shared Links page's View Options menu, under Show: only links to photos
+            // chosen one by one, not to an album.
             Filter::Individual => tr("Individual Shares"),
         };
         show.append(Some(label), Some(&format!("links.show::{}", filter.code())));
     }
     options.append_section(Some(tr("Show")), &show);
     let expired = gio::Menu::new();
+    // Translators: A checkbox item in the Shared Links page's View Options menu that hides links that no longer work.
     expired.append(Some(tr("Hide Expired Links")), Some("links.hide-expired"));
     options.append_section(None, &expired);
     let options_button = gtk::MenuButton::builder().icon_name("view-sort-descending-symbolic").tooltip_text(tr("View Options")).menu_model(&options).build();
@@ -155,10 +176,16 @@ pub fn shared_links_page(window: &Window) -> adw::NavigationPage {
         let mut albums: Vec<(String, String)> = window.albums().into_iter().filter(|album| album.owner().map(|owner| &owner.id) == me.as_ref()).map(|album| (album.id, album.name)).collect();
         albums.sort_by_key(|(_, name)| name.to_lowercase());
         if albums.is_empty() {
+            // Translators: A toast from Share Album… on the Shared Links page when the user owns no album.
             return window.toast(tr("You have no albums of your own to share"));
         }
         let (weak, again) = (window.downgrade(), again.clone());
-        crate::dialogs::choose_item(&window, tr("Share Album"), tr("Search albums"), albums, move |id, _| {
+        // Translators: The title of the dialog that picks an album to make a public link to (from the Shared Links
+        // page), and of an album's Share dialog (its people and links).
+        let title = tr("Share Album");
+        // Translators: The placeholder of the search field in the dialog that picks an album to share.
+        let placeholder = tr("Search albums");
+        crate::dialogs::choose_item(&window, title, placeholder, albums, move |id, _| {
             if let Some(window) = weak.upgrade() {
                 link_editor(&window, LinkTarget::Album(id), Some(again.clone()));
             }
@@ -192,7 +219,14 @@ pub fn shared_links_page(window: &Window) -> adw::NavigationPage {
     actions.add_action(&string_action("delete", move |id| {
         let Some(window) = weak_window.upgrade() else { return };
         let (weak, again) = (window.downgrade(), again.clone());
-        crate::dialogs::confirm(&window, tr("Delete the Public Link?"), tr("Anyone with this link loses access. The photos stay in your library."), tr("Delete Link"), true, move || {
+        // Translators: The heading of the question before a link is deleted from the Shared Links page.
+        let heading = tr("Delete the Public Link?");
+        // Translators: The text of the question before a public link is deleted (on the Shared Links page, a link's
+        // page and an album's Share dialog).
+        let body = tr("Anyone with this link loses access. The photos stay in your library.");
+        // Translators: The button that deletes a public link, in the question asked before it is deleted.
+        let delete = tr("Delete Link");
+        crate::dialogs::confirm(&window, heading, body, delete, true, move || {
             let Some(window) = weak.upgrade() else { return };
             let Some(session) = window.session() else { return };
             let (client, id, shown, again) = (session.connection.client.clone(), id.clone(), window.clone(), again.clone());
@@ -229,11 +263,16 @@ pub fn shared_links_page(window: &Window) -> adw::NavigationPage {
 /// When a link stops working, as a row's subtitle says it.
 pub(crate) fn expiry(link: &SharedLink) -> String {
     match link.expires_at {
+        // Translators: A public link that no longer works: its card's chip and tooltip on the Shared Links page, the
+        // line under its title on its page and in an album's Share dialog, and the button there.
         Some(_) if is_expired(link, Utc::now()) => tr("Expired").to_owned(),
         Some(expires) => {
             let local = expires.with_timezone(&Local);
+            // Translators: When a public link stops working, on its card's tooltip, its page and an album's Share
+            // dialog. {date} is the day ("12 March 2026"), {time} the time of day ("23:59").
             tr("Expires {date} at {time}").replace("{date}", &text::day(local.date_naive())).replace("{time}", &local.format("%H:%M").to_string())
         }
+        // Translators: A public link that works until it is deleted, on its page and in an album's Share dialog.
         None => tr("Never Expires").to_owned(),
     }
 }
@@ -256,6 +295,7 @@ fn link_card(window: &Window, session: &Session, link: &SharedLink) -> gtk::Box 
     if let Some(opener) = &card.photos_button {
         match album {
             Some(album) => {
+                // Translators: The tooltip of the photos on an album link's card on the Shared Links page.
                 opener.set_tooltip_text(Some(tr("Open the Album")));
                 let (weak, id, name) = (window.downgrade(), album.id.clone(), album.name.clone());
                 opener.connect_clicked(move |_| {
@@ -265,6 +305,8 @@ fn link_card(window: &Window, session: &Session, link: &SharedLink) -> gtk::Box 
                 });
             }
             None => {
+                // Translators: The tooltip of the photos on the card of a link to chosen photos, on the Shared Links
+                // page: opens a page of the link's photos.
                 opener.set_tooltip_text(Some(tr("Open the Link's Photos")));
                 opener.set_action_name(Some("links.photos"));
                 opener.set_action_target_value(Some(&link.id.to_variant()));
@@ -272,12 +314,19 @@ fn link_card(window: &Window, session: &Session, link: &SharedLink) -> gtk::Box 
         }
     }
     let what = match album {
-        Some(album) if album.asset_count > 0 => tr("Album · {items}").replace("{items}", &text::items(album.asset_count)),
+        Some(album) if album.asset_count > 0 => album_line(album.asset_count),
+        // Translators: The line under an album link's title on its card (Shared Links page) while its album is empty.
         Some(_) => tr("Album").to_owned(),
         None => text::items(link.assets.len() as u64),
     };
     let what = card.line(&what);
-    card.line(if link.password.is_some() { tr("Anyone with the link and its password") } else { tr("Anyone with the link") });
+    card.line(if link.password.is_some() {
+        // Translators: A line on a public link's card (Shared Links page): who can open it.
+        tr("Anyone with the link and its password")
+    } else {
+        // Translators: A line on a public link's card (Shared Links page): who can open it.
+        tr("Anyone with the link")
+    });
     // Until when, as a chip: the days left, or Expired.
     match link.expires_at {
         Some(_) if expired => {
@@ -286,27 +335,27 @@ fn link_card(window: &Window, session: &Session, link: &SharedLink) -> gtk::Box 
             card.chip_end(&chip);
         }
         Some(expires) => {
-            let days = (expires - Utc::now()).num_days();
+            let days = (expires - Utc::now()).num_days().unsigned_abs();
             let left = match days {
+                // Translators: A chip on a public link's card (Shared Links page): the link stops working today.
                 0 => tr("Today").to_owned(),
-                1 => tr("1 day").to_owned(),
-                days => tr("{count} days").replace("{count}", &days.to_string()),
+                // Translators: A chip on a public link's card (Shared Links page): how many days are left until the
+                // link stops working. {count} is the number of days.
+                days => tr_n("{count} day", "{count} days", days).replace("{count}", &days.to_string()),
             };
             card.chip_end(&chip(Some("preferences-system-time-symbolic"), Some(&left), &expiry(link)));
         }
         None => {}
     }
     // What visitors may do: a symbol each, the whole sentence on hover.
-    let mut may = Vec::new();
     let can = chip(None, None, "");
-    for (allowed, icon, word) in [(link.allow_download, "folder-download-symbolic", tr("download")), (link.allow_upload, "list-add-symbolic", tr("add photos")), (link.show_metadata, "view-reveal-symbolic", tr("see the photos' details"))] {
+    for (allowed, icon) in [(link.allow_download, "folder-download-symbolic"), (link.allow_upload, "list-add-symbolic"), (link.show_metadata, "view-reveal-symbolic")] {
         if allowed {
             can.append(&gtk::Image::from_icon_name(icon));
-            may.push(word.to_owned());
         }
     }
-    if !may.is_empty() {
-        can.set_tooltip_text(Some(&tr("Visitors may {things}").replace("{things}", &and_list(&may))));
+    if let Some(may) = visitors_may(link) {
+        can.set_tooltip_text(Some(may));
         card.chip_end(&can);
     }
     // How far it reaches, in the corner where an album's card shows it: the globe, with a padlock for a password.
@@ -322,15 +371,53 @@ fn link_card(window: &Window, session: &Session, link: &SharedLink) -> gtk::Box 
             .css_classes(["flat"])
             .build()
     };
+    // Translators: A button or menu item that copies a public link's address: on a link's card and its page, in an
+    // album's Share dialog, and in an album's menu.
     let copy = button("edit-copy-symbolic", tr("Copy Link"), "links.copy");
     copy.set_tooltip_text(Some(&shared_links::address(&session.connection.server, link)));
     foot.append(&copy);
+    // Translators: A button or menu item that opens a public link's address in the web browser: on a link's card and its
+    // page, in an album's Share dialog and menu, and in the dialog shown once a link is made.
     foot.append(&button("adw-external-link-symbolic", tr("Open Link"), "links.open"));
+    // Translators: A button on a public link's card and at the top of its page that opens the link editor.
     foot.append(&button("document-edit-symbolic", tr("Edit"), "links.edit"));
     foot.append(&gtk::Box::builder().hexpand(true).build());
+    // Translators: The tooltip of the bin button on a public link's card and in an album's Share dialog, and an item of
+    // a link's page's menu: deletes the link, after asking.
     foot.append(&gtk::Button::builder().icon_name("user-trash-symbolic").tooltip_text(tr("Delete Link…")).action_name("links.delete").action_target(&link.id.to_variant()).css_classes(["flat"]).build());
     complete(session, link, &card, &what, ids);
     card.root.clone()
+}
+
+/// What an album link is, under its title on its card: an album, and how many items it holds.
+fn album_line(count: u64) -> String {
+    // Translators: The line under an album link's title on its card (Shared Links page): what it shares. {count} is how
+    // many photos and videos the album holds.
+    tr_n("Album · {count} item", "Album · {count} items", count).replace("{count}", &count.to_string())
+}
+
+/// What visitors to a link may do besides look, in a sentence; `None` when they may do nothing more.
+fn visitors_may(link: &SharedLink) -> Option<&'static str> {
+    Some(match (link.allow_download, link.allow_upload, link.show_metadata) {
+        (false, false, false) => return None,
+        // Translators: What visitors to a public link may do: the tooltip of its chip on its card (Shared Links page),
+        // and part of the line under its title on its page. This one, and those after it, name each combination of
+        // downloading, adding photos and seeing the photos' details (camera, place).
+        (true, false, false) => tr("Visitors may download"),
+        // Translators: What visitors to a public link may do (see "Visitors may download").
+        (false, true, false) => tr("Visitors may add photos"),
+        // Translators: What visitors to a public link may do (see "Visitors may download"). The details are the camera
+        // and the place.
+        (false, false, true) => tr("Visitors may see the photos' details"),
+        // Translators: What visitors to a public link may do (see "Visitors may download").
+        (true, true, false) => tr("Visitors may download and add photos"),
+        // Translators: What visitors to a public link may do (see "Visitors may download").
+        (true, false, true) => tr("Visitors may download and see the photos' details"),
+        // Translators: What visitors to a public link may do (see "Visitors may download").
+        (false, true, true) => tr("Visitors may add photos and see the photos' details"),
+        // Translators: What visitors to a public link may do (see "Visitors may download").
+        (true, true, true) => tr("Visitors may download, add photos and see the photos' details"),
+    })
 }
 
 /// Fill in what the list of links leaves out: Immich lists each link with its first photo only, and its album without
@@ -347,7 +434,7 @@ fn complete(session: &Session, link: &SharedLink, card: &Card, what: &gtk::Label
                 async move { (client.album(&id).await.ok(), client.search_assets(&query, 4, None).await.map(|page| page.assets).unwrap_or_default()) },
                 move |(album, found)| {
                     if let (Some(album), Some(what), Some(people)) = (album, what.upgrade(), people.upgrade()) {
-                        say(&what, &tr("Album · {items}").replace("{items}", &text::items(album.asset_count)));
+                        say(&what, &album_line(album.asset_count));
                         for member in album.members.iter().filter(|member| member.user.id != owner).take(4) {
                             people.append(&crate::avatars::avatar(&faces, &member.user, 26));
                         }
@@ -383,6 +470,8 @@ fn link_page(window: &Window, link: SharedLink, changed: Rc<dyn Fn()>) -> adw::N
     let menu = gio::Menu::new();
     let editing = gio::Menu::new();
     editing.append(Some(tr("Add Photos…")), Some("page.add-photos"));
+    // Translators: An item of a public link's page's menu, and the tooltip of a link's edit button in an album's Share
+    // dialog: opens the link editor.
     editing.append(Some(tr("Edit Link…")), Some("page.edit-link"));
     menu.append_section(None, &editing);
     let using = gio::Menu::new();
@@ -398,6 +487,7 @@ fn link_page(window: &Window, link: SharedLink, changed: Rc<dyn Fn()>) -> adw::N
         tiles.sort_by_key(|tile| std::cmp::Reverse(tile.taken));
         Source::Tiles { tiles, by_month: true }
     };
+    // Translators: The heading a public link's page shows when the link holds no photos.
     let mut spec = Spec::new(&shared_links::title(&link), tiles(&link), Kind::Link { id: id.clone() }).empty(tr("No Photos in This Link"), "image-x-generic-symbolic");
     spec.menu = Some(menu);
     spec.empty_child = Some(pages::add_photos_button().upcast());
@@ -444,14 +534,18 @@ fn link_page(window: &Window, link: SharedLink, changed: Rc<dyn Fn()>) -> adw::N
         "add-photos",
         Box::new(move |window| {
             let (id, reread, changed, weak_window) = (add_known.borrow().id.clone(), add_reread.clone(), add_changed.clone(), window.downgrade());
-            crate::photo_picker::pick_photos(window, tr("Add Photos to the Link"), tr("Add"), move |ids| {
+            // Translators: The title of the photo picker that adds photos to a public link, from the link's page.
+            let title = tr("Add Photos to the Link");
+            crate::photo_picker::pick_photos(window, title, tr("Add"), move |ids| {
                 let Some(window) = weak_window.upgrade() else { return };
                 let Some(session) = window.session() else { return };
                 let (client, id, reread, changed, shown) = (session.connection.client.clone(), id.clone(), reread.clone(), changed.clone(), window.clone());
                 let count = ids.len();
                 crate::tasks::run(async move { client.add_assets_to_shared_link(&id, &ids).await.map_err(|error| verso_desktop::errors::said(&error)) }, move |outcome| match outcome {
                     Ok(_) => {
-                        shown.toast(&tr("Added {items} to the link").replace("{items}", &text::items(count as u64)));
+                        // Translators: A toast after photos were added to a public link from its page. {count} is how
+                        // many photos and videos were added.
+                        shown.toast(&tr_n("Added {count} item to the link", "Added {count} items to the link", count as u64).replace("{count}", &count.to_string()));
                         reread();
                         changed();
                     }
@@ -495,7 +589,10 @@ fn link_page(window: &Window, link: SharedLink, changed: Rc<dyn Fn()>) -> adw::N
         "delete-link",
         Box::new(move |window| {
             let (weak_window, id, changed, page) = (window.downgrade(), delete_id.clone(), delete_changed.clone(), delete_page.clone());
-            crate::dialogs::confirm(window, tr("Delete the Link?"), tr("Anyone with this link loses access. The photos stay in your library."), tr("Delete Link"), true, move || {
+            // Translators: The heading of the question before a public link is deleted, from its page or an album's Share
+            // dialog.
+            let heading = tr("Delete the Link?");
+            crate::dialogs::confirm(window, heading, tr("Anyone with this link loses access. The photos stay in your library."), tr("Delete Link"), true, move || {
                 let Some(window) = weak_window.upgrade() else { return };
                 let Some(session) = window.session() else { return };
                 let (client, id, changed, page, shown) = (session.connection.client.clone(), id.clone(), changed.clone(), page.clone(), window.clone());
@@ -544,6 +641,7 @@ impl LinkHeader {
         using.append(&button("edit-copy-symbolic", tr("Copy Link"), "page.copy-address"));
         using.append(&button("adw-external-link-symbolic", tr("Open Link"), "page.open-address"));
         let changing = gtk::Box::builder().spacing(4).build();
+        // Translators: A button at the top of a public link's page that picks photos to add to the link.
         changing.append(&button("verso-add-photos-symbolic", tr("Add Photos"), "page.add-photos"));
         changing.append(&button("document-edit-symbolic", tr("Edit"), "page.edit-link"));
         let buttons = gtk::Box::builder().spacing(18).halign(gtk::Align::End).build();
@@ -562,13 +660,8 @@ impl LinkHeader {
     fn fill(&self, link: &SharedLink) {
         self.title.set_label(&shared_links::title(link));
         let mut facts = vec![expiry(link)];
-        let may: Vec<String> = [(link.allow_download, tr("download")), (link.allow_upload, tr("add photos")), (link.show_metadata, tr("see the photos' details"))]
-            .into_iter()
-            .filter(|(allowed, _)| *allowed)
-            .map(|(_, word)| word.to_owned())
-            .collect();
-        if !may.is_empty() {
-            facts.push(tr("Visitors may {things}").replace("{things}", &and_list(&may)));
+        if let Some(may) = visitors_may(link) {
+            facts.push(may.to_owned());
         }
         self.facts.set_label(&facts.join(" · "));
         let content = match Audience::of_working_link(link, Utc::now()) {
@@ -577,6 +670,7 @@ impl LinkHeader {
                 adw::ButtonContent::builder().icon_name(reach.icon()).label(reach.label(0)).build()
             }
             None => {
+                // Translators: The tooltip of the Expired button at the top of an expired public link's page.
                 self.reach.set_tooltip_text(Some(tr("No one can open it any more")));
                 adw::ButtonContent::builder().icon_name("preferences-system-time-symbolic").label(tr("Expired")).build()
             }
@@ -593,13 +687,17 @@ pub fn link_editor(window: &Window, target: LinkTarget, saved: Option<Rc<dyn Fn(
     };
     let editing = existing.clone().unwrap_or_else(|| SharedLink { allow_download: true, show_metadata: true, ..SharedLink::default() });
     let description = adw::EntryRow::builder().title(tr("Description")).text(editing.description.as_deref().unwrap_or_default()).build();
+    // Translators: A field's title in the public link editor: the link's own word in its address, in place of the
+    // random one ("slug" as in web addresses).
     let slug = adw::EntryRow::builder().title(tr("Custom URL Slug")).text(editing.slug.as_deref().unwrap_or_default()).build();
     let naming = adw::PreferencesGroup::new();
     naming.add(&description);
     naming.add(&slug);
     // The server only says that a link has a password; its masked value is never sent back.
     let has_password = existing.as_ref().is_some_and(|link| link.password.is_some());
+    // Translators: A switch in the public link editor, for a link that has a password: leave the password as it is.
     let keep_password = adw::SwitchRow::builder().title(tr("Keep the Current Password")).active(true).visible(has_password).build();
+    // Translators: The password field's title in the public link editor: left empty, the link has no password.
     let password = adw::PasswordEntryRow::builder().title(tr("Password (Empty for None)")).build();
     if has_password {
         keep_password.bind_property("active", &password, "visible").invert_boolean().sync_create().build();
@@ -610,6 +708,7 @@ pub fn link_editor(window: &Window, target: LinkTarget, saved: Option<Rc<dyn Fn(
     let today = Local::now().date_naive();
     let original_day = editing.expires_at.map(|expires| expires.with_timezone(&Local).date_naive());
     let day = Rc::new(Cell::new(original_day.unwrap_or(today + chrono::Days::new(7))));
+    // Translators: A switch in the public link editor: on, the link stops working after a last day chosen under it.
     let expires = adw::SwitchRow::builder().title(tr("Expires")).active(original_day.is_some()).build();
     let day_button = gtk::MenuButton::builder().label(text::day(day.get())).valign(gtk::Align::Center).build();
     let calendar = gtk::Calendar::new();
@@ -617,15 +716,34 @@ pub fn link_editor(window: &Window, target: LinkTarget, saved: Option<Rc<dyn Fn(
         calendar.select_day(&shown);
     }
     day_button.set_popover(Some(&gtk::Popover::builder().child(&calendar).build()));
-    let day_row = adw::ActionRow::builder().title(tr("Last Day")).subtitle(tr("The link works until the end of this day.")).build();
+    let day_row = adw::ActionRow::builder()
+        // Translators: A row's title in the public link editor, under Expires, with a button for the day: the last day
+        // the link works.
+        .title(tr("Last Day"))
+        // Translators: The line under Last Day in the public link editor.
+        .subtitle(tr("The link works until the end of this day."))
+        .build();
     day_row.add_suffix(&day_button);
     expires.bind_property("active", &day_row, "visible").sync_create().build();
     let timing = adw::PreferencesGroup::new();
     timing.add(&expires);
     timing.add(&day_row);
-    let metadata = adw::SwitchRow::builder().title(tr("Show Metadata")).subtitle(tr("Camera details and places")).active(editing.show_metadata).build();
+    let metadata = adw::SwitchRow::builder()
+        // Translators: A switch in the public link editor, under Visitors: visitors see the photos' metadata.
+        .title(tr("Show Metadata"))
+        // Translators: The line under Show Metadata in the public link editor: what the metadata is.
+        .subtitle(tr("Camera details and places"))
+        .active(editing.show_metadata)
+        .build();
+    // Translators: A switch in the public link editor, under Visitors: visitors may download the photos.
     let download = adw::SwitchRow::builder().title(tr("Allow Download")).active(editing.allow_download && editing.show_metadata).build();
-    let upload = adw::SwitchRow::builder().title(tr("Allow Upload")).subtitle(tr("Visitors can upload photos to your account.")).active(editing.allow_upload).build();
+    let upload = adw::SwitchRow::builder()
+        // Translators: A switch in the public link editor, under Visitors: visitors may upload photos.
+        .title(tr("Allow Upload"))
+        // Translators: The line under Allow Upload in the public link editor.
+        .subtitle(tr("Visitors can upload photos to your account."))
+        .active(editing.allow_upload)
+        .build();
     metadata.bind_property("active", &download, "sensitive").sync_create().build();
     let weak_download = download.downgrade();
     metadata.connect_active_notify(move |metadata| {
@@ -633,6 +751,7 @@ pub fn link_editor(window: &Window, target: LinkTarget, saved: Option<Rc<dyn Fn(
             download.set_active(false);
         }
     });
+    // Translators: A heading in the public link editor, over what the people who open the link may do.
     let visitors = adw::PreferencesGroup::builder().title(tr("Visitors")).build();
     visitors.add(&metadata);
     visitors.add(&download);
@@ -642,14 +761,29 @@ pub fn link_editor(window: &Window, target: LinkTarget, saved: Option<Rc<dyn Fn(
         page.add(group);
     }
     let cancel = gtk::Button::builder().label(tr("Cancel")).build();
-    let save = gtk::Button::builder().label(if existing.is_some() { tr("Save") } else { tr("Create Link") }).css_classes(["suggested-action"]).build();
+    let save = gtk::Button::builder()
+        .label(if existing.is_some() {
+            tr("Save")
+        } else {
+            // Translators: The button at the top of the public link editor that makes the new link.
+            tr("Create Link")
+        })
+        .css_classes(["suggested-action"])
+        .build();
     let header = adw::HeaderBar::builder().show_start_title_buttons(false).show_end_title_buttons(false).build();
     header.pack_start(&cancel);
     header.pack_end(&save);
     let toolbar = adw::ToolbarView::new();
     toolbar.add_top_bar(&header);
     toolbar.set_content(Some(&page));
-    let dialog = adw::Dialog::builder().title(if existing.is_some() { tr("Edit Public Link") } else { tr("Create Public Link") }).content_width(460).content_height(640).child(&toolbar).build();
+    let title = if existing.is_some() {
+        // Translators: The title of the public link editor when it changes a link.
+        tr("Edit Public Link")
+    } else {
+        // Translators: The title of the public link editor when it makes a new link.
+        tr("Create Public Link")
+    };
+    let dialog = adw::Dialog::builder().title(title).content_width(460).content_height(640).child(&toolbar).build();
     // A new last day is today or later; one already set may stay.
     let check: Rc<dyn Fn()> = {
         let (expires, day, save) = (expires.downgrade(), day.clone(), save.downgrade());
@@ -707,6 +841,7 @@ pub fn link_editor(window: &Window, target: LinkTarget, saved: Option<Rc<dyn Fn(
                 if made {
                     show_made(&shown, &shared_links::address(&server, &link));
                 } else {
+                    // Translators: A toast after the public link editor saved its changes to a link.
                     shown.toast(tr("Link saved"));
                 }
             }
@@ -758,7 +893,14 @@ pub fn link_editor(window: &Window, target: LinkTarget, saved: Option<Rc<dyn Fn(
 /// A link just made: copied, and shown with a way to open it.
 pub fn show_made(window: &Window, address: &str) {
     window.clipboard().set_text(address);
-    let dialog = adw::AlertDialog::new(Some(tr("Public Link Made")), Some(&tr("Anyone with this link can open it, and it is copied:\n{address}").replace("{address}", address)));
+    // Translators: The heading of the dialog shown once a public link is made.
+    let heading = tr("Public Link Made");
+    // Translators: The text of the dialog shown once a public link is made; the link is already on the clipboard.
+    // {address} is the link's web address, on a line of its own.
+    let body = tr("Anyone with this link can open it, and it is copied:\n{address}").replace("{address}", address);
+    let dialog = adw::AlertDialog::new(Some(heading), Some(&body));
+    // Translators: A button that closes a dialog or a panel: the dialog shown once a public link is made, and the
+    // import panel's button once its work is done.
     dialog.add_responses(&[("close", tr("Close")), ("open", tr("Open Link"))]);
     dialog.set_default_response(Some("close"));
     let (weak, opened) = (window.downgrade(), address.to_owned());
@@ -781,14 +923,21 @@ pub fn add_to_link(window: &Window, ids: Vec<String>) {
         };
         let choices: Vec<(String, String)> = links.iter().filter(|link| link.kind == SharedLinkKind::Individual).map(|link| (link.id.clone(), shared_links::title(link))).collect();
         if choices.is_empty() {
+            // Translators: A toast from Add to Public Link when there is no link to chosen photos to add to. "Create
+            // Public Link…" names the photos' menu item that makes one, so translate it as that item is.
             return shown.toast(tr("No links to chosen photos yet: make one with Create Public Link…"));
         }
         let weak = shown.downgrade();
-        crate::dialogs::choose_item(&shown, tr("Add to Public Link"), tr("Search links"), choices, move |id, name| {
+        // Translators: The title of the dialog that picks a public link to add the selected photos to.
+        let title = tr("Add to Public Link");
+        // Translators: The placeholder of the search field in the dialog that picks a public link to add photos to.
+        let placeholder = tr("Search links");
+        crate::dialogs::choose_item(&shown, title, placeholder, choices, move |id, name| {
             let Some(window) = weak.upgrade() else { return };
             let Some(session) = window.session() else { return };
             let (client, ids, shown) = (session.connection.client.clone(), ids.clone(), window.clone());
             crate::tasks::run(async move { client.add_assets_to_shared_link(&id, &ids).await.map_err(|error| verso_desktop::errors::said(&error)) }, move |outcome| match outcome {
+                // Translators: A toast after photos were added to a public link. {link} is the link's title.
                 Ok(_) => shown.toast(&tr("Added to “{link}”").replace("{link}", &name)),
                 Err(message) => shown.toast(&message),
             });

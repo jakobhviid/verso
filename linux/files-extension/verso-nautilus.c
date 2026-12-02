@@ -229,6 +229,8 @@ static void show_in_app(G_GNUC_UNUSED NautilusMenuItem *item, gpointer user_data
 
 static NautilusMenuItem *show_in_item(GAppInfo *app, const char *crosslink) {
     g_autofree char *name = g_strconcat("Verso::ShowIn::", g_app_info_get_id(app), NULL);
+    /* Translators: An item in Files' right-click menu on a photo in Verso Drive, one for each other app that can
+       show it (Immich Crosslink). {app} is that app's name, as Darktable. */
     g_autoptr(GString) label = g_string_new(dgettext(TEXT_DOMAIN, "Show in {app}"));
     g_string_replace(label, "{app}", g_app_info_get_name(app), 0);
     GIcon *icon = g_app_info_get_icon(app);

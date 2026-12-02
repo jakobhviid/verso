@@ -327,7 +327,7 @@ verso-service configure unset thumbnails.sharp      # back to the default
 
 Verso's Preferences (Ctrl+, in Verso, or **Preferences…** in the top bar menu) edit the same settings, on the pages in
 its sidebar: **Account** (with **Devices**, a row that opens the devices signed in on a level of their own),
-**General** (Show Tags on Photos, a tag on the photos in the grids that have tags; Smart Albums, searches kept under a
+**General** (Language, when there is one to choose; Show Tags on Photos, a tag on the photos in the grids that have tags; Smart Albums, searches kept under a
 name among the albums; in the rpm and the deb, Check for Updates), **Appearance** (the app icon in the light style and
 in the dark style, each a picture, Day or Night paper and a lens in colour or graphite; the top bar icon's double click
 and colour), **Immich Features** (your account's Immich preferences), **Other Apps** (Immich Crosslink; Open in Immich
@@ -357,10 +357,14 @@ which nothing else updates, look for a new version once a day and tell you in a 
 (**Get Verso *version*…**, which opens Verso's page); **Check for Updates** in Preferences, General, switches that
 off (`updates.check`). The other installs do not look.
 
-**Language.** Verso Drive's settings pages, the top bar icon's menu, the notifications and Verso's menu in Files
-follow the desktop's language (`LANGUAGE`, then `LC_ALL`, `LC_MESSAGES` and `LANG`, as every gettext program does),
-in English or one of 20 other languages; the rest of Verso's window and the command line are in English. To see Verso
-in another language once: `LANGUAGE=da verso`. The folders in the drive keep their English names.
+**Language.** Verso follows the desktop's language (`LANGUAGE`, then `LC_ALL`, `LC_MESSAGES` and `LANG`, as every
+gettext program does): its window, the top bar icon's menu and the notifications, with dates in that language's
+words and order. The service's texts and Verso Drive's settings pages are in English or one of 20 other languages; the
+rest of the window waits for its translations and shows English meanwhile. **Language** in Preferences, General,
+chooses another language for Verso alone (`app.language`: System, English, and each language with nine in ten of its
+texts translated, by its own name) and asks to restart Verso; the row shows only when there is a choice to make. To
+see Verso in another language once: `LANGUAGE=da verso`. Verso's menu in Files follows Files' language. The folders in
+the drive keep their English names, and the command line is in English.
 
 ## 7. Uploading
 

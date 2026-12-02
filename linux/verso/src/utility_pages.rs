@@ -17,7 +17,7 @@ use verso_core::grid_options::GridPage;
 use verso_desktop::images::Kind as ImageKind;
 use verso_desktop::library::Source;
 use verso_desktop::{settings, tags, text};
-use verso_linux::i18n::tr;
+use verso_linux::i18n::{tr, tr_n};
 
 use crate::collections::card;
 use crate::pages::{self, Kind, Spec};
@@ -102,8 +102,14 @@ pub(crate) fn string_action(name: &str, run: impl Fn(String) + 'static) -> gio::
 // --- Tags ---
 
 pub fn tags_page(window: &Window) -> adw::NavigationPage {
-    let rows = RowsPage::new(tr("Tags"), tr("No Tags"), "bookmark-new-symbolic");
+    // Translators: The heading of the Tags page when the library has no tags.
+    let empty_title = tr("No Tags");
+    let rows = RowsPage::new(tr("Tags"), empty_title, "bookmark-new-symbolic");
+    // Translators: The text under No Tags on the empty Tags page. New Tag is the + button in its header; a photo's
+    // menu also has a way to tag it.
     rows.empty.set_description(Some(tr("Tags label photos across albums. Make one with New Tag, or from a photo's menu.")));
+    // Translators: New Tag: the tooltip of the + button in the Tags page's header, and the heading of the dialog it
+    // opens, which asks the new tag's name.
     rows.header.pack_start(&gtk::Button::builder().icon_name("list-add-symbolic").tooltip_text(tr("New Tag")).action_name("tags.new").build());
     let known: Rc<RefCell<Vec<Tag>>> = Rc::default();
     let load: Rc<dyn Fn()> = {
@@ -138,7 +144,10 @@ pub fn tags_page(window: &Window) -> adw::NavigationPage {
         Rc::new(move |initial: String| {
             let Some(window) = weak_window.upgrade() else { return };
             let (weak, again) = (window.downgrade(), again.clone());
-            crate::dialogs::ask_text_explained(&window, tr("New Tag"), Some(tr("To put it inside another tag, write its path: Parent/Child.")), tr("Name"), &initial, tr("Create"), move |path| {
+            // Translators: The text of the New Tag dialog, under its heading, above the name's field. Parent and Child
+            // stand for tag names; translate them, keeping the slash between.
+            let explanation = tr("To put it inside another tag, write its path: Parent/Child.");
+            crate::dialogs::ask_text_explained(&window, tr("New Tag"), Some(explanation), tr("Name"), &initial, tr("Create"), move |path| {
                 let path = path.trim().trim_matches('/').to_owned();
                 let Some(window) = weak.upgrade().filter(|_| !path.is_empty()) else { return };
                 let Some(session) = window.session() else { return };
@@ -173,8 +182,14 @@ pub fn tags_page(window: &Window) -> adw::NavigationPage {
         let Some(window) = weak_window.upgrade() else { return };
         let Some(tag) = tags_known.borrow().iter().find(|tag| tag.id == id).cloned() else { return };
         let (weak, again) = (window.downgrade(), again.clone());
+        // Translators: The heading of the dialog that asks before a tag is deleted, with the tags inside it. {tag} is the
+        // tag's path ("Travel/Italy").
         let heading = tr("Delete “{tag}” and the Tags Inside It?").replace("{tag}", &tag.value);
-        crate::dialogs::confirm(&window, &heading, tr("The photos stay; only the tag leaves them."), tr("Delete Tag"), true, move || {
+        // Translators: The body of the dialog that asks before a tag is deleted: its photos are not deleted.
+        let body = tr("The photos stay; only the tag leaves them.");
+        // Translators: The button that deletes the tag, in the dialog that asks first.
+        let button = tr("Delete Tag");
+        crate::dialogs::confirm(&window, &heading, body, button, true, move || {
             let Some(window) = weak.upgrade() else { return };
             let Some(session) = window.session() else { return };
             let (client, id, shown, again) = (session.connection.client.clone(), tag.id.clone(), window.clone(), again.clone());
@@ -201,8 +216,11 @@ fn tag_row(window: &Window, tag: &Tag, depth: usize) -> adw::ActionRow {
         row.add_prefix(&gtk::Box::builder().width_request(depth as i32 * 20).build());
     }
     let menu = gio::Menu::new();
+    // Translators: An item in a tag's menu on the Tags page that makes a new tag inside this one.
     menu.append(Some(tr("New Tag Inside…")), Some(&format!("tags.new-inside::{}", tag.id)));
+    // Translators: An item in a tag's menu on the Tags page that opens a dialog to change its name and colour.
     menu.append(Some(tr("Edit Tag…")), Some(&format!("tags.edit::{}", tag.id)));
+    // Translators: An item in a tag's menu on the Tags page that deletes the tag, and the tags inside it, after asking.
     menu.append(Some(tr("Delete Tag…")), Some(&format!("tags.delete::{}", tag.id)));
     row_menu(&row, &menu);
     row.add_suffix(&gtk::Image::from_icon_name("go-next-symbolic"));
@@ -254,6 +272,7 @@ fn edit_tag(window: &Window, tag: &Tag, reload: Rc<dyn Fn()>) {
     let group = adw::PreferencesGroup::new();
     group.add(&name);
     group.add(&color_row);
+    // Translators: The heading of the dialog that changes a tag's name and colour.
     let dialog = adw::AlertDialog::new(Some(tr("Edit Tag")), None);
     dialog.set_extra_child(Some(&group));
     dialog.add_responses(&[("cancel", tr("Cancel")), ("save", tr("Save"))]);
@@ -293,7 +312,14 @@ fn edit_tag(window: &Window, tag: &Tag, reload: Rc<dyn Fn()>) {
 // --- Partners ---
 
 pub fn partners_page(window: &Window) -> adw::NavigationPage {
-    let rows = RowsPage::new(tr("Partners"), tr("No Partners"), "avatar-default-symbolic");
+    // Translators: The Partners page's title, in the sidebar and its header: the people who share their whole library
+    // with the user, and those the user shares theirs with (Immich's partner sharing).
+    let title = tr("Partners");
+    // Translators: The heading of the Partners page when there is nothing to show.
+    let empty_title = tr("No Partners");
+    let rows = RowsPage::new(title, empty_title, "avatar-default-symbolic");
+    // Translators: The tooltip of the + button in the Partners page's header, which shares the user's library with
+    // another user of the server.
     rows.header.pack_start(&gtk::Button::builder().icon_name("list-add-symbolic").tooltip_text(tr("Add Partner…")).action_name("partners.add").build());
     let load: Rc<dyn Fn()> = {
         let (weak_window, rows) = (window.downgrade(), rows.clone());
@@ -318,20 +344,38 @@ pub fn partners_page(window: &Window) -> adw::NavigationPage {
                     };
                     rows.clear();
                     rows.show("rows");
-                    rows.add(&adw::PreferencesGroup::builder().description(tr("Partner sharing gives another user your whole library and its details, places included. Sharing is one-way.")).build());
+                    // Translators: The text at the top of the Partners page, saying what partner sharing is.
+                    let about = tr("Partner sharing gives another user your whole library and its details, places included. Sharing is one-way.");
+                    rows.add(&adw::PreferencesGroup::builder().description(about).build());
+                    // Translators: The heading of the Partners page's group of the people who share their library with
+                    // the user.
                     let shared_with = adw::PreferencesGroup::builder().title(tr("Shared with Me")).build();
-                    shared_with.set_description(Some(if with_me.is_empty() { tr("No partners are sharing with you.") } else { tr("The switch shows a partner's photos in your Library too.") }));
+                    shared_with.set_description(Some(if with_me.is_empty() {
+                        // Translators: The text under Shared with Me on the Partners page when nobody shares with the
+                        // user.
+                        tr("No partners are sharing with you.")
+                    } else {
+                        // Translators: The text under Shared with Me on the Partners page: each partner's row has a
+                        // switch (Show in Timeline) that adds their photos to the user's Library page.
+                        tr("The switch shows a partner's photos in your Library too.")
+                    }));
                     for partner in &with_me {
                         shared_with.add(&shared_with_row(&window, partner));
                     }
                     rows.add(&shared_with);
+                    // Translators: The heading of the Partners page's group of the people the user shares their own
+                    // library with.
                     let shared_by = adw::PreferencesGroup::builder().title(tr("Sharing My Library With")).build();
                     if by_me.is_empty() {
+                        // Translators: The text under Sharing My Library With on the Partners page when the user shares
+                        // with nobody.
                         shared_by.set_description(Some(tr("You are not sharing your library with anyone.")));
                     }
                     for partner in &by_me {
                         let row = adw::ActionRow::builder().title(glib::markup_escape_text(&partner.name)).subtitle(glib::markup_escape_text(&partner.email)).build();
                         row.add_prefix(&adw::Avatar::new(32, Some(&partner.name), true));
+                        // Translators: A button on a partner's row under Sharing My Library With that stops sharing
+                        // the user's library with them, after asking.
                         row.add_suffix(&gtk::Button::builder().label(tr("Remove…")).valign(gtk::Align::Center).css_classes(["flat"]).action_name("partners.remove").action_target(&partner.id.to_variant()).build());
                         shared_by.add(&row);
                     }
@@ -353,7 +397,13 @@ pub fn partners_page(window: &Window) -> adw::NavigationPage {
     actions.add_action(&string_action("remove", move |id| {
         let Some(window) = weak_window.upgrade() else { return };
         let (weak, again) = (window.downgrade(), again.clone());
-        crate::dialogs::confirm(&window, tr("Stop Sharing Your Library?"), tr("They no longer see your photos. Nothing is deleted."), tr("Remove Partner"), true, move || {
+        // Translators: The heading of the dialog that asks before the user stops sharing their library with a partner.
+        let heading = tr("Stop Sharing Your Library?");
+        // Translators: The body of the dialog that asks before the user stops sharing their library with a partner.
+        let body = tr("They no longer see your photos. Nothing is deleted.");
+        // Translators: The button that stops sharing the library with the partner, in the dialog that asks first.
+        let button = tr("Remove Partner");
+        crate::dialogs::confirm(&window, heading, body, button, true, move || {
             let Some(window) = weak.upgrade() else { return };
             let Some(session) = window.session() else { return };
             let (client, id, shown, again) = (session.connection.client.clone(), id.clone(), window.clone(), again.clone());
@@ -372,6 +422,8 @@ pub fn partners_page(window: &Window) -> adw::NavigationPage {
 fn shared_with_row(window: &Window, partner: &immich_api::partner::Partner) -> adw::ActionRow {
     let row = adw::ActionRow::builder().title(glib::markup_escape_text(&partner.name)).subtitle(glib::markup_escape_text(&partner.email)).activatable(true).build();
     row.add_prefix(&adw::Avatar::new(32, Some(&partner.name), true));
+    // Translators: The tooltip of the switch on a partner's row on the Partners page that shows the partner's photos
+    // in the user's own Library timeline too.
     let in_timeline = gtk::Switch::builder().active(partner.in_timeline.unwrap_or(false)).valign(gtk::Align::Center).tooltip_text(tr("Show in Timeline")).build();
     row.add_suffix(&in_timeline);
     row.add_suffix(&gtk::Image::from_icon_name("go-next-symbolic"));
@@ -388,6 +440,7 @@ fn shared_with_row(window: &Window, partner: &immich_api::partner::Partner) -> a
     let (weak_window, id, name) = (window.downgrade(), partner.id.clone(), partner.name.clone());
     row.connect_activated(move |_| {
         if let Some(window) = weak_window.upgrade() {
+            // Translators: The heading of a partner's page of photos when there are none to show.
             let spec = Spec::new(&name, Source::Timeline(TimelineScope::Partner(id.clone())), Kind::Partner).empty(tr("No Partner Photos"), "avatar-default-symbolic");
             window.push_page(&pages::grid_page(&window, spec).0);
         }
@@ -417,11 +470,20 @@ fn add_partner(window: &Window, reload: Rc<dyn Fn()>) {
                 .map(|user| (user.id, format!("{} ({})", user.name, user.email)))
                 .collect();
             if choices.is_empty() {
+                // Translators: A toast after Add Partner… on the Partners page when the user already shares their library
+                // with every other user of the server.
                 return shown.toast(tr("Everyone on this server sees your library already"));
             }
             let weak = shown.downgrade();
+            // Translators: The heading of the dialog that picks a user of the server to share the library with, from
+            // Add Partner… on the Partners page.
+            let heading = tr("Share Your Library");
+            // Translators: The text of the Share Your Library dialog, under its heading: what the partner chosen gets.
             let body = tr("They can see and download your photos and their details.");
-            crate::dialogs::choose_item_explained(&shown, tr("Share Your Library"), Some(body), tr("Search people"), choices, move |id, _| {
+            // Translators: The placeholder of the search field in a dialog that picks a person from a list: a user of
+            // the server to share the library with, a person to merge with, or the person a face is.
+            let search = tr("Search people");
+            crate::dialogs::choose_item_explained(&shown, heading, Some(body), search, choices, move |id, _| {
                 let Some(window) = weak.upgrade() else { return };
                 let Some(session) = window.session() else { return };
                 let (client, shown, again) = (session.connection.client.clone(), window.clone(), reload.clone());
@@ -447,13 +509,23 @@ struct Found {
 }
 
 pub fn duplicates_page(window: &Window) -> adw::NavigationPage {
-    let rows = RowsPage::new(tr("Duplicates"), tr("No Duplicates"), "edit-copy-symbolic");
+    // Translators: The Duplicates page's title, in the sidebar and its header: groups of look-alike photos, to keep
+    // some of each and trash the others.
+    let title = tr("Duplicates");
+    // Translators: The heading of the Duplicates page when Immich has found no look-alike photos.
+    let empty_title = tr("No Duplicates");
+    let rows = RowsPage::new(title, empty_title, "edit-copy-symbolic");
+    // Translators: The text under No Duplicates on the empty Duplicates page.
     rows.empty.set_description(Some(tr("Immich finds look-alike photos with machine learning; groups show here once it has.")));
     let sort = gio::Menu::new();
     for choice in SortBy::ALL {
         let label = match choice {
             SortBy::Default => tr("Default Order"),
+            // Translators: A choice under Sort By in the Duplicates page's View Options menu: the groups with the most
+            // photos and videos first.
             SortBy::ItemCount => tr("Most Items"),
+            // Translators: A choice under Sort By in the Duplicates page's View Options menu: the groups whose files
+            // take the most space first.
             SortBy::TotalSize => tr("Largest Size"),
         };
         sort.append(Some(label), Some(&format!("duplicates.sort::{}", choice.code())));
@@ -461,6 +533,7 @@ pub fn duplicates_page(window: &Window) -> adw::NavigationPage {
     let options = gio::Menu::new();
     options.append_section(Some(tr("Sort By")), &sort);
     rows.header.pack_end(&gtk::MenuButton::builder().icon_name("view-sort-descending-symbolic").tooltip_text(tr("View Options")).menu_model(&options).build());
+    // Translators: The tooltip of the button in the Duplicates page's header that reads the groups from the server again.
     rows.header.pack_end(&gtk::Button::builder().icon_name("view-refresh-symbolic").tooltip_text(tr("Reload")).action_name("duplicates.reload").build());
     let found: Rc<RefCell<Found>> = Rc::default();
     let render: Rc<dyn Fn()> = {
@@ -473,9 +546,16 @@ pub fn duplicates_page(window: &Window) -> adw::NavigationPage {
             rows.show(if total == 0 { "empty" } else { "rows" });
             let shown = verso_desktop::duplicates::load(settings::shared()).sorted(&found.borrow().groups);
             rows.content.set_description(&if total > DUPLICATE_GROUPS {
-                tr("The first {count} of {total} groups").replace("{count}", &DUPLICATE_GROUPS.to_string()).replace("{total}", &total.to_string())
+                // Translators: The line atop the Duplicates page when it shows only some of the groups of look-alike
+                // photos; the next show as these are resolved. {count} is how many it shows (100), {total} how many
+                // there are, always more.
+                tr_n("The first {count} of {total} groups", "The first {count} of {total} groups", total as u64)
+                    .replace("{count}", &DUPLICATE_GROUPS.to_string())
+                    .replace("{total}", &total.to_string())
             } else {
-                tr("{count} groups").replace("{count}", &total.to_string())
+                // Translators: The line atop the Duplicates page: how many groups of look-alike photos it shows.
+                // {count} is the number.
+                tr_n("{count} group", "{count} groups", total as u64).replace("{count}", &total.to_string())
             });
             for group in shown.into_iter().take(DUPLICATE_GROUPS) {
                 rows.add(&duplicate_group(&window, &session.textures, &rows, &found, group));
@@ -530,8 +610,16 @@ pub fn duplicates_page(window: &Window) -> adw::NavigationPage {
 /// asking), or Dismiss Group (all stay, and the group leaves).
 fn duplicate_group(window: &Window, textures: &Rc<crate::textures::Textures>, rows: &Rc<RowsPage>, found: &Rc<RefCell<Found>>, group: DuplicateGroup) -> adw::PreferencesGroup {
     let id = group.duplicate_id.clone();
-    let widget = adw::PreferencesGroup::builder().title(tr("{count} Similar Items").replace("{count}", &group.assets.len().to_string())).build();
+    let count = group.assets.len();
+    // Translators: The heading of a group of look-alike photos on the Duplicates page, in title case. {count} is how
+    // many photos and videos the group holds, always 2 or more.
+    let heading = tr_n("{count} Similar Item", "{count} Similar Items", count as u64).replace("{count}", &count.to_string());
+    let widget = adw::PreferencesGroup::builder().title(heading).build();
+    // Translators: A button beside a group's heading on the Duplicates page: keeps the photos whose Keep box is
+    // ticked and, after asking, moves the group's others to Recently Deleted.
     let keep_selected = gtk::Button::builder().label(tr("Keep Selected, Trash Others…")).valign(gtk::Align::Center).build();
+    // Translators: A button beside a group's heading on the Duplicates page: after asking, keeps every photo in the
+    // group and tells Immich they are not duplicates.
     let dismiss = gtk::Button::builder().label(tr("Dismiss Group…")).valign(gtk::Align::Center).css_classes(["flat"]).build();
     let buttons = gtk::Box::builder().spacing(6).build();
     buttons.append(&dismiss);
@@ -550,9 +638,13 @@ fn duplicate_group(window: &Window, textures: &Rc<crate::textures::Textures>, ro
     update();
     let pictures = gtk::Box::builder().spacing(16).margin_top(12).margin_bottom(12).margin_start(12).margin_end(12).build();
     for asset in &group.assets {
+        // Translators: Under a photo's file name on the Duplicates page, in place of its file size when the server does
+        // not know it.
         let size = asset.exif.as_ref().and_then(|exif| exif.file_size).map_or_else(|| tr("Size Unavailable").to_owned(), text::size);
         let card = card(textures, ImageKind::Thumbnail, Some(&asset.id), &asset.original_file_name, &size, 180);
         let kept = found.borrow().keep.get(&id).is_some_and(|keep| keep.contains(&asset.id));
+        // Translators: A check box under each photo of a group on the Duplicates page: ticked, the photo is kept when
+        // the group is resolved; the others go to Recently Deleted.
         let keep = gtk::CheckButton::builder().label(tr("Keep")).active(kept).build();
         let (found, group_id, asset_id, update) = (found.clone(), id.clone(), asset.id.clone(), update.clone());
         keep.connect_toggled(move |keep| {
@@ -603,13 +695,27 @@ fn duplicate_group(window: &Window, textures: &Rc<crate::textures::Textures>, ro
         }
         let resolution = DuplicateResolution { duplicate_id: group.duplicate_id.clone(), keep_asset_ids: keep, trash_asset_ids: trash };
         let (weak, done) = (window.downgrade(), done.clone());
-        crate::dialogs::confirm(&window, tr("Move the Others to Recently Deleted?"), tr("The photos chosen stay in your library. The others go to Recently Deleted, where they can be restored until the trash is emptied."), tr("Trash Others"), true, move || {
+        // Translators: The heading of the dialog that asks before Keep Selected, Trash Others on the Duplicates page
+        // moves the group's photos not kept to the trash (Recently Deleted).
+        let heading = tr("Move the Others to Recently Deleted?");
+        // Translators: The body of the dialog that asks before Keep Selected, Trash Others on the Duplicates page.
+        let body = tr("The photos chosen stay in your library. The others go to Recently Deleted, where they can be restored until the trash is emptied.");
+        // Translators: The button that keeps the photos chosen and trashes the group's others, in the dialog that asks
+        // first, on the Duplicates page.
+        let button = tr("Trash Others");
+        crate::dialogs::confirm(&window, heading, body, button, true, move || {
             let Some(window) = weak.upgrade() else { return };
             let Some(session) = window.session() else { return };
             let (client, resolution, shown, done) = (session.connection.client.clone(), resolution.clone(), window.clone(), done.clone());
             crate::tasks::run(async move { client.resolve_duplicates(&[resolution]).await.map_err(|error| verso_desktop::errors::said(&error)) }, move |outcome| match outcome {
                 Ok(results) if results.iter().all(|result| result.success) => done(),
-                Ok(results) => shown.toast(&tr("{count} could not be changed").replace("{count}", &results.iter().filter(|result| !result.success).count().to_string())),
+                Ok(results) => {
+                    let failed = results.iter().filter(|result| !result.success).count();
+                    // Translators: A toast on the Duplicates page when the server could not keep or trash some photos or
+                    // videos of a group. {count} is how many.
+                    let message = tr_n("{count} item could not be changed", "{count} items could not be changed", failed as u64);
+                    shown.toast(&message.replace("{count}", &failed.to_string()));
+                }
                 Err(message) => shown.toast(&message),
             });
         });
@@ -618,7 +724,14 @@ fn duplicate_group(window: &Window, textures: &Rc<crate::textures::Textures>, ro
     dismiss.connect_clicked(move |_| {
         let Some(window) = weak_window.upgrade() else { return };
         let (weak, id, done) = (window.downgrade(), id.clone(), gone.clone());
-        crate::dialogs::confirm(&window, tr("Dismiss This Group?"), tr("All its photos stay in your library, and Immich no longer suggests them as duplicates."), tr("Dismiss Group"), false, move || {
+        // Translators: The heading of the dialog that asks before Dismiss Group on the Duplicates page.
+        let heading = tr("Dismiss This Group?");
+        // Translators: The body of the dialog that asks before Dismiss Group on the Duplicates page.
+        let body = tr("All its photos stay in your library, and Immich no longer suggests them as duplicates.");
+        // Translators: The button that dismisses the group of look-alike photos, in the dialog that asks first, on the
+        // Duplicates page.
+        let button = tr("Dismiss Group");
+        crate::dialogs::confirm(&window, heading, body, button, false, move || {
             let Some(window) = weak.upgrade() else { return };
             let Some(session) = window.session() else { return };
             let (client, id, shown, done) = (session.connection.client.clone(), id.clone(), window.clone(), done.clone());

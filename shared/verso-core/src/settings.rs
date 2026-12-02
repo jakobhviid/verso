@@ -101,53 +101,157 @@ impl AppIconLook {
     }
 }
 
+/// The values `app.language` takes: `system`, the desktop's language, or a language by its catalog's name in `po/`,
+/// English first. Linux's window offers those with nearly every text translated (ARCHITECTURE.md, "Translations").
+pub const LANGUAGES: &[&str] = &[
+    "system", "en", "ar", "bn", "da", "de", "es", "fr", "hi", "id", "it", "ja", "ko", "mr", "pt", "ru", "ta", "te", "tr",
+    "ur", "vi", "zh_CN",
+];
+
 /// The certificate trusted for the server in `server.url` where the system does not trust it: its SHA-256 fingerprint
 /// (`immich_api::certificate`), set by a person's choice as they sign in, and replaced or removed with the server.
 pub const CERTIFICATE_KEY: &str = "server.certificate_sha256";
 
 /// Every setting, in display order.
 pub const SETTINGS: &[Setting] = &[
+    // Translators: A setting's description in the list of settings, also its title where a window has none: the Immich
+    // server's address, to which /api is added.
     Setting { key: "server.url", kind: Kind::Text, description: "The Immich server; /api is added", default: "" },
+    // Translators: A setting's description in the list of settings, also its title where a window has none: the
+    // fingerprint of a server's own certificate, trusted for that server although the computer's system does not trust
+    // it.
     Setting { key: CERTIFICATE_KEY, kind: Kind::Text, description: "The SHA-256 fingerprint of the server's own certificate, trusted where the system does not trust it", default: "" },
+    // Translators: A setting's description in the list of settings, also its title where a window has none: whether the
+    // photo library shows as a drive (Verso Drive) in the file manager.
     Setting { key: "mount.enabled", kind: Kind::Bool, description: "Show the library as a drive in the file manager", default: "false" },
+    // Translators: A setting's description in the list of settings, also its title where a window has none: the folder
+    // where the drive appears.
     Setting { key: "mount.path", kind: Kind::Path, description: "Where the mount appears", default: "~/Verso" },
+    // Translators: A setting's description in the list of settings, also its title where a window has none: the name
+    // the drive has in the file manager's sidebar.
     Setting { key: "mount.name", kind: Kind::Choice(MOUNT_NAMES), description: "The drive's name in the sidebar", default: "verso" },
+    // Translators: A setting's description in the list of settings, also its title where a window has none: whether the
+    // drive is mounted when the user logs in.
     Setting { key: "mount.at_login", kind: Kind::Bool, description: "Mount when the session starts", default: "true" },
+    // Translators: A setting's description in the list of settings, also its title where a window has none. On, the
+    // drive is listed in the sidebar of Files (GNOME's file manager) as a drive with an unmount button; off, as a
+    // bookmark.
     Setting { key: "mount.unmount_button", kind: Kind::Bool, description: "List the drive in Files' sidebar as a drive, with its unmount button; off, as a bookmark", default: "true" },
+    // Translators: A setting's description in the list of settings, also its title where a window has none. Photos is
+    // the name of a folder on the drive: keep it in English.
     Setting { key: "sections.photos", kind: Kind::Bool, description: "Show the Photos section", default: "true" },
+    // Translators: A setting's description in the list of settings, also its title where a window has none. Albums is
+    // the name of a folder on the drive: keep it in English.
     Setting { key: "sections.albums", kind: Kind::Bool, description: "Show the Albums section", default: "true" },
+    // Translators: A setting's description in the list of settings, also its title where a window has none. People is
+    // the name of a folder on the drive: keep it in English.
     Setting { key: "sections.people", kind: Kind::Bool, description: "Show the People section", default: "true" },
+    // Translators: A setting's description in the list of settings, also its title where a window has none. Places is
+    // the name of a folder on the drive: keep it in English.
     Setting { key: "sections.places", kind: Kind::Bool, description: "Show the Places section", default: "true" },
+    // Translators: A setting's description in the list of settings, also its title where a window has none. Favorites
+    // is the name of a folder on the drive: keep it in English.
     Setting { key: "sections.favorites", kind: Kind::Bool, description: "Show the Favorites section", default: "false" },
+    // Translators: A setting's description in the list of settings, also its title where a window has none. Archive is
+    // the name of a folder on the drive: keep it in English.
     Setting { key: "sections.archive", kind: Kind::Bool, description: "Show the Archive section", default: "false" },
+    // Translators: A setting's description in the list of settings, also its title where a window has none: whether the
+    // drive's month folders hold a folder for each day.
     Setting { key: "grouping.photos", kind: Kind::Choice(GROUPING_CHOICES), description: "Day folders inside months", default: "atLeast500" },
+    // Translators: A setting's description in the list of settings, also its title where a window has none: whether
+    // each album's folder on the drive splits its photos into year and month folders.
     Setting { key: "grouping.albums", kind: Kind::Choice(GROUPING_CHOICES), description: "Year and month folders inside albums", default: "atLeast500" },
+    // Translators: A setting's description in the list of settings, also its title where a window has none: whether
+    // each person's folder on the drive splits their photos into year and month folders.
     Setting { key: "grouping.people", kind: Kind::Choice(GROUPING_CHOICES), description: "Year and month folders inside people", default: "atLeast500" },
+    // Translators: A setting's description in the list of settings, also its title where a window has none: whether
+    // each city's folder on the drive splits its photos into year and month folders.
     Setting { key: "grouping.places", kind: Kind::Choice(GROUPING_CHOICES), description: "Year and month folders inside cities", default: "atLeast500" },
+    // Translators: A setting's description in the list of settings, also its title where a window has none: whether the
+    // drive's folder of favorites splits them into year and month folders.
     Setting { key: "grouping.favorites", kind: Kind::Choice(GROUPING_CHOICES), description: "Year and month folders inside favorites", default: "always" },
+    // Translators: A setting's description in the list of settings, also its title where a window has none: whether the
+    // drive's archive folder splits its photos into year and month folders.
     Setting { key: "grouping.archive", kind: Kind::Choice(GROUPING_CHOICES), description: "Year and month folders inside the archive", default: "always" },
+    // Translators: A setting's description in the list of settings, also its title where a window has none: how the
+    // drive names its album folders, and whether it groups them in folders by year.
     Setting { key: "albums.layout", kind: Kind::Choice(&["year-prefix", "year-folders", "flat"]), description: "How album folders are named and grouped", default: "year-prefix" },
+    // Translators: A setting's description in the list of settings, also its title where a window has none: how the
+    // drive names the photo files.
     Setting { key: "files.naming", kind: Kind::Choice(&["date-time", "original"]), description: "How files are named", default: "date-time" },
+    // Translators: A setting's description in the list of settings, also its title where a window has none: how much
+    // space the drive's cache of downloaded originals may take.
     Setting { key: "cache.limit", kind: Kind::Size, description: "The content cache's size limit", default: "10GB" },
+    // Translators: A setting's description in the list of settings, also its title where a window has none. Upload is
+    // the name of a folder on the drive: keep it in English.
     Setting { key: "uploads.enabled", kind: Kind::Bool, description: "Show the Upload folder, and upload what is copied into it", default: "true" },
+    // Translators: A setting's description in the list of settings, also its title where a window has none: what
+    // happens to folders copied into the drive's Upload folder (Upload is the folder's name: keep it in English).
     Setting { key: "uploads.folders", kind: Kind::Choice(&["ask", "timeline", "albums"]), description: "Folders copied into Upload", default: "ask" },
+    // Translators: A setting's description in the list of settings, also its title where a window has none: also make
+    // large thumbnails (1024 pixels) for the file manager, from Immich's preview picture.
     Setting { key: "thumbnails.sharp", kind: Kind::Bool, description: "Also seed 1024 px thumbnails from the preview", default: "true" },
+    // Translators: A setting's description in the list of settings, also its title where a window has none: a safeguard
+    // that stops the system's thumbnail makers from downloading whole original files.
     Setting { key: "thumbnails.safety_net", kind: Kind::Bool, description: "Refuse thumbnailer reads of originals", default: "true" },
+    // Translators: A setting's description in the list of settings, also its title where a window has none: whether the
+    // menus offer Open in Immich (Immich's web app) and Copy Immich Link (its address).
     Setting { key: "web.links", kind: Kind::Bool, description: "Open in Immich and Copy Immich Link", default: "true" },
+    // Translators: A setting's description in the list of settings, also its title where a window has none: a small tag
+    // mark on each photo in Verso's grids of photos that has one or more tags.
     Setting { key: "grid.tags", kind: Kind::Bool, description: "Verso's photo grids: a tag mark on each photo that carries one or more tags", default: "false" },
+    // Translators: A setting's description in the list of settings, also its title where a window has none: what opens
+    // when Verso's icon in the desktop's top bar is double-clicked.
     Setting { key: "tray.double_click", kind: Kind::Choice(&["gallery", "drive", "preferences"]), description: "What a double click on Verso's top bar icon opens", default: "gallery" },
+    // Translators: A setting's description in the list of settings, also its title where a window has none: Verso's
+    // icon in the desktop's top bar drawn in colour, its lens in five colours, or grey while the server cannot be
+    // reached.
     Setting { key: "tray.colour", kind: Kind::Bool, description: "Verso's top bar icon in colour: the lens's five colours, grey while the server cannot be reached", default: "false" },
+    // Translators: A setting's description in the list of settings, also its title where a window has none: Verso's app
+    // icon in the desktop's light style. The icon is a photo print: the picture on it, its paper and a camera lens
+    // drawn on it.
     Setting { key: "app.icon", kind: Kind::Choice(APP_ICONS), description: "Verso's app icon in the light style: the picture on its print, its paper and its lens", default: DEFAULT_APP_ICON },
+    // Translators: A setting's description in the list of settings, also its title where a window has none: Verso's app
+    // icon in the desktop's dark style. The icon is a photo print: the picture on it, its paper and a camera lens drawn
+    // on it.
     Setting { key: "app.icon_dark", kind: Kind::Choice(APP_ICONS), description: "Verso's app icon in the dark style: the picture on its print, its paper and its lens", default: DEFAULT_APP_ICON_DARK },
+    // Translators: A setting's description in the list of settings: the language of Verso's texts on Linux, its
+    // window's, its top bar icon's and its notifications'; "system" is a value, follow the desktop's language.
+    Setting { key: "app.language", kind: Kind::Choice(LANGUAGES), description: "The language of Verso's texts: system follows the desktop's", default: "system" },
+    // Translators: A setting's description in the list of settings, also its title where a window has none: Verso's
+    // smart albums, searches saved under a name and kept on this computer, shown among the albums.
     Setting { key: "smart_albums.enabled", kind: Kind::Bool, description: "Verso: smart albums, searches saved under a name and kept on this computer, among the albums", default: "false" },
+    // Translators: A setting's description in the list of settings, also its title where a window has none. Immich
+    // Crosslink is the name of a way for apps to show each other's photos, albums, people and places: keep it in
+    // English.
     Setting { key: "crosslink.enabled", kind: Kind::Bool, description: "Show what other apps link to (Immich Crosslink)", default: "true" },
+    // Translators: A setting's description in the list of settings, also its title where a window has none: Verso
+    // announces itself to other apps under the name Verso Gallery (keep it in English), so they can show photos and
+    // albums in it.
     Setting { key: "crosslink.gallery", kind: Kind::Bool, description: "Verso: take part as Verso Gallery, so other apps show items in it", default: "true" },
+    // Translators: A setting's description in the list of settings, also its title where a window has none: Verso
+    // announces its drive to other apps under the name Verso Drive (keep it in English), so they can show photos in
+    // Files while the drive is on.
     Setting { key: "crosslink.drive", kind: Kind::Bool, description: "Verso: take part as Verso Drive, so other apps show items in Files while the drive is on", default: "true" },
+    // Translators: A setting's description in the list of settings, also its title where a window has none: the apps
+    // left out of the Show in menu, each named by its desktop entry or bundle id, separated by semicolons. Keep the ;
+    // as it is.
     Setting { key: "crosslink.hidden", kind: Kind::Text, description: "Apps left out of Show in, by their desktop entry or bundle id, separated by ;", default: "" },
+    // Translators: A setting's description in the list of settings, also its title where a window has none: let AI
+    // agents the user runs use Verso's window, through Verso's MCP server (keep the command verso --mcp as it is), on
+    // this computer only.
     Setting { key: "ai.mcp", kind: Kind::Bool, description: "Verso: let AI agents you run use its window, through its MCP server (verso --mcp), on this computer only", default: "false" },
+    // Translators: A setting's description in the list of settings, also its title where a window has none: Verso's MCP
+    // server lets AI agents take pictures (screenshots) of Verso's windows, which show the user's photos.
     Setting { key: "ai.pictures", kind: Kind::Bool, description: "Verso's MCP server: agents may take pictures of Verso's windows, your photos in them", default: "true" },
+    // Translators: A setting's description in the list of settings, also its title where a window has none: Verso's MCP
+    // server lets AI agents change Verso's settings, but never the settings that govern the agents themselves.
     Setting { key: "ai.settings", kind: Kind::Bool, description: "Verso's MCP server: agents may change Verso's own settings, never these", default: "false" },
+    // Translators: A setting's description in the list of settings, also its title where a window has none: check for
+    // and tell of a new version of the app.
     Setting { key: "updates.check", kind: Kind::Bool, description: "Tell me when a new version is out", default: "false" },
+    // Translators: A setting's description in the list of settings, also its title where a window has none, for
+    // machines without a desktop: a file, readable by its owner alone (0600), that holds the sign-in credential.
     Setting { key: "credential.file", kind: Kind::Path, description: "Headless only: a 0600 file holding the credential", default: "" },
 ];
 
@@ -208,6 +312,8 @@ pub const PANES: &[(&str, Pane)] = &[
     ("tray.colour", Pane::CommandLine),
     ("app.icon", Pane::CommandLine),
     ("app.icon_dark", Pane::CommandLine),
+    // Verso's, on its General page, on Linux; the Apple systems choose a language per app themselves.
+    ("app.language", Pane::CommandLine),
     ("smart_albums.enabled", Pane::CommandLine),
     ("crosslink.enabled", Pane::OtherApps),
     // Verso's own Crosslink page.
@@ -230,27 +336,69 @@ pub fn pane(key: &str) -> Option<Pane> {
 /// How a choice reads in a dialog, in every edition's app.
 pub fn choice_label(word: &str) -> &str {
     match word {
+        // Translators: A choice for when a folder is split into year and month folders (or a month into day folders):
+        // never.
         "never" => "Never",
+        // Translators: A choice for when a folder is split into year and month folders (or a month into day folders):
+        // once the folder holds 500 items or more.
         "atLeast500" => "From 500 Items",
+        // Translators: A choice for when a folder is split into year and month folders (or a month into day folders):
+        // always.
         "always" => "Always",
+        // Translators: A choice for how album folders are named: the album's year before its name. The example in
+        // parentheses is an album named Trip from 2023; translate Trip, keep the form.
         "year-prefix" => "Year in the Name (2023 - Trip)",
+        // Translators: A choice for how album folders are named: each album's folder inside a folder for its year. The
+        // example in parentheses is an album named Trip from 2023; translate Trip, keep the form.
         "year-folders" => "Year Folders (2023/Trip)",
+        // Translators: A choice for how album folders are named: the album's name alone. The example in parentheses is
+        // an album named Trip; translate Trip.
         "flat" => "Name Only (Trip)",
+        // Translators: A choice for how the drive names photo files: by the date and time each was taken.
         "date-time" => "Date and Time Taken",
+        // Translators: A choice for how the drive names photo files: by the names the files had when they were
+        // uploaded.
         "original" => "Original File Names",
+        // Translators: A choice for what happens to folders copied into the drive's Upload folder: ask each time what
+        // to do.
         "ask" => "Ask Each Time",
+        // Translators: A choice for what happens to folders copied into the drive's Upload folder: upload their photos
+        // to the timeline only, without making albums.
         "timeline" => "Timeline Only",
+        // Translators: A choice for what happens to folders copied into the drive's Upload folder: make an album of
+        // each folder.
         "albums" => "Make Albums",
         "immich-mount" | "immich-drive" | "immich" | "verso-drive" | "verso" => mount_name(word),
+        // Translators: Verso: the app's name, kept as it is. Shown alone as a choice for what a double click on Verso's
+        // top bar icon opens (its gallery window), and as a name the drive may have in the sidebar.
         "gallery" => "Verso",
+        // Translators: A choice for what a double click on Verso's top bar icon opens: Verso Drive, the photo library
+        // as a drive, in Files (GNOME's file manager). Keep Verso Drive in English.
         "drive" => "Verso Drive in Files",
+        // Translators: Preferences: the window with the app's settings, its title and sidebar heading, the menu item
+        // that opens it, and a choice for what a double click on Verso's top bar icon opens.
         "preferences" => "Preferences",
+        // Translators: The name of one of the app icon's seven designs: the picture on its photo print, a gradient
+        // named after its colour. Mist: a pale blue-grey, the default.
         "mist" => "Mist",
+        // Translators: The name of one of the app icon's seven designs: the picture on its photo print, a gradient
+        // named after its colour. Sand: a pale beige.
         "sand" => "Sand",
+        // Translators: The name of one of the app icon's seven designs: the picture on its photo print, a gradient
+        // named after its colour. Dark: a dark blue-grey.
         "dark" => "Dark",
+        // Translators: Paper: the name of one of the app icon's seven designs (the picture on its photo print, a
+        // gradient named after its colour, here an off-white like paper), and the title of the row that chooses the
+        // print's paper, Day or Night.
         "paper" => "Paper",
+        // Translators: The name of one of the app icon's seven designs: the picture on its photo print, a gradient
+        // named after its colour. Frame: near white, with a grey line inside its edge like a frame.
         "frame" => "Frame",
+        // Translators: The name of one of the app icon's seven designs: the picture on its photo print, a gradient
+        // named after its colour. Slate: a darker blue-grey.
         "slate" => "Slate",
+        // Translators: The name of one of the app icon's seven designs: the picture on its photo print, a gradient
+        // named after its colour. Sky: a light blue.
         "sky" => "Sky",
         other => other,
     }
@@ -261,6 +409,8 @@ pub fn mount_name(choice: &str) -> &'static str {
     match choice {
         "immich-drive" => "Immich Drive",
         "immich" => "Immich",
+        // Translators: Verso Drive: the name of Verso's drive, which shows the photo library as folders in Files.
+        // Product name: keep it in English unless your language writes it otherwise.
         "verso-drive" => "Verso Drive",
         "verso" => "Verso",
         "immich-mount" => "Immich Mount",
@@ -398,6 +548,8 @@ pub struct Config {
     pub app_icon: &'static str,
     /// The app icon's look in the desktop's dark style, one of [`APP_ICONS`] (`app.icon_dark`).
     pub app_icon_dark: &'static str,
+    /// The language of Verso's texts on Linux, one of [`LANGUAGES`] (`app.language`): `system` follows the desktop's.
+    pub app_language: &'static str,
     /// The apps left out of Show in *app*, by desktop entry or bundle id, separated by `;`.
     pub crosslink_hidden: String,
     /// Verso's participants, Verso Gallery and Verso Drive, each announced while its switch is on (`participants`).
@@ -473,6 +625,10 @@ impl Config {
             app_icon_dark: {
                 let look = effective("app.icon_dark")?;
                 APP_ICONS.iter().copied().find(|known| *known == look).unwrap_or(DEFAULT_APP_ICON_DARK)
+            },
+            app_language: {
+                let language = effective("app.language")?;
+                LANGUAGES.iter().copied().find(|known| *known == language).unwrap_or("system")
             },
             crosslink_hidden: optional("crosslink.hidden")?.unwrap_or_default(),
             crosslink_gallery: flag("crosslink.gallery")?,

@@ -79,7 +79,15 @@ impl FaceLayer {
 
 /// The boxes of `faces` on a photo shown in `shown`, with their names.
 pub fn boxes_on(faces: &[Face], shown: Rect) -> Vec<(Rect, String)> {
-    faces.iter().filter_map(|face| Some((presentation::face_box(face, shown)?, presentation::face_name(face).unwrap_or(tr("Unassigned Face")).to_owned()))).collect()
+    faces
+        .iter()
+        .filter_map(|face| {
+            // Translators: The name of a face that belongs to no person yet: on its box over the photo, and on its row
+            // in the Faces in This Photo dialog.
+            let name = presentation::face_name(face).unwrap_or(tr("Unassigned Face"));
+            Some((presentation::face_box(face, shown)?, name.to_owned()))
+        })
+        .collect()
 }
 
 /// Manage Faces: the photo's faces, each to assign, use as the person's face photo, or remove. `changed` runs after
@@ -90,6 +98,7 @@ pub fn manage_faces(window: &Window, asset_id: &str, changed: Rc<dyn Fn()>) {
     let toolbar = adw::ToolbarView::new();
     toolbar.add_top_bar(&header);
     toolbar.set_content(Some(&page));
+    // Translators: The title of the dialog that lists the faces Immich found in the photo shown, to assign or remove.
     let dialog = adw::Dialog::builder().title(tr("Faces in This Photo")).content_width(460).content_height(440).child(&toolbar).build();
     let group: Rc<RefCell<Option<adw::PreferencesGroup>>> = Rc::default();
     let faces: Rc<RefCell<Vec<Face>>> = Rc::default();
@@ -116,9 +125,12 @@ pub fn manage_faces(window: &Window, asset_id: &str, changed: Rc<dyn Fn()>) {
                     let rows = adw::PreferencesGroup::new();
                     let mut notes = Vec::new();
                     if found.is_empty() {
+                        // Translators: A note at the top of the Faces in This Photo dialog when the photo has no faces.
                         notes.push(tr("No faces found."));
                     }
                     if edited {
+                        // Translators: A note at the top of the Faces in This Photo dialog for an edited photo: its
+                        // faces are listed, but their boxes are not drawn on it.
                         notes.push(tr("Face boxes are unavailable for edited photos."));
                     }
                     if !notes.is_empty() {
@@ -129,9 +141,15 @@ pub fn manage_faces(window: &Window, asset_id: &str, changed: Rc<dyn Fn()>) {
                         let row = adw::ActionRow::builder().title(glib::markup_escape_text(name)).build();
                         row.add_prefix(&adw::Avatar::new(32, Some(name), face.person.is_some()));
                         let menu = gio::Menu::new();
+                        // Translators: An item in a face's menu in the Faces in This Photo dialog: choose the person the
+                        // face is.
                         menu.append(Some(tr("Assign…")), Some(&format!("faces.assign::{}", face.id)));
                         if face.person.is_some() {
+                            // Translators: A menu item that makes this face the person's picture, on the People page and
+                            // in a face's menu in the Faces in This Photo dialog.
                             menu.append(Some(tr("Use as Face Photo")), Some(&format!("faces.face-photo::{}", face.id)));
+                            // Translators: An item in a face's menu in the Faces in This Photo dialog: take the face off
+                            // the photo, after asking.
                             menu.append(Some(tr("Remove Face…")), Some(&format!("faces.remove::{}", face.id)));
                         }
                         row_menu(&row, &menu);
@@ -167,6 +185,7 @@ pub fn manage_faces(window: &Window, asset_id: &str, changed: Rc<dyn Fn()>) {
         let (client, shown, again) = (session.connection.client.clone(), window.clone(), again.clone());
         crate::tasks::run(async move { client.update_person(&person.id, &changes).await.map_err(|error| verso_desktop::errors::said(&error)) }, move |outcome| match outcome {
             Ok(_) => {
+                // Translators: A toast after Use as Face Photo in the Faces in This Photo dialog.
                 shown.toast(tr("Face photo changed"));
                 again();
             }
@@ -177,7 +196,13 @@ pub fn manage_faces(window: &Window, asset_id: &str, changed: Rc<dyn Fn()>) {
     actions.add_action(&string_action("remove", move |face_id| {
         let Some(window) = weak_window.upgrade() else { return };
         let (weak, again) = (window.downgrade(), again.clone());
-        crate::dialogs::confirm(&window, tr("Remove the Face?"), tr("The face leaves the photo; the photo stays."), tr("Remove Face"), true, move || {
+        // Translators: The heading of the dialog that asks before taking a face off a photo.
+        let heading = tr("Remove the Face?");
+        // Translators: The body of the dialog that asks before taking a face off a photo.
+        let body = tr("The face leaves the photo; the photo stays.");
+        // Translators: The button that takes the face off the photo, in the dialog that asks first.
+        let yes = tr("Remove Face");
+        crate::dialogs::confirm(&window, heading, body, yes, true, move || {
             let Some(window) = weak.upgrade() else { return };
             let Some(session) = window.session() else { return };
             let (client, id, shown, again) = (session.connection.client.clone(), face_id.clone(), window.clone(), again.clone());
@@ -205,16 +230,24 @@ fn assign(window: &Window, face_id: String, current: Option<String>, done: Rc<dy
         const NEW: &str = "new-person";
         let mut choices: Vec<(String, String)> = people.into_iter().filter(|person| !person.name.trim().is_empty() && Some(&person.id) != current.as_ref()).map(|person| (person.id, person.name)).collect();
         choices.sort_by_key(|(_, name)| name.to_lowercase());
+        // Translators: The first row in the Assign Face dialog's list of people: assign the face to a new person, named
+        // next.
         choices.insert(0, (NEW.to_owned(), tr("New Person…").to_owned()));
         let weak = shown.downgrade();
-        crate::dialogs::choose_item(&shown, tr("Assign Face"), tr("Search people"), choices, move |person_id, _| {
+        // Translators: The title of the dialog that picks the person a face is, from a searchable list of people.
+        let title = tr("Assign Face");
+        crate::dialogs::choose_item(&shown, title, tr("Search people"), choices, move |person_id, _| {
             let Some(window) = weak.upgrade() else { return };
             let (face_id, done) = (face_id.clone(), done.clone());
             if person_id != NEW {
                 return reassign(&window, face_id, person_id, None, done);
             }
             let weak = window.downgrade();
-            crate::dialogs::ask_text(&window, tr("New Person"), tr("Name"), "", tr("Assign"), move |name| {
+            // Translators: The heading of the dialog that asks for a new person's name, to assign a face to.
+            let heading = tr("New Person");
+            // Translators: The button that makes the new person with the name typed and assigns the face to them.
+            let yes = tr("Assign");
+            crate::dialogs::ask_text(&window, heading, tr("Name"), "", yes, move |name| {
                 if let Some(window) = weak.upgrade().filter(|_| !name.trim().is_empty()) {
                     reassign(&window, face_id.clone(), String::new(), Some(name.trim().to_owned()), done.clone());
                 }

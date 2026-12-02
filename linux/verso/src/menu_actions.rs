@@ -6,7 +6,7 @@ use std::rc::Rc;
 use adw::prelude::*;
 use gtk::{gio, glib};
 use verso_desktop::{actions, text};
-use verso_linux::i18n::tr;
+use verso_linux::i18n::{tr, tr_n};
 
 use crate::grid::Grid;
 use crate::pages::Kind;
@@ -49,12 +49,15 @@ fn forget_pictures(window: &Window, ids: &[String]) {
 
 fn new_album(window: &Window, ids: Vec<String>) {
     let weak = window.downgrade();
-    crate::dialogs::ask_text(window, tr("New Album with Selection"), tr("Name"), "", tr("Create"), move |name| {
+    // Translators: The heading of the dialog that asks for the name of a new album made of the photos selected.
+    let heading = tr("New Album with Selection");
+    crate::dialogs::ask_text(window, heading, tr("Name"), "", tr("Create"), move |name| {
         let Some(window) = weak.upgrade() else { return };
         let Some(session) = window.session() else { return };
         let (client, ids, shown) = (session.connection.client.clone(), ids.clone(), window.clone());
         crate::tasks::run(async move { actions::create_album(&client, name, ids).await }, move |outcome| match outcome {
             Ok(album) => {
+                // Translators: A toast after a new album was made of the photos selected. {name} is the album's name.
                 shown.toast(&tr("Made the album “{name}”").replace("{name}", &album.name));
                 shown.refresh_albums();
             }
@@ -130,13 +133,23 @@ fn tag(window: &Window, ids: Vec<String>, adding: bool) {
             Err(message) => return shown.toast(&message),
         };
         if tags.is_empty() {
+            // Translators: A toast when Add Tag or Remove Tag is chosen and the account has no tags. Tags is the page in
+            // the sidebar.
             return shown.toast(tr("No tags yet: make one on the Tags page"));
         }
         let mut choices: Vec<(String, String)> = tags.iter().map(|tag| (tag.id.clone(), tag.value.clone())).collect();
         choices.sort_by_key(|(_, name)| name.to_lowercase());
         let weak = shown.downgrade();
-        let title = if adding { tr("Add Tag") } else { tr("Remove Tag") };
-        crate::dialogs::choose_item(&shown, title, tr("Search tags"), choices, move |tag_id, tag_name| {
+        let title = if adding {
+            // Translators: The title of the dialog that picks a tag to give the photos selected.
+            tr("Add Tag")
+        } else {
+            // Translators: The title of the dialog that picks a tag to take off the photos selected.
+            tr("Remove Tag")
+        };
+        // Translators: The placeholder in the search field of the Add Tag and Remove Tag dialogs.
+        let placeholder = tr("Search tags");
+        crate::dialogs::choose_item(&shown, title, placeholder, choices, move |tag_id, tag_name| {
             let Some(window) = weak.upgrade() else { return };
             let Some(session) = window.session() else { return };
             let (client, ids, changed, shown) = (session.connection.client.clone(), ids.clone(), ids.clone(), window.clone());
@@ -158,8 +171,15 @@ fn tag(window: &Window, ids: Vec<String>, adding: bool) {
                         }
                     }
                     shown.toast(&match outcome {
-                        Ok(()) if adding => tr("Tagged {items} “{tag}”").replace("{items}", &text::items(count)).replace("{tag}", &tag_name),
-                        Ok(()) => tr("Took “{tag}” off {items}").replace("{items}", &text::items(count)).replace("{tag}", &tag_name),
+                        // Translators: A toast after a tag was given to photos. {count} is how many, {tag} the tag's name.
+                        Ok(()) if adding => tr_n("Tagged {count} item “{tag}”", "Tagged {count} items “{tag}”", count)
+                            .replace("{count}", &count.to_string())
+                            .replace("{tag}", &tag_name),
+                        // Translators: A toast after a tag was taken off photos. {tag} is the tag's name, {count} how
+                        // many photos.
+                        Ok(()) => tr_n("Took “{tag}” off {count} item", "Took “{tag}” off {count} items", count)
+                            .replace("{count}", &count.to_string())
+                            .replace("{tag}", &tag_name),
                         Err(message) => message,
                     });
                 },
@@ -171,7 +191,12 @@ fn tag(window: &Window, ids: Vec<String>, adding: bool) {
 /// Download the originals as one ZIP file, saved where the user picks.
 fn zip(window: &Window, ids: Vec<String>) {
     let Some(session) = window.session() else { return };
-    let dialog = gtk::FileDialog::builder().title(tr("Download as ZIP")).accept_label(tr("Download")).initial_name("Immich.zip").build();
+    let dialog = gtk::FileDialog::builder()
+        // Translators: The title of the file dialog that chooses where to save the photos selected, as one ZIP file.
+        .title(tr("Download as ZIP"))
+        .accept_label(tr("Download"))
+        .initial_name("Immich.zip")
+        .build();
     let (client, shown) = (session.connection.client.clone(), Rc::new(window.clone()));
     dialog.save(Some(window), gio::Cancellable::NONE, move |chosen| {
         let Some(path) = chosen.ok().and_then(|file| file.path()) else { return };

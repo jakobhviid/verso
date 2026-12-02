@@ -36,6 +36,8 @@ pub fn title(link: &SharedLink) -> String {
         .clone()
         .filter(|description| !description.trim().is_empty())
         .or_else(|| link.album.as_ref().map(|album| album.name.clone()))
+        // Translators: The title of a shared link that has no description and no album: what a list of the
+        // account's shared links calls it.
         .unwrap_or_else(|| verso_linux::i18n::tr("Shared Photos").to_owned())
 }
 

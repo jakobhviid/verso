@@ -43,6 +43,32 @@ pub fn follow(application: &adw::Application) {
     });
 }
 
+/// The program that starts this window again: the launcher in front of it, the AppImage's file, or the program
+/// itself. None in a Flatpak, whose sandbox goes with the window, and whatever it started with it.
+fn program_again() -> Option<std::path::PathBuf> {
+    let product = verso_core::product::current();
+    if product.sandboxed {
+        return None;
+    }
+    if product.appimage {
+        return verso_linux::autostart::image().ok();
+    }
+    verso_linux::programs::launcher().or_else(|| std::env::current_exe().ok())
+}
+
+/// Whether this window can start itself again ([`restart`]).
+pub fn can_restart() -> bool {
+    program_again().is_some()
+}
+
+/// Close this window, and every other of this process, and start it again on the page it showed: a change only a
+/// start takes (the language).
+pub fn restart(application: &adw::Application) {
+    let Some(program) = program_again() else { return };
+    let windows: Vec<Window> = application.windows().into_iter().filter_map(|window| window.downcast().ok()).collect();
+    reopen(application, &windows, &program);
+}
+
 /// Close this version and open `program`, the new one, once this process is gone: started before, it would hand
 /// itself to this one, the app already running, and leave. In a scope of its own, so it outlives this one.
 fn reopen(application: &adw::Application, windows: &[Window], program: &Path) {
@@ -58,7 +84,7 @@ fn reopen(application: &adw::Application, windows: &[Window], program: &Path) {
         if scoped.is_err() {
             let _ = std::process::Command::new(&arguments[0]).args(&arguments[1..]).spawn();
         }
-        eprintln!("Verso was upgraded; the new version opens in this one's place");
+        eprintln!("Verso closes and opens again: {}", program.display());
     }
     for window in windows {
         window.close();

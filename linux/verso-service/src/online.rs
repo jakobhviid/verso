@@ -541,7 +541,14 @@ pub fn daemon(paths: &Paths) -> Result<Option<StopReason>> {
         Err(error) if matches!(error.downcast_ref::<KeyringError>(), Some(KeyringError::Dismissed)) => {
             let product = verso_core::product::current();
             log::error!("the keyring stayed locked, so Immich is not mounted; run `systemctl --user start {}` after unlocking it", product.service());
-            let body = tr("The keyring stayed locked. Open {app}, or run “{command}”, to try again.").replace("{app}", product.name).replace("{command}", &verso_core::product::command("mount"));
+            // Translators: The body of a desktop notification when Verso Drive could not start because the desktop's
+            // keyring, which holds the sign-in, stayed locked. {app} is the app's name, Verso; {command} a command to
+            // type in a terminal, as "verso-service mount".
+            let body = tr("The keyring stayed locked. Open {app}, or run “{command}”, to try again.")
+                .replace("{app}", product.name)
+                .replace("{command}", &verso_core::product::command("mount"));
+            // Translators: The heading of the desktop notification whose body says the keyring stayed locked: Verso
+            // Drive (the Immich library in Files) did not start.
             runtime.block_on(verso_linux::notify::notify(tr("Immich is not mounted"), &body));
             return Ok(None);
         }

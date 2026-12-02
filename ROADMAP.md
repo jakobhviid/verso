@@ -716,12 +716,11 @@ each with a comment in English that says what it means and where it shows, so a 
 languages are chosen and added. ARCHITECTURE.md, "Translations", takes each part as it is built.
 
 Where things stand: the Linux service's texts, the Files extension and Finder's action names are in `po/` in 20
-languages; the gallery's texts are not. The Linux window marks about a thousand texts with `tr` and `_()` that no
-catalog holds, and binds no text domain for GTK, so its Blueprint texts would not find the tarball's catalogs. The
-Mac app's String Catalogs are a source of their own (Immich Gallery's, Italian), a couple of hundred texts behind the
+languages; the gallery's texts are not. Every Linux text is in `po/` with its comment, its counts as plurals and its
+sentences whole; its dates follow the language, the window binds its text domain, the packages' launcher entries carry
+their translations, and Preferences has a Language row (ARCHITECTURE.md, "Translations"). The Mac app's String Catalogs are a source of their own (Immich Gallery's, Italian), a couple of hundred texts behind the
 code and a few hundred stale. iOS, the Apple TV, the Messages app and the widgets on the iPhone have no catalog.
-Nothing carries a comment for translators, and every platform counts with singular and plural branches, which the
-catalogs cannot express.
+The Apple apps' texts carry no comment for translators yet, and count with singular and plural branches.
 
 1. **The tools.** `po/i18n.py` reads and writes a comment for translators (`#.`), a context where one English text has
    two meanings (`msgctxt`: Archive the action and Archive the page), and plural forms (`msgid_plural`, each
@@ -739,7 +738,7 @@ catalogs cannot express.
    Mac app, its widget and Verso Drive's extension; the iPhone and iPad app, its widgets, the Messages app and Verso
    Drive there; the Apple TV and its Top Shelf. The String Catalogs go, their Italian carried into `it.po` where the
    English matches.
-4. **The sweep, in English only,** a platform at a time: the Linux window, its Blueprint and `verso-desktop`; the Mac;
+4. **The sweep, in English only,** a platform at a time (Linux's is done): the Mac;
    the iPhone and iPad (with what they share with the Mac); the TV; the extensions, widgets and Info.plists. Each text
    gets its comment; a count becomes a plural; a sentence made of pieces (`" · "`, `Text + Text`, a title and a
    notice joined) becomes one text with values; tables of titles are marked so the extractor sees them.
@@ -747,13 +746,10 @@ catalogs cannot express.
    kinds that each app words, so the core stays English and holds no translation; Linux tells an offline server or an
    untrusted certificate by its kind, not by its English text. A server's own message stays as it comes, in the
    server's language.
-6. **Dates and numbers in the person's language:** Linux's dates (`verso-desktop`'s `text.rs`, which writes English order and
-   names) by the locale's rules; on Apple the system's formatters, without the fixed `en_US_POSIX` where a
-   person reads the result.
-7. **Linux's places:** the window binds its text domain where its catalogs are (beside the program, as the service
-   finds them), every package's desktop entries carry their translations (`po/i18n.py desktop`, which no build runs yet; the
-   Flatpak's and the AppImage's entries say what the others say), and so do the top bar icon's autostart entry and
-   AppStream's data once it is written.
+6. **Dates and numbers in the person's language** on Apple: the system's formatters, without the fixed `en_US_POSIX`
+   where a person reads the result. Linux's dates follow the language; its numbers keep Western digits and no
+   grouping, and its times a 24-hour clock.
+7. **Linux's places:** AppStream's data carries its translations once it is written.
 8. **How to translate:** a glossary of Verso's, Immich's and the platforms' terms (`po/glossary.md`) and a style guide
    for each language (`po/style/<language>.md`), Danish first: the words Danes use, English ones among them (a
    browser is a browser, an app an app), the platforms' own terms where Photos, Files or GNOME have them, and an

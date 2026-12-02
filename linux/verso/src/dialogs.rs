@@ -55,6 +55,8 @@ pub enum AlbumChoice {
 /// Pick an album to add photos to, from `albums` (id and name, most recent first), with a search and New Album.
 pub fn choose_album(parent: &impl IsA<gtk::Widget>, albums: Vec<(String, String)>, then: impl Fn(AlbumChoice) + 'static) {
     let then = Rc::new(then);
+    // Translators: The title of the dialog that picks an album to add the selected photos to; also the toolbar button
+    // that opens it.
     let dialog = adw::Dialog::builder().title(tr("Add to Album")).content_width(380).content_height(520).build();
     let search = gtk::SearchEntry::builder().placeholder_text(tr("Search albums")).hexpand(true).build();
     let list = gtk::ListBox::builder().selection_mode(gtk::SelectionMode::None).css_classes(["boxed-list"]).valign(gtk::Align::Start).build();
@@ -155,12 +157,21 @@ pub fn choose_item_explained(parent: &impl IsA<gtk::Widget>, title: &str, body: 
 
 /// Ask for the Locked Folder's PIN code.
 pub fn ask_pin(parent: &impl IsA<gtk::Widget>, then: impl Fn(String) + 'static) {
-    let dialog = adw::AlertDialog::new(Some(tr("Unlock the Locked Folder")), Some(tr("Enter your PIN code.")));
+    // Translators: The heading of the dialog that asks for the PIN code of Immich's Locked Folder, a hidden place for
+    // private photos.
+    let heading = tr("Unlock the Locked Folder");
+    // Translators: The body of the dialog that unlocks the Locked Folder, above the field for its PIN code.
+    let dialog = adw::AlertDialog::new(Some(heading), Some(tr("Enter your PIN code.")));
+    // Translators: The title of the password field for the Locked Folder's PIN code, in the dialog that unlocks it.
     let entry = adw::PasswordEntryRow::builder().title(tr("PIN Code")).activates_default(true).input_purpose(gtk::InputPurpose::Pin).build();
     let list = gtk::ListBox::builder().selection_mode(gtk::SelectionMode::None).css_classes(["boxed-list"]).build();
     list.append(&entry);
     dialog.set_extra_child(Some(&list));
-    dialog.add_responses(&[("cancel", tr("Cancel")), ("unlock", tr("Unlock"))]);
+    dialog.add_responses(&[
+        ("cancel", tr("Cancel")),
+        // Translators: The button that unlocks the Locked Folder with the PIN code typed above it (a verb).
+        ("unlock", tr("Unlock")),
+    ]);
     dialog.set_response_appearance("unlock", adw::ResponseAppearance::Suggested);
     dialog.set_default_response(Some("unlock"));
     dialog.set_close_response("cancel");
@@ -188,14 +199,26 @@ pub fn valid_pin(text: &str) -> bool {
 
 /// Set Up Locked Folder: a new six-digit PIN code, typed twice.
 pub fn ask_new_pin(parent: &impl IsA<gtk::Widget>, then: impl Fn(String) + 'static) {
-    let dialog = adw::AlertDialog::new(Some(tr("Set Up Locked Folder")), Some(tr("Choose a six-digit PIN code. It unlocks the Locked Folder here and in Immich's other apps.")));
+    // Translators: The heading of the dialog that chooses a PIN code for Immich's Locked Folder, the first time it is
+    // used.
+    let heading = tr("Set Up Locked Folder");
+    // Translators: The body of the dialog that sets up the Locked Folder, above the fields for the new PIN code.
+    let body = tr("Choose a six-digit PIN code. It unlocks the Locked Folder here and in Immich's other apps.");
+    let dialog = adw::AlertDialog::new(Some(heading), Some(body));
+    // Translators: The title of the first password field in the dialog that sets up the Locked Folder: the new PIN code.
     let entry = adw::PasswordEntryRow::builder().title(tr("Six-Digit PIN")).input_purpose(gtk::InputPurpose::Pin).build();
+    // Translators: The title of the second password field in the dialog that sets up the Locked Folder, where the new
+    // PIN code is typed again.
     let confirmation = adw::PasswordEntryRow::builder().title(tr("Confirm PIN")).activates_default(true).input_purpose(gtk::InputPurpose::Pin).build();
     let list = gtk::ListBox::builder().selection_mode(gtk::SelectionMode::None).css_classes(["boxed-list"]).build();
     list.append(&entry);
     list.append(&confirmation);
     dialog.set_extra_child(Some(&list));
-    dialog.add_responses(&[("cancel", tr("Cancel")), ("set", tr("Set PIN and Unlock"))]);
+    dialog.add_responses(&[
+        ("cancel", tr("Cancel")),
+        // Translators: The button that saves the new PIN code for the Locked Folder and opens it.
+        ("set", tr("Set PIN and Unlock")),
+    ]);
     dialog.set_response_appearance("set", adw::ResponseAppearance::Suggested);
     dialog.set_default_response(Some("set"));
     dialog.set_close_response("cancel");

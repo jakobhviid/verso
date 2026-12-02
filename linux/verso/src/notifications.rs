@@ -17,7 +17,7 @@ use gtk::glib;
 use immich_api::{ApiError, Client, NotificationFilter, NotificationLevel};
 use verso_desktop::notifications::{self, Notification};
 use verso_desktop::{settings, text};
-use verso_linux::i18n::tr;
+use verso_linux::i18n::{tr, tr_n};
 
 use crate::window::Window;
 
@@ -112,13 +112,17 @@ impl Bell {
         let label = gtk::Box::builder().spacing(4).build();
         label.append(&icon);
         label.append(&count);
+        // Translators: Notifications: the heading of the notifications popover (opened from the bell at the foot of
+        // the sidebar), and the bell's tooltip while none is unread.
         let heading = gtk::Label::builder().label(tr("Notifications")).xalign(0.0).hexpand(true).css_classes(["heading"]).build();
+        // Translators: A button in the notifications popover's header that marks every notification as read.
         let mark_all = gtk::Button::builder().label(tr("Mark All Read")).visible(false).css_classes(["flat"]).build();
         let header = gtk::Box::builder().spacing(6).margin_start(12).margin_end(6).margin_top(6).margin_bottom(6).height_request(34).build();
         header.append(&heading);
         header.append(&mark_all);
         let lists = gtk::Box::builder().orientation(gtk::Orientation::Vertical).spacing(18).margin_start(12).margin_end(12).margin_top(6).margin_bottom(12).build();
         let scroller = gtk::ScrolledWindow::builder().child(&lists).hscrollbar_policy(gtk::PolicyType::Never).propagate_natural_height(true).max_content_height(480).build();
+        // Translators: Shown in the notifications popover when there are none.
         let empty = adw::StatusPage::builder().icon_name("preferences-system-notifications-symbolic").title(tr("No Notifications")).css_classes(["compact"]).build();
         let content = gtk::Box::builder().orientation(gtk::Orientation::Vertical).width_request(360).build();
         content.append(&header);
@@ -310,8 +314,9 @@ impl Bell {
         self.count.set_visible(unread > 0);
         let said = match unread {
             0 => tr("Notifications").to_owned(),
-            1 => tr("1 unread notification").to_owned(),
-            _ => tr("{count} unread notifications").replace("{count}", &unread.to_string()),
+            // Translators: The tooltip of the notifications bell at the foot of the sidebar, and what a screen reader
+            // says for it. {count} is how many notifications are unread, as 3.
+            _ => tr_n("{count} unread notification", "{count} unread notifications", unread as u64).replace("{count}", &unread.to_string()),
         };
         self.button.set_tooltip_text(Some(&said));
         self.button.update_property(&[gtk::accessible::Property::Label(&said)]);
@@ -321,7 +326,12 @@ impl Bell {
         }
         let now = Utc::now();
         if !verso.is_empty() {
-            let group = adw::PreferencesGroup::builder().title(tr("Verso")).description(tr("On this computer")).build();
+            let group = adw::PreferencesGroup::builder()
+                .title(tr("Verso"))
+                // Translators: The line under the heading Verso in the notifications popover: these notifications
+                // (imports' outcomes) are kept on this computer, unlike Immich's, listed under them.
+                .description(tr("On this computer"))
+                .build();
             for notification in &verso {
                 group.add(&self.verso_row(notification, now));
             }
@@ -331,6 +341,8 @@ impl Bell {
         if available && (!immich.is_empty() || error.is_some()) {
             let group = adw::PreferencesGroup::builder().title(tr("Immich")).description(&self.host).build();
             if let Some(error) = error {
+                // Translators: A row in the notifications popover, under Immich, when the server's notifications
+                // could not be read; under it why.
                 group.add(&adw::ActionRow::builder().title(tr("Could not be read")).subtitle(error).use_markup(false).css_classes(["error"]).build());
             }
             for notification in &immich {
@@ -361,7 +373,10 @@ impl Bell {
             row.add_row(&adw::ActionRow::builder().title(&file.name).subtitle(&file.reason).use_markup(false).build());
         }
         if notification.files.len() > FILES_SHOWN {
-            let more = tr("{count} more").replace("{count}", &(notification.files.len() - FILES_SHOWN).to_string());
+            let others = notification.files.len() - FILES_SHOWN;
+            // Translators: The last row in a notification about an import, under the files not imported that are
+            // listed, when there are more. {count} is how many more, as 12.
+            let more = tr_n("{count} more", "{count} more", others as u64).replace("{count}", &others.to_string());
             row.add_row(&adw::ActionRow::builder().title(more).use_markup(false).css_classes(["dim-label"]).build());
         }
         row.set_expanded(self.expanded.borrow().contains(&notification.id));
@@ -409,6 +424,8 @@ impl Bell {
     }
 
     fn delete_button(self: &Rc<Self>, which: &Which) -> gtk::Button {
+        // Translators: Delete: the tooltip of a notification's trash button, and the button in dialogs that ask
+        // before deleting something (an album, a comment). Title case, short.
         let button = gtk::Button::builder().icon_name("user-trash-symbolic").tooltip_text(tr("Delete")).valign(gtk::Align::Center).css_classes(["flat"]).build();
         let (weak, which) = (Rc::downgrade(self), which.clone());
         button.connect_clicked(move |_| {

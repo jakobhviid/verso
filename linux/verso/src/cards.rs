@@ -130,8 +130,24 @@ pub fn picture(textures: &Rc<Textures>, kind: ImageKind, id: &str) -> gtk::Pictu
 /// grids' pair is (`pages.rs`).
 pub fn zoom_buttons() -> gtk::Box {
     let buttons = gtk::Box::builder().css_classes(["linked"]).valign(gtk::Align::Center).build();
-    buttons.append(&gtk::Button::builder().icon_name("list-remove-symbolic").tooltip_text(tr("Smaller")).action_name("win.zoom-out").build());
-    buttons.append(&gtk::Button::builder().icon_name("list-add-symbolic").tooltip_text(tr("Bigger")).action_name("win.zoom-in").build());
+    buttons.append(
+        &gtk::Button::builder()
+            .icon_name("list-remove-symbolic")
+            // Translators: The tooltip of the minus button in the header of a page of cards (albums, people, memories),
+            // which makes the cards smaller.
+            .tooltip_text(tr("Smaller"))
+            .action_name("win.zoom-out")
+            .build(),
+    );
+    buttons.append(
+        &gtk::Button::builder()
+            .icon_name("list-add-symbolic")
+            // Translators: The tooltip of the plus button in the header of a page of cards (albums, people, memories),
+            // which makes the cards bigger.
+            .tooltip_text(tr("Bigger"))
+            .action_name("win.zoom-in")
+            .build(),
+    );
     buttons
 }
 
@@ -344,6 +360,8 @@ pub fn and_list(names: &[String]) -> String {
     match names {
         [] => String::new(),
         [one] => one.clone(),
+        // Translators: The end of a list of names, as on a memory's or an album's card. {list} is every name but the
+        // last, joined with commas ("Anna, Ben"), {last} the last name ("Cleo"): "Anna, Ben and Cleo".
         [rest @ .., last] => tr("{list} and {last}").replace("{list}", &rest.join(", ")).replace("{last}", last),
     }
 }

@@ -83,10 +83,22 @@ impl StyleError {
     /// What the map says in its place, as a sentence.
     pub fn said(&self) -> String {
         match self {
+            // Translators: Shown on the map page, in place of the map, when the Immich server's settings name no
+            // map style (the description of how the map is drawn).
             StyleError::NotSet => tr("The Immich server's map setting names no map style.").to_owned(),
+            // Translators: Shown on the map page, in place of the map, when the Immich server's map setting could not
+            // be read. {reason} is why, as an Immich error, as "Immich no longer accepts this sign-in".
             StyleError::Setting(reason) => tr("The Immich server's map setting could not be read: {reason}.").replace("{reason}", reason),
+            // Translators: Shown on the map page, in place of the map, when the map's style could not be downloaded.
+            // {host} is the map server's address, as tiles.immich.cloud; {reason} is why, as "it took too long" or
+            // the network's words in English, as "Connection refused".
             StyleError::Unreachable { host, reason } => tr("The map could not be loaded from {host}: {reason}.").replace("{host}", host).replace("{reason}", reason),
+            // Translators: Shown on the map page, in place of the map, when what the map server sent is not a map
+            // style. {host} is the map server's address, as tiles.immich.cloud; {reason} a technical detail in English.
             StyleError::Unreadable { host, reason } => tr("The map's style from {host} could not be read: {reason}.").replace("{host}", host).replace("{reason}", reason),
+            // Translators: Shown on the map page, in place of the map, when the map's style is one Verso's map cannot
+            // draw. {host} is the map server's address, as tiles.immich.cloud; {reason} is why, one of the lower-case
+            // clauses such as "it names no tiles".
             StyleError::Unsupported { host, reason } => tr("The map's style from {host} cannot be drawn here: {reason}.").replace("{host}", host).replace("{reason}", reason),
         }
     }
@@ -97,8 +109,12 @@ impl StyleError {
 pub fn tiles_failed(host: &str, reason: &str) -> String {
     let reason = without_error_number(reason.trim().trim_end_matches('.'));
     if host.is_empty() || reason.contains(host) {
+        // Translators: Shown along the top of the map when some of its pieces could not be downloaded. {reason} is the
+        // network's words in English, as "Could not connect to tiles.immich.cloud".
         tr("Some of the map could not be loaded: {reason}.").replace("{reason}", &reason)
     } else {
+        // Translators: Shown along the top of the map when some of its pieces could not be downloaded. {host} is the
+        // map server's address, as tiles.immich.cloud; {reason} the network's words in English, as "Connection refused".
         tr("Some of the map could not be loaded from {host}: {reason}.").replace("{host}", host).replace("{reason}", &reason)
     }
 }
@@ -157,6 +173,8 @@ async fn fetch(client: &reqwest::Client, url: &Url) -> Result<Vec<u8>, StyleErro
 /// without the address or the system's error number.
 fn transport_reason(error: &reqwest::Error) -> String {
     if error.is_timeout() {
+        // Translators: Why the map could not be downloaded, as {reason} in "The map could not be loaded from {host}:
+        // {reason}.": the map server did not answer in time. Lower case, no full stop.
         return tr("it took too long").to_owned();
     }
     let mut reason = error.to_string();
@@ -192,13 +210,19 @@ async fn sprite_pages(client: &reqwest::Client, base: &Url) -> Vec<SpritePage> {
 
 /// The source the style is drawn from: libshumate draws one, so the vector source most of the layers use.
 pub fn chosen_source(style: &Value) -> Result<String, String> {
-    let sources = style.get("sources").and_then(Value::as_object).filter(|sources| !sources.is_empty()).ok_or_else(|| tr("it names no tiles").to_owned())?;
+    let sources = style.get("sources").and_then(Value::as_object).filter(|sources| !sources.is_empty()).ok_or_else(|| {
+        // Translators: Why the map cannot be drawn, as {reason} in "The map's style from {host} cannot be drawn here:
+        // {reason}.": the style names no source of map pieces (tiles). Lower case, no full stop.
+        tr("it names no tiles").to_owned()
+    })?;
     let vector: Vec<&String> = sources.iter().filter(|(_, source)| source.get("type").and_then(Value::as_str) == Some("vector")).map(|(name, _)| name).collect();
     let uses = |name: &str| style.get("layers").and_then(Value::as_array).map_or(0, |layers| layers.iter().filter(|layer| layer.get("source").and_then(Value::as_str) == Some(name)).count());
     vector
         .iter()
         .max_by_key(|name| uses(name))
         .map(|name| (*name).clone())
+        // Translators: Why the map cannot be drawn, as {reason} in "The map's style from {host} cannot be drawn here:
+        // {reason}.". libshumate is the map library's name and stays as it is. Lower case, no full stop.
         .ok_or_else(|| tr("it has no vector tiles, and libshumate draws only those").to_owned())
 }
 
@@ -209,10 +233,15 @@ pub fn tile_json_address(style: &Value, source: &str, style_url: &Url) -> Result
         return Ok(None);
     }
     let Some(link) = definition.get("url").and_then(Value::as_str) else {
+        // Translators: Why the map cannot be drawn, as {reason} in "The map's style from {host} cannot be drawn here:
+        // {reason}.": the style does not say where its map pieces (tiles) are. Lower case, no full stop.
         return Err(tr("its tiles have no address").to_owned());
     };
     let url = style_url.join(link).map_err(|error| error.to_string())?;
     if !matches!(url.scheme(), "https" | "http") {
+        // Translators: Why the map cannot be drawn, as {reason} in "The map's style from {host} cannot be drawn here:
+        // {reason}.". {scheme} is the kind of address, as ftp or mbtiles; libshumate is the map library's name and
+        // stays as it is. Lower case, no full stop.
         return Err(tr("its tiles are at a {scheme} address, which libshumate cannot read").replace("{scheme}", url.scheme()));
     }
     Ok(Some(url))
@@ -240,9 +269,14 @@ pub fn prepare(mut style: Value, source: &str, tile_json: Option<&Value>) -> Res
         return Err(tr("its tiles have no address").to_owned());
     };
     if !(template.starts_with("https://") || template.starts_with("http://")) {
+        // Translators: Why the map cannot be drawn, as {reason} in "The map's style from {host} cannot be drawn here:
+        // {reason}.": its map pieces are not at an http or https address. Lower case, no full stop.
         return Err(tr("its tiles are not at a web address").to_owned());
     }
     if field("scheme").and_then(|scheme| scheme.as_str().map(str::to_owned)).as_deref() == Some("tms") {
+        // Translators: Why the map cannot be drawn, as {reason} in "The map's style from {host} cannot be drawn here:
+        // {reason}.". TMS is a way of numbering map pieces and stays as it is; libshumate is the map library's name.
+        // Lower case, no full stop.
         return Err(tr("its tiles are numbered from the south (TMS), which libshumate does not read").to_owned());
     }
     let mut drawn = Map::new();
