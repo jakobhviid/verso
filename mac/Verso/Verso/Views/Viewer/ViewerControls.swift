@@ -38,12 +38,12 @@ struct ViewerIntegration: ViewModifier {
             .toolbar(id: "viewer") {
                 if let state {
                     ToolbarItem(id: "slideshow", showsByDefault: false) { // View > Start Slideshow
-                        Button { state.present(slideshow: true) } label: { Label("Slideshow", systemImage: "play.rectangle") }
+                        Button { state.present(slideshow: true) } label: { Label(tr("Slideshow", comment: "A toolbar button that starts a slideshow of the photos shown."), systemImage: "play.rectangle") }
                             .disabled(model.totalCount == 0 || state.preparing)
                     }
                     if model.viewerID != nil {
                         ToolbarItem(id: "fullScreen", showsByDefault: false) {
-                            Button { state.present(slideshow: false) } label: { Label("Full Screen", systemImage: "arrow.up.left.and.arrow.down.right") }
+                            Button { state.present(slideshow: false) } label: { Label(tr("Full Screen", comment: "A toolbar button that opens the photo in the full-screen viewer."), systemImage: "arrow.up.left.and.arrow.down.right") }
                         }
                     }
                 }
@@ -70,18 +70,18 @@ struct ViewerCommands: Commands {
 
     var body: some Commands {
         CommandGroup(after: .pasteboard) {
-            Button("Copy Image") { state?.copy() }
+            Button(tr("Copy Image", comment: "A menu item that copies the photo, as shown, to the clipboard.")) { state?.copy() }
                 .disabled(state?.currentID == nil || state?.model.item(state?.currentID ?? "")?.isVideo == true)
-            Button("Copy Original Image") { state?.copy(original: true) }
+            Button(tr("Copy Original Image", comment: "A menu item that copies the photo's original file's picture to the clipboard.")) { state?.copy(original: true) }
                 .disabled(state?.currentID == nil || state?.model.item(state?.currentID ?? "")?.isVideo == true)
-            Button("Copy as File") { state?.copy(asFile: true) }.disabled(state?.currentID == nil)
+            Button(tr("Copy as File", comment: "A menu item that copies the photo's original file to the clipboard, to paste in Finder.")) { state?.copy(asFile: true) }.disabled(state?.currentID == nil)
         }
         CommandGroup(after: .toolbar) {
-            Button("Start Slideshow") { state?.present(slideshow: true) }.disabled(state == nil || state?.model.totalCount == 0)
-            Button("Open Full-Screen Viewer") { state?.present(slideshow: false) }.disabled(state?.currentID == nil)
-            Button("Rotate View Temporarily Left") { state?.rotation -= 90 }.disabled(!canRotate)
-            Button("Rotate View Temporarily Right") { state?.rotation += 90 }.disabled(!canRotate)
-            Button("Show in All Photos") { state?.showInLibrary() }
+            Button(tr("Start Slideshow", comment: "A menu item that starts a slideshow of the photos shown.")) { state?.present(slideshow: true) }.disabled(state == nil || state?.model.totalCount == 0)
+            Button(tr("Open Full-Screen Viewer", comment: "A menu item that opens the photo in the full-screen viewer.")) { state?.present(slideshow: false) }.disabled(state?.currentID == nil)
+            Button(tr("Rotate View Temporarily Left", comment: "A menu item that turns the photo on screen a quarter to the left, without changing it.")) { state?.rotation -= 90 }.disabled(!canRotate)
+            Button(tr("Rotate View Temporarily Right", comment: "A menu item that turns the photo on screen a quarter to the right, without changing it.")) { state?.rotation += 90 }.disabled(!canRotate)
+            Button(tr("Show in All Photos", comment: "A menu item or button that shows the photo in the library's grid of all photos.")) { state?.showInLibrary() }
                 .disabled(state?.currentID == nil || state?.model.source == .locked || state?.showsArchived == true)
         }
     }
@@ -94,7 +94,7 @@ struct ViewerContextMenu: View {
     var body: some View {
         // An archived photo is not in All Photos, wherever it shows.
         if !asset.archived(on: model.source) {
-            Button("Show in All Photos") {
+            Button(tr("Show in All Photos", comment: "A menu item or button that shows the photo in the library's grid of all photos.")) {
                 if !model.selection.contains(asset.id) { model.selection = [asset.id] }
                 ViewerState.showInLibrary(id: asset.id, model: model, session: session)
             }
@@ -118,16 +118,16 @@ struct ViewerPresentation: View {
             }
             if state.controlsVisible {
                 HStack(spacing: 20) {
-                    Button { state.close() } label: { Label("Exit Full Screen", systemImage: "xmark") }
-                    Button { state.step(-1) } label: { Label("Previous", systemImage: "backward.end.fill") }
+                    Button { state.close() } label: { Label(tr("Exit Full Screen", comment: "In the full-screen viewer and slideshow: the button that closes it."), systemImage: "xmark") }
+                    Button { state.step(-1) } label: { Label(tr("Previous", comment: "In the full-screen viewer and slideshow: the button that shows the photo before."), systemImage: "backward.end.fill") }
                     if state.slideshow {
-                        Button { state.paused.toggle() } label: { Label(state.paused ? "Play" : "Pause", systemImage: state.paused ? "play.fill" : "pause.fill") }
+                        Button { state.paused.toggle() } label: { Label(state.paused ? tr("Play", comment: "In the slideshow: the button that goes on playing it.") : tr("Pause", comment: "In the slideshow: the button that stops it on the photo shown."), systemImage: state.paused ? "play.fill" : "pause.fill") }
                     }
-                    Button { state.step(1) } label: { Label("Next", systemImage: "forward.end.fill") }
+                    Button { state.step(1) } label: { Label(tr("Next", comment: "In the full-screen viewer and slideshow: the button that shows the next photo."), systemImage: "forward.end.fill") }
                     if state.model.source != .locked, !state.showsArchived {
-                        Button { state.showInLibrary() } label: { Label("Show in All Photos", systemImage: "square.grid.2x2") }
+                        Button { state.showInLibrary() } label: { Label(tr("Show in All Photos", comment: "A menu item or button that shows the photo in the library's grid of all photos."), systemImage: "square.grid.2x2") }
                     }
-                    Button { state.settingsPresented.toggle() } label: { Label("Slideshow Settings", systemImage: "gearshape") }
+                    Button { state.settingsPresented.toggle() } label: { Label(tr("Slideshow Settings", comment: "The button that opens the slideshow's settings; also their heading."), systemImage: "gearshape") }
                         .popover(isPresented: $state.settingsPresented) { ViewerSlideshowSettings(state: state) }
                 }
                 .labelStyle(.iconOnly)
@@ -143,8 +143,8 @@ struct ViewerPresentation: View {
         .environment(\.colorScheme, .dark)
         .animation(state.fade ? .easeInOut(duration: 0.35) : nil, value: state.model.viewerID)
         .focusedSceneValue(\.viewerState, state)
-        .alert("Something Went Wrong", isPresented: Binding(get: { state.model.lastError != nil }, set: { if !$0 { state.model.lastError = nil } })) {
-            Button("OK") {}
+        .alert(tr("Something Went Wrong", comment: "The title of a message when an action failed and its reason shows under it."), isPresented: Binding(get: { state.model.lastError != nil }, set: { if !$0 { state.model.lastError = nil } })) {
+            Button(tr("OK", comment: "A button that closes a message once it is read.")) {}
         } message: { Text(state.model.lastError ?? "") }
         .onKeyPress(keys: ["c"]) { copyViewerImage($0, state: state) }
         .onContinuousHover { phase in
@@ -179,14 +179,14 @@ struct ViewerSlideshowSettings: View {
     @Bindable var state: ViewerState
     var body: some View {
         Form {
-            Text("Slideshow Settings").font(.headline)
-            Picker("Interval", selection: $state.interval) {
-                ForEach([2.0, 3, 5, 10, 15, 30], id: \.self) { Text("\(Int($0)) seconds").tag($0) }
+            Text(tr("Slideshow Settings", comment: "The button that opens the slideshow's settings; also their heading.")).font(.headline)
+            Picker(tr("Interval", comment: "In the slideshow's settings: the label of how long each photo shows."), selection: $state.interval) {
+                ForEach([2.0, 3, 5, 10, 15, 30], id: \.self) { Text(tr(one: "{count} second", other: "{count} seconds", count: Int($0), comment: "In the slideshow's settings: a choice of how long each photo shows.")).tag($0) }
             }
-            Toggle("Shuffle", isOn: $state.shuffle)
-            Toggle("Fade Transition", isOn: $state.fade)
-            Toggle("Limit Videos to Slide Interval", isOn: $state.limitVideos)
-            Text("Videos otherwise play to the end. Space pauses or resumes playback.").font(.caption).foregroundStyle(.secondary)
+            Toggle(tr("Shuffle", comment: "In the slideshow's settings: a switch that shows the photos in a random order."), isOn: $state.shuffle)
+            Toggle(tr("Fade Transition", comment: "In the slideshow's settings: a switch that fades from one photo to the next."), isOn: $state.fade)
+            Toggle(tr("Limit Videos to Slide Interval", comment: "In the slideshow's settings: a switch that cuts each video short at the interval."), isOn: $state.limitVideos)
+            Text(tr("Videos otherwise play to the end. Space pauses or resumes playback.", comment: "In the slideshow's settings, under Limit Videos to Slide Interval.")).font(.caption).foregroundStyle(.secondary)
         }.padding(20).frame(width: 320)
     }
 }

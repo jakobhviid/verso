@@ -154,7 +154,7 @@ struct WelcomeView: View {
         VStack(spacing: 12) {
             pageDots
             Button { goOn() } label: {
-                Text(model.isLast ? "Done" : "Continue")
+                Text(model.isLast ? tr("Done", comment: "A button that closes a sheet or ends editing, keeping what was done.") : tr("Continue", comment: "A button that goes on to the next step."))
                     .font(.headline)
                     .frame(maxWidth: .infinity)
             }
@@ -175,7 +175,7 @@ struct WelcomeView: View {
             Spacer()
             pageDots
             Spacer()
-            Button(model.isLast ? "Done" : "Continue") { goOn() }
+            Button(model.isLast ? tr("Done", comment: "A button that closes a sheet or ends editing, keeping what was done.") : tr("Continue", comment: "A button that goes on to the next step.")) { goOn() }
                 .keyboardShortcut(.defaultAction)
                 .disabled(!model.canContinue)
         }

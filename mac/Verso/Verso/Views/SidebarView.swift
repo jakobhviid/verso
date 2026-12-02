@@ -137,7 +137,7 @@ struct SidebarView: View {
 
     @ViewBuilder
     private func headerMenu(_ section: SidebarSection, layout: SidebarLayout) -> some View {
-        Button(section.isCollapsed ? "Expand" : "Collapse") { update { $0.setSectionCollapsed(!section.isCollapsed, id: section.id) } }
+        Button(section.isCollapsed ? tr("Expand", comment: "A menu item of a sidebar section's heading that shows the section's items again.") : tr("Collapse", comment: "A menu item of a sidebar section's heading that folds the section's items away.")) { update { $0.setSectionCollapsed(!section.isCollapsed, id: section.id) } }
         if section.listsAlbums {
             Divider()
             albumLimitPicker(in: section.id, layout: layout)
@@ -230,7 +230,7 @@ struct SidebarView: View {
     }
 
     private func albumSortPicker(in sectionID: String, layout: SidebarLayout) -> some View {
-        Picker(tr("Sort By", comment: "The label of a menu that chooses the order of a list, here the albums in a sidebar section."), selection: Binding(get: { layout.albumSortBy(in: sectionID) },
+        Picker(tr("Sort By", comment: "The label of a menu that chooses the order of a list."), selection: Binding(get: { layout.albumSortBy(in: sectionID) },
                                              set: { value in update { $0.setAlbumSorting(value.rawValue, in: sectionID) } })) {
             ForEach(AlbumsSortBy.allCases) { Text($0.title).tag($0) }
         }

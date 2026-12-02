@@ -21,7 +21,7 @@ struct MetadataSheet: View {
         VStack(alignment: .leading, spacing: 16) {
             if let loadError {
                 Text(loadError)
-                Button("Close") { dismiss() }
+                Button(tr("Close", comment: "A button or menu item that closes the window, panel or sheet it is in.")) { dismiss() }
             } else if loaded {
                 switch request.kind {
                 case .date: MetadataDateEditor(ids: request.ids, asset: asset)
@@ -59,28 +59,28 @@ struct MetadataDateEditor: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 16) {
-            Text("Adjust Date and Time").font(.title2)
-            Text("\(ids.count) selected items").foregroundStyle(.secondary)
-            Toggle("Shift each item's date by an offset", isOn: $relative.animation(.smooth(duration: 0.25)))
+            Text(tr("Adjust Date and Time", comment: "The title of the sheet that changes the date and time of the selected photos.")).font(.title2)
+            Text(tr(one: "{count} selected item", other: "{count} selected items", count: ids.count, comment: "In the sheet that changes the date and time of the selected photos: how many photos it changes.")).foregroundStyle(.secondary)
+            Toggle(tr("Shift each item's date by an offset", comment: "In the sheet that changes the date and time of the selected photos: a switch that moves each photo's date by the same number of minutes, rather than giving them one date."), isOn: $relative.animation(.smooth(duration: 0.25)))
             if relative {
-                TextField("Offset in minutes", value: $minutes, format: .number)
-                Text("Positive values move dates later; negative values move them earlier.").font(.caption)
+                TextField(tr("Offset in minutes", comment: "In the sheet that changes the date and time of the selected photos: the placeholder of the field for how many minutes to move each date."), value: $minutes, format: .number)
+                Text(tr("Positive values move dates later; negative values move them earlier.", comment: "In the sheet that changes the date and time of the selected photos, under the minutes.")).font(.caption)
             } else {
                 DatePicker("Date and time", selection: $date, displayedComponents: [.date, .hourAndMinute])
                     .environment(\.timeZone, timeZone)
-                if ids.count > 1 { Text("All selected items will receive the same date and time.").font(.caption) }
+                if ids.count > 1 { Text(tr("All selected items will receive the same date and time.", comment: "In the sheet that changes the date and time of the selected photos, when it gives several photos one date.")).font(.caption) }
             }
             // A closure, not the method itself: Xcode 26's compiler crashed turning it into the binding's setter.
-            Picker("Time zone", selection: Binding(get: { zone }, set: { changeTimeZone($0) })) {
+            Picker(tr("Time zone", comment: "In the sheet that changes the date and time of the selected photos: the label of the choice of time zone."), selection: Binding(get: { zone }, set: { changeTimeZone($0) })) {
                 if !TimeZone.knownTimeZoneIdentifiers.contains(zone) { Text(zone).tag(zone) }
                 ForEach(TimeZone.knownTimeZoneIdentifiers, id: \.self) { name in Text(name).tag(name) }
             }
-            if relative && !zoneTouched { Text("Existing time zones will be preserved.").font(.caption) }
-            Text("UTC offset: \(timeZone.secondsFromGMT(for: date) / 60) minutes").font(.caption).foregroundStyle(.secondary)
+            if relative && !zoneTouched { Text(tr("Existing time zones will be preserved.", comment: "In the sheet that changes the date and time of the selected photos, when the time zone is not changed.")).font(.caption) }
+            Text(tr("UTC offset: {minutes} minutes", ["minutes": (timeZone.secondsFromGMT(for: date) / 60).formatted()], comment: "In the sheet that changes the date and time of the selected photos: how far the chosen time zone is from UTC. {minutes} is a number, maybe negative.")).font(.caption).foregroundStyle(.secondary)
             HStack {
                 Spacer()
-                Button("Cancel") { dismiss() }.keyboardShortcut(.cancelAction)
-                Button("Adjust") {
+                Button(tr("Cancel", comment: "A button that closes a dialog or sheet without doing anything.")) { dismiss() }.keyboardShortcut(.cancelAction)
+                Button(tr("Adjust", comment: "In the sheet that changes the date and time of the selected photos: the button that makes the change.")) {
                     let formatter = ISO8601DateFormatter()
                     formatter.timeZone = timeZone
                     let update = relative
@@ -123,17 +123,17 @@ struct MetadataLocationEditor: View {
 
     var body: some View {
         VStack(alignment: .leading, spacing: 12) {
-            Text("Assign Location").font(.title2)
+            Text(tr("Assign Location", comment: "The title of the sheet that gives the selected photos a place on the map.")).font(.title2)
             HStack {
-                TextField("Search for a place", text: $query).onSubmit { search() }
-                Button("Search", action: search).disabled(searching || query.trimmingCharacters(in: .whitespaces).isEmpty)
+                TextField(tr("Search for a place", comment: "In the sheet that gives the selected photos a place on the map: the placeholder of the field to search for a place by name."), text: $query).onSubmit { search() }
+                Button(tr("Search", context: "verb", comment: "In the sheet that gives the selected photos a place on the map: the button that searches for the place typed."), action: search).disabled(searching || query.trimmingCharacters(in: .whitespaces).isEmpty)
             }
             if let error { Text(error).foregroundStyle(.red) }
             if !results.isEmpty {
                 ScrollView {
                     VStack(alignment: .leading) {
                         ForEach(results.indices, id: \.self) { i in
-                            Button(results[i].name ?? "Place") {
+                            Button(results[i].name ?? tr("Place", context: "noun", comment: "In the sheet that gives the selected photos a place on the map: a place found that has no name.")) {
                                 coordinate = results[i].adaptiveCoordinate
                                 if let coordinate { position = .region(.init(center: coordinate, latitudinalMeters: 5000, longitudinalMeters: 5000)) }
                             }.buttonStyle(.link)
@@ -159,7 +159,7 @@ struct MetadataLocationEditor: View {
             }
             .frame(minWidth: 540, maxWidth: .infinity).frame(height: 330).clipShape(.rect(cornerRadius: 10))
             HStack(alignment: .firstTextBaseline) {
-                Text("Click the map to place a pin. Applies to \(ids.count) items.")
+                Text(tr(one: "Click the map to place a pin. Applies to {count} item.", other: "Click the map to place a pin. Applies to {count} items.", count: ids.count, comment: "In the sheet that gives the selected photos a place on the map, under the map. {count} is how many photos it changes."))
                 Spacer()
                 // Fixed decimal points, as in Immich: a comma decimal separator made "56,23, 9,68" ambiguous.
                 if let coordinate {
@@ -169,8 +169,8 @@ struct MetadataLocationEditor: View {
             }.font(.caption).foregroundStyle(.secondary)
             HStack {
                 Spacer()
-                Button("Cancel") { dismiss() }.keyboardShortcut(.cancelAction)
-                Button("Assign") {
+                Button(tr("Cancel", comment: "A button that closes a dialog or sheet without doing anything.")) { dismiss() }.keyboardShortcut(.cancelAction)
+                Button(tr("Assign", comment: "In the sheet that gives the selected photos a place on the map: the button that gives them the place chosen.")) {
                     guard let coordinate else { return }
                     Task {
                         if await session.metadata.update(.init(ids: ids, latitude: coordinate.latitude, longitude: coordinate.longitude), session: session) { dismiss() }

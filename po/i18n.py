@@ -621,6 +621,9 @@ SWIFT_SHOWN = [
     r"\b(?:case\s[^:\n]+|default):\s*" + LITERAL,
     r"\breturn\s+" + LITERAL,
     r"\?\?\s*" + LITERAL,
+    # A ternary choosing between texts.
+    r"[^?]\?\s+" + LITERAL,
+    r"\s:\s+" + LITERAL,
 ]
 # A Swift text that stays English on purpose says so on its line or the line above.
 UNTRANSLATED_MARK = "// Untranslated:"
@@ -654,7 +657,7 @@ def unmarked(prefixes=None):
                     # An identifier (dev.hviid.Verso.agent, a queue's label) is no text.
                     if not re.search(r"[A-Za-z]", text) or re.fullmatch(r"[\w-]+(?:\.[\w-]+)+", text):
                         continue
-                    if expression in SWIFT_SHOWN[-3:] and not re.match(r"[A-Z][a-z]+(?:[ ,.…?!’]|$)", text):
+                    if expression in SWIFT_SHOWN[-5:] and not re.match(r"[A-Z][a-z]+(?:[ ,.…?!’]|$)", text):
                         continue
                     line = source.count("\n", 0, match.start(1)) + 1
                     if line in seen or any(UNTRANSLATED_MARK in lines[index] for index in (line - 1, line - 2)

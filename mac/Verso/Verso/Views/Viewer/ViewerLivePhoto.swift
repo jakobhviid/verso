@@ -467,10 +467,10 @@ struct ViewerLiveBadge: View {
         .buttonStyle(.plain)
         .modifier(LiveGlass(on: on))
         .disabled(unavailable || reduceMotion)
-        .help(unavailable ? Text("This Live Photo can't play")
-              : reduceMotion ? Text("Live Photos stay still while Reduce Motion is on")
-              : on ? Text("Live Photos move as you step to them. ⌥Space plays one whole.")
-              : Text("Live Photos stay still as you step to them. ⌥Space plays one whole."))
+        .help(unavailable ? Text(tr("This Live Photo can't play", comment: "The tooltip of the viewer's Live Photo button, when the Live Photo's video is missing."))
+              : reduceMotion ? Text(tr("Live Photos stay still while Reduce Motion is on", comment: "The tooltip of the viewer's Live Photo button, while the Mac's Reduce Motion is on. Use your language's macOS name for Reduce Motion."))
+              : on ? Text(tr("Live Photos move as you step to them. ⌥Space plays one whole.", comment: "The tooltip of the viewer's Live Photo button, while it is on. ⌥Space is the key combination."))
+              : Text(tr("Live Photos stay still as you step to them. ⌥Space plays one whole.", comment: "The tooltip of the viewer's Live Photo button, while it is off. ⌥Space is the key combination.")))
     }
 }
 

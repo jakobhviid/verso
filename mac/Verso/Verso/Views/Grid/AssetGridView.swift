@@ -241,19 +241,19 @@ struct AssetGridHost<Header: View>: View {
         .focusedSceneValue(\.libraryMode, model.source == .library ? $libraryMode.animation(.smooth(duration: 0.35)) : nil)
         .selectAllTarget(model, enabled: overview == nil)
         .confirmationDialog(deleteTitle, isPresented: Binding(get: { pendingDelete != nil }, set: { if !$0 { pendingDelete = nil } }), titleVisibility: .visible) {
-            Button(model.source == .trash || model.source == .locked ? "Delete Permanently" : "Delete", role: .destructive) {
+            Button(model.source == .trash || model.source == .locked ? tr("Delete Permanently", comment: "The button in the question before deleting photos for good (from Recently Deleted or the Locked Folder).") : tr("Delete", comment: "A button or menu item that deletes the item it belongs to, after any question the app asks first."), role: .destructive) {
                 let ids = pendingDelete ?? []
                 Task { await model.delete(ids, permanently: deletesPermanently) }
             }
         } message: {
             Text(deletesPermanently
-                 ? "This can't be undone."
-                 : "Items are moved to Recently Deleted.")
+                 ? tr("This can't be undone.", comment: "Under the question before deleting photos for good.")
+                 : tr("Items are moved to Recently Deleted.", comment: "Under the question before deleting photos. Recently Deleted is the name of a page, Immich's Trash."))
         }
         // Photos undoes a removal with ⌘Z; without undo, ⌫ asks first. An alert, not a destructive confirmation, so
         // Return accepts, as in Photos, and ⌫ then Return works without the pointer.
         .alert(removalTitle, isPresented: Binding(get: { pendingRemoval != nil }, set: { if !$0 { pendingRemoval = nil } })) {
-            Button(model.source.linkID != nil ? "Remove from Link" : model.source.memoryID != nil ? "Remove from Memory" : "Remove from Album") {
+            Button(model.source.linkID != nil ? tr("Remove from Link", comment: "The button in the question before taking photos out of a shared link.") : model.source.memoryID != nil ? tr("Remove from Memory", comment: "The button in the question before taking photos out of one of Immich's memories.") : tr("Remove from Album", comment: "The button in the question before taking photos out of an album; also a menu item.")) {
                 let ids = pendingRemoval ?? []
                 if model.source.linkID != nil {
                     Task { await model.removeFromLink(ids) }
@@ -267,12 +267,12 @@ struct AssetGridHost<Header: View>: View {
                 session.albumActions.perform(session: session, albumID: id) { try await model.removeFromAlbum(ids) }
             }
             .keyboardShortcut(.defaultAction)
-            Button("Cancel", role: .cancel) {}
+            Button(tr("Cancel", comment: "A button that closes a dialog or sheet without doing anything."), role: .cancel) {}
         } message: {
-            Text("The photos remain in your library.")
+            Text(tr("The photos remain in your library.", comment: "Under the question before taking photos out of an album, a link or a memory."))
         }
-        .alert("Something Went Wrong", isPresented: Binding(get: { model.lastError != nil }, set: { if !$0 { model.lastError = nil } })) {
-            Button("OK") {}
+        .alert(tr("Something Went Wrong", comment: "The title of a message when an action failed and its reason shows under it."), isPresented: Binding(get: { model.lastError != nil }, set: { if !$0 { model.lastError = nil } })) {
+            Button(tr("OK", comment: "A button that closes a message once it is read.")) {}
         } message: {
             Text(model.lastError ?? "")
         }
@@ -295,11 +295,11 @@ struct AssetGridHost<Header: View>: View {
         if let item = viewerItem { return item.date.map(ImmichDate.time) ?? "" }
         let count = model.totalCount
         guard model.state == .loaded, count > 0 else { return "" }
-        if model.checkingLocations, model.selection.isEmpty { return String(localized: "Looking for items without a location…") }
-        if !model.selection.isEmpty { return String(localized: "\(model.selection.count) of \(count) selected") }
+        if model.checkingLocations, model.selection.isEmpty { return tr("Looking for items without a location…", comment: "At the top of the Assign Location page while it looks through the library.") }
+        if !model.selection.isEmpty { return tr("{selected} of {count} selected", ["selected": model.selection.count.formatted(), "count": count.formatted()], comment: "At the top of a photo grid while photos are selected. {selected} is how many are selected, {count} how many there are.") }
         // Without Month Headings the grid's top left says the days in view.
-        guard monthHeadings else { return String(localized: "\(count) items") }
-        return model.visibleMonths ?? String(localized: "\(count) items")
+        guard monthHeadings else { return tr(one: "{count} item", other: "{count} items", count: count, comment: "At the top of a photo grid: how many photos and videos it has.") }
+        return model.visibleMonths ?? tr(one: "{count} item", other: "{count} items", count: count, comment: "At the top of a photo grid: how many photos and videos it has.")
     }
 
     /// Locked items skip Recently Deleted, as in Immich.
@@ -310,8 +310,8 @@ struct AssetGridHost<Header: View>: View {
     private var deleteTitle: String {
         let n = pendingDelete?.count ?? 0
         return model.source == .trash || model.source == .locked
-            ? String(localized: "Permanently delete \(n) items?")
-            : String(localized: "Delete \(n) items?")
+            ? tr(one: "Permanently delete {count} item?", other: "Permanently delete {count} items?", count: n, comment: "The question before deleting photos for good, from Recently Deleted or the Locked Folder.")
+            : tr(one: "Delete {count} item?", other: "Delete {count} items?", count: n, comment: "The question before deleting photos, which go to Recently Deleted.")
     }
 
     private func requestDelete(_ ids: [String]) {
@@ -530,10 +530,10 @@ struct AssetGridHost<Header: View>: View {
 
     private var removalTitle: String {
         model.source.linkID != nil
-            ? String(localized: "Remove \(pendingRemoval?.count ?? 0) items from the link?")
+            ? tr(one: "Remove {count} item from the link?", other: "Remove {count} items from the link?", count: pendingRemoval?.count ?? 0, comment: "The question before taking photos out of a shared link.")
             : model.source.memoryID != nil
-            ? String(localized: "Remove \(pendingRemoval?.count ?? 0) items from the memory?")
-            : String(localized: "Remove \(pendingRemoval?.count ?? 0) items from the album?")
+            ? tr(one: "Remove {count} item from the memory?", other: "Remove {count} items from the memory?", count: pendingRemoval?.count ?? 0, comment: "The question before taking photos out of one of Immich's memories.")
+            : tr(one: "Remove {count} item from the album?", other: "Remove {count} items from the album?", count: pendingRemoval?.count ?? 0, comment: "The question before taking photos out of an album.")
     }
 
     private func requestRemoval(_ ids: [String]) {
@@ -549,9 +549,9 @@ struct AssetGridHost<Header: View>: View {
     /// Photos' toggle between square photos and whole photos in their own shape.
     private var aspectRatioButton: some View {
         Button { aspectRatio.toggle() } label: {
-            Label(aspectRatio ? "Show Square Photos" : "Show Aspect Ratio", systemImage: "rectangle.arrowtriangle.2.inward")
+            Label(aspectRatio ? tr("Show Square Photos", comment: "A toolbar button and its tooltip: shows the grid's photos as squares, cropped.") : tr("Show Aspect Ratio", comment: "A toolbar button and its tooltip: shows the grid's photos whole, in their own shapes."), systemImage: "rectangle.arrowtriangle.2.inward")
         }
-        .help(aspectRatio ? "Show Square Photos" : "Show Aspect Ratio")
+        .help(aspectRatio ? tr("Show Square Photos", comment: "A toolbar button and its tooltip: shows the grid's photos as squares, cropped.") : tr("Show Aspect Ratio", comment: "A toolbar button and its tooltip: shows the grid's photos whole, in their own shapes."))
     }
 
     private func photoTitle(_ item: AssetItem) -> some CustomizableToolbarContent {
@@ -579,11 +579,11 @@ struct AssetGridHost<Header: View>: View {
     }
 
     private var zoomOutButton: some View {
-        Button { thumbnailSize = GridMetrics.zoomOut(thumbnailSize) } label: { Label("Zoom Out", systemImage: "minus") }
+        Button { thumbnailSize = GridMetrics.zoomOut(thumbnailSize) } label: { Label(tr("Zoom Out", comment: "In a photo grid's toolbar: shows smaller photos, more of them."), systemImage: "minus") }
     }
 
     private var zoomInButton: some View {
-        Button { thumbnailSize = GridMetrics.zoomIn(thumbnailSize) } label: { Label("Zoom In", systemImage: "plus") }
+        Button { thumbnailSize = GridMetrics.zoomIn(thumbnailSize) } label: { Label(tr("Zoom In", comment: "In a photo grid's toolbar: shows larger photos, fewer of them."), systemImage: "plus") }
     }
 
     /// Grouped as Photos groups its toolbar: the grid's size, then its shape and what it shows, then what to do with
@@ -607,8 +607,8 @@ struct AssetGridHost<Header: View>: View {
                 }
             }
             ToolbarItem(id: "back", placement: .navigation) {
-                Button { if !closeExpandedMap() { model.viewerID = nil } } label: { Label("Back", systemImage: "chevron.backward") }
-                    .help(expandedMap == nil ? "Back to grid" : "Back to photo")
+                Button { if !closeExpandedMap() { model.viewerID = nil } } label: { Label(tr("Back", comment: "A button that goes back to the previous page."), systemImage: "chevron.backward") }
+                    .help(expandedMap == nil ? tr("Back to grid", comment: "The tooltip of the Back button while a photo is open from a grid.") : tr("Back to photo", comment: "The tooltip of the Back button while the photo's map is open over it."))
             }
             // Over the opened-out map, the photo's zoom and faces would act on the photo hidden under it.
             // The photo's items stay from one photo to the next, dimmed where they don't apply (a video has no zoom
@@ -626,8 +626,8 @@ struct AssetGridHost<Header: View>: View {
                     PeopleFaceToolbarItems(showingList: $showingFaceList, isEnabled: canShowFaces)
                 }
                 ToolbarItem(id: "live") {
-                    Toggle(isOn: $playLive) { Label("Live", systemImage: "livephoto") }
-                        .help("Play Live Photo")
+                    Toggle(isOn: $playLive) { Label(tr("Live", comment: "In a photo grid's toolbar while a Live Photo is open: plays the Live Photo's motion. Keep it short."), systemImage: "livephoto") }
+                        .help(tr("Play Live Photo", comment: "The tooltip of the Live button in the viewer."))
                         .disabled(viewerItem?.livePhotoVideoID == nil)
                 }
             }
@@ -662,8 +662,8 @@ struct AssetGridHost<Header: View>: View {
             if model.showsSectionHeaders {
                 // The date scroller beside the grid: a calendar with a timeline at its trailing edge.
                 ToolbarItem(id: "dateScroller") {
-                    Toggle(isOn: $showsDateScroller) { Label("Date Scroller", systemImage: "calendar.day.timeline.trailing") }
-                        .help(showsDateScroller ? "Hide Date Scroller" : "Show Date Scroller")
+                    Toggle(isOn: $showsDateScroller) { Label(tr("Date Scroller", comment: "A switch that shows the strip of years beside a photo grid, to scroll by date; also its accessibility label."), systemImage: "calendar.day.timeline.trailing") }
+                        .help(showsDateScroller ? tr("Hide Date Scroller", comment: "The tooltip of the Date Scroller switch while it is on.") : tr("Show Date Scroller", comment: "The tooltip of the Date Scroller switch while it is off; also a menu item in the View menu."))
                         .disabled(!grid)
                 }
             }
@@ -681,8 +681,8 @@ struct AssetGridHost<Header: View>: View {
         if #available(macOS 26, *) { ToolbarSpacer(.fixed) }
 
         ToolbarItem(id: "info") {
-            Button { showInspector.toggle() } label: { Label("Info", systemImage: "info.circle") }
-                .help("Show Info (⌘I)")
+            Button { showInspector.toggle() } label: { Label(tr("Info", comment: "In a photo grid's toolbar: shows the selected photo's details. Keep it short."), systemImage: "info.circle") }
+                .help(tr("Show Info (⌘I)", comment: "The tooltip of the Info button in a photo grid's toolbar."))
         }
         if model.source != .locked {
             // The selection's: dimmed with nothing selected, as in Photos. Sharing an album is in its Album menu.
@@ -694,18 +694,18 @@ struct AssetGridHost<Header: View>: View {
         }
         if model.source == .trash {
             ToolbarItem(id: "restore") {
-                Button { Task { await model.restore(ids) } } label: { Label("Restore", systemImage: "arrow.uturn.backward") }
+                Button { Task { await model.restore(ids) } } label: { Label(tr("Restore", comment: "A button or menu item that brings photos back from Recently Deleted."), systemImage: "arrow.uturn.backward") }
                     .disabled(!model.canDelete(ids))
-                    .help("Restore")
+                    .help(tr("Restore", comment: "A button or menu item that brings photos back from Recently Deleted."))
             }
         } else if !model.source.isPartner {
             ToolbarItem(id: "favorite") {
                 let allFavorite = !items.isEmpty && items.allSatisfy(\.isFavorite)
                 Button { Task { await model.toggleFavorite(ids) } } label: {
-                    Label("Favorite", systemImage: allFavorite ? "heart.fill" : "heart")
+                    Label(tr("Favorite", context: "verb", comment: "In a photo grid's toolbar: marks the selected photos as favorites, or unmarks them."), systemImage: allFavorite ? "heart.fill" : "heart")
                 }
                 .disabled(!grid || !model.canMutate(ids))
-                .help(allFavorite ? "Unfavorite" : "Favorite")
+                .help(allFavorite ? tr("Unfavorite", comment: "The tooltip of the heart button when the selected photos are favorites: unmarks them.") : tr("Favorite", context: "verb", comment: "In a photo grid's toolbar: marks the selected photos as favorites, or unmarks them."))
             }
             ToolbarItem(id: "rotate") { rotateButton(ids).disabled(!grid) }
         }
@@ -716,17 +716,17 @@ struct AssetGridHost<Header: View>: View {
             Button {
                 Exporter.exportOriginals(ids, session: session)
             } label: {
-                Label("Download", systemImage: "arrow.down.to.line")
+                Label(tr("Download", comment: "A button or menu item that downloads the original files of what is chosen to this device."), systemImage: "arrow.down.to.line")
             }
             .disabled(!grid || ids.isEmpty)
-            .help("Export Unmodified Original…")
+            .help(tr("Export Unmodified Original…", comment: "A menu item or tooltip: saves the selected photos' original files in a folder chosen on the Mac."))
         }
         if !model.source.isPartner {
             // Recently Deleted keeps its button: there it deletes for good.
             ToolbarItem(id: model.source == .trash ? "deletePermanently" : "delete", showsByDefault: model.source == .trash) {
-                Button { requestDelete(ids) } label: { Label("Delete", systemImage: "trash") }
+                Button { requestDelete(ids) } label: { Label(tr("Delete", comment: "A button or menu item that deletes the item it belongs to, after any question the app asks first."), systemImage: "trash") }
                     .disabled(!grid || !model.canDelete(ids))
-                    .help("Delete")
+                    .help(tr("Delete", comment: "A button or menu item that deletes the item it belongs to, after any question the app asks first."))
             }
         }
         SearchToolbarItem()
@@ -737,10 +737,10 @@ struct AssetGridHost<Header: View>: View {
     /// the menu item's and the help's (DESIGN.md, "Type and words").
     private func assignLocationButton(_ ids: [String]) -> some View {
         Button { session.metadata.present(.location, ids: ids.sorted()) } label: {
-            Label("Assign Location", systemImage: "mappin.and.ellipse")
+            Label(tr("Assign Location", comment: "In a photo grid's toolbar: gives the selected photos a place on the map."), systemImage: "mappin.and.ellipse")
         }
         .disabled(ids.isEmpty || !model.canMutate(ids))
-        .help("Assign a location to the photos selected…")
+        .help(tr("Assign a location to the photos selected…", comment: "The tooltip of the Assign Location button in a photo grid's toolbar."))
     }
 
     /// Photos' Rotate: to the left, or to the right with Option.
@@ -753,10 +753,10 @@ struct AssetGridHost<Header: View>: View {
             let clockwise = NSEvent.modifierFlags.contains(.option)
             Task { await session.metadata.rotate(id, clockwise: clockwise, session: session) }
         } label: {
-            Label("Rotate", systemImage: "rotate.left")
+            Label(tr("Rotate", comment: "In a photo grid's toolbar: turns the selected photos a quarter to the left."), systemImage: "rotate.left")
         }
         .disabled(!canRotate)
-        .help("Rotate left, or right with Option")
+        .help(tr("Rotate left, or right with Option", comment: "The tooltip of the Rotate button in a photo grid's toolbar. Option is the Mac's key."))
     }
 }
 
@@ -820,48 +820,48 @@ struct AssetGridView: View {
                     VStack(spacing: 12) {
                         ProgressView().controlSize(.large)
                         if model.searchResultsLoaded > 0 {
-                            Text("Loaded \(model.searchResultsLoaded) search results")
+                            Text(tr(one: "Loaded {count} search result", other: "Loaded {count} search results", count: model.searchResultsLoaded, comment: "Under a search's results while more load."))
                                 .font(.caption).foregroundStyle(.secondary)
                         }
                     }.frame(maxWidth: .infinity, maxHeight: .infinity)
                 case .failed(let message):
                     ContentUnavailableView {
-                        Label("Couldn't Load Photos", systemImage: "wifi.exclamationmark")
+                        Label(tr("Couldn't Load Photos", comment: "Shown in a photo grid when its photos could not be loaded from the server."), systemImage: "wifi.exclamationmark")
                     } description: {
                         Text(message)
                     } actions: {
-                        Button("Try Again") { Task { await model.reload() } }
+                        Button(tr("Try Again", comment: "A button that tries a failed action again.")) { Task { await model.reload() } }
                     }
                 case .loaded where model.checkingLocations:
                     VStack(spacing: 12) {
                         ProgressView().controlSize(.large)
-                        Text("Looking for items without a location…").font(.caption).foregroundStyle(.secondary)
+                        Text(tr("Looking for items without a location…", comment: "At the top of the Assign Location page while it looks through the library.")).font(.caption).foregroundStyle(.secondary)
                     }.frame(maxWidth: .infinity, maxHeight: .infinity)
                 case .loaded where model.uncheckedLocationMonths > 0:
                     // Months that failed weren't checked, so this can't say every item has a location.
                     ContentUnavailableView {
-                        Label("Couldn't Check Every Month", systemImage: "exclamationmark.triangle")
+                        Label(tr("Couldn't Check Every Month", comment: "On the Assign Location page when some months could not be read from the server."), systemImage: "exclamationmark.triangle")
                     } description: {
-                        Text("\(model.uncheckedLocationMonths) months couldn't be loaded, so items without a location may be missing.")
+                        Text(tr(one: "{count} month couldn't be loaded, so items without a location may be missing.", other: "{count} months couldn't be loaded, so items without a location may be missing.", count: model.uncheckedLocationMonths, comment: "On the Assign Location page when some months could not be read from the server."))
                     } actions: {
-                        Button("Try Again") { model.retryLocationCheck() }
+                        Button(tr("Try Again", comment: "A button that tries a failed action again.")) { model.retryLocationCheck() }
                     }
                 case .loaded:
                     if let page = model.source.gridPage, model.arrangement?.hidesLocated == true {
                         ContentUnavailableView {
-                            Label("All Items Have a Location", systemImage: "mappin.circle")
+                            Label(tr("All Items Have a Location", comment: "On the Assign Location page when every photo has a place."), systemImage: "mappin.circle")
                         } description: {
-                            Text("Every photo and video you own has GPS coordinates, so it shows on the map.")
+                            Text(tr("Every photo and video you own has GPS coordinates, so it shows on the map.", comment: "Under All Items Have a Location."))
                         } actions: {
-                            Button("Show All Items") { page.showAllItems() }
+                            Button(tr("Show All Items", comment: "A button that clears the view options that hide some photos of a grid.")) { page.showAllItems() }
                         }
                     } else if let page = model.source.gridPage, model.arrangement?.isFiltered == true {
                         ContentUnavailableView {
-                            Label("No Matching Photos", systemImage: "line.3.horizontal.decrease.circle")
+                            Label(tr("No Matching Photos", comment: "Shown in a photo grid with no photos, because its view options hide them all."), systemImage: "line.3.horizontal.decrease.circle")
                         } description: {
-                            Text("No photos match the selected view options.")
+                            Text(tr("No photos match the selected view options.", comment: "Under No Matching Photos. View options are the choices in the View Options menu."))
                         } actions: {
-                            Button("Show All Items") { page.showAllItems() }
+                            Button(tr("Show All Items", comment: "A button that clears the view options that hide some photos of a grid.")) { page.showAllItems() }
                         }
                     } else {
                         emptyState
@@ -877,11 +877,11 @@ struct AssetGridView: View {
             Text(note).foregroundStyle(.secondary).padding()
         } else if let emptyAddPhotos, model.source.removesInsteadOfDeleting {
             ContentUnavailableView {
-                Label("No Photos", systemImage: "photo.on.rectangle")
+                Label(tr("No Photos", comment: "Shown in a photo grid with no photos."), systemImage: "photo.on.rectangle")
             } description: {
-                Text(model.source.linkID != nil ? "This link shares no photos yet." : "This album has no photos yet.")
+                Text(model.source.linkID != nil ? tr("This link shares no photos yet.", comment: "Shown in a photo grid with no photos, a shared link's.") : tr("This album has no photos yet.", comment: "Shown in a photo grid with no photos, an album's."))
             } actions: {
-                Button("Add Photos…", action: emptyAddPhotos.perform)
+                Button(tr("Add Photos…", comment: "A button or menu item that opens a picker to add photos from the library to the album or link."), action: emptyAddPhotos.perform)
             }
         } else {
             defaultEmptyState
@@ -889,19 +889,19 @@ struct AssetGridView: View {
     }
 
     private var defaultEmptyState: some View {
-        let (title, symbol): (LocalizedStringKey, String) = switch model.source {
-        case .favorites: ("No Favorites", "heart")
-        case .videos: ("No Videos", "video")
-        case .archive: ("Archive Is Empty", "archivebox")
-        case .trash: ("No Recently Deleted Items", "trash")
-        case .locked: ("Locked Folder Is Empty", "lock")
-        case .search, .filteredSearch: ("No Results", "magnifyingglass")
-        case .partner: ("No Partner Photos", "person.2")
-        case .largeFiles: ("No Large Files", "externaldrive")
-        case .geolocation: ("No Photos to Locate", "mappin.and.ellipse")
-        case .explore(.folder): ("No Photos", "folder")
-        case .explore: ("No Photos to Explore", "globe")
-        default: ("No Photos", "photo.on.rectangle")
+        let (title, symbol): (String, String) = switch model.source {
+        case .favorites: (tr("No Favorites", comment: "Shown in a photo grid with no photos: the Favorites page."), "heart")
+        case .videos: (tr("No Videos", comment: "Shown in a photo grid with no photos: the Videos page."), "video")
+        case .archive: (tr("Archive Is Empty", comment: "Shown in a photo grid with no photos: the Archive page."), "archivebox")
+        case .trash: (tr("No Recently Deleted Items", comment: "Shown in a photo grid with no photos: the Recently Deleted page."), "trash")
+        case .locked: (tr("Locked Folder Is Empty", comment: "Shown in a photo grid with no photos: the Locked Folder."), "lock")
+        case .search, .filteredSearch: (tr("No Results", comment: "Shown in a photo grid with no photos: a search that found nothing."), "magnifyingglass")
+        case .partner: (tr("No Partner Photos", comment: "Shown in a photo grid with no photos: a partner's shared library."), "person.2")
+        case .largeFiles: (tr("No Large Files", comment: "Shown in a photo grid with no photos: the Large Files page."), "externaldrive")
+        case .geolocation: (tr("No Photos to Locate", comment: "Shown in a photo grid with no photos: the Assign Location page."), "mappin.and.ellipse")
+        case .explore(.folder): (tr("No Photos", comment: "Shown in a photo grid with no photos."), "folder")
+        case .explore: (tr("No Photos to Explore", comment: "Shown in a photo grid with no photos: an Explore page."), "globe")
+        default: (tr("No Photos", comment: "Shown in a photo grid with no photos."), "photo.on.rectangle")
         }
         return ContentUnavailableView(title, systemImage: symbol)
     }
@@ -980,11 +980,11 @@ struct AssetGridView: View {
     private var uncheckedMonthsBanner: some View {
         if model.uncheckedLocationMonths > 0 {
             HStack {
-                Label("\(model.uncheckedLocationMonths) months couldn't be loaded, so items without a location may be missing.",
+                Label(tr(one: "{count} month couldn't be loaded, so items without a location may be missing.", other: "{count} months couldn't be loaded, so items without a location may be missing.", count: model.uncheckedLocationMonths, comment: "On the Assign Location page when some months could not be read from the server."),
                       systemImage: "exclamationmark.triangle")
                     .foregroundStyle(.secondary)
                 Spacer()
-                Button("Try Again") { model.retryLocationCheck() }
+                Button(tr("Try Again", comment: "A button that tries a failed action again.")) { model.retryLocationCheck() }
             }
             .font(.callout)
             .padding(.horizontal, 12).padding(.vertical, 6)
@@ -1014,7 +1014,7 @@ struct AssetGridView: View {
     @ViewBuilder
     private func contextMenu(for asset: AssetItem) -> some View {
         let ids = model.selection.contains(asset.id) ? Array(model.selection) : [asset.id]
-        Button("Open") { model.open(asset.id) }
+        Button(tr("Open", comment: "A button or menu item that opens the chosen item.")) { model.open(asset.id) }
         AssetActionsMenu(model: model, asset: asset, ids: ids, onDelete: onDelete, onTags: onTags)
     }
 }
@@ -1195,22 +1195,22 @@ struct AssetActionsMenu: View {
         Divider()
         if model.source == .locked {
             // Like Immich: no albums, sharing, tags or archive for locked items.
-            Button(asset.isFavorite ? "Unfavorite" : "Favorite") { Task { await model.setFavorite(ids, !asset.isFavorite) } }
+            Button(asset.isFavorite ? tr("Unfavorite", comment: "A menu item or tooltip: unmarks the photos as favorites.") : tr("Favorite", context: "verb", comment: "In a photo grid's toolbar: marks the selected photos as favorites, or unmarks them.")) { Task { await model.setFavorite(ids, !asset.isFavorite) } }
             AssetsContextMenu(model: model, ids: [asset.id] + ids.filter { $0 != asset.id })
             MetadataMenuItems(ids: ids, canEditImage: !asset.isVideo && asset.livePhotoVideoID == nil).disabled(session.metadata.busy) // Metadata
             AssetsExportMenu(ids: ids)
             Divider()
-            Button("Remove from Locked Folder") { Task { await model.removeFromLockedFolder(ids) } }
-            Button("Delete Permanently…", role: .destructive) { onDelete(ids) }
+            Button(tr("Remove from Locked Folder", comment: "A menu item that moves photos out of Immich's Locked Folder, back into the library.")) { Task { await model.removeFromLockedFolder(ids) } }
+            Button(tr("Delete Permanently…", comment: "A menu item that deletes photos for good, after asking."), role: .destructive) { onDelete(ids) }
         } else if !model.canMutate(ids), model.source != .trash {
             SharingMenuItems(assetIDs: ids, allowPublicLinks: false)
             AssetsExportMenu(ids: ids)
         } else if model.source == .trash {
-            Button("Restore") { Task { await model.restore(ids) } }.disabled(!model.canDelete(ids))
-            Button("Delete Permanently…", role: .destructive) { onDelete(ids) }.disabled(!model.canDelete(ids))
+            Button(tr("Restore", comment: "A button or menu item that brings photos back from Recently Deleted.")) { Task { await model.restore(ids) } }.disabled(!model.canDelete(ids))
+            Button(tr("Delete Permanently…", comment: "A menu item that deletes photos for good, after asking."), role: .destructive) { onDelete(ids) }.disabled(!model.canDelete(ids))
         } else {
             AlbumSelectionMenu(session: session, model: model, ids: ids) // Albums
-            Button(asset.isFavorite ? "Unfavorite" : "Favorite") { Task { await model.setFavorite(ids, !asset.isFavorite) } }
+            Button(asset.isFavorite ? tr("Unfavorite", comment: "A menu item or tooltip: unmarks the photos as favorites.") : tr("Favorite", context: "verb", comment: "In a photo grid's toolbar: marks the selected photos as favorites, or unmarks them.")) { Task { await model.setFavorite(ids, !asset.isFavorite) } }
             SharingMenu(assetIDs: ids) // Sharing
             AssetsContextMenu(model: model, ids: [asset.id] + ids.filter { $0 != asset.id })
             MetadataMenuItems(ids: ids, canEditImage: !asset.isVideo && asset.livePhotoVideoID == nil).disabled(session.metadata.busy) // Metadata
@@ -1218,11 +1218,11 @@ struct AssetActionsMenu: View {
             AssetsExportMenu(ids: ids)
             Divider()
             if model.source == .archive {
-                Button("Unarchive") { Task { await model.setArchived(ids, false) } }
+                Button(tr("Unarchive", comment: "A menu item that takes photos out of Immich's Archive, back into the library.")) { Task { await model.setArchived(ids, false) } }
             } else {
-                Button(String(localized: "Archive Selected Photos")) { Task { await model.setArchived(ids, true) } }
+                Button(tr("Archive Selected Photos", comment: "A menu item that moves the selected photos into Immich's Archive, hidden from the library.")) { Task { await model.setArchived(ids, true) } }
             }
-            Button("Delete…", role: .destructive) { onDelete(ids) }
+            Button(tr("Delete…", comment: "A menu item that deletes the chosen photos, after asking."), role: .destructive) { onDelete(ids) }
         }
     }
 }

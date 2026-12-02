@@ -86,8 +86,8 @@ struct ImportStatusRow: View {
             }
             Button(action: stop) { Image(systemName: "xmark.circle.fill") }
                 .foregroundStyle(.secondary)
-                .help(status.phase == .working ? "Cancel" : "Close")
-                .accessibilityLabel(status.phase == .working ? "Cancel" : "Close")
+                .help(status.phase == .working ? tr("Cancel", comment: "The tooltip of the button on the sidebar's import status that stops the import under way.") : tr("Close", comment: "A button or menu item that closes the window, panel or sheet it is in."))
+                .accessibilityLabel(status.phase == .working ? tr("Cancel", comment: "The tooltip of the button on the sidebar's import status that stops the import under way.") : tr("Close", comment: "A button or menu item that closes the window, panel or sheet it is in."))
         }
         .buttonStyle(.borderless)
         .padding(.horizontal, 10)
