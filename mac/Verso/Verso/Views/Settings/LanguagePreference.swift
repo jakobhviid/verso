@@ -4,12 +4,13 @@ import SwiftUI
 /// Settings, General, Language: the language of Verso's windows, menus and menu bar item (ARCHITECTURE.md,
 /// "Translations"). The choice is Apple's own per-app language, which System Settings, General, Language & Region,
 /// Applications, also sets, so the two always agree; a Mac takes it when Verso starts, so a change offers to restart
-/// Verso. Shown only while Verso offers a language besides English (`po/i18n.py languages`).
+/// Verso. Shown while Verso offers a language besides English (`po/i18n.py languages`), or one is chosen, so it can
+/// be set back to System.
 struct LanguagePreference: View {
     @State private var chosen = Translation.chosen
 
     var body: some View {
-        if Translation.languages.count > 1 {
+        if Translation.languages.count > 1 || Translation.chosen != nil {
             Section(tr("Language", comment: "In Settings, General: the heading of the box with Verso's language.")) {
                 Picker(selection: $chosen) {
                     Text(tr("System ({language})", ["language": Translation.name(of: Translation.system)],
@@ -41,7 +42,8 @@ struct LanguagePreference: View {
 
     /// The languages, each by its own name, in the order of those names.
     private var offered: [String] {
-        Translation.languages.sorted { Translation.name(of: $0).localizedCompare(Translation.name(of: $1)) == .orderedAscending }
+        Set(Translation.languages + [Translation.chosen].compactMap { $0 })
+            .sorted { Translation.name(of: $0).localizedCompare(Translation.name(of: $1)) == .orderedAscending }
     }
 }
 

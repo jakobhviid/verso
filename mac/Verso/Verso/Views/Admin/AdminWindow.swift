@@ -137,7 +137,7 @@ private struct AdminView: View {
             case .overview:
                 Form {
                     ForEach(model.overview.keys.sorted(), id: \.self) { key in
-                        Section(Self.overviewTitle(key)) { AdminValueView(value: model.overview[key]!) }
+                        Section(AdminWindow.overviewTitle(key)) { AdminValueView(value: model.overview[key]!) }
                     }
                 }.formStyle(.grouped)
             case .settings:

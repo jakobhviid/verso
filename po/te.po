@@ -2375,7 +2375,7 @@ msgstr ""
 #. The first choice of the Language row in Preferences, General: the language the system is set to, which Verso follows unless another is chosen. {language} is that language's name in itself (English, Dansk), shown so a person sees what System means.
 #. In Settings, General, the first choice of language: Verso follows the Mac's language. {language} is the language that is, in its own name, as Dansk.
 #: linux/verso/src/language.rs:69
-#: mac/Verso/Verso/Views/Settings/LanguagePreference.swift:15
+#: mac/Verso/Verso/Views/Settings/LanguagePreference.swift:16
 msgid "System ({language})"
 msgstr ""
 
@@ -2388,8 +2388,8 @@ msgstr ""
 #. In Settings, General: the heading of the box with Verso's language.
 #. In Settings, General: the label of the menu of languages Verso's windows and menus can be in.
 #: linux/verso/src/language.rs:85
-#: mac/Verso/Verso/Views/Settings/LanguagePreference.swift:13
-#: mac/Verso/Verso/Views/Settings/LanguagePreference.swift:23
+#: mac/Verso/Verso/Views/Settings/LanguagePreference.swift:14
+#: mac/Verso/Verso/Views/Settings/LanguagePreference.swift:24
 msgid "Language"
 msgstr ""
 
@@ -11291,17 +11291,17 @@ msgid "The Dock and the app switcher show them while Verso runs, as the Mac is i
 msgstr ""
 
 #. The line under Language in Settings, General: what the choice changes, and what follows the Mac's own language instead.
-#: mac/Verso/Verso/Views/Settings/LanguagePreference.swift:24
+#: mac/Verso/Verso/Views/Settings/LanguagePreference.swift:25
 msgid "Verso's windows and menus. Its widgets and Verso Drive in Finder follow the Mac's language."
 msgstr ""
 
 #. A button in Settings, General, under Language: quits Verso and starts it again, so the language chosen takes effect.
-#: mac/Verso/Verso/Views/Settings/LanguagePreference.swift:30
+#: mac/Verso/Verso/Views/Settings/LanguagePreference.swift:31
 msgid "Restart Verso"
 msgstr ""
 
 #. In Settings, General, after another language is chosen, beside the Restart Verso button.
-#: mac/Verso/Verso/Views/Settings/LanguagePreference.swift:34
+#: mac/Verso/Verso/Views/Settings/LanguagePreference.swift:35
 msgid "Verso changes its language when it starts again."
 msgstr ""
 

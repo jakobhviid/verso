@@ -83,6 +83,8 @@ def build_core():
 
 def check(item):
     name, sources = item
+    # tr(), compiled into each check as the app compiles it into its own module.
+    sources = [*sources, '../Shared/Translation.swift']
     if name in with_core:
         sources = [*sources, *linking_core]
     if name == 'quick-look-downloads':
