@@ -206,7 +206,7 @@ fn memory_card(window: &Window, textures: &Rc<crate::textures::Textures>, memory
         .find_map(|asset| asset.local_date_time)
         .map(|taken| taken.date())
         .or_else(|| chrono::NaiveDate::from_ymd_opt(memory.data.year, chrono::Datelike::month(&memory.memory_at), chrono::Datelike::day(&memory.memory_at)));
-    let day = day.map(|day| format!("{} {} {}", chrono::Datelike::day(&day), text::month_name(chrono::Datelike::month(&day)), chrono::Datelike::year(&day))).unwrap_or_default();
+    let day = day.map(text::date).unwrap_or_default();
     card.line(&joined(&[day, text::items(memory.assets.len() as u64)]));
     let people = who(memory, 3);
     let with = if people.is_empty() {

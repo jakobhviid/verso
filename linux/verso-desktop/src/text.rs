@@ -165,11 +165,6 @@ fn words() -> Words {
     Words { locale: locale(), text: tr }
 }
 
-/// A month's name as a date reads it, January being 1.
-pub fn month_name(month: u32) -> &'static str {
-    words().month(month)
-}
-
 /// A section's heading: "March 2024".
 pub fn month_title(month: YearMonth) -> String {
     words().month_title(month)

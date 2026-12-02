@@ -410,18 +410,22 @@ msgid "Download Album as ZIP…"
 msgstr ""
 
 #. An item under Order in a page's View Options menu (a photo grid, an album, a search): the oldest photos first.
+#. A choice of Default Album Order in Preferences, Immich Features: the oldest photo first.
 #: linux/verso/src/album_page.rs:47
 #: linux/verso/src/pages.rs:464
 #: linux/verso/src/search_page.rs:50
 #: linux/verso/src/search_page.rs:183
+#: linux/verso-desktop/src/account_preferences.rs:98
 msgid "Oldest First"
 msgstr ""
 
 #. An item under Order in a page's View Options menu (a photo grid, an album, a search): the newest photos first.
+#. A choice of Default Album Order in Preferences, Immich Features: the newest photo first.
 #: linux/verso/src/album_page.rs:48
 #: linux/verso/src/pages.rs:461
 #: linux/verso/src/search_page.rs:49
 #: linux/verso/src/search_page.rs:183
+#: linux/verso-desktop/src/account_preferences.rs:96
 msgid "Newest First"
 msgstr ""
 
@@ -1601,12 +1605,14 @@ msgstr[1] ""
 msgid "Photos in This Folder"
 msgstr ""
 
+#. A heading on the Immich Features page of Preferences: Immich's Folders view, the library by the folders its files are in on the server.
 #. Folders: the page of Preferences with the drive's folders (its entry in the sidebar), and the gallery's page of the folders the server keeps photos in (its sidebar entry and heading).
 #: linux/verso/src/folders_page.rs:428
 #: linux/verso/src/search_page.rs:214
 #: linux/verso/src/search_page.rs:230
 #: linux/verso/src/welcome.rs:496
 #: linux/verso/src/window.rs:70
+#: linux/verso-desktop/src/account_preferences.rs:59
 #: linux/verso-desktop/src/preferences.rs:150
 msgid "Folders"
 msgstr "फोल्डर"
@@ -1807,11 +1813,13 @@ msgid "Place"
 msgstr ""
 
 #. Tags: Immich's labels put on photos. The title of a switch on the welcome dialog, of the page that lists them, of a group in a photo's details and of a submenu.
+#. A heading on the Immich Features page of Preferences: Immich's tags on photos.
 #: linux/verso/src/info.rs:252
 #: linux/verso/src/pages.rs:360
 #: linux/verso/src/utility_pages.rs:107
 #: linux/verso/src/welcome.rs:506
 #: linux/verso/src/window.rs:69
+#: linux/verso-desktop/src/account_preferences.rs:61
 msgid "Tags"
 msgstr ""
 
@@ -1877,8 +1885,10 @@ msgstr ""
 
 #. The title of the page that lists the public links made to albums and photos.
 #. A page in the window's sidebar, and its title: the public links to albums and photos made on the server, which anyone with the link can open.
+#. A heading on the Immich Features page of Preferences: Immich's shared links, addresses anyone can open to see photos.
 #: linux/verso/src/links_page.rs:37
 #: linux/verso/src/window.rs:84
+#: linux/verso-desktop/src/account_preferences.rs:86
 msgid "Shared Links"
 msgstr ""
 
@@ -2517,8 +2527,10 @@ msgstr[1] ""
 
 #. The title of the Memories page, with Immich's memories: the photos of this day in earlier years; also its entry in the sidebar.
 #. A page in the window's sidebar, and its title: the photos of this day in earlier years, as Immich gathers them.
+#. A heading on the Immich Features page of Preferences: Immich's memories ("On this day").
 #: linux/verso/src/memories.rs:57
 #: linux/verso/src/window.rs:68
+#: linux/verso-desktop/src/account_preferences.rs:42
 msgid "Memories"
 msgstr ""
 
@@ -5309,6 +5321,106 @@ msgstr ""
 msgid "Show in Sidebar"
 msgstr ""
 
+#. A switch under each heading of the Immich Features page of Preferences: whether the account has that Immich feature at all.
+#: linux/verso-desktop/src/account_preferences.rs:46
+msgid "Enabled"
+msgstr ""
+
+#. A switch under a heading of the Immich Features page of Preferences: whether Immich's web app lists that feature in its sidebar.
+#: linux/verso-desktop/src/account_preferences.rs:49
+msgid "Show in Web Sidebar"
+msgstr ""
+
+#. A row under Memories on the Immich Features page of Preferences: how many seconds each photo of a memory shows before the next.
+#: linux/verso-desktop/src/account_preferences.rs:52
+msgid "Seconds per Photo"
+msgstr ""
+
+#. A heading on the Immich Features page of Preferences: Immich's star ratings of photos.
+#: linux/verso-desktop/src/account_preferences.rs:56
+msgid "Ratings"
+msgstr ""
+
+#. A row under People on the Immich Features page of Preferences: how many faces a person needs before Immich shows them among the people.
+#: linux/verso-desktop/src/account_preferences.rs:69
+msgid "Minimum Faces"
+msgstr ""
+
+#. A row under People on the Immich Features page of Preferences: what a change to one person (a name, a birthday) updates, that person alone or everyone, a choice of two.
+#: linux/verso-desktop/src/account_preferences.rs:73
+msgid "People Update Strategy"
+msgstr ""
+
+#. A choice of People Update Strategy in Preferences, Immich Features.
+#: linux/verso-desktop/src/account_preferences.rs:77
+msgid "Only This Person"
+msgstr ""
+
+#. A choice of People Update Strategy in Preferences, Immich Features.
+#: linux/verso-desktop/src/account_preferences.rs:79
+msgid "Everyone"
+msgstr ""
+
+#. A row under Albums on the Immich Features page of Preferences: the order an album's photos are in when it opens, a choice of two.
+#: linux/verso-desktop/src/account_preferences.rs:92
+msgid "Default Album Order"
+msgstr ""
+
+#. A heading on the Immich Features page of Preferences: how Immich's web app downloads several photos at once, as zip archives.
+#: linux/verso-desktop/src/account_preferences.rs:105
+msgid "Downloads"
+msgstr ""
+
+#. A row under Downloads on the Immich Features page of Preferences: the largest zip archive a download of several photos makes, in gibibytes (GiB), before it starts another.
+#: linux/verso-desktop/src/account_preferences.rs:109
+msgid "Archive Size (GiB)"
+msgstr ""
+
+#. A switch under Downloads on the Immich Features page of Preferences: whether a download includes the short videos some phones embed in a photo (motion photos).
+#: linux/verso-desktop/src/account_preferences.rs:112
+msgid "Include Embedded Videos"
+msgstr ""
+
+#. A heading on the Immich Features page of Preferences: the emails the Immich server sends.
+#: linux/verso-desktop/src/account_preferences.rs:117
+msgid "Email Notifications"
+msgstr ""
+
+#. A switch under Email Notifications in Preferences, Immich Features: whether the server sends the account emails at all.
+#: linux/verso-desktop/src/account_preferences.rs:121
+msgid "Enable Email Notifications"
+msgstr ""
+
+#. A switch under Email Notifications in Preferences, Immich Features: an email when someone invites the account to an album.
+#: linux/verso-desktop/src/account_preferences.rs:124
+msgid "Album Invitations"
+msgstr ""
+
+#. A switch under Email Notifications in Preferences, Immich Features: an email when an album shared with the account gets new photos.
+#: linux/verso-desktop/src/account_preferences.rs:127
+msgid "Album Updates"
+msgstr ""
+
+#. The last heading on the Immich Features page of Preferences, over what fits no other.
+#: linux/verso-desktop/src/account_preferences.rs:132
+msgid "Other"
+msgstr ""
+
+#. A switch under Other in Preferences, Immich Features: Immich's web app casting to a Google Cast device (a TV); Google Cast is a name.
+#: linux/verso-desktop/src/account_preferences.rs:136
+msgid "Google Cast"
+msgstr ""
+
+#. A switch under Other in Preferences, Immich Features: whether Immich's web app lists the photos added lately in its sidebar.
+#: linux/verso-desktop/src/account_preferences.rs:139
+msgid "Recently Added in Web Sidebar"
+msgstr ""
+
+#. A switch under Other in Preferences, Immich Features: whether Immich's web app shows the badge of an account that bought Immich's support license.
+#: linux/verso-desktop/src/account_preferences.rs:142
+msgid "Show Support Badge"
+msgstr ""
+
 #. A message shown in a toast after photos could not be marked or unmarked as favorites. {error} is why, as "Immich no longer accepts this sign-in".
 #: linux/verso-desktop/src/actions.rs:18
 msgid "Changing favorites failed: {error}"
@@ -5852,38 +5964,38 @@ msgid "{date} {time}"
 msgstr ""
 
 #. When something happened less than a minute ago, as an activity, a notification or a shared link's last use says it.
-#: linux/verso-desktop/src/text.rs:212
+#: linux/verso-desktop/src/text.rs:207
 msgid "Just now"
 msgstr ""
 
 #. When something happened, in minutes before now, as an activity, a notification or a shared link's last use says it. {count} is the number of minutes.
-#: linux/verso-desktop/src/text.rs:216
+#: linux/verso-desktop/src/text.rs:211
 msgid "{count} minute ago"
 msgid_plural "{count} minutes ago"
 msgstr[0] ""
 msgstr[1] ""
 
 #. When something happened, in hours before now, as "{count} minutes ago" says minutes. {count} is the number of hours.
-#: linux/verso-desktop/src/text.rs:220
+#: linux/verso-desktop/src/text.rs:215
 msgid "{count} hour ago"
 msgid_plural "{count} hours ago"
 msgstr[0] ""
 msgstr[1] ""
 
 #. When something happened, the day before today, as "{count} minutes ago" says minutes.
-#: linux/verso-desktop/src/text.rs:223
+#: linux/verso-desktop/src/text.rs:218
 msgid "Yesterday"
 msgstr ""
 
 #. When something happened, in days before now (two to six), as "{count} minutes ago" says minutes. {count} is the number of days.
-#: linux/verso-desktop/src/text.rs:227
+#: linux/verso-desktop/src/text.rs:222
 msgid "{count} day ago"
 msgid_plural "{count} days ago"
 msgstr[0] ""
 msgstr[1] ""
 
 #. A count of photos and videos together, under an album, a shared link, a map's cluster or a group of similar photos, and inside sentences such as "Added {items} to the album". {count} is the number.
-#: linux/verso-desktop/src/text.rs:253
+#: linux/verso-desktop/src/text.rs:248
 msgid "{count} item"
 msgid_plural "{count} items"
 msgstr[0] ""
