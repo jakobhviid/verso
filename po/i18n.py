@@ -648,6 +648,9 @@ def unmarked(prefixes=None):
                         continue
                     text = re.sub(r"\\\((?:[^()]|\([^()]*\))*\)", "", match.group(1))
                     # Words of its own, not only values put in; for a case or a return, a title or a sentence.
+                    # tr()'s own comment and context are no texts shown.
+                    if re.search(r"\b(?:comment|context|one|other):\s*$", source[max(0, match.start(1) - 40):match.start(1) - 1]):
+                        continue
                     # An identifier (dev.hviid.Verso.agent, a queue's label) is no text.
                     if not re.search(r"[A-Za-z]", text) or re.fullmatch(r"[\w-]+(?:\.[\w-]+)+", text):
                         continue

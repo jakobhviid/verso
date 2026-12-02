@@ -45,13 +45,13 @@ struct CrosslinkParticipant: Identifiable, Hashable {
         let name = name
         guard FileManager.default.fileExists(atPath: self.url.path) else {
             CrosslinkDirectory.shared.refresh()
-            return CrosslinkReceiver.tell(String(localized: "\(name) is no longer installed."))
+            return CrosslinkReceiver.tell(tr("{app} is no longer installed.", ["app": name], comment: "When Verso cannot send an item to another app with Show In, because the app is gone. {app} is the app's name."))
         }
         NSWorkspace.shared.open([url], withApplicationAt: self.url, configuration: NSWorkspace.OpenConfiguration()) { _, error in
             guard let error else { return }
             let reason = error.localizedDescription
             Task { @MainActor in
-                CrosslinkReceiver.tell(String(localized: "Verso could not open \(name): \(reason)"))
+                CrosslinkReceiver.tell(tr("Verso could not open {app}: {reason}", ["app": name, "reason": reason], comment: "When Verso cannot open another app with Show In. {app} is the app's name; {reason} is the system's explanation."))
             }
         }
     }
@@ -189,7 +189,7 @@ final class CrosslinkDirectory {
             let stored = UserDefaults.standard.string(forKey: CrosslinkSettings.hiddenKey) ?? ""
             let apps = CrosslinkSettings.enabled ? CrosslinkDirectory.shared.offered(for: kind, hidden: stored) : []
             guard !apps.isEmpty else {
-                CrosslinkReceiver.tell(String(localized: "No other app that takes part shows this."))
+                CrosslinkReceiver.tell(tr("No other app that takes part shows this.", comment: "When no other app on this Mac that takes part in Immich Crosslink, the way Immich apps on one computer show each other's photos, albums, people and places can show the item chosen."))
                 return
             }
             // In the app's own scheme, as its Show In sends: Verso Dev's links are its own.
@@ -208,14 +208,14 @@ final class CrosslinkDirectory {
     private static func choose(among apps: [CrosslinkParticipant], link: String) {
         NSApp.activate()
         let alert = NSAlert()
-        alert.messageText = String(localized: "Show in Which App?")
+        alert.messageText = tr("Show in Which App?", comment: "The title of the question that asks which of several apps an item is shown in, with Show In or Finder's Show in Another App.")
         for app in apps {
             let button = alert.addButton(withTitle: app.name)
             button.image = app.icon
             button.imagePosition = .imageLeading
             button.keyEquivalent = ""
         }
-        alert.addButton(withTitle: String(localized: "Cancel")).keyEquivalent = "\u{1b}"
+        alert.addButton(withTitle: tr("Cancel", comment: "A button that closes a dialog or sheet without doing anything.")).keyEquivalent = "\u{1b}"
         let last = UserDefaults.standard.string(forKey: lastChoiceKey)
         alert.buttons[apps.firstIndex { $0.bundleID == last } ?? 0].keyEquivalent = "\r"
         let index = alert.runModal().rawValue - NSApplication.ModalResponse.alertFirstButtonReturn.rawValue
@@ -239,9 +239,9 @@ struct CrosslinkMenuItems: View {
 
     var body: some View {
         let server = session.client.serverURL.absoluteString
-        Menu("Show In") {
+        Menu(tr("Show In", comment: "A submenu of a photo's, album's, person's or place's menu that shows the item in another place: Verso Drive, the widget, Immich's web app or another app.")) {
             if let item, VersoDrive.shared.isOn {
-                Button("Verso Drive") {
+                Button(tr("Verso Drive", context: "menu", comment: "In the Show In submenu: shows the item in Finder, in Verso Drive. Verso Drive is a name.")) {
                     // The item's web address, which the drive reads in every build: Verso Dev's crosslinks have a
                     // scheme of their own, which the drive's lookup does not take.
                     let address = Crosslink.webAddress(item, server: server)
@@ -250,12 +250,12 @@ struct CrosslinkMenuItems: View {
             }
             if let widgetIDs, !widgetIDs.isEmpty {
                 let updater = WidgetFeedUpdater.shared
-                Toggle("Widget", isOn: Binding(get: { updater.isChosen(widgetIDs) },
+                Toggle(tr("Widget", comment: "In the Show In submenu: a checkmark item that adds the chosen photos to the Chosen Photos widget, or takes them out."), isOn: Binding(get: { updater.isChosen(widgetIDs) },
                                                set: { updater.setChosen(widgetIDs, $0) }))
             }
             if let item {
                 if webLinks {
-                    Button("Immich") {
+                    Button(tr("Immich", context: "menu", comment: "In the Show In submenu: opens the item in Immich's web app in the browser. Immich is a name.")) {
                         if let url = URL(string: Crosslink.webAddress(item, server: server)) { NSWorkspace.shared.open(url) }
                     }
                 }
@@ -271,7 +271,7 @@ struct CrosslinkMenuItems: View {
             }
         }
         if let item, webLinks {
-            Button("Copy Immich Link") {
+            Button(tr("Copy Immich Link", comment: "A menu item that copies the web address of the item in Immich's web app to the clipboard.")) {
                 NSPasteboard.general.clearContents()
                 NSPasteboard.general.setString(Crosslink.webAddress(item, server: server), forType: .string)
             }
@@ -317,9 +317,9 @@ enum CrosslinkReceiver {
         guard CrosslinkSettings.enabled else { return turnedOff() }
         switch Crosslink.read(text) {
         case .invalid:
-            tell(String(localized: "This link from another app is not valid."))
+            tell(tr("This link from another app is not valid.", comment: "When another app sent Verso a link through Immich Crosslink, the way Immich apps on one computer show each other's photos, albums, people and places that Verso cannot read."))
         case .cannotShow:
-            tell(String(localized: "Verso cannot show what this link from another app names."))
+            tell(tr("Verso cannot show what this link from another app names.", comment: "When another app sent Verso a link through Immich Crosslink, the way Immich apps on one computer show each other's photos, albums, people and places to something Verso has no page for."))
         case .show(let link):
             // The user is the signed-in one's, or the one this account was last known as (offline at launch).
             let userID = (app.services?.user?.id ?? app.services?.cacheUserID)?.lowercased()
@@ -327,7 +327,7 @@ enum CrosslinkReceiver {
                   Crosslink.normalizedServer(services.client.serverURL.absoluteString) == link.server,
                   link.user == nil || link.user?.lowercased() == userID else {
                 let host = URL(string: link.server)?.host ?? link.server
-                return tell(String(localized: "Verso is not signed in to \(host) with this account."))
+                return tell(tr("Verso is not signed in to {server} with this account.", ["server": host], comment: "When another app sent Verso a link through Immich Crosslink, the way Immich apps on one computer show each other's photos, albums, people and places for another server or account. {server} is the server's address."))
             }
             show(link.item, ticket: ticket, services: services, app: app, openLibraryWindow: openLibraryWindow)
         }
@@ -365,7 +365,7 @@ enum CrosslinkReceiver {
     /// fetched, which the session reports as for any request.
     static func cannotShow(_ error: Error, session: LibrarySession) {
         if case ImmichError.http(let status, _) = error, [400, 403, 404].contains(status) {
-            tell(String(localized: "The signed-in account cannot see what this link from another app names."))
+            tell(tr("The signed-in account cannot see what this link from another app names.", comment: "When another app sent Verso a link through Immich Crosslink, the way Immich apps on one computer show each other's photos, albums, people and places to something the account cannot see."))
         } else if !error.isCancellation {
             session.handle(error)
         }
@@ -376,21 +376,21 @@ enum CrosslinkReceiver {
         defer { telling.remove(message) }
         NSApp.activate()
         let alert = NSAlert()
-        alert.messageText = String(localized: "Immich Crosslink")
+        alert.messageText = tr("Immich Crosslink", context: "title", comment: "The title of a message about Immich Crosslink, the way Immich apps on one computer show each other's photos, albums, people and places. Immich Crosslink is a name.")
         alert.informativeText = message
         alert.runModal()
     }
 
     private static func turnedOff() {
-        let message = String(localized: "Another app asked Verso to show an item, but Immich Crosslink is turned off.")
+        let message = tr("Another app asked Verso to show an item, but Immich Crosslink is turned off.", comment: "A message when another app sent Verso an item while Immich Crosslink, the way Immich apps on one computer show each other's photos, albums, people and places is switched off in Settings.")
         guard telling.insert(message).inserted else { return }
         defer { telling.remove(message) }
         NSApp.activate()
         let alert = NSAlert()
-        alert.messageText = String(localized: "Immich Crosslink")
+        alert.messageText = tr("Immich Crosslink", context: "title", comment: "The title of a message about Immich Crosslink, the way Immich apps on one computer show each other's photos, albums, people and places. Immich Crosslink is a name.")
         alert.informativeText = message
-        alert.addButton(withTitle: String(localized: "Turn On"))
-        alert.addButton(withTitle: String(localized: "Cancel"))
+        alert.addButton(withTitle: tr("Turn On", comment: "A button that switches a setting on, here Immich Crosslink."))
+        alert.addButton(withTitle: tr("Cancel", comment: "A button that closes a dialog or sheet without doing anything."))
         if alert.runModal() == .alertFirstButtonReturn { UserDefaults.standard.set(true, forKey: CrosslinkSettings.enabledKey) }
     }
 }
@@ -456,16 +456,16 @@ struct CrosslinkSettingsView: View {
     var body: some View {
         Form {
             Section {
-                Toggle("Immich Crosslink", isOn: $enabled)
+                Toggle(tr("Immich Crosslink", context: "switch", comment: "The switch in Settings, Other Apps, that turns on Immich Crosslink, the way Immich apps on one computer show each other's photos, albums, people and places. Immich Crosslink is a name."), isOn: $enabled)
                 // As macOS settings do, the link ends the description.
-                Text(Self.described(String(localized: "Show photos, albums, people and places in other apps that take part, and open the items they send to Verso."),
-                                    link: String(localized: "Learn more…"), to: Crosslink.site))
+                Text(Self.described(tr("Show photos, albums, people and places in other apps that take part, and open the items they send to Verso.", comment: "The line under the Immich Crosslink switch in Settings, Other Apps, before a Learn more link."),
+                                    link: tr("Learn more…", comment: "A link to a web page that says more about the setting above it."), to: Crosslink.site))
                     .font(.caption).foregroundStyle(.secondary)
             }
             Section {
                 if directory.participants.isEmpty && directory.absent.isEmpty {
-                    Text(Self.described(String(localized: "No other app that takes part has been found."),
-                                        link: String(localized: "See the apps that take part…"), to: Crosslink.participantsPage))
+                    Text(Self.described(tr("No other app that takes part has been found.", comment: "In Settings, Other Apps, when no other app on this Mac takes part in Immich Crosslink, the way Immich apps on one computer show each other's photos, albums, people and places."),
+                                        link: tr("See the apps that take part…", comment: "A link to the web page that lists the apps that take part in Immich Crosslink, the way Immich apps on one computer show each other's photos, albums, people and places."), to: Crosslink.participantsPage))
                         .foregroundStyle(.secondary)
                 }
                 ForEach(directory.participants) { app in
@@ -476,15 +476,15 @@ struct CrosslinkSettingsView: View {
                     row(id: app.id, name: app.name, icon: Self.absentIcon, notFound: true)
                 }
             } header: {
-                Text("Apps That Take Part")
+                Text(tr("Apps That Take Part", comment: "In Settings, Other Apps: the heading of the list of apps on this Mac that take part in Immich Crosslink, the way Immich apps on one computer show each other's photos, albums, people and places."))
             } footer: {
-                Text("Apps that take part are found by themselves. Turn one off to leave it out of Show in. One not found stays listed for 30 days, so it stays off if it comes back; Forget removes it now.")
+                Text(tr("Apps that take part are found by themselves. Turn one off to leave it out of Show in. One not found stays listed for 30 days, so it stays off if it comes back; Forget removes it now.", comment: "Under Apps That Take Part in Settings, Other Apps. Show in is the name of a submenu; Forget of a button."))
                     .font(.caption).foregroundStyle(.secondary)
             }
             .disabled(!enabled)
-            Section("Immich Web App") {
-                Toggle("Open in Immich and Copy Immich Link", isOn: $webLinks)
-                Text("Open photos, albums, people and places in Immich's web app in your browser, or copy their address.")
+            Section(tr("Immich Web App", comment: "In Settings, Other Apps: the heading of the box about Immich's web app, the one in the browser.")) {
+                Toggle(tr("Open in Immich and Copy Immich Link", comment: "A switch in Settings, Other Apps: offer the menu items Open in Immich and Copy Immich Link, for Immich's web app."), isOn: $webLinks)
+                Text(tr("Open photos, albums, people and places in Immich's web app in your browser, or copy their address.", comment: "The line under Open in Immich and Copy Immich Link in Settings, Other Apps."))
                     .font(.caption).foregroundStyle(.secondary)
             }
         }
@@ -498,11 +498,11 @@ struct CrosslinkSettingsView: View {
             Label {
                 VStack(alignment: .leading) {
                     Text(verbatim: name)
-                    if notFound { Text("Not found").font(.caption).foregroundStyle(.secondary) }
+                    if notFound { Text(tr("Not found", comment: "In Settings, Other Apps, beside an app that takes part in Immich Crosslink but is no longer found on this Mac.")).font(.caption).foregroundStyle(.secondary) }
                 }
             } icon: { Image(nsImage: icon) }
             Spacer()
-            if notFound { Button("Forget") { directory.forget(id) } }
+            if notFound { Button(tr("Forget", comment: "A button in Settings, Other Apps, that takes an app no longer found out of the list.")) { directory.forget(id) } }
             Toggle(isOn: shown(id)) { Text(verbatim: name) }.labelsHidden()
         }
     }

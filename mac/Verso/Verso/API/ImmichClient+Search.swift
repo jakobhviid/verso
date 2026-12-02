@@ -22,7 +22,7 @@ extension ImmichClient {
         var next = first.nextPage
         while items.count < limit, let token = next {
             guard let number = Int(token), number > current else {
-                throw ImmichError.http(502, String(localized: "Invalid search pagination"))
+                throw ImmichError.http(502, tr("Invalid search pagination", comment: "An error when the server answered a search with pages Verso cannot follow."))
             }
             current = number
             try Task.checkCancellation()

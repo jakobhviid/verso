@@ -36,7 +36,7 @@ extension ImmichClient {
             }
         }
         if let failed = results.first(where: { !$0.success }) {
-            throw ImmichError.http(400, failed.errorMessage ?? failed.error ?? String(localized: "Couldn't merge people."))
+            throw ImmichError.http(400, failed.errorMessage ?? failed.error ?? tr("Couldn't merge people.", comment: "An error when the server could not merge two people or pets into one."))
         }
     }
     func faces(assetID: String) async throws -> [PeopleFace] {

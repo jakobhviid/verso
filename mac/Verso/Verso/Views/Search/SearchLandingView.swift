@@ -44,7 +44,7 @@ struct SearchLandingView<Controls: View>: View {
                                             Text(entry.text.isEmpty ? entry.chips.joined(separator: ", ") : entry.text)
                                                 .fontWeight(.medium).lineLimit(1)
                                             Text(entry.text.isEmpty ? String(localized: "Filtered Search")
-                                                 : entry.chips.isEmpty ? String(localized: entry.mode.title) : entry.chips.joined(separator: ", "))
+                                                 : entry.chips.isEmpty ? entry.mode.title : entry.chips.joined(separator: ", "))
                                                 .font(.caption).foregroundStyle(.secondary).lineLimit(1)
                                         }
                                         Spacer(minLength: 0)

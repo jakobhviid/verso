@@ -163,6 +163,8 @@ msgstr ""
 #: mac/Verso/Verso/Views/Albums/AlbumChooser.swift:67
 #: mac/Verso/Verso/Views/Albums/PhotoPicker.swift:52
 #: mac/Verso/Verso/Views/Login/CertificateQuestionSheet.swift:45
+#: mac/Verso/Verso/Views/MacIntegration/CrosslinkIntegration.swift:218
+#: mac/Verso/Verso/Views/MacIntegration/CrosslinkIntegration.swift:393
 #: mac/Verso/Verso/Views/People/PeoplePicker.swift:38
 #: mac/Verso/Verso/Views/People/PersonDetailView.swift:216
 msgid "Cancel"
@@ -315,6 +317,7 @@ msgstr ""
 #. A heading on the Administration page of Preferences, over the server's external libraries (folders on the server that Immich reads photos from), each with a Scan button.
 #. The section of the server's administration that lists Immich's External Libraries (Immich's name for folders on the server it reads photos from).
 #: linux/verso/src/admin.rs:85
+#: mac/Verso/Verso/API/Models+Admin.swift:74
 #: mac/Verso/Verso/App/AdminModel.swift:13
 msgid "External Libraries"
 msgstr ""
@@ -462,6 +465,7 @@ msgstr ""
 
 #. An item under Order in a page's View Options menu (a photo grid, an album, a search): the oldest photos first.
 #. A choice of Default Album Order in Preferences, Immich Features: the oldest photo first.
+#. A choice of order: the oldest photos first.
 #. A choice of sort order: the oldest photos first.
 #. A choice in the Sort menu: the oldest photos first.
 #: linux/verso/src/album_page.rs:47
@@ -469,6 +473,7 @@ msgstr ""
 #: linux/verso/src/search_page.rs:50
 #: linux/verso/src/search_page.rs:183
 #: linux/verso-desktop/src/account_preferences.rs:98
+#: mac/Verso/Verso/API/Models+Search.swift:23
 #: mac/Verso/Verso/Views/Account/AccountPreferencesView.swift:43
 #: mac/Verso/Verso/Views/Albums/AlbumDetailView.swift:173
 msgid "Oldest First"
@@ -476,6 +481,7 @@ msgstr ""
 
 #. An item under Order in a page's View Options menu (a photo grid, an album, a search): the newest photos first.
 #. A choice of Default Album Order in Preferences, Immich Features: the newest photo first.
+#. A choice of order: the newest photos first.
 #. A choice of sort order: the newest photos first.
 #. A choice in the Sort menu: the newest photos first.
 #: linux/verso/src/album_page.rs:48
@@ -483,6 +489,7 @@ msgstr ""
 #: linux/verso/src/search_page.rs:49
 #: linux/verso/src/search_page.rs:183
 #: linux/verso-desktop/src/account_preferences.rs:96
+#: mac/Verso/Verso/API/Models+Search.swift:22
 #: mac/Verso/Verso/Views/Account/AccountPreferencesView.swift:42
 #: mac/Verso/Verso/Views/Albums/AlbumDetailView.swift:172
 msgid "Newest First"
@@ -782,6 +789,7 @@ msgstr ""
 #: linux/verso-desktop/src/preferences.rs:361
 #: mac/Verso/Verso/Views/Albums/AlbumsView.swift:129
 #: mac/Verso/Verso/Views/Settings/SettingsView.swift:40
+#: mac/Verso/Verso/Views/Welcome/WelcomePages.swift:242
 msgid "Smart Albums"
 msgstr ""
 
@@ -1223,18 +1231,22 @@ msgid "Another App…"
 msgstr ""
 
 #. A submenu in a photo's or album's right-click menu, listing Immich and other apps that can show it. Title case, short.
+#. A submenu of a photo's, album's, person's or place's menu that shows the item in another place: Verso Drive, the widget, Immich's web app or another app.
 #: linux/verso/src/crosslink.rs:71
 #: linux/verso/src/pages.rs:251
 #: linux/verso/src/people_page.rs:213
+#: mac/Verso/Verso/Views/MacIntegration/CrosslinkIntegration.swift:242
 msgid "Show In"
 msgstr ""
 
+#. A menu item that copies the web address of the item in Immich's web app to the clipboard.
 #. The name of an action in Finder's menu for a photo or folder in Verso Drive, in the Finder.
 #: linux/verso/src/crosslink.rs:74
 #: linux/verso/src/pages.rs:252
 #: linux/verso/src/people_page.rs:214
 #: linux/files-extension/verso-nautilus.c:278
 #: linux/files-extension/verso-nautilus.py:209
+#: mac/Verso/Verso/Views/MacIntegration/CrosslinkIntegration.swift:274
 #: mac/Verso/Config/VersoDrive-Info.plist (NSExtensionFileProviderActionName)
 msgid "Copy Immich Link"
 msgstr "Sao chép liên kết Immich"
@@ -1390,13 +1402,17 @@ msgid "Learn More"
 msgstr "Tìm hiểu thêm"
 
 #. The line under an app in the list of apps that take part, in Preferences, Other Apps: the app was seen before but is not installed now.
+#. In Settings, Other Apps, beside an app that takes part in Immich Crosslink but is no longer found on this Mac.
 #: linux/verso/src/drive_preferences.rs:439
+#: mac/Verso/Verso/Views/MacIntegration/CrosslinkIntegration.swift:501
 msgid "Not found"
 msgstr "Không tìm thấy"
 
 #. Forget: a button beside an app not found in Preferences, Other Apps, that removes it from the list; also the button of the question that asks to forget the server's certificate.
+#. A button in Settings, Other Apps, that takes an app no longer found out of the list.
 #: linux/verso/src/drive_preferences.rs:442
 #: linux/verso/src/preferences.rs:809
+#: mac/Verso/Verso/Views/MacIntegration/CrosslinkIntegration.swift:505
 msgid "Forget"
 msgstr "Quên"
 
@@ -1797,6 +1813,7 @@ msgstr ""
 #. A heading on the Immich Features page of Preferences: Immich's Folders view, the library by the folders its files are in on the server.
 #. In Settings, Verso Drive: the heading of the box of switches for which folders Verso Drive shows.
 #. The name of the page of the folders the server keeps photos in, in the sidebar and as the window's title.
+#. A switch on the More in Your Library page of Welcome to Verso: the Folders page, photos by the server's folders.
 #. Folders: the page of Preferences with the drive's folders (its entry in the sidebar), and the gallery's page of the folders the server keeps photos in (its sidebar entry and heading).
 #: linux/verso/src/folders_page.rs:428
 #: linux/verso/src/search_page.rs:214
@@ -1806,6 +1823,7 @@ msgstr ""
 #: linux/verso-desktop/src/account_preferences.rs:59
 #: mac/Verso/Verso/Views/Settings/VersoDriveSettingsView.swift:39
 #: mac/Verso/Verso/Views/SidebarNavigationRow.swift:35
+#: mac/Verso/Verso/Views/Welcome/WelcomePages.swift:231
 #: linux/verso-desktop/src/preferences.rs:150
 msgid "Folders"
 msgstr "Thư mục"
@@ -1865,7 +1883,10 @@ msgid "Import"
 msgstr ""
 
 #. A button in the import panel's header that chooses files to import into Immich; beside it, Folders… chooses whole folders.
+#. A menu item or button that chooses files or folders on the Mac to upload to Immich (into the album shown, if any).
 #: linux/verso/src/imports.rs:81
+#: mac/Verso/Verso/Views/Upload/UploadViews.swift:10
+#: mac/Verso/Verso/Views/Upload/UploadViews.swift:81
 msgid "Import…"
 msgstr ""
 
@@ -1880,22 +1901,31 @@ msgid "Choose files or folders, or drop them onto the window. Dropped on an albu
 msgstr ""
 
 #. A button at the foot of the import panel that stops every import still waiting or running.
+#. A button in the Import panel, which uploads files chosen on the Mac to Immich that stops every upload under way.
 #: linux/verso/src/imports.rs:98
+#: mac/Verso/Verso/Views/Upload/UploadViews.swift:110
 msgid "Cancel All"
 msgstr ""
 
 #. A button at the foot of the import panel that tries the files that failed to import again.
+#. A button in the Import panel, which uploads files chosen on the Mac to Immich that tries the uploads that failed again.
 #: linux/verso/src/imports.rs:100
+#: mac/Verso/Verso/Views/Upload/UploadViews.swift:112
 msgid "Retry Failed"
 msgstr ""
 
 #. A button at the foot of the import panel that empties its list of finished imports (a verb).
+#. A button in the Import panel, which uploads files chosen on the Mac to Immich that clears the list of finished uploads.
 #: linux/verso/src/imports.rs:102
+#: mac/Verso/Verso/Views/Upload/UploadViews.swift:115
 msgid "Clear"
 msgstr ""
 
 #. The tooltip of the import's progress at the foot of the sidebar, which opens the list of the files being imported.
+#. The tooltip of the button on the sidebar's import status that opens the Import panel's list of files.
 #: linux/verso/src/imports.rs:138
+#: mac/Verso/Verso/Views/Upload/ImportStatusRow.swift:77
+#: mac/Verso/Verso/Views/Upload/ImportStatusRow.swift:80
 msgid "Show Each File"
 msgstr ""
 
@@ -1903,6 +1933,8 @@ msgstr ""
 #. A button that tries a failed action again.
 #: linux/verso/src/imports.rs:160
 #: mac/Verso/Verso/Views/People/PeopleView.swift:81
+#: mac/Verso/Verso/Views/Upload/ImportStatusRow.swift:84
+#: mac/Verso/Verso/Views/Upload/ImportStatusRow.swift:85
 msgid "Retry"
 msgstr ""
 
@@ -1925,8 +1957,10 @@ msgid "Close"
 msgstr ""
 
 #. The heading at the foot of the sidebar while an import into Immich looks through the chosen folders for files, before it has found any.
+#. The status of an import in the sidebar while the files dropped or chosen are being found.
 #: linux/verso/src/imports.rs:499
 #: linux/verso-desktop/src/uploads.rs:344
+#: mac/Verso/Verso/Views/Upload/UploadViews.swift:63
 msgid "Looking for files…"
 msgstr ""
 
@@ -2020,6 +2054,7 @@ msgstr ""
 #. A heading on the Immich Features page of Preferences: Immich's tags on photos.
 #. In Settings, Account, Preferences: the heading of the switches for Immich's tags on photos.
 #. The name of the page of the library's tags, in the sidebar and as the window's title.
+#. A switch on the More in Your Library page of Welcome to Verso: the Tags page and tag marks on photos.
 #: linux/verso/src/info.rs:252
 #: linux/verso/src/pages.rs:360
 #: linux/verso/src/utility_pages.rs:107
@@ -2028,6 +2063,7 @@ msgstr ""
 #: linux/verso-desktop/src/account_preferences.rs:61
 #: mac/Verso/Verso/Views/Account/AccountPreferencesView.swift:18
 #: mac/Verso/Verso/Views/SidebarNavigationRow.swift:34
+#: mac/Verso/Verso/Views/Welcome/WelcomePages.swift:237
 msgid "Tags"
 msgstr ""
 
@@ -2591,7 +2627,10 @@ msgid "Zoom the Photo"
 msgstr ""
 
 #. An action in the Keyboard Shortcuts dialog, beside its keys: Escape goes back to the page before. Title case, short.
+#. A button that goes back to the previous page, here of Welcome to Verso.
 #: linux/verso/src/main.rs:225
+#: mac/Verso/Verso/Views/Welcome/WelcomeView.swift:165
+#: mac/Verso/Verso/Views/Welcome/WelcomeView.swift:172
 msgid "Back"
 msgstr ""
 
@@ -3463,8 +3502,10 @@ msgid "Unnamed"
 msgstr ""
 
 #. The tooltip of a hidden person's face on the People page (an adjective: hidden from People).
+#. In the server's administration, Server Settings: shown in place of a password or secret.
 #. A status of a person Immich recognized: they are hidden from the People page.
 #: linux/verso/src/people_page.rs:174
+#: mac/Verso/Verso/API/Models+Admin.swift:136
 #: mac/Verso/Verso/Views/People/PeopleView.swift:266
 #: mac/Verso/Verso/Views/People/PersonDetailView.swift:127
 msgid "Hidden"
@@ -3508,8 +3549,10 @@ msgid "Rename"
 msgstr ""
 
 #. A switch in the Edit Name and Birthday dialog: the person has a birthday, chosen on the calendar under it.
+#. The title of one of Immich's birthday memories, before the year, when the person has no name.
 #. The switch in the sheet that edits a person, which gives the person a birthday or takes it away.
 #: linux/verso/src/people_page.rs:255
+#: mac/Verso/Verso/API/Models+Explore.swift:37
 #: mac/Verso/Verso/Views/People/PersonDetailView.swift:207
 msgid "Birthday"
 msgstr ""
@@ -4030,7 +4073,9 @@ msgid "What Photos Show"
 msgstr ""
 
 #. A choice of where Search looks for the words typed: in the photos' file names.
+#. In Search: a choice of what the words typed are matched against.
 #: linux/verso/src/search_page.rs:38
+#: mac/Verso/Verso/API/Models+Search.swift:8
 msgid "File Name"
 msgstr ""
 
@@ -4040,9 +4085,11 @@ msgid "Text in Photos"
 msgstr ""
 
 #. An order for Search's results, in its Order menu and a smart album's Order row: as the server finds them (best matches first for what photos show, else newest first).
+#. In Search: a choice of the order of the results. The order the server gives.
 #: linux/verso/src/search_page.rs:53
 #: linux/verso/src/search_page.rs:183
 #: linux/verso/src/utility_pages.rs:523
+#: mac/Verso/Verso/API/Models+Search.swift:21
 msgid "Default Order"
 msgstr ""
 
@@ -4228,9 +4275,11 @@ msgid "Not in an Album"
 msgstr ""
 
 #. A switch in Search's filters dialog, and its chip above the results: only archived photos. Also a toast in the photo viewer after a photo was archived.
+#. In Search, a chip for a filter in use, which removes it when clicked. Only photos in Immich's Archive.
 #: linux/verso/src/search_page.rs:823
 #: linux/verso/src/viewer.rs:1327
 #: linux/verso-desktop/src/search.rs:102
+#: mac/Verso/Verso/API/Models+Search.swift:66
 msgid "Archived"
 msgstr ""
 
@@ -5181,7 +5230,9 @@ msgid "Welcome to Verso"
 msgstr ""
 
 #. What a screen reader says for the row of dots under a page of the welcome dialog. {page} is this page's number, {count} how many pages there are, as "Page 2 of 3".
+#. The accessibility label of the dots that show which page of Welcome to Verso is shown.
 #: linux/verso/src/welcome.rs:218
+#: mac/Verso/Verso/Views/Welcome/WelcomeView.swift:197
 msgid "Page {page} of {count}"
 msgstr ""
 
@@ -5193,42 +5244,58 @@ msgid "Continue"
 msgstr ""
 
 #. A note under the two looks to choose from on the welcome dialog's page "How Should Your Library Look?", when this computer's grid settings are a mix of the two.
+#. Under the two looks on the first page of Welcome to Verso, for an account whose grid settings were changed before.
 #: linux/verso/src/welcome.rs:260
+#: mac/Verso/Verso/Views/Welcome/WelcomePages.swift:26
 msgid "Your own mix is kept unless you choose one."
 msgstr ""
 
 #. A note under the two looks to choose from on the welcome dialog's page "How Should Your Library Look?": Continue waits until one is chosen.
+#. Under the two looks on the first page of Welcome to Verso, while one must still be chosen.
 #: linux/verso/src/welcome.rs:264
+#: mac/Verso/Verso/Views/Welcome/WelcomePages.swift:22
 msgid "Choose one to go on."
 msgstr ""
 
 #. The name of a look to choose on the welcome dialog's page "How Should Your Library Look?", under a picture of it: the library laid out as Apple's Photos app does.
+#. The name of one of the two looks offered in Welcome to Verso: the grid as Apple's Photos app shows it.
 #: linux/verso/src/welcome.rs:277
+#: mac/Verso/Verso/Views/Welcome/WelcomePages.swift:48
 msgid "Like Apple Photos"
 msgstr ""
 
 #. The line under "Like Apple Photos" on the welcome dialog: the newest photos come last, in one grid without month headings.
+#. Under Like Apple Photos in Welcome to Verso: what that look is.
 #: linux/verso/src/welcome.rs:280
+#: mac/Verso/Verso/Views/Welcome/WelcomePages.swift:50
 msgid "Newest at the bottom, one grid"
 msgstr ""
 
 #. The name of a look to choose on the welcome dialog's page "How Should Your Library Look?", under a picture of it: the library laid out as Immich's web page does.
+#. The name of one of the two looks offered in Welcome to Verso: the grid as Immich's apps show it.
 #: linux/verso/src/welcome.rs:285
+#: mac/Verso/Verso/Views/Welcome/WelcomePages.swift:48
 msgid "Like Immich"
 msgstr ""
 
 #. The line under "Like Immich" on the welcome dialog: the newest photos come first, under a heading for each month.
+#. Under Like Immich in Welcome to Verso: what that look is.
 #: linux/verso/src/welcome.rs:288
+#: mac/Verso/Verso/Views/Welcome/WelcomePages.swift:50
 msgid "Newest at the top, by month"
 msgstr ""
 
 #. The heading of the welcome dialog's page that offers two layouts of the photo grid.
+#. The title of the page of Welcome to Verso, the pages shown once on each device after the first sign-in that offers Like Apple Photos or Like Immich.
 #: linux/verso/src/welcome.rs:333
+#: mac/Verso/Verso/Views/Welcome/WelcomeView.swift:125
 msgid "How Should Your Library Look?"
 msgstr ""
 
 #. The line under "How Should Your Library Look?". "View Options" names a menu in the window.
+#. Under the title of the page of Welcome to Verso, the pages shown once on each device after the first sign-in that offers Like Apple Photos or Like Immich. View Options is the name of a menu in Verso.
 #: linux/verso/src/welcome.rs:335
+#: mac/Verso/Verso/Views/Welcome/WelcomeView.swift:140
 msgid "Choose the way you know. View Options changes each part of it later."
 msgstr ""
 
@@ -5238,17 +5305,23 @@ msgid "Searches kept as albums, which fill themselves. They are kept on this com
 msgstr ""
 
 #. The subtitle of the Folders switch on the welcome dialog's page "More in Your Library": a page of the library by the server's folders. It is an Immich account setting.
+#. The line under Folders in Welcome to Verso.
 #: linux/verso/src/welcome.rs:499
+#: mac/Verso/Verso/Views/Welcome/WelcomePages.swift:232
 msgid "Your photos by the folders your server keeps them in. Changed in Immich too, for all its apps."
 msgstr ""
 
 #. The subtitle of the Tags switch on the welcome dialog's page "More in Your Library". It is an Immich account setting.
+#. The line under Tags in Welcome to Verso.
 #: linux/verso/src/welcome.rs:509
+#: mac/Verso/Verso/Views/Welcome/WelcomePages.swift:238
 msgid "Your tags as a page of their own, and a tag on each photo that has one. Changed in Immich too, for all its apps."
 msgstr ""
 
 #. The heading of the welcome dialog's page with switches for more parts of the library (Folders, Tags, Smart Albums).
+#. The title of the page of Welcome to Verso, the pages shown once on each device after the first sign-in that offers folders, tags and smart albums.
 #: linux/verso/src/welcome.rs:538
+#: mac/Verso/Verso/Views/Welcome/WelcomeView.swift:126
 msgid "More in Your Library"
 msgstr ""
 
@@ -5258,12 +5331,16 @@ msgid "Turn on what you would like to see. Preferences has each of these too."
 msgstr ""
 
 #. A line on the welcome dialog's Verso Drive page, once the drive is switched on.
+#. On the Verso Drive page of Welcome to Verso, once Verso Drive is switched on.
 #: linux/verso/src/welcome.rs:571
+#: mac/Verso/Verso/Views/Welcome/WelcomePages.swift:304
 msgid "Verso Drive is on"
 msgstr ""
 
 #. A button on the welcome dialog's Verso Drive page that switches the drive on.
+#. The button on the Verso Drive page of Welcome to Verso that switches Verso Drive on.
 #: linux/verso/src/welcome.rs:573
+#: mac/Verso/Verso/Views/Welcome/WelcomePages.swift:324
 msgid "Turn On Verso Drive"
 msgstr ""
 
@@ -5704,8 +5781,10 @@ msgstr ""
 
 #. A heading on the Immich Features page of Preferences: how Immich's web app downloads several photos at once, as zip archives.
 #. In Settings, Account, Preferences: the heading of the settings for downloads from Immich.
+#. The Downloads folder in the drawing of a Finder window on the Verso Drive page of Welcome to Verso. Use the name your language's macOS gives it.
 #: linux/verso-desktop/src/account_preferences.rs:105
 #: mac/Verso/Verso/Views/Account/AccountPreferencesView.swift:47
+#: mac/Verso/Verso/Views/Welcome/WelcomePages.swift:414
 msgid "Downloads"
 msgstr ""
 
@@ -5993,17 +6072,23 @@ msgid "Custom ({size})"
 msgstr "Tùy chỉnh ({size})"
 
 #. The line under the list of other apps in Preferences, Other Apps. Show in is the name of a menu (Show in…) that offers these apps; Forget is a button beside an app not found.
+#. Under Apps That Take Part in Settings, Other Apps. Show in is the name of a submenu; Forget of a button.
 #: linux/verso-desktop/src/preferences.rs:277
+#: mac/Verso/Verso/Views/MacIntegration/CrosslinkIntegration.swift:481
 msgid "Apps that take part are found by themselves. Turn one off to leave it out of Show in. One not found stays listed for 30 days, so it stays off if it comes back; Forget removes it now."
 msgstr "Các ứng dụng tham gia được tự động tìm thấy. Tắt một ứng dụng để loại nó khỏi Hiện trong. Ứng dụng không tìm thấy vẫn nằm trong danh sách 30 ngày, để vẫn tắt nếu quay lại; Quên sẽ gỡ nó ngay."
 
 #. The heading of the list of other installed apps that show photos from the same Immich library (they take part in Immich Crosslink), on the Other Apps page of Preferences.
+#. In Settings, Other Apps: the heading of the list of apps on this Mac that take part in Immich Crosslink, the way Immich apps on one computer show each other's photos, albums, people and places.
 #: linux/verso-desktop/src/preferences.rs:284
+#: mac/Verso/Verso/Views/MacIntegration/CrosslinkIntegration.swift:479
 msgid "Apps That Take Part"
 msgstr "Ứng dụng tham gia"
 
 #. The line under the switch Open in Immich and Copy Immich Link, on the Other Apps page of Preferences.
+#. The line under Open in Immich and Copy Immich Link in Settings, Other Apps.
 #: linux/verso-desktop/src/preferences.rs:296
+#: mac/Verso/Verso/Views/MacIntegration/CrosslinkIntegration.swift:487
 msgid "Open photos, albums, people and places in Immich's web app in your browser, or copy their address."
 msgstr "Mở ảnh, album, người và địa điểm trong ứng dụng web Immich trên trình duyệt, hoặc sao chép địa chỉ của chúng."
 
@@ -6289,7 +6374,9 @@ msgid "Signed in, but the mount did not start: {error}"
 msgstr "Đã đăng nhập, nhưng việc gắn kết không bắt đầu: {error}"
 
 #. The title of a shared link that has no description and no album: what a list of the account's shared links calls it.
+#. The title of a shared link that shares single photos and has no description of its own.
 #: linux/verso-desktop/src/shared_links.rs:41
+#: mac/Verso/Verso/API/Models+Sharing.swift:19
 msgid "Shared Photos"
 msgstr ""
 
@@ -6418,7 +6505,9 @@ msgid "Already in the library"
 msgstr ""
 
 #. The state of one file in the import panel's list: it was in Immich's trash (Recently Deleted) and importing it brought it back.
+#. In the Import panel, which uploads files chosen on the Mac to Immich, under a file that was in Immich's Trash and is restored rather than uploaded again.
 #: linux/verso-desktop/src/uploads.rs:179
+#: mac/Verso/Verso/Views/Upload/UploadViews.swift:98
 msgid "Back from Recently Deleted"
 msgstr ""
 
@@ -6975,7 +7064,9 @@ msgid "Open in Immich"
 msgstr "Mở trong Immich"
 
 #. A desktop notification after "Show in {app}" in Files' right-click menu, when that app was removed since the menu was made. {app} is the app's name, as Darktable.
+#. When Verso cannot send an item to another app with Show In, because the app is gone. {app} is the app's name.
 #: linux/files-extension/verso-nautilus.py:162
+#: mac/Verso/Verso/Views/MacIntegration/CrosslinkIntegration.swift:48
 msgid "{app} is no longer installed."
 msgstr "{app} không còn được cài đặt."
 
@@ -7083,6 +7174,18 @@ msgstr ""
 msgid "Next Photo"
 msgstr ""
 
+#. An error when photos could not be taken out of an album. {count} is how many; {reasons} are the server's reasons, in English.
+#: mac/Verso/Verso/API/ImmichClient+Albums.swift:32
+msgid "{count} item could not be removed: {reasons}."
+msgid_plural "{count} items could not be removed: {reasons}."
+msgstr[0] ""
+
+#. An error when photos could not be added to an album. {count} is how many; {reasons} are the server's reasons, in English.
+#: mac/Verso/Verso/API/ImmichClient+Albums.swift:32
+msgid "{count} item could not be added: {reasons}."
+msgid_plural "{count} items could not be added: {reasons}."
+msgstr[0] ""
+
 #. An error shown when the Immich server did not keep and trash the photos of a group of duplicates as asked.
 #: mac/Verso/Verso/API/ImmichClient+Assets.swift:50
 msgid "The duplicate group could not be resolved. Reload and try again."
@@ -7091,6 +7194,67 @@ msgstr ""
 #. An error shown when a location typed for photos is outside the possible coordinates, in degrees.
 #: mac/Verso/Verso/API/ImmichClient+Assets.swift:79
 msgid "Enter latitude from -90 to 90 and longitude from -180 to 180."
+msgstr ""
+
+#. An error when the server did not take a change to some of the chosen items.
+#: mac/Verso/Verso/API/ImmichClient+Explore.swift:99
+msgid "Some items could not be updated. Refresh and try again."
+msgstr ""
+
+#. An error when a photo could not be taken out of one of Immich's memories.
+#: mac/Verso/Verso/API/ImmichClient+Explore.swift:128
+msgid "The photo could not be removed from this memory."
+msgstr ""
+
+#. An error when Immich's Locked Folder is opened while Verso is signed in with an API key, which cannot open it.
+#: mac/Verso/Verso/API/ImmichClient+Explore.swift:135
+msgid "Locked Folder requires a session-token login."
+msgstr ""
+
+#. An error while signing in with single sign-on (the server's own sign-in page, often OAuth).
+#: mac/Verso/Verso/API/ImmichClient+OAuth.swift:73
+msgid "Couldn't start single sign-on. Please try again."
+msgstr ""
+
+#. An error while signing in with single sign-on (the server's own sign-in page, often OAuth).
+#: mac/Verso/Verso/API/ImmichClient+OAuth.swift:75
+msgid "The server sent a sign-in address that can't be opened."
+msgstr ""
+
+#. An error while signing in with single sign-on (the server's own sign-in page, often OAuth). {reason} is the provider's own words.
+#: mac/Verso/Verso/API/ImmichClient+OAuth.swift:77
+msgid "The sign-in provider refused: {reason}"
+msgstr ""
+
+#. An error while signing in with single sign-on (the server's own sign-in page, often OAuth).
+#: mac/Verso/Verso/API/ImmichClient+OAuth.swift:79
+msgid "That sign-in belongs to another attempt. Please sign in again."
+msgstr ""
+
+#. The button in the sign-in window that signs in with the server's own sign-in page, when the server names it no other way. SSO is single sign-on.
+#: mac/Verso/Verso/API/ImmichClient+OAuth.swift:90
+msgid "Sign in with SSO"
+msgstr ""
+
+#. An error when the server could not merge two people or pets into one.
+#: mac/Verso/Verso/API/ImmichClient+People.swift:39
+msgid "Couldn't merge people."
+msgstr ""
+
+#. An error when the server answered a search with pages Verso cannot follow.
+#: mac/Verso/Verso/API/ImmichClient+Search.swift:25
+msgid "Invalid search pagination"
+msgstr ""
+
+#. An error when photos could not be added to or taken out of a shared link. {count} is how many.
+#: mac/Verso/Verso/API/ImmichClient+Sharing.swift:50
+msgid "{count} photo couldn't be updated in the link."
+msgid_plural "{count} photos couldn't be updated in the link."
+msgstr[0] ""
+
+#. An error when an uploaded file could not be added to the album it was dropped on.
+#: mac/Verso/Verso/API/ImmichClient+Upload.swift:27
+msgid "Could not add the imported item to the album."
 msgstr ""
 
 #. An error shown at sign-in when what was typed as the Immich server's address cannot be an address.
@@ -7131,6 +7295,190 @@ msgstr ""
 #. Shown at sign-in after an error, when a web server answered at the address typed but it is not an Immich server.
 #: mac/Verso/Verso/API/ImmichClient.swift:470
 msgid "The server answered, but it isn't Immich."
+msgstr ""
+
+#. In the server's administration, Jobs: the name of one of Immich's background jobs.
+#: mac/Verso/Verso/API/Models+Admin.swift:72
+msgid "Generate Thumbnails"
+msgstr ""
+
+#. In the server's administration, Jobs: the name of one of Immich's background jobs.
+#: mac/Verso/Verso/API/Models+Admin.swift:73
+msgid "Extract Metadata"
+msgstr ""
+
+#. In the server's administration, Jobs: the name of one of Immich's background jobs. Sidecars are the XMP files beside photos.
+#: mac/Verso/Verso/API/Models+Admin.swift:75
+msgid "Sidecar Metadata"
+msgstr ""
+
+#. In the server's administration, Jobs: the name of one of Immich's background jobs.
+#: mac/Verso/Verso/API/Models+Admin.swift:76
+msgid "Smart Search"
+msgstr ""
+
+#. In the server's administration, Jobs: the name of one of Immich's background jobs.
+#: mac/Verso/Verso/API/Models+Admin.swift:77
+msgid "Duplicate Detection"
+msgstr ""
+
+#. In the server's administration, Jobs: the name of one of Immich's background jobs.
+#: mac/Verso/Verso/API/Models+Admin.swift:78
+msgid "Face Detection"
+msgstr ""
+
+#. In the server's administration, Jobs: the name of one of Immich's background jobs.
+#: mac/Verso/Verso/API/Models+Admin.swift:79
+msgid "Facial Recognition"
+msgstr ""
+
+#. In the server's administration, Jobs: the name of one of Immich's background jobs. OCR finds the text in images.
+#: mac/Verso/Verso/API/Models+Admin.swift:80
+msgid "OCR"
+msgstr ""
+
+#. In the server's administration, Jobs: the name of one of Immich's background jobs.
+#: mac/Verso/Verso/API/Models+Admin.swift:81
+msgid "Transcode Videos"
+msgstr ""
+
+#. In the server's administration, Jobs: the name of one of Immich's background jobs.
+#: mac/Verso/Verso/API/Models+Admin.swift:82
+msgid "Storage Template Migration"
+msgstr ""
+
+#. In the server's administration, Jobs: the name of one of Immich's background jobs.
+#: mac/Verso/Verso/API/Models+Admin.swift:83
+msgid "Migration"
+msgstr ""
+
+#. In the server's administration, Jobs: the button that starts the External Libraries job.
+#: mac/Verso/Verso/API/Models+Admin.swift:89
+msgid "Rescan Libraries"
+msgstr ""
+
+#. In the server's administration, Jobs: the button that starts looking for new sidecar files (XMP files beside photos).
+#: mac/Verso/Verso/API/Models+Admin.swift:90
+msgid "Discover Sidecars"
+msgstr ""
+
+#. In the server's administration, Jobs: the button that starts a job.
+#: mac/Verso/Verso/API/Models+Admin.swift:91
+msgid "Start"
+msgstr ""
+
+#. In the server's administration, Jobs: the button that runs a job for the photos it has not run on yet.
+#: mac/Verso/Verso/API/Models+Admin.swift:92
+msgid "Start Missing Jobs"
+msgstr ""
+
+#. In the server's administration, Jobs: the button that reads every sidecar file again, after asking.
+#: mac/Verso/Verso/API/Models+Admin.swift:97
+msgid "Sync Sidecars…"
+msgstr ""
+
+#. In the server's administration, Jobs: the button that runs face detection or recognition on every photo again, after asking.
+#: mac/Verso/Verso/API/Models+Admin.swift:98
+msgid "Reset Faces…"
+msgstr ""
+
+#. In the server's administration, Jobs: the button that runs a job on every photo and video again, after asking.
+#: mac/Verso/Verso/API/Models+Admin.swift:99
+msgid "Process All Assets…"
+msgstr ""
+
+#. In the server's administration, Server Settings: shown for a setting whose text is empty.
+#: mac/Verso/Verso/API/Models+Admin.swift:148
+msgid "Empty"
+msgstr ""
+
+#. In the server's administration, Server Settings: a setting that is on.
+#: mac/Verso/Verso/API/Models+Admin.swift:150
+msgid "Yes"
+msgstr ""
+
+#. In the server's administration, Server Settings: a setting that is off.
+#: mac/Verso/Verso/API/Models+Admin.swift:150
+msgid "No"
+msgstr ""
+
+#. In the server's administration, Server Settings: a setting with no value.
+#: mac/Verso/Verso/API/Models+Admin.swift:151
+msgid "Not set"
+msgstr ""
+
+#. The title of one of Immich's memories: photos from this day so many years ago.
+#: mac/Verso/Verso/API/Models+Explore.swift:39
+msgid "{count} year ago"
+msgid_plural "{count} years ago"
+msgstr[0] ""
+
+#. Shown for a person or pet Immich recognised that has no name yet.
+#. Shown in place of the name of a person Immich recognized who has no name yet.
+#: mac/Verso/Verso/API/Models+People.swift:57
+#: mac/Verso/Verso/API/Models+Search.swift:62
+#: mac/Verso/Verso/Views/People/PersonDetailView.swift:256
+msgid "Unnamed Person"
+msgstr ""
+
+#. In Search: a choice of what the words typed are matched against. Context is Immich's smart search, which finds photos by what they show.
+#: mac/Verso/Verso/API/Models+Search.swift:7
+msgid "Context"
+msgstr ""
+
+#. In Search: a choice of what the words typed are matched against. The photos' descriptions.
+#: mac/Verso/Verso/API/Models+Search.swift:9
+msgctxt "search"
+msgid "Description"
+msgstr ""
+
+#. In Search: a choice of what the words typed are matched against. The text Immich read in the photos.
+#: mac/Verso/Verso/API/Models+Search.swift:10
+msgid "Text in Images"
+msgstr ""
+
+#. In Search, a chip for a filter in use, which removes it when clicked. Only photos.
+#: mac/Verso/Verso/API/Models+Search.swift:58
+msgctxt "filter"
+msgid "Photos"
+msgstr ""
+
+#. In Search, a chip for a filter in use, which removes it when clicked. Only videos.
+#: mac/Verso/Verso/API/Models+Search.swift:58
+msgctxt "filter"
+msgid "Videos"
+msgstr ""
+
+#. In Search, a chip for a filter in use, which removes it when clicked. Photos taken after a day; {date} is the day.
+#: mac/Verso/Verso/API/Models+Search.swift:64
+msgid "After {date}"
+msgstr ""
+
+#. In Search, a chip for a filter in use, which removes it when clicked. Photos taken before a day; {date} is the day.
+#: mac/Verso/Verso/API/Models+Search.swift:65
+msgid "Before {date}"
+msgstr ""
+
+#. In Search, a chip for a filter in use, which removes it when clicked. Only photos marked as favorites.
+#: mac/Verso/Verso/API/Models+Search.swift:67
+msgctxt "filter"
+msgid "Favorites"
+msgstr ""
+
+#. In Search, a chip for a filter in use, which removes it when clicked. Only photos in no album.
+#: mac/Verso/Verso/API/Models+Search.swift:68
+msgid "Not in an album"
+msgstr ""
+
+#. In Search, a chip for a filter in use, which removes it when clicked. Photos rated this many stars.
+#: mac/Verso/Verso/API/Models+Search.swift:69
+msgid "{count} star"
+msgid_plural "{count} stars"
+msgstr[0] ""
+
+#. An error when the Immich server's certificate is not trusted by the device or by the person.
+#: mac/Verso/Verso/API/ServerTrust.swift:129
+msgid "The server's certificate isn't trusted."
 msgstr ""
 
 #. Shown in an account page when the Immich server does not offer the feature the page is for (an older server, say).
@@ -7716,6 +8064,119 @@ msgstr ""
 msgid "This server is older than Immich 3.2 and may not work correctly."
 msgstr ""
 
+#. When Verso cannot open another app with Show In. {app} is the app's name; {reason} is the system's explanation.
+#: mac/Verso/Verso/Views/MacIntegration/CrosslinkIntegration.swift:54
+msgid "Verso could not open {app}: {reason}"
+msgstr ""
+
+#. When no other app on this Mac that takes part in Immich Crosslink, the way Immich apps on one computer show each other's photos, albums, people and places can show the item chosen.
+#: mac/Verso/Verso/Views/MacIntegration/CrosslinkIntegration.swift:192
+msgid "No other app that takes part shows this."
+msgstr ""
+
+#. The title of the question that asks which of several apps an item is shown in, with Show In or Finder's Show in Another App.
+#: mac/Verso/Verso/Views/MacIntegration/CrosslinkIntegration.swift:211
+msgid "Show in Which App?"
+msgstr ""
+
+#. In the Show In submenu: shows the item in Finder, in Verso Drive. Verso Drive is a name.
+#: mac/Verso/Verso/Views/MacIntegration/CrosslinkIntegration.swift:244
+msgctxt "menu"
+msgid "Verso Drive"
+msgstr ""
+
+#. In the Show In submenu: a checkmark item that adds the chosen photos to the Chosen Photos widget, or takes them out.
+#: mac/Verso/Verso/Views/MacIntegration/CrosslinkIntegration.swift:253
+msgid "Widget"
+msgstr ""
+
+#. In the Show In submenu: opens the item in Immich's web app in the browser. Immich is a name.
+#: mac/Verso/Verso/Views/MacIntegration/CrosslinkIntegration.swift:258
+msgctxt "menu"
+msgid "Immich"
+msgstr ""
+
+#. When another app sent Verso a link through Immich Crosslink, the way Immich apps on one computer show each other's photos, albums, people and places that Verso cannot read.
+#: mac/Verso/Verso/Views/MacIntegration/CrosslinkIntegration.swift:320
+msgid "This link from another app is not valid."
+msgstr ""
+
+#. When another app sent Verso a link through Immich Crosslink, the way Immich apps on one computer show each other's photos, albums, people and places to something Verso has no page for.
+#: mac/Verso/Verso/Views/MacIntegration/CrosslinkIntegration.swift:322
+msgid "Verso cannot show what this link from another app names."
+msgstr ""
+
+#. When another app sent Verso a link through Immich Crosslink, the way Immich apps on one computer show each other's photos, albums, people and places for another server or account. {server} is the server's address.
+#: mac/Verso/Verso/Views/MacIntegration/CrosslinkIntegration.swift:330
+msgid "Verso is not signed in to {server} with this account."
+msgstr ""
+
+#. When another app sent Verso a link through Immich Crosslink, the way Immich apps on one computer show each other's photos, albums, people and places to something the account cannot see.
+#: mac/Verso/Verso/Views/MacIntegration/CrosslinkIntegration.swift:368
+msgid "The signed-in account cannot see what this link from another app names."
+msgstr ""
+
+#. The title of a message about Immich Crosslink, the way Immich apps on one computer show each other's photos, albums, people and places. Immich Crosslink is a name.
+#: mac/Verso/Verso/Views/MacIntegration/CrosslinkIntegration.swift:379
+#: mac/Verso/Verso/Views/MacIntegration/CrosslinkIntegration.swift:390
+msgctxt "title"
+msgid "Immich Crosslink"
+msgstr ""
+
+#. A message when another app sent Verso an item while Immich Crosslink, the way Immich apps on one computer show each other's photos, albums, people and places is switched off in Settings.
+#: mac/Verso/Verso/Views/MacIntegration/CrosslinkIntegration.swift:385
+msgid "Another app asked Verso to show an item, but Immich Crosslink is turned off."
+msgstr ""
+
+#. A button that switches a setting on, here Immich Crosslink.
+#: mac/Verso/Verso/Views/MacIntegration/CrosslinkIntegration.swift:392
+msgid "Turn On"
+msgstr ""
+
+#. The switch in Settings, Other Apps, that turns on Immich Crosslink, the way Immich apps on one computer show each other's photos, albums, people and places. Immich Crosslink is a name.
+#: mac/Verso/Verso/Views/MacIntegration/CrosslinkIntegration.swift:459
+msgctxt "switch"
+msgid "Immich Crosslink"
+msgstr ""
+
+#. The line under the Immich Crosslink switch in Settings, Other Apps, before a Learn more link.
+#: mac/Verso/Verso/Views/MacIntegration/CrosslinkIntegration.swift:461
+msgid "Show photos, albums, people and places in other apps that take part, and open the items they send to Verso."
+msgstr ""
+
+#. A link to a web page that says more about the setting above it.
+#: mac/Verso/Verso/Views/MacIntegration/CrosslinkIntegration.swift:462
+msgid "Learn more…"
+msgstr ""
+
+#. In Settings, Other Apps, when no other app on this Mac takes part in Immich Crosslink, the way Immich apps on one computer show each other's photos, albums, people and places.
+#: mac/Verso/Verso/Views/MacIntegration/CrosslinkIntegration.swift:467
+msgid "No other app that takes part has been found."
+msgstr ""
+
+#. A link to the web page that lists the apps that take part in Immich Crosslink, the way Immich apps on one computer show each other's photos, albums, people and places.
+#: mac/Verso/Verso/Views/MacIntegration/CrosslinkIntegration.swift:468
+msgid "See the apps that take part…"
+msgstr ""
+
+#. In Settings, Other Apps: the heading of the box about Immich's web app, the one in the browser.
+#. The heading of a group on the Other Apps page of Preferences, about Immich's own app in the web browser.
+#: mac/Verso/Verso/Views/MacIntegration/CrosslinkIntegration.swift:485
+#: linux/verso-desktop/src/preferences.rs:122
+msgid "Immich Web App"
+msgstr "Ứng dụng web Immich"
+
+#. A switch in Settings, Other Apps: offer the menu items Open in Immich and Copy Immich Link, for Immich's web app.
+#. A switch in Preferences, under Immich Web App, and a setting's description: whether the menus offer Open in Immich (opens an item in Immich's web app) and Copy Immich Link (copies its address).
+#. A setting's description in the list of settings, also its title where a window has none: whether the menus offer Open in Immich (Immich's web app) and Copy Immich Link (its address).
+#: mac/Verso/Verso/Views/MacIntegration/CrosslinkIntegration.swift:486
+#: linux/verso-desktop/src/preferences.rs:127
+#: linux/verso-desktop/src/preferences.rs:127
+#: linux/verso-desktop/src/preferences.rs:127
+#: shared/verso-core/src/settings.rs:199
+msgid "Open in Immich and Copy Immich Link"
+msgstr "Mở trong Immich và Sao chép liên kết Immich"
+
 #. The name of the page of the photos marked as favorites, in the sidebar and as the window's title.
 #: mac/Verso/Verso/Views/MainView.swift:153
 #: mac/Verso/Verso/Views/SidebarNavigationRow.swift:29
@@ -7876,11 +8337,6 @@ msgstr ""
 #. Shown in the Info panel's people section when Immich recognized no one in the photo.
 #: mac/Verso/Verso/Views/People/PersonDetailView.swift:247
 msgid "No people"
-msgstr ""
-
-#. Shown in place of the name of a person Immich recognized who has no name yet.
-#: mac/Verso/Verso/Views/People/PersonDetailView.swift:256
-msgid "Unnamed Person"
 msgstr ""
 
 #. The toolbar button of an open photo that opens a sheet listing the faces Immich found in it, to assign or remove them.
@@ -8189,6 +8645,142 @@ msgctxt "count"
 msgid "Show"
 msgstr ""
 
+#. A toolbar button that opens the Import panel, which uploads files chosen on the Mac to Immich.
+#: mac/Verso/Verso/Views/Upload/UploadViews.swift:33
+msgctxt "verb"
+msgid "Import"
+msgstr ""
+
+#. The tooltip of the toolbar's Import button.
+#: mac/Verso/Verso/Views/Upload/UploadViews.swift:34
+msgid "Import photos and videos"
+msgstr ""
+
+#. The status of an import in the sidebar while it uploads. {done} is how many files are done, {count} how many there are.
+#: mac/Verso/Verso/Views/Upload/UploadViews.swift:63
+msgid "Importing {done} of {count}"
+msgstr ""
+
+#. The title of the Import panel, which uploads files chosen on the Mac to Immich.
+#: mac/Verso/Verso/Views/Upload/UploadViews.swift:79
+msgctxt "title"
+msgid "Import"
+msgstr ""
+
+#. In the Import panel, which uploads files chosen on the Mac to Immich, while the files dropped or chosen are being read.
+#: mac/Verso/Verso/Views/Upload/UploadViews.swift:83
+msgid "Scanning files…"
+msgstr ""
+
+#. In the Import panel, which uploads files chosen on the Mac to Immich: files that could not be read from the Mac. {count} is how many.
+#: mac/Verso/Verso/Views/Upload/UploadViews.swift:85
+msgid "{count} item could not be read"
+msgid_plural "{count} items could not be read"
+msgstr[0] ""
+
+#. In the Import panel, which uploads files chosen on the Mac to Immich: files of a kind Immich does not take, left out. {count} is how many.
+#: mac/Verso/Verso/Views/Upload/UploadViews.swift:86
+msgid "{count} unsupported file ignored"
+msgid_plural "{count} unsupported files ignored"
+msgstr[0] ""
+
+#. In the Import panel, which uploads files chosen on the Mac to Immich, before anything is chosen.
+#: mac/Verso/Verso/Views/Upload/UploadViews.swift:88
+msgid "Choose files or folders, or drop them onto the window. Dropped on an album, in the sidebar, on its cover or on its page, they join the album too."
+msgstr ""
+
+#. In the Import panel, which uploads files chosen on the Mac to Immich, under a file being uploaded: how much has gone. {sent} and {size} are sizes, as 2 MB and 5 MB.
+#: mac/Verso/Verso/Views/Upload/UploadViews.swift:101
+msgid "{sent} of {size}"
+msgstr ""
+
+#. When files are dropped on an album shared with the account only to view. {album} is the album's name.
+#: mac/Verso/Verso/Views/Upload/UploadViews.swift:142
+msgid "You can view “{album}” but not add to it."
+msgstr ""
+
+#. When files dropped on Verso could not be read. Import… is the name of a menu item.
+#: mac/Verso/Verso/Views/Upload/UploadViews.swift:154
+msgid "The dropped files could not be read. Try Import… instead."
+msgstr ""
+
+#. The line under Smart Albums in Welcome to Verso.
+#: mac/Verso/Verso/Views/Welcome/WelcomePages.swift:243
+msgid "Searches kept as albums, which fill themselves. They are kept in your iCloud, so Immich's own apps don't show them."
+msgstr ""
+
+#. In Welcome to Verso, when a switch could not change the account's setting in Immich. {error} is the reason, often the server's own words.
+#: mac/Verso/Verso/Views/Welcome/WelcomePages.swift:249
+msgid "Couldn't change it in Immich: {error}"
+msgstr ""
+
+#. On the Verso Drive page of Welcome to Verso on the iPhone and the iPad, once it is on. {name} is the drive's name in the Files app. Use the names your language's iOS gives the Files app and Browse.
+#: mac/Verso/Verso/Views/Welcome/WelcomePages.swift:308
+msgid "In the Files app, open Browse, choose {name} and turn it on."
+msgstr ""
+
+#. On the Verso Drive page of Welcome to Verso on the Mac, once it is on. Enable is the button Finder shows; use your language's macOS name for it.
+#: mac/Verso/Verso/Views/Welcome/WelcomePages.swift:310
+msgid "The first time, click Enable at the top of its Finder window."
+msgstr ""
+
+#. The accessibility label of the drawing on the Verso Drive page of Welcome to Verso. {name} is the drive's name.
+#: mac/Verso/Verso/Views/Welcome/WelcomePages.swift:391
+msgid "{name} in the file manager, with your photos as files"
+msgstr ""
+
+#. The heading of Finder's sidebar section of favorite places in the drawing of a Finder window on the Verso Drive page of Welcome to Verso. Use the name your language's macOS gives it.
+#: mac/Verso/Verso/Views/Welcome/WelcomePages.swift:411
+msgctxt "finder"
+msgid "Favorites"
+msgstr ""
+
+#. The Desktop folder in the drawing of a Finder window on the Verso Drive page of Welcome to Verso. Use the name your language's macOS gives it.
+#: mac/Verso/Verso/Views/Welcome/WelcomePages.swift:412
+msgid "Desktop"
+msgstr ""
+
+#. The Documents folder in the drawing of a Finder window on the Verso Drive page of Welcome to Verso. Use the name your language's macOS gives it.
+#: mac/Verso/Verso/Views/Welcome/WelcomePages.swift:413
+msgid "Documents"
+msgstr ""
+
+#. The heading of Finder's sidebar section of drives and locations in the drawing of a Finder window on the Verso Drive page of Welcome to Verso. Use the name your language's macOS gives it.
+#: mac/Verso/Verso/Views/Welcome/WelcomePages.swift:415
+msgid "Locations"
+msgstr ""
+
+#. The title of the page of Welcome to Verso, the pages shown once on each device after the first sign-in about Verso Drive, the library as files. Verso Drive is a name.
+#: mac/Verso/Verso/Views/Welcome/WelcomeView.swift:127
+msgctxt "title"
+msgid "Verso Drive"
+msgstr ""
+
+#. The title of the page of Welcome to Verso, the pages shown once on each device after the first sign-in about backing up the phone's photos. {device} is iPhone or iPad.
+#: mac/Verso/Verso/Views/Welcome/WelcomeView.swift:130
+msgid "Back Up This {device}"
+msgstr ""
+
+#. Under the title of the page of Welcome to Verso, the pages shown once on each device after the first sign-in that offers folders, tags and smart albums.
+#: mac/Verso/Verso/Views/Welcome/WelcomeView.swift:141
+msgid "Turn on what you would like to see. Settings has each of these too."
+msgstr ""
+
+#. Under the title of the page of Welcome to Verso, the pages shown once on each device after the first sign-in about Verso Drive, on the iPhone and the iPad. Upload is the name of a folder and stays as it is.
+#: mac/Verso/Verso/Views/Welcome/WelcomeView.swift:143
+msgid "Your library as a place in the Files app: open photos in any app, and copy photos into its Upload folder to add them to Immich."
+msgstr ""
+
+#. Under the title of the page of Welcome to Verso, the pages shown once on each device after the first sign-in about Verso Drive, on the Mac. Upload is the name of a folder and stays as it is.
+#: mac/Verso/Verso/Views/Welcome/WelcomeView.swift:145
+msgid "Your library as a drive in Finder: open photos in any app, and copy photos into its Upload folder to add them to Immich."
+msgstr ""
+
+#. Under the title of the page of Welcome to Verso, the pages shown once on each device after the first sign-in about backing up the phone's photos.
+#: mac/Verso/Verso/Views/Welcome/WelcomeView.swift:147
+msgid "Send your photos and videos to Immich. Nothing goes until you have seen what is already there."
+msgstr ""
+
 #. In the window that opens a photo clicked in a desktop widget, while Verso is signed out.
 #: mac/Verso/Verso/Views/Widget/WidgetPhotoScene.swift:11
 msgid "Sign In to View This Photo"
@@ -8366,15 +8958,6 @@ msgstr "Dung lượng bộ nhớ đệm"
 msgid "Sharp Thumbnails"
 msgstr "Ảnh thu nhỏ sắc nét"
 
-#. A switch in Preferences, under Immich Web App, and a setting's description: whether the menus offer Open in Immich (opens an item in Immich's web app) and Copy Immich Link (copies its address).
-#. A setting's description in the list of settings, also its title where a window has none: whether the menus offer Open in Immich (Immich's web app) and Copy Immich Link (its address).
-#: linux/verso-desktop/src/preferences.rs:127
-#: linux/verso-desktop/src/preferences.rs:127
-#: linux/verso-desktop/src/preferences.rs:127
-#: shared/verso-core/src/settings.rs:199
-msgid "Open in Immich and Copy Immich Link"
-msgstr "Mở trong Immich và Sao chép liên kết Immich"
-
 #. A row inside the drive's Photos folder in Preferences: whether the month folders hold a folder for each day, with a choice of Never, From 500 Items or Always.
 #: linux/verso-desktop/src/preferences.rs:166
 #: linux/verso-desktop/src/preferences.rs:166
@@ -8444,11 +9027,6 @@ msgstr "Cập nhật"
 #: linux/verso-desktop/src/preferences.rs:114
 msgid "Tell me when a new version is out."
 msgstr "Báo cho tôi khi có phiên bản mới."
-
-#. The heading of a group on the Other Apps page of Preferences, about Immich's own app in the web browser.
-#: linux/verso-desktop/src/preferences.rs:122
-msgid "Immich Web App"
-msgstr "Ứng dụng web Immich"
 
 #. The heading of the drive's top folders (Photos, Albums, People...) on the Folders page of Preferences, each with a switch.
 #: linux/verso-desktop/src/preferences.rs:156

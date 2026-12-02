@@ -50,11 +50,11 @@ struct SearchFiltersView: View {
                         TextField("Words", text: $query.text, prompt: Text("Any"))
                         Picker("Search By", selection: $query.mode) {
                             ForEach(SearchMode.allCases.filter { ($0 != .context || session.features.smartSearch) && ($0 != .ocr || session.features.ocr) }) { mode in
-                                Text(String(localized: mode.title)).tag(mode)
+                                Text(mode.title).tag(mode)
                             }
                         }
                         Picker("Order", selection: $query.sort) {
-                            ForEach(SearchSort.allCases) { sort in Text(String(localized: sort.title)).tag(sort) }
+                            ForEach(SearchSort.allCases) { sort in Text(sort.title).tag(sort) }
                         }
                     }
                 }

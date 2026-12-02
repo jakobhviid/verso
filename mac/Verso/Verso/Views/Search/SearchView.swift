@@ -79,7 +79,7 @@ struct SearchView: View {
             Text("Search by").foregroundStyle(.secondary)
             Picker("Search mode", selection: $query.mode) {
                 ForEach(SearchMode.allCases.filter { ($0 != .context || session.features.smartSearch) && ($0 != .ocr || session.features.ocr) }) { mode in
-                    Text(String(localized: mode.title)).tag(mode)
+                    Text(mode.title).tag(mode)
                 }
             }
             .labelsHidden().frame(width: 170)
@@ -95,12 +95,12 @@ struct SearchView: View {
             Menu {
                 Picker("Sort Results", selection: $query.sort) {
                     ForEach(SearchSort.allCases) { sort in
-                        Text(String(localized: sort.title)).tag(sort)
+                        Text(sort.title).tag(sort)
                     }
                 }
                 .pickerStyle(.inline)
             } label: {
-                Label(String(localized: query.sort.title), systemImage: "arrow.up.arrow.down")
+                Label(query.sort.title, systemImage: "arrow.up.arrow.down")
             }
             .fixedSize()
             .accessibilityLabel("Sort Results")
