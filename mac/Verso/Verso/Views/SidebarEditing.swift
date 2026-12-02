@@ -17,10 +17,10 @@ struct SidebarSectionHeader<MenuItems: View>: View {
             if editing {
                 Toggle(isOn: Binding(get: { !section.hidden }, set: { setHidden(!$0) })) { section.label }
                     .toggleStyle(.checkbox).labelsHidden()
-                    .accessibilityLabel(Text("Show in Sidebar") + Text(verbatim: ": ") + section.label)
+                    .accessibilityLabel(Text(tr("Show in Sidebar", comment: "A submenu while editing the sidebar that lists the hidden items and sections, to show one again; also a checkbox's accessibility label, before the item's name.")) + Text(verbatim: ": ") + section.label)
             }
             if renaming == section.id {
-                TextField("Section name", text: $name)
+                TextField(tr("Section name", comment: "The placeholder of the field that renames a section the person made in the sidebar."), text: $name)
                     .textFieldStyle(.roundedBorder).controlSize(.small)
                     .focused($nameFocused)
                     .onAppear { name = section.name ?? ""; nameFocused = true }
@@ -74,14 +74,14 @@ struct SidebarFooterControls: View {
 
     var body: some View {
         if editing {
-            Button("Done") { editing = false }
+            Button(tr("Done", comment: "A button that closes a sheet or ends editing, keeping what was done.")) { editing = false }
                 .buttonStyle(.borderedProminent).controlSize(.small)
         } else {
             Menu {
-                Button("Edit Sidebar") { editing = true }
-                Button("New Section", action: newSection)
+                Button(tr("Edit Sidebar", comment: "A button or menu item that starts editing the sidebar: which items and sections show, and their order.")) { editing = true }
+                Button(tr("New Section", comment: "The name a new section of the sidebar gets until the person renames it; also the button that makes one."), action: newSection)
                 if !hidden.isEmpty {
-                    Menu("Show in Sidebar") {
+                    Menu(tr("Show in Sidebar", comment: "A submenu while editing the sidebar that lists the hidden items and sections, to show one again; also a checkbox's accessibility label, before the item's name.")) {
                         ForEach(hidden) { item in
                             Button(action: item.show) {
                                 if let icon = item.icon { Label { item.title } icon: { Image(systemName: icon) } } else { item.title }
@@ -90,13 +90,13 @@ struct SidebarFooterControls: View {
                     }
                 }
                 Divider()
-                Button("Reset Sidebar…", action: reset)
+                Button(tr("Reset Sidebar…", comment: "A menu item that puts the sidebar back as it was at first, after asking."), action: reset)
             } label: {
                 Image(systemName: "pencil")
             }
             .menuStyle(.borderlessButton).menuIndicator(.hidden).fixedSize()
-            .help("Edit Sidebar")
-            .accessibilityLabel("Edit Sidebar")
+            .help(tr("Edit Sidebar", comment: "A button or menu item that starts editing the sidebar: which items and sections show, and their order."))
+            .accessibilityLabel(tr("Edit Sidebar", comment: "A button or menu item that starts editing the sidebar: which items and sections show, and their order."))
         }
     }
 }

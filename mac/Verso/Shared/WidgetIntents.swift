@@ -99,7 +99,8 @@ struct NextPhotoIntent: AppIntent {
     static let title: LocalizedStringResource = LocalizedStringResource("Next Photo", table: "Verso", comment: "The button on a photo widget that shows the next photo; also its name for the system.")
     static let isDiscoverable = false
 
-    @Parameter(title: "Photos") // Untranslated: the button's own parameter, which the system never shows var pool: String
+    // Untranslated: the button's own parameter, which the system never shows
+    @Parameter(title: "Photos") var pool: String
 
     init() {}
     init(pool: String) { self.pool = pool }

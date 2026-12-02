@@ -37,12 +37,12 @@ struct CertificateQuestionSheet: View {
             .background(.quaternary.opacity(0.5), in: .rect(cornerRadius: 8))
             HStack {
                 Spacer()
-                Button("Trust This Certificate", role: .destructive) {
+                Button(tr("Trust This Certificate", comment: "The button in the question about a server's certificate that trusts it from now on."), role: .destructive) {
                     dismiss()
                     trust()
                 }
                 .accessibilityIdentifier("trustCertificate")
-                Button("Cancel", role: .cancel) { dismiss() }
+                Button(tr("Cancel", comment: "A button that closes a dialog or sheet without doing anything."), role: .cancel) { dismiss() }
                     .keyboardShortcut(.defaultAction)
                     .accessibilityIdentifier("cancelCertificate")
             }

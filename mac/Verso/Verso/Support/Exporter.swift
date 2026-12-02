@@ -9,8 +9,8 @@ enum Exporter {
         panel.canChooseFiles = false
         panel.canChooseDirectories = true
         panel.canCreateDirectories = true
-        panel.prompt = String(localized: "Export Originals")
-        panel.message = String(localized: "Choose a folder for \(ids.count) original files.")
+        panel.prompt = tr("Export Originals", comment: "The button of the folder chooser that exports the chosen photos' original files to the folder chosen.")
+        panel.message = tr(one: "Choose a folder for {count} original file.", other: "Choose a folder for {count} original files.", count: ids.count, comment: "The line at the top of the folder chooser when exporting originals. {count} is how many files.")
         panel.directoryURL = FileManager.default.urls(for: .downloadsDirectory, in: .userDomainMask).first
         guard panel.runModal() == .OK, let folder = panel.url else { return }
 
@@ -30,11 +30,11 @@ enum Exporter {
                     failures += 1
                 }
             }
-            await SystemNotifier.completed(title: String(localized: "Export Finished"), body: String(localized: "\(saved.count) files exported; \(failures) failed."))
+            await SystemNotifier.completed(title: tr("Export Finished", comment: "The title of the system notification once exporting originals to a folder is done."), body: tr(one: "{count} file exported; {failed} failed.", other: "{count} files exported; {failed} failed.", count: saved.count, ["failed": failures.formatted()], comment: "The text of the system notification once exporting originals is done. {count} is how many files were saved, {failed} how many could not be."))
             if !saved.isEmpty { NSWorkspace.shared.activateFileViewerSelecting(saved) }
             if failures > 0 {
                 let alert = NSAlert()
-                alert.messageText = String(localized: "\(failures) items couldn't be exported.")
+                alert.messageText = tr(one: "{count} item couldn't be exported.", other: "{count} items couldn't be exported.", count: failures, comment: "The message shown after exporting originals when some could not be saved. {count} is how many.")
                 alert.runModal()
             }
         }

@@ -54,18 +54,18 @@ struct SidebarView: View {
             }
         }
         .onChange(of: editing) { _, value in if !value { finishRenaming() } }
-        .confirmationDialog("Delete this custom section?", isPresented: Binding(get: { removing != nil }, set: { if !$0 { removing = nil } }), titleVisibility: .visible) {
-            Button("Delete Section", role: .destructive) {
+        .confirmationDialog(tr("Delete this custom section?", comment: "The question before deleting a section the person made in the sidebar."), isPresented: Binding(get: { removing != nil }, set: { if !$0 { removing = nil } }), titleVisibility: .visible) {
+            Button(tr("Delete Section", comment: "The button that deletes a section the person made in the sidebar, in the question before."), role: .destructive) {
                 if let section = removing { update { $0.removeSection(id: section.id) } }
                 removing = nil
             }
         } message: {
-            Text("Items return to their default sections. Your photos and albums are not deleted.")
+            Text(tr("Items return to their default sections. Your photos and albums are not deleted.", comment: "Under Delete this custom section?, before deleting a sidebar section."))
         }
-        .confirmationDialog("Reset the sidebar?", isPresented: $confirmingReset, titleVisibility: .visible) {
-            Button("Reset Sidebar", role: .destructive) { storedLayout = "" }
+        .confirmationDialog(tr("Reset the sidebar?", comment: "The question before putting the sidebar back as it was at first."), isPresented: $confirmingReset, titleVisibility: .visible) {
+            Button(tr("Reset Sidebar", comment: "The button that puts the sidebar back as it was at first, in the question before."), role: .destructive) { storedLayout = "" }
         } message: {
-            Text("This restores the default sections and item order, shows hidden items, and removes custom sections. Your photos and albums are not affected.")
+            Text(tr("This restores the default sections and item order, shows hidden items, and removes custom sections. Your photos and albums are not affected.", comment: "Under Reset the sidebar?, before putting the sidebar back as it was at first."))
         }
     }
 
@@ -98,8 +98,8 @@ struct SidebarView: View {
             }
             .draggable(link.dragValue) { SidebarNavigationLabel(link: link) }
             // Drag is the main way to reorder; these keep it possible without a pointer.
-            .accessibilityAction(named: Text("Move Up")) { shift(link, by: -1, in: links, sectionID: section.id) }
-            .accessibilityAction(named: Text("Move Down")) { shift(link, by: 1, in: links, sectionID: section.id) }
+            .accessibilityAction(named: Text(tr("Move Up", comment: "An accessibility action on a sidebar item: moves it one place up."))) { shift(link, by: -1, in: links, sectionID: section.id) }
+            .accessibilityAction(named: Text(tr("Move Down", comment: "An accessibility action on a sidebar item: moves it one place down."))) { shift(link, by: 1, in: links, sectionID: section.id) }
         }
         .dropDestination(for: String.self) { items, index in drop(items, in: section.id, at: index, layout: layout) }
         if section.id == SidebarGroup.sharing.rawValue, session.sharing.partnersAvailable {
@@ -111,7 +111,7 @@ struct SidebarView: View {
                     Label(partner.name, systemImage: "person.2")
                         .tag(SidebarItem.partner(partner.id))
                         .contextMenu {
-                            Button("Hide from Sidebar") { update { $0.setDynamicItemHidden(true, key: key) } }
+                            Button(tr("Hide from Sidebar", comment: "A menu item that hides the item from the sidebar; Edit Sidebar shows it again.")) { update { $0.setDynamicItemHidden(true, key: key) } }
                         }
                 }
             }
@@ -127,7 +127,7 @@ struct SidebarView: View {
                         albumsFilter = section.id == SidebarGroup.sharedAlbums.rawValue ? .shared : .owned
                         selection = .albums
                     } label: {
-                        Label("Show All", systemImage: "ellipsis")
+                        Label(tr("Show All", comment: "A button or link that shows every item of a section that shows only a few."), systemImage: "ellipsis")
                     }
                     .buttonStyle(.plain)
                 }
@@ -145,14 +145,14 @@ struct SidebarView: View {
         }
         Divider()
         if section.isCustom {
-            Button("Rename Section") { editing = true; renaming = section.id }
-            Button("Delete Section…") { removing = section }
+            Button(tr("Rename Section", comment: "A menu item that renames a section the person made in the sidebar.")) { editing = true; renaming = section.id }
+            Button(tr("Delete Section…", comment: "A menu item that deletes a section the person made in the sidebar, after asking.")) { removing = section }
         }
         if !section.hidden {
-            Button("Hide Section") { update { $0.setSectionHidden(true, id: section.id) } }
+            Button(tr("Hide Section", comment: "A menu item that hides a section of the sidebar; Edit Sidebar shows it again.")) { update { $0.setSectionHidden(true, id: section.id) } }
         }
         if !editing {
-            Button("Edit Sidebar") { editing = true }
+            Button(tr("Edit Sidebar", comment: "A button or menu item that starts editing the sidebar: which items and sections show, and their order.")) { editing = true }
         }
     }
 
@@ -194,7 +194,7 @@ struct SidebarView: View {
 
     private func addSection(scroll: ScrollViewProxy) {
         var updated = layout
-        guard let id = updated.addSection(named: String(localized: "New Section")) else { return }
+        guard let id = updated.addSection(named: tr("New Section", comment: "The name a new section of the sidebar gets until the person renames it; also the button that makes one.")) else { return }
         storedLayout = updated.stored
         editing = true
         renaming = id
@@ -220,17 +220,17 @@ struct SidebarView: View {
     /// Fixed counts, like the system's Recent items setting. A count saved by an earlier version stays listed.
     private func albumLimitPicker(in sectionID: String, layout: SidebarLayout) -> some View {
         let limit = layout.albumLimit(in: sectionID)
-        return Picker("Show", selection: Binding(get: { limit }, set: { value in update { $0.setAlbumLimit(value, in: sectionID) } })) {
-            Text("All Albums").tag(Int?.none)
+        return Picker(tr("Show", context: "count", comment: "In a sidebar section's menu: the label of the choice of how many albums the section shows. A verb."), selection: Binding(get: { limit }, set: { value in update { $0.setAlbumLimit(value, in: sectionID) } })) {
+            Text(tr("All Albums", comment: "In a sidebar section's menu: show every album in the section.")).tag(Int?.none)
             Divider()
             ForEach(Set([5, 10, 15, 20, 30, 50] + (limit.map { [$0] } ?? [])).sorted(), id: \.self) { count in
-                Text("\(count) Albums").tag(Int?.some(count))
+                Text(tr(one: "{count} Album", other: "{count} Albums", count: count, comment: "In a sidebar section's menu: show this many albums in the section.")).tag(Int?.some(count))
             }
         }
     }
 
     private func albumSortPicker(in sectionID: String, layout: SidebarLayout) -> some View {
-        Picker("Sort By", selection: Binding(get: { layout.albumSortBy(in: sectionID) },
+        Picker(tr("Sort By", comment: "The label of a menu that chooses the order of a list, here the albums in a sidebar section."), selection: Binding(get: { layout.albumSortBy(in: sectionID) },
                                              set: { value in update { $0.setAlbumSorting(value.rawValue, in: sectionID) } })) {
             ForEach(AlbumsSortBy.allCases) { Text($0.title).tag($0) }
         }

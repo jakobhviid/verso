@@ -648,7 +648,8 @@ def unmarked(prefixes=None):
                         continue
                     text = re.sub(r"\\\((?:[^()]|\([^()]*\))*\)", "", match.group(1))
                     # Words of its own, not only values put in; for a case or a return, a title or a sentence.
-                    if not re.search(r"[A-Za-z]", text):
+                    # An identifier (dev.hviid.Verso.agent, a queue's label) is no text.
+                    if not re.search(r"[A-Za-z]", text) or re.fullmatch(r"[\w-]+(?:\.[\w-]+)+", text):
                         continue
                     if expression in SWIFT_SHOWN[-3:] and not re.match(r"[A-Z][a-z]+(?:[ ,.…?!’]|$)", text):
                         continue

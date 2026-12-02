@@ -26,8 +26,8 @@ struct MacNotificationPreference: View {
     @AppStorage("completionNotifications") private var enabled = false
     @State private var permissionDenied = false
     var body: some View {
-        Section("Notifications") {
-            Toggle("Notify When Background Work Finishes", isOn: Binding(get: { enabled }, set: { value in
+        Section(tr("Notifications", comment: "In Settings, General: the heading of the box about the Mac's notifications from Verso.")) {
+            Toggle(tr("Notify When Background Work Finishes", comment: "A switch in Settings, General: send a system notification when a long task (an import, an export, a download) finishes."), isOn: Binding(get: { enabled }, set: { value in
                 if value {
                     Task {
                         enabled = await SystemNotifier.requestPermission()
@@ -36,7 +36,7 @@ struct MacNotificationPreference: View {
                 } else { enabled = false }
             }))
             if permissionDenied {
-                Text("Enable notifications for Verso in System Settings → Notifications.")
+                Text(tr("Enable notifications for Verso in System Settings → Notifications.", comment: "In Settings, General, when the Mac does not allow Verso's notifications. Use the names your language's macOS gives System Settings and Notifications."))
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
