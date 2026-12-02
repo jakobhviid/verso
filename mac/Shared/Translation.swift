@@ -69,7 +69,9 @@ public enum Translation {
     /// The languages Verso's texts are in, as the build put them: English and those nearly fully translated
     /// (`po/i18n.py languages`), by their codes, for a choice of language in Settings.
     public static var languages: [String] {
-        Bundle.main.localizations.filter { $0 != "Base" }.sorted()
+        Bundle.main.localizations.filter {
+            Bundle.main.path(forResource: table, ofType: "strings", inDirectory: nil, forLocalization: $0) != nil
+        }.sorted()
     }
 
     /// The language chosen for Verso alone, or nil for the system's: Apple's own per-app setting, which iOS's and
