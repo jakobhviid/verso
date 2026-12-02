@@ -25,7 +25,7 @@ struct SearchView: View {
                     controls: searchScopeControls, select: selectQuery, clearHistory: history.clear)
                 .pageToolbar("searchLanding")
             } else {
-                AssetGridContainer(source: .filteredSearch(query), title: Text("Search")) {
+                AssetGridContainer(source: .filteredSearch(query), title: Text("Search"), scrollingHeader: folderCards) {
                     searchControls
                 }
             }
@@ -162,11 +162,13 @@ struct SearchView: View {
                 Text("Showing up to the 500 most relevant smart search results, sorted by date.")
                     .font(.caption).foregroundStyle(.secondary).padding(.horizontal, 16).padding(.bottom, 8)
             }
-            if !query.text.isEmpty && !folders.isEmpty {
-                SearchFolderCards(folders: folders)
-                    .padding(.horizontal, 16).padding(.bottom, 12)
-            }
             Divider()
         }
+    }
+
+    /// The folders found, above the results and scrolling away with them, under the controls that stay.
+    private var folderCards: AnyView? {
+        guard !query.text.isEmpty && !folders.isEmpty else { return nil }
+        return AnyView(SearchFolderCards(folders: folders).padding(.horizontal, 16).padding(.top, 12).padding(.bottom, 8))
     }
 }

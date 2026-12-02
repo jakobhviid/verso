@@ -1042,7 +1042,8 @@ the iPad (the Apple TV has no Folders), from one tree and one rule for a card's 
     field, as Photos' does, a window of its own that never takes the keyboard (`SearchSuggestionsPanel`),
     so typing goes on in the field, whose arrows, Return and Escape move through the list; a folder chosen opens on
     Folders. The iPhone and the iPad add Folders to their suggestions as chips, as Places and Tags are. Above a search's
-    results the cards are a row that scrolls sideways, so the photos stay near the top.
+    results the cards are a row that scrolls sideways, so the photos stay near the top, and on the Apple devices it
+    scrolls away with the photos, as an album's header does, while the Mac's search controls stay above them.
 - **The order is by name, A to Z or Z to A.** The tree is made in the order chosen, so a card's first subfolders, whose
   photos it shows, are the first its page shows; changing it makes the tree again from the paths already read. Not
   chosen: by date, which would read every folder underneath before a page could be ordered. On the Mac a folder's page,

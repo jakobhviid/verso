@@ -19,16 +19,21 @@ struct AssetGridContainer<Header: View>: View {
     let header: Header
     /// The header scrolls away with the photos, as an album's or a person's title does, instead of staying above them.
     var headerScrolls = false
+    /// Under a header that stays, what scrolls away with the photos: a search's folders under its controls.
+    var scrollingHeader: AnyView?
 
-    init(source: GridSource, title: Text, headerScrolls: Bool = false, @ViewBuilder header: () -> Header) {
+    init(source: GridSource, title: Text, headerScrolls: Bool = false, scrollingHeader: AnyView? = nil,
+         @ViewBuilder header: () -> Header) {
         self.source = source
         self.title = title
         self.headerScrolls = headerScrolls
+        self.scrollingHeader = scrollingHeader
         self.header = header()
     }
 
     var body: some View {
-        AssetGridHost(model: session.gridModel(for: source), title: title, header: header, headerScrolls: headerScrolls)
+        AssetGridHost(model: session.gridModel(for: source), title: title, header: header, headerScrolls: headerScrolls,
+                      scrollingHeader: scrollingHeader)
             .id(source)
     }
 }
@@ -45,6 +50,7 @@ struct AssetGridHost<Header: View>: View {
     let title: Text
     let header: Header
     var headerScrolls = false
+    var scrollingHeader: AnyView?
 
     @Environment(\.gridPageControls) private var pageControls
     @AppStorage("showInspector") private var showInspector = false
@@ -135,7 +141,7 @@ struct AssetGridHost<Header: View>: View {
                     AssetGridView(model: model, onDelete: requestDelete, onTags: { ids, removing in
                         guard model.canMutate(ids) else { return }
                         tagRequest = ExploreTagRequest(ids: ids, removing: removing)
-                    }, onRemove: requestRemoval, scrollHeader: headerScrolls ? AnyView(header) : nil, cellFrames: cellFrames)
+                    }, onRemove: requestRemoval, scrollHeader: headerScrolls ? AnyView(header) : scrollingHeader, cellFrames: cellFrames)
                 }
             }
             // Switching between Years, Months and All Photos replaces the view with a transition, as in Photos.
