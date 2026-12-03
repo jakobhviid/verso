@@ -1,0 +1,7 @@
+#!/bin/zsh -l
+# A run of mac/apple.sh in a Terminal window of the maintainer's session, where signing reaches the login keychain:
+# ci/mac.sh run makes it from mac/apple.command.in as mac/build/runs/@RUN@/run.command and opens it. Its output also
+# goes to run.log beside it, ending in `exit N`, which ci/mac.sh waits for over SSH. The window stays open afterwards.
+cd "${0:A:h}/../../../.."
+mac/apple.sh @RUN@ @ARGUMENTS@ 2>&1 | tee mac/build/runs/@RUN@/run.log
+echo "exit ${pipestatus[1]}" | tee -a mac/build/runs/@RUN@/run.log

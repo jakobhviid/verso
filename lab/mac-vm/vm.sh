@@ -10,6 +10,11 @@
 #   lab/mac-vm/vm.sh start [APP] [-- ARGS...]     open it in the session (default Verso; a name or a path)
 #   lab/mac-vm/vm.sh quit [APP]                   quit it, by signal
 #   lab/mac-vm/vm.sh reset                        quit every Verso app, delete them and all they keep, the account too
+#   lab/mac-vm/vm.sh smoke DMG                    a release's disk image checked: reset, Gatekeeper's verdict on it as
+#                                                 downloaded, installed, Gatekeeper's verdict on the app, started, signed
+#                                                 in to Immich's demo (its Try the Demo button), the welcome gone through,
+#                                                 Settings opened through Verso's MCP server; a line a step, and one
+#                                                 screenshot's path
 #   lab/mac-vm/vm.sh shot [NAME]                  a screenshot into $VM_SHOTS (default ~/.cache/verso-vmshot); prints its path
 #   lab/mac-vm/vm.sh window [APP] [NAME]          the same, of the app's front window alone
 #   lab/mac-vm/vm.sh ui [APP]                     the app's accessibility tree: role "label" @x,y
@@ -137,6 +142,94 @@ case $command in
       # there, so its whole file goes, and secd starts again with an empty one.
       rm -f ~/Library/Keychains/*-*-*-*-*/keychain-2.db*(N); killall secd 2>/dev/null
       killall fileproviderd 2>/dev/null; echo reset' ;;
+  smoke)
+    dmg=${1:?smoke DMG, a disk image of a release}
+    [ -f "$dmg" ] || { echo "no $dmg" >&2; exit 1; }
+    started=$SECONDS
+    # say ok|failed WHAT [DETAIL]: a step's line; a failed step ends the smoke test with a screenshot.
+    say() {
+      printf '  %-7s %s\n' "$1" "$2"
+      [ -z "${3:-}" ] || printf '%s\n' "$3" | sed 's/^/          > /'
+      if [ "$1" = failed ]; then
+        echo "  screenshot: $("$0" shot smoke-failed 2>/dev/null || echo none)"
+        echo "The smoke test failed after $((SECONDS - started)) s"
+        exit 1
+      fi
+    }
+    # until_state PATTERN SECONDS: Verso's MCP server's get_state, until it matches PATTERN; each call given 20 s, as
+    # one made while the app is still starting can wait for ever.
+    until_state() {
+      local deadline=$((SECONDS + $2)) state
+      while :; do
+        state=$(remote "pkill -f 'Verso.app/Contents/MacOS/Verso --mcp'
+          $(limited 20 "python3 -I /tmp/verso-mcp.py /Applications/Verso.app get_state")" 2>/dev/null || true)
+        grep -Eq "$1" <<<"$state" && return 0
+        [ "$SECONDS" -lt "$deadline" ] || return 1
+        sleep 3
+      done
+    }
+    echo "Smoke test of $(basename "$dmg") on the test VM:"
+    "$0" reset >/dev/null || say failed "reset"
+    # A question about an app from the internet that an earlier run left open goes too.
+    remote 'killall -9 CoreServicesUIAgent 2>/dev/null; true'
+    scp -q "${ssh_options[@]}" "$here/mcp.py" "$MAC_VM_HOST:/tmp/verso-mcp.py"
+    scp -q "${ssh_options[@]}" "$dmg" "$MAC_VM_HOST:/tmp/verso-smoke.dmg"
+    # Marked as a browser marks a download, so Gatekeeper judges it as a person's copy.
+    verdict=$(remote 'xattr -w com.apple.quarantine "0081;$(printf %x $(date +%s));Safari;" /tmp/verso-smoke.dmg
+      spctl --assess --type open --context context:primary-signature -vv /tmp/verso-smoke.dmg 2>&1' || true)
+    if grep -q 'accepted' <<<"$verdict" && grep -q 'source=Notarized Developer ID' <<<"$verdict"; then
+      say ok "Gatekeeper takes the disk image: notarized Developer ID"
+    else
+      say failed "Gatekeeper on the disk image" "$verdict"
+    fi
+    installed=$(install_bundle /tmp/verso-smoke.dmg | tail -n 1)
+    [ "$installed" = /Applications/Verso.app ] || say failed "installed" "$installed"
+    say ok "installed in /Applications/Verso.app, $(remote "defaults read /Applications/Verso.app/Contents/Info CFBundleShortVersionString") ($(remote "defaults read /Applications/Verso.app/Contents/Info CFBundleVersion"))"
+    verdict=$(remote 'spctl --assess --type execute -vv /Applications/Verso.app 2>&1' || true)
+    if grep -q 'accepted' <<<"$verdict" && grep -q 'source=Notarized Developer ID' <<<"$verdict"; then
+      say ok "Gatekeeper takes the app: notarized Developer ID"
+    else
+      say failed "Gatekeeper on the app" "$verdict"
+    fi
+    # The first start's question about an app from the internet answered, as a person does with Open; a quarantined
+    # app would start translocated, behind that question.
+    remote 'xattr -dr com.apple.quarantine /Applications/Verso.app'
+    # Its MCP server on for this run alone (Settings, AI), which tells what it shows and opens Settings.
+    remote "open -n /Applications/Verso.app --args -ai.mcp YES"
+    sleep 5
+    until_state '"kind" : "main"' 90 || say failed "started: no window in 90 s"
+    say ok "started"
+    # Try the Demo carries no label for accessibility: it is the button after the text that offers the demo.
+    button=$("$0" ui Verso 2>/dev/null | awk '/public demo/ { after = 1; next } after && /Button/ { print; exit }' |
+      sed -n 's/.*@\([0-9]*\),\([0-9]*\)$/\1 \2/p')
+    [ -n "$button" ] || say failed "signed in: no Try the Demo button in the sign-in window"
+    # shellcheck disable=SC2086 # x and y
+    "$0" click $button
+    until_state '"signedIn" : true' 90 || say failed "signed in to Immich's demo: not after 90 s"
+    say ok "signed in to Immich's demo"
+    # The welcome, a window of its own: its first page's first look chosen, then Continue (the default button) until
+    # it is gone.
+    if until_state '"kind" : "other"' 20; then
+      read -r x y width height < <(remote "osascript -l JavaScript -e 'ObjC.import(\"CoreGraphics\");
+        var all = ObjC.deepUnwrap(ObjC.castRefToObject(\$.CGWindowListCopyWindowInfo(1 | 16, 0)))
+          .filter(w => w.kCGWindowOwnerName === \"Verso\" && w.kCGWindowLayer === 0)
+          .sort((a, b) => a.kCGWindowBounds.Width - b.kCGWindowBounds.Width);
+        var b = all[0].kCGWindowBounds; [b.X, b.Y, b.Width, b.Height].join(\" \")'")
+      input "c:$((x + width * 285 / 1000)),$((y + height * 42 / 100))"
+      for _ in 1 2 3 4 5 6; do
+        input "kp:return"
+        until_state '"kind" : "other"' 0 || break
+      done
+      until_state '"kind" : "other"' 0 && say failed "the welcome: still open after six presses of Continue"
+      say ok "the welcome gone through"
+    else
+      say ok "no welcome showed"
+    fi
+    "$0" mcp open_settings '{"page":"general"}' >/dev/null 2>&1 || true
+    until_state '"kind" : "settings"' 20 || say failed "Settings: not open after 20 s"
+    say ok "Settings open"
+    echo "  screenshot: $("$0" shot smoke)"
+    echo "The smoke test passed in $((SECONDS - started)) s" ;;
   shot)
     remote 'screencapture -x /tmp/verso-shot.png'
     picture /tmp/verso-shot.png "${1:-}" ;;

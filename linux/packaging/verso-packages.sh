@@ -14,6 +14,11 @@
 # (the registry and the checkouts in CARGO_HOME, else ~/.cargo, without its configuration), fetched into it where
 # missing; the build output stays in target/package-rpm and target/package-deb. In the container the script runs
 # itself again: verso-packages.sh --inside FORMAT OUT_DIR.
+#
+#   linux/packaging/verso-packages.sh --layout FORMAT ROOT    lay the package's files out under ROOT and build nothing,
+#                                                             the programs and the Files extension empty stand-ins
+#                                                             (ci/release.sh layout, the packaging check, in the
+#                                                             toolbox)
 set -euo pipefail
 umask 022
 
@@ -106,33 +111,24 @@ build_packages() {
     touch /etc/verso-builder
 }
 
-inside() {
-    local format=$1 out=$2 version=${VERSO_VERSION:?} work target root extensions licenses
-    [ -e /etc/verso-builder ] || build_packages "$format"
-    export VERSO_VERSION
-    target=/target/package-$format
-    if [ -d /binaries ]; then
-        # The programs a release built once for Fedora's files (VERSO_BINARIES; ARCHITECTURE.md, "One build for
-        # Fedora's files"), which tell they are the packages' Verso by the channel file below.
-        mkdir -p "$target/release"
-        cp /binaries/verso /binaries/verso-service "$target/release/"
-    else
-        CARGO_TARGET_DIR=$target cargo build --release --locked -p verso -p verso-service
+# The package's files under ROOT, in their places under /usr: the programs from TARGET/release, or with MODE `layout`
+# empty stand-ins for them and the Files extension, nothing stripped or checked for its libraries.
+lay_out() {
+    local format=$1 root=$2 target=$3 mode=$4 programs=$3/release extensions licenses
+    if [ "$mode" = layout ]; then
+        programs=$(mktemp -d)
+        touch "$programs/verso" "$programs/verso-service"
     fi
-
-    work=$(mktemp -d)
-    # Where dpkg-shlibdeps looks for a package's files.
-    root=$work/debian/verso
     # The launcher in front of the window (it says why on a system whose libraries are too old, as the tarball's does),
     # and the window in /usr/libexec, under its own name, so its process is named `verso`.
     install -D -m 0755 linux/packaging/verso-launcher.sh "$root/usr/bin/verso"
-    install -D -m 0755 "$target/release/verso" "$root/usr/libexec/verso"
-    install -D -m 0755 "$target/release/verso-service" "$root/usr/bin/verso-service"
+    install -D -m 0755 "$programs/verso" "$root/usr/libexec/verso"
+    install -D -m 0755 "$programs/verso-service" "$root/usr/bin/verso-service"
     # The release's packages, which look for a newer release: the programs read it beside them (verso_linux::installed;
     # ARCHITECTURE.md, "Updates on Linux"). A repository's packages leave it out.
     mkdir -p "$root/usr/share/verso"
     printf 'package\n' > "$root/usr/share/verso/channel"
-    strip "$root/usr/libexec/verso" "$root/usr/bin/verso-service"
+    [ "$mode" = layout ] || strip "$root/usr/libexec/verso" "$root/usr/bin/verso-service"
     # The user service, which runs the installed service, and the desktop entry, which runs the launcher.
     mkdir -p "$root/usr/lib/systemd/user" "$root/usr/share/applications"
     sed 's|@BINDIR@|/usr/bin|' linux/packaging/systemd/verso.service.in > "$root/usr/lib/systemd/user/verso.service"
@@ -149,13 +145,17 @@ inside() {
     # Verso's menu in Files, in C, built against this distribution's Nautilus, in its folder of extensions.
     extensions=$root$(pkg-config --variable=extensiondir libnautilus-extension-4)
     mkdir -p "$extensions"
-    linux/files-extension/build.sh "$extensions/libverso-nautilus.so"
-    strip --strip-unneeded "$extensions/libverso-nautilus.so"
-    for program in "$root/usr/libexec/verso" "$root/usr/bin/verso-service" "$extensions/libverso-nautilus.so"; do
-        if ldd "$program" | grep 'not found'; then
-            die "$program does not find every library"
-        fi
-    done
+    if [ "$mode" = layout ]; then
+        touch "$extensions/libverso-nautilus.so"
+    else
+        linux/files-extension/build.sh "$extensions/libverso-nautilus.so"
+        strip --strip-unneeded "$extensions/libverso-nautilus.so"
+        for program in "$root/usr/libexec/verso" "$root/usr/bin/verso-service" "$extensions/libverso-nautilus.so"; do
+            if ldd "$program" | grep 'not found'; then
+                die "$program does not find every library"
+            fi
+        done
+    fi
     # A library is executable in Fedora's packages, and not in Debian's.
     [ "$format" = rpm ] || chmod 0644 "$extensions/libverso-nautilus.so"
     # The license, and every crate the two programs link with its license (CREDITS.md), where each format keeps them.
@@ -168,6 +168,28 @@ inside() {
     fi
     CARGO_TARGET_DIR=$target python3 linux/packaging/third-party-licenses.py "$licenses/THIRD-PARTY-LICENSES.md" verso verso-service
     chmod 0644 "$licenses/THIRD-PARTY-LICENSES.md"
+    [ "$mode" != layout ] || rm -rf "$programs"
+}
+
+inside() {
+    local format=$1 out=$2 version=${VERSO_VERSION:?} work target root extensions
+    [ -e /etc/verso-builder ] || build_packages "$format"
+    export VERSO_VERSION
+    target=/target/package-$format
+    if [ -d /binaries ]; then
+        # The programs a release built once for Fedora's files (VERSO_BINARIES; ARCHITECTURE.md, "One build for
+        # Fedora's files"), which tell they are the packages' Verso by the channel file below.
+        mkdir -p "$target/release"
+        cp /binaries/verso /binaries/verso-service "$target/release/"
+    else
+        CARGO_TARGET_DIR=$target cargo build --release --locked -p verso -p verso-service
+    fi
+
+    work=$(mktemp -d)
+    # Where dpkg-shlibdeps looks for a package's files.
+    root=$work/debian/verso
+    lay_out "$format" "$root" "$target" build
+    extensions=$root$(pkg-config --variable=extensiondir libnautilus-extension-4)
     find "$root" -exec touch -h -d "@$SOURCE_DATE_EPOCH" {} +
 
     # A pre-release's version sorts before its release's with a tilde, in rpm and dpkg alike (1.0.0~beta.1).
@@ -221,6 +243,9 @@ inside() {
 if [ "${1:-}" = --inside ]; then
     shift
     inside "$@"
+elif [ "${1:-}" = --layout ]; then
+    lay_out "${2:?usage: verso-packages.sh --layout FORMAT ROOT}" "${3:?usage: verso-packages.sh --layout FORMAT ROOT}" \
+        "${VERSO_TARGET_ROOT:-$PWD/target}/package-$2" layout
 elif [ "${1:-}" = --builder ]; then
     build_packages "${2:?}"
 else

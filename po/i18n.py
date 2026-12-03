@@ -13,6 +13,9 @@ every platform: one `<language>.po` per language, made from `verso.pot`, which t
                                   DIRECTORY/verso-languages, the languages offered
     po/i18n.py apple DIRECTORY    write the Apple targets' tables into DIRECTORY (`apple_tables` says which)
     po/i18n.py desktop IN OUT     write the desktop entry IN with its Comment and Keywords in every language, as OUT
+    po/i18n.py touched BASE       the sources, one a line, of every text whose English or translation changed since
+                                  the git revision BASE: which platforms a change of the catalogs reaches
+                                  (ci/release.sh internal)
 
 The text in English is the key (gettext's msgid) on every platform, with a context where one English text has two
 meanings, and `{name}` marks a value filled in at run time. Every text carries a comment in English for whoever
@@ -833,10 +836,64 @@ def command_desktop(source, target):
     return 0
 
 
+def catalog_entries(text):
+    """A catalog's entries by key, each its places in the sources (paths without line numbers), its plural and its
+    translated forms."""
+    entries, current, places, pending, field = {}, {}, [], [], None
+
+    def flush():
+        if current.get("msgid"):
+            forms = tuple(current[name] for name in sorted(name for name in current if name.startswith("msgstr")))
+            entries[entry_key(current.get("msgctxt"), current["msgid"])] = (places, current.get("msgid_plural"), forms)
+
+    for line in text.splitlines():
+        line = line.strip()
+        if line.startswith("#:"):
+            pending += [re.sub(r":\d+$", "", place) for place in line[2:].split()]
+            continue
+        keyword = re.match(r"(msgctxt|msgid_plural|msgid|msgstr(?:\[\d+\])?) ", line)
+        if keyword:
+            name = keyword.group(1)
+            # An entry starts at its context, or at its text when it has none.
+            if name == "msgctxt" or name == "msgid" and not ("msgctxt" in current and "msgid" not in current):
+                flush()
+                current, places, pending = {}, pending, []
+            field = name
+            current[field] = unescape_po(line[keyword.end():])
+        elif line.startswith('"') and field:
+            current[field] += unescape_po(line)
+        elif not line or line.startswith("#"):
+            field = None
+    flush()
+    return entries
+
+
+def command_touched(base):
+    import subprocess
+    sources = set()
+    template = {}
+    for path in [PO / "verso.pot"] + sorted(PO.glob("*.po")):
+        relative = path.relative_to(ROOT).as_posix()
+        old = subprocess.run(["git", "-C", str(ROOT), "show", f"{base}:{relative}"], capture_output=True,
+                             text=True).stdout
+        before = catalog_entries(old)
+        after = catalog_entries(path.read_text(encoding="utf-8")) if path.exists() else {}
+        if path.suffix == ".pot":
+            template = {**before, **after}
+        for key in before.keys() | after.keys():
+            if before.get(key, ([], None, None))[1:] != after.get(key, ([], None, None))[1:]:
+                for entry in (before.get(key), after.get(key), template.get(key)):
+                    if entry:
+                        sources.update(entry[0])
+    for source in sorted(sources):
+        print(source)
+    return 0
+
+
 def main(arguments):
     commands = {"extract": (command_extract, 0), "check": (command_check, 0), "unmarked": (command_unmarked, 0),
                 "languages": (command_languages, 0), "mo": (command_mo, 1), "apple": (command_apple, 1),
-                "desktop": (command_desktop, 2)}
+                "desktop": (command_desktop, 2), "touched": (command_touched, 1)}
     variadic = {"unmarked"}
     if not arguments or arguments[0] not in commands or \
             arguments[0] not in variadic and len(arguments) - 1 != commands[arguments[0]][1]:

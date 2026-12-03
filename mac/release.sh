@@ -6,6 +6,9 @@
 #
 #   mac/release.sh [--unsigned | --not-notarized]
 #
+# The bridge is built for the Mac first, unless VERSO_BRIDGE_BUILT says it is built already (mac/apple.sh builds it once
+# for the disk image and the iPhone's and the Apple TV's uploads).
+#
 # The version is the release line's (ci/version.sh, which build-rust.sh hands to Xcode), the same as the Linux
 # packages'. --unsigned builds the same disk image without signing or notarizing it, as CI does on every branch.
 # --not-notarized signs it but skips the notary service, to check the signing on the Mac that built it.
@@ -79,7 +82,7 @@ notarize() {
   fi
 }
 
-./build-rust.sh release
+[ -n "${VERSO_BRIDGE_BUILT:-}" ] || ./build-rust.sh release
 (cd Verso && xcodegen --quiet)
 # The app's offline checks first, as a release is checked on the machines it is built on (ci/release.sh check has
 # Linux's side): about a minute.

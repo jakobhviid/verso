@@ -8,10 +8,13 @@ Store Connect. Python's standard library and openssl only, so it runs on the Mac
     ios/appstore.py check                                         the texts' lengths and the screenshots, offline
     ios/appstore.py medium                                        the medium iPhone's pictures, from the large one's
     ios/appstore.py push [--version X.Y.Z] [--platform ios|tvos|all] [--no-screenshots]
-    ios/appstore.py beta [--platform ios|tvos|all] [--external]
+    ios/appstore.py beta [--platform ios|tvos|all] [--external] [--build NUMBER] [--what-to-test FILE]
                                                               the beta channel: each newest build's What to Test, for
                                                               the internal testers; with --external, also in
-                                                              TestFlight's external groups, and to its beta review
+                                                              TestFlight's external groups, and to its beta review.
+                                                              --build waits for that build (an upload takes App Store
+                                                              Connect some minutes to list), --what-to-test takes the
+                                                              text from FILE rather than what_to_test.txt
     ios/appstore.py submit [--version X.Y.Z] [--platform ...] the stable channel: the version's newest build, the one
                                                               TestFlight tested, attached and sent to App Review
 
@@ -405,7 +408,23 @@ def newest_build(connect, app, api, version=None):
     return builds[0] if builds else None
 
 
-def beta(platforms, external):
+def awaited_build(connect, app, api, number, processed, minutes=45):
+    """A platform's build `number`, once App Store Connect lists it (and, where `processed`, has processed it); None
+    after `minutes`."""
+    deadline = time.time() + minutes * 60
+    while True:
+        builds = connect.get("/v1/builds", **{"filter[app]": app, "filter[preReleaseVersion.platform]": api,
+                                              "filter[version]": number, "limit": 1})["data"]
+        state = builds[0]["attributes"].get("processingState") if builds else None
+        if builds and (not processed or state in ("VALID", "INVALID", "FAILED")):
+            return builds[0]
+        if time.time() > deadline:
+            return None
+        print(f"{api}: waiting for build {number} ({state or 'not listed yet'})", flush=True)
+        time.sleep(60)
+
+
+def beta(platforms, external, number=None, what_to_test=None):
     """The beta channel (AGENTS.md, "Versioning"): each platform's newest build with its What to Test, which the
     internal testers have as soon as Apple has processed it. With `external`, which the maintainer chooses, usually at
     the end of a day's work, as a build in beta review holds the next of its version back until Apple is done: also in
@@ -418,15 +437,22 @@ def beta(platforms, external):
     ok = True
     for platform in platforms:
         api = PLATFORMS[platform]["api"]
-        build = newest_build(connect, app, api)
+        if number:
+            build = awaited_build(connect, app, api, number, external)
+            if build is None:
+                print(f"{api}: build {number} is not in App Store Connect after 45 minutes")
+                ok = False
+                continue
+        else:
+            build = newest_build(connect, app, api)
         if build is None:
             print(f"{api}: no build")
             continue
-        number = build["attributes"].get("version")
-        print(f"{api} build {number} ({build['attributes'].get('processingState')}):")
+        notes = Path(what_to_test).read_text().strip() if what_to_test else text("what_to_test", platform)
+        print(f"{api} build {build['attributes'].get('version')} ({build['attributes'].get('processingState')}):")
         ok &= step("What to Test", lambda: localized(
             connect, f"/v1/builds/{build['id']}/betaBuildLocalizations", "betaBuildLocalizations", "builds",
-            build["id"], {"whatsNew": text("what_to_test", platform)}))
+            build["id"], {"whatsNew": notes[:4000]}))
         if not external:
             print("  for the internal testers; the external groups wait for --external")
             continue
@@ -531,6 +557,8 @@ def main():
         channel.add_argument("--platform", choices=["ios", "tvos", "all"], default="all")
         if name == "beta":
             channel.add_argument("--external", action="store_true")
+            channel.add_argument("--build", help="the build number to wait for, an upload's")
+            channel.add_argument("--what-to-test", help="a file with the builds' What to Test")
         if name == "submit":
             channel.add_argument("--version")
     pushing = commands.add_parser("push")
@@ -547,7 +575,7 @@ def main():
         return
     if arguments.command == "beta":
         chosen = list(PLATFORMS) if arguments.platform == "all" else [arguments.platform]
-        sys.exit(0 if beta(chosen, arguments.external) else 1)
+        sys.exit(0 if beta(chosen, arguments.external, arguments.build, arguments.what_to_test) else 1)
     if arguments.command == "submit":
         chosen = list(PLATFORMS) if arguments.platform == "all" else [arguments.platform]
         version = arguments.version or subprocess.run([str(ROOT / "ci/version.sh")], capture_output=True, text=True,

@@ -1,16 +1,44 @@
 #!/usr/bin/env bash
-# Releases cut by a tag (AGENTS.md, "Versioning"; ARCHITECTURE.md, "Verso's releases"). The maintainer starts each
-# step; the release workflow (.github/workflows/release.yml), started by hand, is the backup that runs `build` the same
-# way on GitHub.
+# Verso's releases (AGENTS.md, "Versioning"; ARCHITECTURE.md, "Verso's releases"): the three stages, each one command
+# that ends in a line a step, ok or failed, with its log's path and a failed step's error lines; and the steps they are
+# made of, which also run alone. The release workflow (.github/workflows/release.yml), started by hand, is the backup
+# that runs `build`, the Mac's disk image and the uploads on GitHub's runners.
 #
+#   ci/release.sh internal [--ios] [--tvos] [--mac] [--linux] [--all] [--vm]
+#                                  internal testing, no tag: each platform a change reaches since that platform's last
+#                                  internal build (target/release-state), or those named. Checks what they need (the
+#                                  translations; clippy and the tests where Rust changed; check.py for the Mac), then
+#                                  at once: the iPhone's and the iPad's build and the Apple TV's, uploaded for
+#                                  TestFlight's internal group with What to Test drafted from the commit subjects since
+#                                  their last; Verso Dev built and installed on the Mac; Linux's tarball, and with --vm
+#                                  installed in the GNOME lab VM
+#   ci/release.sh beta [--no-publish]
+#                                  external testing: check, layout, push develop, tag the next beta, then at once
+#                                  Linux's files (build) and on the Mac the disk image and the iPhone's and the Apple
+#                                  TV's uploads (none where the last internal build's has the same program), then the
+#                                  packaging matrix and the disk image's smoke test on the test VM, then publish: the
+#                                  pre-release, the beta cask, the feeds, the page, and TestFlight's external groups.
+#                                  --no-publish stops before publishing
+#   ci/release.sh stable [--no-publish]
+#                                  the release: the last published beta's commit (or develop's head, where only what
+#                                  does not ship changed since it), checked, laid out, made main's, tagged, built with
+#                                  the Mac's disk image, the matrix and the smoke test, published to every channel,
+#                                  and the App Store versions filled in and sent to review with their TestFlight builds
+#
+# The steps:
 #   ci/release.sh                  the version the next release would take (ci/version.sh) and its notes
 #   ci/release.sh check [REF]      check REF (HEAD when not given) from a clean worktree of it, as a release needs:
 #                                  clippy, the tests and the translations in the toolbox; the portable crates for
 #                                  macOS in a container with rustup; Immich's contract tests against a lab server of
 #                                  each supported version on Erebus (the lab-immich-server skill). A commit that
 #                                  passes is noted in target/release-checks, which `tag` asks for
-#   ci/release.sh tag [VERSION]    tag HEAD, clean, checked and on origin/main (a beta's on origin/develop), as vVERSION
-#                                  (the suggested one when not given), signed, and push the tag
+#   ci/release.sh layout           the packaging check: the tarball's, the rpm's and the deb's files laid out in the
+#                                  toolbox, building nothing, against the rpm's %files and each other
+#                                  (linux/packaging/layout-check.py), in seconds
+#   ci/release.sh tag [VERSION [COMMIT]]
+#                                  tag HEAD (or COMMIT), clean, checked and on origin/main (a beta's on
+#                                  origin/develop), as vVERSION (for HEAD the suggested one when not given), signed,
+#                                  and push the tag
 #   ci/release.sh build TAG        build Linux's files from the tag, in a worktree of its own (the tarball, the AppImage,
 #                                  the rpm and the deb, the Flatpak's source and the Flatpak, with flatpak-builder or
 #                                  in a container of its own), into target/dist/TAG, and make a draft release of them
@@ -20,12 +48,15 @@
 #                                  and attached to the draft, whose title and notes then name macOS
 #   ci/release.sh publish TAG      publish the draft, then bump the tap's `verso` cask (not for a pre-release)
 #
-# Temporary files go into target/release-tmp unless TMPDIR says otherwise, and `check` and `build` first make sure there
-# is room (10 and 20 GB there and in target/) and that /tmp takes a small file, before they start.
+# The Mac is reached with ci/mac.sh (MAC_HOST, from ci/.env.local). The three stages' logs go into
+# target/release-logs/STAGE-WHEN/, a file a step. Temporary files go into target/release-tmp unless TMPDIR says
+# otherwise, and `check` and `build` first make sure there is room (10 and 20 GB there and in target/) and that /tmp
+# takes a small file, before they start.
 #
 # --dry-run, anywhere on the line, changes nothing outside this checkout: every tag, push, release and cask change is
-# printed in place of being made. `build` still builds, and where the tag is not there yet it builds HEAD as tagging it
-# would number it, so a release can be rehearsed whole.
+# printed in place of being made. `internal`, `beta` and `stable` print each step's command and run none; `build` still
+# builds, and where the tag is not there yet it builds HEAD as tagging it would number it, so a release can be
+# rehearsed whole.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 root=$PWD
@@ -53,7 +84,10 @@ checked_dir=$root/target/release-checks
 unshipped='^(AGENTS\.md|CLAUDE\.md|DESIGN\.md|CREDITS\.md|SECURITY\.md|\.claude/|\.github/|ci/|lab/|site/|docs/screenshots/|ios/AppStore/|ios/tools/|ios/VersoUITests/|ios/TVUITests/|mac/Verso/Tests/|mac/Verso/check\.py)'
 
 usage() {
-  echo "usage: ci/release.sh [check [REF] | tag [VERSION] | build TAG | mac TAG DMG BUILD | publish TAG] [--dry-run]" >&2
+  echo "usage: ci/release.sh [internal [--ios] [--tvos] [--mac] [--linux] [--all] [--vm] | beta [--no-publish] |" \
+    "stable [--no-publish] | check [REF] | layout | tag [VERSION [COMMIT]] | build TAG | mac TAG DMG BUILD |" \
+    "publish TAG]" \
+    "[--dry-run]" >&2
   exit 2
 }
 
@@ -63,6 +97,7 @@ for argument in "$@"; do
   case "$argument" in
     --dry-run) dry_run=yes ;;
     -h | --help) sed -n '2,/^set /{/^set /d;s/^# \{0,1\}//;p}' "$0"; exit 0 ;;
+    --ios | --tvos | --mac | --linux | --all | --vm | --no-publish) arguments+=("$argument") ;;
     -*) usage ;;
     *) arguments+=("$argument") ;;
   esac
@@ -151,12 +186,12 @@ previous_tag() {
 # A release ships its last published beta's program (AGENTS.md, "Versioning"): since that beta, only what does not ship
 # (`unshipped`) may have changed. A fix that cannot wait, from main, has no beta of its version and is not held to one.
 ships_its_beta() {
-  local version=$1 beta candidate changed
+  local version=$1 commit=${2:-HEAD} beta candidate changed
   for candidate in $(git tag --list "v$version-*" --sort=-v:refname); do
     published "$candidate" && { beta=$candidate; break; }
   done
   [ -n "${beta:-}" ] || { echo "No published beta of $version: a release straight from main"; return; }
-  changed=$(git diff --name-only "$beta" HEAD | grep -v -E "$unshipped" || true)
+  changed=$(git diff --name-only "$beta" "$commit" | grep -v -E "$unshipped" || true)
   [ -z "$changed" ] || refuse "what ships has changed since $beta, which needs another beta first: $(echo $changed)"
   echo "Ships $beta's program: since it, only what does not ship has changed"
 }
@@ -380,33 +415,36 @@ check() {
 }
 
 tag_head() {
-  [ $# -le 1 ] || usage
+  [ $# -le 2 ] || usage
   local suggested version tag last released branch head
   [ -z "$(git status --porcelain)" ] || refuse "the checkout has changes; a release is tagged on a clean HEAD"
-  suggested=$(ci/version.sh)
+  head=$(git rev-parse --verify --quiet "${2:-HEAD}^{commit}") || die "no commit ${2:-HEAD} here"
+  # ci/version.sh numbers HEAD; another commit is tagged with the version given.
+  suggested=""
+  [ "$head" != "$(git rev-parse HEAD)" ] || suggested=$(ci/version.sh)
   version=${1:-$suggested}
+  [ -n "$version" ] || die "a commit other than HEAD is tagged with a VERSION: ci/release.sh tag VERSION COMMIT"
   tag=v${version#v}
   version=$(version_of "$tag")
   # A release is tagged on what main holds, a beta on what develop holds (AGENTS.md, "Branches").
   branch=main
   is_prerelease "$version" && branch=develop
   git fetch --quiet origin "$branch"
-  git merge-base --is-ancestor HEAD "origin/$branch" ||
-    refuse "HEAD ($(git rev-parse --short HEAD)) is not on origin/$branch; $tag is tagged on what $branch holds"
-  head=$(git rev-parse HEAD)
+  git merge-base --is-ancestor "$head" "origin/$branch" ||
+    refuse "$(git rev-parse --short "$head") is not on origin/$branch; $tag is tagged on what $branch holds"
   [ -f "$checked_dir/$head" ] ||
-    refuse "HEAD ($(git rev-parse --short HEAD)) has not passed the release's checks: ci/release.sh check"
+    refuse "$(git rev-parse --short "$head") has not passed the release's checks: ci/release.sh check"
   ! git rev-parse --quiet --verify "refs/tags/$tag" >/dev/null || refuse "$tag is there already"
   ! git ls-remote --exit-code --tags origin "refs/tags/$tag" >/dev/null || refuse "$tag is on origin already"
-  released=$(git tag --points-at HEAD --list 'v[0-9]*' | grep -v -- - || true)
-  [ -z "$released" ] || refuse "HEAD is released already, as $released"
-  is_prerelease "$version" || ships_its_beta "$version"
-  if last=$(git describe --tags --abbrev=0 --match 'v[0-9]*' HEAD 2>/dev/null); then
+  released=$(git tag --points-at "$head" --list 'v[0-9]*' | grep -v -- - || true)
+  [ -z "$released" ] || refuse "$(git rev-parse --short "$head") is released already, as $released"
+  is_prerelease "$version" || ships_its_beta "$version" "$head"
+  if last=$(git describe --tags --abbrev=0 --match 'v[0-9]*' "$head" 2>/dev/null); then
     above "$version" "${last#v}" || refuse "$version does not come after ${last#v}, the last release's"
   fi
-  echo "Tagging $(git log -1 --format='%h %s' HEAD) as $tag"
-  [ "$version" = "$suggested" ] || echo "(the suggestion was $suggested)"
-  change git tag --sign --message "Verso $version" "$tag" HEAD
+  echo "Tagging $(git log -1 --format='%h %s' "$head") as $tag"
+  [ -z "$suggested" ] || [ "$version" = "$suggested" ] || echo "(the suggestion was $suggested)"
+  change git tag --sign --message "Verso $version" "$tag" "$head"
   change git push origin "refs/tags/$tag"
   echo "Next: ci/release.sh build $tag (or, with this machine away, gh workflow run release.yml -f tag=$tag)"
 }
@@ -702,9 +740,467 @@ mac_release() {
   echo "The Mac's disk image is on $tag's draft, \"$title\"."
 }
 
+# The packaging check before a tag: the files the tarball and the packages lay out, with stand-ins for the programs, in
+# the toolbox (whose Nautilus is Fedora's, as the rpm's), against the rpm's %files and each other.
+layout() {
+  [ $# -eq 0 ] || usage
+  local folder=$TMPDIR/layout
+  rm -rf "$folder"
+  mkdir -p "$folder"
+  echo "Laying out the tarball's, the rpm's and the deb's files, building nothing, in $folder"
+  in_build_environment bash -c 'set -e
+    VERSO_LAYOUT_ONLY=1 linux/packaging/verso-tarball.sh "$1/tarball" > "$1/layout.log" 2>&1
+    linux/packaging/verso-packages.sh --layout rpm "$1/rpm" >> "$1/layout.log" 2>&1
+    linux/packaging/verso-packages.sh --layout deb "$1/deb" >> "$1/layout.log" 2>&1
+    python3 linux/packaging/layout-check.py linux/packaging/rpm/verso.spec \
+      "$(pkg-config --variable=extensiondir libnautilus-extension-4)" "$1/rpm" "$1/deb" "$1/tarball/verso"' _ "$folder" || {
+    [ ! -f "$folder/layout.log" ] || tail -n 15 "$folder/layout.log"
+    die "the packaging check failed"
+  }
+}
+
+# The stages' steps: each with a log of its own in step_logs, a line when it ends, and a line in the summary.
+step_logs=""
+steps_failed=no
+summary_lines=()
+background_steps=()
+
+minutes() { printf '%dm %02ds' $(($1 / 60)) $(($1 % 60)); }
+
+# The lines of a log that say why a step failed, quoted: the compilers', the tools', the scripts' own.
+why() {
+  [ -f "$1" ] || return 0
+  grep -E 'error(:|\[)|^error|[Ee]rror:|FAILED|failed|Traceback|fatal|refused|denied|^ci/[a-z]+\.sh: |^die |panicked' "$1" |
+    grep -v -E ' 0 failed|^  +(ok|skipped) ' | tail -n 8 | sed 's/^/            > /'
+}
+
+# record NAME STATUS SECONDS: a step's line, and for a failed one the lines that say why.
+record() {
+  local name=$1 status=$2 took=$3 log=$step_logs/$1.log line
+  if [ "$status" -eq 0 ]; then
+    line=$(printf '  ok       %-22s %8s  %s' "$name" "$(minutes "$took")" "$log")
+  else
+    steps_failed=yes
+    line=$(printf '  failed   %-22s %8s  %s' "$name" "$(minutes "$took")" "$log")
+  fi
+  echo "$line"
+  summary_lines+=("$line")
+  if [ "$status" -ne 0 ]; then
+    local reasons
+    reasons=$(why "$log")
+    [ -z "$reasons" ] || { echo "$reasons"; summary_lines+=("$reasons"); }
+  fi
+  # A run on the Mac: its own steps' lines, from mac/apple.sh's summary.
+  if [ -f "$log" ] && grep -q '^Summary of ' "$log"; then
+    local inner
+    inner=$(sed -n '/^Summary of /,$p' "$log" | grep -E '^  (ok|failed|skipped) ' | sed 's/^  /           on the Mac: /')
+    [ -z "$inner" ] || { echo "$inner"; summary_lines+=("$inner"); }
+  fi
+}
+
+# planned NAME COMMAND...: in a dry run, what a step would run.
+planned() {
+  local name=$1
+  shift
+  printf '  would run  %-22s' "$name"
+  printf ' %q' "$@"
+  printf '\n'
+}
+
+# step NAME COMMAND...: run it once every step before it passed. The command runs in a subshell of its own, started
+# in the background and waited for, so `set -e` holds in it (a function run as `f || ...` would lose it) and a `die`
+# ends the step, not the stage.
+step() {
+  local name=$1 start=$SECONDS status=0
+  if [ "$dry_run" = yes ]; then planned "$@"; return 0; fi
+  shift
+  if [ "$steps_failed" = yes ]; then
+    printf '  skipped  %s\n' "$name"
+    summary_lines+=("$(printf '  skipped  %s' "$name")")
+    return 0
+  fi
+  ("$@") > "$step_logs/$name.log" 2>&1 &
+  wait $! || status=$?
+  record "$name" "$status" $((SECONDS - start))
+}
+
+# start_step NAME COMMAND...: the same, in the background, beside the others started so; wait_steps waits for them.
+start_step() {
+  local name=$1
+  if [ "$dry_run" = yes ]; then planned "$@"; return 0; fi
+  shift
+  if [ "$steps_failed" = yes ]; then
+    printf '  skipped  %s\n' "$name"
+    summary_lines+=("$(printf '  skipped  %s' "$name")")
+    return 0
+  fi
+  (
+    start=$SECONDS
+    status=0
+    ("$@") > "$step_logs/$name.log" 2>&1 &
+    wait $! || status=$?
+    echo "$status $((SECONDS - start))" > "$step_logs/$name.status"
+  ) &
+  background_steps+=("$name")
+  echo "  started  $name"
+}
+
+wait_steps() {
+  wait
+  local name status took
+  for name in ${background_steps[@]+"${background_steps[@]}"}; do
+    status=1 took=0
+    [ ! -f "$step_logs/$name.status" ] || read -r status took < "$step_logs/$name.status"
+    record "$name" "$status" "$took"
+  done
+  background_steps=()
+}
+
+# summarize WHAT: the summary, every step's line; fails where a step did.
+summarize() {
+  echo
+  if [ "$dry_run" = yes ]; then
+    echo "Dry run of $1: nothing was run."
+    return 0
+  fi
+  echo "Summary of $1, $(minutes "$SECONDS"), its logs in $step_logs:"
+  printf '%s\n' "${summary_lines[@]}"
+  [ "$steps_failed" = no ]
+}
+
+begin_steps() {
+  step_logs=$root/target/release-logs/$1
+  mkdir -p "$step_logs"
+  SECONDS=0
+}
+
+# Each platform's last internal build: the commit it was made from, in target/release-state/internal-PLATFORM; where
+# none was made here, the last tag's.
+state_dir=$root/target/release-state
+platforms=(ios tvos mac linux)
+internal_base() {
+  if [ -f "$state_dir/internal-$1" ]; then
+    head -n 1 "$state_dir/internal-$1"
+  else
+    git describe --tags --abbrev=0 --match 'v[0-9]*' HEAD
+  fi
+}
+
+# Where a platform's changes are counted from, in words.
+since() {
+  if [ -f "$state_dir/internal-$1" ]; then
+    echo "its last internal build, $(git log -1 --format='%h, %cr' "$2")"
+  else
+    echo "$2, with no internal build recorded here"
+  fi
+}
+
+# The Apple targets' sources in ios/project.yml, a line each, "ios PATH" or "tvos PATH", PATH from the repository's
+# root; the test targets left out.
+apple_sources() {
+  awk '/^targets:/ { inside = 1 }
+    inside && /^  [A-Za-z0-9_]+:$/ { target = $1 }
+    inside && /^    platform:/ { platform = ($2 == "tvOS" ? "tvos" : "ios") }
+    inside && /^    [a-zA-Z]+:/ { section = $1 }
+    inside && section == "sources:" && target !~ /Tests:$/ && /^      - (path: )?[^ :]+$/ {
+      path = $0; sub(/^      - (path: )?/, "", path); print platform, path }' ios/project.yml |
+    while read -r platform path; do
+      case $path in ../*) path=${path#../} ;; *) path=ios/$path ;; esac
+      echo "$platform $path"
+    done
+}
+
+# The platforms whose Apple targets compile FILE; none where none does.
+apple_compiled() {
+  awk -v file="$1" 'file == $2 || index(file, $2 "/") == 1 { print $1 }' <<<"$apple_table" | sort -u
+}
+
+# The platforms a changed file reaches (AGENTS.md, "Versioning"): shared/ every one; linux/ Linux; mac/ the Mac, and
+# the iPhone and the Apple TV where their targets compile it; ios/ those of its targets, both where none compiles it
+# (the project, its settings); the catalogs, the platforms of the sources of each text that changed (po/i18n.py
+# touched); the docs, the lab, ci/ and the checks none.
+platforms_of() {
+  case $1 in
+    shared/* | Cargo.toml | Cargo.lock | po/i18n.py | THIRD-PARTY-NOTICES.md) echo ios tvos mac linux ;;
+    linux/*) echo linux ;;
+    mac/build-rust.sh) echo mac ios tvos ;;
+    mac/Verso/Tests/* | mac/Verso/check.py | mac/Verso/check-core.sh | mac/apple.sh | mac/apple.command.in | mac/release.sh) ;;
+    ios/AppStore/* | ios/tools/* | ios/VersoUITests/* | ios/TVUITests/* | ios/VersoTests/* | ios/release.sh | ios/appstore.py | ios/dev-iphone.*) ;;
+    mac/*) echo mac; apple_compiled "$1" ;;
+    ios/*)
+      local compiled
+      compiled=$(apple_compiled "$1")
+      echo "${compiled:-ios tvos}"
+      ;;
+  esac
+}
+
+# The platforms the changes from BASE to HEAD reach, one a line.
+reached_since() {
+  local base=$1 file
+  {
+    while read -r file; do
+      [ -n "$file" ] || continue
+      case $file in
+        po/*.po | po/verso.pot) ;;
+        *) platforms_of "$file" ;;
+      esac
+    done < <(git diff --name-only "$base" HEAD)
+    if grep -q -E '\.pot?$' <<<"$(git diff --name-only "$base" HEAD -- po)"; then
+      while read -r file; do platforms_of "$file"; done < <(python3 -I po/i18n.py touched "$base")
+    fi
+  } | tr ' ' '\n' | sed '/^$/d' | sort -u
+}
+
+# TestFlight's What to Test for PLATFORM: the feat and fix subjects for it from BASE to HEAD (ci/release-notes.sh).
+what_to_test() {
+  local notes
+  notes=$(ci/release-notes.sh --platform "$1" "$2" HEAD | sed -e 's/^### New$/New:/' -e 's/^### Fixed$/Fixed:/' -e '/^$/d')
+  printf '%s\n' "${notes:-Nothing new to test on this platform since the last build.}"
+}
+
+# The Mac's part of an internal build: the checkout copied over, then mac/apple.sh in a Terminal window there.
+internal_apple() {
+  local run=$1
+  shift
+  ci/mac.sh sync
+  ci/mac.sh run "$run" "$@"
+}
+
+# Linux's part of an internal build: the tarball, from the release's kept build, and with `vm` in the GNOME lab VM.
+internal_linux() {
+  local out=$root/target/dist/internal vm=${GNOME_VM:-ind-gnome-1} erebus
+  export VERSO_TARGET_ROOT=${VERSO_TARGET_ROOT:-$root/target/release-cache}
+  in_build_environment linux/packaging/verso-tarball.sh "$out"
+  [ "$1" = yes ] || return 0
+  erebus=${EREBUS_DIR:-$(cd "$root/.." && pwd)/erebus}
+  [ "$("$erebus/bin/incus" list --project lab --format csv --columns s "^$vm\$" </dev/null)" = RUNNING ] ||
+    die "the GNOME lab VM $vm is not running: lab/gnome-vm/up.sh (the lab-desktop-vm skill)"
+  "$erebus/bin/incus" file push --project lab "$out/$tarball" "$vm/root/$tarball" </dev/null
+  "$erebus/bin/incus" exec --project lab "$vm" -- sh -c "rm -rf /opt/verso && tar -xzf /root/$tarball -C /opt" </dev/null
+  echo "Installed in $vm as /opt/verso"
+}
+
+internal() {
+  local wanted=() vm=no platform base reached selected=() stamp run notes_args=() apple_args=() rust=no changed
+  for argument in "$@"; do
+    case $argument in
+      --ios | --tvos | --mac | --linux) wanted+=("${argument#--}") ;;
+      --all) wanted=("${platforms[@]}") ;;
+      --vm) vm=yes ;;
+      *) usage ;;
+    esac
+  done
+  [ -z "$(git status --porcelain)" ] || refuse "the checkout has changes; an internal build is made from a commit"
+  apple_table=$(apple_sources)
+  echo "Internal testing of $(git log -1 --format='%h %s' HEAD), Verso $(ci/version.sh):"
+  local -A base_of
+  for platform in "${platforms[@]}"; do
+    base=$(internal_base "$platform")
+    base_of[$platform]=$base
+    if [ ${#wanted[@]} -gt 0 ]; then
+      [[ " ${wanted[*]} " == *" $platform "* ]] && selected+=("$platform")
+      continue
+    fi
+    reached=$(reached_since "$base")
+    if grep -qx "$platform" <<<"$reached"; then
+      selected+=("$platform")
+      echo "  $platform: changed since $(since "$platform" "$base")"
+    else
+      echo "  $platform: unchanged since $(since "$platform" "$base")"
+    fi
+  done
+  if [ ${#selected[@]} -eq 0 ]; then
+    echo "Nothing to build: no platform's program changed since its last internal build."
+    return 0
+  fi
+  echo "Building for: ${selected[*]}"
+  # What the checks need: Rust's where Rust changed for any platform built.
+  for platform in "${selected[@]}"; do
+    changed=$(git diff --name-only "${base_of[$platform]}" HEAD)
+    grep -q -E '\.rs$|(^|/)Cargo\.(toml|lock)$|^shared/' <<<"$changed" && rust=yes
+  done
+  stamp=$(date +%Y%m%d-%H%M%S)
+  run=internal-$stamp
+  begin_steps "$run"
+  step translations python3 -I po/i18n.py check
+  [ "$rust" = no ] || step rust-gate in_build_environment bash -c \
+    'cargo clippy -q --workspace --all-targets -- -D warnings && cargo test -q --workspace'
+  for platform in ios tvos; do
+    [[ " ${selected[*]} " == *" $platform "* ]] || continue
+    what_to_test "$platform" "${base_of[$platform]}" > "$step_logs/what-to-test-$platform.txt"
+    notes_args+=(--put "$step_logs/what-to-test-$platform.txt")
+    apple_args+=("--$platform" "--$platform-notes" "mac/build/runs/$run/what-to-test-$platform.txt")
+  done
+  [[ " ${selected[*]} " != *" mac "* ]] || apple_args=(--check --dev-app ${apple_args[@]+"${apple_args[@]}"})
+  if [ ${#apple_args[@]} -gt 0 ]; then
+    start_step apple internal_apple "$run" ${notes_args[@]+"${notes_args[@]}"} -- "${apple_args[@]}"
+  fi
+  [[ " ${selected[*]} " != *" linux "* ]] || start_step linux internal_linux "$vm"
+  wait_steps
+  if [ "$dry_run" = no ] && [ "$steps_failed" = no ]; then
+    mkdir -p "$state_dir"
+    for platform in "${selected[@]}"; do
+      printf '%s\n%s\n' "$(git rev-parse HEAD)" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > "$state_dir/internal-$platform"
+    done
+  fi
+  summarize "internal testing (${selected[*]})"
+}
+
+# A run of mac/apple.sh for a tag: the disk image, and the uploads asked for; the disk image copied back into
+# target/dist/TAG, and its path and build number written to target/dist/TAG.dmg.
+apple_release() {
+  local tag=$1 run line path build
+  shift
+  run=release-${tag//./}
+  ci/mac.sh sync
+  ci/mac.sh run "$run" -- "$@"
+  line=$(ci/mac.sh sh "sed -n 's/^dmg //p' mac/build/runs/$run/run.log")
+  [ -n "$line" ] || die "the run on the Mac names no disk image"
+  read -r path build <<<"$line"
+  ci/mac.sh get "$path" "$root/target/dist/$tag"
+  echo "$root/target/dist/$tag/$(basename "$path") $build" > "$root/target/dist/$tag.dmg"
+}
+
+# ios/appstore.py on the Mac, over SSH, with the key's IDs from its mac/.env.local; notes files are put there first.
+appstore_on_mac() {
+  ci/mac.sh sh "set -a; . mac/.env.local; set +a; python3 ios/appstore.py $(printf '%q ' "$@")"
+}
+
+testflight_external() {
+  local folder=mac/build/runs/$1 platform
+  shift
+  for platform in "$@"; do
+    ci/mac.sh put "$step_logs/what-to-test-$platform.txt" "$folder"
+    appstore_on_mac beta --external --platform "$platform" --what-to-test "$folder/what-to-test-$platform.txt"
+  done
+}
+
+# The Linux and Mac builds of a tag, at once, then the disk image attached, then the matrix and the smoke test at once.
+build_and_test() {
+  local tag=$1 dmg build
+  shift
+  start_step linux "$0" build "$tag"
+  start_step apple apple_release "$tag" "$@"
+  wait_steps
+  if [ "$dry_run" = yes ]; then
+    dmg="target/dist/$tag/verso-${tag#v}.dmg" build=BUILD
+  elif [ -f "$root/target/dist/$tag.dmg" ]; then
+    read -r dmg build < "$root/target/dist/$tag.dmg"
+  fi
+  step mac-attach "$0" mac "$tag" "${dmg:-none}" "${build:-none}"
+  start_step matrix lab/packaging/matrix.sh --packages "target/dist/$tag"
+  start_step smoke lab/mac-vm/vm.sh smoke "${dmg:-none}"
+  wait_steps
+}
+
+beta() {
+  local publish=yes version number tag previous platform base apple_args=(--dmg) uploads=() external=()
+  for argument in "$@"; do
+    case $argument in
+      --no-publish) publish=no ;;
+      *) usage ;;
+    esac
+  done
+  [ "$(git symbolic-ref --quiet --short HEAD)" = develop ] || refuse "a beta is tagged on develop; this is $(git symbolic-ref --quiet --short HEAD || echo a detached HEAD)"
+  [ -z "$(git status --porcelain)" ] || refuse "the checkout has changes; a beta is tagged on a clean HEAD"
+  signed_in_to_github
+  version=$(ci/version.sh)
+  version=${version%%-*}
+  number=$(git tag --list "v$version-beta.*" | sed "s/^v$version-beta\\.//" | grep -E '^[0-9]+$' | sort -n | tail -n 1)
+  tag=v$version-beta.$((${number:-0} + 1))
+  previous=$(previous_tag HEAD "${tag#v}")
+  apple_table=$(apple_sources)
+  echo "External testing: $tag, from $(git log -1 --format='%h %s' HEAD); its notes since ${previous:-the first commit}"
+  # TestFlight's build of the last internal build serves where the iPhone's or the Apple TV's program has not changed
+  # since: App Store Connect takes the version, not the tag.
+  for platform in ios tvos; do
+    base=$(internal_base "$platform")
+    if [ -f "$state_dir/internal-$platform" ] && ! grep -qx "$platform" <<<"$(reached_since "$base")"; then
+      echo "  $platform: TestFlight's internal build of $(git log -1 --format=%h "$base") serves, unchanged since"
+    else
+      apple_args+=("--$platform")
+      uploads+=("$platform")
+    fi
+    external+=("$platform")
+  done
+  for platform in mac linux; do
+    base=$(internal_base "$platform")
+    ! grep -qx "$platform" <<<"$(reached_since "$base")" ||
+      echo "  $platform: no internal build since $(git log -1 --format=%h "$base") (ci/release.sh internal --$platform)"
+  done
+  begin_steps "beta-$tag"
+  for platform in ios tvos; do
+    what_to_test "$platform" "${previous:-$(git rev-list --max-parents=0 HEAD | tail -n 1)}" > "$step_logs/what-to-test-$platform.txt"
+  done
+  step check "$0" check
+  step layout "$0" layout
+  step push change git push origin develop
+  step tag "$0" tag "${tag#v}"
+  build_and_test "$tag" "${apple_args[@]}"
+  if [ "$publish" = yes ]; then
+    step publish "$0" publish "$tag"
+    step testflight-external testflight_external "release-${tag//./}" "${external[@]}"
+  else
+    echo "  not published (--no-publish): ci/release.sh publish $tag, then ios/appstore.py beta --external, publish it"
+  fi
+  summarize "the beta $tag"
+}
+
+stable() {
+  local publish=yes beta="" candidate version target
+  for argument in "$@"; do
+    case $argument in
+      --no-publish) publish=no ;;
+      *) usage ;;
+    esac
+  done
+  [ -z "$(git status --porcelain)" ] || refuse "the checkout has changes; a release is tagged on a clean HEAD"
+  signed_in_to_github
+  git fetch --quiet origin main develop
+  for candidate in $(git tag --list 'v*-*' --sort=-v:refname); do
+    published "$candidate" && { beta=$candidate; break; }
+  done
+  [ -n "$beta" ] || die "no published beta: a release ships what a beta tested (ci/release.sh beta)"
+  version=${beta#v}
+  version=${version%%-*}
+  # The beta's commit, or develop's head where only what does not ship changed since it (AGENTS.md, "Versioning").
+  target=$(git rev-parse "$beta^{commit}")
+  if git merge-base --is-ancestor "$target" origin/develop &&
+    [ -z "$(git diff --name-only "$target" origin/develop | grep -v -E "$unshipped" || true)" ]; then
+    target=$(git rev-parse origin/develop)
+  fi
+  git merge-base --is-ancestor origin/main "$target" ||
+    refuse "main has commits $(git log -1 --format=%h "$target") lacks: it moves only forward to develop's"
+  echo "The release: v$version, from $(git log -1 --format='%h %s' "$target"), which $beta tested"
+  begin_steps "stable-v$version"
+  # The beta checked its commit and laid its packages out; a later one differs only in what does not ship, so its
+  # packaging lays out the same, and it is checked again only for the record `tag` asks for.
+  if [ -f "$checked_dir/$target" ]; then
+    echo "  $(git rev-parse --short "$target") passed the release's checks already"
+  else
+    step check "$0" check "$target"
+  fi
+  step main change git push origin "$target:refs/heads/main"
+  step tag "$0" tag "$version" "$target"
+  build_and_test "v$version" --dmg
+  if [ "$publish" = yes ]; then
+    step publish "$0" publish "v$version"
+    step app-store-listing appstore_on_mac push --version "$version"
+    step app-review appstore_on_mac submit --version "$version"
+  else
+    echo "  not published (--no-publish): ci/release.sh publish v$version, then ios/appstore.py push and submit"
+  fi
+  summarize "the release v$version"
+}
+
 case "${1:-}" in
   "") suggest ;;
+  internal) shift; internal "$@" ;;
+  beta) shift; beta "$@" ;;
+  stable) shift; stable "$@" ;;
   check) shift; check "$@" ;;
+  layout) shift; layout "$@" ;;
   tag) shift; tag_head "$@" ;;
   build) shift; build "$@" ;;
   mac) shift; mac_release "$@" ;;
