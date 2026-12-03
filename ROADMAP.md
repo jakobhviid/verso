@@ -717,12 +717,13 @@ the glossary and the language's style guide, and checked by a second (ARCHITECTU
 1. **Speakers' reading.** Each translation stays marked as made by a model until someone who speaks it has read it:
    the maintainer reads Danish; German was offered in #19, Dutch is the reporter's of #24, #28 and #29. Each style
    guide lists its open questions.
-2. **On real devices:** that Set Up Apple TV's question and its answer show translated on an Apple TV and an iPhone
-   (InfoPlist.strings' `verso-tv-setup-UsageDescription`, DeviceDiscoveryUI's key; the Simulator has no devices to
-   pair); and that Verso Settings' Language row on an iPhone opens Verso's own page in Settings, as
+2. **On real devices, in the beta:** that Set Up Apple TV's question and its answer show translated on an Apple TV
+   and an iPhone (InfoPlist.strings' `verso-tv-setup-UsageDescription`, DeviceDiscoveryUI's key; the Simulator has no
+   devices to pair); and that Verso Settings' Language row on an iPhone opens Verso's own page in Settings, as
    `openSettingsURLString` promises (the iOS 27.2 Simulator opens Settings' first page).
-3. **Numbers in the person's language:** Linux writes sizes and counts English-style ("351.8 MB", where Danish writes
-   "351,8 MB" and French "Mo"), and keeps a 24-hour clock; the Apple apps use the system's formatters.
+3. **Linux's decimal mark,** parked: Linux writes a size's or a count's decimals with a point in every language
+   ("351.8 MB", where Danish writes "351,8 MB"), in the middle of translated sentences, and the comma is not worth
+   much work there. Units stay as they are (MB in every language), and the Apple apps use the system's formatters.
 4. **AppStream's data** carries its translations once it is written.
 5. **Keeping up:** every new text gets its comment and its nine translations before a release; a language under 95%
    drops out of the Language settings and the Apple apps (`po/i18n.py languages`).

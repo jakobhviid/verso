@@ -141,6 +141,10 @@ build: `navigate`, `get_state` and `screenshot`. What the tools cannot do (a pin
 - **A permission prompt on the VM's screen waits for an answer,** and the command that raised it waits with it
   (System Events timed out after two minutes, "AppleEvent timed out"). `shot` shows it, and `click` on its button
   answers it: a synthetic click on Allow was taken.
+- **`screencapture` may stop working after days up:** "could not create image from display", with the permission
+  still granted and `system_profiler SPDisplaysDataType` listing no display (seen after two and a half days, macOS
+  27.2.1). `sudo shutdown -r now` brings it back; meanwhile Verso's MCP `screenshot` still draws its windows, but
+  leaves out what macOS draws over them (the bars' scroll edge effect).
 - **The workstation's `/tmp` may be full** (a quota shared with other sessions): `vm.sh` keeps its pictures in
   `~/.cache/verso-vmshot/`. Delete them once read.
 
