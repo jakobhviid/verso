@@ -2032,9 +2032,7 @@ msgid "Earlier"
 msgstr "Tidligere"
 
 #. A toggle in the Adjust Date and Time dialog's Direction row: move the dates later in time.
-#. A button of the question after a language is chosen in Preferences: Verso stays as it is, and shows the language chosen from its next start.
 #: linux/verso/src/edit.rs:45
-#: linux/verso/src/language.rs:123
 msgid "Later"
 msgstr "Senere"
 
@@ -2987,6 +2985,12 @@ msgstr "Verso og dens ikon i toppanelet viser det valgte sprog, når de starter 
 #: linux/verso/src/language.rs:117
 msgid "Verso shows the language chosen once you close it and open it again."
 msgstr "Verso viser det valgte sprog, når du lukker og åbner den igen."
+
+#. A button of the question after a language is chosen in Preferences: Verso stays as it is, and shows the language chosen from its next start.
+#: linux/verso/src/language.rs:123
+msgctxt "restart"
+msgid "Later"
+msgstr "Senere"
 
 #. A button of the question after a language is chosen in Preferences: Verso closes and starts again at once, its top bar icon too, in the language chosen.
 #: linux/verso/src/language.rs:126

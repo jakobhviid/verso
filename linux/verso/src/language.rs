@@ -6,7 +6,7 @@ use std::ffi::{c_char, CString};
 use std::os::unix::ffi::OsStrExt;
 
 use adw::prelude::*;
-use verso_linux::i18n::{self, tr};
+use verso_linux::i18n::{self, tr, tr_in};
 
 extern "C" {
     // The C library's gettext, which GTK's builder looks the Blueprint's `_()` texts up through, in the domain its
@@ -120,7 +120,7 @@ fn ask_to_restart(shown_from: &gtk::Widget) {
     if can_restart {
         // Translators: A button of the question after a language is chosen in Preferences: Verso stays as it is, and
         // shows the language chosen from its next start.
-        dialog.add_response("later", tr("Later"));
+        dialog.add_response("later", tr_in("restart", "Later"));
         // Translators: A button of the question after a language is chosen in Preferences: Verso closes and starts
         // again at once, its top bar icon too, in the language chosen.
         dialog.add_response("restart", tr("Restart"));
