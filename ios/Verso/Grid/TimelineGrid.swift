@@ -55,6 +55,9 @@ struct TimelineGrid: View {
     var onPhotosUnderBars: ((Bool) -> Void)? = nil
     /// Told when photos come under the bars at the bottom, or leave them.
     var onPhotosUnderBottomBars: ((Bool) -> Void)? = nil
+    /// A pinch closing on at the densest level, with the month in the middle of the view: the Library's whole timeline
+    /// goes on into Months there, as Photos' does; none elsewhere.
+    var onZoomPastDensest: ((String?) -> Void)? = nil
 
     @AppStorage(GridZoom.storageKey) private var zoomLevel = GridZoom.defaultLevel
     @AppStorage(GridTile.aspectRatioKey) private var fitsWhole = false
@@ -267,7 +270,7 @@ struct TimelineGrid: View {
             },
             sidewaysEnabled: isSelecting,
             onSidewaysDrag: { event in sidewaysDrag(event, layout: layout, rows: rows) },
-            zoom: zoom(zoomLadder),
+            zoom: zoom(zoomLadder, layout: layout, rows: rows),
             refresh: { [model] in
                 Task { await taggedPhotos.refresh() }
                 await model.reload()
@@ -336,16 +339,28 @@ struct TimelineGrid: View {
     }
 
     /// Photos' zoom levels at this size, for the grid's pinch, which leaves the grid where it is rather than landing.
-    private func zoom(_ ladder: GridLadder) -> TimelineZoom {
+    private func zoom(_ ladder: GridLadder, layout: TimelineLayout, rows: TimelineRows) -> TimelineZoom {
+        var actions = GridZoomActions(began: { landing = false }, changed: { level in
+            if ladder.levels.indices.contains(level) { zoomLevel = ladder.levels[level] }
+        })
+        if let onZoomPastDensest {
+            actions.pastLast = { onZoomPastDensest(monthInMiddle(layout: layout, rows: rows)) }
+        }
+        return 
         TimelineZoom(level: ladder.index(of: zoomLevel), metrics: { ladder.metrics($0) },
                      isLight: { ladder.levels.indices.contains($0) && ladder.levels[$0].isDense },
                      labels: { level in
                          guard ladder.levels.indices.contains(level) else { return nil }
                          return ladder.levels[level] == .densest ? .years : ladder.levels[level] == .dense ? .months : nil
                      },
-                     actions: GridZoomActions(began: { landing = false }, changed: { level in
-                         if ladder.levels.indices.contains(level) { zoomLevel = ladder.levels[level] }
-                     }))
+                     actions: actions)
+    }
+
+    /// The month of the photo in the middle of the view, by its ID in the model.
+    private func monthInMiddle(layout: TimelineLayout, rows: TimelineRows) -> String? {
+        guard let tiles = visibleTiles(scroll.viewport, rows: rows),
+              let month = layout.monthIndex(ofTile: (tiles.lowerBound + tiles.upperBound) / 2) else { return nil }
+        return layout.months[month].id
     }
 
     /// A tile at a dense level, which its cell draws in a layer (TimelineLightTile): Immich's photo's thumbnail decoded

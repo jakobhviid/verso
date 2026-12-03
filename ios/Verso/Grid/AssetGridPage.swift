@@ -54,6 +54,8 @@ struct AssetGridPage: View {
     var onScrolledAway: (() -> Void)? = nil
     /// The photos on their way from the phone show among Immich's: the Library's own timeline, All Items.
     var showsPhoneTiles = false
+    /// A pinch closing on at the grid's densest level, with the month in the middle of the view (TimelineGrid).
+    var onZoomPastDensest: ((String?) -> Void)? = nil
     @AppStorage(GridNewestEnd.storageKey) private var newestEnd = GridNewestEnd.bottom
     @State private var state = GridPageState()
     /// Photos are under the bars at the top, which turns the top dark (PageTitle); the header or the page's background
@@ -90,7 +92,8 @@ struct AssetGridPage: View {
                      onPhotosUnderBottomBars: { under in
                          guard isLibrary else { return }
                          withAnimation(.easeInOut(duration: 0.25)) { chrome?.libraryPhotosUnderBottomBars = under }
-                     })
+                     },
+                     onZoomPastDensest: onZoomPastDensest)
             // A grid of its own for each end, which opens at its newest photos.
             .id(newestAtTop)
             .navigationTitle(state.isSelecting ? actions.selectionTitle : title)

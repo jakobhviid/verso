@@ -45,6 +45,9 @@ struct GridZoomActions {
     var wentBack: () -> Void = {}
     /// A pinch has settled on another level.
     var changed: (Int) -> Void
+    /// A pinch closed on at the last level, as Photos' goes on from its densest level into Months; none where the grid
+    /// has nothing past its last level.
+    var pastLast: (() -> Void)? = nil
 }
 
 @MainActor final class GridPinch: NSObject, UIGestureRecognizerDelegate {
@@ -72,6 +75,12 @@ struct GridZoomActions {
     private var displayLink: CADisplayLink?
     /// The picture of the level shown, over the next level's cells, while they are on their way.
     private var picture: UIView?
+
+    /// How far a pinch at the last level closes, at the least, as the fingers lift (or on the way, lifting as they
+    /// still close), to go past it.
+    private static let pastLastScale: CGFloat = 0.8
+    /// The smallest scale of a pinch that began at the last level; nil for one that did not.
+    private var pastLast: CGFloat?
 
     /// One pinch goes on through the levels past the next, as far as the fingers go (the card pages); else it stops at
     /// the next, as Photos' grid does on iOS 27 (the photo grid).
@@ -139,16 +148,27 @@ struct GridZoomActions {
                 baseScale = 1
                 actions?.began()
             }
+            // At the last level, with nothing on the way: a pinch closing on goes past it.
+            pastLast = layout.transition == nil && layout.pitch(atLevel: layout.level + 1) == nil ? 1 : nil
             isActive = true
             view.isScrollEnabled = false
         case .changed:
             guard !abandoned else { return }
             fingers = screenPoint(recognizer.location(in: view))
+            if pastLast != nil { pastLast = min(pastLast ?? 1, recognizer.scale) }
             follow(scale: recognizer.scale / baseScale)
         case .ended, .cancelled, .failed:
             guard !abandoned else {
                 abandoned = false
                 release()
+                return
+            }
+            if recognizer.state == .ended, let closed = pastLast, let goOn = actions?.pastLast,
+               recognizer.scale < Self.pastLastScale || (closed < Self.pastLastScale && recognizer.velocity < -0.5) {
+                // Past the last level: what comes after it (Months), in a motion of its own, not the fingers'.
+                pastLast = nil
+                letGo(velocity: 0, cancelled: true)
+                goOn()
                 return
             }
             letGo(velocity: recognizer.velocity / baseScale, cancelled: recognizer.state != .ended)

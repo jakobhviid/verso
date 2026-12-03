@@ -69,6 +69,42 @@ extension LibraryChrome {
 @MainActor @Observable final class LibraryChrome {
     var selectedTab = LibraryChrome.startTab
     var libraryMode = LibraryMode.all
+    /// The Library going between All Photos, Months and Years by a pinch, outward (closing) or inward, while it goes:
+    /// the page shown zooms and fades as the next comes in (`libraryTransition`); nil for a tap, which fades.
+    private(set) var libraryZoom: LibraryZoom?
+    /// The month or the year a pinch went to Months or Years at, which the page opens at.
+    var overviewStart: String?
+    /// From a page of the Library to the next by a pinch, as Photos goes from All Photos into Months and Years and back:
+    /// `outward` closing, the page shown shrinking and fading as the next comes in from larger; inward the other way.
+    /// The page opens at `start` (a month's or a year's ID; All Photos' is the grid's, which its model is told).
+    func zoomLibrary(to mode: LibraryMode, outward: Bool, at start: String?) {
+        guard mode != libraryMode else { return }
+        overviewStart = start
+        libraryZoom = outward ? .outward : .inward
+        // Once the pages have the zoom's transition, so the page leaving takes it too.
+        Task { @MainActor in
+            withAnimation(.smooth(duration: 0.4)) {
+                libraryMode = mode
+            } completion: { [weak self] in
+                self?.libraryZoom = nil
+            }
+        }
+    }
+
+    /// How a page of the Library comes and goes: in a zoom and a fade on a pinch (LibraryZoom), a fade otherwise.
+    var libraryTransition: AnyTransition {
+        switch libraryZoom {
+        case .outward:
+            .asymmetric(insertion: .scale(scale: 1.15).combined(with: .opacity),
+                        removal: .scale(scale: 0.85).combined(with: .opacity))
+        case .inward:
+            .asymmetric(insertion: .scale(scale: 0.85).combined(with: .opacity),
+                        removal: .scale(scale: 1.15).combined(with: .opacity))
+        case nil:
+            .opacity
+        }
+    }
+
     /// The Library's grid is at its newest photos, at whichever end, where the whole tab bar shows without Years,
     /// Months and All.
     var libraryAtNewestEnd = true
@@ -571,4 +607,10 @@ private struct LibraryWindowPresentations: ViewModifier {
             get: { backup.pageShown && (backup.pageWindow == nil || chrome.window == nil || backup.pageWindow === chrome.window) },
             set: { shown in if !shown { backup.pageShown = false } })
     }
+}
+
+/// Which way a pinch takes the Library between All Photos, Months and Years: outward (closing) toward Years, inward
+/// toward All Photos (LibraryChrome.zoomLibrary).
+enum LibraryZoom {
+    case outward, inward
 }

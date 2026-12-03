@@ -4,6 +4,11 @@
 // opens All Photos at it. What they show is arranged by the shared core (`overviewYears`, `overviewPicks`), as on the
 // Mac (mac/Verso/Verso/Views/Grid/LibraryOverviewView.swift) and Linux.
 //
+// A pinch goes on between the pages, as Photos' does, in a zoom and a fade (LibraryChrome.zoomLibrary): closing on
+// Months goes to Years at the year at the top, opening on Years to Months at that year, and opening on Months to All
+// Photos at its densest level, at the month at the top; All Photos' densest level closing on comes to Months
+// (TimelineGrid).
+//
 // The title is the Library's (PageTitle). The whole tab bar stays here (LibraryTabs), with Years, Months and All in a
 // glass capsule of the page's own above it, so they never stand at the accessory's full width. A tap on the Library
 // tab goes to the newest end, as in All.
@@ -21,6 +26,9 @@ struct LibraryOverviewPage: View {
     /// This page, among the window's pages that open at their bottom.
     @State private var pageID = UUID()
     @AppStorage(GridNewestEnd.storageKey) private var newestEnd = GridNewestEnd.bottom
+    @AppStorage(GridZoom.storageKey) private var gridLevel = GridZoom.defaultLevel
+    /// The year or the month at the top of the page, which a pinch goes on from.
+    @State private var topID: String?
 
     private var newestAtTop: Bool { newestEnd == .top }
     /// The end the newest year or month is at, where the page opens and lands.
@@ -87,7 +95,23 @@ struct LibraryOverviewPage: View {
                         .id(year.id)
                     }
                 }
+                .scrollTargetLayout()
                 .padding(16)
+            }
+            .scrollPosition(id: $topID, anchor: .top)
+            .simultaneousGesture(MagnifyGesture().onEnded { value in
+                // Opening: Months at the year at the top.
+                guard value.magnification > Self.pinchOpens, let year = topID ?? years.last?.id else { return }
+                let months = years.first { $0.id == year }?.months ?? []
+                chrome.zoomLibrary(to: .months, outward: false, at: newestAtTop ? months.last : months.first)
+            })
+            .onAppear {
+                guard let start = chrome.overviewStart else { return }
+                chrome.overviewStart = nil
+                Task { @MainActor in
+                    await Task.yield()
+                    proxy.scrollTo(start, anchor: .top)
+                }
             }
             .scrollEdgeEffectStyle(.soft, for: .top)
             .defaultScrollAnchor(newestAnchor, for: .initialOffset)
@@ -98,6 +122,10 @@ struct LibraryOverviewPage: View {
             }
         }
     }
+
+    /// How far a pinch on the page closes or opens, at the least, to go on to the next page.
+    private static let pinchCloses: CGFloat = 0.8
+    private static let pinchOpens: CGFloat = 1.25
 
     /// Months, with the year at the top: its first month, or its last with Newest at the Top, where Months runs from
     /// the newest down.
@@ -127,8 +155,23 @@ struct LibraryOverviewPage: View {
                         .id(section.id)
                     }
                 }
+                .scrollTargetLayout()
                 .padding(16)
             }
+            .scrollPosition(id: $topID, anchor: .top)
+            .simultaneousGesture(MagnifyGesture().onEnded { value in
+                let month = topID ?? model.sections.first?.id
+                if value.magnification < Self.pinchCloses {
+                    // Closing: Years at the month's year.
+                    chrome.zoomLibrary(to: .years, outward: true, at: month.map { String($0.prefix(4)) })
+                } else if value.magnification > Self.pinchOpens {
+                    // Opening: All Photos at its densest level, at the month.
+                    gridLevel = .densest
+                    let photos = model.sections.first { $0.id == month }?.assets ?? []
+                    if !photos.isEmpty { model.viewerScrollTarget = photos[photos.count / 2].id }
+                    chrome.zoomLibrary(to: .all, outward: false, at: nil)
+                }
+            })
             .scrollEdgeEffectStyle(.soft, for: .top)
             .defaultScrollAnchor(newestAnchor, for: .initialOffset)
             .refreshable { [model] in await model.reload() }
@@ -137,8 +180,9 @@ struct LibraryOverviewPage: View {
                 withAnimation(.smooth) { proxy.scrollTo(newest, anchor: newestAnchor) }
             }
             .onAppear {
-                guard let start = monthsStart else { return }
+                guard let start = monthsStart ?? chrome.overviewStart else { return }
                 monthsStart = nil
+                chrome.overviewStart = nil
                 Task { @MainActor in
                     await Task.yield()
                     proxy.scrollTo(start, anchor: .top)

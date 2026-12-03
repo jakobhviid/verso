@@ -3325,6 +3325,13 @@ square fades from its photo at the level shown to its photo at the next.
   moves them so too and ends on UIKit's timing; a picture of the whole view scaled, which shrinks into the middle
   with nothing around it; and a level for every count a row from 3 to the densest, as the Mac has, through which one
   pinch reflowed the grid a dozen times, which read as the grid's lines hopping sideways (#28).
+- **On into Months and Years,** as Photos goes (`LibraryChrome.zoomLibrary`): on the Library's whole timeline, a pinch
+  that begins at the densest level and lifts closed to 0.8 or less (or below it and still closing) goes to Months, at
+  the month in the middle of the view; one closing on Months goes to Years, at the year of the month at the top; one
+  opening on Years goes to Months at that year, and on Months to All Photos at its densest level, at a photo of the
+  month at the top. The page shown shrinks to 0.85 and fades as the next comes in from 1.15, in 0.4 s, the other way
+  for an opening pinch; it does not follow the fingers. A month's or a year's card still opens as a tap does: a year
+  its Months, a month's photo All Photos at it, and the capsule's Years, Months and All change the page at once.
 - **The card pages pinch the same way** (`CardGrid`), through the card sizes, the cells showing the next size's cards
   on the way. View Options' Zoom Out and Zoom In make the same motion about the middle of the view.
 - **The Mac's photo grid pinches the same way** (`mac/Verso/Verso/Views/Grid/PhotoGridPinch.swift`; "The photo grid

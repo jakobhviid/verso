@@ -24,19 +24,20 @@ final class IPadWalkTests: XCTestCase {
         let prefix = orientationPrefix
         let window = application.windows.firstMatch
 
-        // The Library, at its default zoom, zoomed out to the densest and in to the fewest, and back.
+        // The Library, at its default zoom (3 a row), zoomed out to the densest and in to the fewest, and back, one
+        // level a pinch, as Photos' (5, 19, 53 upright; 5, 7, 9, 27, 77 on its side).
         keep("\(prefix) 01 Library", application)
-        window.pinch(withScale: 0.4, velocity: -1)
-        settle()
-        window.pinch(withScale: 0.3, velocity: -2)
-        settle()
+        for _ in 0..<(prefix == "L" ? 5 : 3) {
+            window.pinch(withScale: 0.4, velocity: -2)
+            settle()
+        }
         keep("\(prefix) 02 Library zoomed out", application)
-        window.pinch(withScale: 6, velocity: 4)
-        settle()
-        window.pinch(withScale: 4, velocity: 4)
-        settle()
+        for _ in 0..<(prefix == "L" ? 7 : 5) {
+            window.pinch(withScale: 4, velocity: 4)
+            settle()
+        }
         keep("\(prefix) 03 Library zoomed in", application)
-        window.pinch(withScale: 0.5, velocity: -1)
+        window.pinch(withScale: 0.4, velocity: -2)
         settle()
         keep("\(prefix) 04 Library zoomed back", application)
 

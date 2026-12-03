@@ -759,8 +759,7 @@ in portrait has 1, 3, 5, 19 and 53, in landscape 7 and 9 besides. A fresh instal
 1. **The levels:** built (ARCHITECTURE.md, "Pinching between sizes").
 2. **Light tiles at the dense levels:** built (ARCHITECTURE.md, "The photo grid on the iPhone").
 3. **Months and years at the dense levels:** built (ARCHITECTURE.md, "The photo grid on the iPhone").
-4. **On into Months and Years:** a pinch past the densest level goes to the Library's Months, and past that to
-   Years, in a zoom and a fade; a month or a year opens All Photos at it, as a tap does. One that follows the fingers
+4. **On into Months and Years:** built (ARCHITECTURE.md, "Pinching between sizes"). One that follows the fingers
    between the grid and the cards waits for whether this one feels flat.
 5. **Measured against Photos:** the pinch recorded beside Photos' (`ios/tools/live/record.sh`,
    `PhotosReferenceTests`, `GridPinchWalkTests`) and compared frame by frame.

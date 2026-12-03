@@ -273,7 +273,7 @@ struct TimelineCollection: UIViewRepresentable {
         /// The page's zoom actions, and once a zoom from View Options has arrived at the level the page already shows,
         /// the tiles in view drawn at its size: the page has nothing new to tell the grid then.
         func zoomActions(_ actions: GridZoomActions, in view: UICollectionView) -> GridZoomActions {
-            GridZoomActions(began: actions.began, wentBack: { [weak view] in
+            var wrapped = GridZoomActions(began: actions.began, wentBack: { [weak view] in
                 // Tiles made for the level the pinch went toward are drawn for the level shown.
                 guard let view else { return }
                 view.reconfigureItems(at: view.indexPathsForVisibleItems.filter { $0.section == TimelineCollectionLayout.tileSection })
@@ -288,6 +288,8 @@ struct TimelineCollection: UIViewRepresentable {
                 view.reconfigureItems(at: view.indexPathsForVisibleItems)
                 scrollViewDidScroll(view)
             }
+            wrapped.pastLast = actions.pastLast
+            return wrapped
         }
 
         func numberOfSections(in collectionView: UICollectionView) -> Int { 5 }

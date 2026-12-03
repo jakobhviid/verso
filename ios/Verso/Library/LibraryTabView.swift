@@ -48,7 +48,9 @@ struct LibraryTabView: View {
         Group {
             if filter.showsWholeLibrary && chrome.libraryMode != .all {
                 LibraryOverviewPage(session: session, mode: chrome.libraryMode)
-                    .transition(.opacity)
+                    // Years and Months each a page of its own, which a pinch zooms between.
+                    .id(chrome.libraryMode)
+                    .transition(chrome.libraryTransition)
             } else {
                 AssetGridPage(session: session, source: filter.source, title: tr("Library", comment: "Library the page: every photo and video of the account, as a tab or title."),
                               titleLine: importShown ? AnyView(LibraryImportLine(queue: session.upload))
@@ -60,7 +62,12 @@ struct LibraryTabView: View {
                               model: filter == .notInAlbum ? chrome.notInAlbumModel(session: session) : nil,
                               onOpeningEnd: { atEnd in chrome.libraryAtNewestEnd = atEnd },
                               onScrolledAway: { chrome.libraryScrolledBack() },
-                              showsPhoneTiles: filter == .all)
+                              showsPhoneTiles: filter == .all,
+                              // On past the densest level into Months, at the month in the middle, as Photos goes.
+                              onZoomPastDensest: filter.showsWholeLibrary ? { month in
+                                  chrome.zoomLibrary(to: .months, outward: true, at: month)
+                              } : nil)
+                    .transition(chrome.libraryTransition)
                     .safeAreaInset(edge: .bottom) {
                         VStack(spacing: 12) {
                             if !chrome.isSelecting {

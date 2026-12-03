@@ -23,6 +23,98 @@ final class GridPinchWalkTests: XCTestCase {
         try pinches(monthHeadings: true)
     }
 
+    /// On past the densest level into Months, from there into Years, and back by opening pinches: Years to Months, and
+    /// Months to All Photos at its densest level; the grid is left at 3 a row.
+    @MainActor
+    func testPinchesIntoMonthsAndYears() throws {
+        // Without the date scroller, which a pinch made on the whole grid would drag with a finger on its edge.
+        let application = launched(["-grid.showsDateScroller", "NO"])
+        let tiles = application.descendants(matching: .any).matching(NSPredicate(format: "identifier BEGINSWITH 'photo-'"))
+        XCTAssertTrue(tiles.firstMatch.waitForExistence(timeout: 45), "the Library's photos show once signed in")
+        Thread.sleep(forTimeInterval: 3)
+        let grid = application.collectionViews.firstMatch
+        for _ in 0..<10 { grid.swipeDown(velocity: .fast) }
+        Thread.sleep(forTimeInterval: 2)
+        // To the densest level by View Options: past 25 a row (the iPhone's dense level has 13 or 15, the iPad's 19). A
+        // View Options opened to find no Zoom Out would stay open, as nothing XCUITest does outside it closes it.
+        for _ in 0..<5 {
+            guard columns(application, grid: grid) <= 25 else { break }
+            zoom("Zoom Out", application)
+            Thread.sleep(forTimeInterval: 2)
+        }
+        let densest = columns(application, grid: grid)
+        keep("densest", application)
+        print("RESULT densest: \(densest) a row")
+        // Closing on: Months. XCUITest closes a pinch on a tile of the densest level not at all, and one made on the
+        // whole grid starts a finger on a bar where one runs across the bottom (the iPhone's tab bar); there Months'
+        // own button stands in.
+        mark("into Months")
+        grid.pinch(withScale: 0.6, velocity: -3)
+        Thread.sleep(forTimeInterval: 2)
+        if tiles.firstMatch.exists {
+            print("RESULT the pinch made on the grid did not close: Months by its button")
+            application.buttons["Months"].firstMatch.tap()
+            Thread.sleep(forTimeInterval: 2)
+        } else {
+            print("RESULT a pinch closing on at the densest level went to Months")
+        }
+        keep("Months", application)
+        XCTAssertFalse(tiles.firstMatch.exists, "Months shows in place of All Photos")
+        // Closing on a month's large photo: Years.
+        mark("into Years")
+        // A month's large photo: a button below the bars, larger than any of theirs. XCUITest finds one on an iPad and
+        // none on an iPhone, where Years' own button stands in.
+        let monthPhoto = application.buttons.allElementsBoundByIndex
+            .filter { $0.frame.width > 150 && $0.frame.height > 150 && $0.frame.minY > 150 && $0.isHittable }.first
+        if let monthPhoto {
+            monthPhoto.pinch(withScale: 0.6, velocity: -3)
+            print("RESULT a pinch closing on a month")
+        } else {
+            print("RESULT no month's photo to pinch on: Years by its button")
+            application.buttons["Years"].firstMatch.tap()
+        }
+        Thread.sleep(forTimeInterval: 2)
+        keep("Years", application)
+        XCTAssertTrue(application.buttons.matching(NSPredicate(format: "label MATCHES '[0-9]{4}'")).firstMatch.exists,
+                      "a pinch closing on Months goes to Years")
+        // Opening: Months, then All Photos at its densest level.
+        mark("back to Months")
+        application.windows.firstMatch.pinch(withScale: 2, velocity: 2)
+        Thread.sleep(forTimeInterval: 2)
+        keep("Months again", application)
+        mark("back to All Photos")
+        application.windows.firstMatch.pinch(withScale: 2, velocity: 2)
+        Thread.sleep(forTimeInterval: 3)
+        keep("All Photos", application)
+        XCTAssertTrue(tiles.firstMatch.waitForExistence(timeout: 10), "an opening pinch on Months goes back to All Photos")
+        let back = columns(application, grid: application.collectionViews.firstMatch)
+        print("RESULT back in All Photos: \(back) a row")
+        XCTAssertEqual(back, densest, "All Photos opens at its densest level")
+        // At 3 a row again.
+        for _ in 0..<5 {
+            let now = columns(application, grid: application.collectionViews.firstMatch)
+            guard now > 3 else { break }
+            zoom("Zoom In", application)
+            Thread.sleep(forTimeInterval: 2)
+        }
+    }
+
+    /// The app signed in to Immich's demo, or to a lab server the run's environment names.
+    @MainActor
+    private func launched(_ arguments: [String] = []) -> XCUIApplication {
+        let application = XCUIApplication()
+        let environment = ProcessInfo.processInfo.environment
+        if let server = environment["IMMICH_URL"], let key = environment["IMMICH_API_KEY"] {
+            application.launchEnvironment = ["VERSO_SIGN_IN_SERVER": server, "VERSO_SIGN_IN_API_KEY": key]
+        } else {
+            application.launchArguments = ["-signInServer", "https://demo.immich.app",
+                                           "-signInEmail", "demo@immich.app", "-signInPassword", "demo"]
+        }
+        application.launchArguments += arguments
+        application.launch()
+        return application
+    }
+
     @MainActor
     private func pinches(monthHeadings: Bool) throws {
         let application = XCUIApplication()
