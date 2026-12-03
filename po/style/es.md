@@ -2,7 +2,7 @@
 
 Spanish as Spanish speakers read it about technology: the words they see in their iPhone, their Mac and their
 desktop. Verso writes one Spanish for everyone, as Apple's `es` localization does: the Spanish of Spain in its
-words ("ordenador", "vídeo", "Ajustes"), in a register that reads naturally in the Americas too. The glossary
+words ("vídeo", "Ajustes"), in a register that reads naturally in the Americas too. The glossary
 (`../glossary.md`) has the terms in English; this guide gives their Spanish (Terms, at the end) and the rest, with
 the reason for each choice where the sources disagree.
 
@@ -83,7 +83,7 @@ Spanish words where Spanish speakers see Spanish ones:
 | password | contraseña | Everyone |
 | notification | notificación | Apple, GNOME |
 | item | elemento (plural `elementos`) | Apple; Immich's "recursos" for assets is never shown |
-| computer | ordenador; `este Mac` on the Mac | Apple's Spanish |
+| computer | equipo (`este equipo`); `este Mac` on the Mac | Neutral where Apple's Spain-only "ordenador" would read as foreign in the Americas; Windows says "Este equipo" on both sides of the Atlantic |
 | email | correo, correo electrónico in a field's title | Apple |
 | back up, backup | hacer una copia de seguridad; copia de seguridad | Apple ("Realizar copia de seguridad ahora"), Immich ("Copia de seguridad"); a short label says "copia" where the sentence already names it |
 
