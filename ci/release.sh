@@ -982,7 +982,7 @@ internal_linux() {
 }
 
 internal() {
-  local wanted=() vm=no platform base reached selected=() stamp run notes_args=() apple_args=() rust=no changed
+  local wanted=() vm=no platform base reached selected=() stamp run notes_args=() apple_args=() rust=no changed built
   for argument in "$@"; do
     case $argument in
       --ios | --tvos | --mac | --linux) wanted+=("${argument#--}") ;;
@@ -992,6 +992,8 @@ internal() {
     esac
   done
   [ -z "$(git status --porcelain)" ] || refuse "the checkout has changes; an internal build is made from a commit"
+  # The commit built, whatever is committed while the builds run.
+  built=$(git rev-parse HEAD)
   apple_table=$(apple_sources)
   echo "Internal testing of $(git log -1 --format='%h %s' HEAD), Verso $(ci/version.sh):"
   local -A base_of
@@ -1041,7 +1043,7 @@ internal() {
   if [ "$dry_run" = no ] && [ "$steps_failed" = no ]; then
     mkdir -p "$state_dir"
     for platform in "${selected[@]}"; do
-      printf '%s\n%s\n' "$(git rev-parse HEAD)" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > "$state_dir/internal-$platform"
+      printf '%s\n%s\n' "$built" "$(date -u +%Y-%m-%dT%H:%M:%SZ)" > "$state_dir/internal-$platform"
     done
   fi
   summarize "internal testing (${selected[*]})"
