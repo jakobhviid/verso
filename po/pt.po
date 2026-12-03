@@ -2927,7 +2927,7 @@ msgstr ""
 
 #. How many photos are selected, at the start of the bar at the foot of a photo grid in selection mode and as the page's title. {count} is the number (3).
 #: linux/verso/src/info.rs:324
-#: linux/verso/src/pages.rs:1040
+#: linux/verso/src/pages.rs:1042
 #: linux/verso/src/photo_picker.rs:43
 msgid "{count} Selected"
 msgid_plural "{count} Selected"
@@ -4167,7 +4167,7 @@ msgstr ""
 
 #. The tooltip of a button in the bar at the foot of Recently Deleted while photos are selected, and the button of the dialog that asks before deleting photos from Immich for good.
 #: linux/verso/src/pages.rs:161
-#: linux/verso/src/pages.rs:1197
+#: linux/verso/src/pages.rs:1199
 #: linux/verso/src/viewer.rs:1369
 msgid "Delete Forever"
 msgstr ""
@@ -4186,7 +4186,7 @@ msgstr ""
 #: linux/verso/src/pages.rs:186
 #: linux/verso/src/pages.rs:195
 #: linux/verso/src/pages.rs:213
-#: linux/verso/src/pages.rs:1170
+#: linux/verso/src/pages.rs:1172
 #: linux/verso/src/stacks.rs:141
 #: linux/verso/src/viewer.rs:187
 #: linux/verso/src/viewer.rs:1359
@@ -4580,7 +4580,7 @@ msgstr ""
 #. The heading a photo grid shows in place of its photos when none match its View Options (only favorites, only videos).
 #. Shown in a photo grid with no photos, because its view options hide them all.
 #: linux/verso/src/pages.rs:519
-#: linux/verso/src/pages.rs:785
+#: linux/verso/src/pages.rs:787
 #: mac/Verso/Verso/Views/Grid/AssetGridView.swift:860
 msgid "No Matching Photos"
 msgstr ""
@@ -4630,18 +4630,15 @@ msgstr ""
 msgid "Square Photos"
 msgstr ""
 
-#. A part of the switch in the middle of the Library's header: every photo in a grid.
-#. In the Library's toolbar: the choice that shows every photo in one grid.
-#. A choice of the Library's view: every photo, in a grid by date.
-#: linux/verso/src/pages.rs:680
-#: mac/Verso/Verso/App/LibraryMode.swift:12
-#: ios/TV/TVLibrary.swift:128
+#. A part of the switch in the middle of the Library's header: every photo in a grid, beside Years and Months. The switch has little room: a short word for it where the language has one (iOS's French "Tout"), even where sentences name the view in full.
+#: linux/verso/src/pages.rs:682
+msgctxt "library switch"
 msgid "All Photos"
 msgstr ""
 
 #. The label at the start of the bar at the foot of a photo grid in selection mode, while nothing is selected yet.
 #. A page's title while choosing photos, before the first is chosen.
-#: linux/verso/src/pages.rs:904
+#: linux/verso/src/pages.rs:906
 #: linux/verso/src/photo_picker.rs:20
 #: linux/verso/src/photo_picker.rs:42
 #: ios/Verso/Grid/GridActions.swift:652
@@ -4649,34 +4646,34 @@ msgid "Select Items"
 msgstr ""
 
 #. A toast after photos were moved to the Archive. {count} is how many.
-#: linux/verso/src/pages.rs:1096
+#: linux/verso/src/pages.rs:1098
 msgid "Archived {count} item"
 msgid_plural "Archived {count} items"
 msgstr[0] ""
 msgstr[1] ""
 
 #. A toast after photos were brought back from the Archive. {count} is how many.
-#: linux/verso/src/pages.rs:1099
+#: linux/verso/src/pages.rs:1101
 msgid "Unarchived {count} item"
 msgid_plural "Unarchived {count} items"
 msgstr[0] ""
 msgstr[1] ""
 
 #. A toast when photos are to be moved in or out of the Locked Folder while Verso is signed in with an API key, which Immich does not let open the Locked Folder.
-#: linux/verso/src/pages.rs:1110
+#: linux/verso/src/pages.rs:1112
 #: linux/verso/src/viewer.rs:1600
 msgid "The Locked Folder needs a sign-in with a password or single sign-on."
 msgstr ""
 
 #. A toast after photos were moved to the Locked Folder. {count} is how many.
-#: linux/verso/src/pages.rs:1114
+#: linux/verso/src/pages.rs:1116
 msgid "Moved {count} item to the Locked Folder"
 msgid_plural "Moved {count} items to the Locked Folder"
 msgstr[0] ""
 msgstr[1] ""
 
 #. A toast after photos were moved out of the Locked Folder, back to the library. {count} is how many.
-#: linux/verso/src/pages.rs:1118
+#: linux/verso/src/pages.rs:1120
 msgid "Moved {count} item out of the Locked Folder"
 msgid_plural "Moved {count} items out of the Locked Folder"
 msgstr[0] ""
@@ -4684,86 +4681,86 @@ msgstr[1] ""
 
 #. The heading of the dialog that asks before one photo is moved to the Locked Folder (from a grid, or from the viewer).
 #. The question asked on the Apple TV before a photo is moved to the Locked Folder.
-#: linux/verso/src/pages.rs:1130
+#: linux/verso/src/pages.rs:1132
 #: linux/verso/src/viewer.rs:1375
 #: ios/TV/TVPhotoActions.swift:172
 msgid "Move to the Locked Folder?"
 msgstr ""
 
 #. The heading of the dialog that asks before photos are moved to the Locked Folder. {count} is how many.
-#: linux/verso/src/pages.rs:1134
+#: linux/verso/src/pages.rs:1136
 msgid "Move {count} item to the Locked Folder?"
 msgid_plural "Move {count} items to the Locked Folder?"
 msgstr[0] ""
 msgstr[1] ""
 
 #. The text of the dialog that asks before photos are moved to the Locked Folder, under its heading.
-#: linux/verso/src/pages.rs:1139
+#: linux/verso/src/pages.rs:1141
 msgid "They leave the library, albums and searches, and show only in the Locked Folder, opened with your PIN code."
 msgstr ""
 
 #. The button of the dialog that asks before photos are moved to the Locked Folder, and the tooltip of the menu button on a row of the sidebar while it is edited, which moves the row. A verb.
-#: linux/verso/src/pages.rs:1143
+#: linux/verso/src/pages.rs:1145
 #: linux/verso/src/viewer.rs:1379
 #: linux/verso/src/window.rs:2570
 msgid "Move"
 msgstr ""
 
 #. The heading of the dialog that asks before one photo is moved to the trash (from a grid, or from the viewer).
-#: linux/verso/src/pages.rs:1155
+#: linux/verso/src/pages.rs:1157
 #: linux/verso/src/viewer.rs:1355
 msgid "Move to Trash?"
 msgstr ""
 
 #. The text of the dialog that asks before one photo is moved to the trash. {date} is when it was taken, as "17 November 2018 13:04".
-#: linux/verso/src/pages.rs:1158
+#: linux/verso/src/pages.rs:1160
 msgid "The photo taken {date} goes to Recently Deleted, where it can be restored until the trash is emptied."
 msgstr ""
 
 #. The heading of the dialog that asks before photos are moved to the trash. {count} is how many.
-#: linux/verso/src/pages.rs:1165
+#: linux/verso/src/pages.rs:1167
 msgid "Move {count} item to Trash?"
 msgid_plural "Move {count} items to Trash?"
 msgstr[0] ""
 msgstr[1] ""
 
 #. The text of the dialog that asks before several photos are moved to the trash.
-#: linux/verso/src/pages.rs:1167
+#: linux/verso/src/pages.rs:1169
 msgid "They go to Recently Deleted, where they can be restored until the trash is emptied."
 msgstr ""
 
 #. A toast after photos were moved to the trash (Recently Deleted). {count} is how many.
-#: linux/verso/src/pages.rs:1173
+#: linux/verso/src/pages.rs:1175
 msgid "Moved {count} item to the trash"
 msgid_plural "Moved {count} items to the trash"
 msgstr[0] ""
 msgstr[1] ""
 
 #. The heading of the dialog that asks before one photo in Recently Deleted is deleted from Immich for good (from a grid, or from the viewer).
-#: linux/verso/src/pages.rs:1183
+#: linux/verso/src/pages.rs:1185
 #: linux/verso/src/viewer.rs:1365
 msgid "Delete Forever?"
 msgstr ""
 
 #. The heading of the dialog that asks before photos in Recently Deleted are deleted from Immich for good. {count} is how many.
-#: linux/verso/src/pages.rs:1187
+#: linux/verso/src/pages.rs:1189
 msgid "Delete {count} item Forever?"
 msgid_plural "Delete {count} items Forever?"
 msgstr[0] ""
 msgstr[1] ""
 
 #. The text of the dialog that asks before one photo is deleted for good. {date} is when it was taken, as "17 November 2018 13:04".
-#: linux/verso/src/pages.rs:1192
+#: linux/verso/src/pages.rs:1194
 msgid "The photo taken {date} is deleted from Immich for good. This cannot be undone."
 msgstr ""
 
 #. The text of the dialog that asks before several photos are deleted for good.
-#: linux/verso/src/pages.rs:1195
+#: linux/verso/src/pages.rs:1197
 msgid "This deletes them from Immich for good, and cannot be undone."
 msgstr ""
 
 #. A toast after photos were brought back out of the trash, one by one or all at once (Restore All). {count} is how many.
-#: linux/verso/src/pages.rs:1210
+#: linux/verso/src/pages.rs:1212
 #: linux/verso/src/window.rs:1734
 msgid "Restored {count} item"
 msgid_plural "Restored {count} items"
@@ -4771,56 +4768,56 @@ msgstr[0] ""
 msgstr[1] ""
 
 #. A toast after photos were taken out of an album. {count} is how many.
-#: linux/verso/src/pages.rs:1220
+#: linux/verso/src/pages.rs:1222
 msgid "Removed {count} item from the album"
 msgid_plural "Removed {count} items from the album"
 msgstr[0] ""
 msgstr[1] ""
 
 #. A toast after photos were taken out of a public shared link. {count} is how many.
-#: linux/verso/src/pages.rs:1228
+#: linux/verso/src/pages.rs:1230
 msgid "Removed {count} item from the link"
 msgid_plural "Removed {count} items from the link"
 msgstr[0] ""
 msgstr[1] ""
 
 #. A toast after a photo was made the cover of its album (the photo on its card).
-#: linux/verso/src/pages.rs:1242
+#: linux/verso/src/pages.rs:1244
 #: linux/verso/src/viewer.rs:1560
 msgid "Album cover changed"
 msgstr ""
 
 #. A toast after a photo was made the cover of its folder (the photo on its card).
-#: linux/verso/src/pages.rs:1251
+#: linux/verso/src/pages.rs:1253
 #: linux/verso/src/viewer.rs:1568
 msgid "Folder cover changed"
 msgstr ""
 
 #. A toast when Stack Together is chosen with only one photo selected.
-#: linux/verso/src/pages.rs:1257
+#: linux/verso/src/pages.rs:1259
 msgid "Select two or more photos to stack them"
 msgstr ""
 
 #. A toast after photos were stacked together. {count} is how many.
-#: linux/verso/src/pages.rs:1263
+#: linux/verso/src/pages.rs:1265
 msgid "Stacked {count} item"
 msgid_plural "Stacked {count} items"
 msgstr[0] ""
 msgstr[1] ""
 
 #. A toast after a stack was ended (Unstack).
-#: linux/verso/src/pages.rs:1288
+#: linux/verso/src/pages.rs:1290
 #: linux/verso/src/stacks.rs:176
 msgid "Unstacked: each photo shows on its own again"
 msgstr ""
 
 #. A toast after Add to Album, when every photo chosen was in the album already. {album} is the album's name. Keep the quotation marks your language uses.
-#: linux/verso/src/pages.rs:1341
+#: linux/verso/src/pages.rs:1343
 msgid "Already in “{album}”"
 msgstr ""
 
 #. A toast after photos were added to an album. {count} is how many, {album} the album's name. Keep the quotation marks your language uses.
-#: linux/verso/src/pages.rs:1345
+#: linux/verso/src/pages.rs:1347
 msgid "Added {count} item to “{album}”"
 msgid_plural "Added {count} items to “{album}”"
 msgstr[0] ""
@@ -10115,6 +10112,13 @@ msgstr ""
 #. When a link from another app names a photo in Immich's Locked Folder, which only Verso's Locked Folder page opens.
 #: mac/Verso/Verso/App/CrosslinkNavigation.swift:111
 msgid "This item is in the Locked Folder. Open it from the Locked Folder in Verso."
+msgstr ""
+
+#. In the Library's toolbar: the choice that shows every photo in one grid.
+#. A choice of the Library's view: every photo, in a grid by date.
+#: mac/Verso/Verso/App/LibraryMode.swift:12
+#: ios/TV/TVLibrary.swift:128
+msgid "All Photos"
 msgstr ""
 
 #. The reason Touch ID shows, after the system's own words ("Verso wants to"): to open Immich's Locked Folder. Lower case, as the system goes on with it.

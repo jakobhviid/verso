@@ -193,7 +193,9 @@ French runs about a fifth to a quarter longer than English, and a button, a menu
 no more room than the English uses.
 - Drop what a title does not need: "Nouvel album", "Supprimer l'album".
 - Prefer the platforms' short forms: "OK" for Done (Apple's French), "Réessayer" for Try Again, "Infos" for Info.
-- A mark as narrow as a year takes an abbreviation: the date scroller's Now is "Maint.".
+- A mark as narrow as a year takes an abbreviation: the date scroller's Now is "Auj." (aujourd’hui, as calendars
+  shorten it), its newest end being today. Linux's Library switch says "Tout" for All Photos, as iOS does, while
+  sentences name the view "Toutes les photos".
 - Descriptions and messages may run longer.
 
 ## Mnemonics

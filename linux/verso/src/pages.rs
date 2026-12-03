@@ -676,8 +676,10 @@ pub fn grid_page(window: &Window, spec: Spec) -> (adw::NavigationPage, Option<Gr
                 // Translators: A part of the switch in the middle of the Library's header: the photos summed up by
                 // month. Also the title of a row in the Adjust Date and Time dialog, of how many months to shift by.
                 ("months", tr("Months")),
-                // Translators: A part of the switch in the middle of the Library's header: every photo in a grid.
-                ("all", tr("All Photos")),
+                // Translators: A part of the switch in the middle of the Library's header: every photo in a grid,
+                // beside Years and Months. The switch has little room: a short word for it where the language has one
+                // (iOS's French "Tout"), even where sentences name the view in full.
+                ("all", tr_in("library switch", "All Photos")),
             ];
             for (name, label) in views {
                 toggles.add(adw::Toggle::builder().name(name).label(label).build());
