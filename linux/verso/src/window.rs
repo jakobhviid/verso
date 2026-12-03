@@ -897,6 +897,13 @@ impl Window {
     }
 
     fn handle_redirect(&self, address: &str) {
+        // The identity provider turned this attempt down, or it was cancelled there: the attempt is over, and its
+        // refusal is what the person reads.
+        let refusal = self.imp().attempt.borrow().as_ref().and_then(|attempt| verso_core::sign_in::provider_error(address, &attempt.state));
+        if let Some(refusal) = refusal {
+            self.imp().attempt.take();
+            return self.toast(verso_desktop::errors::signing_in(&SignInError::ProviderRefused(refusal)));
+        }
         let belongs = self.imp().attempt.borrow().as_ref().is_some_and(|attempt| verso_core::sign_in::is_redirect_for(address, &attempt.state));
         let (Some(url), true, Some(attempt)) = (self.server_url(), belongs, if belongs { self.imp().attempt.take() } else { None }) else {
             // Translators: A toast when the web browser comes back with a sign-in that is not the one Verso is waiting
