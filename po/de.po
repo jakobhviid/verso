@@ -9397,7 +9397,7 @@ msgstr "_Neues Fenster"
 
 #. An item in the window's main menu that asks for a name and makes a new, empty album. The underscore marks the access key.
 #: linux/verso/src/window.blp:313
-msgid "New _Album…"
+msgid "New Al_bum…"
 msgstr "Neues _Album…"
 
 #. An item in the window's main menu that opens a file chooser to upload photos and videos from this computer to Immich. The underscore marks the access key.

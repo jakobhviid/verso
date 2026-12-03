@@ -2,7 +2,8 @@
 """The translations' one tool (ARCHITECTURE.md, "Translations"). The catalogs in this folder are the single source for
 every platform: one `<language>.po` per language, made from `verso.pot`, which this tool extracts from the sources.
 
-    po/i18n.py extract            write verso.pot from the sources, and bring every .po in line with it
+    po/i18n.py extract            write verso.pot from the sources, and bring every .po in line with it (a text
+                                  whose English changes only in its mnemonic, `_`, keeps its translation)
     po/i18n.py check              fail when the template is stale, a text has no comment for translators, a
                                   translation drops a placeholder, a plural lacks its forms, or a Swift text in a
                                   folder of ENFORCED is shown without tr() (CI runs it)
@@ -564,6 +565,12 @@ def command_extract():
         path = PO / f"{language}.po"
         existing = read_catalog(path)[0] if path.exists() else {}
         dropped = [key for key in existing if key not in found]
+        # A text whose English changed only in its mnemonic (the letter after `_`, which a menu underlines) keeps its
+        # translation, and the translation its own mnemonic, which goes with its own words.
+        renamed = {key.replace("_", ""): key for key in dropped if existing[key]}
+        for key in found:
+            if not existing.get(key) and key.replace("_", "") in renamed:
+                existing[key] = existing[renamed[key.replace("_", "")]]
         write_catalog(path, found.values(), existing, language, f"Verso in {language}.")
         missing = sum(1 for key in found if not existing.get(key))
         print(f"{language}: {len(found) - missing} of {len(found)} translated, {len(dropped)} dropped")
