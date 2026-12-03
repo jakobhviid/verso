@@ -400,10 +400,11 @@ enum GridZoom {
         }
     }
 
-    /// The space between the tiles at a level: 2 points at the levels that show a photo's marks, and none at the dense
-    /// levels, whose tiles touch, as Photos' do.
-    static func spacing(_ level: GridLevel) -> CGFloat {
-        level.isDense ? 0 : 2
+    /// The space between the tiles at a level, as Photos': none at the dense levels, whose tiles touch, and at the
+    /// others 5 pixels on an iPhone (3 points to the pixel there: 1.7 points) and 3 on an iPad (2 to the pixel: 1.5),
+    /// whole pixels so the tiles' edges stay sharp.
+    static func spacing(_ level: GridLevel, pad: Bool) -> CGFloat {
+        level.isDense ? 0 : pad ? 1.5 : 5.0 / 3.0
     }
 
     /// The level of `levels` that shows `level`: itself, or the one whose count is nearest in proportion (7 or 9 kept
@@ -450,7 +451,7 @@ struct GridLadder: Equatable {
         guard levels.indices.contains(index) else { return nil }
         let level = levels[index]
         return GridTileMetrics(columns: GridZoom.columns(level, width: width, pad: pad), width: width,
-                               spacing: GridZoom.spacing(level))
+                               spacing: GridZoom.spacing(level, pad: pad))
     }
 }
 

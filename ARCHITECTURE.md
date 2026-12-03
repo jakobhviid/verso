@@ -3284,8 +3284,8 @@ on iOS 27 (`GridZoom`, `GridLevel`), measured in Photos on the Simulator, one a 
   over a tile of about 28 and 13 points on an iPhone (15 and 31 a row on a 402-point iPhone 17 Pro, 13 and 31 on a
   390-point one, 15 and 33 on a Pro Max, 31 and 67 on the 17 Pro on its side), and of 44 and 15.7 on an iPad (19 and
   53 on an 11-inch iPad Pro upright, 27 and 77 on its side). An iPad's narrow window has the iPhone's.
-- **The tiles touch at the dense levels,** as Photos' do, and are 2 points apart at the others (Photos' 1.7 on an
-  iPhone, 1.5 on an iPad).
+- **The tiles touch at the dense levels,** as Photos' do, and are Photos' gap apart at the others: 5 pixels on an
+  iPhone (1.7 points at its 3 to the point) and 3 on an iPad (1.5 points), whole pixels so the edges stay sharp.
 - **A fresh install opens at 3,** Photos' default. A level is kept by its name (`grid.level`), so it means the same
   whichever way the device is turned: 7 or 9 shows as the nearest level of an iPad turned upright, 5. A level kept by
   an install from before (`grid.zoom`, a count from 3 up) is shown as the level nearest its count.

@@ -760,6 +760,10 @@ iPhone"). Left:
   XCUITest leaves Photos' View Options open after a Zoom Out (no tap it makes outside the menu closes it on iOS
   27.2), and Photos ignores its closing pinches, so Photos' levels are reached and its menu closed another way first.
 - **A pinch that follows the fingers** between the grid and Months, should the zoom and fade feel flat.
+- **An iPhone on its side:** Photos counts its dense levels from the screen's whole width (31 and 67 a row on a
+  402-point iPhone 17 Pro), its photos running under the camera housing at the sides; Verso's grid stays inside the
+  safe area there, so it counts from some 750 points and shows fewer a row. The grid would run under the sides as it
+  runs under the bars, the date scroller and the edges' layout kept clear of them.
 
 ## The full Immich API
 
