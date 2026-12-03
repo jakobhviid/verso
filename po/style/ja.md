@@ -83,6 +83,7 @@ Kanji where Japanese uses the native word:
 - **Delete Forever is "永久に削除",** Delete Permanently "完全に削除": two English texts, two Japanese ones.
 - **"This cannot be undone." is always "この操作は取り消せません。"**
 - **Keep (a memory) is "保持",** Kept "保持中", as for a status.
+- **Rating (a photo's stars) is "評価",** "評価なし" for No Rating: the everyday word; レート is a rate.
 - **Permissions** are "権限", **access** "アクセス権", in every text.
 - **The system's own names** where a text points to them: 省データモード (Low Data Mode), 視差効果を減らす (Reduce Motion),
   モバイル通信 (Cellular), ブラウズ (Files' Browse), プライバシーとセキュリティ, Appleマップ, クイックルック (Quick Look),
@@ -177,8 +178,8 @@ width. Drop words a title does not need ("アルバムを削除", not "このア
 GTK's texts mark a key with `_` before a letter (`_Edit Sidebar`). Japanese, which has no Latin letter of its own,
 writes the letter after the text in parentheses, as GNOME's Japanese does: "サイドバーを編集(_E)", "キャンセル(_C)",
 before an ellipsis: "ロック解除(_U)…". The letter is the English's, so a person who knows the English keys keeps
-them, and within one menu or dialog no two items share a letter: the window's main menu has New Album on L, as the
-English puts both New Album and About Verso on A. Apple's texts have no mnemonics, and none is added.
+them; the English gives no two items of one menu or dialog the same letter, so neither does the Japanese. Apple's
+texts have no mnemonics, and none is added.
 
 ## Where Verso differs from Immich
 

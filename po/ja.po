@@ -1424,7 +1424,7 @@ msgstr "リンクを開く"
 #. A toast after Copy Link or Open Link in an album card's menu, when every public link of the album has expired.
 #: linux/verso/src/albums_page.rs:864
 msgid "None of its links works any more"
-msgstr "どのリンクも有効期限が切れています"
+msgstr "有効なリンクがありません"
 
 #. A choice under View in the Albums page's View Options menu: the albums as cards, each with some of its photos.
 #. On the Albums page, in View Options: show the albums as cards with their covers.
@@ -2809,7 +2809,7 @@ msgstr "なし"
 #: ios/Verso/Search/SearchFiltersSheet.swift:111
 #: ios/Verso/Viewer/ViewerDetails.swift:159
 msgid "Rating"
-msgstr "レート"
+msgstr "評価"
 
 #. How many stars a photo is rated: a choice of the Rating row in Search's filters, and the filter's chip above the results. {count} is from 1 to 5.
 #. VoiceOver's label for a rating in the Rating submenu, shown as stars: the photo is rated this many stars, from 1 to 5.
@@ -4610,7 +4610,7 @@ msgstr "正方形の写真"
 #: linux/verso/src/pages.rs:682
 msgctxt "library switch"
 msgid "All Photos"
-msgstr ""
+msgstr "すべて"
 
 #. The label at the start of the bar at the foot of a photo grid in selection mode, while nothing is selected yet.
 #. A page's title while choosing photos, before the first is chosen.
@@ -6518,7 +6518,7 @@ msgstr "新規タグ"
 #. The text of the New Tag dialog, under its heading, above the name's field. Parent and Child stand for tag names; translate them, keeping the slash between.
 #: linux/verso/src/utility_pages.rs:149
 msgid "To put it inside another tag, write its path: Parent/Child."
-msgstr "ほかのタグの中に入れるには、パスを書きます: 親/子"
+msgstr "ほかのタグの中に入れるには、「親/子」のようにパスを書きます。"
 
 #. The heading of the dialog that asks before a tag is deleted, with the tags inside it. {tag} is the tag's path ("Travel/Italy").
 #: linux/verso/src/utility_pages.rs:187
@@ -7702,7 +7702,7 @@ msgstr "写真1枚あたりの秒数"
 #: mac/Verso/Verso/Views/Account/AccountPreferencesView.swift:16
 #: ios/Verso/Account/AccountPreferencesPage.swift:31
 msgid "Ratings"
-msgstr "レート"
+msgstr "評価"
 
 #. A row under People on the Immich Features page of Preferences: how many faces a person needs before Immich shows them among the people.
 #: linux/verso-desktop/src/account_preferences.rs:72
@@ -7902,7 +7902,7 @@ msgstr "説明を保存できませんでした: {error}"
 #. A message shown in a toast after a photo's star rating could not be saved. {error} is why, as "Immich no longer accepts this sign-in".
 #: linux/verso-desktop/src/actions.rs:117
 msgid "Saving the rating failed: {error}"
-msgstr "レートを保存できませんでした: {error}"
+msgstr "評価を保存できませんでした: {error}"
 
 #. A message shown when a photo's date and time could not be changed because that time is skipped or repeated on the clock where the photo was taken (when summer time starts or ends).
 #: linux/verso-desktop/src/actions.rs:140
@@ -8707,7 +8707,7 @@ msgstr "読み込まれませんでした"
 #: mac/Verso/Verso/App/UploadQueue.swift:21
 #: ios/Verso/Import/ImportDetailsSheet.swift:104
 msgid "Cancelled"
-msgstr "キャンセルしました"
+msgstr "キャンセル済み"
 
 #. Why a file was not imported, after "Not imported: " in the import panel's list: Immich turned it down. {reason} is the server's own word for why, in English, as unsupported-format.
 #: linux/verso-desktop/src/uploads.rs:193
@@ -9321,7 +9321,7 @@ msgstr "新規ウインドウ(_N)"
 #. An item in the window's main menu that asks for a name and makes a new, empty album. The underscore marks the access key.
 #: linux/verso/src/window.blp:313
 msgid "New Al_bum…"
-msgstr "新規アルバム(_L)…"
+msgstr "新規アルバム(_B)…"
 
 #. An item in the window's main menu that opens a file chooser to upload photos and videos from this computer to Immich. The underscore marks the access key.
 #: linux/verso/src/window.blp:320
@@ -9423,7 +9423,7 @@ msgstr "キャンセルしました。"
 #. An error when a file or folder on this Mac, iPhone, iPad or Apple TV could not be read or written, as when its disk is full. {reason} is the system's own explanation, in English, often with the file's path.
 #: mac/Shared/BridgeErrors.swift:31
 msgid "A file on this device could not be read or written: {reason}"
-msgstr ""
+msgstr "このデバイス上のファイルを読み書きできませんでした: {reason}"
 
 #. An error when something unexpected went wrong talking to Immich or with a file. {detail} is a technical detail, in English, as the server, the system or Verso's core gave it.
 #: mac/Shared/BridgeErrors.swift:33
@@ -10791,7 +10791,7 @@ msgstr "プロフィール画像を選択…"
 #. In Settings, Account: a button that takes the account's picture away.
 #: mac/Verso/Verso/Views/Account/AccountSettingsView.swift:33
 msgid "Remove Picture"
-msgstr "画像を削除"
+msgstr "画像を取り除く"
 
 #. In Settings, Account, Storage: the label of how much room the account's photos take.
 #. A row on Administration's Server page, beside how much of the server's disk is used.
@@ -10933,7 +10933,7 @@ msgstr "管理者"
 #. In the server's administration window, Users, in the sheet that adds or changes an account: a switch that has the person choose a new password when they next sign in.
 #: mac/Verso/Verso/Views/Admin/AdminEditors.swift:38
 msgid "Require password change at next login"
-msgstr "次回ログイン時にパスワードの変更を要求"
+msgstr "次回サインイン時にパスワードの変更を要求"
 
 #. In the server's administration window, in the sheet that adds or changes an external library: its title when it adds one.
 #: mac/Verso/Verso/Views/Admin/AdminEditors.swift:83
@@ -11733,7 +11733,7 @@ msgstr "スタックを解除…"
 #. In the sheet of a stack (Immich's stacks, photos kept together as one, with a cover on top): the question before breaking the stack up.
 #: mac/Verso/Verso/Views/Assets/AssetsStackBrowser.swift:88
 msgid "Unstack all members?"
-msgstr "すべてのスタックを解除しますか？"
+msgstr "このスタックを解除しますか？"
 
 #. In the sheet of a stack (Immich's stacks, photos kept together as one, with a cover on top): under the question before breaking the stack up.
 #. The message of the question before a stack is undone.
@@ -12125,7 +12125,7 @@ msgstr "メモリー"
 #. In a memory's window while Verso is signed out.
 #: mac/Verso/Verso/Views/Explore/ExploreMemoryScene.swift:10
 msgid "Sign In to View Memories"
-msgstr "メモリーを見るにはサインイン"
+msgstr "サインインしてメモリーを表示"
 
 #. Under Sign In to View Memories, in a memory's window while Verso is signed out.
 #. Under Sign In to View This Photo, in the window that opens a photo clicked in a desktop widget.
@@ -12486,22 +12486,22 @@ msgstr "詳細を見るには写真を1枚選択してください。"
 #. In the photo inspector: the row with the file's type, as image/jpeg.
 #: mac/Verso/Verso/Views/Inspector/AssetInspector.swift:123
 msgid "Type"
-msgstr ""
+msgstr "種類"
 
 #. In the photo inspector: the row with the photo's width and height in pixels.
 #: mac/Verso/Verso/Views/Inspector/AssetInspector.swift:125
 msgid "Dimensions"
-msgstr ""
+msgstr "大きさ"
 
 #. In the photo inspector: the row with how many megapixels (MP) the photo has.
 #: mac/Verso/Verso/Views/Inspector/AssetInspector.swift:126
 msgid "Resolution"
-msgstr ""
+msgstr "画素数"
 
 #. In the photo inspector: the row with how long the video lasts.
 #: mac/Verso/Verso/Views/Inspector/AssetInspector.swift:132
 msgid "Duration"
-msgstr ""
+msgstr "再生時間"
 
 #. In the sign-in window, the choice of signing in with the account's email address and password.
 #: mac/Verso/Verso/Views/Login/LoginView.swift:13
@@ -13858,7 +13858,7 @@ msgstr "写真とビデオをImmichに送信します。すでにImmichにある
 #. In the window that opens a photo clicked in a desktop widget, while Verso is signed out.
 #: mac/Verso/Verso/Views/Widget/WidgetPhotoScene.swift:11
 msgid "Sign In to View This Photo"
-msgstr "この写真を見るにはサインイン"
+msgstr "サインインしてこの写真を表示"
 
 #. In the window that opens a photo clicked in a desktop widget, when the photo is in Immich's Locked Folder.
 #: mac/Verso/Verso/Views/Widget/WidgetPhotoScene.swift:33
@@ -15005,7 +15005,7 @@ msgstr "各写真に付ける1から5の星です。"
 #. A switch on the Immich Features page, Immich Web App: shows the page in the sidebar of Immich's web app.
 #: ios/Verso/Account/AccountPreferencesPage.swift:34
 msgid "Ratings in the Sidebar"
-msgstr "サイドバーにレート"
+msgstr "サイドバーに評価"
 
 #. What the Tags feature is, under its switch on the Immich Features page.
 #: ios/Verso/Account/AccountPreferencesPage.swift:38
@@ -15236,7 +15236,7 @@ msgstr "写真を選択…"
 #. A menu item under the account's picture that removes the profile picture.
 #: ios/Verso/Account/AccountSheet.swift:229
 msgid "Remove Photo"
-msgstr "写真を削除"
+msgstr "写真を取り除く"
 
 #. An error in the account's sheet when the photo chosen as the profile picture cannot be read.
 #: ios/Verso/Account/AccountSheet.swift:270
@@ -16262,7 +16262,7 @@ msgstr "Immichにアップロード中"
 #: ios/Verso/Backup/PhoneViewer.swift:106
 #: ios/Verso/Backup/PhoneViewer.swift:109
 msgid "On its way to Immich"
-msgstr "Immichに送信待ち"
+msgstr "Immichへの送信待ち"
 
 #. A photo's state, said by VoiceOver on its tile and shown as the viewer's title: it could not be backed up and the person should look at it on the Backup page.
 #: ios/Verso/Backup/BackupOnItsWay.swift:66
@@ -17368,7 +17368,7 @@ msgstr[0] "選択した{count}項目が新しいアルバムに入ります。"
 #: ios/Verso/Grid/GridActions.swift:268
 msgid "{count} photo on its way to Immich was left out"
 msgid_plural "{count} photos on their way to Immich were left out"
-msgstr[0] "Immichに送信待ちの{count}枚の写真は除外されました"
+msgstr[0] "Immichへの送信待ちの{count}枚の写真は除外されました"
 
 #. A notice at the foot of a grid while the chosen photo is downloaded to be copied.
 #: ios/Verso/Grid/GridActions.swift:331
@@ -17455,13 +17455,13 @@ msgstr[0] "{count}項目を削除しますか？"
 #. Added to the delete question when a chosen photo is still being backed up from this device: it is deleted from it. {device} is the device, as iPhone or iPad.
 #: ios/Verso/Grid/GridActions.swift:695
 msgid "The photo on its way to Immich is deleted from this {device}."
-msgstr "Immichに送信待ちの写真は、この{device}から削除されます。"
+msgstr "Immichへの送信待ちの写真は、この{device}から削除されます。"
 
 #. Added to the delete question when some chosen photos are still being backed up from this device: those are deleted from it. {device} is the device, as iPhone or iPad.
 #: ios/Verso/Grid/GridActions.swift:697
 msgid "The {count} photo on its way to Immich is deleted from this {device}."
 msgid_plural "The {count} photos on their way to Immich are deleted from this {device}."
-msgstr[0] "Immichに送信待ちの{count}枚の写真は、この{device}から削除されます。"
+msgstr[0] "Immichへの送信待ちの{count}枚の写真は、この{device}から削除されます。"
 
 #. A group's heading in a page's View Options menu, above what the page can be narrowed to show.
 #. The heading of the filters in a page's View Options menu.
@@ -17702,7 +17702,7 @@ msgstr "アーカイブで表示"
 #: ios/Verso/Grid/PhotoActionsMenu.swift:206
 msgctxt "verb"
 msgid "Stack"
-msgstr "スタック"
+msgstr "スタックにまとめる"
 
 #. A menu item that saves the chosen photos' originals into the system's Photos app on this device.
 #: ios/Verso/Grid/PhotoActionsMenu.swift:240
@@ -17727,7 +17727,7 @@ msgstr "情報を調整"
 #. An item in the Rating submenu that takes the chosen photo's star rating off.
 #: ios/Verso/Grid/PhotoActionsMenu.swift:307
 msgid "No Rating"
-msgstr "レートなし"
+msgstr "評価なし"
 
 #. An Add To menu item that opens the list of the account's own albums to add the chosen photos to.
 #: ios/Verso/Grid/PhotoActionsMenu.swift:331
@@ -18856,12 +18856,12 @@ msgstr "Versoは、Immichライブラリに読み込むために選んだ写真�
 #. What the iPhone says when an Apple TV asks to be set up with it, from Set Up Apple TV in Verso's Settings: why Verso connects to the TV.
 #: ios/Config/Info.plist (verso-tv-setup-UsageDescription)
 msgid "Verso sets up the Apple TV you choose with a key of its own, which may only view your library."
-msgstr ""
+msgstr "Versoは、選んだApple TVを専用のキーで設定します。このキーではライブラリの閲覧だけができます。"
 
 #. What the Apple TV says in the system's list of iPhones nearby to set Verso up with (Set Up with iPhone): why Verso connects to an iPhone.
 #: ios/Config/TV-Info.plist (verso-tv-setup-UsageDescription)
 msgid "Verso signs in with the iPhone you choose."
-msgstr ""
+msgstr "Versoは選んだiPhoneを使ってサインインします。"
 
 #. What a person says to Siri, or types in Spotlight, to search Verso's library. Keep ${applicationName}, which is the app's name, Verso.
 #: mac/Verso/Verso/App/MacIntegrationIntents.swift:68
