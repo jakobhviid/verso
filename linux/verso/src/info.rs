@@ -12,7 +12,7 @@ use immich_api::asset_info::AssetDetails;
 use verso_desktop::images::Kind as ImageKind;
 use verso_desktop::{actions, text};
 use shumate::prelude::*;
-use verso_linux::i18n::{tr, tr_n};
+use verso_linux::i18n::{tr, tr_in, tr_n};
 
 use crate::window::Window;
 
@@ -208,7 +208,8 @@ pub fn info_groups(window: &Window, details: &AssetDetails, albums: &[immich_api
     // People as faces, albums and tags, each opening its page.
     let named: Vec<&immich_api::Person> = details.people.iter().filter(|person| !person.name.is_empty() && !person.is_hidden).collect();
     if let (false, Some(session)) = (named.is_empty(), window.session()) {
-        let people = adw::PreferencesGroup::builder().title(tr("People")).build();
+        // Translators: A heading in a photo's details in the viewer: the people and pets recognised in the photo.
+        let people = adw::PreferencesGroup::builder().title(tr_in("noun", "People")).build();
         let faces = gtk::FlowBox::builder().selection_mode(gtk::SelectionMode::None).activate_on_single_click(true).homogeneous(true).max_children_per_line(8).row_spacing(12).column_spacing(12).build();
         for person in named {
             let face = crate::collections::card(&session.textures, ImageKind::Person, Some(&person.id), &person.name, "", 72);
@@ -233,7 +234,8 @@ pub fn info_groups(window: &Window, details: &AssetDetails, albums: &[immich_api
         }
     }
     if !albums.is_empty() {
-        let group = adw::PreferencesGroup::builder().title(tr("Albums")).build();
+        // Translators: A heading in a photo's details in the viewer: the albums the photo is in.
+        let group = adw::PreferencesGroup::builder().title(tr_in("noun", "Albums")).build();
         for album in albums {
             let row = adw::ActionRow::builder().title(glib::markup_escape_text(&album.name)).subtitle(text::items(album.asset_count)).activatable(true).build();
             row.add_suffix(&gtk::Image::from_icon_name("go-next-symbolic"));

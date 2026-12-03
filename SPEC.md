@@ -607,7 +607,8 @@ part in Immich Crosslink, which shows it there: from Verso Drive's menu in Files
 - The redirect to `app.immich:///oauth-callback` opens the app that handles the scheme. Verso's desktop entry
   declares it, and Verso makes itself the scheme's default handler (in `~/.config/mimeapps.list`) as it starts a
   browser sign-in. The window is single instance and receives the address in its open window; a redirect for an
-  earlier attempt is refused with a message. The Flatpak's exported entry declares the scheme, and the sandbox cannot
+  earlier attempt is refused with a message, and one that brings the identity provider's refusal (a sign-in turned
+  down or cancelled there) ends the attempt and shows the provider's code and description. The Flatpak's exported entry declares the scheme, and the sandbox cannot
   choose the default. The AppImage's entry declares it too, and Verso does not write an entry that names a file that
   may move: the redirect reaches Verso once a tool that adds AppImages to the desktop (Gear Lever, AppImageLauncher)
   has made the entry the system's; signing in with an email and password or an API key needs no entry.
@@ -1273,7 +1274,11 @@ app (ARCHITECTURE.md, "Verso on the Mac"). Where Finder's way differs:
 - **Signing out,** and **Turn Off Verso Drive**, take the location away with what was downloaded, and forget the
   drive's account and store. A file in Upload that has not reached Immich is kept: the system preserves it, and Finder
   opens the folder it is kept in. Signed out, the switch stays on, so the next sign-in brings the location back. The
-  session is Verso's: the drive never ends it.
+  session is Verso's: the drive never ends it. **Sign Out…** (Verso's menu, and the account's menu at the sidebar's
+  foot) asks first, as Linux and the iPhone do: "Sign out of *host*?", saying that Verso forgets the account on this
+  Mac with the thumbnails, photos and videos it downloaded, that the library on the server stays, and, while the drive
+  is on, that it leaves Finder and what waits in Upload stays on the Mac; an import under way stops. Nothing is signed
+  out without Sign Out.
 - **Open in Immich and Copy Immich Link** (Links to Immich) are the File Provider extension's own actions
   (`dev.hviid.Verso.open-in-immich` and `dev.hviid.Verso.copy-link`), which Finder offers on one item with a web
   address (the item's `hasWebLink`). The extension opens the address with `NSWorkspace` or puts it on the pasteboard

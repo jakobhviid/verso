@@ -217,8 +217,12 @@ pub enum BridgeError {
     /// said which.
     #[error("the credential lacks the Immich permission {}", permission.as_deref().unwrap_or("it needs"))]
     NotPermitted { permission: Option<String> },
-    /// Anything else: an unexpected answer, a file that cannot be written, a request the bridge cannot make. `detail`
-    /// is what went wrong in the server's, the system's or the core's own words, in English.
+    /// A file or folder on this device could not be read or written (a disk that is full, a file gone, a folder that
+    /// may not be written): `reason` is the system's own words, in English, with the path where it gave one.
+    #[error("a file on this device could not be used ({reason})")]
+    LocalFile { reason: String },
+    /// Anything else: an unexpected answer, a request the bridge cannot make, a call the app should not have made.
+    /// `detail` is what went wrong in the server's, the system's or the core's own words, in English.
     #[error("{detail}")]
     Failed { detail: String },
     /// The server turned the request down with a status of its own (a validation failure's 400, a 409) and its
@@ -306,7 +310,7 @@ impl From<UploadError> for BridgeError {
             UploadError::Source(error) => error.into(),
             UploadError::TrashedDuplicate => BridgeError::NotUploaded { refusal: UploadRefusal::TrashedDuplicate },
             UploadError::Rejected(reason) => BridgeError::NotUploaded { refusal: UploadRefusal::Rejected { reason } },
-            UploadError::LocalFile(detail) => BridgeError::Failed { detail },
+            UploadError::LocalFile(reason) => BridgeError::LocalFile { reason },
         }
     }
 }
@@ -323,7 +327,8 @@ impl From<ApiError> for BridgeError {
             ApiError::Transient { .. } => BridgeError::Busy,
             other => match (other.refusal(), other) {
                 (Some((status, message)), _) => BridgeError::Refused { status, message },
-                (None, ApiError::Protocol(detail) | ApiError::LocalFile(detail)) => BridgeError::Failed { detail },
+                (None, ApiError::LocalFile(reason)) => BridgeError::LocalFile { reason },
+                (None, ApiError::Protocol(detail)) => BridgeError::Failed { detail },
                 (None, other) => failed(other),
             },
         }
@@ -789,7 +794,7 @@ where
     async fn fetch(&self, identifier: &str, destination: &Path) -> Result<Item, BridgeError> {
         if identifier == CACHE_TAG_IDENTIFIER {
             let item = cache_tag_item(self.set_up).ok_or(BridgeError::NoSuchItem)?;
-            std::fs::write(destination, verso_core::layout::CACHE_TAG).map_err(failed)?;
+            std::fs::write(destination, verso_core::layout::CACHE_TAG).map_err(|error| BridgeError::LocalFile { reason: format!("{}: {error}", destination.display()) })?;
             return Ok(item);
         }
         let node = node_for(identifier)?;
@@ -1507,7 +1512,7 @@ impl Library {
         let parsed = parse_config(&config)?;
         let pin = trusted(certificate)?;
         let client = new_client(&server, Some(credential.for_client()), pin).map_err(failed)?;
-        std::fs::create_dir_all(&directory).map_err(|error| failed(format!("{}: {error}", directory.display())))?;
+        std::fs::create_dir_all(&directory).map_err(|error| BridgeError::LocalFile { reason: format!("{}: {error}", directory.display()) })?;
         let store = MetadataStore::open(&directory.join("metadata.redb")).map_err(failed)?.with_journal(JOURNAL_LIMIT).map_err(failed)?;
         let store = Arc::new(store);
         let set_up = set_up_time(&directory.join("metadata.redb"));

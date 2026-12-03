@@ -76,6 +76,9 @@ struct TimelineRail: View {
                 Text(mark.now ? tr("Now", comment: "On the date scroller beside a photo grid: the mark for today, at the newest end.") : String(mark.year))
                     .font(.caption.weight(.medium).monospacedDigit())
                     .foregroundStyle(.secondary)
+                    // One line in any language: a word wider than the rail shrinks rather than wraps out of sight.
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.6)
                     .position(x: size.width / 2 - 5, y: labelY(mark, height: height))
             }
             Capsule()
