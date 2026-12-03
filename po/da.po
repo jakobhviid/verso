@@ -531,7 +531,7 @@ msgstr "Job"
 #. The line under the heading Jobs on the Administration page of Preferences. Run and Pause are the buttons beside each queue.
 #: linux/verso/src/admin.rs:81
 msgid "Immich's background work. Run starts a queue on what is missing; Pause holds it."
-msgstr "Immichs baggrundsarbejde. Kør starter en kø på det, der mangler; Pause holder den."
+msgstr "Immichs baggrundsarbejde. Kør starter en kø på det, der mangler; Pause sætter den på pause."
 
 #. A heading on the Administration page of Preferences, over the server's external libraries (folders on the server that Immich reads photos from), each with a Scan button.
 #. The section of the server's administration that lists Immich's External Libraries (Immich's name for folders on the server it reads photos from).
@@ -1650,7 +1650,7 @@ msgstr "Dens fotos og videoer holdes ude af biblioteket, album og søgninger. L�
 #. A toast when the PIN code typed did not open the Locked Folder.
 #: linux/verso/src/collections.rs:411
 msgid "That PIN code did not unlock the Locked Folder"
-msgstr "Den pinkode låste ikke den låste mappe op"
+msgstr "Pinkoden åbnede ikke den låste mappe"
 
 #. The heading on the Locked Folder's page, once it is open, when nothing is in it.
 #: linux/verso/src/collections.rs:436
@@ -1671,7 +1671,7 @@ msgstr "Lås"
 #. A banner across the top of the window when the Immich server's certificate is not trusted. {host} is the server's address, as photos.example.org.
 #: linux/verso/src/connectivity.rs:190
 msgid "{host}'s certificate is not trusted, so Verso does not connect to it."
-msgstr "Certifikatet for {host} er ikke betroet, så Verso forbinder ikke til den."
+msgstr "Certifikatet for {host} er ikke betroet, så Verso opretter ikke forbindelse til serveren."
 
 #. The button on the banner that says the server's certificate is not trusted: opens a dialog with the certificate's details, asking whether to trust it.
 #. A button on the banner about an untrusted certificate: shows the question about it again.
@@ -2063,7 +2063,7 @@ msgstr "Sekunder"
 #. The title of the field in the Adjust Date and Time dialog where the new date and time is typed, with an example of the form it takes (year-month-day hours:minutes). Keep the example's digits and form as they are.
 #: linux/verso/src/edit.rs:79
 msgid "Date and Time, as 2024-03-15 14:32"
-msgstr "Dato og tid, som 2024-03-15 14:32"
+msgstr "Dato og tid, f.eks. 2024-03-15 14:32"
 
 #. The title of the row at the foot of the Adjust Date and Time dialog that shows the photo's date before and after the change, for one photo.
 #: linux/verso/src/edit.rs:88
@@ -2083,21 +2083,21 @@ msgstr "_Juster"
 #. The line under the toggles of the Adjust Date and Time dialog, for one photo: the change is made in the time zone where the photo was taken.
 #: linux/verso/src/edit.rs:136
 msgid "On the clock where the photo was taken."
-msgstr "Efter uret, hvor fotoet blev taget."
+msgstr "Efter den lokale tid, hvor fotoet blev taget."
 
 #. The line under the toggles of the Adjust Date and Time dialog, shifting several photos: each moves by the same amount, in the time zone where it was taken. {count} is how many.
 #: linux/verso/src/edit.rs:139
 msgid "Each of the {count} photo moves by the same amount, on the clock where it was taken."
 msgid_plural "Each of the {count} photos moves by the same amount, on the clock where it was taken."
-msgstr[0] "Hvert af de {count} foto flyttes lige meget, efter uret, hvor det blev taget."
-msgstr[1] "Hvert af de {count} fotos flyttes lige meget, efter uret, hvor det blev taget."
+msgstr[0] "Hvert af de {count} foto flyttes lige meget, efter den lokale tid, hvor det blev taget."
+msgstr[1] "Hvert af de {count} fotos flyttes lige meget, efter den lokale tid, hvor det blev taget."
 
 #. The line under the toggles of the Adjust Date and Time dialog, setting several photos to one date: each gets it in the time zone where it was taken. {count} is how many.
 #: linux/verso/src/edit.rs:143
 msgid "Each of the {count} photo gets this date and time, on the clock where it was taken."
 msgid_plural "Each of the {count} photos gets this date and time, on the clock where it was taken."
-msgstr[0] "Hvert af de {count} foto får denne dato og tid, efter uret, hvor det blev taget."
-msgstr[1] "Hvert af de {count} fotos får denne dato og tid, efter uret, hvor det blev taget."
+msgstr[0] "Hvert af de {count} foto får denne dato og tid, efter den lokale tid, hvor det blev taget."
+msgstr[1] "Hvert af de {count} fotos får denne dato og tid, efter den lokale tid, hvor det blev taget."
 
 #. A message shown when a photo's date could not be changed because the new date would be past the end of the calendar Verso can count (years far in the past or future).
 #: linux/verso/src/edit.rs:154
@@ -2905,12 +2905,12 @@ msgstr "Genstart Verso?"
 #. The text of the question after a language is chosen in Preferences, General, above its Later and Restart buttons.
 #: linux/verso/src/language.rs:113
 msgid "Verso and its top bar icon show the language chosen once they start again."
-msgstr "Verso og dets ikon i toppanelet viser det valgte sprog, når de starter igen."
+msgstr "Verso og dens ikon i toppanelet viser det valgte sprog, når de starter igen."
 
 #. The text of the question after a language is chosen in Preferences, General, in a version of Verso that cannot start itself again (the Flatpak), above its Close button.
 #: linux/verso/src/language.rs:117
 msgid "Verso shows the language chosen once you close it and open it again."
-msgstr "Verso viser det valgte sprog, når du lukker og åbner det igen."
+msgstr "Verso viser det valgte sprog, når du lukker og åbner den igen."
 
 #. A button of the question after a language is chosen in Preferences: Verso closes and starts again at once, its top bar icon too, in the language chosen.
 #: linux/verso/src/language.rs:126
@@ -2949,7 +2949,7 @@ msgstr "Ingen delte links"
 #. The text under No Shared Links on the Shared Links page, saying how a link is made.
 #: linux/verso/src/links_page.rs:52
 msgid "No public links. Select photos or choose an album to make one."
-msgstr "Ingen offentlige links. Vælg fotos eller et album for at lave et."
+msgstr "Ingen offentlige links. Vælg fotos eller et album for at oprette et."
 
 #. A button on the Shared Links page when View Options hide every link: shows them all again.
 #. On the Shared Links page (links that share photos and albums on the web): a button that clears the view options.
@@ -3313,7 +3313,7 @@ msgstr "Sidste dag"
 #. The line under Last Day in the public link editor.
 #: linux/verso/src/links_page.rs:724
 msgid "The link works until the end of this day."
-msgstr "Linket virker til slutningen af denne dag."
+msgstr "Linket virker indtil udgangen af denne dag."
 
 #. A switch in the public link editor, under Visitors: visitors see the photos' metadata.
 #. A switch in a shared link's settings: visitors see each photo's details, as its date, place and camera.
@@ -3500,7 +3500,7 @@ msgstr "Flyt til papirkurv (i gitteret Slettet for nylig: Slet for altid, efter 
 #. An action in the Keyboard Shortcuts dialog, beside its keys: the space bar opens the photo with the keyboard's ring around it, or, while photos are being selected, selects it too.
 #: linux/verso/src/main.rs:213
 msgid "Open the Ringed Photo, or Add It to the Selection While Selecting"
-msgstr "Åbn fotoet med ringen, eller føj det til valget under valg"
+msgstr "Åbn fotoet med ringen, eller føj det til valget, mens du vælger"
 
 #. The tooltip of the heart button in the bar at the foot of a photo grid while photos are selected, and the item in their right-click menu, which makes them favorites (or not, when ticked).
 #: linux/verso/src/main.rs:214
@@ -3592,7 +3592,7 @@ msgstr "Drevet"
 #. The heading of a credits section in the About window, over the project Verso's code that talks to the Immich server comes from.
 #: linux/verso/src/main.rs:274
 msgid "The Immich API Layer"
-msgstr "Immich API-laget"
+msgstr "Immich-API-laget"
 
 #. The heading of a credits section in the About window, over the method that draws the blurred pictures shown while photos load.
 #: linux/verso/src/main.rs:277
@@ -3774,7 +3774,7 @@ msgstr "Alle"
 #: linux/verso/src/map.rs:251
 #: linux/verso/src/search_page.rs:995
 msgid "Any Date"
-msgstr "Enhver dato"
+msgstr "Alle datoer"
 
 #. The heading shown on the map page, in place of the map, when it cannot be drawn; a sentence under it says why.
 #. On the Map page, when the map's photos could not be loaded.
@@ -3992,8 +3992,8 @@ msgstr "Søg i tags"
 #: linux/verso/src/menu_actions.rs:175
 msgid "Tagged {count} item “{tag}”"
 msgid_plural "Tagged {count} items “{tag}”"
-msgstr[0] "Taggede {count} emne “{tag}”"
-msgstr[1] "Taggede {count} emner “{tag}”"
+msgstr[0] "Taggede {count} emne med “{tag}”"
+msgstr[1] "Taggede {count} emner med “{tag}”"
 
 #. A toast after a tag was taken off photos. {tag} is the tag's name, {count} how many photos.
 #: linux/verso/src/menu_actions.rs:180
@@ -4717,7 +4717,7 @@ msgstr "Ingen personer passer"
 #: linux/verso/src/people_page.rs:290
 #: ios/Verso/Viewer/ViewerDetails.swift:608
 msgid "Unnamed"
-msgstr "Unavngivet"
+msgstr "Uden navn"
 
 #. The tooltip of a hidden person's face on the People page (an adjective: hidden from People).
 #. In the server's administration, Server Settings: shown in place of a password or secret.
@@ -4820,7 +4820,7 @@ msgstr "Rediger navn og fødselsdag…"
 #. A toast when Use as Face Photo is chosen on a person's page without exactly one photo selected.
 #: linux/verso/src/people_page.rs:355
 msgid "Select the one photo to use as the face"
-msgstr "Vælg det ene foto, der skal bruges som ansigt"
+msgstr "Vælg præcis ét foto, der skal bruges som ansigt"
 
 #. A toast after Use as Face Photo on a person's page: the selected photo is their picture from then on.
 #: linux/verso/src/people_page.rs:366
@@ -5249,7 +5249,7 @@ msgstr "Glem certifikatet?"
 #. The text under the question Forget the Certificate?
 #: linux/verso/src/preferences.rs:808
 msgid "Verso stops trusting this certificate and connects again, asking about the server's certificate, unless this computer trusts it."
-msgstr "Verso holder op med at stole på dette certifikat og forbinder igen og spørger om serverens certifikat, medmindre denne computer stoler på det."
+msgstr "Verso holder op med at stole på dette certifikat og opretter forbindelse igen, hvor den spørger om serverens certifikat, medmindre denne computer stoler på det."
 
 #. Devices: a row on the Account page of Preferences that opens the list of the devices and apps signed in to the account, and the title of that list's page.
 #. In Settings, Account: the heading of the devices the account is signed in on; also the title of their sheet.
@@ -5564,7 +5564,7 @@ msgstr "Søg i dine fotos"
 #. The text under the heading of Search's landing page. Translate the example in quotes too.
 #: linux/verso/src/search_page.rs:397
 msgid "Look for what photos show, such as “a dog on a beach” (it needs machine learning on the server), or for file names, descriptions and the text in photos. Filters narrow any search, or search on their own."
-msgstr "Søg efter det, fotos viser, som “en hund på en strand” (det kræver maskinlæring på serveren), eller efter filnavne, beskrivelser og teksten i fotos. Filtre indsnævrer enhver søgning eller søger for sig selv."
+msgstr "Søg efter det, fotos viser, f.eks. “en hund på en strand” (det kræver maskinlæring på serveren), eller efter filnavne, beskrivelser og teksten i fotos. Filtre indsnævrer enhver søgning eller søger for sig selv."
 
 #. A button beside the Recent Searches heading on Search's landing page, and the last item of the Recent Searches menu: forgets every recent search.
 #. A button that forgets the searches made before.
@@ -5829,12 +5829,12 @@ msgstr "Ikke delt med personer"
 #. The text under the heading of an album's Share dialog's People page, for its owner.
 #: linux/verso/src/sharing.rs:208
 msgid "People on this server who see the album. Editors also add and remove photos."
-msgstr "Personer på denne server, der ser albummet. Redaktører tilføjer og fjerner også fotos."
+msgstr "Personer på denne server, der ser albummet. De, der kan redigere, tilføjer og fjerner også fotos."
 
 #. The text under the heading of an album's Share dialog's People page, for anyone but its owner.
 #: linux/verso/src/sharing.rs:212
 msgid "Only the album's owner changes who it is shared with."
-msgstr "Kun albummets ejer ændrer, hvem det deles med."
+msgstr "Kun albummets ejer kan ændre, hvem det deles med."
 
 #. The tooltip of the bin button beside a person in an album's Share dialog.
 #: linux/verso/src/sharing.rs:252
@@ -6245,7 +6245,7 @@ msgstr "Begræns videoer til diasintervallet"
 #. The line under the Limit Videos to Slide Interval switch in the slideshow's settings. Space is the keyboard key.
 #: linux/verso/src/slideshow.rs:289
 msgid "Videos otherwise play to the end. Space pauses or resumes."
-msgstr "Ellers afspilles videoer til ende. Mellemrum sætter på pause eller genoptager."
+msgstr "Ellers afspilles videoer helt til slut. Mellemrum sætter på pause eller genoptager."
 
 #. The title of the page that shows the photos of one stack (a noun: photos Immich groups together and shows as one, such as a burst, or a photo's RAW and JPEG).
 #. In the sheet of a stack (Immich's stacks, photos kept together as one, with a cover on top): its title.
@@ -6290,7 +6290,7 @@ msgstr "Vælg det ene foto, stakken skal vise"
 #. A toast when Set as Primary is chosen for the photo the stack already shows.
 #: linux/verso/src/stacks.rs:66
 msgid "That photo is the primary already"
-msgstr "Det foto er allerede det primære"
+msgstr "Vælg præcis ét foto, som stakken skal vise"
 
 #. A toast after Set as Primary: the stack shows the selected photo from then on.
 #: linux/verso/src/stacks.rs:73
@@ -6322,7 +6322,7 @@ msgstr[1] "Tog {count} emner ud af stakken"
 #. A toast when Move Others to Recently Deleted is chosen on a stack's page without exactly one photo selected.
 #: linux/verso/src/stacks.rs:125
 msgid "Select the one photo to keep"
-msgstr "Vælg det ene foto, der skal beholdes"
+msgstr "Vælg præcis ét foto, der skal beholdes"
 
 #. The heading of the dialog that asks before moving a stack's other photos to Recently Deleted (the trash). {count} is how many.
 #: linux/verso/src/stacks.rs:132
@@ -6846,7 +6846,7 @@ msgstr "Originalen er kopieret"
 #. A toast after Copy Original Image when the original is in a format this computer cannot show as a picture (a RAW file, say). Copy as File is another item in the same menu.
 #: linux/verso/src/viewer.rs:893
 msgid "This original cannot be read as a picture here; Copy as File copies it whole."
-msgstr "Denne original kan ikke læses som et billede her; Kopier som fil kopierer den hel."
+msgstr "Denne original kan ikke læses som et billede her; Kopier som fil kopierer hele filen."
 
 #. A toast in the photo viewer when a video could not be opened. {error} is the reason, as the system or the server gives it, often in English.
 #: linux/verso/src/viewer.rs:928
@@ -7117,7 +7117,7 @@ msgstr "Immich Mount er logget ind på {server} på denne computer. Verso kan br
 #: linux/verso/src/window.rs:457
 #: linux/verso/src/window.rs:963
 msgid "Signed in, but the sign-in could not be read back"
-msgstr "Logget ind, men loginnet kunne ikke læses igen"
+msgstr "Logget ind, men login-oplysningerne kunne ikke læses igen"
 
 #. Said at the import in the sidebar's foot, or in a toast, when photos are dropped on an album shared with this account only to view. {album} is the album's name. Keep the quotation marks your language uses.
 #: linux/verso/src/window.rs:693
@@ -7158,7 +7158,7 @@ msgstr "Log ud?"
 #. The text of the dialog that asks before signing out. Verso's drive is Verso Drive, its folder in Files.
 #: linux/verso/src/window.rs:1055
 msgid "Verso and its drive sign out together, and what Verso keeps on this computer (thumbnails, and the photos and videos it downloaded) is removed. Files you downloaded to a folder of your own stay. Your library on the server stays as it is."
-msgstr "Verso og dets drev logges ud sammen, og det, Verso gemmer på denne computer (miniaturer og de fotos og videoer, det har hentet), fjernes. Filer, du har hentet til en mappe, du selv har valgt, bliver. Dit bibliotek på serveren forbliver, som det er."
+msgstr "Verso og dens drev logges ud sammen, og det, Verso gemmer på denne computer (miniaturer og de fotos og videoer, den har hentet), fjernes. Filer, du har hentet til en mappe, du selv har valgt, bliver. Dit bibliotek på serveren forbliver, som det er."
 
 #. The button of the dialog that asks before signing out, which signs out. A verb.
 #. In Settings, Account, in the sheet of the devices the account is signed in on: a button that signs one device out.
@@ -9654,7 +9654,7 @@ msgstr[1] "For {count} år siden"
 #: ios/Verso/Search/SearchFiltersSheet.swift:270
 #: ios/Verso/Viewer/PhotoViewer.swift:611
 msgid "Unnamed Person"
-msgstr "Unavngivet person"
+msgstr "Unavngiven person"
 
 #. In Search: a choice of what the words typed are matched against. Context is Immich's smart search, which finds photos by what they show.
 #: mac/Verso/Verso/API/Models+Search.swift:7
@@ -10119,12 +10119,12 @@ msgstr "Immich Gallery til Mac, af Alessandro Craciun, med bidrag af Jakob Hviid
 #. In Verso's About window: the heading of the credit to Immich Mount, where Verso Drive and the code that talks to Immich come from.
 #: mac/Verso/Verso/App/VersoAbout.swift:56
 msgid "The drive and the Immich API layer"
-msgstr "Drevet og Immich API-laget"
+msgstr "Drevet og Immich-API-laget"
 
 #. In Verso's About window: the credit to Immich Mount and immich-rs, each a link. {mount} is Immich Mount and {library} immich-rs, names that stay as they are.
 #: mac/Verso/Verso/App/VersoAbout.swift:57
 msgid "{mount}, whose API layer started from {library}"
-msgstr "{mount}, hvis API-lag startede fra {library}"
+msgstr "{mount}, hvis API-lag tog udgangspunkt i {library}"
 
 #. In Verso's About window: the heading of the note that AI coding agents helped write Verso.
 #: mac/Verso/Verso/App/VersoAbout.swift:61
@@ -10141,7 +10141,7 @@ msgstr "Din server beder dig om at skifte din adgangskode."
 #: mac/Verso/Verso/App/VersoApp.swift:186
 #: ios/Verso/App/CertificateBanner.swift:20
 msgid "{server}'s certificate is not trusted, so Verso does not connect to it."
-msgstr "Certifikatet for {server} er ikke betroet, så Verso forbinder ikke til den."
+msgstr "Certifikatet for {server} er ikke betroet, så Verso opretter ikke forbindelse til serveren."
 
 #. A banner over the library while the Immich server does not answer. {server} is the server's address, as photos.example.org.
 #: mac/Verso/Verso/App/VersoApp.swift:193
@@ -10365,7 +10365,7 @@ msgstr "Verso kører ikke."
 #. On the iPhone and the iPad, when the Files app could not be opened at Verso Drive. Use your language's iOS names for Files and Browse.
 #: mac/Verso/Verso/App/VersoDrive.swift:217
 msgid "The Files app did not open. Verso Drive is in Files under Browse, by the app's name."
-msgstr "Appen Arkiver blev ikke åbnet. Verso Drive er i Arkiver under Gennemse, under appens navn."
+msgstr "Appen Arkiver blev ikke åbnet. Verso Drive er i Arkiver under Gennemse, med appens navn."
 
 #. An item of the menu bar icon's menu: opens Verso's window.
 #: mac/Verso/Verso/App/VersoMenuBar.swift:52
@@ -10742,7 +10742,7 @@ msgstr "Logget ind med"
 #. In Settings, Account: under Forget the Certificate?
 #: mac/Verso/Verso/Views/Account/AccountSettingsView.swift:76
 msgid "Verso stops trusting this certificate and connects again, asking about the server's certificate, unless this Mac trusts it."
-msgstr "Verso holder op med at stole på dette certifikat og forbinder igen og spørger om serverens certifikat, medmindre denne Mac stoler på det."
+msgstr "Verso holder op med at stole på dette certifikat og opretter forbindelse igen, hvor den spørger om serverens certifikat, medmindre denne Mac stoler på det."
 
 #. The name of the Account tab of Verso's Settings window; also the account menu's tooltip.
 #: mac/Verso/Verso/Views/Account/AccountSettingsView.swift:127
@@ -10895,7 +10895,7 @@ msgstr "Nyt bibliotek"
 #: mac/Verso/Verso/Views/Admin/AdminWindow.swift:109
 #: ios/Verso/Account/AccountAdministrationPage.swift:79
 msgid "Dismiss"
-msgstr "Afvis"
+msgstr "Luk"
 
 #. In the server's administration window: the title of a question before an action, when it has none of its own.
 #: mac/Verso/Verso/Views/Admin/AdminWindow.swift:113
@@ -11879,7 +11879,7 @@ msgstr "Låst mappe"
 #: mac/Verso/Verso/Views/Explore/ExploreLockedView.swift:119
 #: ios/Verso/Collections/CollectionsLockedFolderPage.swift:97
 msgid "Unlock Locked Folder"
-msgstr "Lås låst mappe op"
+msgstr "Lås den låste mappe op"
 
 #. On the Locked Folder page (Immich's Locked Folder, photos kept apart behind a PIN code), when Touch ID failed.
 #: mac/Verso/Verso/Views/Explore/ExploreLockedView.swift:101
@@ -11961,7 +11961,7 @@ msgstr "Kortfotos"
 #: mac/Verso/Verso/Views/Explore/ExploreMapView.swift:100
 #: ios/Verso/Places/PlacesMap.swift:43
 msgid "All Time"
-msgstr "Al tid"
+msgstr "Alle"
 
 #. On the Map page, in its settings: show photos from the last day.
 #. A date range in the map's filters: photos from the last 24 hours.
@@ -13109,7 +13109,7 @@ msgstr "Viser op til de 500 mest relevante resultater af smart søgning, sortere
 #. The line under Let AI Agents Use Verso in Settings, AI. Claude Code is the name of a program.
 #: mac/Verso/Verso/Views/Settings/AISettingsView.swift:18
 msgid "An AI agent you run on this Mac, Claude Code for one, can then use Verso as you do: see what it shows, go to a page, open a photo. It cannot delete or change your photos or albums."
-msgstr "En AI-agent, du kører på denne Mac, for eksempel Claude Code, kan så bruge Verso, som du gør: se, hvad det viser, gå til en side, åbne et foto. Den kan ikke slette eller ændre dine fotos eller album."
+msgstr "En AI-agent, du kører på denne Mac, for eksempel Claude Code, kan så bruge Verso, som du gør: se, hvad den viser, gå til en side, åbne et foto. Den kan ikke slette eller ændre dine fotos eller album."
 
 #. The Copy button in Settings, AI, once it has copied the command to the clipboard.
 #. The Copy Key button once the new API key is copied.
@@ -13183,7 +13183,7 @@ msgstr "Dock og appskifteren viser dem, mens Verso kører, efter om Mac'en er i 
 #. The line under Language in Settings, General: what the choice changes, and what follows the Mac's own language instead.
 #: mac/Verso/Verso/Views/Settings/LanguagePreference.swift:25
 msgid "Verso's windows and menus. Its widgets and Verso Drive in Finder follow the Mac's language."
-msgstr "Versos vinduer og menuer. Dets widgets og Verso Drive i Finder følger Mac'ens sprog."
+msgstr "Versos vinduer og menuer. Dens widgets og Verso Drive i Finder følger Mac'ens sprog."
 
 #. A button in Settings, General, under Language: quits Verso and starts it again, so the language chosen takes effect.
 #: mac/Verso/Verso/Views/Settings/LanguagePreference.swift:31
@@ -13193,7 +13193,7 @@ msgstr "Genstart Verso"
 #. In Settings, General, after another language is chosen, beside the Restart Verso button.
 #: mac/Verso/Verso/Views/Settings/LanguagePreference.swift:35
 msgid "Verso changes its language when it starts again."
-msgstr "Verso skifter sprog, når det starter igen."
+msgstr "Verso skifter sprog, når den starter igen."
 
 #. In Settings, General: the heading of the box of settings for how photos show and open.
 #: mac/Verso/Verso/Views/Settings/SettingsView.swift:16
@@ -13609,7 +13609,7 @@ msgstr "Skjul fra sidebjælke"
 #: mac/Verso/Verso/Views/SidebarView.swift:57
 #: ios/Verso/Collections/CollectionsCustomizeSheet.swift:261
 msgid "Delete this custom section?"
-msgstr "Slet denne egne sektion?"
+msgstr "Slet din egen sektion?"
 
 #. Under Delete this custom section?, before deleting a sidebar section.
 #. The message of the question asked before a section of one's own is deleted from Collections.
@@ -13752,7 +13752,7 @@ msgstr "Åbn fremviser i fuld skærm"
 #. In the slideshow's settings, under Limit Videos to Slide Interval.
 #: mac/Verso/Verso/Views/Viewer/ViewerControls.swift:189
 msgid "Videos otherwise play to the end. Space pauses or resumes playback."
-msgstr "Ellers afspilles videoer til ende. Mellemrum sætter afspilningen på pause eller genoptager den."
+msgstr "Ellers afspilles videoer helt til slut. Mellemrum sætter afspilningen på pause eller genoptager den."
 
 #. The tooltip of the viewer's Live Photo button, when the Live Photo's video is missing.
 #: mac/Verso/Verso/Views/Viewer/ViewerLivePhoto.swift:470
@@ -14061,7 +14061,7 @@ msgstr "Ikke logget ind"
 #. The explanation in Verso's Messages app when the server ended the sign-in. {app} is the app's name, Verso (or Verso Dev).
 #: ios/Messages/MessagesPicker.swift:188
 msgid "Your Immich server ended {app}'s sign-in. Open {app} and sign in again to send your photos here."
-msgstr "Din Immich-server afsluttede loginnet for {app}. Åbn {app}, og log ind igen for at sende dine fotos herfra."
+msgstr "Din Immich-server har logget {app} ud. Åbn {app}, og log ind igen for at sende dine fotos herfra."
 
 #. The explanation in Verso's Messages app when nobody is signed in. {app} is the app's name, Verso (or Verso Dev).
 #: ios/Messages/MessagesPicker.swift:192
@@ -14076,7 +14076,7 @@ msgstr "Original"
 #. The VoiceOver hint of the Original toggle in Verso's Messages app.
 #: ios/Messages/MessagesPicker.swift:221
 msgid "Sends photos full size, with where they were taken."
-msgstr "Sender fotos i fuld størrelse, med hvor de blev taget."
+msgstr "Sender fotos i fuld størrelse med oplysninger om, hvor de blev taget."
 
 #. The title in Verso's Messages app when the library's albums could not be read; the reason is under it.
 #: ios/Messages/PickerGrid.swift:171
@@ -14096,7 +14096,7 @@ msgstr "Immich sendte ikke fotoet ({status})."
 #. Shown in Verso's Messages app when the server's certificate is not the one trusted for it. Keep Verso's name.
 #: ios/Messages/PickerModel.swift:179
 msgid "Immich's certificate is not trusted, so Verso does not connect to it. Open Verso to check it."
-msgstr "Immichs certifikat er ikke betroet, så Verso forbinder ikke til det. Åbn Verso for at tjekke det."
+msgstr "Immichs certifikat er ikke betroet, så Verso opretter ikke forbindelse. Åbn Verso for at tjekke det."
 
 #. The title shown in place of the albums when they could not be read; the reason is under it.
 #: ios/TV/TVCards.swift:121
@@ -14400,12 +14400,12 @@ msgstr "Din iPhone svarede ikke. Åbn Verso på den, vælg Konto, Konfigurer App
 #. Shown on the Apple TV's first screen when the iPhone could not be reached. {error} is the system's reason.
 #: ios/TV/TVSetUp.swift:106
 msgid "The iPhone did not send the sign-in: {error}"
-msgstr "Din iPhone sendte ikke loginnet: {error}"
+msgstr "Din iPhone sendte ikke login-oplysningerne: {error}"
 
 #. Shown on the Apple TV's first screen when the iPhone answered without the server and key.
 #: ios/TV/TVSetUp.swift:108
 msgid "The iPhone did not send the sign-in."
-msgstr "Din iPhone sendte ikke loginnet."
+msgstr "Din iPhone sendte ikke login-oplysningerne."
 
 #. The Apple TV's Top Shelf: the row of pictures above Verso when it is in the top row of the Home Screen, as a settings row and a page's title.
 #: ios/TV/TVSettings.swift:41
@@ -14480,7 +14480,7 @@ msgstr "Verso er et uafhængigt, uofficielt projekt. Det er ikke tilknyttet, god
 #. The footer under the Top Shelf's row switches in the Apple TV's Settings. Albums and People name the app's pages.
 #: ios/TV/TVSettings.swift:141
 msgid "Above Verso when it is in the top row of the Home Screen, in this order. Albums come with the newest photos first, as Albums shows them; people as People does."
-msgstr "Over Verso, når det er i den øverste række på hjemmeskærmen, i denne rækkefølge. Album vises med de nyeste fotos først, som Album viser dem; personer som Personer gør."
+msgstr "Over Verso, når den er i den øverste række på hjemmeskærmen, i denne rækkefølge. Album vises med de nyeste fotos først, som Album viser dem; personer som Personer gør."
 
 #. The credit in About Verso. Keep the names of the people and of Immich Gallery as they are.
 #: ios/TV/TVSettings.swift:183
@@ -14490,7 +14490,7 @@ msgstr "Af Jakob Hviid, under MIT-licensen. Bygget på Immich Gallery til Mac, a
 #. The footer of the Apple TV's Language page: a new choice takes effect when Verso is opened again.
 #: ios/TV/TVSettings.swift:299
 msgid "Verso shows the language chosen the next time it opens."
-msgstr "Verso viser det valgte sprog, næste gang det åbnes."
+msgstr "Verso viser det valgte sprog, næste gang den åbnes."
 
 #. The VoiceOver label of the mark on a Live Photo in the Apple TV's viewer. Keep Apple's name for it.
 #. VoiceOver's name for the Live Photo symbol in a photo's details. Keep Apple's name for a Live Photo.
@@ -14587,12 +14587,12 @@ msgstr "Dine Immich-fotos og -videoer på din {device}. Af Jakob Hviid, under MI
 #. A group's title on the About page, over the credit to the projects Verso Drive and Verso's way of talking to Immich come from.
 #: ios/Verso/Account/AccountAboutPage.swift:45
 msgid "The Drive and the Immich API Layer"
-msgstr "Drevet og Immich API-laget"
+msgstr "Drevet og Immich-API-laget"
 
 #. A credit on the About page: the project Verso Drive comes from, and the one its API layer started from. Keep the Markdown links: the words in brackets are shown, the address in parentheses is opened. Keep the names Immich Mount and immich-rs.
 #: ios/Verso/Account/AccountAboutPage.swift:46
 msgid "[Immich Mount](https://jakob.hviid.phd/immich-mount/), whose API layer started from [immich-rs](https://github.com/boul2gom/immich-rs)"
-msgstr "[Immich Mount](https://jakob.hviid.phd/immich-mount/), hvis API-lag startede fra [immich-rs](https://github.com/boul2gom/immich-rs)"
+msgstr "[Immich Mount](https://jakob.hviid.phd/immich-mount/), hvis API-lag tog udgangspunkt i [immich-rs](https://github.com/boul2gom/immich-rs)"
 
 #. A row on the About page, and the title of the page it opens, with the licenses of the code Verso is built from.
 #: ios/Verso/Account/AccountAboutPage.swift:55
@@ -15233,7 +15233,7 @@ msgstr "Glem certifikat…"
 #. The message of the question before forgetting the server's trusted certificate. {device} is iPhone or iPad, the device's name, untranslated.
 #: ios/Verso/Account/AccountSheet.swift:81
 msgid "Verso stops trusting this certificate and connects again, asking about the server's certificate, unless this {device} trusts it."
-msgstr "Verso holder op med at stole på dette certifikat og forbinder igen og spørger om serverens certifikat, medmindre denne {device} stoler på det."
+msgstr "Verso holder op med at stole på dette certifikat og opretter forbindelse igen, hvor den spørger om serverens certifikat, medmindre denne {device} stoler på det."
 
 #. A row in the account's sheet, and the title of its page, that signs an Apple TV in to this account. Keep Apple TV's name.
 #: ios/Verso/Account/AccountSheet.swift:103
@@ -15327,7 +15327,7 @@ msgstr "Miniaturer og fotos, der gemmes for hurtigt at vise dem igen."
 #. The footer under Language in Verso Settings, whose row opens Verso's page in the system's Settings. {device} is iPhone or iPad.
 #: ios/Verso/Account/AccountVersoSettingsPage.swift:71
 msgid "Verso can show another language than the {device}. Its page in Settings has the choice."
-msgstr "Verso kan vise et andet sprog end din {device}. Dets side i Indstillinger har valget."
+msgstr "Verso kan vise et andet sprog end din {device}. Dens side i Indstillinger har valget."
 
 #. VoiceOver's hint for the Language row in Verso Settings, which opens the system's Settings.
 #: ios/Verso/Account/AccountVersoSettingsPage.swift:124
@@ -15805,8 +15805,8 @@ msgstr[1] "{count} er allerede i Immich."
 #: ios/Verso/Backup/BackupCenter.swift:805
 msgid "{count} more is checked once it starts."
 msgid_plural "{count} more are checked once it starts."
-msgstr[0] "{count} mere tjekkes, når det starter."
-msgstr[1] "{count} mere tjekkes, når det starter."
+msgstr[0] "{count} mere tjekkes, når den starter."
+msgstr[1] "{count} mere tjekkes, når den starter."
 
 #. A notification's title once the library is checked, before backing up first starts; it offers Start Backup.
 #. The Live Activity's title on the Lock Screen once the library is checked, before backing up first starts.
@@ -15837,8 +15837,8 @@ msgstr[1] "Sikkerhedskopierede {count} emner"
 #: ios/Verso/Backup/BackupCenter.swift:827
 msgid "{count} needs a look on the Backup page."
 msgid_plural "{count} need a look on the Backup page."
-msgstr[0] "{count} skal ses på på siden Sikkerhedskopi."
-msgstr[1] "{count} skal ses på på siden Sikkerhedskopi."
+msgstr[0] "{count} kræver opmærksomhed på siden Sikkerhedskopi."
+msgstr[1] "{count} kræver opmærksomhed på siden Sikkerhedskopi."
 
 #. A notification's title: photos Verso backed up are gone from the Immich server. {count} is how many.
 #: ios/Verso/Backup/BackupCenter.swift:834
@@ -15974,7 +15974,7 @@ msgstr "Sikkerhedskopiens database fejlede ({error}) ved: {statement}"
 #. Why a photo waits to be backed up, in its details on the Backup page: its original is only in iCloud and the device has no network.
 #: ios/Verso/Backup/BackupEngine.swift:533
 msgid "Only in iCloud, waiting for a connection to download it"
-msgstr "Kun i iCloud, venter på en forbindelse for at hente den"
+msgstr "Kun i iCloud, venter på en forbindelse for at hente det"
 
 #. Why a photo waits to be backed up, in its details on the Backup page: its original is only in iCloud and the system's Low Data Mode is on.
 #: ios/Verso/Backup/BackupEngine.swift:537
@@ -15984,12 +15984,12 @@ msgstr "Kun i iCloud, venter, mens Datasparetilstand er slået til"
 #. Why a photo waits to be backed up, in its details on the Backup page: its original is only in iCloud and the settings keep downloads to Wi-Fi.
 #: ios/Verso/Backup/BackupEngine.swift:540
 msgid "Only in iCloud, waiting for Wi-Fi to download it"
-msgstr "Kun i iCloud, venter på Wi-Fi for at hente den"
+msgstr "Kun i iCloud, venter på Wi-Fi for at hente det"
 
 #. Why a photo waits to be backed up, in its details on the Backup page: its original is only in iCloud and is downloaded after other downloads.
 #: ios/Verso/Backup/BackupEngine.swift:644
 msgid "Only in iCloud, downloaded after the ones before it"
-msgstr "Kun i iCloud, hentes efter dem før den"
+msgstr "Kun i iCloud, hentes efter dem før det"
 
 #. Why a photo waits to be backed up, in its details on the Backup page: its original is only in iCloud and too large to download now. {device} is iPhone or iPad.
 #: ios/Verso/Backup/BackupEngine.swift:679
@@ -16004,7 +16004,7 @@ msgstr "Kun i iCloud, venter på plads, mens andre hentninger venter på deres u
 #. Why a photo needs a look, on the Backup page. Photos is Apple's Photos app. {error} is the system's error message, as it gives it.
 #: ios/Verso/Backup/BackupEngine.swift:702
 msgid "Verso couldn't read it from Photos for three days ({error}). Open it in Photos, or check iCloud."
-msgstr "Verso kunne ikke læse den fra Fotos i tre dage ({error}). Åbn den i Fotos, eller tjek iCloud."
+msgstr "Verso kunne ikke læse det fra Fotos i tre dage ({error}). Åbn det i Fotos, eller tjek iCloud."
 
 #. Why a photo waits to be backed up, in its details on the Backup page: reading it failed and it is tried again. {error} is the system's error message, as it gives it.
 #: ios/Verso/Backup/BackupEngine.swift:708
@@ -16019,7 +16019,7 @@ msgstr "Kunne ikke læses til upload ({error})"
 #. Why a photo needs a look, on the Backup page: the server's copy differs from what Verso sent. Retry is a button there.
 #: ios/Verso/Backup/BackupEngine.swift:1059
 msgid "Immich doesn't hold it as it was sent: it arrived otherwise, which a proxy in front of Immich may cause, or it was deleted there. Retry sends it again."
-msgstr "Immich har den ikke, som den blev sendt: den ankom anderledes, hvilket en proxy foran Immich kan forårsage, eller den blev slettet der. Prøv igen sender den igen."
+msgstr "Immich har det ikke, som det blev sendt: det ankom anderledes, hvilket en proxy foran Immich kan forårsage, eller det blev slettet der. Prøv igen sender det igen."
 
 #. Why a photo stays on the device in Free Up Space's review: Verso has no account to check it with.
 #: ios/Verso/Backup/BackupEngine.swift:1349
@@ -16034,37 +16034,37 @@ msgstr "Immich kunne ikke spørges"
 #. Why a photo stays on the device in Free Up Space's review: Immich has no copy matching the device's. {device} is iPhone or iPad.
 #: ios/Verso/Backup/BackupEngine.swift:1393
 msgid "Immich doesn't have it as it is on this {device}"
-msgstr "Immich har den ikke, som den er på denne {device}"
+msgstr "Immich har det ikke, som det er på denne {device}"
 
 #. Why a photo stays in Free Up Space's review: it was deleted from the device meanwhile. {device} is iPhone or iPad.
 #: ios/Verso/Backup/BackupEngine.swift:1396
 msgid "It is no longer on this {device}"
-msgstr "Den er ikke længere på denne {device}"
+msgstr "Det er ikke længere på denne {device}"
 
 #. Why a photo stays on the device in Free Up Space's review: it was edited after its backup. {device} is iPhone or iPad.
 #: ios/Verso/Backup/BackupEngine.swift:1400
 msgid "It changed on this {device} since it was backed up"
-msgstr "Den er ændret på denne {device}, siden den blev sikkerhedskopieret"
+msgstr "Det er ændret på denne {device}, siden det blev sikkerhedskopieret"
 
 #. Why a photo stays on the device in Free Up Space's review: asking the Immich server about it failed.
 #: ios/Verso/Backup/BackupEngine.swift:1412
 msgid "Immich couldn't be asked about it"
-msgstr "Immich kunne ikke spørges om den"
+msgstr "Immich kunne ikke spørges om det"
 
 #. Why a photo stays on the device in Free Up Space's review: Immich's copy belongs to another account.
 #: ios/Verso/Backup/BackupEngine.swift:1417
 msgid "It is in Immich under another account"
-msgstr "Den er i Immich under en anden konto"
+msgstr "Det er i Immich under en anden konto"
 
 #. Why a photo stays on the device in Free Up Space's review: Immich's copy is in its trash.
 #: ios/Verso/Backup/BackupEngine.swift:1421
 msgid "It is in Immich's trash"
-msgstr "Den er i Immichs papirkurv"
+msgstr "Det er i Immichs papirkurv"
 
 #. Why a photo stays on the device in Free Up Space's review: Immich's copy is in an external library, which Immich does not keep itself.
 #: ios/Verso/Backup/BackupEngine.swift:1425
 msgid "It is in one of Immich's external libraries"
-msgstr "Den er i et af Immichs eksterne biblioteker"
+msgstr "Det er i et af Immichs eksterne biblioteker"
 
 #. Why a photo stays on the device in Free Up Space's review: Immich's file differs from the device's. {device} is iPhone or iPad.
 #: ios/Verso/Backup/BackupEngine.swift:1429
@@ -16079,17 +16079,17 @@ msgstr "Immich har en fil af en anden størrelse"
 #. Why a photo stays on the device in Free Up Space's review: the Immich server could not read its original file from its disk.
 #: ios/Verso/Backup/BackupEngine.swift:1437
 msgid "Immich couldn't read its original"
-msgstr "Immich kunne ikke læse dens original"
+msgstr "Immich kunne ikke læse dets original"
 
 #. Why a photo stays on the device in Free Up Space's review: reading it on the device failed. {device} is iPhone or iPad.
 #: ios/Verso/Backup/BackupEngine.swift:1446
 msgid "It couldn't be read on this {device} to compare with Immich"
-msgstr "Den kunne ikke læses på denne {device} til sammenligning med Immich"
+msgstr "Det kunne ikke læses på denne {device} til sammenligning med Immich"
 
 #. Why a photo stays on the device in Free Up Space's review: the device's file differs from Immich's. {device} is iPhone or iPad.
 #: ios/Verso/Backup/BackupEngine.swift:1450
 msgid "On this {device} it is not what Immich holds"
-msgstr "På denne {device} er den ikke det, Immich har"
+msgstr "På denne {device} er det ikke det, Immich har"
 
 #. A button on the card in the Library that invites to set up backing up; it opens the Backup page.
 #: ios/Verso/Backup/BackupInvitationCard.swift:27
@@ -16105,27 +16105,27 @@ msgstr "Verso skal have adgang til alle dine fotos for at sikkerhedskopiere dem.
 #. Why a photo could not be read to back it up, on the Backup page: its full file is only in iCloud.
 #: ios/Verso/Backup/BackupLibrary.swift:481
 msgid "Its original is in iCloud only."
-msgstr "Dens original er kun i iCloud."
+msgstr "Dets original er kun i iCloud."
 
 #. Why a photo could not be read to back it up, on the Backup page. Photos is Apple's Photos app. {reason} is the system's error message, as it gives it.
 #: ios/Verso/Backup/BackupLibrary.swift:484
 msgid "Photos could not read it: {reason}"
-msgstr "Fotos kunne ikke læse den: {reason}"
+msgstr "Fotos kunne ikke læse det: {reason}"
 
 #. Why a photo waits to be backed up, on the Backup page: the device lacks room to read it. {size} is an amount of space, as 1.2 GB.
 #: ios/Verso/Backup/BackupLibrary.swift:487
 msgid "Waiting for room: it needs more than {size} of free space."
-msgstr "Venter på plads: den kræver mere end {size} ledig plads."
+msgstr "Venter på plads: det kræver mere end {size} ledig plads."
 
 #. Why a photo is read again to back it up, on the Backup page: it was edited while Verso read it.
 #: ios/Verso/Backup/BackupLibrary.swift:491
 msgid "It changed while it was read, so it is read again."
-msgstr "Den blev ændret, mens den blev læst, så den læses igen."
+msgstr "Det blev ændret, mens det blev læst, så det læses igen."
 
 #. Why a photo could not be backed up, on the Backup page: it was deleted from the device. {device} is iPhone or iPad.
 #: ios/Verso/Backup/BackupLibrary.swift:494
 msgid "It is no longer on this {device}."
-msgstr "Den er ikke længere på denne {device}."
+msgstr "Det er ikke længere på denne {device}."
 
 #. VoiceOver's hint for backing up's line under the Library's title, which opens the Backup page.
 #: ios/Verso/Backup/BackupLibraryLine.swift:37
@@ -16212,7 +16212,7 @@ msgstr "Venter på en forbindelse"
 #: ios/Verso/Backup/BackupLibraryLine.swift:74
 #: ios/Verso/Backup/BackupStatus.swift:21
 msgid "Paused for Low Data Mode"
-msgstr "På pause for Datasparetilstand"
+msgstr "På pause pga. Datasparetilstand"
 
 #. Backing up's short line under the Library's title while it waits for Wi-Fi, as it uses no cellular data.
 #. A photo's state on its way to Immich, said by VoiceOver on its tile and shown as the viewer's title: the connection keeps it back.
@@ -16298,7 +16298,7 @@ msgstr "Åbn siden Sikkerhedskopi for at se hvorfor"
 #. Why a photo needs a look, on the Backup page: Apple's Photos app has no file for it to back up.
 #: ios/Verso/Backup/BackupModel.swift:131
 msgid "Photos has no file for it"
-msgstr "Fotos har ingen fil til den"
+msgstr "Fotos har ingen fil til det"
 
 #. A photo's state on its way to Immich, said by VoiceOver on its tile and shown as the viewer's title: it is being uploaded.
 #: ios/Verso/Backup/BackupOnItsWay.swift:57
@@ -16892,12 +16892,12 @@ msgstr[1] "{count} skal ses på"
 #. Why a photo needs a look, on the Backup page: the Immich server refused its upload. {reason} is the server's own message, in English as it gives it, or Verso's words for it.
 #: ios/Verso/Backup/BackupTransport.swift:226
 msgid "Immich did not take it: {reason}"
-msgstr "Immich tog ikke imod den: {reason}"
+msgstr "Immich tog ikke imod det: {reason}"
 
 #. Why a photo waits to be backed up, in its details on the Backup page: an upload failed and is tried again. {reason} is the server's or system's message, as it gives it, or Verso's words for it.
 #: ios/Verso/Backup/BackupTransport.swift:236
 msgid "Immich didn't take it this time ({reason})"
-msgstr "Immich tog ikke imod den denne gang ({reason})"
+msgstr "Immich tog ikke imod det denne gang ({reason})"
 
 #. Filled into a sentence on the Backup page as why an upload failed: the Immich server gave no answer, as in Immich didn't take it this time (no answer).
 #: ios/Verso/Backup/BackupTransport.swift:275
@@ -16912,7 +16912,7 @@ msgstr "et svar uden et emne"
 #. Filled into a sentence on the Backup page as why the Immich server refused a photo, as in Immich did not take it: it is larger than the server takes.
 #: ios/Verso/Backup/BackupTransport.swift:299
 msgid "it is larger than the server takes; a proxy in front of Immich may limit the size of uploads"
-msgstr "den er større, end serveren tager imod; en proxy foran Immich kan begrænse størrelsen af uploads"
+msgstr "det er større, end serveren tager imod; en proxy foran Immich kan begrænse størrelsen af uploads"
 
 #. Free Up Space, which removes photos already safe in Immich from this iPhone or iPad to make room: a row on the Backup page, its page's title, or a button that opens it.
 #: ios/Verso/Backup/FreeUpSpacePage.swift:32
@@ -16960,7 +16960,7 @@ msgstr "Behold {period} på denne {device}"
 #. The message of the question before Free Up Space's first period. {device} is iPhone or iPad; {kept} is a sentence on what Always Keep keeps, as Favorites and hidden photos stay. Recently Deleted is Photos' album of that name.
 #: ios/Verso/Backup/FreeUpSpacePage.swift:99
 msgid "Verso removes photos older than that from this {device} once each is safe in Immich, only after you review them and iOS asks. {kept} With iCloud Photos, deleting a photo here deletes it from iCloud and every device signed in to it; in an iCloud Shared Library, it is deleted for everyone in it. Deleted photos stay in Recently Deleted for 30 days."
-msgstr "Verso fjerner fotos, der er ældre end det, fra denne {device}, når hvert af dem er i sikkerhed i Immich, og kun efter at du har gennemgået dem, og iOS har spurgt. {kept} Med iCloud-fotos sletter et foto, der slettes her, det fra iCloud og alle enheder, der er logget ind på det; i et delt iCloud-bibliotek slettes det for alle i det. Slettede fotos bliver i Slettet for nylig i 30 dage."
+msgstr "Verso fjerner fotos, der er ældre end det, fra denne {device}, når hvert af dem er i sikkerhed i Immich, og kun efter at du har gennemgået dem, og iOS har spurgt. {kept} Med iCloud-fotos slettes et foto, der slettes her, også fra iCloud og alle enheder, der er logget ind på det; i et delt iCloud-bibliotek slettes det for alle i det. Slettede fotos bliver i Slettet for nylig i 30 dage."
 
 #. A note on Free Up Space's page while photos are kept forever and the device runs short of storage. {device} is iPhone or iPad; {size} a size, as 12 GB.
 #: ios/Verso/Backup/FreeUpSpacePage.swift:104
@@ -17592,14 +17592,14 @@ msgstr[1] "Føjede {count} emner til “{album}”"
 #. A notice at the foot of a grid once the chosen photo has a tag. {tag} is the tag's name, as Family.
 #: ios/Verso/Grid/PhotoActionSheets.swift:65
 msgid "Tagged “{tag}”"
-msgstr "Tagget “{tag}”"
+msgstr "Tagget med “{tag}”"
 
 #. A notice at the foot of a grid once the chosen photos and videos have a tag. {tag} is the tag's name, as Family.
 #: ios/Verso/Grid/PhotoActionSheets.swift:67
 msgid "Tagged {count} Item “{tag}”"
 msgid_plural "Tagged {count} Items “{tag}”"
-msgstr[0] "Taggede {count} emne “{tag}”"
-msgstr[1] "Taggede {count} emner “{tag}”"
+msgstr[0] "Taggede {count} emne med “{tag}”"
+msgstr[1] "Taggede {count} emner med “{tag}”"
 
 #. The title of the sheet that makes a new album to share with other people, and the menu item that opens it.
 #: ios/Verso/Grid/PhotoActionSheets.swift:123
@@ -18360,7 +18360,7 @@ msgstr "Slået fra i Indstillinger"
 #. VoiceOver's hint on the LIVE badge in the viewer.
 #: ios/Verso/Viewer/ViewerChrome.swift:340
 msgid "Switches whether Live Photos move as you swipe to them"
-msgstr "Skifter, om Live Photos bevæger sig, når du skubber til dem"
+msgstr "Skifter, om Live Photos bevæger sig, når du stryger hen til dem"
 
 #. A moment's notice at the top of the viewer when the LIVE badge has just turned Live Photos still, in capitals as the Camera shows it.
 #: ios/Verso/Viewer/ViewerChrome.swift:364
@@ -18834,7 +18834,7 @@ msgstr "Apps udeladt af Vis i, efter deres skrivebordsfil eller bundle-id, adski
 #. A setting's description in the list of settings, also its title where a window has none: let AI agents the user runs use Verso's window, through Verso's MCP server (keep the command verso --mcp as it is), on this computer only.
 #: shared/verso-core/src/settings.rs:240
 msgid "Verso: let AI agents you run use its window, through its MCP server (verso --mcp), on this computer only"
-msgstr "Verso: lad AI-agenter, du kører, bruge dets vindue via dets MCP-server (verso --mcp), kun på denne computer"
+msgstr "Verso: lad AI-agenter, du kører, bruge dens vindue via dens MCP-server (verso --mcp), kun på denne computer"
 
 #. A setting's description in the list of settings, also its title where a window has none: Verso's MCP server lets AI agents take pictures (screenshots) of Verso's windows, which show the user's photos.
 #: shared/verso-core/src/settings.rs:243
@@ -18933,7 +18933,7 @@ msgstr "Immich;fotos;videoer;galleri;album;personer;photos;gallery;"
 #: ios/Config/Info.plist (NSLocalNetworkUsageDescription)
 #: ios/Config/TV-Info.plist (NSLocalNetworkUsageDescription)
 msgid "Verso connects to your Immich server, which may be on your local network."
-msgstr "Verso forbinder til din Immich-server, som kan være på dit lokale netværk."
+msgstr "Verso opretter forbindelse til din Immich-server, som kan være på dit lokale netværk."
 
 #. The system's question whether Verso may use Face ID, to open the Locked Folder.
 #: ios/Config/Info.plist (NSFaceIDUsageDescription)
