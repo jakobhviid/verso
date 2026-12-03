@@ -749,30 +749,13 @@ Agreed with the maintainer; each item's detail is where it points.
    made and a folder's cover chosen on the Mac seen on an iPhone of the same iCloud account, with TestFlight's builds
    (Verso Dev keeps them on the device).
 8. The iPhone's and the iPad's grid levels as Photos': their feel judged on a real iPhone (below).
-9. A release an agent runs in one command (below), its packaging check first, before the next release.
 
 ## A release in one command
 
-A release costs an agent far more than it needs: the steps are spread over AGENTS.md, five skills and several
-scripts, the Mac's part is glue written by hand each time (a copy, a Terminal command file, waits over SSH, a disk
-image copied back), and a packaging mistake shows only after a tagged build of twenty minutes, which wastes the tag and
-the disk image made for it. In the order they save:
-1. **Packaging checked before the tag:** `ci/release.sh check` packs what the cached build installs (the rpm's
-   `%files` against the installed tree, the deb's and the tarball's lists), so a file left out fails in minutes.
-2. **`ci/release.sh beta`:** check, push develop, tag, then the Linux build, the Mac's disk image and the iPhone's,
-   the iPad's and the TV's TestFlight uploads at once, then the packaging matrix and a smoke test of the disk image on
-   the test VM, ending in one line a step, passed or failed, with its log's path; `release` the same for a stable one.
-3. **A summary at every script's end:** `check`, `build`, `mac/release.sh` and the iOS scripts close with what passed
-   and what failed, quoting the failing lines, so nobody reads a whole log.
-4. **`vm.sh smoke <dmg>`:** reset, install, Gatekeeper's verdict, signed in to Immich's demo (a release build takes a
-   demo sign-in argument, or the MCP server's tools do it), the welcome closed, Settings open, one screenshot.
-5. **The Mac's part tracked:** `mac/sync.sh` (a copy that also removes what git deleted) and a release command file
-   made from a tracked template, the key's IDs read from a git-ignored file, building the bridge once for every
-   platform.
-6. **TestFlight's notes:** What to Test drafted from the `feat` and `fix(ios|tvos)` subjects since the last beta, as
-   `ci/release-notes.sh` drafts the notes, and `ios/appstore.py beta` run at the Mac script's end.
-7. **Less redone for a beta:** the contract tests skipped when `immich-api` has not changed since the last commit that
-   passed them, and the matrix started on each package as its lane finishes.
+Done: each stage one command, `ci/release.sh internal`, `beta` and `stable`, the packaging checked before a tag
+(AGENTS.md, "Versioning"; the `release` skill). Left, to redo less for a beta: the contract tests skipped where
+`immich-api` has not changed since the last commit that passed them, and the matrix started on each package as its
+lane finishes.
 
 ## The iPhone's and the iPad's grid levels, as Photos'
 

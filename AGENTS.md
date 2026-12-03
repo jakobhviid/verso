@@ -74,10 +74,10 @@ would propose again. A date stays only where the date is itself the fact.
 ## Branches
 
 - **`develop` is where work goes:** every commit lands there, and it is pushed there. CI checks it as it checks main.
-- **`main` holds what is released.** A release starts by moving main forward to develop (`git switch main && git merge
-  --ff-only develop && git push`), and `ci/release.sh tag` tags it there. Main only ever moves forward to develop's
+- **`main` holds what is released.** `ci/release.sh stable` moves it forward to the commit the last beta tested (or a
+  later one of develop's that changes nothing that ships) and tags it there. Main only ever moves forward to develop's
   commits, so both have every tag and `ci/version.sh` numbers develop as the next release.
-- **A fix to a release that cannot wait** goes on main, is released from there, and main is merged into develop.
+- **A fix that cannot wait** goes on develop and through the three stages in a day (Versioning).
 - **Verso's page** (`pages.yml`) is built from main: it describes what can be downloaded.
 - **GitHub's default branch is main,** so a visitor reads the released code and README.
 
@@ -104,39 +104,50 @@ and has none when it is for every platform: the Mac's update window shows only w
 the tags has no version: `ci/version.sh` stops and asks for them. A version number says nothing about maturity: 1.0
 is a version like any other.
 
-**Four stages** take a change to the people who use Verso, the same on every platform and every channel; two channels
-come out of them (PRINCIPLES.md, 15): the beta, from `develop`, and the stable release, from `main`.
-1. **Development:** any commit, on any branch, built from the checkout. Nothing is published.
-2. **Internal testing:** a beta tag on `develop` (`v1.0.0-beta.1`), built and checked, not public: Linux's files and
-   the Mac's disk image on a draft release, TestFlight's internal group. The tree after the tag numbers itself as the
+**Three stages** take a change to the people who use Verso, each one command of `ci/release.sh` that ends in a line a
+step, ok or failed, with its log; two channels come out of them (PRINCIPLES.md, 15): the beta, from `develop`, and the
+stable release, from `main`. Before them, development: any commit, on any branch, built from the checkout.
+1. **Internal testing** (`ci/release.sh internal`): no tag, a platform at a time, from a commit on `develop`. It builds
+   each platform a change reaches since that platform's last internal build (or those named: `--ios`, `--tvos`,
+   `--mac`, `--linux`, `--all`): the iPhone's and the iPad's build and the Apple TV's to TestFlight's internal group,
+   with What to Test drafted from the commit subjects since; Verso Dev on the maintainer's Mac; Linux's tarball, and
+   with `--vm` in the GNOME lab VM. What reaches what: `shared/` every platform; `linux/` Linux; `mac/` the Mac, and
+   the iPhone and the Apple TV where `ios/project.yml` compiles the file; `ios/` the targets that compile it; the
+   catalogs, the platforms of the texts that changed; the docs, `ci/`, `lab/` and the checks none.
+2. **External testing** (`ci/release.sh beta`): a beta tag on `develop` (`v1.2.0-beta.7`, numbered by
+   `ci/version.sh`), every platform, every check, published: the pre-release on GitHub, the `verso@beta` cask,
+   Sparkle's beta channel, the page and TestFlight's external groups. The tree after the tag numbers itself as the
    release it leads to.
-3. **External testing:** the same beta, published: everything that takes betas has it.
-4. **Release:** `main` moved forward to the last beta's commit, or one after it that changes nothing that ships, tagged
-   (`v1.0.0`), published to every channel.
+3. **Release** (`ci/release.sh stable`): `main` moved forward to the last published beta's commit, or one after it
+   that changes nothing that ships, tagged (`v1.2.0`), published to every channel, and the App Store versions sent to
+   review with the TestFlight builds the beta had.
 
-The rules of the stages (the `release` skill has the procedure: what each machine and channel gets at each stage, the
-commands, the checks and the traps):
-- **Every change goes through 1; every tag through 2, without exception;** a stable release with new features (a
-  minor or major version) through 3 before 4. The one shortcut is a fix to a release that cannot wait (Branches,
-  above): 1, 2, then 4, from `main`.
-- **What passes before the next stage.** Into 2: the green gate, and on the Mac `check.py` and the walks a change
-  touches. Into 3: `ci/release.sh check` on the tagged commit, the packaging matrix on the draft's packages, the Mac's
-  disk image on the test VM, TestFlight's internal group, and before a milestone or a stable release the independent
-  review (The green gate); then the maintainer's yes. Into 4: the maintainer's yes.
+The rules of the stages (the `release` skill has the procedure, what each command does and the traps):
+- **What passes before each.** Into internal: the checks of the platforms it builds, which it runs (the translations;
+  clippy and the tests where Rust changed; the Mac's `check.py`), and the walks a change touches, run as it is
+  developed. Into external: `ci/release.sh check` (the gate, the portable crates, the contract tests), the packaging
+  check (`ci/release.sh layout`), the packaging matrix on the packages, the disk image's smoke test on the test VM, and
+  before a milestone or a stable release with new features the independent review (The green gate); `beta` runs all
+  but the review, and a failed step stops it before anything is published. Into stable: the beta out about three days
+  with no new regression reported, and the maintainer's yes.
+- **When:** internal at any time; an external beta at the end of a day's work at most, after internal; stable when
+  an external beta has been out about three days, then the App Store. A fix that cannot wait goes through all three
+  the same day: internal, an external beta, stable.
 - **A release ships its last beta's program.** Between a published beta and its release only what does not ship may
   change: AGENTS.md, the skills, `ci/`, `lab/`, the tests and walks, the site, DESIGN, CREDITS and SECURITY. The code
   and the docs built into `verso-service --llm` (SPEC, ARCHITECTURE, WORKFLOWS, README, ROADMAP, PRINCIPLES) need
   another beta. `ci/release.sh tag` checks it for a stable tag.
-- **Who decides:** 1 and 2 are the agent's; 3 and 4 wait for the maintainer's yes; releasing a version on the App Store
-  stays the maintainer's.
-- **A stage is done when every channel in its column is,** on every platform built: every release carries Linux, and
-  the Apple editions join once they are built and checked on the Mac, never on the Linux workstation. iOS ships
-  through TestFlight and the App Store, never on GitHub.
+- **Who decides:** internal is the agent's; an external beta waits for the maintainer to ask for one ("make a beta"),
+  their asking the yes for TestFlight's external groups too; stable waits for the maintainer's yes; releasing an
+  approved version on the App Store stays the maintainer's.
+- **A stage is done when every channel in it is,** on every platform built: every release carries Linux, and the
+  Apple editions are built and checked on the Mac, never on the Linux workstation. iOS ships through TestFlight and
+  the App Store, never on GitHub.
 - **No stage is skipped on the way up:** no TestFlight external without a beta tag, no App Store version that was not
-  in TestFlight, no stable release of a program no beta held, but for the fix that cannot wait.
-- **A push releases nothing:** the maintainer's requests ("release to TestFlight", "make a beta", "make a stable
-  release") start a release, built on the maintainer's machines with `ci/release.sh` and on the Mac; the release
-  workflow (`.github/workflows/release.yml`) is the backup when they are away. Every release is kept.
+  in TestFlight, no stable release of a program no beta held.
+- **A push releases nothing:** the maintainer's requests ("release to TestFlight" is internal, "make a beta", "make a
+  stable release") start a stage, built on the maintainer's machines; the release workflow
+  (`.github/workflows/release.yml`) is the backup when they are away. Every release is kept.
 
 ## The green gate
 

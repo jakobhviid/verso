@@ -43,18 +43,19 @@ ssh "$MAC_HOST" 'zsh -lc "cd ~/Developer/Private/verso && ..."'
 ```
 
 **The checkout comes from Linux,** work not yet pushed included, and GitHub refuses the Mac's SSH key ("Permission
-denied (publickey)"), so `rsync` copies the working tree over from the repository's root on
-Linux, `.git` included (`ci/version.sh`, which `mac/build-rust.sh` runs, reads the history and its tags), without
-`--delete`, so what only the Mac has stays (its `mac/Config/Local.xcconfig` among it). A file deleted on Linux is
-deleted on the Mac by hand.
+denied (publickey)"), so `ci/mac.sh sync` copies the working tree over with `rsync` from the repository's root on
+Linux (`MAC_HOST` and `MAC_SSH_OPTIONS` in the git-ignored `ci/.env.local`), `.git` included (`ci/version.sh`, which
+`mac/build-rust.sh` runs, reads the history and its tags), without `--delete`, so what only the Mac has stays (its
+`mac/Config/Local.xcconfig` and `mac/.env.local` among it); then it removes on the Mac the files git deleted on Linux,
+those neither tracked nor ignored there that Linux does not have. The command below is what it runs.
 The lab's credentials (`.env.local`, and the server's `lab/immich-server/.env.<instance>.local`) never go: a sync
 that excluded only `.env.local` would put the lab server's file on the Mac, so exclude `.env*.local`. Agents' git
 worktrees (`.claude/worktrees/`, git-ignored) stay too: each is a whole checkout with its own `target/`, tens of GB.
 
 ```sh
 rsync -a -e "ssh <options>" --exclude /target/ --exclude /mac/build/ --exclude /mac/Verso/build/ \
-  --exclude '/mac/Verso/*.xcodeproj/' --exclude '.env*.local' --exclude __pycache__ --exclude /.claude/worktrees/ \
-  ./ "$MAC_HOST:Developer/Private/verso/"
+  --exclude '/mac/Verso/*.xcodeproj/' --exclude /ios/build/ --exclude '/ios/*.xcodeproj/' --exclude '.env*.local' \
+  --exclude __pycache__ --exclude /.claude/worktrees/ --exclude /press/ ./ "$MAC_HOST:Developer/Private/verso/"
 ```
 
 ## Build
@@ -110,8 +111,8 @@ maintainer's login password and **Always Allow**, once per key; later signed bui
 script's Terminal window stays open after the build; the maintainer closes it. `mac/Verso/dev-app.sh --remove`
 quits Verso Dev, unregisters it and deletes it: sign it out first (Traps).
 
-**The release chain** (Developer ID signing, notarization, the disk image) comes with ROADMAP.md, M9, step 6; no Mac
-release of Verso has gone out. What the drive's earlier Mac releases settled is in ARCHITECTURE.md, "Verso Drive on
+**The release chain** (Developer ID signing, notarization, the disk image, the uploads) runs through `ci/mac.sh run`
+and `mac/apple.sh`, in a Terminal window as above (the `release` skill). What the drive's earlier Mac releases settled is in ARCHITECTURE.md, "Verso Drive on
 the Mac" ("Signing for release"). One trap carries over: notarytool's keychain profile is not found while the screen
 is locked ("No Keychain password item found", with the maintainer away, two hours after it worked; seen on macOS
 27.0.1), though the login keychain's signing key still is, so an unattended build notarizes with the API key file

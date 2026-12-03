@@ -60,6 +60,7 @@ $V reset                                   # quit and delete every Verso app and
 $V install-release [v0.80.0]               # a release's disk image (default: the latest)
 $V install-mac ["/Applications/Verso Dev.app"]   # an app from the Mac that builds (MAC_HOST, MAC_SSH_OPTIONS)
 $V install target/Verso.dmg                # a local .dmg, .zip of an app, or .app
+$V smoke target/dist/v1.2.0-beta.7/verso-1.2.0-beta.7.dmg   # a release's disk image checked end to end (below)
 $V start [Verso | "Verso Dev"] [-- -signInServer ... -signInAPIKey ...]   # quits a running one first
 $V shot [name]                             # prints the picture's path (~/.cache/verso-vmshot/<name>.jpg); read it
 $V ui                                      # role "label" @x,y for each element of Verso's windows (about 30 s)
@@ -106,9 +107,15 @@ build: `navigate`, `get_state` and `screenshot`. What the tools cannot do (a pin
   again only from its window, at the maintainer's hands (a build of Verso Dev in the Mac project,
   `mac/Verso/Verso.xcodeproj`); `xcodebuild` over SSH keeps the cached ones ("No Accounts", and builds nothing
   without them), so a newly registered Mac waits for that.
-- **A Developer ID build of the checkout:** `mac/release.sh --not-notarized` on the laptop, run in a Terminal window there
-  with `TEAM_ID`, `APP_PROFILE` and `EXTENSION_PROFILE` (as the `mac-dev` skill says of signed builds), signs a disk
-  image with Developer ID without the notary service; copied here and installed with `$V install <dmg>`, it runs.
+- **A Developer ID build of the checkout:** `ci/mac.sh sync && ci/mac.sh run test -- --dmg-not-notarized` (the
+  `release` skill) signs a disk image on the laptop with Developer ID without the notary service; `ci/mac.sh get
+  mac/build/release/verso-<version>.dmg target/` copies it back, and `$V install <dmg>` installs it, and it runs.
+- **The smoke test** (`$V smoke <dmg>`, which `ci/release.sh beta` and `stable` run): reset; the image marked as a
+  browser marks a download and judged by Gatekeeper (`spctl`, "Notarized Developer ID"), installed, the app judged;
+  the quarantine taken off the app, as a person's Open does; started with `-ai.mcp YES`; Try the Demo pressed (it has
+  no label for accessibility, so it is found as the button after the demo's text); the welcome's first look chosen
+  and Continue pressed until it is gone; Settings opened with the MCP server's `open_settings`; a screenshot. A line a
+  step; a failed one ends it with a screenshot. A disk image signed but not notarized fails Gatekeeper's step.
 - **The lab server:** the VM is on the LAN, so a LAN-mode server answers it directly; a NAT-mode one is forwarded to
   its loopback as the `mac-dev` skill shows for the laptop, with `MAC_HOST` and `MAC_SSH_OPTIONS` naming the VM.
   Immich's demo (`https://demo.immich.app`) needs neither.

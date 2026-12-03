@@ -4341,14 +4341,31 @@ the disk image.
   marks nothing. Not chosen: a beta app of its own (another bundle identifier, App Group and Keychain group, and
   testers' libraries and sign-ins starting over at every release); `verso-beta` for the cask's name, as Homebrew
   names a channel with `@` (`firefox@beta`), which its users know.
+- **Three stages, the first untagged** (AGENTS.md, "Versioning"): internal builds go out many times a day, each for the
+  platforms a change reaches since that platform's last one (`ci/release.sh internal`, which keeps each platform's
+  last commit in `target/release-state/`), so a change to the iPhone's grid costs an iPhone build, not a Linux release
+  and a notarized disk image; a tag marks what the public gets, the external beta, which builds and checks every
+  platform. Which platforms a change reaches comes from the paths (`ios/project.yml` says which of the Mac's files the
+  iPhone and the Apple TV compile) and, for the catalogs, from where each changed text is used (`po/i18n.py touched`),
+  so a catalog whose line numbers moved reaches none. A beta takes TestFlight's build of the last internal build where
+  the iPhone's or the Apple TV's program has not changed since, as App Store Connect takes the version, not the tag.
+  Not chosen: a beta tag for internal testing, which spent a version number and every platform's build on each.
+- **The packaging laid out before a tag** (`ci/release.sh layout`): rpmbuild stops at a file the build installs and
+  `%files` does not name, or the other way round, only at the end of a tagged build, which then needs another tag.
+  The tarball's and the packages' layouts, with empty stand-ins for the programs, take seconds in the toolbox, and
+  `linux/packaging/layout-check.py` holds them against the spec and each other.
+- **The Mac's part is scripted** (`ci/mac.sh`, `mac/apple.sh`): signing reaches the login keychain only in the
+  maintainer's session, so a command file made from `mac/apple.command.in` runs in a Terminal window there and the
+  workstation waits on its log over SSH. The bridge is built once for the disk image and the uploads, as it holds
+  every Apple platform's slices.
 - **Work on develop, releases on main** (AGENTS.md, "Branches"): main moves only when a release is cut, by a
-  fast-forward to develop, so it reads as the history of releases, and the page and a visitor's checkout show what can
+  fast-forward to the commit its beta tested, one of develop's, so it reads as the history of releases, and the page and a visitor's checkout show what can
   be downloaded, while develop takes every commit as it comes. A fast-forward keeps one line of commits for both, so
   every tag is on develop as well, and the version develop's builds carry is the next release's. Not chosen: git
   flow's release and feature branches and merge commits, which a project of one maintainer would carry for nothing.
 - **Majors stay in step by themselves:** there is one line of tags.
-- **Flatpak impact:** none. The Flatpak is a Linux build and goes out with every release, its version in its source
-  archive's `VERSION`; the AppImage goes out with it, built by `ci/release.sh build` from the same tag.
+- **Flatpak impact:** none. The Flatpak is a Linux build and goes out with every beta and release (internal testing
+  builds the tarball alone), its version in its source archive's `VERSION`; the AppImage goes out with it, built by `ci/release.sh build` from the same tag.
 - **Not chosen:**
   - **A release for every push to main, numbered by its commits** (the house guidelines' way): the history would
     decide when a release happens, not the maintainer, the number would say little about what changed, and no release
