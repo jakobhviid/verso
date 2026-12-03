@@ -3313,7 +3313,12 @@ square fades from its photo at the level shown to its photo at the next.
   tall at every level and the months break into rows differently, so away from the photo under the fingers the two
   levels' headings lie apart and cross-fade, as their tiles do. A finger on a heading holds its month's first photo.
 - **Let go,** the grid finishes the way or goes back, from where it is and as fast as the fingers were going, in about
-  half a second, and a pinch that catches it takes it on. The photo grid's pinch goes one level, as Photos' does,
+  half a second, and a pinch that catches it takes it on. Whether it finishes is the fingers' intent, not how near the
+  grid came to the next level, which Photos' levels set far apart (5 to 15 a row is three times the size): it goes on
+  when the fingers moved some 18% wider or 16% closer that way (`GridPinch.commitsAt`, a natural logarithm of their
+  spread, 0.17), or flicked that way at 80% of their spread a second, and goes back when they did not or turned back.
+  Photos goes on from 5 a row with a slow opening pinch 20% wider and stays with one 16% wider. The grid follows the
+  fingers on the way. The photo grid's pinch goes one level, as Photos' does,
   however far the fingers go: past it they give a little and no more. A card page's goes through as many sizes as the
   fingers go.
 - **The tiles are not drawn again on the way:** each is scaled, and draws itself anew once the grid has its level.
@@ -3325,8 +3330,10 @@ square fades from its photo at the level shown to its photo at the next.
   moves them so too and ends on UIKit's timing; a picture of the whole view scaled, which shrinks into the middle
   with nothing around it; and a level for every count a row from 3 to the densest, as the Mac has, through which one
   pinch reflowed the grid a dozen times, which read as the grid's lines hopping sideways (#28).
-- **On into Months and Years,** as Photos goes (`LibraryChrome.zoomLibrary`): on the Library's whole timeline, a pinch
-  that begins at the densest level and lifts closed to 0.8 or less (or below it and still closing) goes to Months, at
+- **On into Months and Years,** as Photos goes (`LibraryChrome.zoomLibrary`), while View Options' Pinch to Months and
+  Years is on (`grid.pinchesToMonths`, on by default): on the Library's whole timeline, a pinch that begins at the
+  densest level and lifts closed to 0.6 or less (or below it and still closing) goes to Months, firmer than a level's
+  pinch so a pinch made out of habit at the densest level stays there; at
   the month in the middle of the view; one closing on Months goes to Years, at the year of the month at the top; one
   opening on Years goes to Months at that year, and on Months to All Photos at its densest level, at a photo of the
   month at the top. The page shown shrinks to 0.85 and fades as the next comes in from 1.15, in 0.4 s, the other way

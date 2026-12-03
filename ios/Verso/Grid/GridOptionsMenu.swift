@@ -186,6 +186,7 @@ struct GridViewOptionsSubmenu: View {
     @AppStorage(GridTile.aspectRatioKey) private var fitsWhole = false
     @AppStorage(GridMonthHeadings.storageKey) private var monthHeadings = false
     @AppStorage(DateScroller.shownKey) private var showsDateScroller = true
+    @AppStorage(GridZoom.pinchesOnKey) private var pinchesToMonths = true
 
     var body: some View {
         Section {
@@ -202,6 +203,9 @@ struct GridViewOptionsSubmenu: View {
                     Toggle(tr("Date Scroller",
                               comment: "The handle at the side of a timeline that scrolls it by month, as a view option's switch and VoiceOver's label."),
                            systemImage: "calendar", isOn: $showsDateScroller)
+                    Toggle(tr("Pinch to Months and Years",
+                              comment: "A switch in View Options: whether pinching in at the smallest photos goes on to the Library's Months, and from there to Years."),
+                           systemImage: "square.grid.3x3.square", isOn: $pinchesToMonths)
                 }
                 if offersNewestEnd {
                     GridNewestEndPicker()

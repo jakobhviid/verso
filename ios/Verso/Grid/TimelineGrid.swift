@@ -60,6 +60,7 @@ struct TimelineGrid: View {
     var onZoomPastDensest: ((String?) -> Void)? = nil
 
     @AppStorage(GridZoom.storageKey) private var zoomLevel = GridZoom.defaultLevel
+    @AppStorage(GridZoom.pinchesOnKey) private var pinchesToMonths = true
     @AppStorage(GridTile.aspectRatioKey) private var fitsWhole = false
     @AppStorage(DateScroller.shownKey) private var showsDateScroller = true
     @AppStorage(GridMonthHeadings.storageKey) private var monthHeadings = false
@@ -343,7 +344,7 @@ struct TimelineGrid: View {
         var actions = GridZoomActions(began: { landing = false }, changed: { level in
             if ladder.levels.indices.contains(level) { zoomLevel = ladder.levels[level] }
         })
-        if let onZoomPastDensest {
+        if let onZoomPastDensest, pinchesToMonths {
             actions.pastLast = { onZoomPastDensest(monthInMiddle(layout: layout, rows: rows)) }
         }
         return 

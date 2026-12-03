@@ -363,6 +363,9 @@ enum GridLevel: String, CaseIterable {
 /// ARCHITECTURE.md, "Pinching between sizes".
 enum GridZoom {
     static let storageKey = "grid.level"
+    /// Whether a pinch closing past the densest level goes on to the Library's Months and Years (View Options' Pinch
+    /// to Months and Years; on by default).
+    static let pinchesOnKey = "grid.pinchesToMonths"
     /// Where an install from before kept its level: the place among every count a row from 3.
     private static let earlierKey = "grid.zoom"
 

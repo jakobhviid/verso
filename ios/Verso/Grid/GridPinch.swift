@@ -78,7 +78,7 @@ struct GridZoomActions {
 
     /// How far a pinch at the last level closes, at the least, as the fingers lift (or on the way, lifting as they
     /// still close), to go past it.
-    private static let pastLastScale: CGFloat = 0.8
+    private static let pastLastScale: CGFloat = 0.6
     /// The smallest scale of a pinch that began at the last level; nil for one that did not.
     private var pastLast: CGFloat?
 
@@ -171,7 +171,8 @@ struct GridZoomActions {
                 goOn()
                 return
             }
-            letGo(velocity: recognizer.velocity / baseScale, cancelled: recognizer.state != .ended)
+            letGo(scale: recognizer.scale / baseScale, velocity: recognizer.velocity / baseScale,
+                  cancelled: recognizer.state != .ended)
         default:
             break
         }
@@ -309,15 +310,30 @@ struct GridZoomActions {
 
     // MARK: Letting go
 
-    private func letGo(velocity scaleVelocity: CGFloat, cancelled: Bool) {
+    /// How far the fingers move, in proportion, for a pinch to go to the next level: the same at every level, as a
+    /// pinch says which way to go rather than where to land, and Photos' levels lie far apart (5 to 15 a row is three
+    /// times the size). As a natural logarithm of the fingers' spread: 0.17 is some 18% wider or 16% closer, as Photos
+    /// goes on from 5 a row with a slow pinch 20% wider and stays with one 16% wider.
+    static let commitsAt: CGFloat = 0.17
+    /// How fast the fingers move, in proportion a second, for a flick to go to the next level however little it moved.
+    static let flicksAt: CGFloat = 0.8
+
+    /// The fingers lift at `scale` of their spread when the cells set out, moving at `scaleVelocity`: the grid goes to
+    /// the next level when they moved far enough that way or flicked that way, and back when they did not or turned
+    /// back, finishing from where it is in one motion.
+    private func letGo(scale: CGFloat = 1, velocity scaleVelocity: CGFloat, cancelled: Bool) {
         guard let layout, let transition = layout.transition else {
             dropPicture()
             release()
             return
         }
-        // On where the fingers were going, as a flick goes on: the cells finish the way once past half of it.
-        startSettling(GridZoomSettle.letGo(progress: transition.progress, scaleVelocity: scaleVelocity, ratio: transition.ratio,
-                                           cancelled: cancelled, at: CACurrentMediaTime()))
+        let way: CGFloat = transition.ratio > 1 ? 1 : -1
+        let moved = log(max(scale, 0.01)) * way
+        let flick = scaleVelocity / max(scale, 0.01) * way
+        let finishes = !cancelled && moved > 0 && (moved >= Self.commitsAt || flick >= Self.flicksAt)
+        let velocity = min(max(scaleVelocity / (transition.ratio - 1), -8), 8)
+        startSettling(GridZoomSettle(from: transition.progress, to: finishes ? 1 : 0, velocity: velocity,
+                                     start: CACurrentMediaTime()))
     }
 
     private func startSettling(from: CGFloat, to: CGFloat, velocity: CGFloat) {
