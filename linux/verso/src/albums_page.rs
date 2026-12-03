@@ -16,7 +16,7 @@ use verso_core::smart_albums::SmartAlbum;
 use verso_desktop::library::Source;
 use verso_desktop::search::{self as searching, Filters, Mode, Order};
 use verso_desktop::{albums, settings, text};
-use verso_linux::i18n::{tr, tr_n};
+use verso_linux::i18n::{tr, tr_in, tr_n};
 
 use crate::cards::{and_list, Card, Shown};
 use crate::pages::{self, Kind, Spec};
@@ -94,7 +94,7 @@ pub fn albums_page(window: &Window) -> adw::NavigationPage {
     let toolbar = adw::ToolbarView::new();
     toolbar.add_top_bar(&header);
     toolbar.set_content(Some(&stack));
-    let page = adw::NavigationPage::builder().title(tr("Albums")).child(&toolbar).css_classes(["verso-card-page"]).build();
+    let page = adw::NavigationPage::builder().title(tr_in("page", "Albums")).child(&toolbar).css_classes(["verso-card-page"]).build();
 
     let arrangement = albums::load(settings::shared());
     filters.set_active_name(Some(arrangement.filter.code()));
