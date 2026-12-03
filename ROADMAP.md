@@ -737,8 +737,9 @@ row. The errors the core gives are kinds that each app words in its own language
    argument, rather than SwiftUI's literals, so one extractor and one check serve every platform. A common text such
    as Cancel needs its comment once.
 3. **`po/` the one source for Apple too:** done, every Apple target's tables (ARCHITECTURE.md, "Translations").
-   Left: the iPhone's Set Up Apple TV question and the TV's answer to it (`NSApplicationServiceUsageDescription`),
-   which sit below an Info.plist's top level, where `InfoPlist.strings` does not reach.
+   Left, on a real Apple TV and iPhone in a language Verso offers: that Set Up Apple TV's question and its answer
+   show translated, from InfoPlist.strings' `verso-tv-setup-UsageDescription` (DeviceDiscoveryUI's key for a
+   service's usage description; the Simulator has no devices to pair).
 4. **The sweep, in English only:** done on every platform. Left, on a real iPhone: that Verso Settings' Language row
    opens Verso's own page in Settings, as `openSettingsURLString` promises; the iOS 27.2 Simulator opens Settings'
    first page, though Verso's page there has the Language row once Verso has two languages.

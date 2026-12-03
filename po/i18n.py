@@ -134,7 +134,7 @@ DESKTOP_ENTRY_COMMENTS = {
     "Keywords": "Words the desktop's app search finds Verso by. Keep the semicolons: each ends one word or phrase.",
 }
 
-# The texts the system shows from an Info.plist, by key (the top level's only: the system looks no deeper), and what
+# The texts the system shows from an Info.plist's top level, by key (InfoPlist.strings names no deeper key), and what
 # each is, for whoever translates it. The Mac app's table goes beside the others; each other plist's in a folder of
 # its own (`apple_tables`).
 INFO_PLIST_COMMENTS = {
@@ -146,6 +146,16 @@ INFO_PLIST_COMMENTS = {
                                          "library, as Save to Photos does.",
     "NSPhotoLibraryUsageDescription": "The system's question whether Verso may read the phone's Photos library, to "
                                       "back it up to Immich.",
+}
+# The usage description of each service DeviceDiscoveryUI connects (`NSApplicationServices`, its `Advertises` and
+# `Browses`: Set Up Apple TV), which sits below the top level. DeviceDiscoveryUI looks it up in InfoPlist.strings
+# under a key of its own, the service's identifier and `-UsageDescription` (`verso-tv-setup-UsageDescription`), by the
+# plist it is in.
+SERVICE_USAGE_COMMENTS = {
+    "ios": "What the iPhone says when an Apple TV asks to be set up with it, from Set Up Apple TV in Verso's "
+           "Settings: why Verso connects to the TV.",
+    "tv": "What the Apple TV says in the system's list of iPhones nearby to set Verso up with (Set Up with iPhone): "
+          "why Verso connects to an iPhone.",
 }
 INFO_PLISTS = {
     "mac": ROOT / "mac/Verso/Config/Info.plist",
@@ -387,8 +397,8 @@ def extract():
             key, _, value = line.partition("=")
             add(found, problems, value, None, None, DESKTOP_ENTRY_COMMENTS[key], f"{entry.relative_to(ROOT)} ({key})")
     for name, plist in INFO_PLISTS.items():
-        for key, value in info_plist_texts(plist).items():
-            add(found, problems, value, None, None, INFO_PLIST_COMMENTS[key], f"{plist.relative_to(ROOT)} ({key})")
+        for key, (value, comment) in info_plist_texts(name, plist).items():
+            add(found, problems, value, None, None, comment, f"{plist.relative_to(ROOT)} ({key})")
     for pattern, kind in CALL_SOURCES:
         if kind == "swift":
             for path in sorted(ROOT.glob(pattern)):
@@ -400,10 +410,18 @@ def extract():
     return found, problems
 
 
-def info_plist_texts(plist):
+def info_plist_texts(name, plist):
+    """The plist's texts by their key in InfoPlist.strings, each with its comment for translators: the top level's,
+    and each service's usage description under DeviceDiscoveryUI's key for it."""
     with plist.open("rb") as file:
         values = plistlib.load(file)
-    return {key: values[key] for key in INFO_PLIST_COMMENTS if isinstance(values.get(key), str)}
+    texts = {key: (values[key], INFO_PLIST_COMMENTS[key]) for key in INFO_PLIST_COMMENTS if isinstance(values.get(key), str)}
+    for role in ("Advertises", "Browses"):
+        for service in values.get("NSApplicationServices", {}).get(role, []):
+            usage = service.get("NSApplicationServiceUsageDescription")
+            if isinstance(usage, str):
+                texts[f"{service['NSApplicationServiceIdentifier']}-UsageDescription"] = (usage, SERVICE_USAGE_COMMENTS[name])
+    return texts
 
 
 def file_provider_action_names():
@@ -776,13 +794,13 @@ def command_apple(directory):
         for platform, plist in INFO_PLISTS.items():
             target = root / f"InfoPlist-{platform}" / f"{apple}.lproj"
             target.mkdir(parents=True, exist_ok=True)
-            (target / "InfoPlist.strings").write_text(strings_file(info_plist_pairs(plist, translations)),
+            (target / "InfoPlist.strings").write_text(strings_file(info_plist_pairs(platform, plist, translations)),
                                                       encoding="utf-8")
     return 0
 
 
-def info_plist_pairs(plist, translations):
-    return [(name, translations[value][0]) for name, value in info_plist_texts(plist).items() if translations.get(value)]
+def info_plist_pairs(name, plist, translations):
+    return [(key, translations[value][0]) for key, (value, _) in info_plist_texts(name, plist).items() if translations.get(value)]
 
 
 def command_desktop(source, target):

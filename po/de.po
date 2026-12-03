@@ -19031,6 +19031,16 @@ msgstr "Verso speichert die Fotos und Videos, die du aus Immich wählst, in dein
 msgid "Verso reads the photos and videos you choose to import them into your Immich library, and, when you switch backing up on, all of them to back them up there."
 msgstr "Verso liest die Fotos und Videos, die du wählst, um sie in deine Immich-Mediathek zu importieren, und, wenn du das Sichern aktivierst, alle, um sie dort zu sichern."
 
+#. What the iPhone says when an Apple TV asks to be set up with it, from Set Up Apple TV in Verso's Settings: why Verso connects to the TV.
+#: ios/Config/Info.plist (verso-tv-setup-UsageDescription)
+msgid "Verso sets up the Apple TV you choose with a key of its own, which may only view your library."
+msgstr ""
+
+#. What the Apple TV says in the system's list of iPhones nearby to set Verso up with (Set Up with iPhone): why Verso connects to an iPhone.
+#: ios/Config/TV-Info.plist (verso-tv-setup-UsageDescription)
+msgid "Verso signs in with the iPhone you choose."
+msgstr ""
+
 #. What a person says to Siri, or types in Spotlight, to search Verso's library. Keep ${applicationName}, which is the app's name, Verso.
 #: mac/Verso/Verso/App/MacIntegrationIntents.swift:68
 msgid "Search photos in ${applicationName}"

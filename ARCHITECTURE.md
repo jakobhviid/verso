@@ -4140,7 +4140,10 @@ are the next candidates.
   Drive's extension carry, and on iOS and tvOS every target that shows a text (the app, Verso Drive, Verso in Messages,
   the widget extension, the TV app and its Top Shelf, and the unit tests' sources); `Shortcuts/<language>.lproj/AppShortcuts.strings`, the App Shortcuts' phrases, and
   `InfoPlist-mac/<language>.lproj/InfoPlist.strings`, the copyright and the local network question, which the app
-  carries (`InfoPlist-ios` and `InfoPlist-tv` are the iPhone's and the TV's); and `Drive/<language>.lproj/Localizable.strings`,
+  carries (`InfoPlist-ios` and `InfoPlist-tv` are the iPhone's and the TV's, with Set Up Apple TV's question and its
+  answer: they sit below the top level, in `NSApplicationServices`, where no key of InfoPlist.strings reaches, and
+  DeviceDiscoveryUI looks them up there under a key of its own, the service's identifier and `-UsageDescription`,
+  `verso-tv-setup-UsageDescription`, as its tvOS framework's lookup shows); and `Drive/<language>.lproj/Localizable.strings`,
   in every language with a catalog, where Finder looks Verso Drive's actions' names up by their English. All but
   Drive's are written for the languages offered and English, as an app's localizations are its bundle's `.lproj`
   folders: English is a table of its own, empty, so a device whose first language is English and second Danish stays
