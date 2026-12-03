@@ -607,7 +607,8 @@ part in Immich Crosslink, which shows it there: from Verso Drive's menu in Files
 - The redirect to `app.immich:///oauth-callback` opens the app that handles the scheme. Verso's desktop entry
   declares it, and Verso makes itself the scheme's default handler (in `~/.config/mimeapps.list`) as it starts a
   browser sign-in. The window is single instance and receives the address in its open window; a redirect for an
-  earlier attempt is refused with a message. The Flatpak's exported entry declares the scheme, and the sandbox cannot
+  earlier attempt is refused with a message, and one that brings the identity provider's refusal (a sign-in turned
+  down or cancelled there) ends the attempt and shows the provider's code and description. The Flatpak's exported entry declares the scheme, and the sandbox cannot
   choose the default. The AppImage's entry declares it too, and Verso does not write an entry that names a file that
   may move: the redirect reaches Verso once a tool that adds AppImages to the desktop (Gear Lever, AppImageLauncher)
   has made the entry the system's; signing in with an email and password or an API key needs no entry.

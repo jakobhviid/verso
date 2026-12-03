@@ -21,7 +21,7 @@ use verso_desktop::images::Kind as ImageKind;
 use verso_desktop::library::{Source, Tile};
 use verso_desktop::search::{self, Filters, Mode, Order, Words};
 use verso_desktop::settings;
-use verso_linux::i18n::{to_translate, tr, tr_n};
+use verso_linux::i18n::{to_translate, tr, tr_in, tr_n};
 
 use crate::collections::card;
 use crate::folders_page::{self, CardRow, SEARCH_CARDS, SEARCH_SUGGESTIONS};
@@ -402,8 +402,12 @@ fn landing_page() -> (gtk::ScrolledWindow, gtk::FlowBox, gtk::Box, gtk::FlowBox,
     );
     let quick_row = gtk::Box::builder().spacing(12).halign(gtk::Align::Center).build();
     let quick: Vec<QuickFilter> = vec![
-        (gtk::Button::builder().label(tr("Favorites")).css_classes(["pill"]).build(), |filters: &mut Filters| filters.favorites = true),
-        (gtk::Button::builder().label(tr("Photos")).css_classes(["pill"]).build(), |filters: &mut Filters| filters.media_type = MediaType::Photos),
+        // Translators: A quick filter on Search's start page, and a switch in its filters dialog: only the photos
+        // marked as favorites.
+        (gtk::Button::builder().label(tr_in("filter", "Favorites")).css_classes(["pill"]).build(), |filters: &mut Filters| filters.favorites = true),
+        // Translators: A quick filter on Search's start page, and a choice of its filters dialog's Media Type row:
+        // only photos, no videos.
+        (gtk::Button::builder().label(tr_in("filter", "Photos")).css_classes(["pill"]).build(), |filters: &mut Filters| filters.media_type = MediaType::Photos),
         (gtk::Button::builder().label(tr("Videos")).css_classes(["pill"]).build(), |filters: &mut Filters| filters.media_type = MediaType::Videos),
     ];
     for (button, _) in &quick {
@@ -661,7 +665,9 @@ pub fn filters_dialog(window: &Window, filters: Filters, smart: Option<SmartRule
     // People: faces to pick, narrowed by name. A library can name hundreds: the first twelve show, in Immich's
     // order (favorites, then those in the most photos), with any already picked, and Show All unfolds the rest;
     // a name typed finds anyone. Only the faces shown are made, so their pictures are read as they show.
-    let people_group = adw::PreferencesGroup::builder().title(tr("People")).build();
+    // Translators: A heading in Search's filters dialog (also the dialog that makes or edits a smart album), over the
+    // people and pets the photos must show.
+    let people_group = adw::PreferencesGroup::builder().title(tr_in("filter", "People")).build();
     // Translators: The placeholder of the field over the faces in Search's filters dialog, which narrows them by name.
     let people_filter = gtk::SearchEntry::builder().placeholder_text(tr("Filter people by name")).build();
     let people = gtk::FlowBox::builder().selection_mode(gtk::SelectionMode::None).max_children_per_line(8).column_spacing(6).row_spacing(6).build();
@@ -802,7 +808,7 @@ pub fn filters_dialog(window: &Window, filters: Filters, smart: Option<SmartRule
         .title(tr("Media Type"))
         // Translators: A choice in Search's filters dialog, Media Type row: photos and videos alike. Also the first of
         // the map's date ranges, for photos of any date.
-        .model(&gtk::StringList::new(&[tr("All"), tr("Photos"), tr("Videos")]))
+        .model(&gtk::StringList::new(&[tr("All"), tr_in("filter", "Photos"), tr("Videos")]))
         .build();
     media.set_selected(MediaType::ALL.iter().position(|kind| *kind == draft.borrow().media_type).unwrap_or(0) as u32);
     let chosen = draft.clone();
@@ -821,7 +827,7 @@ pub fn filters_dialog(window: &Window, filters: Filters, smart: Option<SmartRule
     // Translators: A switch in Search's filters dialog, and its chip above the results: only archived photos. Also a
     // toast in the photo viewer after a photo was archived.
     display.add(&switch(tr("Archived"), current.archived, |filters, on| filters.archived = on));
-    display.add(&switch(tr("Favorites"), current.favorites, |filters, on| filters.favorites = on));
+    display.add(&switch(tr_in("filter", "Favorites"), current.favorites, |filters, on| filters.favorites = on));
     let stars: Vec<String> = std::iter::once(tr("Any").to_owned())
         .chain((1..=5).map(|count| tr_n("{count} Star", "{count} Stars", count).replace("{count}", &count.to_string())))
         .collect();

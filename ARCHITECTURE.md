@@ -4029,7 +4029,10 @@ are the next candidates.
 - **The drive's folders keep their names** in every language (SPEC.md, "Names"; folder names in the user's language
   are parked in the ROADMAP), so a switch or a setting that names one (Photos, Albums, People, Places, Favorites,
   Archive, Upload) names it as the drive shows it, in a translated sentence. The extractor leaves the bare names
-  out of the catalogs.
+  out of the catalogs. The same English as the gallery's own page, heading or filter (the Albums page, Preferences'
+  Photos heading, the Favorites filter) is translated, in a context of its own: `tr_in("page", "Albums")` in Rust,
+  `to_translate_in!("settings", "Albums")` in a table, whose value is the context and the text joined as gettext joins
+  them, which `tr` takes as it takes a text, and Swift's `tr(..., context:)`.
 - **The core and the command line stay English.** The core holds no translation machinery, so it stays portable; the
   command line's output is a contract (its JSON, these docs, `--llm`), and English there is what a search for an error
   finds.
@@ -4045,7 +4048,11 @@ are the next candidates.
   (`shared/verso-bridge/uniffi.toml`), so `localizedDescription` is in the person's language wherever it shows. Only
   what a kind carries in the server's or the system's own words is quoted, inside a sentence of Verso's: a connection's
   failure ("the Immich server cannot be reached (connection refused)"), the server's reason ("Immich says: …"), its word
-  for a refused upload, the identity provider's description, a permission's name. The window tells an unreachable
+  for a refused upload, the identity provider's description, a permission's name, a file's failure on the device ("No
+  space left on device", the bridge's `LocalFile`). A failure a person meets only through a fault of Verso's (a date
+  the app wrote that does not parse, a setting the table lacks, a new account without its password, which the app
+  checks before it asks) has no kind of its own: the bridge's `Failed` carries the core's words in English, which the
+  Apple apps put after "Something went wrong", for a report to quote. The window tells an unreachable
   server and a refused certificate by the kind a failure keeps (`Failure::kind`) in whatever sentence it is put, to show
   its banner or ask about the certificate, never by its words.
 - **The gallery's own texts:** Linux's all carry their comments (the window, its Blueprint, `verso-desktop`, the
@@ -4137,7 +4144,10 @@ are the next candidates.
   Drive's extension carry, and on iOS and tvOS every target that shows a text (the app, Verso Drive, Verso in Messages,
   the widget extension, the TV app and its Top Shelf, and the unit tests' sources); `Shortcuts/<language>.lproj/AppShortcuts.strings`, the App Shortcuts' phrases, and
   `InfoPlist-mac/<language>.lproj/InfoPlist.strings`, the copyright and the local network question, which the app
-  carries (`InfoPlist-ios` and `InfoPlist-tv` are the iPhone's and the TV's); and `Drive/<language>.lproj/Localizable.strings`,
+  carries (`InfoPlist-ios` and `InfoPlist-tv` are the iPhone's and the TV's, with Set Up Apple TV's question and its
+  answer: they sit below the top level, in `NSApplicationServices`, where no key of InfoPlist.strings reaches, and
+  DeviceDiscoveryUI looks them up there under a key of its own, the service's identifier and `-UsageDescription`,
+  `verso-tv-setup-UsageDescription`, as its tvOS framework's lookup shows); and `Drive/<language>.lproj/Localizable.strings`,
   in every language with a catalog, where Finder looks Verso Drive's actions' names up by their English. All but
   Drive's are written for the languages offered and English, as an app's localizations are its bundle's `.lproj`
   folders: English is a table of its own, empty, so a device whose first language is English and second Danish stays

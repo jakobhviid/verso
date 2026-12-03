@@ -737,8 +737,9 @@ row. The errors the core gives are kinds that each app words in its own language
    argument, rather than SwiftUI's literals, so one extractor and one check serve every platform. A common text such
    as Cancel needs its comment once.
 3. **`po/` the one source for Apple too:** done, every Apple target's tables (ARCHITECTURE.md, "Translations").
-   Left: the iPhone's Set Up Apple TV question and the TV's answer to it (`NSApplicationServiceUsageDescription`),
-   which sit below an Info.plist's top level, where `InfoPlist.strings` does not reach.
+   Left, on a real Apple TV and iPhone in a language Verso offers: that Set Up Apple TV's question and its answer
+   show translated, from InfoPlist.strings' `verso-tv-setup-UsageDescription` (DeviceDiscoveryUI's key for a
+   service's usage description; the Simulator has no devices to pair).
 4. **The sweep, in English only:** done on every platform. Left, on a real iPhone: that Verso Settings' Language row
    opens Verso's own page in Settings, as `openSettingsURLString` promises; the iOS 27.2 Simulator opens Settings'
    first page, though Verso's page there has the Language row once Verso has two languages.
@@ -774,6 +775,27 @@ Agreed with the maintainer; each item's detail is where it points.
 7. Smart albums' and folder covers' iCloud (ARCHITECTURE.md, "Smart albums" and "The server's folders"): a smart album
    made and a folder's cover chosen on the Mac seen on an iPhone of the same iCloud account, with TestFlight's builds
    (Verso Dev keeps them on the device).
+8. The iPhone's and the iPad's grid levels as Photos' (below), once "Translations, English first" is done.
+
+## The iPhone's and the iPad's grid levels, as Photos'
+
+Agreed with the maintainer, from issue #28. Photos on iOS 27 has five levels on an iPhone, one a pinch: 1, 3 and 5 a
+row on every width, then two dense levels set by the tiles' size (about 28 and 13 points): 15 and 31 on a 402-point
+iPhone 17 Pro, 13 and 31 on a 390-point one, 15 and 33 on a Pro Max; in landscape 31 and 67 on the 17 Pro. The iPad
+in portrait has 1, 3, 5, 19 and 53, in landscape 7 and 9 besides. A fresh install opens at 3. Verso has a level for
+every count from 3 to the densest, so one pinch reflows the grid many times over, which reads as the grid hopping
+sideways. ARCHITECTURE.md, "Pinching between sizes", says what Photos showed before iOS 27 and changes with this.
+1. **The levels:** 1, 3, 5 and the two dense ones worked out from the width as Photos' are, one level a pinch; 3 by
+   default; a level kept from before maps to the nearest new one. The iPad's as measured.
+2. **Light tiles at the dense levels:** at 15 and 31 a row the tiles only draw their thumbnails, layers rather than
+   SwiftUI views, as the Mac's grid does, since about 2,000 of them show at once.
+3. **Months and years at the dense levels:** floating month labels at the second-densest, year labels at the
+   densest, as Photos has them; Month Headings' rows give way to them there.
+4. **On into Months and Years:** a pinch past the densest level goes to the Library's Months, and past that to
+   Years, in a zoom and a fade; a month or a year opens All Photos at it, as a tap does. One that follows the fingers
+   between the grid and the cards waits for whether this one feels flat.
+5. **Measured against Photos:** the pinch recorded beside Photos' (`ios/tools/live/record.sh`,
+   `PhotosReferenceTests`, `GridPinchWalkTests`) and compared frame by frame.
 
 ## The full Immich API
 

@@ -93,7 +93,7 @@ public enum CoreError: LocalizedError, Sendable {
         case .ServerUnreachable, .Busy: self = .unreachable(error.localizedDescription)
         case .Refused(let status, let message): self = .refused(status: Int(status), message: message)
         case .UntrustedCertificate(let certificate): self = .untrustedCertificate(message: error.localizedDescription, certificate: certificate)
-        case .Failed, .AnchorExpired, .Cancelled, .SignIn, .NotUploaded: self = .failed(error.localizedDescription)
+        case .LocalFile, .Failed, .AnchorExpired, .Cancelled, .SignIn, .NotUploaded: self = .failed(error.localizedDescription)
         }
     }
 

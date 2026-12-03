@@ -14,6 +14,7 @@ pub use verso_core::recent_searches::{Mode, Words};
 use crate::library::Source;
 use crate::settings::Settings;
 use verso_linux::i18n::{to_translate, tr_n};
+use verso_linux::to_translate_in;
 
 /// The results' order: as found (smart search's best first, otherwise newest first), or by date.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
@@ -95,12 +96,16 @@ impl Filters {
         }));
         add(Chip::MediaType, match self.media_type {
             MediaType::All => None,
-            MediaType::Photos => Some(text(to_translate("Photos"))),
+            // Translators: A filter's chip above Search's results, and part of a smart album's summary on its card:
+            // only photos, no videos.
+            MediaType::Photos => Some(text(to_translate_in!("filter", "Photos"))),
             MediaType::Videos => Some(text(to_translate("Videos"))),
         });
         add(Chip::NotInAlbum, self.not_in_album.then(|| text(to_translate("Not in an Album"))));
         add(Chip::Archived, self.archived.then(|| text(to_translate("Archived"))));
-        add(Chip::Favorites, self.favorites.then(|| text(to_translate("Favorites"))));
+        // Translators: A filter's chip above Search's results, and part of a smart album's summary on its card: only
+        // the photos marked as favorites.
+        add(Chip::Favorites, self.favorites.then(|| text(to_translate_in!("filter", "Favorites"))));
         // A count takes its language's plural form, which `text` cannot give, so it is looked up here.
         add(Chip::Rating, self.rating.map(|stars| {
             // Translators: How many stars a photo is rated: a choice of the Rating row in Search's filters, and the
@@ -348,7 +353,7 @@ mod tests {
     #[test]
     fn chips_name_each_filter_and_taking_a_place_takes_those_within_it() {
         let mut filters = Filters { country: Some("Denmark".into()), city: Some("Aarhus".into()), rating: Some(4), favorites: true, ..Filters::default() };
-        let labels: Vec<String> = filters.chips(str::to_owned).into_iter().map(|(_, label)| label).collect();
+        let labels: Vec<String> = filters.chips(|text| verso_linux::i18n::tr(text).to_owned()).into_iter().map(|(_, label)| label).collect();
         assert_eq!(labels, ["Denmark", "Aarhus", "Favorites", "4 Stars"]);
         filters.remove(Chip::Country);
         assert_eq!((filters.country.clone(), filters.city.clone()), (None, None));

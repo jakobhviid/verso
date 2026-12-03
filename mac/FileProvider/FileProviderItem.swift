@@ -123,7 +123,7 @@ extension Error {
             return CocoaError(.userCancelled)
         case .NotPermitted:
             return CocoaError(.fileReadNoPermission, userInfo: [NSLocalizedDescriptionKey: error.localizedDescription])
-        case .Failed, .Refused, .SignIn, .NotUploaded:
+        case .LocalFile, .Failed, .Refused, .SignIn, .NotUploaded:
             return NSError(domain: NSFileProviderErrorDomain, code: NSFileProviderError.Code.cannotSynchronize.rawValue,
                            userInfo: [NSLocalizedDescriptionKey: error.localizedDescription])
         }
