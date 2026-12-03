@@ -84,6 +84,9 @@ appears, as a file or the drive ("Hvor monteringen vises").
 **A few more words,** settled while translating:
 - **Lens is "objektiv",** a camera's (Apple's Photos shows "Objektiv" in a photo's info) and the one drawn on the app
   icon alike; "linse" is the glass, not the camera's part.
+- **The Date Scroller is "tidslinjeskyder",** the strip of years and months dragged to move through the timeline.
+  Not "tidslinje", which is Immich's Timeline, the photos themselves ("Vis på tidslinjen"), nor "datobjælke", which
+  reads as a bar that stays still.
 - **Trust a certificate is "stole på",** and a trusted one is "betroet" (Apple's "Stol på dette certifikat", GNOME's
   "betroet certifikat").
 - **Like is "synes godt om"** for the button and the status ("Synes godt om af Anna"), and the noun stays "like"

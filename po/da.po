@@ -4468,7 +4468,7 @@ msgstr "Mere"
 #: ios/Verso/Grid/DateScroller.swift:85
 #: ios/Verso/Grid/GridOptionsMenu.swift:201
 msgid "Date Scroller"
-msgstr "Datorulle"
+msgstr "Tidslinjeskyder"
 
 #. The tooltip of a toggle button in a photo grid's header that shows the thumbnails cut to squares, rather than in their own shape.
 #: linux/verso/src/pages.rs:586
@@ -10289,13 +10289,13 @@ msgstr "Vis månedsoverskrifter"
 #: mac/Verso/Verso/App/VersoApp.swift:375
 #: mac/Verso/Verso/Views/Grid/AssetGridView.swift:666
 msgid "Hide Date Scroller"
-msgstr "Skjul datorulle"
+msgstr "Skjul tidslinjeskyder"
 
 #. The tooltip of the Date Scroller switch while it is off; also a menu item in the View menu.
 #: mac/Verso/Verso/App/VersoApp.swift:375
 #: mac/Verso/Verso/Views/Grid/AssetGridView.swift:666
 msgid "Show Date Scroller"
-msgstr "Vis datorulle"
+msgstr "Vis tidslinjeskyder"
 
 #. A View menu item that hides the names on the faces in the viewer.
 #. The tooltip of the toolbar button that hides the boxes and names on the faces in an open photo.
