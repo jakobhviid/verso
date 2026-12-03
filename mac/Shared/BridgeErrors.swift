@@ -27,6 +27,8 @@ extension BridgeError: LocalizedError {
             tr("This sign-in may not do that in Immich (it needs the permission {permission}).", ["permission": permission], comment: "An error when the signed-in account, or its API key, lacks a permission on the Immich server. {permission} is Immich's name for it, as asset.upload, and stays as it is.")
         case .NotPermitted(nil):
             tr("This sign-in may not do that in Immich.", comment: "An error when the signed-in account, or its API key, lacks a permission on the Immich server.")
+        case .LocalFile(let reason):
+            tr("A file on this device could not be read or written: {reason}", ["reason": reason], comment: "An error when a file or folder on this Mac, iPhone, iPad or Apple TV could not be read or written, as when its disk is full. {reason} is the system's own explanation, in English, often with the file's path.")
         case .Failed(let detail):
             tr("Something went wrong: {detail}", ["detail": detail], comment: "An error when something unexpected went wrong talking to Immich or with a file. {detail} is a technical detail, in English, as the server, the system or Verso's core gave it.")
         case .Refused(let status, let message) where message.isEmpty:

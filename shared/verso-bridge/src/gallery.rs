@@ -2531,6 +2531,7 @@ mod tests {
         assert_eq!(refused(ApiError::NotFound), BridgeError::NoSuchItem);
         assert!(matches!(refused(ApiError::Offline("down".to_owned())), BridgeError::ServerUnreachable { .. }));
         assert!(matches!(refused(ApiError::Protocol("odd".to_owned())), BridgeError::Failed { .. }));
+        assert_eq!(refused(ApiError::LocalFile("disk full".to_owned())), BridgeError::LocalFile { reason: "disk full".to_owned() });
         assert_eq!(
             refused(ApiError::Protocol("HTTP 400: Incorrect PIN code".to_owned())),
             BridgeError::Refused { status: 400, message: "Incorrect PIN code".to_owned() }

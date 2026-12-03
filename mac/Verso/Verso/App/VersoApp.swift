@@ -306,7 +306,7 @@ struct AppCommands: Commands {
     var body: some Commands {
         CommandGroup(after: .appSettings) {
             if session != nil {
-                Button(tr("Sign Out…", comment: "A menu item that signs out of the Immich server, after asking.")) { Task { await app.signOut() } }
+                Button(tr("Sign Out…", comment: "A menu item that signs out of the Immich server, after asking.")) { SignOutQuestion.ask(app) }
             }
         }
 

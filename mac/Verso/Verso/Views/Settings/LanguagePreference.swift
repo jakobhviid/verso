@@ -1,4 +1,5 @@
 import AppKit
+import OSLog
 import SwiftUI
 
 /// Settings, General, Language: the language of Verso's windows, menus and menu bar item (ARCHITECTURE.md,
@@ -50,37 +51,73 @@ struct LanguagePreference: View {
 /// Quits Verso and starts it again, for a language chosen in Settings. The quit is the one Quit Verso in the menu bar
 /// item makes; as it ends, a new Verso is opened, which waits for this one to be gone before it starts, so the two
 /// never run together.
+///
+/// The old Verso names itself to the new one in a file of the app's own container, not in a launch argument: a
+/// sandboxed app's `NSWorkspace.OpenConfiguration.arguments` are ignored (NSWorkspace.h), so an argument never
+/// reaches the new Verso.
 enum VersoRestart {
-    /// The launch argument that names the Verso to wait for, by its process id.
-    static let waitArgument = "-VersoRestartAfter"
     @MainActor private static var requested = false
+    private static let log = Logger(subsystem: "dev.hviid.Verso", category: "app")
+
+    /// The file that holds the process id of the Verso to wait for, in the container's temporary folder, which the
+    /// two share.
+    private static var handoff: URL {
+        FileManager.default.temporaryDirectory.appendingPathComponent("VersoRestartAfter")
+    }
 
     @MainActor static func restart() {
         requested = true
         NSApp.terminate(nil)
     }
 
-    /// As Verso quits (`applicationWillTerminate`): when the quit is a restart, opens Verso again, and waits until the
-    /// system has taken the request, at most a few seconds, before this one ends.
+    /// As Verso quits (`applicationWillTerminate`): when the quit is a restart, names this Verso in the handoff file,
+    /// opens Verso again, and waits until the new Verso has taken the file, at most five seconds, before this one
+    /// ends. Not until the system's answer to the request: that comes once the new Verso has started, which it does
+    /// only after this one has gone.
     @MainActor static func openAgainIfRequested() {
         guard requested else { return }
+        let pid = ProcessInfo.processInfo.processIdentifier
+        let file = handoff
+        do {
+            try Data(String(pid).utf8).write(to: file, options: .atomic)
+        } catch {
+            log.error("restart: the handoff was not written: \(error.localizedDescription, privacy: .public)")
+        }
         let configuration = NSWorkspace.OpenConfiguration()
         configuration.createsNewApplicationInstance = true
-        configuration.arguments = [waitArgument, String(ProcessInfo.processInfo.processIdentifier)]
-        let opened = DispatchSemaphore(value: 0)
-        NSWorkspace.shared.openApplication(at: Bundle.main.bundleURL, configuration: configuration) { _, _ in opened.signal() }
-        _ = opened.wait(timeout: .now() + 5)
+        NSWorkspace.shared.openApplication(at: Bundle.main.bundleURL, configuration: configuration) { _, error in
+            guard let error else { return }
+            log.error("restart: Verso did not open again: \(error.localizedDescription, privacy: .public)")
+            try? FileManager.default.removeItem(at: file) // nobody comes for it: stop waiting
+        }
+        let deadline = Date().addingTimeInterval(5)
+        while Date() < deadline, FileManager.default.fileExists(atPath: file.path) {
+            Thread.sleep(forTimeInterval: 0.02)
+        }
+        if FileManager.default.fileExists(atPath: file.path) {
+            log.error("restart: Verso \(pid) quits before the new Verso took the handoff")
+        } else {
+            log.info("restart: Verso \(pid) quits, the new Verso waiting for it")
+        }
     }
 
     /// In a Verso a restart opened: waits, before anything starts, until the Verso before it has gone, at most ten
-    /// seconds.
+    /// seconds. The handoff file is taken once, and only when written in the last half minute, so a Verso started
+    /// later never waits.
     static func waitForThePrevious() {
-        let arguments = CommandLine.arguments
-        guard let index = arguments.firstIndex(of: waitArgument), index + 1 < arguments.count,
-              let previous = pid_t(arguments[index + 1]) else { return }
-        let deadline = Date().addingTimeInterval(10)
+        let file = handoff
+        guard let modified = (try? FileManager.default.attributesOfItem(atPath: file.path))?[.modificationDate] as? Date
+        else { return }
+        let text = try? String(contentsOf: file, encoding: .utf8)
+        try? FileManager.default.removeItem(at: file)
+        guard Date().timeIntervalSince(modified) < 30, let previous = text.flatMap({ pid_t($0) }), previous != getpid()
+        else { return }
+        let started = Date()
+        let deadline = started.addingTimeInterval(10)
         while Date() < deadline, let running = NSRunningApplication(processIdentifier: previous), !running.isTerminated {
             Thread.sleep(forTimeInterval: 0.05)
         }
+        let waited = Int(Date().timeIntervalSince(started) * 1000)
+        log.info("restart: waited \(waited) ms for Verso \(previous) to quit")
     }
 }
