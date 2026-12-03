@@ -4,6 +4,9 @@ Danish as Danes write it about technology: the words they see in their iPhone, t
 ones among them where Danes use them. The glossary (`../glossary.md`) has the terms; this guide has the rest, and the
 reason for each choice where the sources disagree.
 
+**Status:** `po/da.po` is translated in full, made by a model following this guide and the glossary; no Danish speaker
+has read it yet.
+
 The sources, in order of weight:
 - **Apple's Danish**, which most Danes read every day: Photos, Finder and System Settings on iOS 27 and macOS, searched
   at [applelocalization.com](https://applelocalization.com) (an unofficial index of the systems' own string tables).
@@ -77,6 +80,20 @@ it, and the drive's folder is called Upload in every language: "Uploader {name} 
 
 **A photo's place is "lokalitet",** as Apple's Photos ("Juster lokalitet"); "placering" is where something is put or
 appears, as a file or the drive ("Hvor monteringen vises").
+
+**A few more words,** settled while translating:
+- **Lens is "objektiv",** a camera's (Apple's Photos shows "Objektiv" in a photo's info) and the one drawn on the app
+  icon alike; "linse" is the glass, not the camera's part.
+- **Trust a certificate is "stole på",** and a trusted one is "betroet" (Apple's "Stol på dette certifikat", GNOME's
+  "betroet certifikat").
+- **Like is "synes godt om"** for the button and the status ("Synes godt om af Anna"), and the noun stays "like"
+  (`likes`), as Danes write it.
+- **Delete Forever is "Slet for altid",** Delete Permanently "Slet permanent": two English texts, two Danish ones.
+- **The system's own names** where a text points to them: Datasparetilstand (Low Data Mode), Reducer bevægelse
+  (Reduce Motion), mobildata (Cellular), Gennemse (Files' Browse), Anonymitet og sikkerhed (Privacy & Security), Apple
+  Kort (Apple Maps), Lynoversigt (Quick Look); the Mac's Downloads folder is Overførsler, GNOME's Hentede filer.
+- **A date written out** puts a full stop after the day: "17. november 2018", "lørdag den 17. november 2018",
+  "15.–19. november 2026", as Danish writes ordinals.
 
 **Compounds** are one word where the loanword has settled (`webapp`, `appikon`, `serveradresse`, `dagsmapper`), and
 take a hyphen after an abbreviation or a name (`API-nøgle`, `Immich-link`, `Immich-server`, `SHA-256-fingeraftryk`).
