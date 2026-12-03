@@ -8063,7 +8063,7 @@ msgstr "un fichier de cet ordinateur n’a pas pu être utilisé ({reason})"
 #. Why a change in Immich failed, shown after a message such as "Cropping failed: " or on its own, with no full stop. {reason} is the server's own reason, in English, as "Crop action must be the first edit action".
 #. An error when the Immich server refused a request with a reason of its own. {reason} is the server's own words, in English, as "Crop action must be the first edit action".
 #: linux/verso-desktop/src/errors.rs:151
-#: mac/Shared/BridgeErrors.swift:35
+#: mac/Shared/BridgeErrors.swift:37
 msgid "Immich says: {reason}"
 msgstr "Immich indique : {reason}"
 
@@ -8117,14 +8117,14 @@ msgstr "Le serveur n’a pas pu lancer l’authentification unique : {error}"
 #. A toast when the sign-in page in the web browser (the server's identity provider) turned the sign-in down, or it was cancelled there. {description} is the provider's own explanation and {code} its code, as access_denied, both as it gave them.
 #. An error when the server's sign-in page (its identity provider) turned the sign-in down, or it was cancelled there. {description} is the provider's own explanation and {code} its code, as access_denied, both as it gave them.
 #: linux/verso-desktop/src/errors.rs:209
-#: mac/Shared/BridgeErrors.swift:59
+#: mac/Shared/BridgeErrors.swift:61
 msgid "The sign-in was refused: {description} ({code})"
 msgstr "La connexion a été refusée : {description} ({code})"
 
 #. A toast when the sign-in page in the web browser (the server's identity provider) turned the sign-in down, or it was cancelled there, without saying why. {code} is the provider's code, as access_denied.
 #. An error when the server's sign-in page (its identity provider) turned the sign-in down, or it was cancelled there, without saying why. {code} is the provider's code, as access_denied.
 #: linux/verso-desktop/src/errors.rs:213
-#: mac/Shared/BridgeErrors.swift:61
+#: mac/Shared/BridgeErrors.swift:63
 msgid "The sign-in was refused ({code})"
 msgstr "La connexion a été refusée ({code})"
 
@@ -9497,80 +9497,85 @@ msgstr "Le Finder a demandé des modifications que l’app ne conserve plus ; e
 msgid "Cancelled."
 msgstr "Annulé."
 
-#. An error when something unexpected went wrong talking to Immich or with a file. {detail} is a technical detail, in English, as the server, the system or Verso's core gave it.
+#. An error when a file or folder on this Mac, iPhone, iPad or Apple TV could not be read or written, as when its disk is full. {reason} is the system's own explanation, in English, often with the file's path.
 #: mac/Shared/BridgeErrors.swift:31
+msgid "A file on this device could not be read or written: {reason}"
+msgstr ""
+
+#. An error when something unexpected went wrong talking to Immich or with a file. {detail} is a technical detail, in English, as the server, the system or Verso's core gave it.
+#: mac/Shared/BridgeErrors.swift:33
 msgid "Something went wrong: {detail}"
 msgstr "Une erreur s’est produite : {detail}"
 
 #. An error when the Immich server refused a request without saying why. {status} is the HTTP status code, as 409.
-#: mac/Shared/BridgeErrors.swift:33
+#: mac/Shared/BridgeErrors.swift:35
 msgid "Immich turned it down (HTTP {status})."
 msgstr "Immich a refusé (HTTP {status})."
 
 #. An error when the Immich server presented another certificate (what proves it is the server) than the one trusted for it before; Verso asks whether to trust the new one.
-#: mac/Shared/BridgeErrors.swift:37
+#: mac/Shared/BridgeErrors.swift:39
 msgid "The server's certificate is not the one trusted for it."
 msgstr "Le certificat du serveur n’est pas celui qui est approuvé pour lui."
 
 #. An error when the Immich server's certificate (what proves it is the server) is not one this device trusts; Verso asks whether to trust it.
-#: mac/Shared/BridgeErrors.swift:39
+#: mac/Shared/BridgeErrors.swift:41
 msgid "The server's certificate is not trusted."
 msgstr "Le certificat du serveur n’est pas approuvé."
 
 #. An error at sign-in when what was typed as the server's address cannot be used at all. {detail} is why, in English from the network library, as "invalid URL".
-#: mac/Shared/BridgeErrors.swift:53
+#: mac/Shared/BridgeErrors.swift:55
 msgid "That address cannot be used: {detail}"
 msgstr "Cette adresse est inutilisable : {detail}"
 
 #. An error at sign-in when the server runs an Immich too old for Verso. {version} is the server's version, as v1.140.0; {minimum} the oldest Verso works with, as v3.2.0.
-#: mac/Shared/BridgeErrors.swift:55
+#: mac/Shared/BridgeErrors.swift:57
 msgid "This server runs Immich {version}. Verso needs {minimum} or later."
 msgstr "Ce serveur utilise Immich {version}. Verso nécessite la version {minimum} ou ultérieure."
 
 #. An error when the web browser came back with a sign-in that is not the one Verso is waiting for (one started before the latest).
 #. An error while signing in with single sign-on (the server's own sign-in page, often OAuth).
-#: mac/Shared/BridgeErrors.swift:57
+#: mac/Shared/BridgeErrors.swift:59
 #: mac/Verso/Verso/API/ImmichClient+OAuth.swift:79
 msgid "That sign-in belongs to another attempt. Please sign in again."
 msgstr "Cette connexion appartient à une autre tentative. Reconnectez-vous."
 
 #. An error at sign-in when the server turned the email and password down.
-#: mac/Shared/BridgeErrors.swift:63
+#: mac/Shared/BridgeErrors.swift:65
 msgid "Wrong email or password."
 msgstr "Adresse e-mail ou mot de passe incorrect."
 
 #. An error at sign-in when the server turned the API key down.
-#: mac/Shared/BridgeErrors.swift:65
+#: mac/Shared/BridgeErrors.swift:67
 msgid "The server did not accept this API key."
 msgstr "Le serveur n’a pas accepté cette clé API."
 
 #. Finder's error when a file or folder is added to Verso Drive anywhere but its Upload folder.
-#: mac/Shared/BridgeErrors.swift:75
+#: mac/Shared/BridgeErrors.swift:77
 msgid "Only the Upload folder takes new files; every other folder is a view of the library."
 msgstr "Seul le dossier Upload accepte de nouveaux fichiers ; tous les autres dossiers sont des vues de la bibliothèque."
 
 #. Finder's error when a hidden folder (its name begins with a dot) is copied into Verso Drive's Upload folder.
-#: mac/Shared/BridgeErrors.swift:77
+#: mac/Shared/BridgeErrors.swift:79
 msgid "Hidden folders are not uploaded."
 msgstr "Les dossiers masqués ne sont pas envoyés."
 
 #. Finder's error when a file copied into Verso Drive's Upload folder is not a photo or video. {name} is the file's name, as notes.txt.
-#: mac/Shared/BridgeErrors.swift:79
+#: mac/Shared/BridgeErrors.swift:81
 msgid "{name} is not a photo or video Immich takes."
 msgstr "{name} n’est pas une photo ou une vidéo acceptée par Immich."
 
 #. Finder's error when a file copied into Verso Drive's Upload folder ends early, as a copy cut short does. {name} is the file's name, as IMG_1234.jpg.
-#: mac/Shared/BridgeErrors.swift:81
+#: mac/Shared/BridgeErrors.swift:83
 msgid "{name} is not whole: its copy may have been cut short."
 msgstr "{name} est incomplet : sa copie a peut-être été interrompue."
 
 #. Finder's error when a file copied into Verso Drive is in Immich's trash already and the sign-in may not take it back out. asset.delete is Immich's name for the permission, and stays as it is.
-#: mac/Shared/BridgeErrors.swift:83
+#: mac/Shared/BridgeErrors.swift:85
 msgid "Immich has this file in its trash, and this sign-in may not restore it (asset.delete). Restore it in Immich."
 msgstr "Immich a ce fichier dans sa corbeille, et cette connexion n’a pas le droit de le restaurer (asset.delete). Restaurez-le dans Immich."
 
 #. Finder's error when the Immich server turned a file copied into Verso Drive down. {reason} is the server's own word for why, in English, as unsupported-format.
-#: mac/Shared/BridgeErrors.swift:85
+#: mac/Shared/BridgeErrors.swift:87
 msgid "Immich refused the file ({reason})."
 msgstr "Immich a refusé le fichier ({reason})."
 

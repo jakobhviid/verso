@@ -4048,7 +4048,11 @@ are the next candidates.
   (`shared/verso-bridge/uniffi.toml`), so `localizedDescription` is in the person's language wherever it shows. Only
   what a kind carries in the server's or the system's own words is quoted, inside a sentence of Verso's: a connection's
   failure ("the Immich server cannot be reached (connection refused)"), the server's reason ("Immich says: …"), its word
-  for a refused upload, the identity provider's description, a permission's name. The window tells an unreachable
+  for a refused upload, the identity provider's description, a permission's name, a file's failure on the device ("No
+  space left on device", the bridge's `LocalFile`). A failure a person meets only through a fault of Verso's (a date
+  the app wrote that does not parse, a setting the table lacks, a new account without its password, which the app
+  checks before it asks) has no kind of its own: the bridge's `Failed` carries the core's words in English, which the
+  Apple apps put after "Something went wrong", for a report to quote. The window tells an unreachable
   server and a refused certificate by the kind a failure keeps (`Failure::kind`) in whatever sentence it is put, to show
   its banner or ask about the certificate, never by its words.
 - **The gallery's own texts:** Linux's all carry their comments (the window, its Blueprint, `verso-desktop`, the
