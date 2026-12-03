@@ -817,7 +817,7 @@ final class AssetGridModel {
         switch direction {
         case .left: return await neighbor(of: id, delta: -1)?.id
         case .right: return await neighbor(of: id, delta: 1)?.id
-        case .up, .down where monthsRunOn:
+        case .up where monthsRunOn, .down where monthsRunOn:
             return await rowNeighbor(of: id, down: direction == .down)
         case .up, .down:
             guard let pos = index[id] else { return nil }
