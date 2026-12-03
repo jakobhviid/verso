@@ -3315,13 +3315,13 @@ square fades from its photo at the level shown to its photo at the next.
 - **Let go,** the grid finishes the way or goes back, from where it is and as fast as the fingers were going, in about
   half a second, and a pinch that catches it takes it on. The photo grid's levels go by the fingers' movement, not by
   how far apart Photos' levels lie (5 to 15 a row is three times the size): each level is a step of the same
-  movement, 0.14 as a natural logarithm of the fingers' spread as the pinch counts it (`GridPinch.levelStep`; it
-  leaves out the first 12% or so of their movement), and a pinch goes on through as many as the fingers cover, the
-  cells on the way to the next level as far as the fingers are into its step. Lifted a third or more into a step
-  (`commitsInto`), or flicked that way at 80% of their spread a second, the grid goes on to that level, else back to
-  the last one reached. Photos goes on one level from 5 a row with a slow opening pinch 20% wider, stays with one 16%
-  wider, and goes four levels with one twice as wide. A card page scales with the fingers exactly, goes through as
-  many sizes as they go, and goes on to the next once past half the way.
+  movement, 0.55 as a natural logarithm of the fingers' spread as the pinch counts it (`GridPinch.levelStep`, some 73%
+  wider or 42% closer), so a natural pinch, the fingers two and a half times as far apart, goes two levels; one pinch
+  goes three at the most however far the fingers go (`mostLevels`), past it giving a little. Lifted a third or more
+  into a step (`commitsInto`: some 20% wider or 17% closer), or flicked that way at 80% of their spread a second, the
+  grid goes on to that level, else back to the last one reached, so one level needs only a light pinch, as Photos'
+  does. A card page scales with the fingers exactly, goes through as many sizes as they go, and goes on to the next
+  once past half the way.
 - **On into Months and Years,** as Photos goes (`LibraryChrome.zoomLibrary`), while View Options' Pinch to Months and
   Years is on (`grid.pinchesToMonths`: on by default, and as the welcome's look sets it, on Like Apple Photos and off
   Like Immich, as Photos goes on into Months and Immich's apps do not): on the Library's whole timeline, a pinch that begins at the

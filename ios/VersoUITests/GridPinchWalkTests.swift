@@ -148,24 +148,28 @@ final class GridPinchWalkTests: XCTestCase {
         keep("start", application)
         let startColumns = columns(application, grid: grid)
         XCTAssertEqual(startColumns, 3, "the walk starts at 3 a row")
-        // A level is a step of the fingers (GridPinch.levelStep), and a pinch goes on through as many as it covers,
-        // the last when a third into its step (commitsInto). XCUITest's pinch counts as some 88% of its scale. Each step of the walk says
-        // the count a row it should land on (nil: only which way). XCUITest closes a pinch to 0.6 at the least, and on
-        // a tile as small as the dense levels' closes none, so the densest is reached from 5 a row.
+        // A level is a step of the fingers (GridPinch.levelStep), one pinch goes on through at most three
+        // (mostLevels), and the last when a third into its step (commitsInto). XCUITest's pinch counts as some 88% of
+        // its scale and closes to 0.6 at the least, so the densest is reached by View Options' Zoom Out (scale 0).
         let steps: [(name: String, scale: CGFloat, velocity: CGFloat, lands: Int?)] = [
-            ("close far", 0.6, -1, nil), ("open one level, slow", 1.2, 0.3, 15),
-            ("open two levels, slow", 1.42, 0.3, 3), ("open short, slow", 1.12, 0.2, 3),
+            ("close one level, slow", 0.75, -0.2, 5), ("close again, slow", 0.6, -0.2, 15),
+            ("Zoom Out to densest", 0, -1, nil), ("open far: three levels at most", 6, 0.5, 3),
+            ("open short, slow", 1.12, 0.2, 3),
         ]
         for step in steps {
             let before = columns(application, grid: grid)
             let middle = tileNearMiddle(application, grid: grid)
-            let closing = step.scale < 1
+            let closing = step.scale == 0 ? step.velocity < 0 : step.scale < 1
             mark(step.name)
-            pinchTarget(closing: closing, middle: middle, application, grid: grid)
-                .pinch(withScale: step.scale, velocity: step.velocity)
+            if step.scale == 0 {
+                zoom(step.velocity < 0 ? "Zoom Out" : "Zoom In", application)
+            } else {
+                pinchTarget(closing: closing, middle: middle, application, grid: grid)
+                    .pinch(withScale: step.scale, velocity: step.velocity)
+            }
             Thread.sleep(forTimeInterval: 2)
             keep(step.name, application)
-            if step.name == "close far", let tile = tileNearMiddle(application, grid: grid) {
+            if step.name == "Zoom Out to densest", let tile = tileNearMiddle(application, grid: grid) {
                 // A light tile opens its photo, which flies out of it and back into it.
                 mark("open at the densest")
                 application.descendants(matching: .any)[tile.identifier].tap()
@@ -182,8 +186,6 @@ final class GridPinchWalkTests: XCTestCase {
             print("RESULT \(step.name): \(before) to \(after) a row")
             if let lands = step.lands {
                 XCTAssertEqual(after, lands, "\(step.name) lands at \(lands) a row, from \(before)")
-            } else if step.name == "close far" {
-                XCTAssertGreaterThan(after, before * 4, "a far pinch goes on past the next level: \(before) to \(after)")
             } else {
                 XCTAssertTrue(closing ? after > before : after < before,
                               "\(step.name) changes the zoom level: \(before) to \(after) a row")

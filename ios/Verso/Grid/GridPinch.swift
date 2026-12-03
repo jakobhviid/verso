@@ -84,6 +84,8 @@ struct GridZoomActions {
 
     /// One pinch goes on through the levels past the next, as far as the fingers go; else it stops at the next.
     var goesThroughLevels = true
+    /// The levels this pinch has gone, for `GridPinch.mostLevels` on a grid that steps (`stepsBy`).
+    private var levelsGone = 0
     /// How far the fingers move, in proportion (a natural logarithm of their spread), from one level to the next, for a
     /// grid whose levels lie far apart (the photo grid: `GridPinch.levelStep`); nil where they move as far as the next
     /// level's size is from this one's (the card pages), the grid then scaling with them exactly.
@@ -154,6 +156,7 @@ struct GridZoomActions {
                 target = nil
                 held = nil
                 baseScale = 1
+                levelsGone = 0
                 actions?.began()
             }
             // At the last level, with nothing on the way: a pinch closing on goes past it.
@@ -220,7 +223,9 @@ struct GridZoomActions {
             progress = (scale - 1) / (ratio - 1)
             reached = ratio
         }
-        if progress >= 1, goesThroughLevels, layout.pitch(atLevel: next + step) != nil {
+        let mayGoOn = stepsBy == nil || levelsGone + 1 < Self.mostLevels
+        if progress >= 1, goesThroughLevels, mayGoOn, layout.pitch(atLevel: next + step) != nil {
+            levelsGone += 1
             // On past this level: it is the grid's now, and the cells set out from it toward the one after.
             arrive()
             baseScale *= reached
@@ -330,14 +335,15 @@ struct GridZoomActions {
     // MARK: Letting go
 
     /// How far the fingers move, in proportion, from one level of the photo grid to the next: the same at every level,
-    /// however far apart Photos' levels lie (5 to 15 a row is three times the size), a pinch going on through as many
-    /// as the fingers cover. As a natural logarithm of their spread as the pinch counts it, which leaves out the
-    /// first bit of the fingers' movement (about 12%): 0.14 is some 15% wider or 13% closer, so a pinch twice as wide
-    /// goes four levels, as Photos' does.
-    static let levelStep: CGFloat = 0.14
-    /// How far into a level's step the fingers lift for the grid to go on to it rather than back: a third, as Photos
-    /// goes on from 5 a row with a slow opening pinch 20% wider and stays with one 16% wider.
+    /// however far apart Photos' levels lie (5 to 15 a row is three times the size). As a natural logarithm of their
+    /// spread as the pinch counts it: 0.55 is some 73% wider or 42% closer, so one natural pinch, fingers about two and
+    /// a half times as far apart, goes two levels, the maintainer's measure on an iPhone.
+    static let levelStep: CGFloat = 0.55
+    /// How far into a level's step the fingers lift for the grid to go on to it rather than back: a third, some 20%
+    /// wider or 17% closer, so one level needs only a light pinch, as Photos' does.
     static let commitsInto: CGFloat = 0.35
+    /// The most levels one pinch goes, however far the fingers go: past it they give a little and no more.
+    static let mostLevels = 3
     /// How fast the fingers move, in proportion a second, for a flick to go to the next level however little it moved.
     static let flicksAt: CGFloat = 0.8
 
