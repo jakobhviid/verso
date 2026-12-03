@@ -121,7 +121,9 @@ struct TimelineCollection: UIViewRepresentable {
         view.addGestureRecognizer(sideways)
         coordinator.sideways = sideways
         coordinator.pinch.attach(to: view)
-        coordinator.pinch.actions = zoom.actions
+        // One level a pinch, as Photos' grid on iOS 27.
+        coordinator.pinch.goesThroughLevels = false
+        coordinator.pinch.actions = coordinator.zoomActions(zoom.actions, in: view)
         coordinator.pinch.scrollEnabled = isScrollEnabled
         coordinator.applied = (metrics, layoutKey, contentKey)
         layout.levelMetrics = zoom.metrics
@@ -139,7 +141,7 @@ struct TimelineCollection: UIViewRepresentable {
         coordinator.parent = self
         scroller.collectionView = view
         let pinch = coordinator.pinch
-        pinch.actions = zoom.actions
+        pinch.actions = coordinator.zoomActions(zoom.actions, in: view)
         pinch.shows(level: zoom.level)
         pinch.scrollEnabled = isScrollEnabled
         view.isScrollEnabled = isScrollEnabled && !pinch.isActive
@@ -153,6 +155,18 @@ struct TimelineCollection: UIViewRepresentable {
         // at which the grid is already. A new layout of as many tiles (a month's photos loaded), a new look, or the
         // tiles drawn at another size draw the tiles in view again, the others drawing as they come into view.
         layout.levelMetrics = zoom.metrics
+        if zoom.level != layout.level, layout.shape == shape, layout.hasHeader == (header != nil),
+           zoom.metrics(layout.level) == layout.metrics, zoom.metrics(zoom.level) == metrics {
+            // View Options' Zoom In or Zoom Out, the width as it was: the same motion as a pinch's, about the middle
+            // of the view, while it lasts the grid staying at the level it goes from.
+            if pinch.isActive, pinch.target == zoom.level { return }
+            if !pinch.isActive, pinch.settledLevel == nil, abs(zoom.level - layout.level) == 1, view.window != nil {
+                let insets = view.adjustedContentInset
+                let middle = CGPoint(x: view.bounds.width / 2,
+                                     y: insets.top + (view.bounds.height - insets.top - insets.bottom) / 2)
+                if pinch.zoom(by: zoom.level - layout.level, about: middle) { return }
+            }
+        }
         let levelMetrics = pinch.settledLevel == nil ? metrics : layout.metrics
         let level = pinch.settledLevel ?? zoom.level
         let reshaped = layout.shape != shape || layout.hasHeader != (header != nil) || layout.metrics != levelMetrics
@@ -233,6 +247,22 @@ struct TimelineCollection: UIViewRepresentable {
         let pinch = GridPinch()
         /// What the tiles in view were last drawn for.
         var applied: (metrics: GridTileMetrics, layoutKey: AnyHashable, contentKey: AnyHashable)?
+
+        /// The page's zoom actions, and once a zoom from View Options has arrived at the level the page already shows,
+        /// the tiles in view drawn at its size: the page has nothing new to tell the grid then.
+        func zoomActions(_ actions: GridZoomActions, in view: UICollectionView) -> GridZoomActions {
+            GridZoomActions(began: actions.began) { [weak self, weak view] level in
+                actions.changed(level)
+                guard let self, let view, let parent, parent.zoom.level == level,
+                      let layout = view.collectionViewLayout as? TimelineCollectionLayout, layout.metrics == parent.metrics
+                else { return }
+                pinch.shows(level: level)
+                layout.drawnSide = parent.metrics.side
+                applied = (parent.metrics, parent.layoutKey, parent.contentKey)
+                view.reconfigureItems(at: view.indexPathsForVisibleItems)
+                scrollViewDidScroll(view)
+            }
+        }
 
         func numberOfSections(in collectionView: UICollectionView) -> Int { 3 }
 

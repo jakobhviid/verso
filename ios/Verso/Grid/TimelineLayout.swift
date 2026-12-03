@@ -341,43 +341,119 @@ struct TimelineRows: Equatable {
     }
 }
 
-/// The photo grid's zoom levels, chosen with a pinch: every count of photos a row from three to the densest, one level
-/// each, as the Mac's grid has every count. A phone in portrait shows the counts themselves, as Photos shows three or
-/// five a row on any iPhone's width, up to fifteen a row on a 393-point iPhone and more on a wider one (seventeen on a
-/// Pro Max); an iPad in portrait shows them too, as Photos shows five a row on any iPad, its tiles larger; a wider grid
-/// (landscape, or an iPad's window wider than tall) keeps the tiles' size and shows more of them in a row.
+/// A level of the photo grid on the iPhone and the iPad, as Photos' on iOS 27 has them: a count of photos a row, or
+/// one of the two dense levels, whose counts follow from the grid's width. Kept by its name, so a level means the same
+/// whichever way the device is turned.
+enum GridLevel: String, CaseIterable {
+    case one = "1", three = "3", five = "5", seven = "7", nine = "9"
+    case dense, densest
+
+    /// The two levels of light tiles, months and years (TimelineCollection, GridLevelLabels).
+    var isDense: Bool { self == .dense || self == .densest }
+}
+
+/// The photo grid's zoom levels, one a pinch, as Photos' on iOS 27: 1, 3 and 5 a row on every width (on an iPad's grid
+/// wider than tall 7 and 9 besides), then two dense levels set by the tiles' size, about 28 and 13 points on an iPhone
+/// (15 and 31 a row on a 402-point iPhone 17 Pro, 13 and 31 on a 390-point one, 15 and 33 on a Pro Max, 31 and 67 on
+/// the 17 Pro turned on its side) and larger on an iPad (19 and 53 on an 11-inch iPad Pro in portrait). Each dense
+/// count is odd, as Photos', the one nearest the width over the tile in proportion. A fresh install opens at 3.
+/// ARCHITECTURE.md, "Pinching between sizes".
 enum GridZoom {
-    static let storageKey = "grid.zoom"
-    /// Five a row in portrait, Photos' own default on an iPhone and an iPad.
-    static let defaultLevel = 2
+    static let storageKey = "grid.level"
+    /// Where an install from before kept its level: the place among every count a row from 3.
+    private static let earlierKey = "grid.zoom"
 
-    /// The width the densest count is an iPhone's at.
-    private static let compactWidth = 393.0
-    /// Wider than any phone in portrait.
-    private static let portraitWidth = 500.0
+    /// The tiles' side at the two dense levels, about: an iPhone's (and an iPad's narrow window), an iPad's.
+    private static let phoneSides: (dense: CGFloat, densest: CGFloat) = (28, 13)
+    private static let padSides: (dense: CGFloat, densest: CGFloat) = (44, 15.7)
 
-    /// The counts a row in a grid of `width` by `height`, the fewest first, the first at level 0: a phone's from its
-    /// width, an iPad's (`regular`) from its shorter side, where it shows the counts themselves.
-    static func counts(width: CGFloat, height: CGFloat, regular: Bool) -> ClosedRange<Int> {
-        let base = regular ? max(1, min(Double(width), Double(height))) : compactWidth
-        let scale = Double(width) / base
-        let fewest = !regular && Double(width) <= portraitWidth ? 3 : max(3, Int((3 * scale).rounded()))
-        return fewest...max(fewest, Int((15 * scale).rounded()))
+    /// The level a grid opens at where none is kept: 3 a row, or the level nearest the count an install from before
+    /// kept, as a 402-point iPhone in portrait shows it.
+    static var defaultLevel: GridLevel {
+        let defaults = UserDefaults.standard
+        guard defaults.object(forKey: earlierKey) != nil else { return .three }
+        let width: CGFloat = 402
+        let levels = levels(width: width, height: 874, pad: false)
+        return levels[nearest(count: 3 + max(0, defaults.integer(forKey: earlierKey)), in: levels, width: width, pad: false)]
     }
 
-    /// The levels in a grid of that size.
-    static func levels(width: CGFloat, height: CGFloat, regular: Bool) -> ClosedRange<Int> {
-        let counts = counts(width: width, height: height, regular: regular)
-        return 0...(counts.upperBound - counts.lowerBound)
+    /// The levels of a grid `width` by `height`, the largest tiles first; `pad` for an iPad's regular width.
+    static func levels(width: CGFloat, height: CGFloat, pad: Bool) -> [GridLevel] {
+        pad && width > height ? [.one, .three, .five, .seven, .nine, .dense, .densest]
+            : [.one, .three, .five, .dense, .densest]
     }
 
-    static func clamped(_ level: Int, width: CGFloat, height: CGFloat, regular: Bool) -> Int {
-        let levels = levels(width: width, height: height, regular: regular)
-        return min(max(level, levels.lowerBound), levels.upperBound)
+    /// How many photos a row `level` shows in a grid `width` wide.
+    static func columns(_ level: GridLevel, width: CGFloat, pad: Bool) -> Int {
+        let sides = pad ? padSides : phoneSides
+        switch level {
+        case .one: return 1
+        case .three: return 3
+        case .five: return 5
+        case .seven: return 7
+        case .nine: return 9
+        case .dense: return max(7, oddCount(width / sides.dense))
+        case .densest: return max(columns(.dense, width: width, pad: pad) + 2, oddCount(width / sides.densest))
+        }
     }
 
-    static func columns(level: Int, width: CGFloat, height: CGFloat, regular: Bool) -> Int {
-        counts(width: width, height: height, regular: regular).lowerBound
-            + clamped(level, width: width, height: height, regular: regular)
+    /// The space between the tiles at a level: 2 points at the levels that show a photo's marks, and none at the dense
+    /// levels, whose tiles touch, as Photos' do.
+    static func spacing(_ level: GridLevel) -> CGFloat {
+        level.isDense ? 0 : 2
     }
+
+    /// The level of `levels` that shows `level`: itself, or the one whose count is nearest in proportion (7 or 9 kept
+    /// from an iPad on its side, on the iPad upright).
+    static func index(of level: GridLevel, in levels: [GridLevel], width: CGFloat, pad: Bool) -> Int {
+        if let found = levels.firstIndex(of: level) { return found }
+        return nearest(count: columns(level, width: width, pad: pad), in: levels, width: width, pad: pad)
+    }
+
+    /// The level of `levels` whose count is nearest `count` in proportion.
+    private static func nearest(count: Int, in levels: [GridLevel], width: CGFloat, pad: Bool) -> Int {
+        let wanted = log(Double(max(1, count)))
+        let distances = levels.map { abs(log(Double(columns($0, width: width, pad: pad))) - wanted) }
+        return distances.indices.min { distances[$0] < distances[$1] } ?? 0
+    }
+
+    /// The odd count nearest `wanted` in proportion: 15 for 14.4, 31 for 30, 13 for 13.9.
+    private static func oddCount(_ wanted: CGFloat) -> Int {
+        let below = max(1, Int(wanted) % 2 == 1 ? Int(wanted) : Int(wanted) - 1)
+        let above = below + 2
+        return Double(wanted) / Double(below) <= Double(above) / Double(wanted) ? below : above
+    }
+}
+
+/// The levels of one grid at its size, numbered from the largest tiles (0), as its pinch counts them.
+struct GridLadder: Equatable {
+    let levels: [GridLevel]
+    let width: CGFloat
+    let pad: Bool
+
+    init(width: CGFloat, height: CGFloat, pad: Bool) {
+        levels = GridZoom.levels(width: width, height: height, pad: pad)
+        self.width = width
+        self.pad = pad
+    }
+
+    /// The number of the level that shows `level` here.
+    func index(of level: GridLevel) -> Int {
+        GridZoom.index(of: level, in: levels, width: width, pad: pad)
+    }
+
+    /// The tiles at level `index`; none past the last either way.
+    func metrics(_ index: Int) -> GridTileMetrics? {
+        guard levels.indices.contains(index) else { return nil }
+        let level = levels[index]
+        return GridTileMetrics(columns: GridZoom.columns(level, width: width, pad: pad), width: width,
+                               spacing: GridZoom.spacing(level))
+    }
+}
+
+/// The levels of the photo grid shown last, for View Options' Zoom In and Zoom Out, which step through them as a pinch
+/// does; every grid is as wide as the window, so one is the others'.
+@MainActor @Observable final class GridZoomLadder {
+    static let shared = GridZoomLadder()
+    var ladder: GridLadder?
 }

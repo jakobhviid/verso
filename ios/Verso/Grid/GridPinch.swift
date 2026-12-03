@@ -4,8 +4,9 @@
 // made the same size and laid on each other at the item under the fingers, which is the same item at both; the next
 // level's cells are the grid's own, under a picture of the level shown that scales with them and fades, so where the
 // picture has shrunk from the edges the next level's items already fill the squares. Let go, the grid finishes the way
-// or goes back, from where it is, in one motion, and one pinch goes on through as many levels as the fingers go; View
-// Options' Zoom Out and Zoom In make the same motion about the middle of the view. The cells are not drawn again on the
+// or goes back, from where it is, in one motion; the photo grid's pinch goes one level, as Photos', a card page's on
+// through as many sizes as the fingers go. View Options' Zoom Out and Zoom In make the same motion about the middle of
+// the view. The cells are not drawn again on the
 // way: a layout keeps each the size its view was drawn at and scales it (TimelineCollectionLayout's `drawnSide`). The
 // way between two levels and the settling are worked out in GridZoomTransition.swift, which the Mac's pinch shares.
 // ARCHITECTURE.md, "Pinching between sizes".
@@ -55,7 +56,7 @@ struct GridZoomActions {
     /// From the fingers' touch to the end of the settling: the grid does not scroll meanwhile.
     private(set) var isActive = false
     /// The level the cells are on their way to, and the pinch's scale when they set out.
-    private var target: Int?
+    private(set) var target: Int?
     private var baseScale: CGFloat = 1
     /// Where the fingers are, in the view's frame (not its content).
     private var fingers: CGPoint = .zero
@@ -70,8 +71,9 @@ struct GridZoomActions {
     /// The picture of the level shown, over the next level's cells, while they are on their way.
     private var picture: UIView?
 
-    /// One pinch goes on through the levels past the next, as far as the fingers go.
-    private static let goesThroughLevels = true
+    /// One pinch goes on through the levels past the next, as far as the fingers go (the card pages); else it stops at
+    /// the next, as Photos' grid does on iOS 27 (the photo grid).
+    var goesThroughLevels = true
 
     private var layout: PinchZoomLayout? { view?.collectionViewLayout as? PinchZoomLayout }
 
@@ -176,7 +178,7 @@ struct GridZoomActions {
         }
         guard let ratio = layout.transition?.ratio else { return }
         let progress = (scale - 1) / (ratio - 1)
-        if progress >= 1, Self.goesThroughLevels, layout.pitch(atLevel: next + step) != nil {
+        if progress >= 1, goesThroughLevels, layout.pitch(atLevel: next + step) != nil {
             // On past this level: it is the grid's now, and the cells set out from it toward the one after.
             arrive()
             baseScale *= ratio

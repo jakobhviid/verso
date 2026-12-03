@@ -3256,12 +3256,23 @@ controls fade in where they stand, and it shrinks back into the tile of the phot
 
 ### Pinching between sizes
 
-The photo grid's zoom levels (every count a row from 3 to the densest, one level each; `GridZoom`) and the card pages'
-card sizes change with a pinch. A phone in portrait shows the counts themselves, as Photos shows 3 or 5 a row on any
-iPhone, up to 15 on a 393-point iPhone and 17 on a Pro Max, and so does an iPad in portrait, its tiles larger, as
-Photos shows 5 a row on any iPad; a wider grid keeps the tiles' size and shows more of them in a row. The default is
-5, Photos'. Photos' grid stays one grid of squares as it zooms: it scales with the fingers
-about the photo under them, and each square fades from its photo at the level shown to its photo at the next.
+The photo grid's zoom levels and the card pages' card sizes change with a pinch. The photo grid's levels are Photos'
+on iOS 27 (`GridZoom`, `GridLevel`), measured in Photos on the Simulator, one a pinch:
+- **1, 3 and 5 a row** on every width, and on an iPad's grid wider than tall **7 and 9** besides.
+- **Two dense levels,** whose counts follow from the grid's width: each the odd count nearest, in proportion, the width
+  over a tile of about 28 and 13 points on an iPhone (15 and 31 a row on a 402-point iPhone 17 Pro, 13 and 31 on a
+  390-point one, 15 and 33 on a Pro Max, 31 and 67 on the 17 Pro on its side), and of 44 and 15.7 on an iPad (19 and
+  53 on an 11-inch iPad Pro upright, 27 and 77 on its side). An iPad's narrow window has the iPhone's.
+- **The tiles touch at the dense levels,** as Photos' do, and are 2 points apart at the others (Photos' 1.7 on an
+  iPhone, 1.5 on an iPad).
+- **A fresh install opens at 3,** Photos' default. A level is kept by its name (`grid.level`), so it means the same
+  whichever way the device is turned: 7 or 9 shows as the nearest level of an iPad turned upright, 5. A level kept by
+  an install from before (`grid.zoom`, a count from 3 up) is shown as the level nearest its count.
+- **View Options' Zoom In and Zoom Out** (at the top of its View Options, each where there is a level that way, as
+  Photos has them) step through the same levels, in a pinch's motion about the middle of the view.
+
+Photos' grid stays one grid of squares as it zooms: it scales with the fingers about the photo under them, and each
+square fades from its photo at the level shown to its photo at the next.
 - **The photo grid pinches so** (`ios/Verso/Grid/GridPinch.swift`, `TimelineCollection.swift`): the two levels'
   squares are made the same size and laid on each other at the photo under the fingers, making one grid that scales
   with them and slides that photo from its place at one level to its place at the next. The next level's tiles are the
@@ -3281,14 +3292,17 @@ about the photo under them, and each square fades from its photo at the level sh
   tall at every level and the months break into rows differently, so away from the photo under the fingers the two
   levels' headings lie apart and cross-fade, as their tiles do. A finger on a heading holds its month's first photo.
 - **Let go,** the grid finishes the way or goes back, from where it is and as fast as the fingers were going, in about
-  half a second, and a pinch that catches it takes it on. One pinch goes through as many levels as the fingers go.
+  half a second, and a pinch that catches it takes it on. The photo grid's pinch goes one level, as Photos' does,
+  however far the fingers go: past it they give a little and no more. A card page's goes through as many sizes as the
+  fingers go.
 - **The tiles are not drawn again on the way:** each is scaled, and draws itself anew once the grid has its level.
   Every tile shows the picture already in memory for its photo from its first frame (`GridTile`), so the many that
   come into view on a zoom outward are not empty squares.
 - **Not chosen:** each photo travelling from its place at one level to its place at the next, which tears the grid into
   bands mid-pinch and opens holes; UIKit's interactive layout transition (`startInteractiveTransition(to:)`), which
-  moves them so too and ends on UIKit's timing; and a picture of the whole view scaled, which shrinks into the middle
-  with nothing around it.
+  moves them so too and ends on UIKit's timing; a picture of the whole view scaled, which shrinks into the middle
+  with nothing around it; and a level for every count a row from 3 to the densest, as the Mac has, through which one
+  pinch reflowed the grid a dozen times, which read as the grid's lines hopping sideways (#28).
 - **The card pages pinch the same way** (`CardGrid`), through the card sizes, the cells showing the next size's cards
   on the way. View Options' Zoom Out and Zoom In make the same motion about the middle of the view.
 - **The Mac's photo grid pinches the same way** (`mac/Verso/Verso/Views/Grid/PhotoGridPinch.swift`; "The photo grid

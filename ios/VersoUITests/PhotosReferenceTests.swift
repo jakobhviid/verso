@@ -187,6 +187,81 @@ final class PhotosReferenceTests: XCTestCase {
         keep("open quick", photos)
     }
 
+    /// Photos' grid levels, in portrait: View Options' Zoom In to the largest, then Zoom Out level by level to the
+    /// smallest, a screenshot of each, to count the photos a row and measure the tiles. Photos zooms out only with more
+    /// photos than its rows fill, so it runs on a Simulator with a few thousand photos added (`simctl addmedia`).
+    @MainActor
+    func testGridLevels() throws {
+        try gridLevels(landscape: false)
+    }
+
+    /// The same, the device turned on its side.
+    @MainActor
+    func testGridLevelsLandscape() throws {
+        try gridLevels(landscape: true)
+    }
+
+    @MainActor
+    private func gridLevels(landscape: Bool) throws {
+        let photos = XCUIApplication(bundleIdentifier: "com.apple.mobileslideshow")
+        photos.launch()
+        let springboard = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        if springboard.buttons["Don’t Allow"].waitForExistence(timeout: 3) { springboard.buttons["Don’t Allow"].tap() }
+        for word in ["Continue", "Not Now", "OK"] where photos.buttons[word].waitForExistence(timeout: 1) {
+            photos.buttons[word].tap()
+        }
+        XCUIDevice.shared.orientation = landscape ? .landscapeLeft : .portrait
+        Thread.sleep(forTimeInterval: 3)
+        for _ in 0..<8 where zoom("Zoom In", photos) {}
+        for level in 0..<10 {
+            keep("level \(level)", photos)
+            print("RESULT level \(level): window \(photos.windows.firstMatch.frame.size)")
+            guard zoom("Zoom Out", photos) else { break }
+        }
+        // The densest level a little back in time, and the next, for their months' and years' labels.
+        for _ in 0..<2 { photos.windows.firstMatch.swipeDown() }
+        Thread.sleep(forTimeInterval: 2)
+        keep("densest, back in time", photos)
+        if zoom("Zoom In", photos) {
+            for _ in 0..<2 { photos.windows.firstMatch.swipeDown() }
+            Thread.sleep(forTimeInterval: 2)
+            keep("dense, back in time", photos)
+        }
+        XCUIDevice.shared.orientation = .portrait
+    }
+
+    /// View Options' Zoom In or Zoom Out, where it is enabled; false where it is not. The menu stays open after a zoom,
+    /// and the next is chosen in it, the rows below it showing the level.
+    @MainActor
+    private func zoom(_ title: String, _ photos: XCUIApplication) -> Bool {
+        let shown = photos.buttons[title]
+        if shown.exists && shown.isHittable {
+            guard shown.isEnabled else { return false }
+            shown.tap()
+            Thread.sleep(forTimeInterval: 2)
+            return true
+        }
+        let candidates = ["Sort and Filter", "View Options", "More"]
+        guard let menu = candidates.lazy.map({ photos.buttons[$0] }).first(where: { $0.exists && $0.isHittable }) else {
+            print("RESULT no menu button: \(photos.buttons.allElementsBoundByIndex.map(\.label))")
+            return false
+        }
+        menu.tap()
+        Thread.sleep(forTimeInterval: 1)
+        let viewOptions = photos.buttons["View Options"]
+        if viewOptions.exists && viewOptions.isHittable {
+            viewOptions.tap()
+            Thread.sleep(forTimeInterval: 1)
+        }
+        let button = photos.buttons[title]
+        let enabled = button.waitForExistence(timeout: 2) && button.isEnabled
+        if enabled {
+            button.tap()
+        }
+        Thread.sleep(forTimeInterval: 2)
+        return enabled
+    }
+
     /// View Options' Zoom Out, in the menu of the button beside Select.
     @MainActor
     private func zoomOut(_ photos: XCUIApplication) {

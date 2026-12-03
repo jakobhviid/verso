@@ -755,11 +755,8 @@ Agreed with the maintainer; each item's detail is where it points.
 Agreed with the maintainer, from issue #28. Photos on iOS 27 has five levels on an iPhone, one a pinch: 1, 3 and 5 a
 row on every width, then two dense levels set by the tiles' size (about 28 and 13 points): 15 and 31 on a 402-point
 iPhone 17 Pro, 13 and 31 on a 390-point one, 15 and 33 on a Pro Max; in landscape 31 and 67 on the 17 Pro. The iPad
-in portrait has 1, 3, 5, 19 and 53, in landscape 7 and 9 besides. A fresh install opens at 3. Verso has a level for
-every count from 3 to the densest, so one pinch reflows the grid many times over, which reads as the grid hopping
-sideways. ARCHITECTURE.md, "Pinching between sizes", says what Photos showed before iOS 27 and changes with this.
-1. **The levels:** 1, 3, 5 and the two dense ones worked out from the width as Photos' are, one level a pinch; 3 by
-   default; a level kept from before maps to the nearest new one. The iPad's as measured.
+in portrait has 1, 3, 5, 19 and 53, in landscape 7 and 9 besides. A fresh install opens at 3.
+1. **The levels:** built (ARCHITECTURE.md, "Pinching between sizes").
 2. **Light tiles at the dense levels:** at 15 and 31 a row the tiles only draw their thumbnails, layers rather than
    SwiftUI views, as the Mac's grid does, since about 2,000 of them show at once.
 3. **Months and years at the dense levels:** floating month labels at the second-densest, year labels at the

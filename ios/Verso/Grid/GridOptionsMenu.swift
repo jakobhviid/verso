@@ -191,6 +191,7 @@ struct GridViewOptionsSubmenu: View {
         Section {
             Menu(tr("View Options",
                     comment: "The menu of a photo page's sort, filters and look, as a button in the page's bar and a submenu in it.")) {
+                GridZoomButtons()
                 Toggle(tr("Aspect Ratio Grid",
                           comment: "A switch in View Options that shows each photo whole in its tile, rather than cropped to a square."),
                        systemImage: "aspectratio", isOn: $fitsWhole)
@@ -204,6 +205,31 @@ struct GridViewOptionsSubmenu: View {
                 }
                 if offersNewestEnd {
                     GridNewestEndPicker()
+                }
+            }
+        }
+    }
+}
+
+/// Zoom In and Zoom Out at the top of View Options, as Photos has them: one level of the grid's at a time, as a pinch
+/// goes, each where there is a level that way. The grid makes the pinch's motion about the middle of the view
+/// (TimelineCollection).
+struct GridZoomButtons: View {
+    @AppStorage(GridZoom.storageKey) private var level = GridZoom.defaultLevel
+
+    var body: some View {
+        if let ladder = GridZoomLadder.shared.ladder {
+            let index = ladder.index(of: level)
+            Section {
+                if index > 0 {
+                    Button(tr("Zoom In",
+                              comment: "A menu item in a photo page's View Options that shows larger photos, fewer of them a row."),
+                           systemImage: "plus.magnifyingglass") { level = ladder.levels[index - 1] }
+                }
+                if index + 1 < ladder.levels.count {
+                    Button(tr("Zoom Out",
+                              comment: "A menu item in a photo page's View Options that shows smaller photos, more of them a row."),
+                           systemImage: "minus.magnifyingglass") { level = ladder.levels[index + 1] }
                 }
             }
         }

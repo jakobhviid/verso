@@ -10,7 +10,9 @@
 # Env: MAC_HOST (user@address; private, never written into the repository), MAC_SSH_OPTIONS (such as
 # "-i ~/.ssh/<key> -o IdentitiesOnly=yes"), IMMICH_INSTANCE (default ind-immich-show), LIVE_LABEL (which Live Photo
 # PhotosReferenceTests opens: words of its label, such as a date), LIVE_PHOTO_ID (which of the demo's Live Photos
-# LiveRealWalkTests opens), SIMULATOR (the Simulator device's name, default iPhone 17 Pro Max).
+# LiveRealWalkTests opens), SIMULATOR (the Simulator device's name, default iPhone 17 Pro Max), MAC_CHECKOUT (the copy
+# on the Mac, under the home folder, default Developer/Private/verso; a copy of one's own leaves another agent's build
+# alone). A git worktree's .git, a file naming a folder on Linux, stays behind.
 set -uo pipefail
 filter=${1:?test}
 host=${MAC_HOST:?MAC_HOST, user@address of the Mac}
@@ -21,11 +23,14 @@ simulator=${SIMULATOR:-iPhone 17 Pro Max}
 run=$(date +%H%M%S)
 name=$(echo "$filter" | tr '/' '-')-$run
 out=${TMPDIR:-/tmp}/verso-recordings/$run
+checkout=${MAC_CHECKOUT:-Developer/Private/verso}
+worktree=()
+[[ -f $repo/.git ]] && worktree=(--exclude /.git)
 
 rsync -a -e "ssh ${ssh_options[*]}" --exclude /target/ --exclude /mac/build/ --exclude /ios/build/ \
   --exclude /mac/Verso/build/ --exclude '*.xcodeproj/' --exclude '.env*.local' --exclude __pycache__ \
   --exclude '/lab/**/evidence/' --exclude '/lab/**/screenshots/' --exclude '/lab/**/cache/' --exclude /.claude/worktrees/ \
-  "$repo/" "$host:Developer/Private/verso/" || exit 1
+  "${worktree[@]}" "$repo/" "$host:$checkout/" || exit 1
 
 url='' key=''
 if [[ -f $env_file ]]; then
@@ -42,7 +47,7 @@ export DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer
 device=\$(xcrun simctl list devices available | sed -nE \"s/^ *$simulator \\(([0-9A-F-]+)\\).*/\\1/p\" | head -1)
 [[ -n \$device ]] || { echo no $simulator Simulator; exit 1; }
 xcrun simctl boot \$device 2>/dev/null
-cd ~/Developer/Private/verso/ios && xcodegen > /dev/null 2>&1 || { echo xcodegen failed; exit 1; }
+cd ~/$checkout/ios && xcodegen > /dev/null 2>&1 || { echo xcodegen failed; exit 1; }
 mkdir -p build/recordings build/live && cp tools/live/*.swift build/live/
 (cd build/live && for tool in track against frames compare-key; do [[ ! -e \$tool || \$tool.swift -nt \$tool ]] && xcrun swiftc -O \$tool.swift -o \$tool 2>/dev/null; done)
 xcrun simctl io \$device recordVideo --codec=h264 --force build/recordings/$name.mov > /dev/null 2>&1 &
@@ -53,11 +58,11 @@ xcodebuild test -project Verso.xcodeproj -scheme Verso -destination id=\$device 
   CODE_SIGN_IDENTITY=- CODE_SIGN_STYLE=Manual DEVELOPMENT_TEAM= PROVISIONING_PROFILE_SPECIFIER= > build/$name.log 2>&1
 echo test exit \$?
 kill -INT \$recorder; wait \$recorder 2>/dev/null
-grep -E \"error:|: (error|warning):|Test Case .*(passed|failed|skipped)|REFERENCE|RESULT\" build/$name.log | grep -v \"ld: warning\" | sed -E \"s|^/Users/[^/]+/Developer/Private/verso/||\" | head -60
+grep -E \"error:|: (error|warning):|Test Case .*(passed|failed|skipped)|REFERENCE|RESULT\" build/$name.log | grep -v \"ld: warning\" | sed -E \"s|^/Users/[^/]+/$checkout/||\" | head -60
 xcrun xcresulttool export attachments --path build/$name.xcresult --output-path build/$name > /dev/null 2>&1
 rm -rf build/$name.xcresult build/$name.log
 echo recording: ios/build/recordings/$name.mov
 '"
 mkdir -p "$out"
-scp -q -r "${ssh_options[@]}" "$host:Developer/Private/verso/ios/build/$name/." "$out/" 2>/dev/null && \
-  ssh "${ssh_options[@]}" "$host" "rm -rf ~/Developer/Private/verso/ios/build/$name" && echo "screenshots: $out"
+scp -q -r "${ssh_options[@]}" "$host:$checkout/ios/build/$name/." "$out/" 2>/dev/null && \
+  ssh "${ssh_options[@]}" "$host" "rm -rf ~/$checkout/ios/build/$name" && echo "screenshots: $out"

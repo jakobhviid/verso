@@ -12,7 +12,7 @@ final class ViewerWalkTests: XCTestCase {
     /// Signed in to the demo, the Library three a row, where the photo opened near its newest end is a few photos from
     /// the one this walk looks for.
     private static let signIn = ["-signInServer", "https://demo.immich.app",
-                                 "-signInEmail", "demo@immich.app", "-signInPassword", "demo", "-grid.zoom", "0"]
+                                 "-signInEmail", "demo@immich.app", "-signInPassword", "demo", "-grid.level", "3"]
 
     @MainActor
     func testViewerWalk() throws {

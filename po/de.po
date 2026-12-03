@@ -301,7 +301,7 @@ msgstr "Mindestens 8 Zeichen verwenden."
 #: ios/Verso/Grid/PhotoActionSheets.swift:590
 #: ios/Verso/Grid/PhotoActionSheets.swift:684
 #: ios/Verso/Grid/ShareLinkActivities.swift:153
-#: ios/Verso/Grid/TimelineCollection.swift:420
+#: ios/Verso/Grid/TimelineCollection.swift:450
 #: ios/Verso/People/PeopleView.swift:78
 #: ios/Verso/People/PersonEditing.swift:43
 #: ios/Verso/People/PersonEditing.swift:97
@@ -442,7 +442,7 @@ msgstr "Er wird für alle gelöscht, die das Album sehen."
 #: ios/Verso/Grid/GridActions.swift:163
 #: ios/Verso/Grid/GridActions.swift:550
 #: ios/Verso/Grid/GridActions.swift:592
-#: ios/Verso/Grid/TimelineGrid.swift:363
+#: ios/Verso/Grid/TimelineGrid.swift:361
 #: ios/Verso/Viewer/PhotoViewer.swift:391
 #: ios/Verso/Viewer/ViewerKeys.swift:81
 msgid "Delete"
@@ -1143,7 +1143,7 @@ msgstr "Geteilte Alben"
 #: ios/Verso/Albums/SharedLinksView.swift:162
 #: ios/Verso/Collections/CollectionsFolders.swift:104
 #: ios/Verso/Grid/GridOptionsMenu.swift:192
-#: ios/Verso/Grid/GridOptionsMenu.swift:216
+#: ios/Verso/Grid/GridOptionsMenu.swift:242
 #: ios/Verso/Memories/MemoriesView.swift:46
 #: ios/Verso/People/PeopleView.swift:204
 #: ios/Verso/Places/PlacesCities.swift:67
@@ -2272,7 +2272,7 @@ msgstr "Große Dateien"
 #. Shown on the Large Files page when the library has no large files.
 #: linux/verso/src/explore.rs:247
 #: mac/Verso/Verso/Views/Grid/AssetGridView.swift:900
-#: ios/Verso/Grid/TimelineGrid.swift:168
+#: ios/Verso/Grid/TimelineGrid.swift:166
 msgid "No Large Files"
 msgstr "Keine großen Dateien"
 
@@ -2357,9 +2357,9 @@ msgstr "Ort"
 #: ios/TV/TVGrid.swift:166
 #: ios/TV/TVLibrary.swift:145
 #: ios/Verso/Albums/AlbumsPhotoPicker.swift:53
+#: ios/Verso/Grid/TimelineGrid.swift:171
 #: ios/Verso/Grid/TimelineGrid.swift:173
 #: ios/Verso/Grid/TimelineGrid.swift:175
-#: ios/Verso/Grid/TimelineGrid.swift:177
 #: ios/Verso/Library/LibraryOverviewPage.swift:57
 msgid "No Photos"
 msgstr "Keine Fotos"
@@ -2602,7 +2602,7 @@ msgstr[1] "{count} Ordner"
 #: ios/Messages/PickerGrid.swift:58
 #: ios/TV/TVTheme.swift:133
 #: ios/Verso/Albums/AlbumSharingSheet.swift:43
-#: ios/Verso/Grid/TimelineGrid.swift:145
+#: ios/Verso/Grid/TimelineGrid.swift:143
 #: ios/Verso/Library/LibraryOverviewPage.swift:64
 #: ios/Verso/Memories/MemoriesView.swift:89
 #: ios/Verso/People/PeopleView.swift:126
@@ -4580,7 +4580,7 @@ msgstr "Neueste Fotos"
 #. A switch in View Options that puts each month's name above its photos in a timeline.
 #: linux/verso/src/pages.rs:497
 #: mac/Verso/Verso/Views/Grid/GridViewOptions.swift:68
-#: ios/Verso/Grid/GridOptionsMenu.swift:198
+#: ios/Verso/Grid/GridOptionsMenu.swift:199
 msgid "Month Headings"
 msgstr "Monatsüberschriften"
 
@@ -4628,7 +4628,7 @@ msgstr "Mehr"
 #: mac/Verso/Verso/Views/Grid/GridViewOptions.swift:69
 #: mac/Verso/Verso/Views/Grid/TimelineRail.swift:122
 #: ios/Verso/Grid/DateScroller.swift:85
-#: ios/Verso/Grid/GridOptionsMenu.swift:201
+#: ios/Verso/Grid/GridOptionsMenu.swift:202
 msgid "Date Scroller"
 msgstr "Datumsleiste"
 
@@ -5757,7 +5757,7 @@ msgstr "Alle Filter entfernen"
 #: mac/Verso/Verso/Views/Explore/ExploreTagPicker.swift:46
 #: mac/Verso/Verso/Views/Grid/AssetGridView.swift:898
 #: ios/Messages/MessagesPicker.swift:130
-#: ios/Verso/Grid/TimelineGrid.swift:164
+#: ios/Verso/Grid/TimelineGrid.swift:162
 msgid "No Results"
 msgstr "Keine Ergebnisse"
 
@@ -6718,7 +6718,7 @@ msgstr "In Zeitleiste zeigen"
 #. Shown on a partner's page when the partner shares no photos.
 #: linux/verso/src/utility_pages.rs:444
 #: mac/Verso/Verso/Views/Grid/AssetGridView.swift:899
-#: ios/Verso/Grid/TimelineGrid.swift:166
+#: ios/Verso/Grid/TimelineGrid.swift:164
 msgid "No Partner Photos"
 msgstr "Keine Partnerfotos"
 
@@ -7010,7 +7010,7 @@ msgstr "Video wiederholen"
 #: ios/Verso/Albums/AlbumsPhotoPicker.swift:131
 #: ios/Verso/Backup/BackupOnItsWayViews.swift:130
 #: ios/Verso/Backup/PhoneViewer.swift:262
-#: ios/Verso/Grid/TimelineGrid.swift:703
+#: ios/Verso/Grid/TimelineGrid.swift:701
 #: ios/Verso/Viewer/ViewerDetails.swift:631
 #: ios/Verso/Viewer/ViewerDetails.swift:653
 #: ios/Verso/Viewer/ViewerFilmstrip.swift:36
@@ -7574,7 +7574,7 @@ msgstr "Zurücksetzen"
 #: linux/verso/src/window.rs:1664
 #: mac/Verso/Verso/Views/Grid/AssetGridView.swift:893
 #: ios/Messages/MessagesPicker.swift:139
-#: ios/Verso/Grid/TimelineGrid.swift:154
+#: ios/Verso/Grid/TimelineGrid.swift:152
 msgid "No Favorites"
 msgstr "Keine Favoriten"
 
@@ -7583,7 +7583,7 @@ msgstr "Keine Favoriten"
 #. Shown on the Videos page when the library has no videos.
 #: linux/verso/src/window.rs:1670
 #: mac/Verso/Verso/Views/Grid/AssetGridView.swift:894
-#: ios/Verso/Grid/TimelineGrid.swift:156
+#: ios/Verso/Grid/TimelineGrid.swift:154
 msgid "No Videos"
 msgstr "Keine Videos"
 
@@ -10466,20 +10466,24 @@ msgstr "Auswahl aufheben"
 #. In a photo grid's toolbar: shows larger photos, fewer of them.
 #. The name of the toolbar button with a plus that makes the cards on a page of albums, people or places larger.
 #. A button at the top of a card page's View Options menu that makes the cards larger.
+#. A menu item in a photo page's View Options that shows larger photos, fewer of them a row.
 #: mac/Verso/Verso/App/VersoApp.swift:359
 #: mac/Verso/Verso/Views/Albums/CardSize.swift:50
 #: mac/Verso/Verso/Views/Grid/AssetGridView.swift:586
 #: ios/Verso/Cards/CardSize.swift:115
+#: ios/Verso/Grid/GridOptionsMenu.swift:225
 msgid "Zoom In"
 msgstr "Vergrößern"
 
 #. In a photo grid's toolbar: shows smaller photos, more of them.
 #. The name of the toolbar button with a minus that makes the cards on a page of albums, people or places smaller.
 #. A button at the top of a card page's View Options menu that makes the cards smaller.
+#. A menu item in a photo page's View Options that shows smaller photos, more of them a row.
 #: mac/Verso/Verso/App/VersoApp.swift:366
 #: mac/Verso/Verso/Views/Albums/CardSize.swift:52
 #: mac/Verso/Verso/Views/Grid/AssetGridView.swift:582
 #: ios/Verso/Cards/CardSize.swift:111
+#: ios/Verso/Grid/GridOptionsMenu.swift:230
 msgid "Zoom Out"
 msgstr "Verkleinern"
 
@@ -11794,8 +11798,8 @@ msgstr "Nicht ausgewählte Objekte endgültig löschen?"
 #: ios/Verso/Grid/AssetGridPage.swift:126
 #: ios/Verso/Grid/GridActions.swift:120
 #: ios/Verso/Grid/GridActions.swift:162
-#: ios/Verso/Grid/TimelineGrid.swift:344
-#: ios/Verso/Grid/TimelineGrid.swift:361
+#: ios/Verso/Grid/TimelineGrid.swift:342
+#: ios/Verso/Grid/TimelineGrid.swift:359
 #: ios/Verso/Viewer/PhotoViewer.swift:390
 #: ios/Verso/Viewer/PhotoViewer.swift:505
 #: ios/Verso/Viewer/ViewerKeys.swift:80
@@ -12455,7 +12459,7 @@ msgstr "Infos einblenden (⌘I)"
 #: ios/Verso/Backup/PhoneViewer.swift:97
 #: ios/Verso/Grid/GridActions.swift:574
 #: ios/Verso/Grid/PhotoActionsMenu.swift:163
-#: ios/Verso/Grid/TimelineGrid.swift:355
+#: ios/Verso/Grid/TimelineGrid.swift:353
 #: ios/Verso/Viewer/PhotoViewer.swift:360
 #: ios/Verso/Viewer/ViewerKeys.swift:71
 msgctxt "verb"
@@ -12474,7 +12478,7 @@ msgstr "Favorit"
 #: ios/Verso/Backup/PhoneViewer.swift:96
 #: ios/Verso/Grid/GridActions.swift:573
 #: ios/Verso/Grid/PhotoActionsMenu.swift:162
-#: ios/Verso/Grid/TimelineGrid.swift:353
+#: ios/Verso/Grid/TimelineGrid.swift:351
 #: ios/Verso/Viewer/PhotoViewer.swift:359
 #: ios/Verso/Viewer/ViewerKeys.swift:70
 msgid "Unfavorite"
@@ -12498,7 +12502,7 @@ msgstr "Nach links drehen, mit Wahltaste nach rechts"
 #. Under a search's results while more load.
 #. Under the spinner while a search's results load: how many have come so far.
 #: mac/Verso/Verso/Views/Grid/AssetGridView.swift:823
-#: ios/Verso/Grid/TimelineGrid.swift:128
+#: ios/Verso/Grid/TimelineGrid.swift:126
 msgid "Loaded {count} search result"
 msgid_plural "Loaded {count} search results"
 msgstr[0] "{count} Suchergebnis geladen"
@@ -12553,28 +12557,28 @@ msgstr "Dieses Album hat noch keine Fotos."
 #. Shown in a photo grid with no photos: the Archive page.
 #. Shown on the Archive page when no photo is archived.
 #: mac/Verso/Verso/Views/Grid/AssetGridView.swift:895
-#: ios/Verso/Grid/TimelineGrid.swift:158
+#: ios/Verso/Grid/TimelineGrid.swift:156
 msgid "Archive Is Empty"
 msgstr "Archiv ist leer"
 
 #. Shown in a photo grid with no photos: the Recently Deleted page.
 #. Shown on the Recently Deleted page when the trash is empty.
 #: mac/Verso/Verso/Views/Grid/AssetGridView.swift:896
-#: ios/Verso/Grid/TimelineGrid.swift:160
+#: ios/Verso/Grid/TimelineGrid.swift:158
 msgid "No Recently Deleted Items"
 msgstr "Keine zuletzt gelöschten Objekte"
 
 #. Shown in a photo grid with no photos: the Locked Folder.
 #. Shown in Immich's Locked Folder when it holds no photos.
 #: mac/Verso/Verso/Views/Grid/AssetGridView.swift:897
-#: ios/Verso/Grid/TimelineGrid.swift:162
+#: ios/Verso/Grid/TimelineGrid.swift:160
 msgid "Locked Folder Is Empty"
 msgstr "Gesperrter Ordner ist leer"
 
 #. Shown in a photo grid with no photos: the Assign Location page.
 #. Shown on the page of photos without a place when every photo has one.
 #: mac/Verso/Verso/Views/Grid/AssetGridView.swift:901
-#: ios/Verso/Grid/TimelineGrid.swift:170
+#: ios/Verso/Grid/TimelineGrid.swift:168
 msgid "No Photos to Locate"
 msgstr "Keine Fotos ohne Ort"
 
@@ -14285,7 +14289,7 @@ msgstr "Immich erstellt Erinnerungen an diesen Tag in früheren Jahren."
 #. The Apple TV's Filter menu button beside a page's title while a filter is on.
 #. VoiceOver's value for the View Options button while a filter hides some of the page's photos.
 #: ios/TV/TVFilter.swift:62
-#: ios/Verso/Grid/GridOptionsMenu.swift:229
+#: ios/Verso/Grid/GridOptionsMenu.swift:255
 msgid "Filtered"
 msgstr "Gefiltert"
 
@@ -14304,7 +14308,7 @@ msgstr "Filter"
 #: ios/Verso/Albums/AlbumsPhotoPicker.swift:129
 #: ios/Verso/Backup/BackupOnItsWayViews.swift:130
 #: ios/Verso/Backup/PhoneViewer.swift:261
-#: ios/Verso/Grid/TimelineGrid.swift:702
+#: ios/Verso/Grid/TimelineGrid.swift:700
 #: ios/Verso/Viewer/ViewerVideoPage.swift:21
 msgid "Video"
 msgstr "Video"
@@ -14313,7 +14317,7 @@ msgstr "Video"
 #. Shown on a photo page when its photos could not be read from the server; the reason is under it.
 #: ios/TV/TVGrid.swift:163
 #: ios/TV/TVLibrary.swift:139
-#: ios/Verso/Grid/TimelineGrid.swift:139
+#: ios/Verso/Grid/TimelineGrid.swift:137
 #: ios/Verso/Library/LibraryOverviewPage.swift:60
 msgid "Can't Load Photos"
 msgstr "Fotos können nicht geladen werden"
@@ -17686,7 +17690,7 @@ msgid "Sort by Date Captured"
 msgstr "Nach Aufnahmedatum sortieren"
 
 #. A switch in View Options that shows each photo whole in its tile, rather than cropped to a square.
-#: ios/Verso/Grid/GridOptionsMenu.swift:194
+#: ios/Verso/Grid/GridOptionsMenu.swift:195
 msgid "Aspect Ratio Grid"
 msgstr "Raster im Seitenverhältnis"
 
@@ -17988,7 +17992,7 @@ msgstr "Links zu gewählten Fotos erscheinen hier. Erstelle einen mit „Link er
 
 #. VoiceOver: said of a photo marked as a favorite, after its kind and date.
 #. Says that a person or photo is a favorite: VoiceOver's word for the heart on it, or a status on a person's page.
-#: ios/Verso/Grid/TimelineGrid.swift:706
+#: ios/Verso/Grid/TimelineGrid.swift:704
 #: ios/Verso/People/PersonFace.swift:106
 #: ios/Verso/People/PersonPage.swift:116
 msgctxt "state"

@@ -7,8 +7,8 @@
 //
 // The rows are worked out from the months' photo counts (TimelineLayout, TimelineRows), once for each change of the
 // model, so a month not loaded yet holds its place, its photos load as its tiles come into view (AssetGridModel.cellAppeared), and no
-// work walks every photo of a large library as it scrolls. A pinch goes through the zoom levels, every count a row from
-// three (GridZoom, GridPinch). While selecting, a sideways drag across the tiles selects them, as in Photos, and one up
+// work walks every photo of a large library as it scrolls. A pinch goes one level at a time through Photos' levels, 1, 3
+// and 5 a row and two dense ones (GridZoom, GridPinch). While selecting, a sideways drag across the tiles selects them, as in Photos, and one up
 // or down scrolls; down or up the edge of the view the grid scrolls on under a selecting finger. The sideways drag is a
 // UIKit pan beside the collection view's own (TimelineCollection): a SwiftUI drag gesture anywhere on the photos keeps
 // the scroll view from scrolling at all. The date scroller sits on the trailing edge of a long timeline.
@@ -69,7 +69,7 @@ struct TimelineGrid: View {
     /// The safe area the grid runs on under, its bars and the page's title among them.
     @State private var safeArea = EdgeInsets()
     @State private var gridWidth: CGFloat = 0
-    /// The grid's height, whose shorter side with its width sets an iPad's counts a row (GridZoom).
+    /// The grid's height: an iPad's grid wider than tall has 7 and 9 a row besides (GridZoom).
     @State private var gridHeight: CGFloat = 0
     @State private var dragSelection: GridDragSelection?
     @State private var autoScroll: Task<Void, Never>?
@@ -79,8 +79,6 @@ struct TimelineGrid: View {
     @State private var landingWindow = Date.distantPast
     /// A scroll animation of the grid's own is under way.
     @State private var animatingOwnScroll = false
-
-    private let spacing: CGFloat = 2
 
     var body: some View {
         // Read here so the grid draws again when the months change; their layout is worked out once for each change.
@@ -200,9 +198,8 @@ struct TimelineGrid: View {
 
     private func grid(width: CGFloat) -> some View {
         let layout = layoutCache.layout(for: model, reversed: reversed, phone: phoneMerge, phoneByDate: phoneByDate)
-        let columns = GridZoom.columns(level: zoomLevel, width: width, height: gridHeight,
-                                       regular: horizontalSizeClass == .regular)
-        let metrics = GridTileMetrics(columns: columns, width: width, spacing: spacing)
+        let zoomLadder = ladder(width: width)
+        let metrics = zoomLadder.metrics(zoomLadder.index(of: zoomLevel)) ?? GridTileMetrics(columns: 3, width: width, spacing: 2)
         // Month Headings on a grid of months (not search results and the like).
         let headed = monthHeadings && model.showsSectionHeaders
         let shape = layout.shape(heading: headed ? TimelineHeading.height(dynamicTypeSize) : 0)
@@ -260,7 +257,7 @@ struct TimelineGrid: View {
             },
             sidewaysEnabled: isSelecting,
             onSidewaysDrag: { event in sidewaysDrag(event, layout: layout, rows: rows) },
-            zoom: zoom(width: width),
+            zoom: zoom(zoomLadder),
             refresh: { [model] in
                 Task { await taggedPhotos.refresh() }
                 await model.reload()
@@ -282,6 +279,8 @@ struct TimelineGrid: View {
             }
         }
         .onAppear { scrollToTarget(layout: layout, rows: rows) }
+        // View Options' Zoom In and Zoom Out step through this grid's levels.
+        .onChange(of: zoomLadder, initial: true) { GridZoomLadder.shared.ladder = zoomLadder }
         .onChange(of: model.viewerScrollTarget) {
             scrollToTarget(layout: layout, rows: rows)
         }
@@ -319,20 +318,19 @@ struct TimelineGrid: View {
         return ImmichDate.monthTitle(month.id)
     }
 
-    /// Photos' zoom levels at this width, for the grid's pinch, which leaves the grid where it is rather than landing.
-    private func zoom(width: CGFloat) -> TimelineZoom {
-        let regular = horizontalSizeClass == .regular
-        let spacing = spacing
-        let height = gridHeight
-        return TimelineZoom(
-            level: GridZoom.clamped(zoomLevel, width: width, height: height, regular: regular),
-            metrics: { level in
-                guard GridZoom.levels(width: width, height: height, regular: regular).contains(level) else { return nil }
-                return GridTileMetrics(columns: GridZoom.columns(level: level, width: width, height: height,
-                                                                 regular: regular),
-                                       width: width, spacing: spacing)
-            },
-            actions: GridZoomActions(began: { landing = false }, changed: { level in zoomLevel = level }))
+    /// Photos' levels at this size: an iPad's own where it has a regular width, an iPhone's otherwise (an iPhone on
+    /// its side too, and an iPad's narrow window).
+    private func ladder(width: CGFloat) -> GridLadder {
+        GridLadder(width: width, height: gridHeight,
+                   pad: UIDevice.current.userInterfaceIdiom == .pad && horizontalSizeClass == .regular)
+    }
+
+    /// Photos' zoom levels at this size, for the grid's pinch, which leaves the grid where it is rather than landing.
+    private func zoom(_ ladder: GridLadder) -> TimelineZoom {
+        TimelineZoom(level: ladder.index(of: zoomLevel), metrics: { ladder.metrics($0) },
+                     actions: GridZoomActions(began: { landing = false }, changed: { level in
+                         if ladder.levels.indices.contains(level) { zoomLevel = ladder.levels[level] }
+                     }))
     }
 
     /// A selection's keys (GridKeys): Favorite and Delete where they apply to the photos selected, and Cancel.
