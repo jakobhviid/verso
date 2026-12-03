@@ -5,6 +5,7 @@
 
 use serde_json::{Map, Value};
 use verso_linux::i18n::to_translate;
+use verso_linux::to_translate_in;
 
 /// How a preference is changed.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -60,7 +61,9 @@ pub const GROUPS: &[Group] = &[
     // Translators: A heading on the Immich Features page of Preferences: Immich's tags on photos.
     Group { title: to_translate("Tags"), rows: &[switch("Enabled", &["tags", "enabled"]), switch("Show in Web Sidebar", &["tags", "sidebarWeb"])] },
     Group {
-        title: "People",
+        // Translators: A heading on the Immich Features page of Preferences: Immich's People, the faces it recognises
+        // in the photos.
+        title: to_translate_in!("page", "People"),
         rows: &[
             switch("Enabled", &["people", "enabled"]),
             switch("Show in Web Sidebar", &["people", "sidebarWeb"]),
@@ -85,7 +88,8 @@ pub const GROUPS: &[Group] = &[
     // open to see photos.
     Group { title: to_translate("Shared Links"), rows: &[switch("Enabled", &["sharedLinks", "enabled"]), switch("Show in Web Sidebar", &["sharedLinks", "sidebarWeb"])] },
     Group {
-        title: "Albums",
+        // Translators: A heading on the Immich Features page of Preferences: Immich's albums.
+        title: to_translate_in!("page", "Albums"),
         rows: &[Row {
             // Translators: A row under Albums on the Immich Features page of Preferences: the order an album's photos
             // are in when it opens, a choice of two.
@@ -181,7 +185,7 @@ mod tests {
         let raw = json!({ "memories": { "enabled": true, "duration": 5 }, "people": { "enabled": false, "sidebarWeb": null }, "download": { "archiveSize": 4294967296u64 } });
         assert_eq!(value(&raw, &["memories", "duration"]), Some(&json!(5)));
         assert_eq!(value(&raw, &["people", "sidebarWeb"]), None, "a null is no value");
-        let groups: Vec<(&str, Vec<&str>)> = shown(&raw).into_iter().map(|(group, rows)| (group.title, rows.iter().map(|row| row.title).collect())).collect();
+        let groups: Vec<(&str, Vec<&str>)> = shown(&raw).into_iter().map(|(group, rows)| (verso_linux::i18n::tr(group.title), rows.iter().map(|row| row.title).collect())).collect();
         assert_eq!(groups, [("Memories", vec!["Enabled", "Seconds per Photo"]), ("People", vec!["Enabled"]), ("Downloads", vec!["Archive Size (GiB)"])]);
         assert_eq!(patch(&["memories", "duration"], json!(8)), json!({ "memories": { "duration": 8 } }));
     }

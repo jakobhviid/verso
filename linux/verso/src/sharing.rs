@@ -12,7 +12,7 @@ use chrono::Utc;
 use gtk::{gio, glib};
 use immich_api::{Album, AlbumRole, NewMember, SharedLink, User};
 use verso_desktop::shared_links;
-use verso_linux::i18n::{to_translate, tr, tr_n};
+use verso_linux::i18n::{to_translate, tr, tr_in, tr_n};
 
 use crate::window::Window;
 
@@ -101,7 +101,8 @@ impl SharePage {
 /// hears too (the album's page shows its new reach).
 pub fn share_album(window: &Window, album_id: &str, page: SharePage, changed: Option<Rc<dyn Fn()>>) {
     let dialog = adw::PreferencesDialog::builder().title(tr("Share Album")).build();
-    let people = adw::PreferencesPage::builder().name(SharePage::People.name()).title(tr("People")).icon_name(Audience::People.icon()).build();
+    // Translators: The title of an album's Share dialog's first page: the accounts on the server it is shared with.
+    let people = adw::PreferencesPage::builder().name(SharePage::People.name()).title(tr_in("noun", "People")).icon_name(Audience::People.icon()).build();
     // Translators: The title of an album's Share dialog's second page, and the heading on it, over the album's public
     // links.
     let links = adw::PreferencesPage::builder().name(SharePage::Links.name()).title(tr("Links")).icon_name(Audience::Public.icon()).build();

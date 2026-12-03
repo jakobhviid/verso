@@ -121,9 +121,15 @@ pub fn offered_languages() -> Vec<&'static str> {
 }
 
 /// A text in the user's language, or as it is when the language has no catalog or the catalog lacks the text.
-/// `{name}` placeholders are left for the caller to fill in with `replace`.
+/// `{name}` placeholders are left for the caller to fill in with `replace`. A table's text in a context
+/// (`to_translate_in!`) comes joined to it, and without a translation is its English alone.
 pub fn tr(text: &str) -> &str {
-    catalog().texts.get(text).and_then(|forms| forms.first()).map_or(text, String::as_str)
+    catalog().texts.get(text).and_then(|forms| forms.first()).map_or_else(|| english(text), String::as_str)
+}
+
+/// A text's English, without the context `to_translate_in!` joins to it.
+fn english(text: &str) -> &str {
+    text.split_once('\u{4}').map_or(text, |(_, english)| english)
 }
 
 /// A text whose English has more than one meaning, told apart by `context` (Archive the action, `"verb"`, and Archive
@@ -148,6 +154,17 @@ pub fn tr_n<'a>(one: &'a str, other: &'a str, count: u64) -> &'a str {
 /// finds it here with its comment, and gives it back as it is.
 pub const fn to_translate(text: &'static str) -> &'static str {
     text
+}
+
+/// A text in a table whose English has more than one meaning, told apart by its context (Albums the heading in
+/// Preferences, `to_translate_in!("settings", "Albums")`, beside Albums the drive's folder, which keeps its name):
+/// marks it for `po/i18n.py` as `to_translate` does, and gives back the context and the text joined by U+0004, as
+/// gettext joins them, which `tr` looks up where it shows.
+#[macro_export]
+macro_rules! to_translate_in {
+    ($context:literal, $text:literal) => {
+        concat!($context, "\u{4}", $text)
+    };
 }
 
 /// Where the catalogs are, beside the install's programs: `share/locale` in its folder (the tarball, which Homebrew's
@@ -475,6 +492,8 @@ mod tests {
         assert_eq!(tr_n("{count} photo", "{count} photos", 0), "{count} photos");
         assert_eq!(tr_in("verb", "Archive"), "Archive");
         assert_eq!(to_translate("Date Folders"), "Date Folders");
+        assert_eq!(crate::to_translate_in!("page", "Albums"), "page\u{4}Albums");
+        assert_eq!(tr(crate::to_translate_in!("page", "Albums")), "Albums");
     }
 
     /// Compile one catalog with `po/i18n.py`'s own compiler, by loading the tool as a module.
