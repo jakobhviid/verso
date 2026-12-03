@@ -72,6 +72,8 @@ struct TimelineCollection: UIViewRepresentable {
     /// A tile at the dense levels, drawn in a layer (TimelineLightTile), and a tap on one.
     let lightTile: (Int) -> TimelineLightTile
     let tapTile: (Int) -> Void
+    /// The months' and years' labels of the dense levels (TimelineLabels).
+    let labels: TimelineLabels
     /// A month's heading, by the month's index in the grid, with Month Headings.
     let heading: (Int) -> AnyView
     /// The page's safe area, the bars over the grid and its title's among them, which the photos run on under but
@@ -111,6 +113,7 @@ struct TimelineCollection: UIViewRepresentable {
         view.register(TimelineTileCell.self, forCellWithReuseIdentifier: TimelineTileCell.identifier)
         view.register(TimelineHeaderCell.self, forCellWithReuseIdentifier: TimelineHeaderCell.identifier)
         view.register(TimelineHeadingCell.self, forCellWithReuseIdentifier: TimelineHeadingCell.identifier)
+        view.register(TimelineLabelCell.self, forCellWithReuseIdentifier: TimelineLabelCell.identifier)
         let coordinator = context.coordinator
         coordinator.parent = self
         view.dataSource = coordinator
@@ -134,6 +137,9 @@ struct TimelineCollection: UIViewRepresentable {
         coordinator.pinch.scrollEnabled = isScrollEnabled
         coordinator.applied = (metrics, layoutKey, contentKey)
         layout.levelMetrics = zoom.metrics
+        layout.levelFlows = zoom.isLight
+        layout.levelLabels = zoom.labels
+        layout.labels = labels
         layout.configure(level: zoom.level, metrics: metrics, shape: shape, hasHeader: header != nil)
         layout.drawnSide = metrics.side
         scroller.collectionView = view
@@ -162,6 +168,15 @@ struct TimelineCollection: UIViewRepresentable {
         // at which the grid is already. A new layout of as many tiles (a month's photos loaded), a new look, or the
         // tiles drawn at another size draw the tiles in view again, the others drawing as they come into view.
         layout.levelMetrics = zoom.metrics
+        layout.levelFlows = zoom.isLight
+        layout.levelLabels = zoom.labels
+        if layout.labels.key != labels.key {
+            // Other months: their labels anew.
+            layout.labels = labels
+            UIView.performWithoutAnimation {
+                view.reloadSections(IndexSet([TimelineCollectionLayout.monthLabelSection, TimelineCollectionLayout.yearLabelSection]))
+            }
+        }
         if zoom.level != layout.level, layout.shape == shape, layout.hasHeader == (header != nil),
            zoom.metrics(layout.level) == layout.metrics, zoom.metrics(zoom.level) == metrics {
             // View Options' Zoom In or Zoom Out, the width as it was: the same motion as a pinch's, about the middle
@@ -275,13 +290,15 @@ struct TimelineCollection: UIViewRepresentable {
             }
         }
 
-        func numberOfSections(in collectionView: UICollectionView) -> Int { 3 }
+        func numberOfSections(in collectionView: UICollectionView) -> Int { 5 }
 
         func collectionView(_ collectionView: UICollectionView, numberOfItemsInSection section: Int) -> Int {
             guard let parent else { return 0 }
             switch section {
             case TimelineCollectionLayout.headerSection: return parent.header == nil ? 0 : 1
             case TimelineCollectionLayout.headingSection: return parent.shape.flows ? 0 : parent.shape.monthCount
+            case TimelineCollectionLayout.monthLabelSection: return parent.labels.months.count
+            case TimelineCollectionLayout.yearLabelSection: return parent.labels.years.count
             default: return parent.shape.tileCount
             }
         }
@@ -295,6 +312,13 @@ struct TimelineCollection: UIViewRepresentable {
                         if let collectionView { self?.headerMeasured(height, in: collectionView) }
                     }
                 }
+                return cell
+            }
+            if let kind = TimelineCollectionLayout.labelKind(of: indexPath.section) {
+                let cell = collectionView.dequeueReusableCell(withReuseIdentifier: TimelineLabelCell.identifier,
+                                                              for: indexPath) as! TimelineLabelCell
+                let labels = parent?.labels.labels(kind) ?? []
+                if labels.indices.contains(indexPath.item) { cell.show(labels[indexPath.item].text) }
                 return cell
             }
             if indexPath.section == TimelineCollectionLayout.headingSection {
@@ -367,7 +391,7 @@ struct TimelineCollection: UIViewRepresentable {
             let insets = scrollView.adjustedContentInset
             let layout = (scrollView as? UICollectionView)?.collectionViewLayout as? TimelineCollectionLayout
             // The first photos' top: below the page's header and the first month's heading.
-            let photosTop = layout.map { $0.headerHeight + ($0.shape.flows ? 0 : $0.shape.heading) } ?? 0
+            let photosTop = layout.map { $0.headerHeight + ($0.rows.flows ? 0 : $0.rows.heading) } ?? 0
             let viewport = GridViewport(offset: scrollView.contentOffset.y, insetTop: insets.top,
                                         insetBottom: insets.bottom,
                                         containerHeight: scrollView.bounds.height - insets.top - insets.bottom,
@@ -679,8 +703,10 @@ private final class TimelineHeaderCell: UICollectionViewCell {
 struct TimelineZoom {
     let level: Int
     let metrics: (Int) -> GridTileMetrics?
-    /// The dense levels, whose tiles are light (TimelineLightTile).
+    /// The dense levels, whose tiles are light (TimelineLightTile) and whose months run on without Month Headings.
     let isLight: (Int) -> Bool
+    /// The labels a level shows: months at the second-densest, years at the densest.
+    let labels: (Int) -> TimelineLabels.Kind?
     let actions: GridZoomActions
 }
 
@@ -718,11 +744,25 @@ final class TimelineCollectionLayout: UICollectionViewLayout, PinchZoomLayout {
     static let headerSection = 0
     static let tileSection = 1
     static let headingSection = 2
+    static let monthLabelSection = 3
+    static let yearLabelSection = 4
+
+    static func labelKind(of section: Int) -> TimelineLabels.Kind? {
+        section == monthLabelSection ? .months : section == yearLabelSection ? .years : nil
+    }
 
     private(set) var metrics = GridTileMetrics(columns: 1, width: 1, spacing: 0)
     /// The zoom level `metrics` are, and each level's tiles.
     private(set) var level = 0
     var levelMetrics: (Int) -> GridTileMetrics? = { _ in nil }
+    /// The levels whose months run on without Month Headings (the dense ones), and the labels each shows.
+    var levelFlows: (Int) -> Bool = { _ in false }
+    var levelLabels: (Int) -> TimelineLabels.Kind? = { _ in nil }
+    var labels = TimelineLabels() {
+        didSet { labelFramesByLevel = [:] }
+    }
+    /// Each level's labels where they show, those too near the one before left out, worked out as they are asked for.
+    private var labelFramesByLevel: [Int: [(item: Int, frame: CGRect)]] = [:]
     /// The months and their tiles, whatever the level.
     private(set) var shape = TimelineShape()
     private(set) var hasHeader = false
@@ -752,6 +792,7 @@ final class TimelineCollectionLayout: UICollectionViewLayout, PinchZoomLayout {
         self.metrics = metrics
         self.shape = shape
         rowsByLevel = [:]
+        labelFramesByLevel = [:]
         if hasHeader != self.hasHeader { headerHeight = hasHeader ? 44 : 0 }
         self.hasHeader = hasHeader
         transition = nil
@@ -771,10 +812,33 @@ final class TimelineCollectionLayout: UICollectionViewLayout, PinchZoomLayout {
     /// The rows at a level: the level shown's, or another's for a pinch.
     func rows(atLevel level: Int) -> TimelineRows {
         let metrics = level == self.level ? metrics : levelMetrics(level) ?? metrics
-        if let known = rowsByLevel[level], known.metrics == metrics { return known }
+        // Month Headings' rows give way to the labels at the dense levels.
+        let shape = levelFlows(level) ? TimelineShape(tileCount: shape.tileCount) : shape
+        if let known = rowsByLevel[level], known.metrics == metrics, known.shape == shape { return known }
         let rows = TimelineRows(shape: shape, metrics: metrics)
         rowsByLevel[level] = rows
+        labelFramesByLevel[level] = nil
         return rows
+    }
+
+    /// A level's labels where they show, in the content: at the grid's leading margin, centred on the row their month
+    /// or year starts in, each at least a little below the one before, or left out.
+    func labelFrames(atLevel level: Int) -> [(item: Int, frame: CGRect)] {
+        let rows = rows(atLevel: level)
+        if let known = labelFramesByLevel[level] { return known }
+        var frames: [(item: Int, frame: CGRect)] = []
+        if let kind = levelLabels(level) {
+            var lowest = -CGFloat.infinity
+            for (item, label) in labels.labels(kind).enumerated() where label.start < rows.shape.tileCount {
+                let tile = rows.tileFrame(label.start)
+                let top = headerHeight + tile.midY - label.size.height / 2
+                guard top >= lowest + TimelineLabels.gap else { continue }
+                frames.append((item, CGRect(origin: CGPoint(x: TimelineLabels.margin, y: top), size: label.size)))
+                lowest = top + label.size.height
+            }
+        }
+        labelFramesByLevel[level] = frames
+        return frames
     }
 
     /// The level shown's rows.
@@ -821,6 +885,9 @@ final class TimelineCollectionLayout: UICollectionViewLayout, PinchZoomLayout {
         guard tileCount > 0 else { return found }
         guard let transition, let next = nextLevel else {
             let rows = rows
+            for label in labelFrames(atLevel: level) where label.frame.intersects(rect) {
+                found.append(labelAttributes(label.item, kind: levelLabels(level), frame: label.frame))
+            }
             if let headings = rows.headings(from: rect.minY - headerHeight, to: rect.maxY - headerHeight) {
                 for month in headings { found.append(headingAttributes(month)) }
             }
@@ -828,9 +895,15 @@ final class TimelineCollectionLayout: UICollectionViewLayout, PinchZoomLayout {
             for index in tiles { found.append(tileAttributes(index)) }
             return found
         }
-        // The next level's tiles and headings that show in the rectangle, from where they are at the next level.
+        // The next level's tiles, headings and labels that show in the rectangle, from where they are at the next level.
         let (top, bottom) = transition.nextContent(of: rect)
         let rows = rows(atLevel: next)
+        for label in labelFrames(atLevel: next) where label.frame.maxY >= top && label.frame.minY <= bottom {
+            let shown = transition.shown(nextContent: label.frame)
+            if shown.intersects(rect) {
+                found.append(labelAttributes(label.item, kind: levelLabels(next), frame: label.frame, shown: shown))
+            }
+        }
         if let headings = rows.headings(from: top - headerHeight, to: bottom - headerHeight) {
             for month in headings {
                 let shown = headingAttributes(month)
@@ -851,6 +924,13 @@ final class TimelineCollectionLayout: UICollectionViewLayout, PinchZoomLayout {
             return hasHeader ? headerAttributes() : nil
         case Self.headingSection:
             return !shape.flows && indexPath.item < shape.monthCount ? headingAttributes(indexPath.item) : nil
+        case Self.monthLabelSection, Self.yearLabelSection:
+            // A label the level does not show: where it would be, hidden.
+            let kind = Self.labelKind(of: indexPath.section)
+            let shown = levelLabels(level) == kind ? labelFrames(atLevel: level).first(where: { $0.item == indexPath.item }) : nil
+            let attributes = labelAttributes(indexPath.item, kind: kind, frame: shown?.frame ?? .zero)
+            attributes.isHidden = shown == nil
+            return attributes
         default:
             guard indexPath.item < tileCount else { return nil }
             return tileAttributes(indexPath.item)
@@ -911,6 +991,25 @@ final class TimelineCollectionLayout: UICollectionViewLayout, PinchZoomLayout {
             let scale = shown.width / natural.width
             attributes.transform = CGAffineTransform(scaleX: scale, y: scale)
         }
+        attributes.zIndex = GridPinch.headerDepth
+        return attributes
+    }
+
+    /// A label at its place over the tiles; on a pinch's way at its place at the next level where the grid shows it, at
+    /// its own size scaled with the tiles, as the headings go.
+    private func labelAttributes(_ item: Int, kind: TimelineLabels.Kind?, frame: CGRect,
+                                 shown: CGRect? = nil) -> UICollectionViewLayoutAttributes {
+        let section = kind == .years ? Self.yearLabelSection : Self.monthLabelSection
+        let attributes = UICollectionViewLayoutAttributes(forCellWith: IndexPath(item: item, section: section))
+        guard let shown, frame.width > 0 else {
+            attributes.frame = frame
+            attributes.zIndex = 1
+            return attributes
+        }
+        attributes.size = frame.size
+        attributes.center = CGPoint(x: shown.midX, y: shown.midY)
+        let scale = shown.width / frame.width
+        attributes.transform = CGAffineTransform(scaleX: scale, y: scale)
         attributes.zIndex = GridPinch.headerDepth
         return attributes
     }

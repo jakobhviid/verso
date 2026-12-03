@@ -324,6 +324,8 @@ struct TimelineRows: Equatable {
     private var phoneByDate = true
     /// Counts the layouts made, so the grid redraws the tiles in view when what they show may have moved.
     private(set) var revision = 0
+    /// The months' and years' labels of the layout made last (TimelineLabels).
+    private(set) var labels = TimelineLabels()
 
     func layout(for model: AssetGridModel, reversed: Bool, phone: [TimelinePhoneMerge.Phone] = [],
                 phoneByDate: Bool = true) -> TimelineLayout {
@@ -335,6 +337,7 @@ struct TimelineRows: Equatable {
             MainActor.assumeIsolated { self?.layout = nil }
         }
         layout = fresh
+        labels = TimelineLabels(months: fresh.months)
         self.phoneByDate = phoneByDate
         revision += 1
         return fresh

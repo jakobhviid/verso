@@ -203,7 +203,9 @@ struct TimelineGrid: View {
         // Month Headings on a grid of months (not search results and the like).
         let headed = monthHeadings && model.showsSectionHeaders
         let shape = layout.shape(heading: headed ? TimelineHeading.height(dynamicTypeSize) : 0)
-        let rows = TimelineRows(shape: shape, metrics: metrics)
+        // Month Headings' rows give way to the months' and years' labels at the dense levels.
+        let dense = zoomLadder.levels[zoomLadder.index(of: zoomLevel)].isDense
+        let rows = TimelineRows(shape: dense ? TimelineShape(tileCount: shape.tileCount) : shape, metrics: metrics)
         let isSelecting = actions.state.isSelecting
         // A grid of months; the date scroller shows only where they have dates (not search results and the like).
         let isTimeline = model.showsSectionHeaders && layout.months.count >= 3
@@ -220,8 +222,7 @@ struct TimelineGrid: View {
         look.combine(phone.map(\.photo.gridID))
         look.combine(phone.map { $0.arrivedAsset != nil })
         // Light tiles draw what is selected only as they are drawn; SwiftUI's tiles follow it themselves.
-        let light = zoomLadder.levels[zoomLadder.index(of: zoomLevel)].isDense
-        if light {
+        if dense {
             look.combine(isSelecting)
             look.combine(model.selection)
         }
@@ -238,6 +239,7 @@ struct TimelineGrid: View {
             },
             lightTile: { index in lightTile(index, layout: layout, fitsWhole: fitsWhole) },
             tapTile: { index in tapTile(index, layout: layout) },
+            labels: model.showsSectionHeaders ? layoutCache.labels : TimelineLabels(),
             heading: { month in
                 AnyView(TimelineHeading(title: layout.months.indices.contains(month) ? title(of: layout.months[month]) : ""))
             },
@@ -337,6 +339,10 @@ struct TimelineGrid: View {
     private func zoom(_ ladder: GridLadder) -> TimelineZoom {
         TimelineZoom(level: ladder.index(of: zoomLevel), metrics: { ladder.metrics($0) },
                      isLight: { ladder.levels.indices.contains($0) && ladder.levels[$0].isDense },
+                     labels: { level in
+                         guard ladder.levels.indices.contains(level) else { return nil }
+                         return ladder.levels[level] == .densest ? .years : ladder.levels[level] == .dense ? .months : nil
+                     },
                      actions: GridZoomActions(began: { landing = false }, changed: { level in
                          if ladder.levels.indices.contains(level) { zoomLevel = ladder.levels[level] }
                      }))

@@ -357,7 +357,11 @@ sections, the pages, the viewer's info), drawn with each platform's own toolkit:
   shows the date there; on the iPhone and the iPad in the line under the title. With headings, the Mac's stay at the
   top in that capsule until the next month's pushes them away; the iPhone's and the iPad's are the month's title in
   the Title 3 style, semibold, on the page's background at the page title's 16-point margin, set at the foot of a
-  44-point band above the month's first row, and scroll with it. Newest at the Bottom (Photos') or at
+  44-point band above the month's first row, and scroll with it. At the iPhone's and the iPad's two dense levels, as
+  Photos has them, the months run on with or without headings and a label floats over the photos where each month (the
+  second-densest) or each year (the densest) starts: "Dec 2025", the year paler, or "2025", 16-point bold on a plate of
+  the thin material 28 points tall, its corners 9 points round, 16 points in from the leading edge. Newest at the
+  Bottom (Photos') or at
   the Top (Immich's) is one choice in the View Options of every timeline that opens at its newest photos, in place of
   Order, on the Mac and the iPhone alike.
 - **The welcome** (SPEC.md, "The welcome") is short, a page for each thing, each a large title, one line and its

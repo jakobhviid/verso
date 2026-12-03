@@ -758,8 +758,7 @@ iPhone 17 Pro, 13 and 31 on a 390-point one, 15 and 33 on a Pro Max; in landscap
 in portrait has 1, 3, 5, 19 and 53, in landscape 7 and 9 besides. A fresh install opens at 3.
 1. **The levels:** built (ARCHITECTURE.md, "Pinching between sizes").
 2. **Light tiles at the dense levels:** built (ARCHITECTURE.md, "The photo grid on the iPhone").
-3. **Months and years at the dense levels:** floating month labels at the second-densest, year labels at the
-   densest, as Photos has them; Month Headings' rows give way to them there.
+3. **Months and years at the dense levels:** built (ARCHITECTURE.md, "The photo grid on the iPhone").
 4. **On into Months and Years:** a pinch past the densest level goes to the Library's Months, and past that to
    Years, in a zoom and a fade; a month or a year opens All Photos at it, as a tap does. One that follows the fingers
    between the grid and the cards waits for whether this one feels flat.

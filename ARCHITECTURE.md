@@ -3071,6 +3071,17 @@ goes through `TimelineRows`, never a tile's index over the columns.
   Linux. Rows are numbered down the whole grid, a month's first row after its heading, so the rows of one
   level are its months' headings and `ceil(count / columns)` rows each, which is the core's date scroller arithmetic.
   Switched on or off, the grid keeps the photo in the middle of the view where it is, or stays at the end it rests at.
+  At the two dense levels the months run on whatever the setting, and the labels below stand in for the headings: a
+  level's rows are laid out with headings or without (`TimelineCollectionLayout.rows(atLevel:)`), so a pinch between 5
+  and the dense level lays each level out its own way.
+- **Months and years at the dense levels,** as Photos has them on iOS 27 (`TimelineLabels`): at the second-densest
+  each month's short name and year ("Dec 2025", the year paler), at the densest each year, on a plate of the thin
+  material 28 points tall with corners of 9, its text 16 points bold, 16 points from the grid's leading edge and centred
+  on the row its month or year starts in, as measured on Photos' screenshots. They float over the photos and scroll with
+  them, cells of their own over the tiles, and on a pinch's way go with the next level's tiles as the headings do. A
+  label closer than 4 points under the one before is left out, as Photos leaves out a year with few photos between
+  two. The dates are the system's formatters' in UTC, as the timeline's months are the photos' wall-clock months, so
+  no text of Verso's is translated for them.
 - **The headings scroll with their months,** where the Mac holds a month's at the top until the next pushes it away:
   the page's title and its line stand over the top of the grid under the bars,
   the line saying the days in view, so a heading held there would stand under the title as a second date in the dark
