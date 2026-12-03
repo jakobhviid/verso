@@ -2950,7 +2950,7 @@ msgstr "Impossible de charger les informations"
 #. In Settings, General, the first choice of language: Verso follows the Mac's language. {language} is the language that is, in its own name, as Dansk.
 #. The first choice of Verso's language on the Apple TV: the Apple TV's own language. {language} is that language, in its own name, as Dansk.
 #: linux/verso/src/language.rs:69
-#: mac/Verso/Verso/Views/Settings/LanguagePreference.swift:16
+#: mac/Verso/Verso/Views/Settings/LanguagePreference.swift:17
 #: ios/TV/TVSettings.swift:278
 msgid "System ({language})"
 msgstr "Système ({language})"
@@ -2965,8 +2965,8 @@ msgstr "Système"
 #. In Settings, General: the label of the menu of languages Verso's windows and menus can be in.
 #. The setting that chooses the language Verso shows its texts in, as a settings row and a page's title.
 #: linux/verso/src/language.rs:85
-#: mac/Verso/Verso/Views/Settings/LanguagePreference.swift:14
-#: mac/Verso/Verso/Views/Settings/LanguagePreference.swift:24
+#: mac/Verso/Verso/Views/Settings/LanguagePreference.swift:15
+#: mac/Verso/Verso/Views/Settings/LanguagePreference.swift:25
 #: ios/TV/TVSettings.swift:273
 #: ios/Verso/Account/AccountVersoSettingsPage.swift:120
 msgid "Language"
@@ -13304,17 +13304,17 @@ msgid "The Dock and the app switcher show them while Verso runs, as the Mac is i
 msgstr "Le Dock et le sélecteur d’apps les affichent pendant que Verso est ouvert, selon que le Mac est en mode clair ou sombre. Le Finder et Launchpad gardent Brume."
 
 #. The line under Language in Settings, General: what the choice changes, and what follows the Mac's own language instead.
-#: mac/Verso/Verso/Views/Settings/LanguagePreference.swift:25
+#: mac/Verso/Verso/Views/Settings/LanguagePreference.swift:26
 msgid "Verso's windows and menus. Its widgets and Verso Drive in Finder follow the Mac's language."
 msgstr "Les fenêtres et les menus de Verso. Ses widgets et Verso Drive dans le Finder suivent la langue du Mac."
 
 #. A button in Settings, General, under Language: quits Verso and starts it again, so the language chosen takes effect.
-#: mac/Verso/Verso/Views/Settings/LanguagePreference.swift:31
+#: mac/Verso/Verso/Views/Settings/LanguagePreference.swift:32
 msgid "Restart Verso"
 msgstr "Redémarrer Verso"
 
 #. In Settings, General, after another language is chosen, beside the Restart Verso button.
-#: mac/Verso/Verso/Views/Settings/LanguagePreference.swift:35
+#: mac/Verso/Verso/Views/Settings/LanguagePreference.swift:36
 msgid "Verso changes its language when it starts again."
 msgstr "Verso change de langue à son prochain démarrage."
 
