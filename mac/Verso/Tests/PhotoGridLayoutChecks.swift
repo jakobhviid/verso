@@ -48,13 +48,10 @@ private func onScreen(_ view: CGRect, _ arithmetic: CGRect, scale: CGFloat) -> B
     typealias Place = PhotoGridGeometry.Place
 
     static func geometry() {
-        // An adaptive grid's columns: as many tiles of the least side, with their spacing, as the width holds.
-        precondition(PhotoGridGeometry.columns(width: 0, size: 150) == 1)
-        precondition(PhotoGridGeometry.columns(width: 301, size: 150) == 1 && PhotoGridGeometry.columns(width: 302, size: 150) == 2)
-
         let counts = [8, 0, 4, 2, 6]
         let headers = [true, true, true, false, true]
-        let grid = PhotoGridGeometry(width: 616, inputs: .init(size: 150, pageHeader: 120, counts: counts, headers: headers))
+        let grid = PhotoGridGeometry(width: 616, inputs: .init(columns: 4, spacing: 2, pageHeader: 120, counts: counts,
+                                                               headers: headers))
         precondition(grid.columns == 4 && close(grid.side, 152.5) && close(grid.pitch, 154.5), "\(grid.columns) \(grid.side)")
 
         // Each month takes its header and ceil(count / columns) rows, as the date scroller counts it (verso-core's
@@ -102,7 +99,7 @@ private func onScreen(_ view: CGRect, _ arithmetic: CGRect, scale: CGFloat) -> B
     /// where months flow (verso-core's rail).
     static func flowingGeometry() {
         let counts = [6, 0, 3, 5]
-        let grid = PhotoGridGeometry(width: 616, inputs: .init(size: 150, pageHeader: 120, counts: counts,
+        let grid = PhotoGridGeometry(width: 616, inputs: .init(columns: 4, spacing: 2, pageHeader: 120, counts: counts,
                                                                headers: [true, true, true, true], flows: true))
         precondition(grid.columns == 4 && grid.flows && grid.tileCount == 14)
         // 14 photos in rows of 4: 4 rows, whatever the months.
@@ -132,11 +129,64 @@ private func onScreen(_ view: CGRect, _ arithmetic: CGRect, scale: CGFloat) -> B
         print("Photo grid geometry checks passed for months that run on")
     }
 
+    /// The zoom levels, as Photos for Mac's on macOS 27: 3 to 9 a row, then two dense levels whose odd counts follow
+    /// the window's width as measured there, the densest only where the photos fill 25 rows; gaps of whole pixels.
+    static func levels() {
+        let measured: [(width: CGFloat, dense: Int, densest: Int?)] = [
+            (800, 19, 51), (900, 23, 63), (1000, 23, 63), (1100, 27, 75), (1200, 27, 75), (1300, 33, 89), (1400, 33, 89),
+            (1500, 37, nil), (1600, 37, nil), (1700, 41, nil), (1800, 41, nil), (1900, 45, nil), (2000, 45, nil),
+            (2300, 55, nil),
+        ]
+        for row in measured {
+            let dense = MacGridZoom.columns(.dense, windowWidth: row.width)
+            precondition(dense == row.dense, "Dense at \(row.width): \(dense), Photos \(row.dense)")
+            if let densest = row.densest {
+                let ours = MacGridZoom.columns(.densest, windowWidth: row.width)
+                precondition(ours == densest, "Densest at \(row.width): \(ours), Photos \(densest)")
+            }
+        }
+        precondition([GridLevel.three, .five, .seven, .nine].map { MacGridZoom.columns($0, windowWidth: 1200) } == [3, 5, 7, 9])
+        // The densest is offered where it fills 25 rows: 75 a row at 1200 needs 1801 photos.
+        precondition(MacGridZoom.levels(windowWidth: 1200, photos: 1801) == MacGridZoom.all)
+        precondition(MacGridZoom.levels(windowWidth: 1200, photos: 1800).last == .dense)
+        // A densest kept shows as the dense level where it is not offered; the ends stop a step.
+        let few: [GridLevel] = [.three, .five, .seven, .nine, .dense]
+        precondition(MacGridZoom.shown(.densest, in: few) == .dense)
+        precondition(MacGridZoom.step(from: .densest, by: 1, in: few) == nil && MacGridZoom.step(from: .densest, by: -1, in: few) == .nine)
+        precondition(MacGridZoom.step(from: .three, by: -1, in: MacGridZoom.all) == nil)
+        precondition(MacGridZoom.step(from: .five, by: 1, in: MacGridZoom.all) == .seven)
+        // 1.5 points apart, 3 pixels on a Retina screen and 2 on one without, and none at the dense levels.
+        precondition(MacGridZoom.spacing(.five, scale: 2) == 1.5 && MacGridZoom.spacing(.five, scale: 1) == 2)
+        precondition(MacGridZoom.spacing(.dense, scale: 2) == 0 && MacGridZoom.spacing(.densest, scale: 2) == 0)
+        // The Mac's settling, as Photos': half the way in 0.15 s, 95% in 0.40 s, at rest in about 0.56 s.
+        let settle = GridZoomSettle.mac(from: 0, to: 1, velocity: 0, start: 0)
+        let half = settle.progress(at: 0.15).progress
+        let most = settle.progress(at: 0.40).progress
+        precondition(abs(half - 0.5) < 0.04 && abs(most - 0.95) < 0.02, "\(half) \(most)")
+        precondition(!settle.progress(at: 0.5).done && settle.progress(at: 0.6).done)
+
+        // Month labels where the months run on at the dense level: at the row a titled month starts in, one at least
+        // 110 points below the last.
+        let counts = Array(repeating: 30, count: 12)
+        let labelled = PhotoGridGeometry(width: 900, inputs: .init(columns: 30, spacing: 0, pageHeader: 0, counts: counts,
+                                                                   headers: Array(repeating: true, count: 12), flows: true,
+                                                                   labels: true))
+        precondition(close(labelled.side, 30) && labelled.labels.first?.section == 0)
+        let tops = labelled.labels.map(\.frame.minY)
+        precondition(zip(tops, tops.dropFirst()).allSatisfy { $1 - $0 >= 110 && $1 - $0 <= 140 }, "\(tops)")
+        precondition(labelled.labels.map(\.section) == [0, 4, 8], "\(labelled.labels.map(\.section))")
+        precondition(labelled.labels(touching: CGRect(x: 0, y: 100, width: 900, height: 100)).map(\.section) == [4])
+        let unlabelled = PhotoGridGeometry(width: 900, inputs: .init(columns: 30, spacing: 0, pageHeader: 0, counts: counts,
+                                                                 headers: Array(repeating: true, count: 12), flows: true))
+        precondition(unlabelled.labels.isEmpty)
+        print("Photo grid level checks passed: Photos for Mac's counts, the densest's rows, gaps, settling and labels")
+    }
+
     @MainActor static func collectionView() {
         NSApplication.shared.setActivationPolicy(.prohibited)
         let counts = Array(repeating: 300, count: 40)
         let layout = PhotoGridLayout()
-        layout.inputs = .init(size: 96, pageHeader: 0, counts: counts, headers: Array(repeating: true, count: counts.count))
+        layout.inputs = .init(columns: 6, spacing: 2, pageHeader: 0, counts: counts, headers: Array(repeating: true, count: counts.count))
         layout.topInset = 52
         let months = Months(counts: counts)
         let collection = NSCollectionView(frame: NSRect(x: 0, y: 0, width: 800, height: 600))
@@ -203,11 +253,13 @@ private func onScreen(_ view: CGRect, _ arithmetic: CGRect, scale: CGFloat) -> B
         precondition(close(header(35)!.frame.minY, end - 50), "The next month pushes the header up: \(header(35)!.frame.minY) \(end - 50)")
         precondition(close(header(36)!.frame.minY, end), "The next month's header is at its place")
 
-        // Another width lays the grid out anew: other columns, every tile where the arithmetic puts it.
-        let columnsBefore = layout.geometry.columns
+        // Another width lays the grid out anew: as many a row (the level's), smaller tiles, every tile where the
+        // arithmetic puts it.
+        let sideBefore = layout.geometry.side
         scroll.setFrameSize(NSSize(width: 520, height: 600))
         settle()
-        precondition(close(layout.geometry.width, scroll.contentView.bounds.width) && layout.geometry.columns < columnsBefore)
+        precondition(close(layout.geometry.width, scroll.contentView.bounds.width) && layout.geometry.columns == 6
+                     && layout.geometry.side < sideBefore)
         let after = layout.geometry.tileFrame(deep)
         scrollTo(after.minY - 52 - 50)
         guard let moved = collection.item(at: IndexPath(item: deep.item, section: deep.section)) else {
@@ -360,6 +412,7 @@ private func onScreen(_ view: CGRect, _ arithmetic: CGRect, scale: CGFloat) -> B
     static func main() {
         geometry()
         flowingGeometry()
+        levels()
         pictureMask()
         MainActor.assumeIsolated {
             collectionView()

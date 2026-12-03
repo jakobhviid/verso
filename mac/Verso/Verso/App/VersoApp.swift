@@ -286,7 +286,7 @@ struct AppCommands: Commands {
     @FocusedValue(\.cardSize) private var cardSize
     @AppStorage(PhotoFaces.shownKey) private var faceNamesShown = false
     @FocusedValue(\.librarySession) private var session
-    @AppStorage("gridThumbnailSize") private var thumbnailSize = GridMetrics.defaultSize
+    @AppStorage(MacGridZoom.storageKey) private var gridLevel = MacGridZoom.defaultLevel
     @AppStorage(GridMetrics.aspectRatioKey) private var aspectRatio = false
     @AppStorage("showInspector") private var showInspector = false
     @AppStorage(TimelineRail.shownKey) private var showsDateScroller = true
@@ -355,21 +355,25 @@ struct AppCommands: Commands {
             // The grid's size, so not while a photo hides the grid; the photo has its own buttons.
             // With a photo open, the photo zooms, as in Photos; the grid behind it doesn't. Not with a video open.
             // On a card page, the next size that changes how many cards fit in a line, as its − and + (`CardSize`).
+            // On a photo grid one level a press (`MacGridZoom`), none past either end, and none in Years and Months.
             let cards = grid == nil && photoZoom == nil ? cardSize : nil
+            let levels = grid?.viewerID == nil && photoZoom == nil && cards == nil && !overviewShown ? grid?.zoomLevels ?? [] : []
+            let larger = MacGridZoom.step(from: gridLevel, by: -1, in: levels)
+            let smaller = MacGridZoom.step(from: gridLevel, by: 1, in: levels)
             Button(tr("Zoom In", comment: "In a photo grid's toolbar: shows larger photos, fewer of them.")) {
                 if let photoZoom { photoZoom.zoom(.zoomIn) }
                 else if let cards { if let larger = cards.larger { cards.size.wrappedValue = larger } }
-                else { thumbnailSize = GridMetrics.zoomIn(thumbnailSize) }
+                else if larger != nil { MacGridZoom.stepKept(by: -1, in: grid?.zoomLevels ?? []) }
             }
                 .keyboardShortcut("+", modifiers: .command)
-                .disabled(grid?.viewerID != nil && photoZoom == nil || cards != nil && cards?.larger == nil)
+                .disabled(photoZoom == nil && (cards.map { $0.larger == nil } ?? (larger == nil)))
             Button(tr("Zoom Out", comment: "In a photo grid's toolbar: shows smaller photos, more of them.")) {
                 if let photoZoom { photoZoom.zoom(.zoomOut) }
                 else if let cards { if let smaller = cards.smaller { cards.size.wrappedValue = smaller } }
-                else { thumbnailSize = GridMetrics.zoomOut(thumbnailSize) }
+                else if smaller != nil { MacGridZoom.stepKept(by: 1, in: grid?.zoomLevels ?? []) }
             }
                 .keyboardShortcut("-", modifiers: .command)
-                .disabled(grid?.viewerID != nil && photoZoom == nil || cards != nil && cards?.smaller == nil)
+                .disabled(photoZoom == nil && (cards.map { $0.smaller == nil } ?? (smaller == nil)))
             Button(aspectRatio ? tr("Show Square Photos", comment: "A toolbar button and its tooltip: shows the grid's photos as squares, cropped.") : tr("Show Aspect Ratio", comment: "A toolbar button and its tooltip: shows the grid's photos whole, in their own shapes.")) { aspectRatio.toggle() }
             Button(monthHeadings ? tr("Hide Month Headings", comment: "A View menu item that stops starting each month on a row of its own.") : tr("Show Month Headings", comment: "A View menu item that starts each month of a photo grid on a row of its own under its name.")) { monthHeadings.toggle() }
             Button(showsDateScroller ? tr("Hide Date Scroller", comment: "The tooltip of the Date Scroller switch while it is on.") : tr("Show Date Scroller", comment: "The tooltip of the Date Scroller switch while it is off; also a menu item in the View menu.")) { showsDateScroller.toggle() }

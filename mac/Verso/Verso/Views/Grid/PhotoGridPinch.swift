@@ -1,41 +1,44 @@
 // The pinch of the Mac's photo grid, as the iPhone's grid pinches (ios/Verso/Grid/GridPinch.swift) and Photos' does:
 // the grid stays one grid of squares, which scales with the fingers about the photo under them, and each square fades
-// from what it shows at the size shown to what it shows at the next. The two sizes' squares are made the same size and
-// laid on each other at the photo under the fingers (GridZoomTransition, which both apps compile). The next size's
-// tiles are the grid's own, its scroll view magnified to lie where they show; over them, a picture of the size shown,
+// from what it shows at the level shown to what it shows at the next. The two levels' squares are made the same size
+// and laid on each other at the photo under the fingers (GridZoomTransition, which both apps compile). The next level's
+// tiles are the grid's own, its scroll view magnified to lie where they show; over them, a picture of the level shown,
 // a second collection view of the tiles in view (`PhotoGridPicture`), magnified with them and fading, so the months'
-// headers keep their glass on the way. Let go, the grid finishes the way or goes back, from where it is and as fast as
-// the fingers were going, in one motion of about half a second (GridZoomSettle), and one pinch goes on through as many
-// sizes as the fingers go. ⌘+ and ⌘− make the same motion about the middle of the view. Nothing slides and nothing
-// fades in as it loads: the motion is the fingers', or the keys'. ARCHITECTURE.md, "Pinching between sizes".
+// headers keep their glass on the way. The levels go by the fingers' movement, each a step of the same movement, the
+// iPhone's (`GridPinch.levelStep`), and one pinch goes on through as many levels as the fingers cover, three at the
+// most. Let go, the grid
+// finishes the way or goes back, from where it is and as fast as the fingers were going, as Photos for Mac's zoom
+// settles (GridZoomSettle.mac). ⌘+ and ⌘− make the same motion a level at a time, about the photo selected in view or
+// the middle of the view. Nothing slides and nothing fades in as it loads: the motion is the fingers', or the keys'.
+// ARCHITECTURE.md, "Pinching between sizes".
 
 import AppKit
 import QuartzCore
 
-/// What a pinch moves: the grid at the sizes it goes between.
+/// What a pinch moves: the grid at the levels it goes between.
 @MainActor protocol PhotoGridZoomStage: AnyObject {
-    /// The size the grid shows at rest.
-    var shownSize: Double { get }
-    /// The size past `size` in the direction of `step` (1 larger tiles, -1 smaller) that shows another count of photos a
-    /// row; nil past the last.
-    func size(beyond size: Double, step: Int) -> Double?
-    func pitch(forSize size: Double) -> CGFloat
+    /// The level the grid shows at rest.
+    var shownLevel: GridLevel { get }
+    /// The level past `level` in the direction of `step` (1 smaller tiles, -1 larger) that the grid offers; nil past
+    /// the last.
+    func level(beyond level: GridLevel, step: Int) -> GridLevel?
+    func pitch(forLevel level: GridLevel) -> CGFloat
     /// The photo at a point of the content, the nearest where the point is between photos, and how far down it the
     /// point is; none on the page's header.
     func anchor(at point: CGPoint) -> (place: PhotoGridGeometry.Place, fraction: CGFloat)?
-    func frame(of place: PhotoGridGeometry.Place, forSize size: Double) -> CGRect
-    func contentHeight(forSize size: Double) -> CGFloat
+    func frame(of place: PhotoGridGeometry.Place, forLevel level: GridLevel) -> CGRect
+    func contentHeight(forLevel level: GridLevel) -> CGFloat
     /// The content's height at the view's top, the view's height and the bars over it.
     var offset: CGFloat { get }
     var viewHeight: CGFloat { get }
     var topInset: CGFloat { get }
-    /// Sets out toward `size`: the grid at that size, under a picture of the size shown (taken unless kept).
-    func setOut(toward size: Double, _ transition: GridZoomTransition, keepingPicture: Bool)
+    /// Sets out toward `level`: the grid at that level, under a picture of the level shown (taken unless kept).
+    func setOut(toward level: GridLevel, _ transition: GridZoomTransition, keepingPicture: Bool)
     func show(_ transition: GridZoomTransition)
-    /// The grid at the size it was on its way to, at rest.
-    func arrive(at size: Double, _ transition: GridZoomTransition)
-    /// The grid back at the size shown, at rest.
-    func goBack(to size: Double, _ transition: GridZoomTransition)
+    /// The grid at the level it was on its way to, at rest.
+    func arrive(at level: GridLevel, _ transition: GridZoomTransition)
+    /// The grid back at the level shown, at rest.
+    func goBack(to level: GridLevel, _ transition: GridZoomTransition)
     /// The pinch is over, and the grid moves as it is told again.
     func zoomEnded()
 }
@@ -45,14 +48,15 @@ import QuartzCore
     /// The view whose display paces the settling.
     weak var view: NSView?
 
-    /// The size a pinch settled on, until the page shows it.
-    private(set) var settledSize: Double?
-    /// From the fingers' touch to the end of the settling: the grid neither scrolls nor follows its page meanwhile.
+    /// The level a pinch settled on, until the page shows it.
+    private(set) var settledLevel: GridLevel?
+    /// From the fingers' touch, or a key's step, to the end of the settling: the grid neither scrolls nor follows its
+    /// page meanwhile.
     private(set) var isActive = false
     private var transition: GridZoomTransition?
-    /// The size the grid is on its way to.
-    private var target: Double?
-    /// Where the grid rests at the size shown: the content's height at the view's top.
+    /// The level the grid is on its way to.
+    private var target: GridLevel?
+    /// Where the grid rests at the level shown: the content's height at the view's top.
     private var restingOffset: CGFloat?
     private var hasPicture = false
     private var baseScale: CGFloat = 1
@@ -63,24 +67,43 @@ import QuartzCore
     /// Where the fingers are, on the view (not its content).
     private var fingers: CGPoint = .zero
     /// The photo under the fingers as the pinch began, and how far down it they were: the same photo through every
-    /// size one pinch goes through.
-    private var held: (place: PhotoGridGeometry.Place, fraction: CGFloat)?
+    /// level one pinch goes through.
+    private(set) var held: (place: PhotoGridGeometry.Place, fraction: CGFloat)?
     /// Set when the grid was laid out anew under a pinch: the fingers are not followed until they lift.
     private var abandoned = false
     private var settle: GridZoomSettle?
     private var displayLink: CADisplayLink?
+    /// A step of the keys (⌘+, ⌘−, the toolbar's − and +) is under way, rather than a pinch: its level is the page's
+    /// already, kept as it asked.
+    private(set) var byKeys = false
+    /// The levels this pinch has gone, for `mostLevels`.
+    private var levelsGone = 0
 
-    /// The page shows `size`: a size the pinch settled on is no longer ahead of it.
-    func shows(size: Double) {
-        if settledSize == size { settledSize = nil }
+    /// How far the fingers move, in proportion, from one level to the next: the same at every level, however far apart
+    /// the levels' sizes lie (9 to 27 a row is three times the size). As a natural logarithm of their spread, which the
+    /// trackpad's magnify events give as each event's change, multiplied up from the touch: 0.55 is some 73% wider or
+    /// 42% closer, so a natural pinch goes about two levels. The iPhone's (`GridPinch`), as its pinch was tuned.
+    static let levelStep: CGFloat = 0.55
+    /// How far into a level's step the fingers lift for the grid to go on to it rather than back: a third, some 20%
+    /// wider or 17% closer, so one level needs only a light pinch, as Photos' does.
+    static let commitsInto: CGFloat = 0.35
+    /// The most levels one pinch goes, however far the fingers go, counted from its start: past it they give a little
+    /// and no more.
+    static let mostLevels = 3
+    /// How fast the fingers move, in proportion a second, for a flick to go to the next level however little it moved.
+    static let flicksAt: CGFloat = 0.8
+
+    /// The page shows `level`: a level the pinch settled on is no longer ahead of it.
+    func shows(level: GridLevel) {
+        if settledLevel == level { settledLevel = nil }
     }
 
-    /// The grid has to be laid out anew (its width changed): a pinch under way goes back to the size shown at once, and
-    /// the fingers are not followed until they lift.
+    /// The grid has to be laid out anew (its width changed): a pinch under way goes back to the level shown at once,
+    /// and the fingers are not followed until they lift.
     func abandon() {
         guard isActive else { return }
         stopSettling()
-        if let transition, let stage { stage.goBack(to: stage.shownSize, transition) }
+        if let transition, let stage { stage.goBack(to: stage.shownLevel, transition) }
         transition = nil
         target = nil
         held = nil
@@ -89,19 +112,19 @@ import QuartzCore
         release()
     }
 
-    /// Zooms to `size` about a point of the view in the motion a pinch lets go in, as ⌘+ and ⌘− do; false where it
-    /// would show as many photos a row, or a pinch is under way.
+    /// Zooms to `level`, the next one, in the motion a pinch lets go in, as ⌘+ and ⌘− do: holding `anchor` (a photo and
+    /// how far down it) at `point` of the view, or the photo at that point; false while a pinch is under way.
     @discardableResult
-    func zoom(to size: Double, about point: CGPoint) -> Bool {
-        guard !isActive, settledSize == nil, let stage, size != stage.shownSize,
-              abs(stage.pitch(forSize: size) - stage.pitch(forSize: stage.shownSize)) > 0.5 else { return false }
+    func zoom(to level: GridLevel, holding anchor: (place: PhotoGridGeometry.Place, fraction: CGFloat)?, at point: CGPoint) -> Bool {
+        guard !isActive, settledLevel == nil, let stage, level != stage.shownLevel else { return false }
         fingers = point
-        held = nil
+        held = anchor
         isActive = true
+        byKeys = true
         restingOffset = stage.offset
-        target = size
-        setOut(toward: size)
-        startSettling(GridZoomSettle(from: 0, to: 1, velocity: 0, start: CACurrentMediaTime()))
+        target = level
+        setOut(toward: level)
+        startSettling(GridZoomSettle.mac(from: 0, to: 1, velocity: 0, start: CACurrentMediaTime()))
         return true
     }
 
@@ -113,17 +136,20 @@ import QuartzCore
         switch event.phase {
         case .began:
             abandoned = false
+            byKeys = false
             fingers = point
             fingersScale = 1
             samples = []
             if let transition, settle != nil {
-                // Caught while settling: the pinch goes on from where the grid is.
+                // Caught while settling: the pinch goes on from where the grid is, the fingers' spread now standing for
+                // where it is on the way, in steps of theirs.
                 stopSettling()
-                baseScale = 1 / transition.scale
+                baseScale = exp(-transition.progress * Self.levelStep * (transition.ratio > 1 ? 1 : -1))
             } else {
                 target = nil
                 held = nil
                 baseScale = 1
+                levelsGone = 0
                 restingOffset = stage.offset
             }
             isActive = true
@@ -141,7 +167,7 @@ import QuartzCore
                 release()
                 return
             }
-            letGo(velocity: velocity / baseScale, cancelled: event.phase == .cancelled)
+            letGo(scale: fingersScale / baseScale, velocity: velocity / baseScale, cancelled: event.phase == .cancelled)
         default:
             break
         }
@@ -153,13 +179,14 @@ import QuartzCore
         return (last.scale - first.scale) / CGFloat(last.time - first.time)
     }
 
-    /// The grid `scale` of the way the fingers have gone since they set out toward the next size.
+    /// The grid as far on toward the next level as the fingers are, at `scale` of their spread since it set out: a
+    /// step of theirs a level (`levelStep`), going on through as many levels as they cover, up to `mostLevels`.
     private func follow(scale: CGFloat) {
         guard let stage, scale.isFinite, scale > 0 else { return }
-        // Opening the fingers zooms in: fewer, larger photos.
-        let step = scale < 1 ? -1 : 1
-        let shown = stage.shownSize
-        guard abs(scale - 1) > 0.001, let next = stage.size(beyond: shown, step: step) else {
+        // Closing the fingers zooms out: more, smaller photos.
+        let step = scale < 1 ? 1 : -1
+        let shown = stage.shownLevel
+        guard abs(scale - 1) > 0.001, let next = stage.level(beyond: shown, step: step) else {
             if var transition {
                 transition.progress = 0
                 self.transition = transition
@@ -171,76 +198,84 @@ import QuartzCore
             target = next
             setOut(toward: next)
         }
-        guard let ratio = transition?.ratio else { return }
-        let progress = (scale - 1) / (ratio - 1)
-        if progress >= 1, stage.size(beyond: next, step: step) != nil {
-            // On past this size: it is the grid's now, and the grid sets out from it toward the one after.
+        let toward: CGFloat = step == 1 ? -1 : 1
+        let progress = log(scale) * toward / Self.levelStep
+        let reached = exp(Self.levelStep * toward)
+        if progress >= 1, levelsGone + 1 < Self.mostLevels, stage.level(beyond: next, step: step) != nil {
+            levelsGone += 1
+            // On past this level: it is the grid's now, and the grid sets out from it toward the one after.
             arrive()
-            baseScale *= ratio
-            follow(scale: scale / ratio)
+            baseScale *= reached
+            follow(scale: scale / reached)
             return
         }
         transition?.progress = GridZoomSettle.given(progress)
         if let transition { stage.show(transition) }
     }
 
-    /// The grid sets out from the size shown toward `size`, the next size keeping the photo under the fingers under
-    /// them, and a picture of the size shown taken to lie over it, unless one is there already (the fingers turned back
-    /// toward the other size).
-    private func setOut(toward size: Double) {
+    /// The grid sets out from the level shown toward `level`, the next level keeping the photo under the fingers under
+    /// them, and a picture of the level shown taken to lie over it, unless one is there already (the fingers turned
+    /// back toward the other level).
+    private func setOut(toward level: GridLevel) {
         guard let stage else { return }
-        let shown = stage.shownSize
+        let shown = stage.shownLevel
         let from = restingOffset ?? stage.offset
         let point = CGPoint(x: fingers.x, y: fingers.y + from)
         var to = from
         var fromAnchor = fingers
         var toAnchor = fingers
         let lowest = -stage.topInset
-        let highest = max(lowest, stage.contentHeight(forSize: size) - stage.viewHeight)
+        let highest = max(lowest, stage.contentHeight(forLevel: level) - stage.viewHeight)
         if let anchor = held ?? stage.anchor(at: point) {
             held = anchor
-            let here = stage.frame(of: anchor.place, forSize: shown)
-            let there = stage.frame(of: anchor.place, forSize: size)
+            let here = stage.frame(of: anchor.place, forLevel: shown)
+            let there = stage.frame(of: anchor.place, forLevel: level)
+            // Where the content is shorter than the view, its top stays.
             to = min(max(there.minY + anchor.fraction * there.height - fingers.y, lowest), highest)
             fromAnchor = CGPoint(x: here.midX, y: here.midY - from)
             toAnchor = CGPoint(x: there.midX, y: there.midY - to)
         } else {
             to = min(max(from, lowest), highest)
         }
-        let transition = GridZoomTransition(fromLevel: Self.level(shown), toLevel: Self.level(size),
-                                            fromPitch: stage.pitch(forSize: shown), toPitch: stage.pitch(forSize: size),
+        let order = MacGridZoom.all
+        let transition = GridZoomTransition(fromLevel: order.firstIndex(of: shown) ?? 0, toLevel: order.firstIndex(of: level) ?? 0,
+                                            fromPitch: stage.pitch(forLevel: shown), toPitch: stage.pitch(forLevel: level),
                                             fromOffset: from, toOffset: to, fromAnchor: fromAnchor, toAnchor: toAnchor,
                                             progress: 0)
         self.transition = transition
-        stage.setOut(toward: size, transition, keepingPicture: hasPicture)
+        stage.setOut(toward: level, transition, keepingPicture: hasPicture)
         hasPicture = true
     }
 
-    /// A size's zoom level: its place among the grid's sizes.
-    private static func level(_ size: Double) -> Int {
-        GridMetrics.steps.firstIndex { abs($0 - size) < 0.5 } ?? 0
-    }
-
-    /// The grid is at the size it was on its way to.
+    /// The grid is at the level it was on its way to.
     private func arrive() {
         guard let stage, let transition, let target else { return }
+        // A pinch's level is the page's to keep; a key's step is the page's already.
+        if !byKeys { settledLevel = target }
         stage.arrive(at: target, transition)
         hasPicture = false
         restingOffset = transition.toOffset
         self.transition = nil
         self.target = nil
-        settledSize = target
     }
 
     // MARK: Letting go
 
-    private func letGo(velocity scaleVelocity: CGFloat, cancelled: Bool) {
+    /// The fingers lift at `scale` of their spread since the grid set out toward the next level: on to it a third into
+    /// its step or flicked that way, else back, finishing from where it is in one motion.
+    private func letGo(scale: CGFloat, velocity scaleVelocity: CGFloat, cancelled: Bool) {
         guard let transition else {
             release()
             return
         }
-        startSettling(GridZoomSettle.letGo(progress: transition.progress, scaleVelocity: scaleVelocity, ratio: transition.ratio,
-                                           cancelled: cancelled, at: CACurrentMediaTime()))
+        let way: CGFloat = transition.ratio > 1 ? 1 : -1
+        let moved = log(max(scale, 0.01)) * way
+        let flick = scaleVelocity / max(scale, 0.01) * way
+        let finishes = !cancelled && moved > 0
+            && (transition.progress >= Self.commitsInto || flick >= Self.flicksAt)
+        let velocity = min(max(flick / Self.levelStep, -8), 8)
+        startSettling(GridZoomSettle.mac(from: transition.progress, to: finishes ? 1 : 0, velocity: velocity,
+                                         start: CACurrentMediaTime()))
     }
 
     private func startSettling(_ settle: GridZoomSettle) {
@@ -277,9 +312,9 @@ import QuartzCore
         release()
     }
 
-    /// The grid back at the size shown, as its picture shows it, and the picture gone.
+    /// The grid back at the level shown, as its picture shows it, and the picture gone.
     private func goBack() {
-        if let transition, let stage { stage.goBack(to: stage.shownSize, transition) }
+        if let transition, let stage { stage.goBack(to: stage.shownLevel, transition) }
         transition = nil
         target = nil
         hasPicture = false
@@ -294,6 +329,7 @@ import QuartzCore
     /// The grid follows its page again.
     private func release() {
         isActive = false
+        byKeys = false
         restingOffset = nil
         stage?.zoomEnded()
     }
@@ -318,6 +354,8 @@ final class PhotoGridClipView: NSClipView {
     let collectionView = NSCollectionView(frame: NSRect(x: 0, y: 0, width: 100, height: 100))
     let layout = PhotoGridLayout()
     private let backdrop = PhotoGridBackdrop()
+    /// The tiles in view at the dense levels, which are layers rather than items.
+    private let denseTiles = PhotoGridDenseTiles(frame: .zero)
 
     init(source: NSCollectionViewDataSource & NSCollectionViewDelegate) {
         clipView.movesFreely = true
@@ -330,6 +368,8 @@ final class PhotoGridClipView: NSClipView {
         collectionView.register(PhotoGridTileItem.self, forItemWithIdentifier: PhotoGridTileItem.identifier)
         collectionView.register(PhotoGridMonthHeader.self, forSupplementaryViewOfKind: PhotoGridLayout.monthHeaderKind,
                                 withIdentifier: PhotoGridMonthHeader.identifier)
+        collectionView.register(PhotoGridMonthLabel.self, forSupplementaryViewOfKind: PhotoGridLayout.monthLabelKind,
+                                withIdentifier: PhotoGridMonthLabel.identifier)
         collectionView.register(PhotoGridPageHeader.self, forSupplementaryViewOfKind: PhotoGridLayout.pageHeaderKind,
                                 withIdentifier: PhotoGridPageHeader.identifier)
         scrollView.documentView = collectionView
@@ -341,6 +381,14 @@ final class PhotoGridClipView: NSClipView {
         scrollView.maxMagnification = 20
         scrollView.isHidden = true
         collectionView.addSubview(backdrop)
+        collectionView.addSubview(denseTiles)
+    }
+
+    /// The dense levels' tiles of the view taken, or none at the other levels.
+    func showDense(_ content: PhotoGridDenseTiles.Content?) {
+        denseTiles.frame = collectionView.bounds
+        denseTiles.layer?.zPosition = -0.5
+        denseTiles.show(content, in: layout.limit ?? collectionView.bounds)
     }
 
     /// The grid as it shows at rest: these months at this size and width, the view's top at `offset`.
@@ -382,6 +430,7 @@ final class PhotoGridClipView: NSClipView {
     func drop() {
         scrollView.isHidden = true
         scrollView.layer?.mask = nil
+        denseTiles.show(nil, in: .zero)
     }
 }
 

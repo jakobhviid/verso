@@ -3007,15 +3007,28 @@ Drive pane says where to switch it on, and the menu bar icon shows it waiting.
 The Mac's photo grid is AppKit's collection view with a layout of its own (`mac/Verso/Verso/Views/Grid/`:
 `PhotoGridCollection`, `PhotoGridLayout`), as the iPhone's is UIKit's (below), so the two grids work and are kept
 alike (the maintainer's choice). `PhotoGridGeometry` places everything from the months' photo counts alone: the page's
-header (an album's or a person's details, as tall as it draws itself), then the months' rows of square tiles two points
-apart, which is the date scroller's arithmetic in the core ("The date scroller"). A row is laid out by
-`GridTileMetrics`, which both apps compile. The content's height is known, so a scroll to any photo lands on it in a
-library of any size.
+header (an album's or a person's details, as tall as it draws itself), then the months' rows of square tiles, as many a
+row as the zoom level shows ("Pinching between sizes"), which is the date scroller's arithmetic in the core ("The date
+scroller"). A row is laid out by `GridTileMetrics`, which both apps compile. The content's height is known, so a scroll
+to any photo lands on it in a library of any size.
+- **The tiles are 1.5 points apart at 3 to 9 a row and touch at the dense levels,** as Photos for Mac's: 3 pixels on a
+  Retina screen, whole pixels on any (2 on a screen without Retina), so the gaps stay sharp. The rows reach the grid's
+  edges, with no margin. The Aspect Ratio grid has the same levels, each photo fitted in its square. At the dense
+  levels a tile is the photo alone, without its marks (a heart, a stack, a video's length), as the iPhone's light
+  tiles are, its thumbnail decoded at the tile's size rather than the 250 pixels it comes at. The dense levels' tiles
+  are layers of one view (`PhotoGridDenseTiles`), as the iPhone's light tiles are, not the collection view's items:
+  the densest level shows thousands at once in a wide window (151 a row in a window 2385 points wide), and the
+  collection view takes time for every item it holds as each comes and goes, which held the grid for seconds, where a
+  layer comes and goes at once. The other levels' tiles are placed by the layout alone, outside Auto Layout.
 - **Month Headings** (`grid.monthHeadings`, View Options and the View menu; off by default): off, the months run on in
   the same rows with no break, as the iPhone's do and Photos' library does, a photo placed by how many come before it,
   and the days of the photos in view stand at the grid's top left in the glass capsule a month's heading has, as
   Photos for Mac shows the date there, the window's subtitle then saying the count; on, each month has its 50-point
-  header and starts a row of its own. The arrow keys up and down go a row's worth of photos back or on, across months.
+  header and starts a row of its own. At the dense levels the months run on either way, as Photos for Mac's do, and at
+  the dense level (not the densest) a month's label stands at the leading edge of the row where it starts, its short
+  name and year on a light plate as the iPhone's (`PhotoGridMonthLabel`), one left out where it would stand less than
+  110 points below the last, which leaves about one every 110 to 140 points, as Photos thins them. The arrow keys up
+  and down go a row's worth of photos back or on, across months.
 - **Newest at the Bottom or at the Top** (`grid.newestEnd`, the iPhone's setting): the pages that open at their newest
   photos (the Library, Favorites, Videos, the Archive, the Locked Folder, a partner's photos, Assign Location, and
   Recently Deleted) offer it in View Options in place of Order, and read their photos from the server in the order that
@@ -3335,15 +3348,38 @@ square fades from its photo at the level shown to its photo at the next.
 - **The card pages pinch the same way** (`CardGrid`), through the card sizes, the cells showing the next size's cards
   on the way. View Options' Zoom Out and Zoom In make the same motion about the middle of the view.
 - **The Mac's photo grid pinches the same way** (`mac/Verso/Verso/Views/Grid/PhotoGridPinch.swift`; "The photo grid
-  on the Mac"), from the same arithmetic (`GridZoomTransition.swift`, which both apps compile). Its levels are its
-  sizes (`GridMetrics.steps`) that each show another count a row; the size settled on is kept.
+  on the Mac"), from the same arithmetic (`GridZoomTransition.swift`, which both apps compile). Its levels are Photos
+  for Mac's on macOS 27, measured there (`MacGridZoom`, `GridLevel`, which both apps compile):
+  - **3, 5, 7 and 9 a row** at every width, **then two dense levels** whose counts follow the window's width, not the
+    grid's, so hiding the sidebar or showing Info keeps them and changes only the tiles' size. Each is odd: the
+    window's width taken up to the next of 810, 1010, 1210 and on in steps of 200 points, over a tile of 44 points
+    and of 16, the odd count nearest in proportion. That gives Photos' counts: 19 and 51 a row in an 800-point window,
+    23 and 63 at 900 to 1000, 27 and 75 at 1100 to 1200, 33 and 89 at 1300 to 1400, then the dense level's 37 at 1500
+    to 1600, 41 at 1700 to 1800, 45 at 1900 to 2000 and 55 at 2300.
+  - **The densest is offered only where the grid's photos fill 25 of its rows or more,** as Photos offers it; a
+    densest kept shows as the dense level on a grid that does not offer it.
+  - **A fresh install opens at 5.** The level is kept by its name (`grid.level`), so it means the same at every width;
+    a size kept by an install from before (`gridThumbnailSize`, the tiles' least side) is shown as the level nearest
+    the count it showed in a grid 1000 points wide.
+  - **Years and Months are the toolbar's switch alone:** zooming never goes on into them, and in them Zoom In and
+    Zoom Out are off.
   - **Drawn with AppKit's own magnification:** the next size is the grid's own collection view, its scroll view
     magnified (`NSScrollView.magnification`, its clip view moving past the content's edges) to lie where it shows, and
     the picture of the size shown is a second collection view of the tiles in view, magnified and fading. Both are real
     views, so the months' headers keep their glass and the tiles their marks.
-  - **A trackpad pinch** follows the fingers as on the iPhone; ⌘+, ⌘− and the toolbar's − and + make the same motion
-    about the middle of the view. A size that shows as many photos a row is taken at once. The grid neither scrolls nor
-    answers the keys while the motion runs.
+  - **A trackpad pinch** follows the fingers as on the iPhone, about the photo under them, through the levels by the
+    iPhone's steps of their movement (a natural logarithm of their spread, which the magnify events give as each
+    event's change, multiplied up from the touch): a step a level, as many levels as the fingers cover, three at the
+    most, on to the last when lifted a third into its step or flicked that way.
+  - **⌘+, ⌘− and the toolbar's − and +** step one level a press, off at the ends, in the same motion about the photo
+    selected in view (the one last clicked or reached with the keys, else the one nearest the middle), or the middle
+    of the view; the pointer has no part in it. A step back from where a step left the grid holds the same photo at
+    the same point, so steps undo each other exactly. Where the content is shorter than the view, its top stays. A
+    press made while a step plays is played after it, not dropped.
+  - **The motion** scales and cross-fades about that photo, never reflowing, and settles as Photos for Mac's zoom
+    does, as a critically damped spring (`GridZoomSettle.mac`): half the way in 0.15 s, 95% in 0.40 s, at rest in
+    about 0.56 s. The selection's ring is hidden while it moves and back 0.2 s after. The grid neither scrolls nor
+    answers the keys meanwhile.
   - **Not chosen:** the iPhone's way of scaling each tile, as AppKit's layout attributes have no transform; resizing
     each tile every frame, hundreds a frame at the smallest size; and a bitmap of the grid as the picture, which loses
     the headers' glass.

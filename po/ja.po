@@ -263,7 +263,7 @@ msgstr "8文字以上にしてください。"
 #: mac/Verso/Verso/Views/Albums/PhotoPicker.swift:52
 #: mac/Verso/Verso/Views/Explore/ExploreTagPicker.swift:51
 #: mac/Verso/Verso/Views/Explore/ExploreTagsView.swift:33
-#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:270
+#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:265
 #: mac/Verso/Verso/Views/Login/CertificateQuestionSheet.swift:45
 #: mac/Verso/Verso/Views/MacIntegration/CrosslinkIntegration.swift:218
 #: mac/Verso/Verso/Views/MacIntegration/CrosslinkIntegration.swift:393
@@ -423,7 +423,7 @@ msgstr "アルバムを見るすべての人から削除されます。"
 #: mac/Verso/Verso/Views/Account/AccountSecurityView.swift:105
 #: mac/Verso/Verso/Views/Account/NotificationsPanel.swift:142
 #: mac/Verso/Verso/Views/Account/NotificationsPanel.swift:164
-#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:244
+#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:239
 #: mac/Verso/Verso/Views/Grid/AssetGridView.swift:727
 #: mac/Verso/Verso/Views/Grid/AssetGridView.swift:729
 #: mac/Verso/Verso/Views/Sharing/SharedLinkCard.swift:38
@@ -1170,7 +1170,7 @@ msgstr "アルバムがありません"
 #: linux/verso-desktop/src/preferences.rs:361
 #: mac/Verso/Verso/Views/Albums/AlbumsView.swift:129
 #: mac/Verso/Verso/Views/Settings/SettingsView.swift:40
-#: mac/Verso/Verso/Views/Welcome/WelcomePages.swift:242
+#: mac/Verso/Verso/Views/Welcome/WelcomePages.swift:247
 #: ios/Verso/Account/AccountVersoSettingsPage.swift:33
 #: ios/Verso/Albums/AlbumsView.swift:321
 msgid "Smart Albums"
@@ -1341,7 +1341,7 @@ msgstr "スマートアルバム"
 #: linux/verso/src/folders_page.rs:552
 #: linux/verso/src/pages.rs:238
 #: mac/Verso/Verso/Views/Albums/AlbumsView.swift:121
-#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:1017
+#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:1018
 msgid "Open"
 msgstr "開く"
 
@@ -2535,7 +2535,7 @@ msgstr "このフォルダの写真"
 #: mac/Verso/Verso/Views/Search/SearchToolbar.swift:258
 #: mac/Verso/Verso/Views/Settings/VersoDriveSettingsView.swift:39
 #: mac/Verso/Verso/Views/SidebarNavigationRow.swift:35
-#: mac/Verso/Verso/Views/Welcome/WelcomePages.swift:231
+#: mac/Verso/Verso/Views/Welcome/WelcomePages.swift:236
 #: ios/Verso/Account/AccountDrivePage.swift:46
 #: ios/Verso/Account/AccountPreferencesPage.swift:43
 #: ios/Verso/Collections/CollectionsFolders.swift:29
@@ -2581,7 +2581,7 @@ msgstr[0] "{count}個のフォルダ"
 #: mac/Verso/Verso/Views/Explore/MemoryDetailView.swift:34
 #: mac/Verso/Verso/Views/Grid/AssetGridView.swift:833
 #: mac/Verso/Verso/Views/Grid/AssetGridView.swift:847
-#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:987
+#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:988
 #: mac/Verso/Verso/Views/Inspector/AssetInspector.swift:30
 #: mac/Verso/Verso/Views/Sharing/SharedLinkDetailView.swift:34
 #: ios/Messages/PickerGrid.swift:58
@@ -2606,14 +2606,14 @@ msgstr "読み込めませんでした"
 #. A small badge on a photo's thumbnail on the Assign Location page, for a photo that has coordinates but no city. Keep it as short as the abbreviation.
 #. On a grid tile, where its place shows: the photo has a location but no city name. Keep it short.
 #: linux/verso/src/grid.rs:1732
-#: mac/Verso/Verso/Views/Grid/PhotoGridTile.swift:293
+#: mac/Verso/Verso/Views/Grid/PhotoGridTile.swift:313
 msgid "GPS"
 msgstr "GPS"
 
 #. A small badge on a photo's thumbnail on the Assign Location page, for a photo with no coordinates. Keep it short.
 #. On a grid tile, where its place shows (a choice in View Options): the photo has no location. Keep it short.
 #: linux/verso/src/grid.rs:1735
-#: mac/Verso/Verso/Views/Grid/PhotoGridTile.swift:291
+#: mac/Verso/Verso/Views/Grid/PhotoGridTile.swift:311
 msgid "No GPS"
 msgstr "GPSなし"
 
@@ -2888,7 +2888,7 @@ msgstr "アルバム"
 #: mac/Verso/Verso/Views/Account/AccountPreferencesView.swift:18
 #: mac/Verso/Verso/Views/Explore/ExploreView.swift:11
 #: mac/Verso/Verso/Views/SidebarNavigationRow.swift:34
-#: mac/Verso/Verso/Views/Welcome/WelcomePages.swift:237
+#: mac/Verso/Verso/Views/Welcome/WelcomePages.swift:242
 #: ios/Verso/Account/AccountPreferencesPage.swift:37
 #: ios/Verso/Collections/CollectionsLinks.swift:69
 #: ios/Verso/Collections/CollectionsPages.swift:64
@@ -3091,7 +3091,7 @@ msgstr "期限切れのリンクを隠す"
 #: linux/verso/src/links_page.rs:88
 #: linux/verso/src/main.rs:180
 #: linux/verso/src/pages.rs:543
-#: mac/Verso/Verso/App/VersoApp.swift:377
+#: mac/Verso/Verso/App/VersoApp.swift:381
 #: mac/Verso/Verso/Views/Admin/AdminWindow.swift:80
 #: mac/Verso/Verso/Views/Sharing/SharedLinksView.swift:88
 msgid "Refresh"
@@ -3997,7 +3997,7 @@ msgstr "次へ"
 #: linux/verso/src/memories.rs:333
 #: mac/Verso/Verso/Views/Albums/AlbumActionsView.swift:21
 #: mac/Verso/Verso/Views/Explore/ExploreMemoriesView.swift:228
-#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:256
+#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:251
 #: ios/Verso/Grid/GridActions.swift:197
 #: ios/Verso/Memories/MemoryStory.swift:110
 msgid "Remove from Memory"
@@ -4138,7 +4138,7 @@ msgstr "読み込めませんでした"
 #: linux/verso/src/viewer.rs:187
 #: mac/Verso/Verso/Views/Grid/AssetGridView.swift:697
 #: mac/Verso/Verso/Views/Grid/AssetGridView.swift:699
-#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:1209
+#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:1210
 #: ios/Verso/Account/AccountAdministrationPage.swift:351
 #: ios/Verso/Grid/GridActions.swift:544
 #: ios/Verso/Grid/PhotoActionsMenu.swift:151
@@ -4179,8 +4179,8 @@ msgstr "ゴミ箱に入れる"
 #: linux/verso/src/pages.rs:184
 #: linux/verso/src/pages.rs:377
 #: linux/verso/src/viewer.rs:238
-#: mac/Verso/Verso/App/VersoApp.swift:418
-#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:1221
+#: mac/Verso/Verso/App/VersoApp.swift:422
+#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:1222
 msgid "Unarchive"
 msgstr "アーカイブ解除"
 
@@ -4191,7 +4191,7 @@ msgstr "アーカイブ解除"
 #: linux/verso/src/pages.rs:193
 #: linux/verso/src/pages.rs:285
 #: mac/Verso/Verso/Views/Albums/AlbumActionsView.swift:25
-#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:256
+#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:251
 #: ios/Verso/Grid/GridActions.swift:189
 msgid "Remove from Album"
 msgstr "アルバムから取り除く"
@@ -4203,7 +4203,7 @@ msgstr "アルバムから取り除く"
 #: linux/verso/src/pages.rs:203
 #: linux/verso/src/pages.rs:291
 #: mac/Verso/Verso/Views/Albums/AlbumActionsView.swift:17
-#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:256
+#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:251
 #: ios/Verso/Grid/GridActions.swift:193
 msgid "Remove from Link"
 msgstr "リンクから取り除く"
@@ -7137,14 +7137,14 @@ msgstr "アルバムとして保存され、自動で写真が入る検索です
 #. The subtitle of the Folders switch on the welcome dialog's page "More in Your Library": a page of the library by the server's folders. It is an Immich account setting.
 #. The line under Folders in Welcome to Verso.
 #: linux/verso/src/welcome.rs:499
-#: mac/Verso/Verso/Views/Welcome/WelcomePages.swift:232
+#: mac/Verso/Verso/Views/Welcome/WelcomePages.swift:237
 msgid "Your photos by the folders your server keeps them in. Changed in Immich too, for all its apps."
 msgstr "サーバが写真を保存しているフォルダごとに表示します。Immichでも変更され、Immichのすべてのアプリに適用されます。"
 
 #. The subtitle of the Tags switch on the welcome dialog's page "More in Your Library". It is an Immich account setting.
 #. The line under Tags in Welcome to Verso.
 #: linux/verso/src/welcome.rs:509
-#: mac/Verso/Verso/Views/Welcome/WelcomePages.swift:238
+#: mac/Verso/Verso/Views/Welcome/WelcomePages.swift:243
 msgid "Your tags as a page of their own, and a tag on each photo that has one. Changed in Immich too, for all its apps."
 msgstr "タグ専用のページと、タグ付きの写真ごとのタグを表示します。Immichでも変更され、Immichのすべてのアプリに適用されます。"
 
@@ -7163,7 +7163,7 @@ msgstr "表示したいものをオンにしてください。どれも「設定
 #. A line on the welcome dialog's Verso Drive page, once the drive is switched on.
 #. On the Verso Drive page of Welcome to Verso, once Verso Drive is switched on.
 #: linux/verso/src/welcome.rs:571
-#: mac/Verso/Verso/Views/Welcome/WelcomePages.swift:304
+#: mac/Verso/Verso/Views/Welcome/WelcomePages.swift:309
 msgid "Verso Drive is on"
 msgstr "Verso Driveはオンです"
 
@@ -7171,7 +7171,7 @@ msgstr "Verso Driveはオンです"
 #. The button on the Verso Drive page of Welcome to Verso that switches Verso Drive on.
 #: linux/verso/src/welcome.rs:573
 #: mac/Verso/Verso/App/VersoMenuBar.swift:59
-#: mac/Verso/Verso/Views/Welcome/WelcomePages.swift:324
+#: mac/Verso/Verso/Views/Welcome/WelcomePages.swift:329
 msgid "Turn On Verso Drive"
 msgstr "Verso Driveをオンにする"
 
@@ -7753,7 +7753,7 @@ msgstr "アルバムのデフォルトの順序"
 #. A group's title on the Immich Features page, over the settings for downloading photos.
 #: linux/verso-desktop/src/account_preferences.rs:109
 #: mac/Verso/Verso/Views/Account/AccountPreferencesView.swift:47
-#: mac/Verso/Verso/Views/Welcome/WelcomePages.swift:414
+#: mac/Verso/Verso/Views/Welcome/WelcomePages.swift:419
 #: ios/Verso/Account/AccountPreferencesPage.swift:172
 msgid "Downloads"
 msgstr "ダウンロード"
@@ -8625,8 +8625,8 @@ msgstr[0] "{count}日前"
 #: mac/Verso/Verso/Views/Albums/AlbumCard.swift:60
 #: mac/Verso/Verso/Views/Albums/AlbumChooser.swift:91
 #: mac/Verso/Verso/Views/Albums/AlbumDetailView.swift:220
-#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:301
-#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:302
+#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:296
+#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:297
 #: mac/Verso/Verso/Views/Sharing/SharedLinkCard.swift:96
 #: ios/TV/TVGrid.swift:181
 #: ios/Verso/Albums/AlbumCard.swift:111
@@ -10310,7 +10310,7 @@ msgstr "アカウントのエラー"
 #: mac/Verso/Verso/Views/Explore/ExploreTagPicker.swift:58
 #: mac/Verso/Verso/Views/Explore/ExploreTagsView.swift:60
 #: mac/Verso/Verso/Views/Explore/MemoryDetailView.swift:50
-#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:275
+#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:270
 #: mac/Verso/Verso/Views/Metadata/MetadataControls.swift:118
 #: mac/Verso/Verso/Views/People/PersonDetailView.swift:65
 #: mac/Verso/Verso/Views/People/PhotoFaces.swift:186
@@ -10387,7 +10387,7 @@ msgstr "すべての選択を解除"
 #. The name of the toolbar button with a plus that makes the cards on a page of albums, people or places larger.
 #. A button at the top of a card page's View Options menu that makes the cards larger.
 #. A menu item in a photo page's View Options that shows larger photos, fewer of them a row.
-#: mac/Verso/Verso/App/VersoApp.swift:359
+#: mac/Verso/Verso/App/VersoApp.swift:363
 #: mac/Verso/Verso/Views/Albums/CardSize.swift:50
 #: mac/Verso/Verso/Views/Grid/AssetGridView.swift:586
 #: ios/Verso/Cards/CardSize.swift:115
@@ -10399,7 +10399,7 @@ msgstr "拡大"
 #. The name of the toolbar button with a minus that makes the cards on a page of albums, people or places smaller.
 #. A button at the top of a card page's View Options menu that makes the cards smaller.
 #. A menu item in a photo page's View Options that shows smaller photos, more of them a row.
-#: mac/Verso/Verso/App/VersoApp.swift:366
+#: mac/Verso/Verso/App/VersoApp.swift:370
 #: mac/Verso/Verso/Views/Albums/CardSize.swift:52
 #: mac/Verso/Verso/Views/Grid/AssetGridView.swift:582
 #: ios/Verso/Cards/CardSize.swift:111
@@ -10408,83 +10408,83 @@ msgid "Zoom Out"
 msgstr "縮小"
 
 #. A toolbar button and its tooltip: shows the grid's photos as squares, cropped.
-#: mac/Verso/Verso/App/VersoApp.swift:373
-#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:552
-#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:554
+#: mac/Verso/Verso/App/VersoApp.swift:377
+#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:547
+#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:549
 msgid "Show Square Photos"
 msgstr "正方形の写真を表示"
 
 #. A toolbar button and its tooltip: shows the grid's photos whole, in their own shapes.
-#: mac/Verso/Verso/App/VersoApp.swift:373
-#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:552
-#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:554
+#: mac/Verso/Verso/App/VersoApp.swift:377
+#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:547
+#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:549
 msgid "Show Aspect Ratio"
 msgstr "縦横比を表示"
 
 #. A View menu item that stops starting each month on a row of its own.
-#: mac/Verso/Verso/App/VersoApp.swift:374
+#: mac/Verso/Verso/App/VersoApp.swift:378
 msgid "Hide Month Headings"
 msgstr "月の見出しを隠す"
 
 #. A View menu item that starts each month of a photo grid on a row of its own under its name.
-#: mac/Verso/Verso/App/VersoApp.swift:374
+#: mac/Verso/Verso/App/VersoApp.swift:378
 msgid "Show Month Headings"
 msgstr "月の見出しを表示"
 
 #. The tooltip of the Date Scroller switch while it is on.
-#: mac/Verso/Verso/App/VersoApp.swift:375
+#: mac/Verso/Verso/App/VersoApp.swift:379
 #: mac/Verso/Verso/Views/Grid/AssetGridView.swift:666
 msgid "Hide Date Scroller"
 msgstr "日付スクロールバーを隠す"
 
 #. The tooltip of the Date Scroller switch while it is off; also a menu item in the View menu.
-#: mac/Verso/Verso/App/VersoApp.swift:375
+#: mac/Verso/Verso/App/VersoApp.swift:379
 #: mac/Verso/Verso/Views/Grid/AssetGridView.swift:666
 msgid "Show Date Scroller"
 msgstr "日付スクロールバーを表示"
 
 #. A View menu item that hides the names on the faces in the viewer.
 #. The tooltip of the toolbar button that hides the boxes and names on the faces in an open photo.
-#: mac/Verso/Verso/App/VersoApp.swift:388
+#: mac/Verso/Verso/App/VersoApp.swift:392
 #: mac/Verso/Verso/Views/People/PhotoFaces.swift:83
 msgid "Hide Face Names"
 msgstr "顔の名前を隠す"
 
 #. A View menu item that shows names on the faces in the viewer, as Photos has it.
 #. The tooltip of the toolbar button that shows a box and a name on each face Immich found in an open photo.
-#: mac/Verso/Verso/App/VersoApp.swift:388
+#: mac/Verso/Verso/App/VersoApp.swift:392
 #: mac/Verso/Verso/Views/People/PhotoFaces.swift:84
 msgid "Show Face Names"
 msgstr "顔の名前を表示"
 
 #. A View menu item that hides the panel of the photo's details.
 #. A key command in the photo viewer that hides the photo's details.
-#: mac/Verso/Verso/App/VersoApp.swift:390
+#: mac/Verso/Verso/App/VersoApp.swift:394
 #: ios/Verso/Viewer/ViewerKeys.swift:75
 msgid "Hide Info"
 msgstr "情報を隠す"
 
 #. A View menu item that shows the panel of the photo's details.
 #. A key command in the photo viewer that shows the photo's details.
-#: mac/Verso/Verso/App/VersoApp.swift:390
+#: mac/Verso/Verso/App/VersoApp.swift:394
 #: ios/Verso/Viewer/ViewerKeys.swift:76
 msgid "Show Info"
 msgstr "情報を表示"
 
 #. The name of a menu in the menu bar with what can be done to the selected photos, as Photos has an Image menu.
-#: mac/Verso/Verso/App/VersoApp.swift:395
+#: mac/Verso/Verso/App/VersoApp.swift:399
 msgid "Image"
 msgstr "イメージ"
 
 #. A menu item that moves photos out of Immich's Locked Folder, back into the library.
-#: mac/Verso/Verso/App/VersoApp.swift:406
-#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:1203
+#: mac/Verso/Verso/App/VersoApp.swift:410
+#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:1204
 msgid "Remove from Locked Folder"
 msgstr "ロックされたフォルダから取り除く"
 
 #. A menu item that moves the photo into Immich's Locked Folder, which only a PIN code opens.
 #. A menu item, and the button that confirms it, that moves the photo into Immich's Locked Folder.
-#: mac/Verso/Verso/App/VersoApp.swift:411
+#: mac/Verso/Verso/App/VersoApp.swift:415
 #: mac/Verso/Verso/Views/Explore/ExploreTagsView.swift:90
 #: mac/Verso/Verso/Views/Viewer/AssetViewer.swift:97
 #: ios/TV/TVPhotoActions.swift:123
@@ -10493,13 +10493,13 @@ msgid "Move to Locked Folder"
 msgstr "ロックされたフォルダに移動"
 
 #. An Image menu item that marks the selected photos as favorites, or unmarks them. Keep (.), the key that does it.
-#: mac/Verso/Verso/App/VersoApp.swift:415
+#: mac/Verso/Verso/App/VersoApp.swift:419
 msgid "Favorite (.)"
 msgstr "お気に入り（.）"
 
 #. A menu item that moves the selected photos into Immich's Archive, hidden from the library.
-#: mac/Verso/Verso/App/VersoApp.swift:422
-#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:1223
+#: mac/Verso/Verso/App/VersoApp.swift:426
+#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:1224
 msgid "Archive Selected Photos"
 msgstr "選択した写真をアーカイブ"
 
@@ -11700,7 +11700,7 @@ msgstr "選択していない項目を完全に削除しますか？"
 #. A button or menu item that deletes the chosen photos for good, with no trash to restore them from; it may ask first.
 #. A button, menu item or key command that deletes the photo for good, without Recently Deleted; it asks first.
 #: mac/Verso/Verso/Views/Assets/AssetsDuplicatesView.swift:73
-#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:244
+#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:239
 #: ios/Verso/Collections/CollectionsPages.swift:145
 #: ios/Verso/Grid/AssetGridPage.swift:129
 #: ios/Verso/Grid/GridActions.swift:120
@@ -12251,21 +12251,21 @@ msgstr "保持されていないメモリーは30日後にImmichによって削�
 
 #. Under the question before deleting photos for good.
 #. The message of the question before photos are deleted for good.
-#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:250
+#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:245
 #: ios/Verso/Grid/GridActions.swift:688
 msgid "This can't be undone."
 msgstr "この操作は取り消せません。"
 
 #. Under the question before deleting photos. Recently Deleted is the name of a page, Immich's Trash.
 #. The message of the question before photos are deleted: they go to Recently Deleted, where they can be restored for a while.
-#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:251
+#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:246
 #: ios/Verso/Grid/GridActions.swift:689
 msgid "Items are moved to Recently Deleted."
 msgstr "項目は「最近削除した項目」に移動します。"
 
 #. Under the question before taking photos out of an album, a link or a memory.
 #. The message of the question that takes photos out of an album, a link or a memory: they are not deleted.
-#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:272
+#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:267
 #: ios/Verso/Grid/AssetGridPage.swift:143
 msgid "The photos remain in your library."
 msgstr "写真はライブラリに残ります。"
@@ -12273,7 +12273,7 @@ msgstr "写真はライブラリに残ります。"
 #. The title of a message when an action failed and its reason shows under it.
 #. The title of an alert when an action on photos failed; the reason is under it.
 #. The title of the alert shown when an action on the photo shown failed; the reason is under it.
-#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:274
+#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:269
 #: mac/Verso/Verso/Views/Viewer/ViewerControls.swift:146
 #: ios/Verso/Grid/AssetGridPage.swift:146
 #: ios/Verso/Viewer/PhotoViewer.swift:98
@@ -12281,42 +12281,42 @@ msgid "Something Went Wrong"
 msgstr "問題が起きました"
 
 #. At the top of the Assign Location page while it looks through the library.
-#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:298
+#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:293
 #: mac/Verso/Verso/Views/Grid/AssetGridView.swift:838
 msgid "Looking for items without a location…"
 msgstr "位置情報のない項目を検索中…"
 
 #. At the top of a photo grid while photos are selected. {selected} is how many are selected, {count} how many there are.
-#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:299
+#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:294
 msgid "{selected} of {count} selected"
 msgstr "{count}項目中{selected}項目を選択中"
 
 #. The question before deleting photos for good, from Recently Deleted or the Locked Folder.
-#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:313
+#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:308
 msgid "Permanently delete {count} item?"
 msgid_plural "Permanently delete {count} items?"
 msgstr[0] "{count}項目を完全に削除しますか？"
 
 #. The question before deleting photos, which go to Recently Deleted.
-#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:314
+#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:309
 msgid "Delete {count} item?"
 msgid_plural "Delete {count} items?"
 msgstr[0] "{count}項目を削除しますか？"
 
 #. The question before taking photos out of a shared link.
-#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:533
+#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:528
 msgid "Remove {count} item from the link?"
 msgid_plural "Remove {count} items from the link?"
 msgstr[0] "{count}項目をリンクから取り除きますか？"
 
 #. The question before taking photos out of one of Immich's memories.
-#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:535
+#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:530
 msgid "Remove {count} item from the memory?"
 msgid_plural "Remove {count} items from the memory?"
 msgstr[0] "{count}項目をメモリーから取り除きますか？"
 
 #. The question before taking photos out of an album.
-#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:536
+#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:531
 msgid "Remove {count} item from the album?"
 msgid_plural "Remove {count} items from the album?"
 msgstr[0] "{count}項目をアルバムから取り除きますか？"
@@ -12349,8 +12349,8 @@ msgstr "情報を表示（⌘I）"
 #. A button or menu item that marks the chosen photos as favorites.
 #: mac/Verso/Verso/Views/Grid/AssetGridView.swift:705
 #: mac/Verso/Verso/Views/Grid/AssetGridView.swift:708
-#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:1198
-#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:1213
+#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:1199
+#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:1214
 #: ios/TV/TVPhotoActions.swift:114
 #: ios/Verso/Backup/PhoneViewer.swift:97
 #: ios/Verso/Grid/GridActions.swift:574
@@ -12368,8 +12368,8 @@ msgstr "お気に入り"
 #. A button, menu item or key command that takes the photo shown out of Favorites.
 #. A button or menu item that takes the chosen photos out of the favorites.
 #: mac/Verso/Verso/Views/Grid/AssetGridView.swift:708
-#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:1198
-#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:1213
+#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:1199
+#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:1214
 #: ios/TV/TVPhotoActions.swift:113
 #: ios/Verso/Backup/PhoneViewer.swift:96
 #: ios/Verso/Grid/GridActions.swift:573
@@ -12417,7 +12417,7 @@ msgstr "一部の月を確認できませんでした"
 
 #. On the Assign Location page when some months could not be read from the server.
 #: mac/Verso/Verso/Views/Grid/AssetGridView.swift:845
-#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:983
+#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:984
 msgid "{count} month couldn't be loaded, so items without a location may be missing."
 msgid_plural "{count} months couldn't be loaded, so items without a location may be missing."
 msgstr[0] "{count}か月分を読み込めなかったため、位置情報のない項目が表示されていない可能性があります。"
@@ -12482,14 +12482,14 @@ msgid "No Photos to Explore"
 msgstr "探索する写真はありません"
 
 #. A menu item that deletes photos for good, after asking.
-#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:1204
-#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:1210
+#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:1205
+#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:1211
 msgid "Delete Permanently…"
 msgstr "完全に削除…"
 
 #. A menu item that deletes the chosen photos, after asking.
 #. A menu item that deletes the API key it is on, after asking.
-#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:1225
+#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:1226
 #: ios/Verso/Account/AccountSecurityPage.swift:139
 msgid "Delete…"
 msgstr "削除…"
@@ -13811,48 +13811,48 @@ msgid "Video Options"
 msgstr "ビデオのオプション"
 
 #. The line under Smart Albums in Welcome to Verso.
-#: mac/Verso/Verso/Views/Welcome/WelcomePages.swift:243
+#: mac/Verso/Verso/Views/Welcome/WelcomePages.swift:248
 msgid "Searches kept as albums, which fill themselves. They are kept in your iCloud, so Immich's own apps don't show them."
 msgstr "アルバムとして保存され、自動で写真が入る検索です。iCloudに保存されるため、Immich自体のアプリには表示されません。"
 
 #. In Welcome to Verso, when a switch could not change the account's setting in Immich. {error} is the reason, often the server's own words.
-#: mac/Verso/Verso/Views/Welcome/WelcomePages.swift:249
+#: mac/Verso/Verso/Views/Welcome/WelcomePages.swift:254
 msgid "Couldn't change it in Immich: {error}"
 msgstr "Immichで変更できませんでした: {error}"
 
 #. On the Verso Drive page of Welcome to Verso on the iPhone and the iPad, once it is on. {name} is the drive's name in the Files app. Use the names your language's iOS gives the Files app and Browse.
-#: mac/Verso/Verso/Views/Welcome/WelcomePages.swift:308
+#: mac/Verso/Verso/Views/Welcome/WelcomePages.swift:313
 msgid "In the Files app, open Browse, choose {name} and turn it on."
 msgstr "「ファイル」Appで「ブラウズ」を開き、{name}を選んでオンにしてください。"
 
 #. On the Verso Drive page of Welcome to Verso on the Mac, once it is on. Enable is the button Finder shows; use your language's macOS name for it.
-#: mac/Verso/Verso/Views/Welcome/WelcomePages.swift:310
+#: mac/Verso/Verso/Views/Welcome/WelcomePages.swift:315
 msgid "The first time, click Enable at the top of its Finder window."
 msgstr "初回は、Finderウインドウの上部にある「有効にする」をクリックしてください。"
 
 #. The accessibility label of the drawing on the Verso Drive page of Welcome to Verso. {name} is the drive's name.
-#: mac/Verso/Verso/Views/Welcome/WelcomePages.swift:391
+#: mac/Verso/Verso/Views/Welcome/WelcomePages.swift:396
 msgid "{name} in the file manager, with your photos as files"
 msgstr "ファイルマネージャの{name}（写真がファイルとして表示されます）"
 
 #. The heading of Finder's sidebar section of favorite places in the drawing of a Finder window on the Verso Drive page of Welcome to Verso. Use the name your language's macOS gives it.
-#: mac/Verso/Verso/Views/Welcome/WelcomePages.swift:411
+#: mac/Verso/Verso/Views/Welcome/WelcomePages.swift:416
 msgctxt "finder"
 msgid "Favorites"
 msgstr "よく使う項目"
 
 #. The Desktop folder in the drawing of a Finder window on the Verso Drive page of Welcome to Verso. Use the name your language's macOS gives it.
-#: mac/Verso/Verso/Views/Welcome/WelcomePages.swift:412
+#: mac/Verso/Verso/Views/Welcome/WelcomePages.swift:417
 msgid "Desktop"
 msgstr "デスクトップ"
 
 #. The Documents folder in the drawing of a Finder window on the Verso Drive page of Welcome to Verso. Use the name your language's macOS gives it.
-#: mac/Verso/Verso/Views/Welcome/WelcomePages.swift:413
+#: mac/Verso/Verso/Views/Welcome/WelcomePages.swift:418
 msgid "Documents"
 msgstr "書類"
 
 #. The heading of Finder's sidebar section of drives and locations in the drawing of a Finder window on the Verso Drive page of Welcome to Verso. Use the name your language's macOS gives it.
-#: mac/Verso/Verso/Views/Welcome/WelcomePages.swift:415
+#: mac/Verso/Verso/Views/Welcome/WelcomePages.swift:420
 msgid "Locations"
 msgstr "場所"
 

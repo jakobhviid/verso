@@ -908,7 +908,10 @@ first.
   starts a row of its own under its heading. Its toolbar: smaller and bigger thumbnails at its start; Info, Square
   Photos, the Date Scroller (on a grid of months), Select, View Options, the page's own buttons and More (Select All,
   Refresh, the page's own items) at its end. The size, the squares, the headings and the date scroller are one setting
-  for every grid. The page's subtitle (the Library's line after the thumbnails' sizes, where its header has Years, Months
+  for every grid. On the Mac the size is a zoom level, as Photos for Mac's: 3, 5, 7 or 9 a row, or two dense levels
+  whose counts follow the window's width, kept by its name (`grid.level`: `3`, `5`, `7`, `9`, `dense`, `densest`;
+  5 for a fresh install), which ⌘+, ⌘−, the toolbar's − and + and a pinch step through (ARCHITECTURE.md, "Pinching
+  between sizes"). The page's subtitle (the Library's line after the thumbnails' sizes, where its header has Years, Months
   and All Photos) says how many items it has; while the months run on without headings and the grid is away from the
   end it opens at, the days of the photos in view instead ("15–19 November 2026", "30 October – 2 November 2026").
 - **The newest end:** the pages that open at their newest photos (the Library, Favorites, Videos, the Archive, Recently

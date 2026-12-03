@@ -748,11 +748,17 @@ final class AssetGridModel {
 
     /// The item the arrow keys move from: the last one clicked or reached, as in Photos and Finder.
     @ObservationIgnored private var cursorID: String?
+    /// The selected item the arrow keys move from, for the Mac's zoom keys to hold still.
+    var selectionCursor: String? { cursorID.flatMap { selection.contains($0) ? $0 : nil } }
     @ObservationIgnored private var keyboardMoveGeneration = UUID()
     /// How many items a row of the grid holds, set by the grid from its width.
     @ObservationIgnored var columns = 1
-    /// Whether the grid runs its months on in the same rows (Month Headings off), set by the grid, for up and down.
+    /// Whether the grid runs its months on in the same rows (Month Headings off, or the Mac's dense levels), set by the
+    /// grid, for up and down.
     @ObservationIgnored var monthsRunOn = false
+    /// The zoom levels the Mac's grid offers at its window's width and for its photos, the largest tiles first, for
+    /// Zoom In and Zoom Out to step through and stop at the ends (`MacGridZoom`).
+    var zoomLevels: [GridLevel] = []
     /// The item the arrow keys reached, for the grid to scroll to.
     var keyboardScrollTarget: String?
     /// Whether a page header above the photos (an album's, a person's) is in view: while it is, it names the page

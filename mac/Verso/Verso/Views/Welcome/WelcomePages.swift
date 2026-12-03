@@ -80,7 +80,12 @@ struct WelcomeLookPicture: View {
     let pipeline: ImagePipeline
 
     private static let columns = 4
+    #if os(macOS)
+    /// The Mac's grid's gap (`MacGridZoom.spacing`): 1.5 points, 3 pixels on a Retina screen.
+    private static let spacing: CGFloat = 1.5
+    #else
     private static let spacing: CGFloat = 2
+    #endif
     private static let utc = TimeZone(identifier: "UTC")!
 
     private enum Row: Identifiable {

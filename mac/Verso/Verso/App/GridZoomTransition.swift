@@ -139,8 +139,11 @@ final class GridPictureMask: CAGradientLayer {
 /// Settling once the fingers let go: from where the grid is to the next level (1) or back (0), as fast as the fingers
 /// were going, a critically damped spring done in about half a second, as Photos' grid settles.
 struct GridZoomSettle {
-    /// How quickly it settles.
+    /// How quickly it settles: the spring's natural frequency, a second.
     static let stiffness: CGFloat = 14
+    /// How quickly the Mac's settles, as Photos for Mac's zoom on macOS 27: half the way in 0.15 s, 95% in 0.40 s, at
+    /// rest in about 0.56 s.
+    static let macStiffness: CGFloat = 11.5
     /// How far beyond the last level the squares give way, as a fraction of a level.
     static let giveBeyond: CGFloat = 0.08
 
@@ -149,6 +152,25 @@ struct GridZoomSettle {
     /// In levels a second.
     let velocity: CGFloat
     let start: TimeInterval
+    var stiffness = GridZoomSettle.stiffness
+    /// How near its end, as a fraction of a level, the motion is over: a sliver on the iPhone, within 1% on the Mac,
+    /// where Photos' zoom stops about there.
+    var doneWithin: CGFloat = 0.002
+
+    init(from: CGFloat, to: CGFloat, velocity: CGFloat, start: TimeInterval) {
+        self.from = from
+        self.to = to
+        self.velocity = velocity
+        self.start = start
+    }
+
+    /// The Mac's settling, as Photos for Mac's zoom settles.
+    static func mac(from: CGFloat, to: CGFloat, velocity: CGFloat, start: TimeInterval) -> GridZoomSettle {
+        var settle = GridZoomSettle(from: from, to: to, velocity: velocity, start: start)
+        settle.stiffness = macStiffness
+        settle.doneWithin = 0.01
+        return settle
+    }
 
     /// Where the fingers let go and how fast they were going (scale a second): whether the grid goes on to the next
     /// level, as a flick goes on, once past half of the way; and the settling from there.
@@ -168,8 +190,8 @@ struct GridZoomSettle {
     func progress(at time: TimeInterval) -> (progress: CGFloat, done: Bool) {
         let elapsed = CGFloat(time - start)
         let away = from - to
-        let remaining = (away + (velocity + Self.stiffness * away) * elapsed) * exp(-Self.stiffness * elapsed)
-        if elapsed > 0.8 || (elapsed > 0.05 && abs(remaining) < 0.002) { return (to, true) }
+        let remaining = (away + (velocity + stiffness * away) * elapsed) * exp(-stiffness * elapsed)
+        if elapsed > 0.8 || (elapsed > 0.05 && abs(remaining) < doneWithin) { return (to, true) }
         return (min(max(to + remaining, 0), max(1, from)), false)
     }
 }

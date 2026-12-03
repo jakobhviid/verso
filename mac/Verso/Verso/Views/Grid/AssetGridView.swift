@@ -2,13 +2,8 @@ import SwiftUI
 import VersoCore
 
 enum GridMetrics {
-    static let defaultSize = 150.0
     /// Square photos (false) or the Aspect Ratio grid (true), as Photos' toggle.
     static let aspectRatioKey = "gridAspectRatio"
-    static let steps: [Double] = [56, 72, 96, 120, 150, 190, 240, 320, 420]
-
-    static func zoomIn(_ size: Double) -> Double { steps.first { $0 > size + 1 } ?? steps.last! }
-    static func zoomOut(_ size: Double) -> Double { steps.last { $0 < size - 1 } ?? steps.first! }
 }
 
 /// Resolves the grid model for a source and hosts the grid, the viewer, toolbar and inspector.
@@ -56,7 +51,7 @@ struct AssetGridHost<Header: View>: View {
     @AppStorage("showInspector") private var showInspector = false
     /// Follows `showInspector`, which menu commands also change, so the panel slides in and out as Photos' Info does.
     @State private var inspectorShown = UserDefaults.standard.bool(forKey: "showInspector")
-    @AppStorage("gridThumbnailSize") private var thumbnailSize = GridMetrics.defaultSize
+    @AppStorage(MacGridZoom.storageKey) private var gridLevel = MacGridZoom.defaultLevel
     @AppStorage(GridMetrics.aspectRatioKey) private var aspectRatio = false
     @AppStorage(TimelineRail.shownKey) private var showsDateScroller = true
     @AppStorage(GridMonthHeadings.storageKey) private var monthHeadings = false
@@ -578,12 +573,17 @@ struct AssetGridHost<Header: View>: View {
         photoZoom = PhotoZoomRequest(zoom: zoom, generation: (photoZoom?.generation ?? 0) + 1)
     }
 
+    /// One level a press (`MacGridZoom`), through the levels the grid offers, none past either end.
+    private func zoomStep(_ step: Int) -> GridLevel? {
+        MacGridZoom.step(from: gridLevel, by: step, in: model.zoomLevels)
+    }
+
     private var zoomOutButton: some View {
-        Button { thumbnailSize = GridMetrics.zoomOut(thumbnailSize) } label: { Label(tr("Zoom Out", comment: "In a photo grid's toolbar: shows smaller photos, more of them."), systemImage: "minus") }
+        Button { MacGridZoom.stepKept(by: 1, in: model.zoomLevels) } label: { Label(tr("Zoom Out", comment: "In a photo grid's toolbar: shows smaller photos, more of them."), systemImage: "minus") }
     }
 
     private var zoomInButton: some View {
-        Button { thumbnailSize = GridMetrics.zoomIn(thumbnailSize) } label: { Label(tr("Zoom In", comment: "In a photo grid's toolbar: shows larger photos, fewer of them."), systemImage: "plus") }
+        Button { MacGridZoom.stepKept(by: -1, in: model.zoomLevels) } label: { Label(tr("Zoom In", comment: "In a photo grid's toolbar: shows larger photos, fewer of them."), systemImage: "plus") }
     }
 
     /// Grouped as Photos groups its toolbar: the grid's size, then its shape and what it shows, then what to do with
@@ -638,14 +638,14 @@ struct AssetGridHost<Header: View>: View {
             // (DESIGN.md, "The toolbar's places"); the page's mode in the middle.
             if model.source == .library {
                 // The Library's zoom sits left of Years, Months and All Photos, as Photos has it.
-                ToolbarItem(id: "libraryZoomOut", placement: .principal) { zoomOutButton.disabled(!grid) }
-                ToolbarItem(id: "libraryZoomIn", placement: .principal) { zoomInButton.disabled(!grid) }
+                ToolbarItem(id: "libraryZoomOut", placement: .principal) { zoomOutButton.disabled(!grid || zoomStep(1) == nil) }
+                ToolbarItem(id: "libraryZoomIn", placement: .principal) { zoomInButton.disabled(!grid || zoomStep(-1) == nil) }
                 ToolbarItem(id: "libraryMode", placement: .principal) {
                     ToolbarModePicker(selection: $libraryMode.animation(.smooth(duration: 0.35)), options: LibraryMode.allCases) { $0.title }
                 }
             } else {
-                ToolbarItem(id: "zoomOut") { zoomOutButton.disabled(!grid) }
-                ToolbarItem(id: "zoomIn") { zoomInButton.disabled(!grid) }
+                ToolbarItem(id: "zoomOut") { zoomOutButton.disabled(!grid || zoomStep(1) == nil) }
+                ToolbarItem(id: "zoomIn") { zoomInButton.disabled(!grid || zoomStep(-1) == nil) }
             }
             if #available(macOS 26, *) { ToolbarSpacer(.fixed) }
             if let pageControls {
@@ -775,7 +775,7 @@ struct AssetGridView: View {
     /// Where the squares are, for an open photo to fly out of and back into.
     var cellFrames: ViewerCellFrames?
 
-    @AppStorage("gridThumbnailSize") private var thumbnailSize = GridMetrics.defaultSize
+    @AppStorage(MacGridZoom.storageKey) private var gridLevel = MacGridZoom.defaultLevel
     /// Whole photos in their own shape, rather than cropped to squares, as Photos' Aspect Ratio grid.
     @AppStorage(GridMetrics.aspectRatioKey) private var aspectRatio = false
     @State private var emptyHeaderHeight: CGFloat = 0
@@ -907,14 +907,15 @@ struct AssetGridView: View {
     }
 
     private var thumbnailRequestSize: ImmichClient.ThumbnailSize {
-        thumbnailSize * 2 > 320 ? .preview : .thumbnail
+        // The thumbnail (250 pixels) up to tiles of 160 points, the preview past them.
+        gridScroller.pitch * 2 > 320 ? .preview : .thumbnail
     }
 
     /// The photos in AppKit's collection view (`PhotoGridCollection`), which knows every tile's place: the date
     /// scroller, the arrow keys and Back from the viewer land exactly, and it follows the viewer's photo behind it.
     private var grid: some View {
         PhotoGridCollection(
-            model: model, pipeline: session.pipeline, client: session.client, size: thumbnailSize,
+            model: model, pipeline: session.pipeline, client: session.client, level: gridLevel,
             look: PhotoGridTileLook(size: thumbnailRequestSize, fit: aspectRatio, revision: session.metadata.imageRevision,
                                     showsFileSize: model.source == .largeFiles, showsLocation: model.source == .geolocation,
                                     tagged: showsTags ? session.services.taggedPhotos.snapshot : nil),
@@ -926,7 +927,7 @@ struct AssetGridView: View {
                 delete: { ids, command in delete(ids, command: command) },
                 quickLook: quickLook,
                 menu: { asset in AnyView(contextMenu(for: asset)) },
-                setSize: { size in thumbnailSize = size }))
+                setLevel: { level in gridLevel = level }))
         // The photos run on under the bars, which the scroll view's insets keep them clear of at rest.
         .ignoresSafeArea(.container, edges: .top)
         .onGeometryChange(for: EdgeInsets.self) { $0.safeAreaInsets } action: { gridInsets = $0 }
@@ -935,7 +936,7 @@ struct AssetGridView: View {
             if let months = railMonths, gridScroller.pitch > 0 {
                 // Where everything is on it from the grid's own rows, and a click or a drag lands to the point.
                 TimelineRail(sections: months, columns: gridScroller.columns, rowHeight: gridScroller.pitch,
-                             flows: !monthHeadings, position: railPosition,
+                             flows: gridScroller.flows, position: railPosition,
                              scrollTo: { gridScroller.scrollTo(monthsY: $0) })
             }
         }
@@ -958,11 +959,11 @@ struct AssetGridView: View {
         .fastWheelScrolling()
     }
 
-    /// Without Month Headings, the days of the photos in view at the grid's top left, where a month's heading stays
-    /// with them, as Photos for Mac shows the date there; not over the page's own header.
+    /// Where the months run on (Month Headings off, or a dense level), the days of the photos in view at the grid's top
+    /// left, where a month's heading stays with them, as Photos for Mac shows the date there; not over the page's header.
     @ViewBuilder
     private var daysInView: some View {
-        if !monthHeadings, let days = gridScroller.days, !(scrollHeader != nil && model.headerInView) {
+        if gridScroller.flows, let days = gridScroller.days, !(scrollHeader != nil && model.headerInView) {
             SectionHeader(title: days)
                 .padding(.top, gridInsets.top)
                 .allowsHitTesting(false)

@@ -9,6 +9,8 @@ final class PhotoGridLayout: NSCollectionViewLayout {
     /// The page's header above the months (an album's details), at index path 0, 0.
     static let pageHeaderKind = "PhotoGridPageHeader"
     static let monthHeaderKind = NSCollectionView.elementKindSectionHeader
+    /// A month's label at the dense level, where the months run on, at the row it starts in.
+    static let monthLabelKind = "PhotoGridMonthLabel"
 
     /// What the grid is laid out from; a change lays it out anew.
     var inputs = PhotoGridGeometry.Inputs.empty {
@@ -73,12 +75,17 @@ final class PhotoGridLayout: NSCollectionViewLayout {
            let header = pageHeaderAttributes(geometry) {
             found.append(header)
         }
+        for label in geometry.labels(touching: rect) {
+            found.append(labelAttributes(label))
+        }
         guard let sections = geometry.sections(from: rect.minY, to: rect.maxY) else { return found }
         let pinned = visibleTop
         for section in sections {
             if let header = headerAttributes(section, geometry: geometry, visibleTop: pinned), header.frame.intersects(rect) {
                 found.append(header)
             }
+            // At the dense levels the tiles are layers of their own (PhotoGridDenseTiles), not items.
+            guard inputs.marks else { continue }
             for item in geometry.items(inSection: section, from: rect.minY, to: rect.maxY) {
                 found.append(tileAttributes(PhotoGridGeometry.Place(section: section, item: item), geometry: geometry))
             }
@@ -93,7 +100,7 @@ final class PhotoGridLayout: NSCollectionViewLayout {
 
     override func layoutAttributesForItem(at indexPath: IndexPath) -> NSCollectionViewLayoutAttributes? {
         let geometry = geometry
-        guard geometry.sections.indices.contains(indexPath.section),
+        guard inputs.marks, geometry.sections.indices.contains(indexPath.section),
               indexPath.item < geometry.sections[indexPath.section].count else { return nil }
         return tileAttributes(PhotoGridGeometry.Place(section: indexPath.section, item: indexPath.item), geometry: geometry)
     }
@@ -102,6 +109,9 @@ final class PhotoGridLayout: NSCollectionViewLayout {
                                                        at indexPath: IndexPath) -> NSCollectionViewLayoutAttributes? {
         let geometry = geometry
         if elementKind == Self.pageHeaderKind { return hasPageHeader ? pageHeaderAttributes(geometry) : nil }
+        if elementKind == Self.monthLabelKind {
+            return geometry.labels.first { $0.section == indexPath.section }.map(labelAttributes)
+        }
         guard elementKind == Self.monthHeaderKind else { return nil }
         return headerAttributes(indexPath.section, geometry: geometry, visibleTop: visibleTop)
     }
@@ -121,6 +131,15 @@ final class PhotoGridLayout: NSCollectionViewLayout {
                                                           with: IndexPath(item: 0, section: section))
         attributes.frame = frame
         attributes.zIndex = 10
+        return attributes
+    }
+
+    /// A month's label, over the photos and scrolling with them.
+    private func labelAttributes(_ label: PhotoGridGeometry.Label) -> NSCollectionViewLayoutAttributes {
+        let attributes = NSCollectionViewLayoutAttributes(forSupplementaryViewOfKind: Self.monthLabelKind,
+                                                          with: IndexPath(item: 0, section: label.section))
+        attributes.frame = label.frame
+        attributes.zIndex = 8
         return attributes
     }
 

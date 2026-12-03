@@ -2,17 +2,16 @@ import CoreGraphics
 import Foundation
 
 /// Where everything in the Mac's photo grid goes (`PhotoGridLayout`), worked out from the months' photo counts alone:
-/// the page's header at the top (an album's details), then the months' rows of square tiles, two points apart. With
-/// Month Headings (`flows` false), each month has its header and starts a row of its own; without, the months run on in
-/// the same rows with no break, as the iPhone's do (`TimelineLayout`). A row is laid out as the iPhone's is
-/// (`GridTileMetrics`, which both apps compile). It is the date scroller's arithmetic in verso-core (`rail`), so a place
+/// the page's header at the top (an album's details), then the months' rows of square tiles, as many a row as the zoom
+/// level shows and its gap apart (`MacGridZoom`). With Month Headings (`flows` false), each month has its header and
+/// starts a row of its own; without, and at the dense levels, the months run on in the same rows with no break, as the
+/// iPhone's do (`TimelineLayout`), at the dense level with a label where a month starts. A row is laid out as the
+/// iPhone's is (`GridTileMetrics`, which both apps compile). It is the date scroller's arithmetic in verso-core (`rail`), so a place
 /// on the scroller is a place in the grid to the point: with headings a month takes its header and `ceil(count /
 /// columns)` rows, without them the rows its photos share, each row a tile's side and the space below it, whether its
 /// photos have loaded or not. Nothing here walks the photos themselves, so a library of any size lays out in the time
 /// its months take. ARCHITECTURE.md, "The photo grid on the Mac".
 struct PhotoGridGeometry: Equatable {
-    /// The space between two tiles, across and down.
-    static let spacing: CGFloat = 2
     /// A month's header above its rows (`SectionHeader` in it), as the date scroller counts it.
     static let headerHeight: CGFloat = 50
     /// Below the last month.
@@ -26,19 +25,33 @@ struct PhotoGridGeometry: Equatable {
 
     /// What the grid is laid out from.
     struct Inputs: Equatable {
-        /// The tiles' least side: the grid's zoom (`GridMetrics.steps`).
-        var size: Double
+        /// Photos a row, and the space between two tiles, across and down: the grid's zoom level (`MacGridZoom`).
+        var columns: Int
+        var spacing: CGFloat
         /// The page's header above the months, as tall as it last drew itself; 0 without one.
         var pageHeader: CGFloat
         /// How many photos each month shows, in the grid's order.
         var counts: [Int]
-        /// Whether each month has a header (a timeline's months; not search results), where months do not run on.
+        /// Whether each month has a title (a timeline's months; not search results): a header where months do not run
+        /// on, a label where they do and `labels` is on.
         var headers: [Bool]
-        /// The months run on in the same rows, without headers (Month Headings off).
+        /// The months run on in the same rows, without headers (Month Headings off, or a dense level).
         var flows = false
+        /// Where months run on, a label at the row where a month starts (the dense level).
+        var labels = false
+        /// The tiles show the photos' marks, and are the collection view's items: not at the dense levels, whose tiles
+        /// are layers (`PhotoGridDenseTiles`).
+        var marks = true
 
-        static let empty = Inputs(size: 150, pageHeader: 0, counts: [], headers: [])
+        static let empty = Inputs(columns: 5, spacing: 1.5, pageHeader: 0, counts: [], headers: [])
     }
+
+    /// The labels at the dense level: their height, how far in from the grid's leading edge, and the least distance
+    /// from one label's top to the next, which leaves about one every 110 to 140 points, as Photos for Mac thins them.
+    static let labelHeight: CGFloat = 22
+    static let labelMargin: CGFloat = 8
+    static let labelWidth: CGFloat = 120
+    static let labelGap: CGFloat = 110
 
     /// One month's room.
     struct Section: Equatable {
@@ -65,6 +78,14 @@ struct PhotoGridGeometry: Equatable {
     let flows: Bool
     /// Every month's photos, where months run on.
     let tileCount: Int
+    /// The months that have a label, where months run on at the dense level, in the grid's order.
+    let labels: [Label]
+
+    /// A month's label: its month, and its frame in the content.
+    struct Label: Equatable {
+        let section: Int
+        let frame: CGRect
+    }
 
     var columns: Int { metrics.columns }
     /// A tile's side.
@@ -75,14 +96,9 @@ struct PhotoGridGeometry: Equatable {
     /// Where the months start, in points down the content.
     var monthsTop: CGFloat { pageHeader }
 
-    /// As many tiles of the least side `size`, with their spacing, as the width holds, as an adaptive grid fits them.
-    static func columns(width: CGFloat, size: Double) -> Int {
-        max(1, Int((width + spacing) / (CGFloat(size) + spacing)))
-    }
-
     init(width: CGFloat, inputs: Inputs) {
         let width = max(0, width)
-        let metrics = GridTileMetrics(columns: Self.columns(width: width, size: inputs.size), width: width, spacing: Self.spacing)
+        let metrics = GridTileMetrics(columns: inputs.columns, width: width, spacing: inputs.spacing)
         let columns = metrics.columns
         let pitch = metrics.pitch
         self.width = width
@@ -110,6 +126,35 @@ struct PhotoGridGeometry: Equatable {
         self.sections = sections
         tileCount = start
         monthsHeight = inputs.flows ? CGFloat((start + columns - 1) / columns) * pitch : top
+        // A label where a titled month starts, centred on its row, left out where it would be too near the one before.
+        var labels: [Label] = []
+        if inputs.flows, inputs.labels {
+            var lastTop = -CGFloat.infinity
+            for (index, section) in sections.enumerated()
+            where section.count > 0 && inputs.headers.indices.contains(index) && inputs.headers[index] {
+                let top = max(0, inputs.pageHeader) + section.top + (metrics.side - Self.labelHeight) / 2
+                guard top - lastTop >= Self.labelGap else { continue }
+                lastTop = top
+                labels.append(Label(section: index, frame: CGRect(x: Self.labelMargin, y: top, width: Self.labelWidth,
+                                                                  height: Self.labelHeight)))
+            }
+        }
+        self.labels = labels
+    }
+
+    /// The labels that touch a rectangle of the content.
+    func labels(touching rect: CGRect) -> ArraySlice<Label> {
+        guard !labels.isEmpty else { return [] }
+        // The first whose bottom is at or below the rectangle's top, and on while their tops are above its bottom.
+        var low = 0
+        var high = labels.count
+        while low < high {
+            let middle = (low + high) / 2
+            if labels[middle].frame.maxY < rect.minY { low = middle + 1 } else { high = middle }
+        }
+        var end = low
+        while end < labels.count, labels[end].frame.minY <= rect.maxY { end += 1 }
+        return labels[low..<end]
     }
 
     /// Where months run on: how many rows the photos fill.

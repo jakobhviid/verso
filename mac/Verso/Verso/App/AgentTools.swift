@@ -43,7 +43,7 @@ import VersoCore
 
 /// A setting an agent reads and, where allowed, changes: Verso's own, on this Mac.
 private struct AgentSetting {
-    enum Kind: String { case bool, number }
+    enum Kind: String { case bool, number, choice }
     let key: String
     let title: String
     let kind: Kind
@@ -51,6 +51,8 @@ private struct AgentSetting {
     var changeable = true
     /// What a number may be, as its control in Settings allows; a value outside it is refused.
     var range: ClosedRange<Double>? = nil
+    /// What a choice may be.
+    var choices: [String] = []
 }
 
 @MainActor enum AgentTools {
@@ -63,15 +65,14 @@ private struct AgentSetting {
                          range: 1...8),
             AgentSetting(key: SmartAlbums.enabledKey, title: "Smart Albums", kind: .bool, standard: false), // Untranslated: AI agents' tools answer in English
             AgentSetting(key: VersoMenuBar.colourKey, title: "Show the Menu Bar Icon in Color", kind: .bool, standard: false), // Untranslated: AI agents' tools answer in English
-            AgentSetting(key: gridSizeKey, title: "Grid Square Size", kind: .number, standard: GridMetrics.defaultSize, // Untranslated: AI agents' tools answer in English
-                         range: GridMetrics.steps.first!...GridMetrics.steps.last!),
+            AgentSetting(key: MacGridZoom.storageKey, title: "Grid Zoom Level", kind: .choice, standard: MacGridZoom.defaultLevel.rawValue, // Untranslated: AI agents' tools answer in English
+                         choices: MacGridZoom.all.map(\.rawValue)),
             AgentSetting(key: AgentServer.enabledKey, title: "Let AI Agents Use Verso", kind: .bool, standard: false, changeable: false), // Untranslated: AI agents' tools answer in English
             AgentSetting(key: AgentServer.picturesKey, title: "Allow Pictures of Verso's Windows", kind: .bool, standard: true, changeable: false), // Untranslated: AI agents' tools answer in English
             AgentSetting(key: AgentServer.settingsKey, title: "Allow Changing Verso's Settings", kind: .bool, standard: false, changeable: false), // Untranslated: AI agents' tools answer in English
         ]
     }
 
-    private static let gridSizeKey = "gridThumbnailSize"
     private static var control: AgentControl { .shared }
 
     /// Runs `tool` with its `arguments` (a JSON object) and answers the request `id` with its result.
@@ -120,7 +121,7 @@ private struct AgentSetting {
             "platform": "macOS " + ProcessInfo.processInfo.operatingSystemVersionString,
             "signedIn": session != nil,
             "windows": windows,
-            "gridSquareSize": UserDefaults.standard.object(forKey: gridSizeKey) as? Double ?? GridMetrics.defaultSize,
+            "gridLevel": gridLevel.rawValue,
         ]
         if let session {
             state["server"] = session.client.serverURL.host() ?? session.client.serverURL.absoluteString
@@ -244,14 +245,22 @@ private struct AgentSetting {
         return "The viewer closed." // Untranslated: AI agents' tools answer in English
     }
 
+    /// The grid's zoom level kept: 3, 5, 7 or 9 a row, dense or densest.
+    private static var gridLevel: GridLevel {
+        UserDefaults.standard.string(forKey: MacGridZoom.storageKey).flatMap(GridLevel.init(rawValue:)) ?? MacGridZoom.defaultLevel
+    }
+
+    /// One level in (1, larger photos) or out (-1), as ⌘+ and ⌘− step, through the levels the grid shown offers.
     private static func zoom(step: Int) async throws -> String {
         guard step == 1 || step == -1 else { throw AgentRefusal("step is 1 or -1.") }
-        let size = UserDefaults.standard.object(forKey: gridSizeKey) as? Double ?? GridMetrics.defaultSize
-        let next = step > 0 ? GridMetrics.zoomIn(size) : GridMetrics.zoomOut(size)
-        guard next != size else { return "The grid is at its \(step > 0 ? "largest" : "smallest") squares already." } // Untranslated: AI agents' tools answer in English
-        UserDefaults.standard.set(next, forKey: gridSizeKey)
+        let level = gridLevel
+        let levels = control.grid.map(\.zoomLevels).flatMap { $0.isEmpty ? nil : $0 } ?? MacGridZoom.all
+        guard let next = MacGridZoom.step(from: level, by: -step, in: levels) else {
+            return "The grid is at its \(step > 0 ? "largest" : "smallest") photos already." // Untranslated: AI agents' tools answer in English
+        }
+        UserDefaults.standard.set(next.rawValue, forKey: MacGridZoom.storageKey)
         try await Task.sleep(for: .milliseconds(900))
-        return "The grid's squares are \(Int(next)) points now (from \(Int(size)))." // Untranslated: AI agents' tools answer in English
+        return "The grid is at level \(next.rawValue) now (from \(level.rawValue)): 3, 5, 7 and 9 are photos a row, dense and densest the two smallest." // Untranslated: AI agents' tools answer in English
     }
 
     private static func openSettings(page: String) async throws -> String {
@@ -268,8 +277,11 @@ private struct AgentSetting {
     // MARK: Settings
 
     private static func describe(_ setting: AgentSetting) -> [String: Any] {
-        ["key": setting.key, "title": setting.title, "kind": setting.kind.rawValue,
-         "value": UserDefaults.standard.object(forKey: setting.key) ?? setting.standard, "changeable": setting.changeable]
+        var described: [String: Any] = ["key": setting.key, "title": setting.title, "kind": setting.kind.rawValue,
+                                        "value": UserDefaults.standard.object(forKey: setting.key) ?? setting.standard,
+                                        "changeable": setting.changeable]
+        if !setting.choices.isEmpty { described["choices"] = setting.choices }
+        return described
     }
 
     private static func setSetting(_ key: String, to value: String) throws -> String {
@@ -284,13 +296,16 @@ private struct AgentSetting {
         case .number:
             // A number the grid or the wheel cannot take (not finite, or out of the control's range) is refused, as a
             // kept one would break them at every launch.
-            guard var number = Double(value), number.isFinite, setting.range.map({ $0.contains(number) }) ?? true else {
+            guard let number = Double(value), number.isFinite, setting.range.map({ $0.contains(number) }) ?? true else {
                 let range = setting.range.map { " from \($0.lowerBound.formatted()) to \($0.upperBound.formatted())" } ?? ""
                 throw AgentRefusal("\(key) is a number\(range).")
             }
-            // The grid's size is one of its zoom levels.
-            if key == gridSizeKey { number = GridMetrics.steps.min { abs($0 - number) < abs($1 - number) } ?? number }
             UserDefaults.standard.set(number, forKey: key)
+        case .choice:
+            guard setting.choices.contains(value) else {
+                throw AgentRefusal("\(key) is one of \(setting.choices.joined(separator: ", ")).")
+            }
+            UserDefaults.standard.set(value, forKey: key)
         }
         return json(describe(setting))
     }

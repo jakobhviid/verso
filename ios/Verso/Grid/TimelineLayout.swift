@@ -344,17 +344,6 @@ struct TimelineRows: Equatable {
     }
 }
 
-/// A level of the photo grid on the iPhone and the iPad, as Photos' on iOS 27 has them: a count of photos a row, or
-/// one of the two dense levels, whose counts follow from the grid's width. Kept by its name, so a level means the same
-/// whichever way the device is turned.
-enum GridLevel: String, CaseIterable {
-    case one = "1", three = "3", five = "5", seven = "7", nine = "9"
-    case dense, densest
-
-    /// The two levels of light tiles, months and years (TimelineCollection, GridLevelLabels).
-    var isDense: Bool { self == .dense || self == .densest }
-}
-
 /// The photo grid's zoom levels, one a pinch, as Photos' on iOS 27: 1, 3 and 5 a row on every width (on an iPad's grid
 /// wider than tall 7 and 9 besides), then two dense levels set by the tiles' size, about 28 and 13 points on an iPhone
 /// (15 and 31 a row on a 402-point iPhone 17 Pro, 13 and 31 on a 390-point one, 15 and 33 on a Pro Max, 31 and 67 on
@@ -398,8 +387,8 @@ enum GridZoom {
         case .five: return 5
         case .seven: return 7
         case .nine: return 9
-        case .dense: return max(7, oddCount(width / sides.dense))
-        case .densest: return max(columns(.dense, width: width, pad: pad) + 2, oddCount(width / sides.densest))
+        case .dense: return max(7, GridLevel.oddCount(width / sides.dense))
+        case .densest: return max(columns(.dense, width: width, pad: pad) + 2, GridLevel.oddCount(width / sides.densest))
         }
     }
 
@@ -422,13 +411,6 @@ enum GridZoom {
         let wanted = log(Double(max(1, count)))
         let distances = levels.map { abs(log(Double(columns($0, width: width, pad: pad))) - wanted) }
         return distances.indices.min { distances[$0] < distances[$1] } ?? 0
-    }
-
-    /// The odd count nearest `wanted` in proportion: 15 for 14.4, 31 for 30, 13 for 13.9.
-    private static func oddCount(_ wanted: CGFloat) -> Int {
-        let below = max(1, Int(wanted) % 2 == 1 ? Int(wanted) : Int(wanted) - 1)
-        let above = below + 2
-        return Double(wanted) / Double(below) <= Double(above) / Double(wanted) ? below : above
     }
 }
 

@@ -20,8 +20,8 @@ struct PhotoGridActions {
     var quickLook: () -> Void
     /// A photo's menu, made in SwiftUI, for these photos (the selection, or the photo alone).
     var menu: (AssetItem) -> AnyView
-    /// The size a pinch settled on, to keep (`GridMetrics.steps`).
-    var setSize: (Double) -> Void
+    /// The level a pinch or the keys settled on, to keep (`MacGridZoom`).
+    var setLevel: (GridLevel) -> Void
 }
 
 /// The grid's handle for its page: where the grid is and how it lays its rows out, for the date scroller and the
@@ -31,6 +31,8 @@ struct PhotoGridActions {
     /// Photos a row, and a row's height with the space below it, as the grid lays them out.
     private(set) var columns = 1
     private(set) var pitch = 0.0
+    /// The months run on in the same rows (Month Headings off, or a dense level).
+    private(set) var flows = false
     /// The days of the photos in view, where the months run on without headings: what the grid's top left says.
     private(set) var days: String?
 
@@ -41,6 +43,7 @@ struct PhotoGridActions {
     fileprivate func publish(_ geometry: PhotoGridGeometry) {
         if columns != geometry.columns { columns = geometry.columns }
         if abs(pitch - Double(geometry.pitch)) > 0.0001 { pitch = Double(geometry.pitch) }
+        if flows != geometry.flows { flows = geometry.flows }
     }
 
     /// Puts a place, in points down the months, at the top of the view below the bars.
@@ -64,8 +67,9 @@ struct PhotoGridCollection: NSViewRepresentable {
     let model: AssetGridModel
     let pipeline: ImagePipeline
     let client: ImmichClient
-    /// The tiles' least side (`GridMetrics.steps`): a new one zooms the grid to it about the middle of the view.
-    let size: Double
+    /// The zoom level kept (`MacGridZoom`): a new one zooms the grid to it a level at a time, about the photo selected
+    /// in view or the middle of the view.
+    let level: GridLevel
     let look: PhotoGridTileLook
     /// Read so the grid draws again as the selection changes.
     let selection: Set<String>
@@ -110,7 +114,14 @@ enum GridSpaceKey {
 /// The grid's view on the page: its scroll view, and over it, while a pinch is under way, the picture of the size
 /// shown (`PhotoGridPicture`).
 final class PhotoGridContainerView: NSView {
+    fileprivate weak var controller: PhotoGridController?
     override var isFlipped: Bool { true }
+
+    /// In a window at last, or another: the dense levels' counts follow its width.
+    override func viewDidMoveToWindow() {
+        super.viewDidMoveToWindow()
+        controller?.windowChanged()
+    }
 }
 
 /// The grid's scroll view, which keeps the place as its width changes (Info opening, the window resizing), and
@@ -143,15 +154,42 @@ final class PhotoGridScrollView: NSScrollView {
     private let clipView = PhotoGridClipView()
     private let collectionView = PhotoGridCollectionView(frame: NSRect(x: 0, y: 0, width: 100, height: 100))
     private let dragSource = PhotoGridDragSource()
+    /// The tiles at the dense levels, layers rather than items (PhotoGridDenseTiles).
+    private let denseTiles = PhotoGridDenseTiles(frame: .zero)
     private let pinch = PhotoGridPinch()
-    /// The picture of the size shown over the grid while a pinch is under way, made at the first.
+    /// The picture of the level shown over the grid while a pinch is under way, made at the first.
     private var picture: PhotoGridPicture?
-    /// The size the grid shows at rest, and the one its page asks for, which it zooms to.
-    private(set) var shownSize: Double = 0
+    /// The level the grid shows at rest, one of those it offers (`levels`).
+    private(set) var shownLevel: GridLevel = .five
+    /// The level kept that the grid shows: `shownLevel`, or a densest the grid does not offer, which shows the dense
+    /// level until it does. Its page's level (`PhotoGridCollection.level`) runs ahead of it while the keys' steps play.
+    private var reachedLevel: GridLevel?
+    /// The levels the grid offers, the largest tiles first: the dense counts follow the window's width, and the densest
+    /// is offered only where the photos fill enough rows (`MacGridZoom`).
+    private(set) var levels = MacGridZoom.all
     /// The page changed the months while a pinch held the grid: they are laid out once it is over.
     private var reshapeWaits = false
-    /// Geometries at other sizes for a pinch, at the width and months they were worked out for.
-    private var sizedGeometries: [Double: PhotoGridGeometry] = [:]
+    /// Geometries at other levels for a pinch, at the width and months they were worked out for.
+    private var sizedGeometries: [GridLevel: PhotoGridGeometry] = [:]
+    /// The selection's ring is hidden while the grid zooms, and shows again a moment after.
+    private var hidesSelection = false
+    private var selectionReturn: Task<Void, Never>?
+    /// Where the last step of the keys held the grid, so the next step from there, either way, holds the same photo at
+    /// the same point and a step back undoes it exactly.
+    fileprivate var keysAnchor: KeysAnchor?
+    /// The point of the view the step of the keys under way holds its photo at.
+    fileprivate var keysPoint: CGPoint?
+
+    /// The photo a step of the keys held, how far down it, the point of the view it stayed at, the view's top the step
+    /// left the grid at and the selection then: the next step holds them again while the view and the selection are
+    /// as it left them.
+    fileprivate struct KeysAnchor {
+        let place: PhotoGridGeometry.Place
+        let fraction: CGFloat
+        let point: CGPoint
+        let offset: CGFloat
+        let selection: Set<String>
+    }
     /// The months as the collection view was last given them, by ID: its sections are these.
     private var shownSections: [String] = []
     private var shownLook = PhotoGridTileLook()
@@ -182,6 +220,7 @@ final class PhotoGridScrollView: NSScrollView {
     fileprivate var isZooming: Bool { pinch.isActive }
 
     func makeView() -> PhotoGridContainerView {
+        container.controller = self
         scrollView.contentView = clipView
         scrollView.minMagnification = 0.05
         scrollView.maxMagnification = 20
@@ -199,10 +238,14 @@ final class PhotoGridScrollView: NSScrollView {
         collectionView.register(PhotoGridTileItem.self, forItemWithIdentifier: PhotoGridTileItem.identifier)
         collectionView.register(PhotoGridMonthHeader.self, forSupplementaryViewOfKind: PhotoGridLayout.monthHeaderKind,
                                 withIdentifier: PhotoGridMonthHeader.identifier)
+        collectionView.register(PhotoGridMonthLabel.self, forSupplementaryViewOfKind: PhotoGridLayout.monthLabelKind,
+                                withIdentifier: PhotoGridMonthLabel.identifier)
         collectionView.register(PhotoGridPageHeader.self, forSupplementaryViewOfKind: PhotoGridLayout.pageHeaderKind,
                                 withIdentifier: PhotoGridPageHeader.identifier)
         scrollView.controller = self
         scrollView.documentView = collectionView
+        collectionView.addSubview(denseTiles, positioned: .below, relativeTo: nil)
+        denseTiles.layer?.zPosition = -0.5
         scrollView.drawsBackground = false
         scrollView.hasVerticalScroller = true
         scrollView.hasHorizontalScroller = false
@@ -216,6 +259,7 @@ final class PhotoGridScrollView: NSScrollView {
     func dismantle() {
         NotificationCenter.default.removeObserver(self)
         pinch.abandon()
+        selectionReturn?.cancel()
         endBand()
         if let cellFrames = parent?.cellFrames { cellFrames.locate = nil }
     }
@@ -232,14 +276,51 @@ final class PhotoGridScrollView: NSScrollView {
         parent.cellFrames?.locate = { [weak self] id in self?.frameOnPage(of: id) }
         applyInsets(parent.insets)
 
-        if shownSize == 0 {
-            shownSize = parent.size
-            layout.inputs.size = parent.size
-        }
+        if reachedLevel == nil { reachedLevel = parent.level }
         reshape()
         refreshTiles(restyled: restyled, animated: reshaped)
         refreshPageHeader()
-        followSize()
+        followLevel()
+        scheduleReport()
+    }
+
+    // MARK: Levels
+
+    /// The window's width, which the dense levels' counts follow, or the grid's before it is in one.
+    private var windowWidth: CGFloat { container.window?.frame.width ?? clipView.frame.width }
+    private var screenScale: CGFloat { container.window?.backingScaleFactor ?? 2 }
+
+    /// The grid laid out at `level`: its count a row and gap, and at the dense levels the months running on, with the
+    /// dense level's labels, Month Headings' rows giving way to them.
+    private func inputs(for level: GridLevel, from base: PhotoGridGeometry.Inputs? = nil) -> PhotoGridGeometry.Inputs {
+        var inputs = base ?? layout.inputs
+        inputs.columns = MacGridZoom.columns(level, windowWidth: windowWidth)
+        inputs.spacing = MacGridZoom.spacing(level, scale: screenScale)
+        inputs.flows = !(parent?.monthHeadings ?? false) || level.isDense
+        inputs.labels = level == .dense
+        inputs.marks = !level.isDense
+        return inputs
+    }
+
+    /// The levels offered now, and the level shown among them for the one kept.
+    private func refreshLevels(photos: Int) {
+        levels = MacGridZoom.levels(windowWidth: windowWidth, photos: photos)
+        shownLevel = MacGridZoom.shown(reachedLevel ?? shownLevel, in: levels)
+    }
+
+    /// The window or its width changed: the dense levels' counts with it, the grid's place kept.
+    fileprivate func windowChanged() {
+        guard container.window != nil, !pinch.isActive, geometry.width >= 1 else { return }
+        let anchor = middleAnchor()
+        let before = layout.inputs
+        refreshLevels(photos: layout.inputs.counts.reduce(0, +))
+        layout.inputs = inputs(for: shownLevel)
+        guard layout.inputs != before else { return }
+        sizedGeometries = [:]
+        settle()
+        restore(anchor)
+        model?.columns = geometry.columns
+        model?.monthsRunOn = layout.inputs.flows
         scheduleReport()
     }
 
@@ -256,8 +337,7 @@ final class PhotoGridScrollView: NSScrollView {
         let sections = model.sections
         var inputs = layout.inputs
         inputs.counts = sections.map(model.shownCount)
-        inputs.flows = !parent.monthHeadings
-        inputs.headers = sections.map { parent.monthHeadings && model.showsSectionHeaders && $0.title != nil }
+        inputs.headers = sections.map { model.showsSectionHeaders && $0.title != nil }
         let hasHeader = parent.header != nil
         if hasHeader != layout.hasPageHeader {
             layout.hasPageHeader = hasHeader
@@ -265,6 +345,9 @@ final class PhotoGridScrollView: NSScrollView {
         }
         // A guess until the header has drawn itself.
         inputs.pageHeader = hasHeader ? measuredPageHeader ?? 44 : 0
+        // The levels offered for these photos, and the level shown among them.
+        refreshLevels(photos: inputs.counts.reduce(0, +))
+        inputs = self.inputs(for: shownLevel, from: inputs)
         let ids = sections.map(\.id)
         let opensAtBottom = parent.opensAtBottom
         guard inputs != layout.inputs || ids != shownSections || (opensAtBottom != landedAtBottom && !ids.isEmpty) else { return }
@@ -296,38 +379,82 @@ final class PhotoGridScrollView: NSScrollView {
         scroll(toClipY: geometry.contentHeight - clip.height)
     }
 
-    /// The size the page asks for (⌘+ and ⌘−, the toolbar's − and +): the grid zooms to it about the middle of the
-    /// view, as a pinch lets go, or takes it at once where it shows as many photos a row.
-    private func followSize() {
-        guard let wanted = parent?.size, !pinch.isActive else { return }
-        if let settled = pinch.settledSize {
-            // The page has yet to take the size a pinch settled on.
-            if wanted == settled { pinch.shows(size: settled) }
+    /// The level the page asks for (⌘+ and ⌘−, the toolbar's − and +, an agent): the grid zooms to it one level at a
+    /// time, each step in its own motion about the photo selected in view or the middle of the view, so a press made
+    /// while a step plays is played after it.
+    private func followLevel() {
+        guard let wanted = parent?.level, !pinch.isActive else { return }
+        if let settled = pinch.settledLevel {
+            // The page has yet to take the level a pinch settled on.
+            if wanted == settled { pinch.shows(level: settled) }
             return
         }
-        guard wanted != shownSize else { return }
-        if geometry.width >= 1, container.window != nil,
-           abs(pitch(forSize: wanted) - pitch(forSize: shownSize)) > 0.5 {
+        let target = MacGridZoom.shown(wanted, in: levels)
+        guard target != shownLevel else {
+            reachedLevel = wanted
+            return
+        }
+        guard let from = levels.firstIndex(of: shownLevel), let to = levels.firstIndex(of: target) else {
+            take(target, kept: wanted)
+            return
+        }
+        let next = levels[from + (to > from ? 1 : -1)]
+        if geometry.width >= 1, container.window != nil {
             // Once SwiftUI's update is over: the motion lays out views of its own.
             Task { @MainActor [weak self] in
-                guard let self, parent?.size == wanted, wanted != shownSize, !pinch.isActive else { return }
-                let middle = CGPoint(x: clipView.frame.width / 2,
-                                     y: layout.topInset + (clipView.frame.height - layout.topInset) / 2)
-                if !pinch.zoom(to: wanted, about: middle) { take(wanted) }
+                guard let self, parent?.level == wanted, !pinch.isActive, pinch.settledLevel == nil,
+                      levels.contains(next), next != shownLevel else { return }
+                let held = keysHold()
+                if pinch.zoom(to: next, holding: held.anchor, at: held.point) {
+                    keysPoint = held.point
+                } else {
+                    take(next, kept: next)
+                }
             }
             return
         }
-        take(wanted)
+        take(target, kept: wanted)
     }
 
-    /// A size taken at once, the first photo in view staying where it is.
-    private func take(_ size: Double) {
+    /// What a step of the keys holds still: the same photo at the same point as the step before, where the view has
+    /// not moved since; else the photo selected in view (the one last clicked or moved to, or the one nearest the
+    /// middle), at its middle; else the photo in the middle of the view.
+    private func keysHold() -> (anchor: (place: PhotoGridGeometry.Place, fraction: CGFloat)?, point: CGPoint) {
+        let middle = CGPoint(x: clipView.frame.width / 2, y: layout.topInset + (clipView.frame.height - layout.topInset) / 2)
+        if let kept = keysAnchor, abs(kept.offset - clip.minY) < 0.5, kept.selection == model?.selection,
+           layout.inputs.counts.indices.contains(kept.place.section),
+           kept.place.item < layout.inputs.counts[kept.place.section] {
+            return ((kept.place, kept.fraction), kept.point)
+        }
+        keysAnchor = nil
+        if let model, !model.selection.isEmpty {
+            let visible = CGRect(x: 0, y: clip.minY + layout.topInset, width: clip.width, height: clip.height - layout.topInset)
+            let inView = model.selection.compactMap { id -> (id: String, frame: CGRect, place: PhotoGridGeometry.Place)? in
+                guard let place = self.place(of: id) else { return nil }
+                let frame = geometry.tileFrame(place)
+                return frame.intersects(visible) ? (id, frame, place) : nil
+            }
+            let middleY = clip.minY + middle.y
+            let chosen = inView.first { $0.id == model.selectionCursor }
+                ?? inView.min { abs($0.frame.midY - middleY) < abs($1.frame.midY - middleY) }
+            if let chosen {
+                return ((chosen.place, 0.5), CGPoint(x: chosen.frame.midX, y: chosen.frame.midY - clip.minY))
+            }
+        }
+        return (anchor(at: CGPoint(x: middle.x, y: clip.minY + middle.y)), middle)
+    }
+
+    /// A level taken at once, the first photo in view staying where it is.
+    private func take(_ level: GridLevel, kept: GridLevel) {
         let anchor = keptPlace(at: CGPoint(x: 0, y: layout.topInset))
-        shownSize = size
-        layout.inputs.size = size
+        shownLevel = level
+        reachedLevel = kept
+        layout.inputs = inputs(for: level)
+        sizedGeometries = [:]
         settle()
         restore(anchor)
         model?.columns = geometry.columns
+        model?.monthsRunOn = layout.inputs.flows
         scheduleReport()
     }
 
@@ -346,15 +473,17 @@ final class PhotoGridScrollView: NSScrollView {
     /// favorite), and the selection.
     private func refreshTiles(restyled: Bool, animated: Bool) {
         guard let parent else { return }
-        let selection = parent.model.selection
+        showDenseTiles(refresh: true)
+        let selection = hidesSelection ? [] : parent.model.selection
+        let look = tileLook(for: collectionView)
         for indexPath in collectionView.indexPathsForVisibleItems() {
             guard let item = collectionView.item(at: indexPath) as? PhotoGridTileItem else { continue }
             let asset = asset(at: PhotoGridGeometry.Place(section: indexPath.section, item: indexPath.item))
             let selected = asset.map { selection.contains($0.id) } ?? false
-            if !restyled, item.tile.asset == asset {
+            if !restyled, item.tile.asset == asset, item.tile.showsMarks == look.marks, item.tile.tilePixels == look.tilePixels {
                 item.tile.setSelected(selected)
             } else {
-                item.tile.show(asset, look: shownLook, selected: selected, pipeline: parent.pipeline, animated: animated)
+                item.tile.show(asset, look: look, selected: selected, pipeline: parent.pipeline, animated: animated)
             }
         }
     }
@@ -407,6 +536,19 @@ final class PhotoGridScrollView: NSScrollView {
         collectionView.collectionViewLayout as? PhotoGridLayout ?? layout
     }
 
+    /// The page's look for the tiles of a collection view, with or without the photos' marks as its level has them.
+    private func tileLook(for collectionView: NSCollectionView) -> PhotoGridTileLook {
+        var look = shownLook
+        let layout = gridLayout(collectionView)
+        look.marks = layout.inputs.marks
+        if !layout.inputs.marks {
+            // Decoded at the tile's size, in steps of 32 pixels so a window's width does not make a size of its own.
+            let pixels = layout.geometry.side * screenScale
+            look.tilePixels = max(32, Int((pixels / 32).rounded(.up)) * 32)
+        }
+        return look
+    }
+
     func numberOfSections(in collectionView: NSCollectionView) -> Int { gridLayout(collectionView).inputs.counts.count }
 
     func collectionView(_ collectionView: NSCollectionView, numberOfItemsInSection section: Int) -> Int {
@@ -418,8 +560,8 @@ final class PhotoGridScrollView: NSScrollView {
         let item = collectionView.makeItem(withIdentifier: PhotoGridTileItem.identifier, for: indexPath) as! PhotoGridTileItem
         guard let parent else { return item }
         let asset = asset(at: PhotoGridGeometry.Place(section: indexPath.section, item: indexPath.item))
-        item.tile.show(asset, look: shownLook, selected: asset.map { parent.model.selection.contains($0.id) } ?? false,
-                       pipeline: parent.pipeline)
+        let selected = !hidesSelection && asset.map { parent.model.selection.contains($0.id) } ?? false
+        item.tile.show(asset, look: tileLook(for: collectionView), selected: selected, pipeline: parent.pipeline)
         // A month's photos load as its tiles come into view.
         if collectionView === self.collectionView, shownSections.indices.contains(indexPath.section),
            parent.model.sections.indices.contains(indexPath.section),
@@ -437,9 +579,15 @@ final class PhotoGridScrollView: NSScrollView {
             showPageHeader(in: view)
             return view
         }
+        let sections = model?.sections ?? []
+        if kind == PhotoGridLayout.monthLabelKind {
+            let view = collectionView.makeSupplementaryView(ofKind: kind, withIdentifier: PhotoGridMonthLabel.identifier,
+                                                            for: indexPath) as! PhotoGridMonthLabel
+            view.show(month: sections.indices.contains(indexPath.section) ? sections[indexPath.section].id : "")
+            return view
+        }
         let view = collectionView.makeSupplementaryView(ofKind: kind, withIdentifier: PhotoGridMonthHeader.identifier,
                                                         for: indexPath) as! PhotoGridMonthHeader
-        let sections = model?.sections ?? []
         view.show(title: sections.indices.contains(indexPath.section) ? sections[indexPath.section].title ?? "" : "")
         return view
     }
@@ -459,6 +607,31 @@ final class PhotoGridScrollView: NSScrollView {
         layout.invalidateLayout()
         let size = NSSize(width: shown.width, height: max(geometry.contentHeight, shown.height - layout.topInset))
         if collectionView.frame.size != size { collectionView.setFrameSize(size) }
+        showDenseTiles()
+    }
+
+    /// The dense levels' tiles in view, or none at the other levels.
+    private func showDenseTiles(refresh: Bool = false) {
+        if denseTiles.frame != collectionView.bounds { denseTiles.frame = collectionView.bounds }
+        denseTiles.show(denseContent(for: layout, in: collectionView), in: clip, refresh: refresh)
+    }
+
+    /// What a collection view's dense tiles show, at the dense levels; nil at the others.
+    private func denseContent(for layout: PhotoGridLayout, in collectionView: NSCollectionView) -> PhotoGridDenseTiles.Content? {
+        guard !layout.inputs.marks, let parent else { return nil }
+        var content = PhotoGridDenseTiles.Content(
+            geometry: layout.geometry, look: tileLook(for: collectionView),
+            selection: hidesSelection ? [] : parent.model.selection, pipeline: parent.pipeline,
+            asset: { [weak self] place in self?.asset(at: place) })
+        if collectionView === self.collectionView {
+            content.appeared = { [weak self] place in
+                guard let self, let model, shownSections.indices.contains(place.section),
+                      model.sections.indices.contains(place.section),
+                      model.sections[place.section].id == shownSections[place.section] else { return }
+                model.cellAppeared(section: place.section, item: place.item)
+            }
+        }
+        return content
     }
 
     /// A photo's square on the page, for the viewer's flight; nil where the grid has no place for it. Where the square
@@ -535,9 +708,13 @@ final class PhotoGridScrollView: NSScrollView {
         let width = clip.width
         guard width >= 1 else { return }
         if abs(width - laidOutWidth) > 0.5 || collectionView.frame.width != width {
+            refreshLevels(photos: layout.inputs.counts.reduce(0, +))
+            layout.inputs = inputs(for: shownLevel)
+            sizedGeometries = [:]
             settle()
             restore(anchor)
             model?.columns = geometry.columns
+            model?.monthsRunOn = layout.inputs.flows
         }
         if !pending.isEmpty {
             let actions = pending
@@ -606,6 +783,7 @@ final class PhotoGridScrollView: NSScrollView {
     }
 
     @objc private func clipScrolled(_ notification: Notification) {
+        showDenseTiles()
         scheduleReport()
     }
 
@@ -631,6 +809,7 @@ final class PhotoGridScrollView: NSScrollView {
         let top = clip.minY + layout.topInset
         let offset = Double(top - geometry.monthsTop)
         if parent.railPosition.offset != offset { parent.railPosition.offset = offset }
+        if parent.model.zoomLevels != levels { parent.model.zoomLevels = levels }
         let months = geometry.sections(from: top, to: clip.maxY).map { range in
             range.filter { geometry.sections[$0].count > 0 && shownSections.indices.contains($0) }.map { shownSections[$0] }
         } ?? []
@@ -914,56 +1093,54 @@ final class PhotoGridScrollView: NSScrollView {
 }
 
 extension PhotoGridController: PhotoGridZoomStage {
-    /// The grid at another size, at its width now, with its months.
-    private func geometry(forSize size: Double) -> PhotoGridGeometry {
-        if size == layout.inputs.size { return geometry }
+    /// The grid at another level, at its width now, with its months.
+    private func geometry(forLevel level: GridLevel) -> PhotoGridGeometry {
+        let inputs = inputs(for: level)
+        if inputs == layout.inputs { return geometry }
         let width = clipView.frame.width
-        if let known = sizedGeometries[size], known.width == width { return known }
-        var inputs = layout.inputs
-        inputs.size = size
+        if let known = sizedGeometries[level], known.width == width { return known }
         let sized = PhotoGridGeometry(width: width, inputs: inputs)
-        sizedGeometries[size] = sized
+        sizedGeometries[level] = sized
         return sized
     }
 
-    func size(beyond size: Double, step: Int) -> Double? {
-        let steps = GridMetrics.steps
-        guard let start = steps.indices.min(by: { abs(steps[$0] - size) < abs(steps[$1] - size) }) else { return nil }
-        let columns = geometry(forSize: size).columns
-        var index = start + step
-        while steps.indices.contains(index) {
-            if geometry(forSize: steps[index]).columns != columns { return steps[index] }
-            index += step
-        }
-        return nil
+    func level(beyond level: GridLevel, step: Int) -> GridLevel? {
+        MacGridZoom.step(from: level, by: step, in: levels)
     }
 
-    func pitch(forSize size: Double) -> CGFloat { geometry(forSize: size).pitch }
+    func pitch(forLevel level: GridLevel) -> CGFloat { geometry(forLevel: level).pitch }
 
     func anchor(at point: CGPoint) -> (place: PhotoGridGeometry.Place, fraction: CGFloat)? {
-        let shown = geometry(forSize: shownSize)
+        let shown = geometry(forLevel: shownLevel)
         guard point.y >= shown.monthsTop, let place = shown.nearestPlace(to: point) else { return nil }
         let frame = shown.tileFrame(place)
         return (place, min(max((point.y - frame.minY) / max(1, frame.height), 0), 1))
     }
 
-    func frame(of place: PhotoGridGeometry.Place, forSize size: Double) -> CGRect {
-        geometry(forSize: size).tileFrame(place)
+    func frame(of place: PhotoGridGeometry.Place, forLevel level: GridLevel) -> CGRect {
+        geometry(forLevel: level).tileFrame(place)
     }
 
-    func contentHeight(forSize size: Double) -> CGFloat { geometry(forSize: size).contentHeight }
+    func contentHeight(forLevel level: GridLevel) -> CGFloat { geometry(forLevel: level).contentHeight }
 
     var offset: CGFloat { clip.minY }
     var viewHeight: CGFloat { clipView.frame.height }
     var topInset: CGFloat { layout.topInset }
 
-    func setOut(toward size: Double, _ transition: GridZoomTransition, keepingPicture: Bool) {
+    func setOut(toward level: GridLevel, _ transition: GridZoomTransition, keepingPicture: Bool) {
         endBand()
         press = nil
+        if !pinch.byKeys { keysAnchor = nil }
+        // The selection's ring is hidden while the grid moves, as Photos hides it.
+        selectionReturn?.cancel()
+        if !hidesSelection {
+            hidesSelection = true
+            refreshTiles(restyled: false, animated: false)
+        }
         if !keepingPicture { takePicture(offset: transition.fromOffset) }
-        // The grid at the next size under the picture, its headers where they rest there.
+        // The grid at the next level under the picture, its headers where they rest there.
         layout.frozenTop = transition.toOffset + layout.topInset
-        layout.inputs.size = size
+        layout.inputs = inputs(for: level)
         clipView.movesFreely = true
         settle()
         show(transition)
@@ -979,10 +1156,9 @@ extension PhotoGridController: PhotoGridZoomStage {
             self.picture = picture
             return picture
         }()
-        var inputs = layout.inputs
-        inputs.size = shownSize
-        picture.take(inputs, hasPageHeader: layout.hasPageHeader, width: clipView.frame.width, topInset: layout.topInset,
-                     offset: offset, viewHeight: clipView.frame.height)
+        picture.take(inputs(for: shownLevel), hasPageHeader: layout.hasPageHeader, width: clipView.frame.width,
+                     topInset: layout.topInset, offset: offset, viewHeight: clipView.frame.height)
+        picture.showDense(denseContent(for: picture.layout, in: picture.collectionView))
     }
 
     func show(_ transition: GridZoomTransition) {
@@ -994,34 +1170,53 @@ extension PhotoGridController: PhotoGridZoomStage {
                        span: transition.nextSpan(width: clipView.frame.width))
     }
 
-    func arrive(at size: Double, _ transition: GridZoomTransition) {
-        rest(at: size, offset: transition.toOffset)
-        shownSize = size
-        parent?.actions.setSize(size)
+    func arrive(at level: GridLevel, _ transition: GridZoomTransition) {
+        rest(at: level, offset: transition.toOffset)
+        shownLevel = level
+        reachedLevel = level
+        if pinch.byKeys {
+            // The next step of the keys from here holds the same photo at the same point.
+            if let held = pinch.held, let point = keysPoint {
+                keysAnchor = KeysAnchor(place: held.place, fraction: held.fraction, point: point, offset: clip.minY,
+                                        selection: model?.selection ?? [])
+            }
+        } else {
+            parent?.actions.setLevel(level)
+        }
     }
 
-    func goBack(to size: Double, _ transition: GridZoomTransition) {
-        rest(at: size, offset: transition.fromOffset)
+    func goBack(to level: GridLevel, _ transition: GridZoomTransition) {
+        rest(at: level, offset: transition.fromOffset)
     }
 
-    /// The grid at a size, unmagnified, the view's top at `offset`, and the picture gone.
-    private func rest(at size: Double, offset: CGFloat) {
+    /// The grid at a level, unmagnified, the view's top at `offset`, and the picture gone.
+    private func rest(at level: GridLevel, offset: CGFloat) {
         layout.frozenTop = nil
-        layout.inputs.size = size
+        layout.inputs = inputs(for: level)
         scrollView.magnification = 1
         clipView.movesFreely = false
         settle()
         scroll(toClipY: offset)
         picture?.drop()
         model?.columns = geometry.columns
+        model?.monthsRunOn = layout.inputs.flows
     }
 
     func zoomEnded() {
+        keysPoint = nil
         if reshapeWaits { reshape() }
         refreshTiles(restyled: false, animated: false)
         scheduleReport()
-        // A size the page asked for meanwhile (⌘+ or ⌘−).
-        Task { @MainActor [weak self] in self?.followSize() }
+        // The selection's ring back a moment after the grid comes to rest.
+        selectionReturn?.cancel()
+        selectionReturn = Task { @MainActor [weak self] in
+            try? await Task.sleep(for: .milliseconds(200))
+            guard let self, !Task.isCancelled, !pinch.isActive, hidesSelection else { return }
+            hidesSelection = false
+            refreshTiles(restyled: false, animated: false)
+        }
+        // A level the page asked for meanwhile (⌘+ or ⌘−): the next step.
+        Task { @MainActor [weak self] in self?.followLevel() }
     }
 }
 
@@ -1108,6 +1303,72 @@ final class PhotoGridMonthHeader: NSView, NSCollectionViewElement {
     }
 
     /// Clicks on a header go to the grid.
+    override func hitTest(_ point: NSPoint) -> NSView? { nil }
+}
+
+/// A month's label at the dense level, as the iPhone's (`TimelineLabels`): the month's short name and its year, the
+/// year paler, in the system's words, on a light rounded plate at the grid's leading edge, over the photos. Its frame
+/// is wider than the plate, which hugs its text at the frame's left.
+final class PhotoGridMonthLabel: NSView, NSCollectionViewElement {
+    static let identifier = NSUserInterfaceItemIdentifier("PhotoGridMonthLabel")
+    private static let font = NSFont.systemFont(ofSize: 12, weight: .bold)
+    private static let padding: CGFloat = 8
+    private let plate = NSVisualEffectView()
+    private let text = NSTextField(labelWithString: "")
+    private var month: String?
+
+    override init(frame: NSRect) {
+        super.init(frame: frame)
+        plate.material = .menu
+        plate.blendingMode = .withinWindow
+        plate.state = .active
+        plate.wantsLayer = true
+        plate.layer?.cornerRadius = PhotoGridGeometry.labelHeight / 2
+        plate.layer?.cornerCurve = .continuous
+        plate.layer?.masksToBounds = true
+        addSubview(plate)
+        text.isBezeled = false
+        text.drawsBackground = false
+        text.alignment = .center
+        plate.addSubview(text)
+    }
+
+    required init?(coder: NSCoder) { nil }
+
+    override var isFlipped: Bool { true }
+
+    /// Shows the month of a timeline's bucket (its ID begins with the month's first day).
+    func show(month id: String) {
+        guard id != month else { return }
+        month = id
+        text.attributedStringValue = Self.text(of: id)
+        needsLayout = true
+    }
+
+    override func layout() {
+        super.layout()
+        let size = text.attributedStringValue.size()
+        let width = min(bounds.width, ceil(size.width) + 2 * Self.padding)
+        plate.frame = CGRect(x: 0, y: 0, width: width, height: bounds.height)
+        text.frame = CGRect(x: 0, y: (bounds.height - ceil(size.height)) / 2, width: width, height: ceil(size.height))
+    }
+
+    /// "Dec 2025", the year paler, in the month's own time (Immich's buckets are the photos' wall-clock months).
+    private static func text(of id: String) -> NSAttributedString {
+        guard id.count >= 10, let date = ImmichDate.parse(String(id.prefix(10))) else { return NSAttributedString() }
+        let utc = TimeZone(identifier: "UTC") ?? .gmt
+        let formatted = date.formatted(Date.FormatStyle(timeZone: utc).month(.abbreviated).year().attributedStyle)
+        let text = NSMutableAttributedString()
+        for run in formatted.runs {
+            let isYear = run.foundation.dateField == .year
+            text.append(NSAttributedString(string: String(formatted[run.range].characters),
+                                           attributes: [.font: font,
+                                                        .foregroundColor: isYear ? NSColor.secondaryLabelColor : NSColor.labelColor]))
+        }
+        return text
+    }
+
+    /// Clicks on a label go to the grid.
     override func hitTest(_ point: NSPoint) -> NSView? { nil }
 }
 

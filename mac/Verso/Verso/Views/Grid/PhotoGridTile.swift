@@ -16,6 +16,12 @@ struct PhotoGridTileLook: Equatable {
     var showsLocation = false
     /// Show Tags on Photos: the photos with tags, whose tiles wear a tag after the favorite's heart; none while it is off.
     var tagged: TaggedPhotos.Snapshot?
+    /// The photo's marks (a favorite's heart, a tag, a stack, LIVE, a video's length, a size, a place): none at the dense
+    /// levels, whose small tiles are the photos alone, as the iPhone's light tiles and Photos' are.
+    var marks = true
+    /// At the dense levels, the thumbnail decoded at the tile's size, in pixels on its longer side, rather than at the
+    /// size it was sent at: thousands of tiles show at once there, and a full thumbnail each held gigabytes.
+    var tilePixels: Int?
 }
 
 /// A tile's item in the collection view.
@@ -26,6 +32,10 @@ final class PhotoGridTileItem: NSCollectionViewItem {
 
     override func loadView() {
         view = PhotoGridTileView(frame: NSRect(x: 0, y: 0, width: 100, height: 100))
+        // Placed by the grid's layout alone, never by Auto Layout: a tile that translated its frame into constraints
+        // cost the window's layout engine time for every tile in it as each came and went, which held the grid for
+        // seconds at the densest level, thousands of tiles at once.
+        view.translatesAutoresizingMaskIntoConstraints = false
     }
 
     override func prepareForReuse() {
@@ -63,6 +73,7 @@ final class PhotoGridTileView: NSView {
         let id: String
         let size: ImmichClient.ThumbnailSize
         let revision: Int
+        let pixels: Int?
     }
 
     override init(frame: NSRect) {
@@ -155,14 +166,15 @@ final class PhotoGridTileView: NSView {
             setImage(nil, final: false)
             return
         }
-        let key = LoadKey(id: asset.id, size: look.size, revision: look.revision)
+        let key = LoadKey(id: asset.id, size: look.size, revision: look.revision, pixels: look.tilePixels)
         guard key != loadKey else { return }
         let sameAsset = loadKey?.id == asset.id
         loadKey = key
         loading?.cancel()
         loading = nil
         failedSymbol?.isHidden = true
-        if let atHand = pipeline.cachedThumbnail(asset.id, size: look.size) {
+        if let atHand = key.pixels.flatMap({ pipeline.cachedTile(asset.id, size: look.size, pixels: $0) })
+            ?? pipeline.cachedThumbnail(asset.id, size: look.size) {
             setImage(atHand, final: true)
             return
         }
@@ -180,7 +192,11 @@ final class PhotoGridTileView: NSView {
                 guard !Task.isCancelled, let self, self.loadKey == key else { return }
                 if self.image == nil { self.setImage(decoded, final: false) }
             }
-            let loaded = await pipeline.gridThumbnail(key.id, size: key.size)
+            let loaded = if let pixels = key.pixels {
+                await pipeline.tileThumbnail(key.id, size: key.size, pixels: pixels)
+            } else {
+                await pipeline.gridThumbnail(key.id, size: key.size)
+            }
             guard !Task.isCancelled, let self, self.loadKey == key else { return }
             self.loading = nil
             if let loaded {
@@ -268,9 +284,13 @@ final class PhotoGridTileView: NSView {
 
     // MARK: Badges
 
+    /// Whether the tile shows the photo's marks, and the size its thumbnail is decoded at (`PhotoGridTileLook`).
+    var showsMarks: Bool { look.marks }
+    var tilePixels: Int? { look.tilePixels }
+
     private func updateBadges() {
         let content = asset.map { PhotoGridBadges.Content($0, tagged: look.tagged?.marks($0.id) == true) }
-        if let content, content.isShown {
+        if look.marks, let content, content.isShown {
             let badges = self.badges ?? {
                 let view = PhotoGridBadges()
                 addSubview(view)
@@ -282,12 +302,12 @@ final class PhotoGridTileView: NSView {
         } else {
             badges?.isHidden = true
         }
-        let bytes = look.showsFileSize ? asset?.fileSizeInBytes : nil
+        let bytes = look.showsFileSize && look.marks ? asset?.fileSizeInBytes : nil
         if let bytes {
             plate(\.fileSize).text = ByteCountFormatter.string(fromByteCount: bytes, countStyle: .file)
         }
         fileSize?.isHidden = bytes == nil
-        let place: String? = look.showsLocation ? asset.map { asset in
+        let place: String? = look.showsLocation && look.marks ? asset.map { asset in
             if !asset.hasLocation { return tr("No GPS", comment: "On a grid tile, where its place shows (a choice in View Options): the photo has no location. Keep it short.") }
             if let city = asset.city, !city.isEmpty { return city }
             return tr("GPS", comment: "On a grid tile, where its place shows: the photo has a location but no city name. Keep it short.")
