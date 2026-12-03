@@ -4117,8 +4117,12 @@ are the next candidates.
   Apple's own per-app setting, `AppleLanguages` in Verso's defaults (`Translation.chosen`), so it and System Settings
   are one choice and the system's own texts in Verso (its menus' standard items, its panels) follow it too. The Mac
   takes the setting as an app starts, so a change shows Restart Verso, which quits Verso as Quit Verso does, Verso
-  Drive's disconnection first, and opens it again: the new Verso, started with the old one's process id, waits until
-  that one has gone before it starts (`VersoRestart`), so the two never run at once. The row shows when there is a
+  Drive's disconnection first, and opens it again: the old Verso leaves its process id in a file in Verso's container
+  and ends once the new one has taken it; the new Verso takes it as it starts and waits until the old one has gone
+  before it goes on (`VersoRestart`), so the two never run at once. The id goes in a file because the system drops
+  the launch arguments a sandboxed app gives an app it opens (`NSWorkspace.OpenConfiguration.arguments`), and the old
+  Verso waits for the file rather than the system's answer to the open, which comes only once the new Verso has
+  started, after the old one has gone. The row shows when there is a
   choice: a language offered besides English, or one already chosen, which System undoes; with English alone, as
   long as no other language passes the bar, it does not show. The choice is the app's: its windows, menus and menu
   bar item. Its widgets and Verso Drive's extension are programs of their own with bundles of their own, which the

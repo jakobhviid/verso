@@ -1274,7 +1274,11 @@ app (ARCHITECTURE.md, "Verso on the Mac"). Where Finder's way differs:
 - **Signing out,** and **Turn Off Verso Drive**, take the location away with what was downloaded, and forget the
   drive's account and store. A file in Upload that has not reached Immich is kept: the system preserves it, and Finder
   opens the folder it is kept in. Signed out, the switch stays on, so the next sign-in brings the location back. The
-  session is Verso's: the drive never ends it.
+  session is Verso's: the drive never ends it. **Sign Out…** (Verso's menu, and the account's menu at the sidebar's
+  foot) asks first, as Linux and the iPhone do: "Sign out of *host*?", saying that Verso forgets the account on this
+  Mac with the thumbnails, photos and videos it downloaded, that the library on the server stays, and, while the drive
+  is on, that it leaves Finder and what waits in Upload stays on the Mac; an import under way stops. Nothing is signed
+  out without Sign Out.
 - **Open in Immich and Copy Immich Link** (Links to Immich) are the File Provider extension's own actions
   (`dev.hviid.Verso.open-in-immich` and `dev.hviid.Verso.copy-link`), which Finder offers on one item with a web
   address (the item's `hasWebLink`). The extension opens the address with `NSWorkspace` or puts it on the pasteboard

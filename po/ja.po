@@ -115,7 +115,7 @@ msgstr ""
 #. Beside Storage in the account's sheet, where the server sets no limit. {used} is the room the account's photos take, as 12.3 GB.
 #: linux/verso/src/account_settings.rs:64
 #: linux/verso/src/window.rs:1431
-#: mac/Verso/Verso/Views/Account/AccountSidebarFooter.swift:65
+#: mac/Verso/Verso/Views/Account/AccountSidebarFooter.swift:66
 #: ios/Verso/Account/AccountSheet.swift:184
 msgid "{used} used"
 msgstr ""
@@ -254,6 +254,7 @@ msgstr ""
 #: mac/Verso/Verso/Views/Account/AccountSecurityView.swift:130
 #: mac/Verso/Verso/Views/Account/AccountSecurityView.swift:226
 #: mac/Verso/Verso/Views/Account/AccountSecurityView.swift:272
+#: mac/Verso/Verso/Views/Account/AccountSidebarFooter.swift:119
 #: mac/Verso/Verso/Views/Admin/AdminEditors.swift:43
 #: mac/Verso/Verso/Views/Admin/AdminEditors.swift:112
 #: mac/Verso/Verso/Views/Admin/AdminWindow.swift:120
@@ -2931,7 +2932,7 @@ msgstr ""
 #. In Settings, General, the first choice of language: Verso follows the Mac's language. {language} is the language that is, in its own name, as Dansk.
 #. The first choice of Verso's language on the Apple TV: the Apple TV's own language. {language} is that language, in its own name, as Dansk.
 #: linux/verso/src/language.rs:69
-#: mac/Verso/Verso/Views/Settings/LanguagePreference.swift:16
+#: mac/Verso/Verso/Views/Settings/LanguagePreference.swift:17
 #: ios/TV/TVSettings.swift:278
 msgid "System ({language})"
 msgstr ""
@@ -2946,8 +2947,8 @@ msgstr ""
 #. In Settings, General: the label of the menu of languages Verso's windows and menus can be in.
 #. The setting that chooses the language Verso shows its texts in, as a settings row and a page's title.
 #: linux/verso/src/language.rs:85
-#: mac/Verso/Verso/Views/Settings/LanguagePreference.swift:14
-#: mac/Verso/Verso/Views/Settings/LanguagePreference.swift:24
+#: mac/Verso/Verso/Views/Settings/LanguagePreference.swift:15
+#: mac/Verso/Verso/Views/Settings/LanguagePreference.swift:25
 #: ios/TV/TVSettings.swift:273
 #: ios/Verso/Account/AccountVersoSettingsPage.swift:120
 msgid "Language"
@@ -5375,6 +5376,7 @@ msgstr ""
 #: linux/verso/src/window.rs:1464
 #: linux/verso-linux/src/tray.rs:215
 #: mac/Verso/Verso/App/VersoApp.swift:309
+#: mac/Verso/Verso/Views/Account/AccountSidebarFooter.swift:45
 #: ios/Verso/Account/AccountSecurityPage.swift:218
 msgid "Sign Out…"
 msgstr "サインアウト…"
@@ -7343,7 +7345,7 @@ msgstr ""
 #. A swipe action, and the button of the question it asks, that signs a device or app out of the account.
 #: linux/verso/src/window.rs:1076
 #: mac/Verso/Verso/Views/Account/AccountSecurityView.swift:195
-#: mac/Verso/Verso/Views/Account/AccountSidebarFooter.swift:44
+#: mac/Verso/Verso/Views/Account/AccountSidebarFooter.swift:117
 #: ios/TV/TVSettings.swift:82
 #: ios/TV/TVSettings.swift:108
 #: ios/Verso/Account/AccountSecurityPage.swift:211
@@ -7426,14 +7428,14 @@ msgstr ""
 #. The storage the account uses on the server, under its name at the foot of the window's sidebar and in the account's menu. {used} and {quota} are sizes, as "12.3 GB" and "100 GB".
 #. In the account menu at the foot of the sidebar: the account's storage. {used} and {quota} are sizes, as 2 GB and 10 GB.
 #: linux/verso/src/window.rs:1430
-#: mac/Verso/Verso/Views/Account/AccountSidebarFooter.swift:63
+#: mac/Verso/Verso/Views/Account/AccountSidebarFooter.swift:64
 msgid "{used} of {quota} used"
 msgstr ""
 
 #. An item in the account's menu at the foot of the window's sidebar that opens the account's settings on the server (name, password, its features).
 #. In the account menu at the foot of the sidebar: opens Settings at the Account tab.
 #: linux/verso/src/window.rs:1455
-#: mac/Verso/Verso/Views/Account/AccountSidebarFooter.swift:37
+#: mac/Verso/Verso/Views/Account/AccountSidebarFooter.swift:38
 msgid "Account Settings…"
 msgstr ""
 
@@ -7446,7 +7448,7 @@ msgstr "設定…"
 #. An item in the account's menu at the foot of the window's sidebar, for the server's administrators, that opens the server's administration.
 #. A menu item that opens the window that administers the Immich server, for an administrator.
 #: linux/verso/src/window.rs:1460
-#: mac/Verso/Verso/Views/Account/AccountSidebarFooter.swift:41
+#: mac/Verso/Verso/Views/Account/AccountSidebarFooter.swift:42
 #: mac/Verso/Verso/Views/Admin/AdminWindow.swift:20
 msgid "Administration…"
 msgstr ""
@@ -10519,7 +10521,7 @@ msgstr ""
 #. An item of the menu bar icon's menu: opens Verso's Settings window.
 #. A command in the iPad's menu bar that opens the account's sheet, where Verso's settings are.
 #: mac/Verso/Verso/App/VersoMenuBar.swift:63
-#: mac/Verso/Verso/Views/Account/AccountSidebarFooter.swift:39
+#: mac/Verso/Verso/Views/Account/AccountSidebarFooter.swift:40
 #: ios/Verso/App/VersoCommands.swift:44
 msgid "Settings…"
 msgstr ""
@@ -10847,8 +10849,8 @@ msgstr ""
 
 #. The name of the Account tab of Verso's Settings window; also the account menu's tooltip.
 #: mac/Verso/Verso/Views/Account/AccountSettingsView.swift:127
-#: mac/Verso/Verso/Views/Account/AccountSidebarFooter.swift:52
-#: mac/Verso/Verso/Views/Account/AccountSidebarFooter.swift:91
+#: mac/Verso/Verso/Views/Account/AccountSidebarFooter.swift:53
+#: mac/Verso/Verso/Views/Account/AccountSidebarFooter.swift:92
 msgctxt "settings"
 msgid "Account"
 msgstr ""
@@ -10867,6 +10869,28 @@ msgstr ""
 #: mac/Verso/Verso/Views/Account/AccountSettingsView.swift:163
 #: mac/Verso/Verso/Views/Account/AccountSettingsView.swift:166
 msgid "Could not encode the profile picture."
+msgstr ""
+
+#. The title of the question asked before signing out. {server} is the server's host name, as photos.example.org.
+#: mac/Verso/Verso/Views/Account/AccountSidebarFooter.swift:104
+#: ios/Verso/Account/AccountSheet.swift:140
+msgid "Sign out of {server}?"
+msgstr ""
+
+#. The message of the question asked on the Mac before signing out.
+#: mac/Verso/Verso/Views/Account/AccountSidebarFooter.swift:106
+msgid "Verso forgets this account on this Mac and removes the thumbnails, photos and videos it downloaded. Your library on the server stays as it is."
+msgstr ""
+
+#. Added to the message of the question asked on the Mac before signing out, while Verso Drive is on. Upload is the folder's name, which stays in English.
+#: mac/Verso/Verso/Views/Account/AccountSidebarFooter.swift:109
+msgid "Verso Drive leaves Finder. Files in its Upload folder that have not reached Immich stay on this Mac, and Finder shows where."
+msgstr ""
+
+#. Added to the message of the question asked before signing out while photos are being imported.
+#: mac/Verso/Verso/Views/Account/AccountSidebarFooter.swift:113
+#: ios/Verso/Account/AccountSheet.swift:199
+msgid "The import under way stops."
 msgstr ""
 
 #. In the notifications popover, beside Verso's name: the heading of the section of notifications Verso keeps on this Mac, such as imports that ended.
@@ -13196,17 +13220,17 @@ msgid "The Dock and the app switcher show them while Verso runs, as the Mac is i
 msgstr ""
 
 #. The line under Language in Settings, General: what the choice changes, and what follows the Mac's own language instead.
-#: mac/Verso/Verso/Views/Settings/LanguagePreference.swift:25
+#: mac/Verso/Verso/Views/Settings/LanguagePreference.swift:26
 msgid "Verso's windows and menus. Its widgets and Verso Drive in Finder follow the Mac's language."
 msgstr ""
 
 #. A button in Settings, General, under Language: quits Verso and starts it again, so the language chosen takes effect.
-#: mac/Verso/Verso/Views/Settings/LanguagePreference.swift:31
+#: mac/Verso/Verso/Views/Settings/LanguagePreference.swift:32
 msgid "Restart Verso"
 msgstr ""
 
 #. In Settings, General, after another language is chosen, beside the Restart Verso button.
-#: mac/Verso/Verso/Views/Settings/LanguagePreference.swift:35
+#: mac/Verso/Verso/Views/Settings/LanguagePreference.swift:36
 msgid "Verso changes its language when it starts again."
 msgstr ""
 
@@ -15211,19 +15235,9 @@ msgstr ""
 msgid "Verso Settings"
 msgstr ""
 
-#. The title of the question asked before signing out. {server} is the server's host name, as photos.example.org.
-#: ios/Verso/Account/AccountSheet.swift:140
-msgid "Sign out of {server}?"
-msgstr ""
-
 #. The message of the question asked before signing out. {device} is iPhone or iPad, the device's name, untranslated.
 #: ios/Verso/Account/AccountSheet.swift:195
 msgid "Verso forgets this account on this {device}. Your photos and videos stay in your Immich library."
-msgstr ""
-
-#. Added to the message of the question asked before signing out while photos are being imported.
-#: ios/Verso/Account/AccountSheet.swift:199
-msgid "The import under way stops."
 msgstr ""
 
 #. A menu item under the account's picture that chooses a photo from the device as the profile picture.
