@@ -66,7 +66,7 @@ public enum Translation {
         }
     }
 
-    /// The languages Verso's texts are in, as the build put them: English and those nearly fully translated
+    /// The languages Verso's texts are in, as the build put them: English and those with 95% of their texts translated
     /// (`po/i18n.py languages`), by their codes, for a choice of language in Settings.
     public static var languages: [String] {
         Bundle.main.localizations.filter {

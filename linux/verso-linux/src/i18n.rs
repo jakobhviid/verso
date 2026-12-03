@@ -47,25 +47,14 @@ pub fn language() -> Option<&'static str> {
 /// `po/i18n.py`'s `LANGUAGES`, and English.
 pub const LANGUAGE_NAMES: &[(&str, &str)] = &[
     ("en", "English"),
-    ("ar", "العربية"),
-    ("bn", "বাংলা"),
     ("da", "Dansk"),
     ("de", "Deutsch"),
     ("es", "Español"),
     ("fr", "Français"),
-    ("hi", "हिन्दी"),
-    ("id", "Bahasa Indonesia"),
     ("it", "Italiano"),
     ("ja", "日本語"),
-    ("ko", "한국어"),
-    ("mr", "मराठी"),
+    ("nl", "Nederlands"),
     ("pt", "Português (Brasil)"),
-    ("ru", "Русский"),
-    ("ta", "தமிழ்"),
-    ("te", "తెలుగు"),
-    ("tr", "Türkçe"),
-    ("ur", "اردو"),
-    ("vi", "Tiếng Việt"),
     ("zh_CN", "简体中文"),
 ];
 
@@ -491,7 +480,7 @@ mod tests {
     /// Compile one catalog with `po/i18n.py`'s own compiler, by loading the tool as a module.
     fn compile(directory: &Path, catalog: &Path, language: &str) -> PathBuf {
         let tool = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../po/i18n.py");
-        let script = "import importlib.util, sys\nfrom pathlib import Path\nspec = importlib.util.spec_from_file_location('i18n', sys.argv[1])\ntool = importlib.util.module_from_spec(spec)\nspec.loader.exec_module(tool)\ntool.LANGUAGES = {sys.argv[4]: sys.argv[4]}\ntool.PO = Path(sys.argv[2]).parent\ntool.extract = lambda: ({}, [])\ntool.command_mo(sys.argv[3])\n";
+        let script = "import importlib.util, sys\nfrom pathlib import Path\nspec = importlib.util.spec_from_file_location('i18n', sys.argv[1])\ntool = importlib.util.module_from_spec(spec)\nspec.loader.exec_module(tool)\ntool.LANGUAGES = {sys.argv[4]: sys.argv[4]}\ntool.PLURALS.setdefault('ru', ('nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<12 || n%100>14) ? 1 : 2);', ['one', 'few', 'many']))\ntool.PO = Path(sys.argv[2]).parent\ntool.extract = lambda: ({}, [])\ntool.command_mo(sys.argv[3])\n";
         let status = std::process::Command::new("python3")
             .args(["-c", script])
             .arg(&tool)

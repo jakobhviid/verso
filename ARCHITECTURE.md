@@ -3992,14 +3992,14 @@ permission nobody gives SSH).
 
 ### Translations
 
-Verso's texts on Linux (the service's notifications and tray, the sign-in, Verso Drive's pages and the settings they
-show), the Files extension's menu and Finder's action names are in English and 20 other languages. Machine translation
-makes a language cheap, so the list follows reach: the most spoken languages by total speakers (Ethnologue's ranking)
-that desktops commonly offer, with the Arabic and Chinese varieties under their written standards and languages whose
-speakers mostly set another listed one (Javanese, Nigerian Pidgin) left out, and Danish, the maintainer's: Arabic,
-Bengali, Chinese (Simplified), Danish, French, German, Hindi, Indonesian, Italian, Japanese, Korean, Marathi,
-Portuguese, Russian, Spanish, Tamil, Telugu, Turkish, Urdu and Vietnamese. Portuguese is Brazil's, which both platforms
-also offer to Portugal.
+Verso is in English and nine other languages, chosen for where people run their own Immich and use Verso, mostly in
+the West, rather than for speakers worldwide: each language has to keep up with every new text in every release, so
+the list stays short. Danish, the maintainer's; German, French, Spanish, Italian, Dutch and Portuguese (Brazil's,
+which both platforms also offer to Portugal), which cover western Europe and the Americas; and Chinese (Simplified)
+and Japanese, a large self-hosting community and one of Apple's strongest markets. Not chosen: languages written
+right to left (Arabic, Urdu), which need every layout checked mirrored on every platform, and languages whose
+speakers mostly run their devices in English where a server of their own is concerned (India's). Polish and Swedish
+are the next candidates.
 
 - **One source for every platform:** gettext catalogs, `po/<language>.po`, keyed by the English text and made from
   `po/verso.pot`, in the domain `verso`. `po/i18n.py extract` writes the template from the sources and brings every
@@ -4023,7 +4023,7 @@ also offer to Portugal.
   Japanese, two in Danish, three in Russian, six in Arabic. `po/i18n.py check` (part of the gate CI runs) fails when the
   template is stale, a text has no comment and is not listed as waiting for one, a translation drops a placeholder,
   or a plural lacks one of its forms; an untranslated text shows in English.
-- **A language is offered once nine in ten of its texts are translated** (`po/i18n.py languages`): the apps' language
+- **A language is offered once 95% of its texts are translated** (`po/i18n.py languages`): the apps' language
   settings list it and the Apple apps carry it as a localization, so nobody chooses a language and meets English on
   every other screen. Linux's catalogs ship in every language they exist in, as the service's texts are translated.
 - **The drive's folders keep their names** in every language (SPEC.md, "Names"; folder names in the user's language

@@ -359,9 +359,9 @@ off (`updates.check`). The other installs do not look.
 
 **Language.** Verso follows the desktop's language (`LANGUAGE`, then `LC_ALL`, `LC_MESSAGES` and `LANG`, as every
 gettext program does): its window, the top bar icon's menu and the notifications, with dates in that language's
-words and order. The service's texts and Verso Drive's settings pages are in English or one of 20 other languages; the
+words and order. The service's texts and Verso Drive's settings pages are in English or one of nine other languages; the
 rest of the window waits for its translations and shows English meanwhile. **Language** in Preferences, General,
-chooses another language for Verso alone (`app.language`: System, English, and each language with nine in ten of its
+chooses another language for Verso alone (`app.language`: System, English, and each language with 95% of its
 texts translated, by its own name) and asks to restart Verso; the row shows only when there is a choice to make. To
 see Verso in another language once: `LANGUAGE=da verso`. Verso's menu in Files follows Files' language. The folders in
 the drive keep their English names, and the command line is in English.

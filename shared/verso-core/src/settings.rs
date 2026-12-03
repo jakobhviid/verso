@@ -102,11 +102,8 @@ impl AppIconLook {
 }
 
 /// The values `app.language` takes: `system`, the desktop's language, or a language by its catalog's name in `po/`,
-/// English first. Linux's window offers those with nearly every text translated (ARCHITECTURE.md, "Translations").
-pub const LANGUAGES: &[&str] = &[
-    "system", "en", "ar", "bn", "da", "de", "es", "fr", "hi", "id", "it", "ja", "ko", "mr", "pt", "ru", "ta", "te", "tr",
-    "ur", "vi", "zh_CN",
-];
+/// English first. Linux's window offers those with 95% of their texts translated (ARCHITECTURE.md, "Translations").
+pub const LANGUAGES: &[&str] = &["system", "en", "da", "de", "es", "fr", "it", "ja", "nl", "pt", "zh_CN"];
 
 /// The certificate trusted for the server in `server.url` where the system does not trust it: its SHA-256 fingerprint
 /// (`immich_api::certificate`), set by a person's choice as they sign in, and replaced or removed with the server.

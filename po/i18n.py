@@ -7,7 +7,7 @@ every platform: one `<language>.po` per language, made from `verso.pot`, which t
                                   translation drops a placeholder, a plural lacks its forms, or a Swift text in a
                                   folder of ENFORCED is shown without tr() (CI runs it)
     po/i18n.py unmarked [PATH...] list the Swift texts a person sees that do not go through tr() yet, under PATHs
-    po/i18n.py languages          the languages offered: those with nearly every text translated
+    po/i18n.py languages          the languages offered: those with 95% of their texts translated
     po/i18n.py mo DIRECTORY       compile DIRECTORY/<language>/LC_MESSAGES/verso.mo, for Linux, and
                                   DIRECTORY/verso-languages, the languages offered
     po/i18n.py apple DIRECTORY    write the Apple targets' tables into DIRECTORY (`apple_tables` says which)
@@ -55,9 +55,7 @@ APPLE_TABLE = "Verso"
 # The languages, by gettext's code, with Apple's where it differs. `pt` is Brazilian Portuguese, which both platforms
 # also offer for Portugal; `en` is the source and has no catalog.
 LANGUAGES = {
-    "ar": "ar", "bn": "bn", "da": "da", "de": "de", "es": "es", "fr": "fr", "hi": "hi", "id": "id", "it": "it",
-    "ja": "ja", "ko": "ko", "mr": "mr", "pt": "pt", "ru": "ru", "ta": "ta", "te": "te", "tr": "tr", "ur": "ur",
-    "vi": "vi", "zh_CN": "zh-Hans",
+    "da": "da", "de": "de", "es": "es", "fr": "fr", "it": "it", "ja": "ja", "nl": "nl", "pt": "pt", "zh_CN": "zh-Hans",
 }
 
 # Each language's plural rule as gettext writes it, and the forms in its order by CLDR's names, which Apple's
@@ -66,19 +64,13 @@ ONE_OTHER = ("nplurals=2; plural=(n != 1);", ["one", "other"])
 ZERO_AND_ONE = ("nplurals=2; plural=(n > 1);", ["one", "other"])
 ONLY_OTHER = ("nplurals=1; plural=0;", ["other"])
 PLURALS = {
-    "en": ONE_OTHER,
-    "ar": ("nplurals=6; plural=(n==0 ? 0 : n==1 ? 1 : n==2 ? 2 : n%100>=3 && n%100<=10 ? 3 : n%100>=11 ? 4 : 5);",
-           ["zero", "one", "two", "few", "many", "other"]),
-    "bn": ZERO_AND_ONE, "da": ONE_OTHER, "de": ONE_OTHER, "es": ONE_OTHER, "fr": ZERO_AND_ONE, "hi": ZERO_AND_ONE,
-    "id": ONLY_OTHER, "it": ONE_OTHER, "ja": ONLY_OTHER, "ko": ONLY_OTHER, "mr": ONE_OTHER, "pt": ZERO_AND_ONE,
-    "ru": ("nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && n%10<=4 && (n%100<12 || n%100>14) ? 1 : 2);",
-           ["one", "few", "many"]),
-    "ta": ONE_OTHER, "te": ONE_OTHER, "tr": ONE_OTHER, "ur": ONE_OTHER, "vi": ONLY_OTHER, "zh_CN": ONLY_OTHER,
+    "en": ONE_OTHER, "da": ONE_OTHER, "de": ONE_OTHER, "es": ONE_OTHER, "fr": ZERO_AND_ONE, "it": ONE_OTHER,
+    "ja": ONLY_OTHER, "nl": ONE_OTHER, "pt": ZERO_AND_ONE, "zh_CN": ONLY_OTHER,
 }
 
 # A language is offered (in the apps' language settings, and as an Apple localization) once this share of its texts
 # is translated, so nobody chooses a language and meets English on every other screen.
-OFFERED_SHARE = 0.9
+OFFERED_SHARE = 0.95
 
 LITERAL = r'"((?:[^"\\]|\\.)*)"'
 # A row of a table of titles: a key in lower case, then its title in English, which the app translates where it
@@ -534,7 +526,7 @@ def read_uncommented():
 
 
 def offered(found, translations):
-    """Whether a language is offered: nearly every text translated."""
+    """Whether a language is offered: 95% of its texts translated."""
     if not found:
         return False
     done = sum(1 for key in found if translations.get(key))

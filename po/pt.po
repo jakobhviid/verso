@@ -1922,7 +1922,7 @@ msgstr "Cor"
 #. Paper: the name of one of the app icon's seven designs (the picture on its photo print, a gradient named after its colour, here an off-white like paper), and the title of the row that chooses the print's paper, Day or Night.
 #: linux/verso/src/drive_preferences.rs:237
 #: mac/Verso/Verso/Views/Settings/AppIconChoice.swift:103
-#: shared/verso-core/src/settings.rs:393
+#: shared/verso-core/src/settings.rs:390
 msgid "Paper"
 msgstr "Papel"
 
@@ -3453,7 +3453,7 @@ msgstr ""
 #: linux/verso/src/main.rs:191
 #: linux/verso/src/preferences.rs:263
 #: linux/verso/src/preferences.rs:274
-#: shared/verso-core/src/settings.rs:380
+#: shared/verso-core/src/settings.rs:377
 msgid "Preferences"
 msgstr "Preferências"
 
@@ -4046,8 +4046,8 @@ msgstr[1] ""
 #: linux/verso/src/window.blp:45
 #: linux/verso/src/window.blp:233
 #: linux/verso/src/window.blp:243
-#: shared/verso-core/src/settings.rs:374
-#: shared/verso-core/src/settings.rs:415
+#: shared/verso-core/src/settings.rs:371
+#: shared/verso-core/src/settings.rs:412
 msgid "Verso"
 msgstr "Verso"
 
@@ -4953,7 +4953,7 @@ msgstr ""
 #: ios/Verso/Account/AccountDrivePage.swift:24
 #: ios/Verso/Account/AccountDrivePage.swift:67
 #: ios/Verso/Account/AccountVersoSettingsPage.swift:57
-#: shared/verso-core/src/settings.rs:414
+#: shared/verso-core/src/settings.rs:411
 msgid "Verso Drive"
 msgstr "Verso Drive"
 
@@ -8354,59 +8354,59 @@ msgid "Shared Photos"
 msgstr ""
 
 #. A month as the heading over its photos in the photo grid, its scroller and the welcome ("March 2024"). {month} is the month's name as it stands alone, {year} the year. Order them, and add words, as your language writes a month of a year.
-#: linux/verso-desktop/src/text.rs:97
+#: linux/verso-desktop/src/text.rs:86
 msgid "{month} {year}"
 msgstr ""
 
 #. A date written out ("17 November 2018"), as the photo grid's subtitle, a photo's details and a memory show it. {day} is the day of the month, {month} the month's name as a date reads it, {year} the year. Order them, and add words or marks, as your language writes a date.
-#: linux/verso-desktop/src/text.rs:104
+#: linux/verso-desktop/src/text.rs:93
 msgid "{day} {month} {year}"
 msgstr ""
 
 #. A date with its day of the week ("Saturday, 17 November 2018"), as the date buttons of a shared link's expiry and of Similar Photos show it. {weekday} is the day's name, {day} the day of the month, {month} the month's name, {year} the year.
-#: linux/verso-desktop/src/text.rs:111
+#: linux/verso-desktop/src/text.rs:100
 msgid "{weekday}, {day} {month} {year}"
 msgstr ""
 
 #. The days of one month that the photos in view were taken on, as the photo grid's subtitle shows them ("15–19 November 2026"). {first_day} and {last_day} are the first and last day of the month, {month} the month's name, {year} the year.
-#: linux/verso-desktop/src/text.rs:126
+#: linux/verso-desktop/src/text.rs:115
 msgid "{first_day}–{last_day} {month} {year}"
 msgstr ""
 
 #. The days, across two months of one year, that the photos in view were taken on, as the photo grid's subtitle shows them ("30 October – 2 November 2026"). {first_day} and {first_month} are the first day and its month, {last_day} and {last_month} the last, {year} the year.
-#: linux/verso-desktop/src/text.rs:135
+#: linux/verso-desktop/src/text.rs:124
 msgid "{first_day} {first_month} – {last_day} {last_month} {year}"
 msgstr ""
 
 #. Two dates in different years, the first and the last day the photos in view were taken on, as the photo grid's subtitle shows them ("28 December 2025 – 3 January 2026"). {first} and {last} are each a whole date.
-#: linux/verso-desktop/src/text.rs:145
+#: linux/verso-desktop/src/text.rs:134
 msgid "{first} – {last}"
 msgstr ""
 
 #. A date with the month abbreviated ("17 Nov 2018"), in lists and tables: an album's dates, a person's birthday, a time long enough ago. {day} is the day of the month, {short_month} the month's abbreviated name, {year} the year.
-#: linux/verso-desktop/src/text.rs:153
+#: linux/verso-desktop/src/text.rs:142
 msgid "{day} {short_month} {year}"
 msgstr ""
 
 #. When a photo was taken ("17 November 2018 13:04"), as the photo's details and Similar Photos show it. {date} is the whole date, {time} the time of day on a 24-hour clock.
-#: linux/verso-desktop/src/text.rs:159
+#: linux/verso-desktop/src/text.rs:148
 msgid "{date} {time}"
 msgstr ""
 
 #. When something happened less than a minute ago, as an activity, a notification or a shared link's last use says it.
-#: linux/verso-desktop/src/text.rs:207
+#: linux/verso-desktop/src/text.rs:196
 msgid "Just now"
 msgstr ""
 
 #. When something happened, in minutes before now, as an activity, a notification or a shared link's last use says it. {count} is the number of minutes.
-#: linux/verso-desktop/src/text.rs:211
+#: linux/verso-desktop/src/text.rs:200
 msgid "{count} minute ago"
 msgid_plural "{count} minutes ago"
 msgstr[0] ""
 msgstr[1] ""
 
 #. When something happened, in hours before now, as "{count} minutes ago" says minutes. {count} is the number of hours.
-#: linux/verso-desktop/src/text.rs:215
+#: linux/verso-desktop/src/text.rs:204
 msgid "{count} hour ago"
 msgid_plural "{count} hours ago"
 msgstr[0] ""
@@ -8415,14 +8415,14 @@ msgstr[1] ""
 #. When something happened, the day before today, as "{count} minutes ago" says minutes.
 #. The day a photo was taken, in the viewer, when it was taken yesterday.
 #. The day a photo was taken, in the photo viewer's title, when it was taken yesterday; the time follows it.
-#: linux/verso-desktop/src/text.rs:218
+#: linux/verso-desktop/src/text.rs:207
 #: ios/TV/TVItems.swift:172
 #: ios/Verso/Viewer/ViewerChrome.swift:431
 msgid "Yesterday"
 msgstr ""
 
 #. When something happened, in days before now (two to six), as "{count} minutes ago" says minutes. {count} is the number of days.
-#: linux/verso-desktop/src/text.rs:222
+#: linux/verso-desktop/src/text.rs:211
 msgid "{count} day ago"
 msgid_plural "{count} days ago"
 msgstr[0] ""
@@ -8434,7 +8434,7 @@ msgstr[1] ""
 #. How many photos and videos a page or album holds, under its title or on its card. {count} is the number, as 12,345.
 #. A count of photos and videos, on the Backup page, the Library and the Live Activity, as 3,523 items.
 #. Under an album's name in a list of albums: how many photos and videos it holds.
-#: linux/verso-desktop/src/text.rs:248
+#: linux/verso-desktop/src/text.rs:237
 #: mac/Verso/Verso/App/ExploreFolders.swift:61
 #: mac/Verso/Verso/Views/Albums/AlbumCard.swift:60
 #: mac/Verso/Verso/Views/Albums/AlbumChooser.swift:91
@@ -8780,13 +8780,13 @@ msgstr "Arquivos não enviados: {count}"
 
 #. A choice for what happens to folders copied into the drive's Upload folder: make an album of each folder.
 #: linux/verso-linux/src/folders.rs:221
-#: shared/verso-core/src/settings.rs:370
+#: shared/verso-core/src/settings.rs:367
 msgid "Make Albums"
 msgstr "Criar álbuns"
 
 #. A choice for what happens to folders copied into the drive's Upload folder: upload their photos to the timeline only, without making albums.
 #: linux/verso-linux/src/folders.rs:221
-#: shared/verso-core/src/settings.rs:367
+#: shared/verso-core/src/settings.rs:364
 msgid "Timeline Only"
 msgstr "Só a linha do tempo"
 
@@ -9805,19 +9805,19 @@ msgstr ""
 
 #. The name of one of the app icon's seven designs: the picture on its photo print, a gradient named after its colour. Mist: a pale blue-grey, the default.
 #: mac/Verso/Verso/App/AppIconDesign.swift:13
-#: shared/verso-core/src/settings.rs:383
+#: shared/verso-core/src/settings.rs:380
 msgid "Mist"
 msgstr "Névoa"
 
 #. The name of one of the app icon's seven designs: the picture on its photo print, a gradient named after its colour. Sand: a pale beige.
 #: mac/Verso/Verso/App/AppIconDesign.swift:14
-#: shared/verso-core/src/settings.rs:386
+#: shared/verso-core/src/settings.rs:383
 msgid "Sand"
 msgstr "Areia"
 
 #. The name of one of the app icon's seven designs: the picture on its photo print, a gradient named after its colour. Dark: a dark blue-grey.
 #: mac/Verso/Verso/App/AppIconDesign.swift:15
-#: shared/verso-core/src/settings.rs:389
+#: shared/verso-core/src/settings.rs:386
 msgid "Dark"
 msgstr "Escuro"
 
@@ -9829,19 +9829,19 @@ msgstr ""
 
 #. The name of one of the app icon's seven designs: the picture on its photo print, a gradient named after its colour. Frame: near white, with a grey line inside its edge like a frame.
 #: mac/Verso/Verso/App/AppIconDesign.swift:17
-#: shared/verso-core/src/settings.rs:396
+#: shared/verso-core/src/settings.rs:393
 msgid "Frame"
 msgstr "Moldura"
 
 #. The name of one of the app icon's seven designs: the picture on its photo print, a gradient named after its colour. Slate: a darker blue-grey.
 #: mac/Verso/Verso/App/AppIconDesign.swift:18
-#: shared/verso-core/src/settings.rs:399
+#: shared/verso-core/src/settings.rs:396
 msgid "Slate"
 msgstr "Ardósia"
 
 #. The name of one of the app icon's seven designs: the picture on its photo print, a gradient named after its colour. Sky: a light blue.
 #: mac/Verso/Verso/App/AppIconDesign.swift:19
-#: shared/verso-core/src/settings.rs:402
+#: shared/verso-core/src/settings.rs:399
 msgid "Sky"
 msgstr "Céu"
 
@@ -12603,7 +12603,7 @@ msgstr "App web do Immich"
 #: linux/verso-desktop/src/preferences.rs:127
 #: linux/verso-desktop/src/preferences.rs:127
 #: linux/verso-desktop/src/preferences.rs:127
-#: shared/verso-core/src/settings.rs:199
+#: shared/verso-core/src/settings.rs:196
 msgid "Open in Immich and Copy Immich Link"
 msgstr "Abrir no Immich e Copiar link do Immich"
 
@@ -18645,262 +18645,262 @@ msgid "Bookmark Instead of Drive"
 msgstr "Marcador em vez de unidade"
 
 #. A setting's description in the list of settings, also its title where a window has none: the Immich server's address, to which /api is added.
-#: shared/verso-core/src/settings.rs:119
+#: shared/verso-core/src/settings.rs:116
 msgid "The Immich server; /api is added"
 msgstr "O servidor do Immich; /api é adicionado"
 
 #. A setting's description in the list of settings, also its title where a window has none: the fingerprint of a server's own certificate, trusted for that server although the computer's system does not trust it.
-#: shared/verso-core/src/settings.rs:123
+#: shared/verso-core/src/settings.rs:120
 msgid "The SHA-256 fingerprint of the server's own certificate, trusted where the system does not trust it"
 msgstr "A impressão digital SHA-256 do certificado próprio do servidor, considerado confiável onde o sistema não confia nele"
 
 #. A setting's description in the list of settings, also its title where a window has none: whether the photo library shows as a drive (Verso Drive) in the file manager.
-#: shared/verso-core/src/settings.rs:126
+#: shared/verso-core/src/settings.rs:123
 msgid "Show the library as a drive in the file manager"
 msgstr "Mostrar a biblioteca como uma unidade no gerenciador de arquivos"
 
 #. A setting's description in the list of settings, also its title where a window has none: the folder where the drive appears.
-#: shared/verso-core/src/settings.rs:129
+#: shared/verso-core/src/settings.rs:126
 msgid "Where the mount appears"
 msgstr "Onde a montagem aparece"
 
 #. A setting's description in the list of settings, also its title where a window has none: the name the drive has in the file manager's sidebar.
-#: shared/verso-core/src/settings.rs:132
+#: shared/verso-core/src/settings.rs:129
 msgid "The drive's name in the sidebar"
 msgstr "O nome da unidade na barra lateral"
 
 #. A setting's description in the list of settings, also its title where a window has none: whether the drive is mounted when the user logs in.
-#: shared/verso-core/src/settings.rs:135
+#: shared/verso-core/src/settings.rs:132
 msgid "Mount when the session starts"
 msgstr "Montar ao iniciar a sessão"
 
 #. A setting's description in the list of settings, also its title where a window has none. On, the drive is listed in the sidebar of Files (GNOME's file manager) as a drive with an unmount button; off, as a bookmark.
-#: shared/verso-core/src/settings.rs:139
+#: shared/verso-core/src/settings.rs:136
 msgid "List the drive in Files' sidebar as a drive, with its unmount button; off, as a bookmark"
 msgstr "Listar a unidade na barra lateral do Arquivos como unidade, com o botão de desmontar; desligado, como marcador"
 
 #. A setting's description in the list of settings, also its title where a window has none. Photos is the name of a folder on the drive: keep it in English.
-#: shared/verso-core/src/settings.rs:142
+#: shared/verso-core/src/settings.rs:139
 msgid "Show the Photos section"
 msgstr "Mostrar a seção Photos"
 
 #. A setting's description in the list of settings, also its title where a window has none. Albums is the name of a folder on the drive: keep it in English.
-#: shared/verso-core/src/settings.rs:145
+#: shared/verso-core/src/settings.rs:142
 msgid "Show the Albums section"
 msgstr "Mostrar a seção Albums"
 
 #. A setting's description in the list of settings, also its title where a window has none. People is the name of a folder on the drive: keep it in English.
-#: shared/verso-core/src/settings.rs:148
+#: shared/verso-core/src/settings.rs:145
 msgid "Show the People section"
 msgstr "Mostrar a seção People"
 
 #. A setting's description in the list of settings, also its title where a window has none. Places is the name of a folder on the drive: keep it in English.
-#: shared/verso-core/src/settings.rs:151
+#: shared/verso-core/src/settings.rs:148
 msgid "Show the Places section"
 msgstr "Mostrar a seção Places"
 
 #. A setting's description in the list of settings, also its title where a window has none. Favorites is the name of a folder on the drive: keep it in English.
-#: shared/verso-core/src/settings.rs:154
+#: shared/verso-core/src/settings.rs:151
 msgid "Show the Favorites section"
 msgstr "Mostrar a seção Favorites"
 
 #. A setting's description in the list of settings, also its title where a window has none. Archive is the name of a folder on the drive: keep it in English.
-#: shared/verso-core/src/settings.rs:157
+#: shared/verso-core/src/settings.rs:154
 msgid "Show the Archive section"
 msgstr "Mostrar a seção Archive"
 
 #. A setting's description in the list of settings, also its title where a window has none: whether the drive's month folders hold a folder for each day.
-#: shared/verso-core/src/settings.rs:160
+#: shared/verso-core/src/settings.rs:157
 msgid "Day folders inside months"
 msgstr "Pastas de dias dentro dos meses"
 
 #. A setting's description in the list of settings, also its title where a window has none: whether each album's folder on the drive splits its photos into year and month folders.
-#: shared/verso-core/src/settings.rs:163
+#: shared/verso-core/src/settings.rs:160
 msgid "Year and month folders inside albums"
 msgstr "Pastas de ano e mês dentro dos álbuns"
 
 #. A setting's description in the list of settings, also its title where a window has none: whether each person's folder on the drive splits their photos into year and month folders.
-#: shared/verso-core/src/settings.rs:166
+#: shared/verso-core/src/settings.rs:163
 msgid "Year and month folders inside people"
 msgstr "Pastas de ano e mês dentro das pessoas"
 
 #. A setting's description in the list of settings, also its title where a window has none: whether each city's folder on the drive splits its photos into year and month folders.
-#: shared/verso-core/src/settings.rs:169
+#: shared/verso-core/src/settings.rs:166
 msgid "Year and month folders inside cities"
 msgstr "Pastas de ano e mês dentro das cidades"
 
 #. A setting's description in the list of settings, also its title where a window has none: whether the drive's folder of favorites splits them into year and month folders.
-#: shared/verso-core/src/settings.rs:172
+#: shared/verso-core/src/settings.rs:169
 msgid "Year and month folders inside favorites"
 msgstr "Pastas de ano e mês dentro dos favoritos"
 
 #. A setting's description in the list of settings, also its title where a window has none: whether the drive's archive folder splits its photos into year and month folders.
-#: shared/verso-core/src/settings.rs:175
+#: shared/verso-core/src/settings.rs:172
 msgid "Year and month folders inside the archive"
 msgstr "Pastas de ano e mês dentro do arquivo"
 
 #. A setting's description in the list of settings, also its title where a window has none: how the drive names its album folders, and whether it groups them in folders by year.
-#: shared/verso-core/src/settings.rs:178
+#: shared/verso-core/src/settings.rs:175
 msgid "How album folders are named and grouped"
 msgstr "Como as pastas de álbuns são nomeadas e agrupadas"
 
 #. A setting's description in the list of settings, also its title where a window has none: how the drive names the photo files.
-#: shared/verso-core/src/settings.rs:181
+#: shared/verso-core/src/settings.rs:178
 msgid "How files are named"
 msgstr "Como os arquivos são nomeados"
 
 #. A setting's description in the list of settings, also its title where a window has none: how much space the drive's cache of downloaded originals may take.
-#: shared/verso-core/src/settings.rs:184
+#: shared/verso-core/src/settings.rs:181
 msgid "The content cache's size limit"
 msgstr "O limite de tamanho do cache de conteúdo"
 
 #. A setting's description in the list of settings, also its title where a window has none. Upload is the name of a folder on the drive: keep it in English.
-#: shared/verso-core/src/settings.rs:187
+#: shared/verso-core/src/settings.rs:184
 msgid "Show the Upload folder, and upload what is copied into it"
 msgstr "Mostrar a pasta Upload e enviar o que for copiado para ela"
 
 #. A setting's description in the list of settings, also its title where a window has none: what happens to folders copied into the drive's Upload folder (Upload is the folder's name: keep it in English).
-#: shared/verso-core/src/settings.rs:190
+#: shared/verso-core/src/settings.rs:187
 msgid "Folders copied into Upload"
 msgstr "Pastas copiadas para Upload"
 
 #. A setting's description in the list of settings, also its title where a window has none: also make large thumbnails (1024 pixels) for the file manager, from Immich's preview picture.
-#: shared/verso-core/src/settings.rs:193
+#: shared/verso-core/src/settings.rs:190
 msgid "Also seed 1024 px thumbnails from the preview"
 msgstr "Gerar também miniaturas de 1024 px a partir da prévia"
 
 #. A setting's description in the list of settings, also its title where a window has none: a safeguard that stops the system's thumbnail makers from downloading whole original files.
-#: shared/verso-core/src/settings.rs:196
+#: shared/verso-core/src/settings.rs:193
 msgid "Refuse thumbnailer reads of originals"
 msgstr "Impedir que geradores de miniaturas leiam os originais"
 
 #. A setting's description in the list of settings, also its title where a window has none: a small tag mark on each photo in Verso's grids of photos that has one or more tags.
-#: shared/verso-core/src/settings.rs:202
+#: shared/verso-core/src/settings.rs:199
 msgid "Verso's photo grids: a tag mark on each photo that carries one or more tags"
 msgstr ""
 
 #. A setting's description in the list of settings, also its title where a window has none: what opens when Verso's icon in the desktop's top bar is double-clicked.
-#: shared/verso-core/src/settings.rs:205
+#: shared/verso-core/src/settings.rs:202
 msgid "What a double click on Verso's top bar icon opens"
 msgstr "O que um clique duplo no ícone do Verso na barra superior abre"
 
 #. A setting's description in the list of settings, also its title where a window has none: Verso's icon in the desktop's top bar drawn in colour, its lens in five colours, or grey while the server cannot be reached.
-#: shared/verso-core/src/settings.rs:209
+#: shared/verso-core/src/settings.rs:206
 msgid "Verso's top bar icon in colour: the lens's five colours, grey while the server cannot be reached"
 msgstr "Ícone do Verso na barra superior em cores: as cinco cores da lente, cinza enquanto o servidor estiver inacessível"
 
 #. A setting's description in the list of settings, also its title where a window has none: Verso's app icon in the desktop's light style. The icon is a photo print: the picture on it, its paper and a camera lens drawn on it.
-#: shared/verso-core/src/settings.rs:213
+#: shared/verso-core/src/settings.rs:210
 msgid "Verso's app icon in the light style: the picture on its print, its paper and its lens"
 msgstr "O ícone do aplicativo Verso no estilo claro: a imagem na sua cópia impressa, seu papel e sua lente"
 
 #. A setting's description in the list of settings, also its title where a window has none: Verso's app icon in the desktop's dark style. The icon is a photo print: the picture on it, its paper and a camera lens drawn on it.
-#: shared/verso-core/src/settings.rs:217
+#: shared/verso-core/src/settings.rs:214
 msgid "Verso's app icon in the dark style: the picture on its print, its paper and its lens"
 msgstr "O ícone do aplicativo Verso no estilo escuro: a imagem na sua cópia impressa, seu papel e sua lente"
 
 #. A setting's description in the list of settings: the language of Verso's texts on Linux, its window's, its top bar icon's and its notifications'; "system" is a value, follow the desktop's language.
-#: shared/verso-core/src/settings.rs:220
+#: shared/verso-core/src/settings.rs:217
 msgid "The language of Verso's texts: system follows the desktop's"
 msgstr ""
 
 #. A setting's description in the list of settings, also its title where a window has none: Verso's smart albums, searches saved under a name and kept on this computer, shown among the albums.
-#: shared/verso-core/src/settings.rs:223
+#: shared/verso-core/src/settings.rs:220
 msgid "Verso: smart albums, searches saved under a name and kept on this computer, among the albums"
 msgstr ""
 
 #. A setting's description in the list of settings, also its title where a window has none. Immich Crosslink is the name of a way for apps to show each other's photos, albums, people and places: keep it in English.
-#: shared/verso-core/src/settings.rs:227
+#: shared/verso-core/src/settings.rs:224
 msgid "Show what other apps link to (Immich Crosslink)"
 msgstr "Mostrar o que outros apps indicam (Immich Crosslink)"
 
 #. A setting's description in the list of settings, also its title where a window has none: Verso announces itself to other apps under the name Verso Gallery (keep it in English), so they can show photos and albums in it.
-#: shared/verso-core/src/settings.rs:231
+#: shared/verso-core/src/settings.rs:228
 msgid "Verso: take part as Verso Gallery, so other apps show items in it"
 msgstr "Verso: participar como Verso Gallery, para que outros apps mostrem itens nele"
 
 #. A setting's description in the list of settings, also its title where a window has none: Verso announces its drive to other apps under the name Verso Drive (keep it in English), so they can show photos in Files while the drive is on.
-#: shared/verso-core/src/settings.rs:235
+#: shared/verso-core/src/settings.rs:232
 msgid "Verso: take part as Verso Drive, so other apps show items in Files while the drive is on"
 msgstr "Verso: participar como Verso Drive, para que outros apps mostrem itens no Arquivos enquanto a unidade estiver ligada"
 
 #. A setting's description in the list of settings, also its title where a window has none: the apps left out of the Show in menu, each named by its desktop entry or bundle id, separated by semicolons. Keep the ; as it is.
-#: shared/verso-core/src/settings.rs:239
+#: shared/verso-core/src/settings.rs:236
 msgid "Apps left out of Show in, by their desktop entry or bundle id, separated by ;"
 msgstr "Apps deixados de fora de Mostrar no, pelo id da entrada de desktop ou do pacote, separados por ;"
 
 #. A setting's description in the list of settings, also its title where a window has none: let AI agents the user runs use Verso's window, through Verso's MCP server (keep the command verso --mcp as it is), on this computer only.
-#: shared/verso-core/src/settings.rs:243
+#: shared/verso-core/src/settings.rs:240
 msgid "Verso: let AI agents you run use its window, through its MCP server (verso --mcp), on this computer only"
 msgstr ""
 
 #. A setting's description in the list of settings, also its title where a window has none: Verso's MCP server lets AI agents take pictures (screenshots) of Verso's windows, which show the user's photos.
-#: shared/verso-core/src/settings.rs:246
+#: shared/verso-core/src/settings.rs:243
 msgid "Verso's MCP server: agents may take pictures of Verso's windows, your photos in them"
 msgstr ""
 
 #. A setting's description in the list of settings, also its title where a window has none: Verso's MCP server lets AI agents change Verso's settings, but never the settings that govern the agents themselves.
-#: shared/verso-core/src/settings.rs:249
+#: shared/verso-core/src/settings.rs:246
 msgid "Verso's MCP server: agents may change Verso's own settings, never these"
 msgstr ""
 
 #. A setting's description in the list of settings, also its title where a window has none: check for and tell of a new version of the app.
-#: shared/verso-core/src/settings.rs:252
+#: shared/verso-core/src/settings.rs:249
 msgid "Tell me when a new version is out"
 msgstr "Avisar quando sair uma nova versão"
 
 #. A setting's description in the list of settings, also its title where a window has none, for machines without a desktop: a file, readable by its owner alone (0600), that holds the sign-in credential.
-#: shared/verso-core/src/settings.rs:255
+#: shared/verso-core/src/settings.rs:252
 msgid "Headless only: a 0600 file holding the credential"
 msgstr "Somente sem ambiente gráfico: um arquivo 0600 que guarda a credencial"
 
 #. A choice for when a folder is split into year and month folders (or a month into day folders): never.
-#: shared/verso-core/src/settings.rs:341
+#: shared/verso-core/src/settings.rs:338
 msgid "Never"
 msgstr "Nunca"
 
 #. A choice for when a folder is split into year and month folders (or a month into day folders): once the folder holds 500 items or more.
-#: shared/verso-core/src/settings.rs:344
+#: shared/verso-core/src/settings.rs:341
 msgid "From 500 Items"
 msgstr "A partir de 500 itens"
 
 #. A choice for when a folder is split into year and month folders (or a month into day folders): always.
-#: shared/verso-core/src/settings.rs:347
+#: shared/verso-core/src/settings.rs:344
 msgid "Always"
 msgstr "Sempre"
 
 #. A choice for how album folders are named: the album's year before its name. The example in parentheses is an album named Trip from 2023; translate Trip, keep the form.
-#: shared/verso-core/src/settings.rs:350
+#: shared/verso-core/src/settings.rs:347
 msgid "Year in the Name (2023 - Trip)"
 msgstr "Ano no nome (2023 - Viagem)"
 
 #. A choice for how album folders are named: each album's folder inside a folder for its year. The example in parentheses is an album named Trip from 2023; translate Trip, keep the form.
-#: shared/verso-core/src/settings.rs:353
+#: shared/verso-core/src/settings.rs:350
 msgid "Year Folders (2023/Trip)"
 msgstr "Pastas por ano (2023/Viagem)"
 
 #. A choice for how album folders are named: the album's name alone. The example in parentheses is an album named Trip; translate Trip.
-#: shared/verso-core/src/settings.rs:356
+#: shared/verso-core/src/settings.rs:353
 msgid "Name Only (Trip)"
 msgstr "Somente o nome (Viagem)"
 
 #. A choice for how the drive names photo files: by the date and time each was taken.
-#: shared/verso-core/src/settings.rs:358
+#: shared/verso-core/src/settings.rs:355
 msgid "Date and Time Taken"
 msgstr "Data e hora da captura"
 
 #. A choice for how the drive names photo files: by the names the files had when they were uploaded.
-#: shared/verso-core/src/settings.rs:361
+#: shared/verso-core/src/settings.rs:358
 msgid "Original File Names"
 msgstr "Nomes de arquivo originais"
 
 #. A choice for what happens to folders copied into the drive's Upload folder: ask each time what to do.
-#: shared/verso-core/src/settings.rs:364
+#: shared/verso-core/src/settings.rs:361
 msgid "Ask Each Time"
 msgstr "Perguntar sempre"
 
 #. A choice for what a double click on Verso's top bar icon opens: Verso Drive, the photo library as a drive, in Files (GNOME's file manager). Keep Verso Drive in English.
-#: shared/verso-core/src/settings.rs:377
+#: shared/verso-core/src/settings.rs:374
 msgid "Verso Drive in Files"
 msgstr "Verso Drive no Arquivos"
 

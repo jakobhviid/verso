@@ -13,26 +13,15 @@ use verso_linux::i18n::{to_translate, tr, tr_n};
 
 /// Each language's locale when the system's does not name one of its regions: the region its catalog is written for.
 const LOCALES: &[(&str, Locale)] = &[
-    ("ar", Locale::ar_EG),
-    ("bn", Locale::bn_BD),
     ("da", Locale::da_DK),
     ("de", Locale::de_DE),
     ("en", Locale::en_GB),
     ("es", Locale::es_ES),
     ("fr", Locale::fr_FR),
-    ("hi", Locale::hi_IN),
-    ("id", Locale::id_ID),
     ("it", Locale::it_IT),
     ("ja", Locale::ja_JP),
-    ("ko", Locale::ko_KR),
-    ("mr", Locale::mr_IN),
+    ("nl", Locale::nl_NL),
     ("pt", Locale::pt_BR),
-    ("ru", Locale::ru_RU),
-    ("ta", Locale::ta_IN),
-    ("te", Locale::te_IN),
-    ("tr", Locale::tr_TR),
-    ("ur", Locale::ur_PK),
-    ("vi", Locale::vi_VN),
     ("zh_CN", Locale::zh_CN),
 ];
 

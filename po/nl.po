@@ -1,11 +1,11 @@
-# Verso in tr.
+# Verso in nl.
 # This file is part of Verso, under the MIT license. Made by po/i18n.py.
 #
 msgid ""
 msgstr ""
 "Project-Id-Version: verso\n"
 "Report-Msgid-Bugs-To: https://github.com/jakobhviid/verso/issues\n"
-"Language: tr\n"
+"Language: nl\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
@@ -35,7 +35,7 @@ msgstr ""
 #: linux/verso/src/account_settings.rs:29
 #: linux/verso/src/drive_preferences.rs:223
 msgid "Picture"
-msgstr "Resim"
+msgstr ""
 
 #. Name: the title of a field where a name is typed (a new API key's, album's, tag's or person's, a smart album's, or the account's own), in a dialog or a settings row.
 #. The heading of the dialog that asks for a new album's name, and the tooltip of the Albums page's plus button that opens it.
@@ -99,7 +99,7 @@ msgstr ""
 #: ios/Verso/Account/AccountVersoSettingsPage.swift:47
 #: linux/verso-desktop/src/preferences.rs:91
 msgid "Storage"
-msgstr "Depolama"
+msgstr ""
 
 #. Under Storage in the account's profile in Preferences: the space the account's photos take on the server, of its quota. {used} and {quota} are sizes, as "12 GB" and "100 GB".
 #. How much room an account's photos take of the most the server allows it. {used} is the room taken, as 12.3 GB; {quota} is the limit, as 100 GB.
@@ -311,7 +311,7 @@ msgstr ""
 #: ios/Verso/Viewer/ViewerEditors.swift:224
 #: ios/Verso/Viewer/ViewerPictureEditor.swift:63
 msgid "Cancel"
-msgstr "İptal"
+msgstr ""
 
 #. A brief message after the account's password was changed in Preferences.
 #: linux/verso/src/account_settings.rs:236
@@ -1756,7 +1756,7 @@ msgstr ""
 #: mac/Verso/Verso/Views/MacIntegration/CrosslinkIntegration.swift:274
 #: mac/Verso/Config/VersoDrive-Info.plist (NSExtensionFileProviderActionName)
 msgid "Copy Immich Link"
-msgstr "Immich Bağlantısını Kopyala"
+msgstr ""
 
 #. A toast after Show In > Another App… when the desktop could not be asked which app should show the photo.
 #: linux/verso/src/crosslink.rs:83
@@ -1883,7 +1883,7 @@ msgstr ""
 #. The app icon's look, under its row in Preferences, Appearance: its three parts, as "Sand, Night, Graphite". {picture} is the design's name (Mist, Sand...), {paper} Day or Night, {lens} Colour or Graphite.
 #: linux/verso/src/drive_preferences.rs:197
 msgid "{picture}, {paper}, {lens}"
-msgstr "{picture}, {paper}, {lens}"
+msgstr ""
 
 #. One of two toggles beside Paper in the app icon's row in Preferences: the icon's photo print on dark paper, as by night (the other is Day). Also a part of the icon's look under its row.
 #. The name of the Apple TV's dark app icon, among the icons to choose in Settings.
@@ -1892,7 +1892,7 @@ msgstr "{picture}, {paper}, {lens}"
 #: ios/TV/TVSettings.swift:237
 #: linux/verso/src/drive_preferences.rs:234
 msgid "Night"
-msgstr "Gece"
+msgstr ""
 
 #. One of two toggles beside Paper in the app icon's row in Preferences: the icon's photo print on white paper, as by day (the other is Night). Also a part of the icon's look under its row.
 #. The name of the Apple TV's light app icon, among the icons to choose in Settings.
@@ -1901,14 +1901,14 @@ msgstr "Gece"
 #: ios/TV/TVSettings.swift:236
 #: linux/verso/src/drive_preferences.rs:231
 msgid "Day"
-msgstr "Gündüz"
+msgstr ""
 
 #. One of two toggles beside Lens in the app icon's row in Preferences: the camera lens drawn on the icon in shades of grey (the other is Colour). Also a part of the icon's look under its row.
 #: linux/verso/src/drive_preferences.rs:200
 #: mac/Verso/Verso/App/AppIconDesign.swift:56
 #: linux/verso/src/drive_preferences.rs:243
 msgid "Graphite"
-msgstr "Grafit"
+msgstr ""
 
 #. Colour: a switch on the Appearance page of Preferences that draws Verso's top bar icon in colour; one of two toggles for the lens drawn on the app icon, Colour or Graphite; and the title of a tag's colour where a tag is edited.
 #: linux/verso/src/drive_preferences.rs:200
@@ -1916,15 +1916,15 @@ msgstr "Grafit"
 #: linux/verso-desktop/src/preferences.rs:354
 #: linux/verso/src/drive_preferences.rs:240
 msgid "Colour"
-msgstr "Renk"
+msgstr ""
 
 #. In Settings, Appearance, App Icon: the label of the choice of the icon's paper, Day or Night. Hidden, read by VoiceOver.
 #. Paper: the name of one of the app icon's seven designs (the picture on its photo print, a gradient named after its colour, here an off-white like paper), and the title of the row that chooses the print's paper, Day or Night.
 #: linux/verso/src/drive_preferences.rs:237
 #: mac/Verso/Verso/Views/Settings/AppIconChoice.swift:103
-#: shared/verso-core/src/settings.rs:393
+#: shared/verso-core/src/settings.rs:390
 msgid "Paper"
-msgstr "Kâğıt"
+msgstr ""
 
 #. Lens: a row inside the app icon's row in Preferences, choosing how the camera lens drawn on the icon looks (Colour or Graphite); also the camera lens a photo was taken with, in its details and in search.
 #. In the sheet of search filters (also the sheet that makes or edits a smart album): the field for the camera's lens.
@@ -1937,25 +1937,25 @@ msgstr "Kâğıt"
 #: mac/Verso/Verso/Views/Settings/AppIconChoice.swift:106
 #: ios/Verso/Account/AccountAppIconPage.swift:40
 msgid "Lens"
-msgstr "Mercek"
+msgstr ""
 
 #. Choose a Folder: the tooltip of the button beside the drive's Location in Preferences, and the title of the folder chooser it opens.
 #: linux/verso/src/drive_preferences.rs:365
 #: linux/verso/src/drive_preferences.rs:369
 msgid "Choose a Folder"
-msgstr "Bir Klasör Seçin"
+msgstr ""
 
 #. A link beside the switch Immich Crosslink in Preferences, Other Apps, to the web page that tells what it is.
 #: linux/verso/src/drive_preferences.rs:402
 msgid "Learn More"
-msgstr "Daha Fazla Bilgi"
+msgstr ""
 
 #. The line under an app in the list of apps that take part, in Preferences, Other Apps: the app was seen before but is not installed now.
 #. In Settings, Other Apps, beside an app that takes part in Immich Crosslink but is no longer found on this Mac.
 #: linux/verso/src/drive_preferences.rs:439
 #: mac/Verso/Verso/Views/MacIntegration/CrosslinkIntegration.swift:501
 msgid "Not found"
-msgstr "Bulunamadı"
+msgstr ""
 
 #. Forget: a button beside an app not found in Preferences, Other Apps, that removes it from the list; also the button of the question that asks to forget the server's certificate.
 #. In Settings, Account: the button that stops trusting the server's certificate, in the question before.
@@ -1970,17 +1970,17 @@ msgstr "Bulunamadı"
 #: ios/Verso/Account/AccountAppleTVPage.swift:132
 #: ios/Verso/Account/AccountSheet.swift:76
 msgid "Forget"
-msgstr "Unut"
+msgstr ""
 
 #. In place of the list of apps that take part, in Preferences, Other Apps, when none is installed.
 #: linux/verso/src/drive_preferences.rs:470
 msgid "No other app that takes part is installed."
-msgstr "Katılan başka bir uygulama yüklü değil."
+msgstr ""
 
 #. A link beside "No other app that takes part is installed." in Preferences, Other Apps, to a web page listing the apps that take part.
 #: linux/verso/src/drive_preferences.rs:473
 msgid "Find Apps That Take Part"
-msgstr "Katılan Uygulamaları Bul"
+msgstr ""
 
 #. The title of the dialog that changes when the selected photos were taken.
 #. The title of the sheet that changes the date and time of the selected photos.
@@ -2297,7 +2297,7 @@ msgstr ""
 #: linux/verso-desktop/src/preferences.rs:75
 #: linux/verso-desktop/src/preferences.rs:75
 msgid "Location"
-msgstr "Konum"
+msgstr ""
 
 #. The heading a page of photos (a photo grid) shows when it has no photos at all.
 #. Shown in a photo grid with no photos.
@@ -2515,7 +2515,7 @@ msgstr ""
 #: ios/Verso/Search/SearchSuggestionsView.swift:192
 #: linux/verso-desktop/src/preferences.rs:150
 msgid "Folders"
-msgstr "Klasörler"
+msgstr ""
 
 #. The text under "No Folders" on the Folders page, saying what the page would show.
 #: linux/verso/src/folders_page.rs:433
@@ -3453,9 +3453,9 @@ msgstr ""
 #: linux/verso/src/main.rs:191
 #: linux/verso/src/preferences.rs:263
 #: linux/verso/src/preferences.rs:274
-#: shared/verso-core/src/settings.rs:380
+#: shared/verso-core/src/settings.rs:377
 msgid "Preferences"
-msgstr "Tercihler"
+msgstr ""
 
 #. An action in the Keyboard Shortcuts dialog, beside its keys: opens this dialog, which has the same title.
 #: linux/verso/src/main.rs:193
@@ -3570,7 +3570,7 @@ msgstr ""
 #: mac/Verso/Verso/Views/Account/AccountSettingsView.swift:123
 #: linux/verso-desktop/src/preferences.rs:141
 msgid "General"
-msgstr "Genel"
+msgstr ""
 
 #. The app's one-line description in its About window, under its name.
 #: linux/verso/src/main.rs:259
@@ -4046,10 +4046,10 @@ msgstr[1] ""
 #: linux/verso/src/window.blp:45
 #: linux/verso/src/window.blp:233
 #: linux/verso/src/window.blp:243
-#: shared/verso-core/src/settings.rs:374
-#: shared/verso-core/src/settings.rs:415
+#: shared/verso-core/src/settings.rs:371
+#: shared/verso-core/src/settings.rs:412
 msgid "Verso"
-msgstr "Verso"
+msgstr ""
 
 #. The line under the heading Verso in the notifications popover: these notifications (imports' outcomes) are kept on this computer, unlike Immich's, listed under them.
 #: linux/verso/src/notifications.rs:333
@@ -4895,7 +4895,7 @@ msgstr ""
 #: mac/Verso/Verso/Views/Account/AccountSettingsView.swift:132
 #: linux/verso-desktop/src/preferences.rs:206
 msgid "Other Apps"
-msgstr "Diğer uygulamalar"
+msgstr ""
 
 #. A heading on the Other Apps page of Preferences, over two switches named Verso Gallery and Verso Drive: the names Verso is announced under to other apps.
 #: linux/verso/src/preferences.rs:98
@@ -4953,9 +4953,9 @@ msgstr ""
 #: ios/Verso/Account/AccountDrivePage.swift:24
 #: ios/Verso/Account/AccountDrivePage.swift:67
 #: ios/Verso/Account/AccountVersoSettingsPage.swift:57
-#: shared/verso-core/src/settings.rs:414
+#: shared/verso-core/src/settings.rs:411
 msgid "Verso Drive"
-msgstr "Verso Drive"
+msgstr ""
 
 #. Status: the entry in Preferences' sidebar, under the heading Verso Drive, of the drive's page (its switch, whether it is mounted, Mount and Unmount), and the heading of that page's rows.
 #. In Settings: the label of a row that says the state of something, here whether an AI agent is connected.
@@ -4974,7 +4974,7 @@ msgstr ""
 #: linux/verso/src/preferences.rs:551
 #: linux/verso-desktop/src/preferences.rs:67
 msgid "Drive"
-msgstr "Sürücü"
+msgstr ""
 
 #. The page of Preferences for the server's administrators (its users, storage and background jobs), its entry in the sidebar under the heading Server.
 #. The title of the window that administers the Immich server, for an administrator; also its menu item.
@@ -5149,7 +5149,7 @@ msgstr ""
 #: linux/verso/src/preferences.rs:566
 #: linux/verso-linux/src/tray.rs:182
 msgid "Open in Files"
-msgstr "Dosyalar’da aç"
+msgstr ""
 
 #. A button on the drive's Status page in Preferences that mounts the drive (makes it appear in Files).
 #: linux/verso/src/preferences.rs:568
@@ -5217,7 +5217,7 @@ msgstr ""
 #: mac/Verso/Verso/App/VersoApp.swift:309
 #: ios/Verso/Account/AccountSecurityPage.swift:218
 msgid "Sign Out…"
-msgstr "Oturumu kapat…"
+msgstr ""
 
 #. A row on the Account page of Preferences over the fingerprint of the server's own certificate, which the user chose to trust. SHA-256 is the fingerprint's kind: keep it.
 #. In Settings, Account, Server: the label of the fingerprint of the server's certificate Verso trusts.
@@ -7263,7 +7263,7 @@ msgstr ""
 #: linux/verso/src/window.rs:1437
 #: linux/verso-linux/src/tray.rs:197
 msgid "Preferences…"
-msgstr "Tercihler…"
+msgstr ""
 
 #. An item in the account's menu at the foot of the window's sidebar, for the server's administrators, that opens the server's administration.
 #. A menu item that opens the window that administers the Immich server, for an administrator.
@@ -7834,7 +7834,7 @@ msgstr ""
 #. A message on the sign-in page, or as the window starts, when the server address cannot be used at all. {error} is why, in English from the network library, as "invalid URL".
 #: linux/verso-desktop/src/errors.rs:175
 msgid "That address cannot be used: {error}"
-msgstr "Bu adres kullanılamaz: {error}"
+msgstr ""
 
 #. A toast on the sign-in page when no server answered at the address typed. {reason} is the system's own explanation, in English, as "dns error: failed to lookup address information".
 #. An error when the Immich server did not answer, shown on Verso Drive's page in Settings, in Finder and in the app. {reason} is the system's own explanation, often in English.
@@ -8031,28 +8031,28 @@ msgstr ""
 #. A cache size set by hand in the settings file to one that Preferences does not offer, as the Cache Size row shows it. {size} is the size, as "12 GB".
 #: linux/verso-desktop/src/preferences.rs:262
 msgid "Custom ({size})"
-msgstr "Özel ({size})"
+msgstr ""
 
 #. The line under the list of other apps in Preferences, Other Apps. Show in is the name of a menu (Show in…) that offers these apps; Forget is a button beside an app not found.
 #. Under Apps That Take Part in Settings, Other Apps. Show in is the name of a submenu; Forget of a button.
 #: linux/verso-desktop/src/preferences.rs:277
 #: mac/Verso/Verso/Views/MacIntegration/CrosslinkIntegration.swift:481
 msgid "Apps that take part are found by themselves. Turn one off to leave it out of Show in. One not found stays listed for 30 days, so it stays off if it comes back; Forget removes it now."
-msgstr "Katılan uygulamalar kendiliğinden bulunur. Bir uygulamayı “… uygulamasında göster” menüsünün dışında bırakmak için kapatın. Bulunamayan bir uygulama 30 gün listede kalır, böylece geri gelirse kapalı kalır; “Unut” onu hemen kaldırır."
+msgstr ""
 
 #. The heading of the list of other installed apps that show photos from the same Immich library (they take part in Immich Crosslink), on the Other Apps page of Preferences.
 #. In Settings, Other Apps: the heading of the list of apps on this Mac that take part in Immich Crosslink, the way Immich apps on one computer show each other's photos, albums, people and places.
 #: linux/verso-desktop/src/preferences.rs:284
 #: mac/Verso/Verso/Views/MacIntegration/CrosslinkIntegration.swift:479
 msgid "Apps That Take Part"
-msgstr "Katılan Uygulamalar"
+msgstr ""
 
 #. The line under the switch Open in Immich and Copy Immich Link, on the Other Apps page of Preferences.
 #. The line under Open in Immich and Copy Immich Link in Settings, Other Apps.
 #: linux/verso-desktop/src/preferences.rs:296
 #: mac/Verso/Verso/Views/MacIntegration/CrosslinkIntegration.swift:487
 msgid "Open photos, albums, people and places in Immich's web app in your browser, or copy their address."
-msgstr "Fotoğrafları, albümleri, kişileri ve yerleri tarayıcınızda Immich’in web uygulamasında açın veya adreslerini kopyalayın."
+msgstr ""
 
 #. The line under the switch Smart Albums on Verso's General page of Preferences.
 #: linux/verso-desktop/src/preferences.rs:298
@@ -8062,17 +8062,17 @@ msgstr ""
 #. The line under the switch Immich Crosslink (a name, kept in English) on the Other Apps page of Preferences: other apps that take part show items from Verso, and Verso shows what they send.
 #: linux/verso-desktop/src/preferences.rs:301
 msgid "Show photos, albums, people and places in other apps that take part, and show what they send in Verso."
-msgstr "Fotoğrafları, albümleri, kişileri ve yerleri katılan diğer uygulamalarda gösterin ve bu uygulamaların gönderdiklerini Verso’da gösterin."
+msgstr ""
 
 #. The line under the switch Verso Gallery (Verso's name among the other apps) on the Other Apps page of Preferences.
 #: linux/verso-desktop/src/preferences.rs:305
 msgid "Other apps can show photos, albums, people and places in the gallery."
-msgstr "Diğer uygulamalar fotoğrafları, albümleri, kişileri ve yerleri galeride gösterebilir."
+msgstr ""
 
 #. The line under the switch Verso Drive on the Other Apps page of Preferences: other apps can show photos, albums, people and places in Files (GNOME's file manager).
 #: linux/verso-desktop/src/preferences.rs:308
 msgid "Other apps can show them in Files, while the drive is on."
-msgstr "Diğer uygulamalar, sürücü açıkken bunları Dosyalar’da gösterebilir."
+msgstr ""
 
 #. A switch on Verso's General page of Preferences, under Photos: a small mark on each photo in the grids that has tags.
 #. A switch in Settings, General: show a tag mark on each photo in the grid that has tags.
@@ -8086,7 +8086,7 @@ msgstr ""
 #. A row on the Appearance page of Preferences, under Top Bar Icon (Verso's icon in the desktop's top bar), choosing what a double click on the icon opens.
 #: linux/verso-desktop/src/preferences.rs:350
 msgid "Double-Click Opens"
-msgstr "Çift Tıklamayla Açılan"
+msgstr ""
 
 #. A row under App Icon in Preferences: the icon used while the desktop is in its light style.
 #: linux/verso-desktop/src/preferences.rs:356
@@ -8094,14 +8094,14 @@ msgstr "Çift Tıklamayla Açılan"
 #: linux/verso-desktop/src/preferences.rs:54
 #: linux/verso-desktop/src/preferences.rs:54
 msgid "Light Style"
-msgstr "Açık stil"
+msgstr ""
 
 #. A row under App Icon in Preferences: the icon used while the desktop is in its dark style.
 #: linux/verso-desktop/src/preferences.rs:357
 #: linux/verso-desktop/src/preferences.rs:56
 #: linux/verso-desktop/src/preferences.rs:56
 msgid "Dark Style"
-msgstr "Koyu stil"
+msgstr ""
 
 #. A filter's chip above Search's results, and part of a smart album's summary on its card: only photos taken on or after a day. {date} is the day, as 2024-03-31.
 #: linux/verso-desktop/src/search.rs:89
@@ -8120,154 +8120,154 @@ msgstr ""
 #. The subtitle of the Connection row on the Verso Drive page of Preferences: the drive's service reaches the Immich server.
 #: linux/verso-desktop/src/session.rs:65
 msgid "Online"
-msgstr "Çevrim içi"
+msgstr ""
 
 #. The subtitle of the Connection row on the Verso Drive page of Preferences while the Immich server cannot be reached.
 #: linux/verso-desktop/src/session.rs:68
 msgid "Server unreachable; files you opened before stay available"
-msgstr "Sunucuya ulaşılamıyor; daha önce açtığınız dosyalar kullanılabilir kalır"
+msgstr ""
 
 #. The subtitle of the Connection row on the Verso Drive page of Preferences when Immich no longer accepts the sign-in.
 #: linux/verso-desktop/src/session.rs:71
 msgid "Signed out; sign in again"
-msgstr "Oturum kapatıldı; yeniden oturum açın"
+msgstr ""
 
 #. The subtitle of the Connection and Cache rows on the Verso Drive page of Preferences while the drive's background service is not running.
 #: linux/verso-desktop/src/session.rs:75
 #: linux/verso-desktop/src/session.rs:87
 msgid "Not running"
-msgstr "Çalışmıyor"
+msgstr ""
 
 #. The subtitle of the Cache row on the Verso Drive page of Preferences: how much of the space set aside for downloaded originals is used. {used} and {limit} are sizes, as 1.2 GB and 10 GB.
 #: linux/verso-desktop/src/session.rs:84
 msgid "{used} of {limit}"
-msgstr "{used} / {limit}"
+msgstr ""
 
 #. What an upload into Verso Drive is doing, as {phase} in "{name}, {phase}": the file is still being copied in. Lower case.
 #: linux/verso-desktop/src/session.rs:104
 msgid "writing"
-msgstr "yazılıyor"
+msgstr ""
 
 #. What an upload into Verso Drive is doing, as {phase} in "{name}, {phase}": the file is being sent to Immich. Lower case.
 #: linux/verso-desktop/src/session.rs:108
 msgid "uploading"
-msgstr "yükleniyor"
+msgstr ""
 
 #. The subtitle of the Uploads row on the Verso Drive page of Preferences, while one file is being uploaded. {name} is the file's name, as IMG_1234.jpg; {phase} is "writing" or "uploading".
 #: linux/verso-desktop/src/session.rs:112
 msgid "{name}, {phase}"
-msgstr "{name}, {phase}"
+msgstr ""
 
 #. The subtitle of the Uploads row on the Verso Drive page of Preferences, while several files are being uploaded. {name} is the first file's name, as IMG_1234.jpg; {count} how many others.
 #: linux/verso-desktop/src/session.rs:117
 msgid "{name} and {count} more"
-msgstr "{name} ve {count} dosya daha"
+msgstr ""
 
 #. The last sentence of the question whether to trust a server's certificate, a dialog: how to check the fingerprint shown under it. The command in quotes stays as it is.
 #. The last sentence of the question Verso asks when an Immich server's certificate is not one the device trusts. Keep the command in quotes as it is.
 #: linux/verso-desktop/src/session.rs:236
 #: mac/Verso/Verso/Core/CertificateQuestion.swift:58
 msgid "Trust it only if this fingerprint is your server's: on the server, “openssl x509 -noout -fingerprint -sha256 -in” with its certificate file shows it."
-msgstr "Ona yalnızca bu parmak izi sunucunuzunkiyse güvenin: sunucuda, sertifika dosyasıyla birlikte “openssl x509 -noout -fingerprint -sha256 -in” komutu bunu gösterir."
+msgstr ""
 
 #. The heading of a dialog when the Immich server shows another certificate than the one trusted for it before.
 #. The title of the question Verso asks when an Immich server's certificate is not one the device trusts, when the server presents another certificate than the one trusted for it before.
 #: linux/verso-desktop/src/session.rs:241
 #: mac/Verso/Verso/Core/CertificateQuestion.swift:43
 msgid "The Server's Certificate Changed"
-msgstr "Sunucunun sertifikası değişti"
+msgstr ""
 
 #. The first sentences of the dialog "The Server's Certificate Changed". {host} is the server's address, as photos.example.org.
 #: linux/verso-desktop/src/session.rs:244
 msgid "{host} presented another certificate than the one you trusted for it. If its certificate was renewed or replaced, that is expected; if not, someone between Verso and the server may be pretending to be it. Verso sends nothing to it until you decide."
-msgstr "{host}, onun için güvendiğiniz sertifikadan farklı bir sertifika sundu. Sertifikası yenilendiyse ya da değiştirildiyse bu beklenen bir durumdur; değilse Verso ile sunucu arasındaki biri sunucuymuş gibi davranıyor olabilir. Siz karar verene kadar Verso ona hiçbir şey göndermez."
+msgstr ""
 
 #. The heading of a dialog when the Immich server's certificate is not one the computer trusts (often one the server made itself), asking whether to trust it.
 #. The title of the question Verso asks when an Immich server's certificate is not one the device trusts, the first time.
 #: linux/verso-desktop/src/session.rs:250
 #: mac/Verso/Verso/Core/CertificateQuestion.swift:45
 msgid "Trust This Server's Certificate?"
-msgstr "Bu sunucunun sertifikasına güvenilsin mi?"
+msgstr ""
 
 #. The first sentences of the dialog "Trust This Server's Certificate?". {host} is the server's address, as photos.example.org.
 #: linux/verso-desktop/src/session.rs:253
 msgid "The certificate {host} presented is not one this computer trusts. A server at home often has a certificate of its own, but anyone between Verso and the server could also be pretending to be it."
-msgstr "{host} tarafından sunulan sertifika, bu bilgisayarın güvendiği sertifikalardan biri değil. Evdeki bir sunucunun çoğu zaman kendi sertifikası olur, ancak Verso ile sunucu arasındaki herhangi biri de sunucuymuş gibi davranıyor olabilir."
+msgstr ""
 
 #. A sentence in the dialog asking whether to trust a server's certificate: why it is not trusted. {date} is a day, as 3 March 2026.
 #. In the question Verso asks when an Immich server's certificate is not one the device trusts: the certificate is out of date. {date} is a day, as the device writes dates.
 #: linux/verso-desktop/src/session.rs:261
 #: mac/Verso/Verso/Core/CertificateQuestion.swift:52
 msgid "It expired on {date}."
-msgstr "Süresi {date} tarihinde doldu."
+msgstr ""
 
 #. A sentence in the dialog asking whether to trust a server's certificate: why it is not trusted. {date} is a day, as 3 March 2026.
 #. In the question Verso asks when an Immich server's certificate is not one the device trusts: the certificate is not valid yet. {date} is a day, as the device writes dates.
 #: linux/verso-desktop/src/session.rs:264
 #: mac/Verso/Verso/Core/CertificateQuestion.swift:54
 msgid "It is not valid before {date}."
-msgstr "{date} tarihinden önce geçerli değil."
+msgstr ""
 
 #. A sentence in the dialog asking whether to trust a server's certificate: why it is not trusted. {host} is the server's address, as photos.example.org.
 #: linux/verso-desktop/src/session.rs:267
 msgid "It was not made for {host}."
-msgstr "{host} için düzenlenmemiş."
+msgstr ""
 
 #. The value of a line in the certificate's details (who it was issued to or by, or a date) when the certificate does not say.
 #. In the details of the question Verso asks when an Immich server's certificate is not one the device trusts: shown where the certificate does not say a value.
 #: linux/verso-desktop/src/session.rs:276
 #: mac/Verso/Verso/Core/CertificateQuestion.swift:60
 msgid "Not stated"
-msgstr "Belirtilmemiş"
+msgstr ""
 
 #. The title of a line in the certificate's details, in the dialog asking whether to trust it: the certificate's fingerprint, a long row of hexadecimal pairs.
 #. In the details of the question Verso asks when an Immich server's certificate is not one the device trusts: the label of the certificate's fingerprint.
 #: linux/verso-desktop/src/session.rs:284
 #: mac/Verso/Verso/Core/CertificateQuestion.swift:63
 msgid "Fingerprint (SHA-256)"
-msgstr "Parmak izi (SHA-256)"
+msgstr ""
 
 #. The title of a line in the certificate's details, in the dialog asking whether to trust it: the name the certificate was made for, as photos.example.org.
 #. In the details of the question Verso asks when an Immich server's certificate is not one the device trusts: the label of whom the certificate was made for.
 #: linux/verso-desktop/src/session.rs:287
 #: mac/Verso/Verso/Core/CertificateQuestion.swift:64
 msgid "Issued To"
-msgstr "Verildiği yer"
+msgstr ""
 
 #. The title of a line in the certificate's details, in the dialog asking whether to trust it: who made and signed the certificate.
 #. In the details of the question Verso asks when an Immich server's certificate is not one the device trusts: the label of who made the certificate.
 #: linux/verso-desktop/src/session.rs:291
 #: mac/Verso/Verso/Core/CertificateQuestion.swift:65
 msgid "Issued By"
-msgstr "Veren"
+msgstr ""
 
 #. The value of the line "Issued By" in a certificate's details when the certificate signed itself.
 #. In the details of the question Verso asks when an Immich server's certificate is not one the device trusts: the certificate was made by the server itself.
 #: linux/verso-desktop/src/session.rs:295
 #: mac/Verso/Verso/Core/CertificateQuestion.swift:66
 msgid "Itself (self-signed)"
-msgstr "Kendisi (kendinden imzalı)"
+msgstr ""
 
 #. The title of a line in the certificate's details, in the dialog asking whether to trust it: the first day the certificate is good for.
 #. In the details of the question Verso asks when an Immich server's certificate is not one the device trusts: the label of the day the certificate is valid from.
 #: linux/verso-desktop/src/session.rs:302
 #: mac/Verso/Verso/Core/CertificateQuestion.swift:67
 msgid "Valid From"
-msgstr "Geçerlilik başlangıcı"
+msgstr ""
 
 #. The title of a line in the certificate's details, in the dialog asking whether to trust it: the last day the certificate is good for.
 #. In the details of the question Verso asks when an Immich server's certificate is not one the device trusts: the label of the day the certificate is valid until.
 #: linux/verso-desktop/src/session.rs:305
 #: mac/Verso/Verso/Core/CertificateQuestion.swift:68
 msgid "Valid Until"
-msgstr "Geçerlilik sonu"
+msgstr ""
 
 #. The title of a line in the details of a server's changed certificate: the fingerprint of the certificate that was trusted for the server before.
 #. In the details of the question Verso asks when an Immich server's certificate is not one the device trusts: the label of the fingerprint of the certificate trusted before it changed.
 #: linux/verso-desktop/src/session.rs:310
 #: mac/Verso/Verso/Core/CertificateQuestion.swift:71
 msgid "Trusted Until Now"
-msgstr "Şimdiye kadar güvenilen"
+msgstr ""
 
 #. A button in the dialog asking whether to trust a server's certificate: trusts it and goes on.
 #. The button in the question about a server's certificate that trusts it from now on.
@@ -8276,7 +8276,7 @@ msgstr "Şimdiye kadar güvenilen"
 #: mac/Verso/Verso/Views/Login/CertificateQuestionSheet.swift:40
 #: ios/Verso/App/CertificateQuestionSheet.swift:44
 msgid "Trust This Certificate"
-msgstr "Bu sertifikaya güven"
+msgstr ""
 
 #. Where the sign-in is kept on this computer, shown as the subtitle of the Sign-In row on the Verso Drive page of Preferences. {file} is a file's path, as /home/ana/.config/verso/credential.
 #: linux/verso-desktop/src/session.rs:343
@@ -8284,65 +8284,65 @@ msgstr "Bu sertifikaya güven"
 #: linux/verso-desktop/src/session.rs:715
 #: linux/verso-desktop/src/session.rs:718
 msgid "Kept in {file}"
-msgstr "{file} içinde saklanıyor"
+msgstr ""
 
 #. Where the sign-in is kept on this computer, shown as the subtitle of the Sign-In row on the Verso Drive page of Preferences: the desktop's keyring (its store of passwords).
 #: linux/verso-desktop/src/session.rs:350
 #: linux/verso-desktop/src/session.rs:720
 msgid "Kept in the keyring"
-msgstr "Anahtarlıkta saklanıyor"
+msgstr ""
 
 #. A message after signing in when the desktop's keyring (its store of passwords) was not unlocked, so the sign-in could not be kept.
 #: linux/verso-desktop/src/session.rs:360
 msgid "The keyring stayed locked, so nothing was saved."
-msgstr "Anahtarlık kilitli kaldı, bu yüzden hiçbir şey kaydedilmedi."
+msgstr ""
 
 #. Why Verso asks to run in the background and start at login, shown by the desktop in its own question to the user (the Flatpak's Background permission).
 #: linux/verso-desktop/src/session.rs:442
 msgid "Verso shows its icon in the top bar while you are signed in."
-msgstr "Verso, oturumunuz açıkken simgesini üst çubukta gösterir."
+msgstr ""
 
 #. A message after signing in when Verso's background service (its top bar icon, and Verso Drive) did not start. {error} is the system's reason, in English.
 #: linux/verso-desktop/src/session.rs:446
 #: linux/verso-desktop/src/session.rs:452
 msgid "Signed in, but the background service did not start: {error}"
-msgstr "Oturum açıldı ancak arka plan hizmeti başlamadı: {error}"
+msgstr ""
 
 #. A message after signing in when Verso's background service (its top bar icon, and Verso Drive) could not be set up to start. {error} is the system's reason, in English.
 #: linux/verso-desktop/src/session.rs:451
 msgid "Signed in, but the background service cannot start: {error}."
-msgstr "Oturum açıldı ancak arka plan hizmeti başlatılamıyor: {error}."
+msgstr ""
 
 #. A message when Verso Drive is switched on in a version of Verso that has no drive (the Flatpak and the AppImage).
 #: linux/verso-desktop/src/session.rs:484
 msgid "Verso Drive is not part of this version of Verso."
-msgstr "Verso Drive, Verso’nun bu sürümünde yer almıyor."
+msgstr ""
 
 #. A message after Verso Drive was switched on or off in Preferences, when Verso's background service did not start again. {error} is the system's reason, in English.
 #: linux/verso-desktop/src/session.rs:489
 #: linux/verso-desktop/src/session.rs:492
 msgid "The background service did not restart: {error}"
-msgstr "Arka plan hizmeti yeniden başlamadı: {error}"
+msgstr ""
 
 #. A message on the sign-in page when taking over Immich Mount's account (an older app of the same maker) and it is no longer signed in. "Immich Mount" is a name and stays as it is.
 #: linux/verso-desktop/src/session.rs:535
 msgid "Immich Mount is no longer signed in."
-msgstr "Immich Mount’un oturumu artık açık değil."
+msgstr ""
 
 #. A message on the sign-in page when taking over Immich Mount's account (an older app of the same maker) and Immich refuses its sign-in. "Immich Mount" is a name and stays as it is.
 #: linux/verso-desktop/src/session.rs:543
 msgid "Immich no longer accepts Immich Mount's sign-in; sign in instead."
-msgstr "Immich artık Immich Mount’un oturumunu kabul etmiyor; bunun yerine oturum açın."
+msgstr ""
 
 #. A message after signing in when Verso Drive's service could not be set up to start. {error} is the system's reason, in English.
 #: linux/verso-desktop/src/session.rs:594
 msgid "Signed in, but the mount cannot start: {error}."
-msgstr "Oturum açıldı ancak bağlama başlatılamıyor: {error}."
+msgstr ""
 
 #. A message after signing in when Verso Drive's service did not start. {error} is the system's reason, in English.
 #: linux/verso-desktop/src/session.rs:600
 msgid "Signed in, but the mount did not start: {error}"
-msgstr "Oturum açıldı ancak bağlama başlamadı: {error}"
+msgstr ""
 
 #. The title of a shared link that has no description and no album: what a list of the account's shared links calls it.
 #. The title of a shared link that shares single photos and has no description of its own.
@@ -8354,59 +8354,59 @@ msgid "Shared Photos"
 msgstr ""
 
 #. A month as the heading over its photos in the photo grid, its scroller and the welcome ("March 2024"). {month} is the month's name as it stands alone, {year} the year. Order them, and add words, as your language writes a month of a year.
-#: linux/verso-desktop/src/text.rs:97
+#: linux/verso-desktop/src/text.rs:86
 msgid "{month} {year}"
 msgstr ""
 
 #. A date written out ("17 November 2018"), as the photo grid's subtitle, a photo's details and a memory show it. {day} is the day of the month, {month} the month's name as a date reads it, {year} the year. Order them, and add words or marks, as your language writes a date.
-#: linux/verso-desktop/src/text.rs:104
+#: linux/verso-desktop/src/text.rs:93
 msgid "{day} {month} {year}"
 msgstr ""
 
 #. A date with its day of the week ("Saturday, 17 November 2018"), as the date buttons of a shared link's expiry and of Similar Photos show it. {weekday} is the day's name, {day} the day of the month, {month} the month's name, {year} the year.
-#: linux/verso-desktop/src/text.rs:111
+#: linux/verso-desktop/src/text.rs:100
 msgid "{weekday}, {day} {month} {year}"
 msgstr ""
 
 #. The days of one month that the photos in view were taken on, as the photo grid's subtitle shows them ("15–19 November 2026"). {first_day} and {last_day} are the first and last day of the month, {month} the month's name, {year} the year.
-#: linux/verso-desktop/src/text.rs:126
+#: linux/verso-desktop/src/text.rs:115
 msgid "{first_day}–{last_day} {month} {year}"
 msgstr ""
 
 #. The days, across two months of one year, that the photos in view were taken on, as the photo grid's subtitle shows them ("30 October – 2 November 2026"). {first_day} and {first_month} are the first day and its month, {last_day} and {last_month} the last, {year} the year.
-#: linux/verso-desktop/src/text.rs:135
+#: linux/verso-desktop/src/text.rs:124
 msgid "{first_day} {first_month} – {last_day} {last_month} {year}"
 msgstr ""
 
 #. Two dates in different years, the first and the last day the photos in view were taken on, as the photo grid's subtitle shows them ("28 December 2025 – 3 January 2026"). {first} and {last} are each a whole date.
-#: linux/verso-desktop/src/text.rs:145
+#: linux/verso-desktop/src/text.rs:134
 msgid "{first} – {last}"
 msgstr ""
 
 #. A date with the month abbreviated ("17 Nov 2018"), in lists and tables: an album's dates, a person's birthday, a time long enough ago. {day} is the day of the month, {short_month} the month's abbreviated name, {year} the year.
-#: linux/verso-desktop/src/text.rs:153
+#: linux/verso-desktop/src/text.rs:142
 msgid "{day} {short_month} {year}"
 msgstr ""
 
 #. When a photo was taken ("17 November 2018 13:04"), as the photo's details and Similar Photos show it. {date} is the whole date, {time} the time of day on a 24-hour clock.
-#: linux/verso-desktop/src/text.rs:159
+#: linux/verso-desktop/src/text.rs:148
 msgid "{date} {time}"
 msgstr ""
 
 #. When something happened less than a minute ago, as an activity, a notification or a shared link's last use says it.
-#: linux/verso-desktop/src/text.rs:207
+#: linux/verso-desktop/src/text.rs:196
 msgid "Just now"
 msgstr ""
 
 #. When something happened, in minutes before now, as an activity, a notification or a shared link's last use says it. {count} is the number of minutes.
-#: linux/verso-desktop/src/text.rs:211
+#: linux/verso-desktop/src/text.rs:200
 msgid "{count} minute ago"
 msgid_plural "{count} minutes ago"
 msgstr[0] ""
 msgstr[1] ""
 
 #. When something happened, in hours before now, as "{count} minutes ago" says minutes. {count} is the number of hours.
-#: linux/verso-desktop/src/text.rs:215
+#: linux/verso-desktop/src/text.rs:204
 msgid "{count} hour ago"
 msgid_plural "{count} hours ago"
 msgstr[0] ""
@@ -8415,14 +8415,14 @@ msgstr[1] ""
 #. When something happened, the day before today, as "{count} minutes ago" says minutes.
 #. The day a photo was taken, in the viewer, when it was taken yesterday.
 #. The day a photo was taken, in the photo viewer's title, when it was taken yesterday; the time follows it.
-#: linux/verso-desktop/src/text.rs:218
+#: linux/verso-desktop/src/text.rs:207
 #: ios/TV/TVItems.swift:172
 #: ios/Verso/Viewer/ViewerChrome.swift:431
 msgid "Yesterday"
 msgstr ""
 
 #. When something happened, in days before now (two to six), as "{count} minutes ago" says minutes. {count} is the number of days.
-#: linux/verso-desktop/src/text.rs:222
+#: linux/verso-desktop/src/text.rs:211
 msgid "{count} day ago"
 msgid_plural "{count} days ago"
 msgstr[0] ""
@@ -8434,7 +8434,7 @@ msgstr[1] ""
 #. How many photos and videos a page or album holds, under its title or on its card. {count} is the number, as 12,345.
 #. A count of photos and videos, on the Backup page, the Library and the Live Activity, as 3,523 items.
 #. Under an album's name in a list of albums: how many photos and videos it holds.
-#: linux/verso-desktop/src/text.rs:248
+#: linux/verso-desktop/src/text.rs:237
 #: mac/Verso/Verso/App/ExploreFolders.swift:61
 #: mac/Verso/Verso/Views/Albums/AlbumCard.swift:60
 #: mac/Verso/Verso/Views/Albums/AlbumChooser.swift:91
@@ -8590,107 +8590,107 @@ msgstr ""
 #. The heading of a desktop notification when another app (Immich's web page, say) asked to show a photo on Verso Drive, and the setting that lets it is off.
 #: linux/verso-linux/src/daemon.rs:526
 msgid "Links from other apps are off"
-msgstr "Başka uygulamalardan gelen bağlantılar kapalı"
+msgstr ""
 
 #. The body of the notification "Links from other apps are off". "Immich Crosslink" is the setting's name and stays as it is.
 #: linux/verso-linux/src/daemon.rs:529
 msgid "Turn on Immich Crosslink in Verso's settings to show what other apps link to."
-msgstr "Başka uygulamaların bağlantı verdiği öğeleri göstermek için Verso ayarlarında Immich Crosslink’i açın."
+msgstr ""
 
 #. The heading of a desktop notification when a link from another app asks to show something on Verso Drive while the drive is switched off or its service is not running.
 #: linux/verso-linux/src/daemon.rs:534
 #: linux/verso-service/src/commands.rs:504
 msgid "Verso Drive is not mounted"
-msgstr "Verso Drive bağlı değil"
+msgstr ""
 
 #. The body under "Verso Drive is not mounted": the drive is switched on in the Preferences window.
 #: linux/verso-linux/src/daemon.rs:537
 #: linux/verso-service/src/commands.rs:504
 msgid "Switch it on in Verso's Preferences, then open the link again."
-msgstr "Sürücüyü Verso Tercihleri’nde etkinleştirin, ardından bağlantıyı yeniden açın."
+msgstr ""
 
 #. The heading of a desktop notification when another app sent Verso a link it cannot read.
 #: linux/verso-linux/src/daemon.rs:541
 msgid "A link from another app cannot be opened"
-msgstr "Başka bir uygulamadan gelen bağlantı açılamıyor"
+msgstr ""
 
 #. The body under "A link from another app cannot be opened".
 #: linux/verso-linux/src/daemon.rs:543
 msgid "It is not a valid Immich link."
-msgstr "Geçerli bir Immich bağlantısı değil."
+msgstr ""
 
 #. The heading of a desktop notification when a link from another app points to something Verso Drive has no folder or file for, or that the drive does not show.
 #: linux/verso-linux/src/daemon.rs:548
 #: linux/verso-linux/src/daemon.rs:567
 msgid "Nothing to show"
-msgstr "Gösterilecek bir şey yok"
+msgstr ""
 
 #. The body under "Nothing to show" when the drive has no place for the link's kind of thing.
 #: linux/verso-linux/src/daemon.rs:550
 msgid "Verso Drive has no place for what this link points to."
-msgstr "Verso Drive’ta bu bağlantının gösterdiği şey için bir yer yok."
+msgstr ""
 
 #. The heading of a desktop notification when a link from another app is for an Immich server Verso is not signed in to. {host} is that server's address, as photos.example.org.
 #: linux/verso-linux/src/daemon.rs:555
 msgid "Not signed in to {host}"
-msgstr "{host} sunucusunda oturum açık değil"
+msgstr ""
 
 #. The body under "Not signed in to {host}".
 #: linux/verso-linux/src/daemon.rs:557
 msgid "Verso is signed in to another Immich server."
-msgstr "Verso başka bir Immich sunucusunda oturum açmış."
+msgstr ""
 
 #. The heading of a desktop notification when a link from another app is for another account on the same Immich server.
 #: linux/verso-linux/src/daemon.rs:562
 msgid "Another Immich account"
-msgstr "Başka bir Immich hesabı"
+msgstr ""
 
 #. The body under "Another Immich account".
 #: linux/verso-linux/src/daemon.rs:564
 msgid "The link is for another account than the one Verso is signed in with."
-msgstr "Bağlantı, Verso’un oturum açtığı hesaptan farklı bir hesap için."
+msgstr ""
 
 #. The body under "Nothing to show" when the photo or album a link from another app points to is not on Verso Drive.
 #: linux/verso-linux/src/daemon.rs:570
 msgid "The drive does not show this. It may be hidden, in a section that is switched off, or not shared with you."
-msgstr "Sürücü bunu göstermiyor. Gizlenmiş, kapatılmış bir bölümde ya da sizinle paylaşılmamış olabilir."
+msgstr ""
 
 #. The heading of a desktop notification when the Immich server cannot be reached, after a link from another app or when the connection is lost.
 #: linux/verso-linux/src/daemon.rs:575
 #: linux/verso-linux/src/daemon.rs:667
 msgid "Immich is unreachable"
-msgstr "Immich’e ulaşılamıyor"
+msgstr ""
 
 #. The body under "Immich is unreachable" when a link from another app could not be followed.
 #: linux/verso-linux/src/daemon.rs:577
 msgid "The Immich server cannot be reached. Try the link again later."
-msgstr "Immich sunucusuna ulaşılamıyor. Bağlantıyı daha sonra yeniden deneyin."
+msgstr ""
 
 #. The heading of a desktop notification when the Immich server's certificate is not one Verso trusts, so Verso stops talking to it.
 #: linux/verso-linux/src/daemon.rs:662
 msgid "Immich's certificate is not trusted"
-msgstr "Immich’in sertifikası güvenilir değil"
+msgstr ""
 
 #. The body under "Immich's certificate is not trusted". {app} is the app's name, Verso.
 #: linux/verso-linux/src/daemon.rs:664
 msgid "The Immich server presented a certificate {app} does not trust, so nothing is sent to it. Open {app} to check the certificate. Files you opened before stay available."
-msgstr "Immich sunucusu {app} uygulamasının güvenmediği bir sertifika sundu, bu yüzden ona hiçbir şey gönderilmiyor. Sertifikayı denetlemek için {app} uygulamasını açın. Daha önce açtığınız dosyalar kullanılabilir kalır."
+msgstr ""
 
 #. The body under "Immich is unreachable" when the connection to the server is lost: files on Verso Drive that were opened before are kept on this computer.
 #: linux/verso-linux/src/daemon.rs:670
 msgid "The Immich server cannot be reached. Files you opened before stay available."
-msgstr "Immich sunucusuna ulaşılamıyor. Daha önce açtığınız dosyalar kullanılabilir kalır."
+msgstr ""
 
 #. The heading of a desktop notification when Immich stops accepting Verso's sign-in, and the first line of the top bar icon's menu while signed out.
 #: linux/verso-linux/src/daemon.rs:675
 #: linux/verso-linux/src/tray.rs:144
 msgid "Signed out of Immich"
-msgstr "Immich oturumu kapatıldı"
+msgstr ""
 
 #. The body under "Signed out of Immich". {app} is the app's name, Verso.
 #: linux/verso-linux/src/daemon.rs:677
 msgid "Immich no longer accepts this sign-in. Open {app} to sign in again."
-msgstr "Immich artık bu oturum açma işlemini kabul etmiyor. Yeniden oturum açmak için {app} uygulamasını açın."
+msgstr ""
 
 #. The body of a desktop notification when Immich could not be reached. {reason} is the system's own explanation, in English, as "connection refused".
 #: linux/verso-linux/src/errors.rs:15
@@ -8761,54 +8761,54 @@ msgstr ""
 #. The heading of a desktop notification after a folder was copied into Verso Drive's Upload folder, which asks whether its folders become albums. {folder} is the copied folder's name, as Holiday 2024.
 #: linux/verso-linux/src/folders.rs:206
 msgid "Uploaded to Immich: {folder}"
-msgstr "Immich’e yüklendi: {folder}"
+msgstr ""
 
 #. A line in the body of the notification "Uploaded to Immich: {folder}". {count} is how many photos and videos were uploaded, as 120.
 #: linux/verso-linux/src/folders.rs:210
 msgid "Photos and videos in the timeline: {count}"
-msgstr "Zaman tünelindeki fotoğraf ve videolar: {count}"
+msgstr ""
 
 #. A line in the body of the notification "Uploaded to Immich: {folder}". {albums} is a list of the album names the folders would give, as "Holiday 2024, Beach, …".
 #: linux/verso-linux/src/folders.rs:213
 msgid "Albums it can make: {albums}"
-msgstr "Oluşturulabilecek albümler: {albums}"
+msgstr ""
 
 #. A line in the body of the notification "Uploaded to Immich: {folder}". {count} is how many of the copied files Immich did not take (not photos or videos, say), as 3.
 #: linux/verso-linux/src/folders.rs:218
 msgid "Files not uploaded: {count}"
-msgstr "Yüklenmeyen dosyalar: {count}"
+msgstr ""
 
 #. A choice for what happens to folders copied into the drive's Upload folder: make an album of each folder.
 #: linux/verso-linux/src/folders.rs:221
-#: shared/verso-core/src/settings.rs:370
+#: shared/verso-core/src/settings.rs:367
 msgid "Make Albums"
-msgstr "Albüm oluştur"
+msgstr ""
 
 #. A choice for what happens to folders copied into the drive's Upload folder: upload their photos to the timeline only, without making albums.
 #: linux/verso-linux/src/folders.rs:221
-#: shared/verso-core/src/settings.rs:367
+#: shared/verso-core/src/settings.rs:364
 msgid "Timeline Only"
-msgstr "Yalnızca zaman tüneli"
+msgstr ""
 
 #. The heading of a desktop notification after albums were made from a folder copied into Verso Drive; its body lists the albums' names. {folder} is the copied folder's name, as Holiday 2024.
 #: linux/verso-linux/src/folders.rs:244
 msgid "Albums made from {folder}"
-msgstr "{folder} klasöründen albümler oluşturuldu"
+msgstr ""
 
 #. The heading of a desktop notification when albums could not be made from a folder copied into Verso Drive; its body says why. {folder} is the copied folder's name, as Holiday 2024.
 #: linux/verso-linux/src/folders.rs:248
 msgid "No albums made from {folder}"
-msgstr "{folder} klasöründen albüm oluşturulmadı"
+msgstr ""
 
 #. The body under "No albums made from {folder}" when the sign-in lacks the permission to make albums. {permission} is Immich's name for it, as album.create, and stays as it is.
 #: linux/verso-linux/src/folders.rs:256
 msgid "Immich does not let this account make albums ({permission}). The photos and videos are in the timeline."
-msgstr "Immich bu hesabın albüm oluşturmasına izin vermiyor ({permission}). Fotoğraflar ve videolar zaman tünelinde."
+msgstr ""
 
 #. The body under "No albums made from {folder}" when Immich stopped accepting the sign-in.
 #: linux/verso-linux/src/folders.rs:262
 msgid "Signed out of Immich. The photos and videos are in the timeline."
-msgstr "Immich oturumu kapatıldı. Fotoğraflar ve videolar zaman tünelinde."
+msgstr ""
 
 #. The heading of a desktop notification when a file copied into Verso Drive's Upload folder did not go to Immich; its body says why. {name} is the file's name, as IMG_1234.jpg.
 #: linux/verso-linux/src/fuse.rs:654
@@ -8817,72 +8817,72 @@ msgstr "Immich oturumu kapatıldı. Fotoğraflar ve videolar zaman tünelinde."
 #: linux/verso-linux/src/fuse.rs:740
 #: linux/verso-linux/src/fuse.rs:1217
 msgid "Not uploaded: {name}"
-msgstr "Yüklenmedi: {name}"
+msgstr ""
 
 #. The body under "Not uploaded: {name}" when the copied file ends before it should.
 #: linux/verso-linux/src/fuse.rs:656
 msgid "The file is incomplete, as if its copy was cancelled."
-msgstr "Dosya eksik, sanki kopyalanması iptal edilmiş gibi."
+msgstr ""
 
 #. The heading of a desktop notification while a file copied into Verso Drive takes a while to upload, and Files waits at 100%. {name} is the file's name, as IMG_1234.jpg.
 #: linux/verso-linux/src/fuse.rs:675
 msgid "Uploading {name} to Immich"
-msgstr "{name}, Immich’e yükleniyor"
+msgstr ""
 
 #. The body under "Uploading {name} to Immich": why Files' copy has not finished yet.
 #: linux/verso-linux/src/fuse.rs:677
 msgid "The copy finishes once Immich has the file."
-msgstr "Kopyalama, dosya Immich’e ulaştığında tamamlanır."
+msgstr ""
 
 #. The heading of a desktop notification when a file copied into Verso Drive was in Immich's trash, and the upload brought it back. {name} is the file's name, as IMG_1234.jpg.
 #: linux/verso-linux/src/fuse.rs:692
 msgid "Restored from the trash: {name}"
-msgstr "Çöp kutusundan geri yüklendi: {name}"
+msgstr ""
 
 #. The body under "Restored from the trash: {name}".
 #: linux/verso-linux/src/fuse.rs:694
 msgid "Immich had this photo in its trash, and copying it in brought it back."
-msgstr "Immich bu fotoğrafı çöp kutusunda tutuyordu; kopyalamak onu geri getirdi."
+msgstr ""
 
 #. The body under "Already in Immich: {name}".
 #: linux/verso-linux/src/fuse.rs:700
 msgid "Immich has this photo already, so nothing was added."
-msgstr "Bu fotoğraf Immich’te zaten var, bu yüzden hiçbir şey eklenmedi."
+msgstr ""
 
 #. The heading of a desktop notification when a file copied into Verso Drive is already in the Immich library. {name} is the file's name, as IMG_1234.jpg.
 #: linux/verso-linux/src/fuse.rs:703
 msgid "Already in Immich: {name}"
-msgstr "Zaten Immich’te: {name}"
+msgstr ""
 
 #. The body under "Not uploaded: {name}" when the upload failed. {error} is why, a sentence of its own without its full stop (as "Immich refused the file (unsupported-format)"); {folder} is the folder on this computer the file is kept in, as /home/ana/.local/share/verso/not-uploaded.
 #: linux/verso-linux/src/fuse.rs:715
 msgid "{error}. The file is kept in {folder}."
-msgstr "{error}. Dosya {folder} içinde tutuluyor."
+msgstr ""
 
 #. The body under "Not uploaded: {name}" when the system's limit on one file operation stopped the upload. {seconds} is that limit, as 120; fs.fuse.default_request_timeout is the setting's name and stays as it is; {folder} is the folder on this computer the file is kept in.
 #: linux/verso-linux/src/fuse.rs:729
 msgid "This computer lets a file operation take at most {seconds} seconds (fs.fuse.default_request_timeout). Set it to 0 for longer uploads. The file is kept in {folder}."
-msgstr "Bu bilgisayar bir dosya işleminin en fazla {seconds} saniye sürmesine izin veriyor (fs.fuse.default_request_timeout). Daha uzun yüklemeler için bunu 0 yapın. Dosya {folder} içinde tutuluyor."
+msgstr ""
 
 #. The body under "Not uploaded: {name}" when the upload ran past Verso's own time limit. {folder} is the folder on this computer the file is kept in.
 #: linux/verso-linux/src/fuse.rs:743
 msgid "The upload took too long. The file is kept in {folder}."
-msgstr "Yükleme çok uzun sürdü. Dosya {folder} içinde tutuluyor."
+msgstr ""
 
 #. The body under "Not uploaded: {name}" when the copied file is not a photo or a video.
 #: linux/verso-linux/src/fuse.rs:1219
 msgid "Immich takes photos and videos only."
-msgstr "Immich yalnızca fotoğraf ve video kabul eder."
+msgstr ""
 
 #. The body of a desktop notification when a program could not open a file on Verso Drive because the Immich server cannot be reached; files opened before are kept on this computer.
 #: linux/verso-linux/src/notify.rs:72
 msgid "The Immich server is not reachable, so it cannot be downloaded now. What you opened before still opens."
-msgstr "Immich sunucusuna ulaşılamıyor, bu yüzden dosya şu anda indirilemiyor. Daha önce açtıklarınız yine açılır."
+msgstr ""
 
 #. The heading of a desktop notification when a program could not open a file on the drive while the Immich server cannot be reached. {drive} is the drive's name, Verso Drive; {name} the file's, as IMG_1234.jpg.
 #: linux/verso-linux/src/notify.rs:80
 msgid "{drive} cannot open “{name}”"
-msgstr "{drive}, “{name}” dosyasını açamıyor"
+msgstr ""
 
 #. The first line of the top bar icon's menu, a status line, while the Immich server answers. {server} is its address, as photos.example.org.
 #. In Settings, Verso Drive, Status: Verso Drive reaches the server. {server} is the server's address, as photos.example.org.
@@ -8892,7 +8892,7 @@ msgstr "{drive}, “{name}” dosyasını açamıyor"
 #: mac/Verso/Verso/Views/Settings/VersoDriveSettingsView.swift:67
 #: ios/Verso/Account/AccountDrivePage.swift:109
 msgid "Connected to {server}"
-msgstr "{server} sunucusuna bağlanıldı"
+msgstr ""
 
 #. The first line of the top bar icon's menu, a status line, while the Immich server cannot be reached. {server} is its address, as photos.example.org.
 #. In Settings, Verso Drive, Status: Verso Drive cannot reach the server. {server} is the server's address, as photos.example.org.
@@ -8902,51 +8902,51 @@ msgstr "{server} sunucusuna bağlanıldı"
 #: mac/Verso/Verso/Views/Settings/VersoDriveSettingsView.swift:67
 #: ios/Verso/Account/AccountDrivePage.swift:111
 msgid "{server} is not reachable"
-msgstr "{server} sunucusuna ulaşılamıyor"
+msgstr ""
 
 #. The first line of the top bar icon's menu, a status line, while Verso is signed in and first reaches the server. {server} is its address, as photos.example.org.
 #. The first line of the menu bar icon's menu while Verso Drive is off. {server} is the server's address, as photos.example.org.
 #: linux/verso-linux/src/tray.rs:147
 #: mac/Verso/Verso/App/VersoMenuBar.swift:74
 msgid "Signed in to {server}"
-msgstr "{server} sunucusunda oturum açıldı"
+msgstr ""
 
 #. A status line in the top bar icon's menu while Verso Drive is switched on but unmounted.
 #: linux/verso-linux/src/tray.rs:157
 msgid "Verso Drive is unmounted"
-msgstr "Verso Drive ayrıldı"
+msgstr ""
 
 #. A status line in the top bar icon's menu. {version} is the Immich server's version, as 2.3.1.
 #: linux/verso-linux/src/tray.rs:162
 msgid "Server version: Immich {version}"
-msgstr "Sunucu sürümü: Immich {version}"
+msgstr ""
 
 #. A status line in the top bar icon's menu. {account} is the Immich account's name or email address, as ana@example.org.
 #: linux/verso-linux/src/tray.rs:167
 msgid "Signed in as: {account}"
-msgstr "Oturum açan: {account}"
+msgstr ""
 
 #. An item in the top bar icon's menu while the server cannot be reached: try to reach it now rather than wait for the next try.
 #: linux/verso-linux/src/tray.rs:173
 msgid "Try Again Now"
-msgstr "Şimdi yeniden dene"
+msgstr ""
 
 #. An item in the top bar icon's menu that opens the app's window. {app} is the app's name, Verso.
 #. A button in Verso's Messages app that opens the app to sign in. {app} is the app's name, Verso (or Verso Dev).
 #: linux/verso-linux/src/tray.rs:179
 #: ios/Messages/MessagesPicker.swift:196
 msgid "Open {app}"
-msgstr "{app} uygulamasını aç"
+msgstr ""
 
 #. An item in the top bar icon's menu while Verso Drive is mounted.
 #: linux/verso-linux/src/tray.rs:189
 msgid "Unmount Verso Drive"
-msgstr "Verso Drive’ı ayır"
+msgstr ""
 
 #. An item in the top bar icon's menu while Verso Drive is switched on but unmounted.
 #: linux/verso-linux/src/tray.rs:192
 msgid "Mount Verso Drive"
-msgstr "Verso Drive’ı bağla"
+msgstr ""
 
 #. Check for Updates: a switch in Preferences, under Updates, that has the app tell when a new version is out; also the item of Verso's top bar menu that looks for one now.
 #: linux/verso-linux/src/tray.rs:200
@@ -8954,22 +8954,22 @@ msgstr "Verso Drive’ı bağla"
 #: linux/verso-desktop/src/preferences.rs:112
 #: linux/verso-desktop/src/preferences.rs:112
 msgid "Check for Updates"
-msgstr "Güncellemeleri Denetle"
+msgstr ""
 
 #. An item in the top bar icon's menu when a newer version is out: opens its download page. {app} is the app's name, Verso; {version} the new version, as 0.78.0.
 #: linux/verso-linux/src/tray.rs:206
 msgid "Get {app} {version}…"
-msgstr "{app} {version} sürümünü indir…"
+msgstr ""
 
 #. An item in the top bar icon's menu while signed out: opens the app's window to sign in.
 #: linux/verso-linux/src/tray.rs:213
 msgid "Sign In…"
-msgstr "Oturum aç…"
+msgstr ""
 
 #. The last item in the top bar icon's menu: quits the app and its icon. {app} is the app's name, Verso.
 #: linux/verso-linux/src/tray.rs:219
 msgid "Quit {app}"
-msgstr "{app} uygulamasından çık"
+msgstr ""
 
 #. The body of a desktop notification when Unmount in the top bar icon's menu did not unmount Verso Drive. {error} is why, in English, as the service said it.
 #: linux/verso-linux/src/tray.rs:578
@@ -8989,22 +8989,22 @@ msgstr ""
 #. The heading of a desktop notification when a newer version of the app is out. {app} is the app's name, Verso; {version} the new version, as 0.78.0.
 #: linux/verso-linux/src/updates.rs:133
 msgid "{app} {version} is available"
-msgstr "{app} {version} kullanılabilir"
+msgstr ""
 
 #. The body under "{app} {version} is available": where to download it. The web address stays as it is.
 #: linux/verso-linux/src/updates.rs:138
 msgid "Get it from jakob.hviid.phd/verso."
-msgstr "jakob.hviid.phd/verso adresinden indirin."
+msgstr ""
 
 #. The body of a desktop notification when Verso Drive could not start because the desktop's keyring, which holds the sign-in, stayed locked. {app} is the app's name, Verso; {command} a command to type in a terminal, as "verso-service mount".
 #: linux/verso-service/src/online.rs:547
 msgid "The keyring stayed locked. Open {app}, or run “{command}”, to try again."
-msgstr "Anahtarlık kilitli kaldı. Yeniden denemek için {app}’u açın veya “{command}” komutunu çalıştırın."
+msgstr ""
 
 #. The heading of the desktop notification whose body says the keyring stayed locked: Verso Drive (the Immich library in Files) did not start.
 #: linux/verso-service/src/online.rs:552
 msgid "Immich is not mounted"
-msgstr "Immich bağlı değil"
+msgstr ""
 
 #. The tooltip of the menu button at the right of the window's header bar, on the sign-in pages and beside the sidebar, which opens the app's main menu.
 #: linux/verso/src/window.blp:56
@@ -9190,26 +9190,26 @@ msgstr ""
 #: linux/files-extension/verso-nautilus.c:234
 #: linux/files-extension/verso-nautilus.py:183
 msgid "Show in {app}"
-msgstr "{app} uygulamasında göster"
+msgstr ""
 
 #. The name of an action in Finder's menu for a photo or folder in Verso Drive, in the Finder.
 #: linux/files-extension/verso-nautilus.c:275
 #: linux/files-extension/verso-nautilus.py:207
 #: mac/Verso/Config/VersoDrive-Info.plist (NSExtensionFileProviderActionName)
 msgid "Open in Immich"
-msgstr "Immich’te aç"
+msgstr ""
 
 #. A desktop notification after "Show in {app}" in Files' right-click menu, when that app was removed since the menu was made. {app} is the app's name, as Darktable.
 #. When Verso cannot send an item to another app with Show In, because the app is gone. {app} is the app's name.
 #: linux/files-extension/verso-nautilus.py:162
 #: mac/Verso/Verso/Views/MacIntegration/CrosslinkIntegration.swift:48
 msgid "{app} is no longer installed."
-msgstr "{app} artık yüklü değil."
+msgstr ""
 
 #. A desktop notification after "Show in {app}" in Files' right-click menu, when that app could not be started. {app} is the app's name, as Darktable; {error} the system's reason, often in English.
 #: linux/files-extension/verso-nautilus.py:173
 msgid "Verso could not open {app}: {error}"
-msgstr "Verso {app} uygulamasını açamadı: {error}"
+msgstr ""
 
 #. Finder's message when something other than a file or a folder (a link, say) is copied into Verso Drive's Upload folder.
 #: mac/FileProvider/FileProviderExtension.swift:204
@@ -9805,21 +9805,21 @@ msgstr ""
 
 #. The name of one of the app icon's seven designs: the picture on its photo print, a gradient named after its colour. Mist: a pale blue-grey, the default.
 #: mac/Verso/Verso/App/AppIconDesign.swift:13
-#: shared/verso-core/src/settings.rs:383
+#: shared/verso-core/src/settings.rs:380
 msgid "Mist"
-msgstr "Sis"
+msgstr ""
 
 #. The name of one of the app icon's seven designs: the picture on its photo print, a gradient named after its colour. Sand: a pale beige.
 #: mac/Verso/Verso/App/AppIconDesign.swift:14
-#: shared/verso-core/src/settings.rs:386
+#: shared/verso-core/src/settings.rs:383
 msgid "Sand"
-msgstr "Kum"
+msgstr ""
 
 #. The name of one of the app icon's seven designs: the picture on its photo print, a gradient named after its colour. Dark: a dark blue-grey.
 #: mac/Verso/Verso/App/AppIconDesign.swift:15
-#: shared/verso-core/src/settings.rs:389
+#: shared/verso-core/src/settings.rs:386
 msgid "Dark"
-msgstr "Koyu"
+msgstr ""
 
 #. The name of one of the app icon's seven designs: the picture on its photo print, a gradient named after its colour. Paper: near white.
 #: mac/Verso/Verso/App/AppIconDesign.swift:16
@@ -9829,21 +9829,21 @@ msgstr ""
 
 #. The name of one of the app icon's seven designs: the picture on its photo print, a gradient named after its colour. Frame: near white, with a grey line inside its edge like a frame.
 #: mac/Verso/Verso/App/AppIconDesign.swift:17
-#: shared/verso-core/src/settings.rs:396
+#: shared/verso-core/src/settings.rs:393
 msgid "Frame"
-msgstr "Çerçeve"
+msgstr ""
 
 #. The name of one of the app icon's seven designs: the picture on its photo print, a gradient named after its colour. Slate: a darker blue-grey.
 #: mac/Verso/Verso/App/AppIconDesign.swift:18
-#: shared/verso-core/src/settings.rs:399
+#: shared/verso-core/src/settings.rs:396
 msgid "Slate"
-msgstr "Arduvaz"
+msgstr ""
 
 #. The name of one of the app icon's seven designs: the picture on its photo print, a gradient named after its colour. Sky: a light blue.
 #: mac/Verso/Verso/App/AppIconDesign.swift:19
-#: shared/verso-core/src/settings.rs:402
+#: shared/verso-core/src/settings.rs:399
 msgid "Sky"
-msgstr "Gökyüzü"
+msgstr ""
 
 #. In Settings, Appearance, App Icon: one of two choices for the lens drawn on the app icon, in its colors (the other is Graphite).
 #: mac/Verso/Verso/App/AppIconDesign.swift:55
@@ -12594,7 +12594,7 @@ msgstr ""
 #: ios/Verso/Account/AccountPreferencesPage.swift:217
 #: linux/verso-desktop/src/preferences.rs:122
 msgid "Immich Web App"
-msgstr "Immich Web Uygulaması"
+msgstr ""
 
 #. A switch in Settings, Other Apps: offer the menu items Open in Immich and Copy Immich Link, for Immich's web app.
 #. A switch in Preferences, under Immich Web App, and a setting's description: whether the menus offer Open in Immich (opens an item in Immich's web app) and Copy Immich Link (copies its address).
@@ -12603,9 +12603,9 @@ msgstr "Immich Web Uygulaması"
 #: linux/verso-desktop/src/preferences.rs:127
 #: linux/verso-desktop/src/preferences.rs:127
 #: linux/verso-desktop/src/preferences.rs:127
-#: shared/verso-core/src/settings.rs:199
+#: shared/verso-core/src/settings.rs:196
 msgid "Open in Immich and Copy Immich Link"
-msgstr "Immich’te Aç ve Immich Bağlantısını Kopyala"
+msgstr ""
 
 #. The name of the page of the photos marked as favorites, in the sidebar and as the window's title.
 #. Favorites the page: the photos marked as favorites, as a tab or title.
@@ -13171,7 +13171,7 @@ msgstr ""
 #: ios/Verso/Account/AccountAppIconPage.swift:66
 #: linux/verso-desktop/src/preferences.rs:49
 msgid "App Icon"
-msgstr "Uygulama simgesi"
+msgstr ""
 
 #. The line under App Icon in Settings, Appearance. Mist is the name of the app icon's first design.
 #: mac/Verso/Verso/Views/Settings/AppIconChoice.swift:76
@@ -15548,7 +15548,7 @@ msgstr ""
 #: ios/Verso/Collections/CollectionsCustomizeSheet.swift:51
 #: linux/verso-desktop/src/preferences.rs:156
 msgid "Sections"
-msgstr "Bölümler"
+msgstr ""
 
 #. A choice in the Albums page's View Options: the order of the sections, as newest year first.
 #: ios/Verso/Albums/AlbumsView.swift:405
@@ -18526,27 +18526,27 @@ msgstr ""
 #: linux/verso-desktop/src/preferences.rs:77
 #: linux/verso-desktop/src/preferences.rs:77
 msgid "Name in the Sidebar"
-msgstr "Kenar Çubuğundaki Ad"
+msgstr ""
 
 #. A row in Preferences, under Storage: how much space the drive's cache may take on this computer.
 #: linux/verso-desktop/src/preferences.rs:95
 #: linux/verso-desktop/src/preferences.rs:95
 #: linux/verso-desktop/src/preferences.rs:95
 msgid "Cache Size"
-msgstr "Önbellek Boyutu"
+msgstr ""
 
 #. A switch in Preferences, under Storage: sharper thumbnails of the drive's photos in Files.
 #: linux/verso-desktop/src/preferences.rs:99
 #: linux/verso-desktop/src/preferences.rs:99
 #: linux/verso-desktop/src/preferences.rs:99
 msgid "Sharp Thumbnails"
-msgstr "Keskin Küçük Resimler"
+msgstr ""
 
 #. A row inside the drive's Photos folder in Preferences: whether the month folders hold a folder for each day, with a choice of Never, From 500 Items or Always.
 #: linux/verso-desktop/src/preferences.rs:166
 #: linux/verso-desktop/src/preferences.rs:166
 msgid "Day Folders"
-msgstr "Gün Klasörleri"
+msgstr ""
 
 #. A row inside each of the drive's folders (Albums, People, Places...) in Preferences: whether each album's, person's or place's folder splits its photos into year and month folders, with a choice of Never, From 500 Items or Always.
 #: linux/verso-desktop/src/preferences.rs:170
@@ -18560,349 +18560,349 @@ msgstr "Gün Klasörleri"
 #: linux/verso-desktop/src/preferences.rs:173
 #: linux/verso-desktop/src/preferences.rs:174
 msgid "Year and Month Folders"
-msgstr "Yıl ve Ay Klasörleri"
+msgstr ""
 
 #. A row inside the drive's Upload folder in Preferences (keep Upload in English): what to do with folders copied into it, with a choice of Ask Each Time, Timeline Only or Make Albums.
 #: linux/verso-desktop/src/preferences.rs:182
 #: linux/verso-desktop/src/preferences.rs:182
 msgid "Folders Copied Into Upload"
-msgstr "Upload’a Kopyalanan Klasörler"
+msgstr ""
 
 #. A row under Names in Preferences: how the drive names its album folders.
 #: linux/verso-desktop/src/preferences.rs:193
 #: linux/verso-desktop/src/preferences.rs:193
 #: linux/verso-desktop/src/preferences.rs:193
 msgid "Album Folders"
-msgstr "Albüm Klasörleri"
+msgstr ""
 
 #. A row under Names in Preferences: how the drive names its photo files.
 #: linux/verso-desktop/src/preferences.rs:195
 #: linux/verso-desktop/src/preferences.rs:195
 #: linux/verso-desktop/src/preferences.rs:195
 msgid "File Names"
-msgstr "Dosya Adları"
+msgstr ""
 
 #. The line under the App Icon heading in Preferences. "The dash" is GNOME's row of favourite apps.
 #: linux/verso-desktop/src/preferences.rs:51
 msgid "Verso's icon in the app grid, the dash and its windows, one for the desktop's light style and one for its dark style. The app grid shows a new one from the next login."
-msgstr "Uygulama ızgarasında, Dash’te ve Verso pencerelerinde Verso simgesi; biri masaüstünün açık stili, biri koyu stili için. Uygulama ızgarası yenisini bir sonraki oturum açışından itibaren gösterir."
+msgstr ""
 
 #. The line under the switch Bookmark Instead of Drive in Preferences. GVfs is the GNOME part that lists drives in the sidebar of Files: keep the name.
 #: linux/verso-desktop/src/preferences.rs:83
 msgid "GVfs leaves the drive out of Files' sidebar, and a bookmark takes its place: no unmount button, but a plain folder icon."
-msgstr "GVfs sürücüyü Dosyalar’ın kenar çubuğunda göstermez, yerini bir yer imi alır: ayırma düğmesi olmaz ama simgesi sade bir klasördür."
+msgstr ""
 
 #. The line under Cache Size in Preferences. Originals are the photos' full files.
 #: linux/verso-desktop/src/preferences.rs:97
 msgid "Opened originals are kept on this computer up to this size."
-msgstr "Açılan özgün dosyalar bu bilgisayarda bu boyuta kadar tutulur."
+msgstr ""
 
 #. The line under Sharp Thumbnails in Preferences.
 #: linux/verso-desktop/src/preferences.rs:101
 msgid "Also download larger previews, for big icon sizes. Uses more data."
-msgstr "Büyük simgeler için daha büyük önizlemeleri de indir. Daha fazla veri kullanır."
+msgstr ""
 
 #. The heading of the update check's switch on Verso's General page in Preferences.
 #: linux/verso-desktop/src/preferences.rs:107
 msgid "Updates"
-msgstr "Güncellemeler"
+msgstr ""
 
 #. The line under the switch Check for Updates in Preferences.
 #: linux/verso-desktop/src/preferences.rs:114
 msgid "Tell me when a new version is out."
-msgstr "Yeni bir sürüm çıktığında bana bildir."
+msgstr ""
 
 #. The line under the heading Sections on the Folders page of Preferences.
 #: linux/verso-desktop/src/preferences.rs:158
 msgid "The folders the drive shows, and how each splits its photos by date."
-msgstr "Sürücünün gösterdiği klasörler ve her birinin fotoğraflarını tarihe göre nasıl ayırdığı."
+msgstr ""
 
 #. The line under the drive's Photos folder (its name stays in English) on the Folders page of Preferences: it holds the timeline, in a folder for each year and month.
 #: linux/verso-desktop/src/preferences.rs:163
 msgid "The timeline, by year and month"
-msgstr "Yıl ve aya göre zaman çizelgesi"
+msgstr ""
 
 #. The line under the drive's Upload folder (its name stays in English) on the Folders page of Preferences: what is copied into the folder is uploaded to Immich.
 #: linux/verso-desktop/src/preferences.rs:178
 msgid "What is copied into it is uploaded"
-msgstr "İçine kopyalanan yüklenir"
+msgstr ""
 
 #. The heading of the settings for how the drive names its folders and files, on the Folders page of Preferences.
 #: linux/verso-desktop/src/preferences.rs:189
 msgid "Names"
-msgstr "Adlar"
+msgstr ""
 
 #. A switch in Preferences, under Drive: mount the drive each time the user logs in.
 #: linux/verso-desktop/src/preferences.rs:71
 #: linux/verso-desktop/src/preferences.rs:71
 msgid "Mount at Login"
-msgstr "Oturum Açılınca Bağla"
+msgstr ""
 
 #. A switch in Preferences, under Drive: list the drive in the sidebar of Files as a bookmark rather than as a drive.
 #: linux/verso-desktop/src/preferences.rs:80
 #: linux/verso-desktop/src/preferences.rs:80
 msgid "Bookmark Instead of Drive"
-msgstr "Sürücü Yerine Yer İmi"
+msgstr ""
 
 #. A setting's description in the list of settings, also its title where a window has none: the Immich server's address, to which /api is added.
-#: shared/verso-core/src/settings.rs:119
+#: shared/verso-core/src/settings.rs:116
 msgid "The Immich server; /api is added"
-msgstr "Immich sunucusu; /api eklenir"
+msgstr ""
 
 #. A setting's description in the list of settings, also its title where a window has none: the fingerprint of a server's own certificate, trusted for that server although the computer's system does not trust it.
-#: shared/verso-core/src/settings.rs:123
+#: shared/verso-core/src/settings.rs:120
 msgid "The SHA-256 fingerprint of the server's own certificate, trusted where the system does not trust it"
-msgstr "Sistemin güvenmediği yerde güvenilen, sunucunun kendi sertifikasının SHA-256 parmak izi"
+msgstr ""
 
 #. A setting's description in the list of settings, also its title where a window has none: whether the photo library shows as a drive (Verso Drive) in the file manager.
-#: shared/verso-core/src/settings.rs:126
+#: shared/verso-core/src/settings.rs:123
 msgid "Show the library as a drive in the file manager"
-msgstr "Kitaplığı dosya yöneticisinde bir sürücü olarak göster"
+msgstr ""
 
 #. A setting's description in the list of settings, also its title where a window has none: the folder where the drive appears.
-#: shared/verso-core/src/settings.rs:129
+#: shared/verso-core/src/settings.rs:126
 msgid "Where the mount appears"
-msgstr "Sürücünün görüneceği yer"
+msgstr ""
 
 #. A setting's description in the list of settings, also its title where a window has none: the name the drive has in the file manager's sidebar.
-#: shared/verso-core/src/settings.rs:132
+#: shared/verso-core/src/settings.rs:129
 msgid "The drive's name in the sidebar"
-msgstr "Sürücünün kenar çubuğundaki adı"
+msgstr ""
 
 #. A setting's description in the list of settings, also its title where a window has none: whether the drive is mounted when the user logs in.
-#: shared/verso-core/src/settings.rs:135
+#: shared/verso-core/src/settings.rs:132
 msgid "Mount when the session starts"
-msgstr "Oturum başladığında bağla"
+msgstr ""
 
 #. A setting's description in the list of settings, also its title where a window has none. On, the drive is listed in the sidebar of Files (GNOME's file manager) as a drive with an unmount button; off, as a bookmark.
-#: shared/verso-core/src/settings.rs:139
+#: shared/verso-core/src/settings.rs:136
 msgid "List the drive in Files' sidebar as a drive, with its unmount button; off, as a bookmark"
-msgstr "Sürücüyü Dosyalar’ın kenar çubuğunda ayırma düğmesiyle bir sürücü olarak listele; kapalıysa yer imi olarak"
+msgstr ""
 
 #. A setting's description in the list of settings, also its title where a window has none. Photos is the name of a folder on the drive: keep it in English.
-#: shared/verso-core/src/settings.rs:142
+#: shared/verso-core/src/settings.rs:139
 msgid "Show the Photos section"
-msgstr "Photos bölümünü göster"
+msgstr ""
 
 #. A setting's description in the list of settings, also its title where a window has none. Albums is the name of a folder on the drive: keep it in English.
-#: shared/verso-core/src/settings.rs:145
+#: shared/verso-core/src/settings.rs:142
 msgid "Show the Albums section"
-msgstr "Albums bölümünü göster"
+msgstr ""
 
 #. A setting's description in the list of settings, also its title where a window has none. People is the name of a folder on the drive: keep it in English.
-#: shared/verso-core/src/settings.rs:148
+#: shared/verso-core/src/settings.rs:145
 msgid "Show the People section"
-msgstr "People bölümünü göster"
+msgstr ""
 
 #. A setting's description in the list of settings, also its title where a window has none. Places is the name of a folder on the drive: keep it in English.
-#: shared/verso-core/src/settings.rs:151
+#: shared/verso-core/src/settings.rs:148
 msgid "Show the Places section"
-msgstr "Places bölümünü göster"
+msgstr ""
 
 #. A setting's description in the list of settings, also its title where a window has none. Favorites is the name of a folder on the drive: keep it in English.
-#: shared/verso-core/src/settings.rs:154
+#: shared/verso-core/src/settings.rs:151
 msgid "Show the Favorites section"
-msgstr "Favorites bölümünü göster"
+msgstr ""
 
 #. A setting's description in the list of settings, also its title where a window has none. Archive is the name of a folder on the drive: keep it in English.
-#: shared/verso-core/src/settings.rs:157
+#: shared/verso-core/src/settings.rs:154
 msgid "Show the Archive section"
-msgstr "Archive bölümünü göster"
+msgstr ""
 
 #. A setting's description in the list of settings, also its title where a window has none: whether the drive's month folders hold a folder for each day.
-#: shared/verso-core/src/settings.rs:160
+#: shared/verso-core/src/settings.rs:157
 msgid "Day folders inside months"
-msgstr "Ayların içinde gün klasörleri"
+msgstr ""
 
 #. A setting's description in the list of settings, also its title where a window has none: whether each album's folder on the drive splits its photos into year and month folders.
-#: shared/verso-core/src/settings.rs:163
+#: shared/verso-core/src/settings.rs:160
 msgid "Year and month folders inside albums"
-msgstr "Albümlerin içinde yıl ve ay klasörleri"
+msgstr ""
 
 #. A setting's description in the list of settings, also its title where a window has none: whether each person's folder on the drive splits their photos into year and month folders.
-#: shared/verso-core/src/settings.rs:166
+#: shared/verso-core/src/settings.rs:163
 msgid "Year and month folders inside people"
-msgstr "Kişilerin içinde yıl ve ay klasörleri"
+msgstr ""
 
 #. A setting's description in the list of settings, also its title where a window has none: whether each city's folder on the drive splits its photos into year and month folders.
-#: shared/verso-core/src/settings.rs:169
+#: shared/verso-core/src/settings.rs:166
 msgid "Year and month folders inside cities"
-msgstr "Şehirlerin içinde yıl ve ay klasörleri"
+msgstr ""
 
 #. A setting's description in the list of settings, also its title where a window has none: whether the drive's folder of favorites splits them into year and month folders.
-#: shared/verso-core/src/settings.rs:172
+#: shared/verso-core/src/settings.rs:169
 msgid "Year and month folders inside favorites"
-msgstr "Favorilerin içinde yıl ve ay klasörleri"
+msgstr ""
 
 #. A setting's description in the list of settings, also its title where a window has none: whether the drive's archive folder splits its photos into year and month folders.
-#: shared/verso-core/src/settings.rs:175
+#: shared/verso-core/src/settings.rs:172
 msgid "Year and month folders inside the archive"
-msgstr "Arşivin içinde yıl ve ay klasörleri"
+msgstr ""
 
 #. A setting's description in the list of settings, also its title where a window has none: how the drive names its album folders, and whether it groups them in folders by year.
-#: shared/verso-core/src/settings.rs:178
+#: shared/verso-core/src/settings.rs:175
 msgid "How album folders are named and grouped"
-msgstr "Albüm klasörlerinin nasıl adlandırılıp gruplanacağı"
+msgstr ""
 
 #. A setting's description in the list of settings, also its title where a window has none: how the drive names the photo files.
-#: shared/verso-core/src/settings.rs:181
+#: shared/verso-core/src/settings.rs:178
 msgid "How files are named"
-msgstr "Dosyaların nasıl adlandırılacağı"
+msgstr ""
 
 #. A setting's description in the list of settings, also its title where a window has none: how much space the drive's cache of downloaded originals may take.
-#: shared/verso-core/src/settings.rs:184
+#: shared/verso-core/src/settings.rs:181
 msgid "The content cache's size limit"
-msgstr "İçerik önbelleğinin boyut sınırı"
+msgstr ""
 
 #. A setting's description in the list of settings, also its title where a window has none. Upload is the name of a folder on the drive: keep it in English.
-#: shared/verso-core/src/settings.rs:187
+#: shared/verso-core/src/settings.rs:184
 msgid "Show the Upload folder, and upload what is copied into it"
-msgstr "Upload klasörünü göster ve içine kopyalananları yükle"
+msgstr ""
 
 #. A setting's description in the list of settings, also its title where a window has none: what happens to folders copied into the drive's Upload folder (Upload is the folder's name: keep it in English).
-#: shared/verso-core/src/settings.rs:190
+#: shared/verso-core/src/settings.rs:187
 msgid "Folders copied into Upload"
-msgstr "Upload’a kopyalanan klasörler"
+msgstr ""
 
 #. A setting's description in the list of settings, also its title where a window has none: also make large thumbnails (1024 pixels) for the file manager, from Immich's preview picture.
-#: shared/verso-core/src/settings.rs:193
+#: shared/verso-core/src/settings.rs:190
 msgid "Also seed 1024 px thumbnails from the preview"
-msgstr "Önizlemeden 1024 piksellik küçük resimler de oluştur"
+msgstr ""
 
 #. A setting's description in the list of settings, also its title where a window has none: a safeguard that stops the system's thumbnail makers from downloading whole original files.
-#: shared/verso-core/src/settings.rs:196
+#: shared/verso-core/src/settings.rs:193
 msgid "Refuse thumbnailer reads of originals"
-msgstr "Küçük resim oluşturucuların özgün dosyaları okumasını reddet"
+msgstr ""
 
 #. A setting's description in the list of settings, also its title where a window has none: a small tag mark on each photo in Verso's grids of photos that has one or more tags.
-#: shared/verso-core/src/settings.rs:202
+#: shared/verso-core/src/settings.rs:199
 msgid "Verso's photo grids: a tag mark on each photo that carries one or more tags"
 msgstr ""
 
 #. A setting's description in the list of settings, also its title where a window has none: what opens when Verso's icon in the desktop's top bar is double-clicked.
-#: shared/verso-core/src/settings.rs:205
+#: shared/verso-core/src/settings.rs:202
 msgid "What a double click on Verso's top bar icon opens"
-msgstr "Verso’nun üst çubuk simgesine çift tıklayınca ne açılacağı"
+msgstr ""
 
 #. A setting's description in the list of settings, also its title where a window has none: Verso's icon in the desktop's top bar drawn in colour, its lens in five colours, or grey while the server cannot be reached.
-#: shared/verso-core/src/settings.rs:209
+#: shared/verso-core/src/settings.rs:206
 msgid "Verso's top bar icon in colour: the lens's five colours, grey while the server cannot be reached"
-msgstr "Verso’nun üst çubuk simgesi renkli: merceğin beş rengi, sunucuya ulaşılamazken gri"
+msgstr ""
 
 #. A setting's description in the list of settings, also its title where a window has none: Verso's app icon in the desktop's light style. The icon is a photo print: the picture on it, its paper and a camera lens drawn on it.
-#: shared/verso-core/src/settings.rs:213
+#: shared/verso-core/src/settings.rs:210
 msgid "Verso's app icon in the light style: the picture on its print, its paper and its lens"
-msgstr "Açık stilde Verso’nun uygulama simgesi: baskısındaki resim, kâğıdı ve merceği"
+msgstr ""
 
 #. A setting's description in the list of settings, also its title where a window has none: Verso's app icon in the desktop's dark style. The icon is a photo print: the picture on it, its paper and a camera lens drawn on it.
-#: shared/verso-core/src/settings.rs:217
+#: shared/verso-core/src/settings.rs:214
 msgid "Verso's app icon in the dark style: the picture on its print, its paper and its lens"
-msgstr "Koyu stilde Verso’nun uygulama simgesi: baskısındaki resim, kâğıdı ve merceği"
+msgstr ""
 
 #. A setting's description in the list of settings: the language of Verso's texts on Linux, its window's, its top bar icon's and its notifications'; "system" is a value, follow the desktop's language.
-#: shared/verso-core/src/settings.rs:220
+#: shared/verso-core/src/settings.rs:217
 msgid "The language of Verso's texts: system follows the desktop's"
 msgstr ""
 
 #. A setting's description in the list of settings, also its title where a window has none: Verso's smart albums, searches saved under a name and kept on this computer, shown among the albums.
-#: shared/verso-core/src/settings.rs:223
+#: shared/verso-core/src/settings.rs:220
 msgid "Verso: smart albums, searches saved under a name and kept on this computer, among the albums"
 msgstr ""
 
 #. A setting's description in the list of settings, also its title where a window has none. Immich Crosslink is the name of a way for apps to show each other's photos, albums, people and places: keep it in English.
-#: shared/verso-core/src/settings.rs:227
+#: shared/verso-core/src/settings.rs:224
 msgid "Show what other apps link to (Immich Crosslink)"
-msgstr "Başka uygulamaların bağlantı verdiği öğeleri göster (Immich Crosslink)"
+msgstr ""
 
 #. A setting's description in the list of settings, also its title where a window has none: Verso announces itself to other apps under the name Verso Gallery (keep it in English), so they can show photos and albums in it.
-#: shared/verso-core/src/settings.rs:231
+#: shared/verso-core/src/settings.rs:228
 msgid "Verso: take part as Verso Gallery, so other apps show items in it"
-msgstr "Verso: Verso Gallery olarak katıl, böylece diğer uygulamalar öğeleri orada gösterebilsin"
+msgstr ""
 
 #. A setting's description in the list of settings, also its title where a window has none: Verso announces its drive to other apps under the name Verso Drive (keep it in English), so they can show photos in Files while the drive is on.
-#: shared/verso-core/src/settings.rs:235
+#: shared/verso-core/src/settings.rs:232
 msgid "Verso: take part as Verso Drive, so other apps show items in Files while the drive is on"
-msgstr "Verso: Verso Drive olarak katıl, böylece diğer uygulamalar sürücü açıkken öğeleri Dosyalar’da gösterebilsin"
+msgstr ""
 
 #. A setting's description in the list of settings, also its title where a window has none: the apps left out of the Show in menu, each named by its desktop entry or bundle id, separated by semicolons. Keep the ; as it is.
-#: shared/verso-core/src/settings.rs:239
+#: shared/verso-core/src/settings.rs:236
 msgid "Apps left out of Show in, by their desktop entry or bundle id, separated by ;"
-msgstr "Göster menüsünden çıkarılan uygulamalar, masaüstü girdisi veya paket kimliğiyle, ; ile ayrılmış"
+msgstr ""
 
 #. A setting's description in the list of settings, also its title where a window has none: let AI agents the user runs use Verso's window, through Verso's MCP server (keep the command verso --mcp as it is), on this computer only.
-#: shared/verso-core/src/settings.rs:243
+#: shared/verso-core/src/settings.rs:240
 msgid "Verso: let AI agents you run use its window, through its MCP server (verso --mcp), on this computer only"
 msgstr ""
 
 #. A setting's description in the list of settings, also its title where a window has none: Verso's MCP server lets AI agents take pictures (screenshots) of Verso's windows, which show the user's photos.
-#: shared/verso-core/src/settings.rs:246
+#: shared/verso-core/src/settings.rs:243
 msgid "Verso's MCP server: agents may take pictures of Verso's windows, your photos in them"
 msgstr ""
 
 #. A setting's description in the list of settings, also its title where a window has none: Verso's MCP server lets AI agents change Verso's settings, but never the settings that govern the agents themselves.
-#: shared/verso-core/src/settings.rs:249
+#: shared/verso-core/src/settings.rs:246
 msgid "Verso's MCP server: agents may change Verso's own settings, never these"
 msgstr ""
 
 #. A setting's description in the list of settings, also its title where a window has none: check for and tell of a new version of the app.
-#: shared/verso-core/src/settings.rs:252
+#: shared/verso-core/src/settings.rs:249
 msgid "Tell me when a new version is out"
-msgstr "Yeni bir sürüm çıktığında bana bildir"
+msgstr ""
 
 #. A setting's description in the list of settings, also its title where a window has none, for machines without a desktop: a file, readable by its owner alone (0600), that holds the sign-in credential.
-#: shared/verso-core/src/settings.rs:255
+#: shared/verso-core/src/settings.rs:252
 msgid "Headless only: a 0600 file holding the credential"
-msgstr "Yalnızca masaüstü olmadan: kimlik bilgisini tutan 0600 izinli bir dosya"
+msgstr ""
 
 #. A choice for when a folder is split into year and month folders (or a month into day folders): never.
-#: shared/verso-core/src/settings.rs:341
+#: shared/verso-core/src/settings.rs:338
 msgid "Never"
-msgstr "Asla"
+msgstr ""
 
 #. A choice for when a folder is split into year and month folders (or a month into day folders): once the folder holds 500 items or more.
-#: shared/verso-core/src/settings.rs:344
+#: shared/verso-core/src/settings.rs:341
 msgid "From 500 Items"
-msgstr "500 öğeden itibaren"
+msgstr ""
 
 #. A choice for when a folder is split into year and month folders (or a month into day folders): always.
-#: shared/verso-core/src/settings.rs:347
+#: shared/verso-core/src/settings.rs:344
 msgid "Always"
-msgstr "Her zaman"
+msgstr ""
 
 #. A choice for how album folders are named: the album's year before its name. The example in parentheses is an album named Trip from 2023; translate Trip, keep the form.
-#: shared/verso-core/src/settings.rs:350
+#: shared/verso-core/src/settings.rs:347
 msgid "Year in the Name (2023 - Trip)"
-msgstr "Yıl adda (2023 - Gezi)"
+msgstr ""
 
 #. A choice for how album folders are named: each album's folder inside a folder for its year. The example in parentheses is an album named Trip from 2023; translate Trip, keep the form.
-#: shared/verso-core/src/settings.rs:353
+#: shared/verso-core/src/settings.rs:350
 msgid "Year Folders (2023/Trip)"
-msgstr "Yıl klasörleri (2023/Gezi)"
+msgstr ""
 
 #. A choice for how album folders are named: the album's name alone. The example in parentheses is an album named Trip; translate Trip.
-#: shared/verso-core/src/settings.rs:356
+#: shared/verso-core/src/settings.rs:353
 msgid "Name Only (Trip)"
-msgstr "Yalnızca ad (Gezi)"
+msgstr ""
 
 #. A choice for how the drive names photo files: by the date and time each was taken.
-#: shared/verso-core/src/settings.rs:358
+#: shared/verso-core/src/settings.rs:355
 msgid "Date and Time Taken"
-msgstr "Çekim tarihi ve saati"
+msgstr ""
 
 #. A choice for how the drive names photo files: by the names the files had when they were uploaded.
-#: shared/verso-core/src/settings.rs:361
+#: shared/verso-core/src/settings.rs:358
 msgid "Original File Names"
-msgstr "Özgün dosya adları"
+msgstr ""
 
 #. A choice for what happens to folders copied into the drive's Upload folder: ask each time what to do.
-#: shared/verso-core/src/settings.rs:364
+#: shared/verso-core/src/settings.rs:361
 msgid "Ask Each Time"
-msgstr "Her seferinde sor"
+msgstr ""
 
 #. A choice for what a double click on Verso's top bar icon opens: Verso Drive, the photo library as a drive, in Files (GNOME's file manager). Keep Verso Drive in English.
-#: shared/verso-core/src/settings.rs:377
+#: shared/verso-core/src/settings.rs:374
 msgid "Verso Drive in Files"
-msgstr "Dosyalar’da Verso Drive"
+msgstr ""
 
 #. The app's one-line description in the desktop's list of apps and its search, under the name Verso.
 #: linux/packaging/desktop/dev.hviid.Verso.desktop.in (Comment)
