@@ -4619,7 +4619,7 @@ msgstr ""
 #: linux/verso/src/pages.rs:584
 #: mac/Verso/Verso/Views/Grid/AssetGridView.swift:665
 #: mac/Verso/Verso/Views/Grid/GridViewOptions.swift:69
-#: mac/Verso/Verso/Views/Grid/TimelineRail.swift:119
+#: mac/Verso/Verso/Views/Grid/TimelineRail.swift:122
 #: ios/Verso/Grid/DateScroller.swift:85
 #: ios/Verso/Grid/GridOptionsMenu.swift:201
 msgid "Date Scroller"

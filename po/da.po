@@ -4621,7 +4621,7 @@ msgstr "Mere"
 #: linux/verso/src/pages.rs:584
 #: mac/Verso/Verso/Views/Grid/AssetGridView.swift:665
 #: mac/Verso/Verso/Views/Grid/GridViewOptions.swift:69
-#: mac/Verso/Verso/Views/Grid/TimelineRail.swift:119
+#: mac/Verso/Verso/Views/Grid/TimelineRail.swift:122
 #: ios/Verso/Grid/DateScroller.swift:85
 #: ios/Verso/Grid/GridOptionsMenu.swift:201
 msgid "Date Scroller"
@@ -9500,7 +9500,7 @@ msgstr "Annulleret."
 #. An error when a file or folder on this Mac, iPhone, iPad or Apple TV could not be read or written, as when its disk is full. {reason} is the system's own explanation, in English, often with the file's path.
 #: mac/Shared/BridgeErrors.swift:31
 msgid "A file on this device could not be read or written: {reason}"
-msgstr ""
+msgstr "En fil på denne enhed kunne ikke læses eller skrives: {reason}"
 
 #. An error when something unexpected went wrong talking to Immich or with a file. {detail} is a technical detail, in English, as the server, the system or Verso's core gave it.
 #: mac/Shared/BridgeErrors.swift:33
@@ -12588,22 +12588,22 @@ msgstr "Vælg ét foto for at se dets detaljer."
 #. In the photo inspector: the row with the file's type, as image/jpeg.
 #: mac/Verso/Verso/Views/Inspector/AssetInspector.swift:123
 msgid "Type"
-msgstr ""
+msgstr "Type"
 
 #. In the photo inspector: the row with the photo's width and height in pixels.
 #: mac/Verso/Verso/Views/Inspector/AssetInspector.swift:125
 msgid "Dimensions"
-msgstr ""
+msgstr "Dimensioner"
 
 #. In the photo inspector: the row with how many megapixels (MP) the photo has.
 #: mac/Verso/Verso/Views/Inspector/AssetInspector.swift:126
 msgid "Resolution"
-msgstr ""
+msgstr "Opløsning"
 
 #. In the photo inspector: the row with how long the video lasts.
 #: mac/Verso/Verso/Views/Inspector/AssetInspector.swift:132
 msgid "Duration"
-msgstr ""
+msgstr "Varighed"
 
 #. In the sign-in window, the choice of signing in with the account's email address and password.
 #: mac/Verso/Verso/Views/Login/LoginView.swift:13
@@ -19039,12 +19039,12 @@ msgstr "Verso læser de fotos og videoer, du vælger, for at importere dem til d
 #. What the iPhone says when an Apple TV asks to be set up with it, from Set Up Apple TV in Verso's Settings: why Verso connects to the TV.
 #: ios/Config/Info.plist (verso-tv-setup-UsageDescription)
 msgid "Verso sets up the Apple TV you choose with a key of its own, which may only view your library."
-msgstr ""
+msgstr "Verso konfigurerer det Apple TV, du vælger, med sin egen nøgle, som kun kan se dit bibliotek."
 
 #. What the Apple TV says in the system's list of iPhones nearby to set Verso up with (Set Up with iPhone): why Verso connects to an iPhone.
 #: ios/Config/TV-Info.plist (verso-tv-setup-UsageDescription)
 msgid "Verso signs in with the iPhone you choose."
-msgstr ""
+msgstr "Verso logger ind med den iPhone, du vælger."
 
 #. What a person says to Siri, or types in Spotlight, to search Verso's library. Keep ${applicationName}, which is the app's name, Verso.
 #: mac/Verso/Verso/App/MacIntegrationIntents.swift:68

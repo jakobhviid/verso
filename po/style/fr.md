@@ -193,6 +193,7 @@ French runs about a fifth to a quarter longer than English, and a button, a menu
 no more room than the English uses.
 - Drop what a title does not need: "Nouvel album", "Supprimer l'album".
 - Prefer the platforms' short forms: "OK" for Done (Apple's French), "Réessayer" for Try Again, "Infos" for Info.
+- A mark as narrow as a year takes an abbreviation: the date scroller's Now is "Maint.".
 - Descriptions and messages may run longer.
 
 ## Mnemonics
@@ -257,7 +258,7 @@ The French of each term in `../glossary.md`.
 | Album | Album (masculine) |
 | Shared Album | Album partagé |
 | Shared Link | Lien partagé; a public one `lien public` |
-| Partner Sharing, Partner | Partage avec les partenaires; partenaire |
+| Partner Sharing, Partner | Partage avec les partenaires (the feature, in a sentence); Partenaires (the page, as Linux's Partners); partenaire |
 | People, Person | Personnes; personne |
 | Places, Place | Lieux; lieu |
 | Map | Carte |

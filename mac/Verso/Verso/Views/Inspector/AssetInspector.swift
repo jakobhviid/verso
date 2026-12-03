@@ -123,7 +123,7 @@ struct AssetInspector: View {
                     row(tr("Type", comment: "In the photo inspector: the row with the file's type, as image/jpeg."), asset.originalMimeType ?? asset.type.rawValue.capitalized)
                     if let w = exif?.exifImageWidth ?? asset.width, let h = exif?.exifImageHeight ?? asset.height {
                         row(tr("Dimensions", comment: "In the photo inspector: the row with the photo's width and height in pixels."), "\(w) × \(h)")
-                        row(tr("Resolution", comment: "In the photo inspector: the row with how many megapixels (MP) the photo has."), "\(String(format: "%.1f", Double(w * h) / 1_000_000)) MP")
+                        row(tr("Resolution", comment: "In the photo inspector: the row with how many megapixels (MP) the photo has."), "\((Double(w * h) / 1_000_000).formatted(.number.precision(.fractionLength(1)))) MP")
                     }
                     if let bytes = exif?.fileSizeInByte {
                         row(tr("Size", comment: "In the photo inspector: the row with the size of the photo's file."), bytes.formatted(.byteCount(style: .file)))
