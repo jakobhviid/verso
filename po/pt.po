@@ -2114,14 +2114,14 @@ msgstr "No horário do lugar onde a foto foi tirada."
 #: linux/verso/src/edit.rs:139
 msgid "Each of the {count} photo moves by the same amount, on the clock where it was taken."
 msgid_plural "Each of the {count} photos moves by the same amount, on the clock where it was taken."
-msgstr[0] "Cada uma das {count} foto é deslocada pelo mesmo intervalo, no horário do lugar onde foi tirada."
+msgstr[0] "{count} foto é deslocada pelo mesmo intervalo, no horário do lugar onde foi tirada."
 msgstr[1] "Cada uma das {count} fotos é deslocada pelo mesmo intervalo, no horário do lugar onde foi tirada."
 
 #. The line under the toggles of the Adjust Date and Time dialog, setting several photos to one date: each gets it in the time zone where it was taken. {count} is how many.
 #: linux/verso/src/edit.rs:143
 msgid "Each of the {count} photo gets this date and time, on the clock where it was taken."
 msgid_plural "Each of the {count} photos gets this date and time, on the clock where it was taken."
-msgstr[0] "Cada uma das {count} foto recebe esta data e hora, no horário do lugar onde foi tirada."
+msgstr[0] "{count} foto recebe esta data e hora, no horário do lugar onde foi tirada."
 msgstr[1] "Cada uma das {count} fotos recebe esta data e hora, no horário do lugar onde foi tirada."
 
 #. A message shown when a photo's date could not be changed because the new date would be past the end of the calendar Verso can count (years far in the past or future).
@@ -2140,7 +2140,7 @@ msgstr "Data alterada"
 msgid "Changed the date of {count} photo"
 msgid_plural "Changed the date of {count} photos"
 msgstr[0] "Data de {count} foto alterada"
-msgstr[1] "Data de {count} fotos alterada"
+msgstr[1] "Datas de {count} fotos alteradas"
 
 #. A toast when only some of the photos' dates could be changed. {changed} is how many were changed, {failed} how many were not (numbers), {message} the server's reason.
 #: linux/verso/src/edit.rs:196
@@ -2672,7 +2672,7 @@ msgstr "Cancelar Tudo"
 #: linux/verso/src/imports.rs:100
 #: mac/Verso/Verso/Views/Upload/UploadViews.swift:112
 msgid "Retry Failed"
-msgstr "Repetir com Falha"
+msgstr "Repetir Falhas"
 
 #. A button at the foot of the import panel that empties its list of finished imports (a verb).
 #. A button in the Import panel, which uploads files chosen on the Mac to Immich that clears the list of finished uploads.
@@ -4539,7 +4539,7 @@ msgstr "Vídeos"
 #: mac/Verso/Verso/Views/Search/SearchFiltersView.swift:97
 #: ios/Verso/Search/SearchFiltersSheet.swift:76
 msgid "Date Taken"
-msgstr "Data em que Foi Tirada"
+msgstr "Data de Captura"
 
 #. An item under Sort By in a photo grid's View Options menu: photos sorted by when they were added to Immich.
 #. In a photo grid's View Options menu: sort by the day photos were uploaded.
@@ -4637,7 +4637,7 @@ msgstr "Fotos Quadradas"
 #: linux/verso/src/pages.rs:682
 msgctxt "library switch"
 msgid "All Photos"
-msgstr ""
+msgstr "Tudo"
 
 #. The label at the start of the bar at the foot of a photo grid in selection mode, while nothing is selected yet.
 #. A page's title while choosing photos, before the first is chosen.
@@ -5006,7 +5006,7 @@ msgstr "Editar Nome e Aniversário…"
 #. A toast when Use as Face Photo is chosen on a person's page without exactly one photo selected.
 #: linux/verso/src/people_page.rs:356
 msgid "Select the one photo to use as the face"
-msgstr "Selecione a única foto a usar como rosto"
+msgstr "Selecione só a foto a usar como rosto"
 
 #. A toast after Use as Face Photo on a person's page: the selected photo is their picture from then on.
 #: linux/verso/src/people_page.rs:367
@@ -5109,7 +5109,7 @@ msgstr "O Verso Participa como"
 #. The line under the heading Verso Takes Part As in Preferences, Other Apps.
 #: linux/verso/src/preferences.rs:103
 msgid "Each is announced to other apps while its switch is on, so they offer to show what you choose in it."
-msgstr "Cada um é anunciado aos outros apps enquanto o seu botão está ativado, para que eles se ofereçam para mostrar nele o que você escolher."
+msgstr "Cada um é anunciado aos outros apps enquanto o botão dele está ativado, para que eles se ofereçam para mostrar nele o que você escolher."
 
 #. Above the switch Immich Crosslink in Preferences, Other Apps, in Verso's Flatpak. Verso Gallery is Verso's name among the other apps (keep it in English); Show in is a menu, and Show in Another App… an item of it.
 #: linux/verso/src/preferences.rs:127
@@ -5398,7 +5398,7 @@ msgstr "Uma chave de API"
 #. Under Signed In With on the Account page of Preferences: the app signed in with a password or single sign-on, which gave it a session.
 #: linux/verso/src/preferences.rs:748
 msgid "A session, from signing in"
-msgstr "Uma sessão, do início de sessão"
+msgstr "Uma sessão, obtida ao iniciar a sessão"
 
 #. A row on the Account page of Preferences: how the app signed in to the account.
 #. A row in the account's sheet, Server, beside how Verso signed in, shown only for an API key.
@@ -5504,7 +5504,7 @@ msgstr "Finalizar a Sessão nos Outros Dispositivos?"
 #. The text under the question Sign Out the Other Devices?
 #: linux/verso/src/preferences.rs:926
 msgid "Every other app and browser signed in to this account signs out. This one stays signed in."
-msgstr "Todos os outros apps e navegadores com sessão iniciada nesta conta terão a sessão finalizada. Esta continua iniciada."
+msgstr "Todos os outros apps e navegadores com sessão iniciada nesta conta terão a sessão finalizada. Este app continua com a sessão iniciada."
 
 #. The button of the question Sign Out the Other Devices? that signs them out.
 #: linux/verso/src/preferences.rs:928
@@ -6265,8 +6265,8 @@ msgstr[1] "{count} grupos"
 #: linux/verso/src/similar.rs:456
 msgid "Checked {count} photo and found {groups}."
 msgid_plural "Checked {count} photos and found {groups}."
-msgstr[0] "{count} foto verificada e {groups} encontrados."
-msgstr[1] "{count} fotos verificadas e {groups} encontrados."
+msgstr[0] "{count} foto verificada, com {groups} no resultado."
+msgstr[1] "{count} fotos verificadas, com {groups} no resultado."
 
 #. A line of Find Similar Photos' summary: items it did not compare, and why. {count} is how many.
 #. In the Find Similar Photos sheet, which finds photos taken close together that look alike and stacks them: what it left out.
@@ -6496,7 +6496,7 @@ msgstr "Mover as Outras para Apagados…"
 #. A toast when Set as Primary is chosen on a stack's page without exactly one photo selected.
 #: linux/verso/src/stacks.rs:63
 msgid "Select the one photo the stack should show"
-msgstr "Selecione a única foto que a pilha deve mostrar"
+msgstr "Selecione só a foto que a pilha deve mostrar"
 
 #. A toast when Set as Primary is chosen for the photo the stack already shows.
 #: linux/verso/src/stacks.rs:66
@@ -6533,7 +6533,7 @@ msgstr[1] "{count} itens tirados da pilha"
 #. A toast when Move Others to Recently Deleted is chosen on a stack's page without exactly one photo selected.
 #: linux/verso/src/stacks.rs:125
 msgid "Select the one photo to keep"
-msgstr "Selecione a única foto a manter"
+msgstr "Selecione só a foto a manter"
 
 #. The heading of the dialog that asks before moving a stack's other photos to Recently Deleted (the trash). {count} is how many.
 #: linux/verso/src/stacks.rs:132
@@ -6966,14 +6966,14 @@ msgstr "Tela Cheia"
 #: linux/verso/src/viewer.rs:255
 #: mac/Verso/Verso/Views/Viewer/ViewerControls.swift:82
 msgid "Rotate View Temporarily Left"
-msgstr "Girar a Visualização Temporariamente para a Esquerda"
+msgstr "Girar Temporariamente para a Esquerda"
 
 #. An item in the photo viewer's menu that turns the photo a quarter to the right on the screen only, until another photo shows; the photo itself is not changed.
 #. A menu item that turns the photo on screen a quarter to the right, without changing it.
 #: linux/verso/src/viewer.rs:258
 #: mac/Verso/Verso/Views/Viewer/ViewerControls.swift:83
 msgid "Rotate View Temporarily Right"
-msgstr "Girar a Visualização Temporariamente para a Direita"
+msgstr "Girar Temporariamente para a Direita"
 
 #. An item in the photo viewer's menu that opens a dialog to name, change or remove the faces found in the photo.
 #: linux/verso/src/viewer.rs:265
@@ -8582,7 +8582,7 @@ msgstr "O Immich Mount não está mais com a sessão iniciada."
 #. A message on the sign-in page when taking over Immich Mount's account (an older app of the same maker) and Immich refuses its sign-in. "Immich Mount" is a name and stays as it is.
 #: linux/verso-desktop/src/session.rs:543
 msgid "Immich no longer accepts Immich Mount's sign-in; sign in instead."
-msgstr "O Immich não aceita mais a sessão do Immich Mount; inicie a sessão você mesmo."
+msgstr "O Immich não aceita mais a sessão do Immich Mount; inicie uma sessão própria."
 
 #. A message after signing in when Verso Drive's service could not be set up to start. {error} is the system's reason, in English.
 #: linux/verso-desktop/src/session.rs:594
@@ -9499,7 +9499,7 @@ msgstr "Cancelado."
 #. An error when a file or folder on this Mac, iPhone, iPad or Apple TV could not be read or written, as when its disk is full. {reason} is the system's own explanation, in English, often with the file's path.
 #: mac/Shared/BridgeErrors.swift:31
 msgid "A file on this device could not be read or written: {reason}"
-msgstr ""
+msgstr "Não foi possível ler ou gravar um arquivo neste dispositivo: {reason}"
 
 #. An error when something unexpected went wrong talking to Immich or with a file. {detail} is a technical detail, in English, as the server, the system or Verso's core gave it.
 #: mac/Shared/BridgeErrors.swift:33
@@ -10144,7 +10144,7 @@ msgstr "Buscar Fotos"
 #. The description of Verso's Search Photos action in the Shortcuts app.
 #: mac/Verso/Verso/App/MacIntegrationIntents.swift:15
 msgid "Search your signed-in Immich library in a new window."
-msgstr "Busque na sua biblioteca do Immich com sessão iniciada em uma nova janela."
+msgstr "Busque na sua biblioteca do Immich em uma nova janela."
 
 #. The name of Verso's Shortcuts action that opens an album by its name, in the Shortcuts app and Spotlight.
 #: mac/Verso/Verso/App/MacIntegrationIntents.swift:27
@@ -10203,8 +10203,8 @@ msgstr "Só os itens que são seus podem ser atualizados. Nenhum item foi altera
 #: mac/Verso/Verso/App/MetadataState.swift:54
 msgid "Updated {count} item. Skipped {skipped} you do not own."
 msgid_plural "Updated {count} items. Skipped {skipped} you do not own."
-msgstr[0] "{count} item atualizado. {skipped} que não são seus foram ignorados."
-msgstr[1] "{count} itens atualizados. {skipped} que não são seus foram ignorados."
+msgstr[0] "{count} item atualizado. Ignorados por não serem seus: {skipped}."
+msgstr[1] "{count} itens atualizados. Ignorados por não serem seus: {skipped}."
 
 #. An error when a photo cannot be cropped.
 #: mac/Verso/Verso/App/MetadataState.swift:92
@@ -10969,12 +10969,12 @@ msgstr "Finalizar a sessão em {server}?"
 #. The message of the question asked on the Mac before signing out.
 #: mac/Verso/Verso/Views/Account/AccountSidebarFooter.swift:106
 msgid "Verso forgets this account on this Mac and removes the thumbnails, photos and videos it downloaded. Your library on the server stays as it is."
-msgstr ""
+msgstr "O Verso esquece esta conta neste Mac e remove as miniaturas, as fotos e os vídeos que baixou. A sua biblioteca no servidor continua como está."
 
 #. Added to the message of the question asked on the Mac before signing out, while Verso Drive is on. Upload is the folder's name, which stays in English.
 #: mac/Verso/Verso/Views/Account/AccountSidebarFooter.swift:109
 msgid "Verso Drive leaves Finder. Files in its Upload folder that have not reached Immich stay on this Mac, and Finder shows where."
-msgstr ""
+msgstr "O Verso Drive sai do Finder. Os arquivos da pasta Upload que ainda não chegaram ao Immich ficam neste Mac, e o Finder mostra onde."
 
 #. Added to the message of the question asked before signing out while photos are being imported.
 #: mac/Verso/Verso/Views/Account/AccountSidebarFooter.swift:113
@@ -12333,7 +12333,7 @@ msgstr "Não Mantida"
 #. On the Memories page or a memory's window, Immich's memories (photos from this day in years before): the tooltip of the Kept button.
 #: mac/Verso/Verso/Views/Explore/MemoryDetailView.swift:65
 msgid "Kept: Immich won't remove it. Click to let it go."
-msgstr "Mantida: o Immich não vai removê-la. Clique para liberá-la."
+msgstr "Mantida: o Immich não vai removê-la. Clique para deixar de mantê-la."
 
 #. On the Memories page or a memory's window, Immich's memories (photos from this day in years before): the tooltip of the Not Kept button.
 #: mac/Verso/Verso/Views/Explore/MemoryDetailView.swift:66
@@ -12616,22 +12616,22 @@ msgstr "Selecione uma única foto para ver os detalhes dela."
 #. In the photo inspector: the row with the file's type, as image/jpeg.
 #: mac/Verso/Verso/Views/Inspector/AssetInspector.swift:123
 msgid "Type"
-msgstr ""
+msgstr "Tipo"
 
 #. In the photo inspector: the row with the photo's width and height in pixels.
 #: mac/Verso/Verso/Views/Inspector/AssetInspector.swift:125
 msgid "Dimensions"
-msgstr ""
+msgstr "Dimensões"
 
 #. In the photo inspector: the row with how many megapixels (MP) the photo has.
 #: mac/Verso/Verso/Views/Inspector/AssetInspector.swift:126
 msgid "Resolution"
-msgstr ""
+msgstr "Resolução"
 
 #. In the photo inspector: the row with how long the video lasts.
 #: mac/Verso/Verso/Views/Inspector/AssetInspector.swift:132
 msgid "Duration"
-msgstr ""
+msgstr "Duração"
 
 #. In the sign-in window, the choice of signing in with the account's email address and password.
 #: mac/Verso/Verso/Views/Login/LoginView.swift:13
@@ -12869,7 +12869,7 @@ msgstr "Intervalo em minutos"
 #. In the sheet that changes the date and time of the selected photos, under the minutes.
 #: mac/Verso/Verso/Views/Metadata/MetadataSheet.swift:67
 msgid "Positive values move dates later; negative values move them earlier."
-msgstr "Valores positivos deixam as datas mais tarde; valores negativos, mais cedo."
+msgstr "Valores positivos movem as datas para depois; valores negativos, para antes."
 
 #. In the sheet that changes the date and time of the selected photos: the label of the date and time to give them.
 #: mac/Verso/Verso/Views/Metadata/MetadataSheet.swift:69
@@ -13301,7 +13301,7 @@ msgstr "O agente vê o que as janelas do Verso mostram, inclusive as suas fotos.
 #. The line under Allow Changing Verso's Settings in Settings, AI. This page is the AI page of Settings.
 #: mac/Verso/Verso/Views/Settings/AISettingsView.swift:52
 msgid "Verso's own settings on this Mac, as their switches change them; never this page's."
-msgstr "Os ajustes do próprio Verso neste Mac, como os botões deles os alteram; nunca os desta página."
+msgstr "Os ajustes do próprio Verso neste Mac, como se usasse os botões deles; nunca os desta página."
 
 #. In Settings, Appearance, App Icon: the label of the row that chooses the app icon's look while the Mac is in light mode.
 #: mac/Verso/Verso/Views/Settings/AppIconChoice.swift:71
@@ -14326,7 +14326,7 @@ msgstr[1] "{count}+ itens"
 #: ios/TV/TVLibrary.swift:108
 #: ios/Verso/Library/LibraryTabView.swift:171
 msgid "Years, Months or All"
-msgstr "Anos, Meses ou Todas"
+msgstr "Anos, Meses ou Tudo"
 
 #. Shown on the Apple TV's Locked Folder page when the server ended its unlock while it was open.
 #: ios/TV/TVLockedFolder.swift:63
@@ -14885,7 +14885,7 @@ msgstr "A Apple TV está configurada."
 #. The footer of the first group on the Set Up Apple TV page.
 #: ios/Verso/Account/AccountAppleTVPage.swift:48
 msgid "The Apple TV gets a key of its own that may only view your library: never change, delete or share it. The Locked Folder opens there only from this iPhone, each time."
-msgstr "A Apple TV recebe uma chave própria que só pode ver a sua biblioteca: nunca alterar, apagar ou compartilhar nada dela. A Pasta Bloqueada só abre nela por este iPhone, toda vez."
+msgstr "A Apple TV recebe uma chave própria que só pode ver a sua biblioteca, nunca alterá-la, apagá-la nem compartilhá-la. A Pasta Bloqueada só abre nela por este iPhone, toda vez."
 
 #. On the Set Up Apple TV page when no Apple TV is set up yet.
 #: ios/Verso/Account/AccountAppleTVPage.swift:55
@@ -15954,7 +15954,7 @@ msgstr[1] "{count} fotos estão faltando no Immich"
 #. The text of the notification that backed-up photos are missing from Immich. Send Them Again and Let Them Go are buttons on the Backup page.
 #: ios/Verso/Backup/BackupCenter.swift:837
 msgid "Verso backed them up, and they are gone from your server. Send them again or let them go on the Backup page."
-msgstr "O Verso fez o backup delas, e elas sumiram do seu servidor. Envie-as novamente ou deixe-as de lado na página Backup."
+msgstr "O Verso fez o backup delas, e elas sumiram do seu servidor. Envie-as novamente ou considere-as apagadas na página Backup."
 
 #. A notification's title when backing up stopped and waits for the person, as when many backed-up photos are suddenly gone from Immich.
 #. The Live Activity's title on the Lock Screen when backing up stopped and waits for the person, as when many backed-up photos are suddenly gone from Immich.
@@ -16330,7 +16330,7 @@ msgstr "Aguardando o Wi-Fi"
 #. VoiceOver's hint for the backup words after the Library's count when photos can be freed: it opens Free Up Space's review.
 #: ios/Verso/Backup/BackupLibraryLine.swift:136
 msgid "Reviews what can go"
-msgstr "Revisa o que pode sair"
+msgstr "Revisa o que pode ser removido"
 
 #. Backing up's words after the Library's count of photos, as ' · 2.3 GB to Free': the space Free Up Space can give back on the device. Keep the leading space and dot. {size} is a size, as 2.3 GB.
 #: ios/Verso/Backup/BackupLibraryLine.swift:146
@@ -16487,7 +16487,7 @@ msgstr "Backup"
 #: ios/Verso/Backup/BackupPage.swift:114
 #: ios/Verso/Backup/BackupPage.swift:466
 msgid "Let Them Go"
-msgstr "Deixar de Lado"
+msgstr "Considerar Apagadas"
 
 #. A button that uploads the photos gone from Immich to the server again.
 #: ios/Verso/Backup/BackupPage.swift:115
@@ -16608,7 +16608,7 @@ msgstr "As fotos ocultas vão para a Pasta Bloqueada do Immich, nunca para a sua
 #. The title of the question before counting the photos gone from Immich as deleted there.
 #: ios/Verso/Backup/BackupPage.swift:251
 msgid "Let the photos gone from Immich go?"
-msgstr "Deixar de lado as fotos que sumiram do Immich?"
+msgstr "Considerar apagadas as fotos que sumiram do Immich?"
 
 #. The title of the question before uploading the photos gone from Immich again.
 #: ios/Verso/Backup/BackupPage.swift:252
@@ -16781,7 +16781,7 @@ msgstr[1] "{gone} das {count} fotos com backup feito pelo Verso sumiram do Immic
 #. The Backup page's headline when most photos Verso backed up are suddenly gone from Immich.
 #: ios/Verso/Backup/BackupPage.swift:618
 msgid "Most of your backup is gone from Immich"
-msgstr "A Maior Parte do Seu Backup Sumiu do Immich"
+msgstr "A maior parte do seu backup sumiu do Immich"
 
 #. A row on the Backup page, and the title of its page: the photos not yet checked with Immich.
 #: ios/Verso/Backup/BackupPage.swift:685
@@ -16881,12 +16881,12 @@ msgstr "Repetir Todos"
 #. A menu item on the Missing from Immich page that counts every photo on it as deleted in Immich, so Verso never sends them again.
 #: ios/Verso/Backup/BackupPage.swift:837
 msgid "Let All Go"
-msgstr "Deixar Todos de Lado"
+msgstr "Considerar Todas Apagadas"
 
 #. A button or menu item on the Missing from Immich page that counts the chosen photos as deleted in Immich, so Verso never sends them again.
 #: ios/Verso/Backup/BackupPage.swift:838
 msgid "Let Go"
-msgstr "Deixar de Lado"
+msgstr "Considerar Apagadas"
 
 #. A menu item on a page of the Backup page's photos that keeps every photo on the page on the device alone, never uploaded.
 #: ios/Verso/Backup/BackupPage.swift:850
@@ -17086,7 +17086,7 @@ msgstr[1] "{count} itens com mais de {period}, seguros no Immich"
 #. On Free Up Space's page when no photo can go yet. {period} is a period, as a year or 6 months.
 #: ios/Verso/Backup/FreeUpSpacePage.swift:129
 msgid "Nothing older than {period} is ready to go"
-msgstr "Nada com mais de {period} está pronto para sair"
+msgstr "Nada com mais de {period} está pronto para ser removido"
 
 #. Always Keep: what Free Up Space never removes from the device whatever its age (favorites, hidden photos, chosen albums), as a row, a link, or its page's title.
 #: ios/Verso/Backup/FreeUpSpacePage.swift:137
@@ -17127,7 +17127,7 @@ msgstr "Nada a liberar"
 #. Under Nothing to free in Free Up Space's review. {period} is a period, as a year or 6 months.
 #: ios/Verso/Backup/FreeUpSpacePage.swift:299
 msgid "Nothing older than {period} is safe in Immich and free to go."
-msgstr "Nada com mais de {period} está seguro no Immich e pronto para sair."
+msgstr "Nada com mais de {period} está seguro no Immich e pronto para ser removido."
 
 #. The delete button of Free Up Space's review while each chosen photo is checked with Immich a last time before iOS asks.
 #: ios/Verso/Backup/FreeUpSpacePage.swift:311
@@ -18225,7 +18225,7 @@ msgstr "Foto Anterior"
 #. VoiceOver's hint for the Kept button of a memory's story.
 #: ios/Verso/Memories/MemoryStory.swift:239
 msgid "Immich won't remove it. Lets it go again."
-msgstr "O Immich não vai removê-la. Libera-a novamente."
+msgstr "O Immich não vai removê-la. Permite que ela seja removida novamente."
 
 #. VoiceOver's hint for the Keep button of a memory's story.
 #: ios/Verso/Memories/MemoryStory.swift:240
@@ -19057,12 +19057,12 @@ msgstr "O Verso lê as fotos e os vídeos que você escolhe para importá-los pa
 #. What the iPhone says when an Apple TV asks to be set up with it, from Set Up Apple TV in Verso's Settings: why Verso connects to the TV.
 #: ios/Config/Info.plist (verso-tv-setup-UsageDescription)
 msgid "Verso sets up the Apple TV you choose with a key of its own, which may only view your library."
-msgstr ""
+msgstr "O Verso configura a Apple TV que você escolher com uma chave própria, que só pode ver a sua biblioteca."
 
 #. What the Apple TV says in the system's list of iPhones nearby to set Verso up with (Set Up with iPhone): why Verso connects to an iPhone.
 #: ios/Config/TV-Info.plist (verso-tv-setup-UsageDescription)
 msgid "Verso signs in with the iPhone you choose."
-msgstr ""
+msgstr "O Verso inicia a sessão com o iPhone que você escolher."
 
 #. What a person says to Siri, or types in Spotlight, to search Verso's library. Keep ${applicationName}, which is the app's name, Verso.
 #: mac/Verso/Verso/App/MacIntegrationIntents.swift:68
