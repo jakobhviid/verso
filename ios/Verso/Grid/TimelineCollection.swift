@@ -131,8 +131,8 @@ struct TimelineCollection: UIViewRepresentable {
         view.addGestureRecognizer(tap)
         coordinator.lightTap = tap
         coordinator.pinch.attach(to: view)
-        // One level a pinch, as Photos' grid on iOS 27.
-        coordinator.pinch.goesThroughLevels = false
+        // A level for each step of the fingers, as many as they go, as Photos' grid on iOS 27.
+        coordinator.pinch.stepsBy = GridPinch.levelStep
         coordinator.pinch.actions = coordinator.zoomActions(zoom.actions, in: view)
         coordinator.pinch.scrollEnabled = isScrollEnabled
         coordinator.applied = (metrics, layoutKey, contentKey)

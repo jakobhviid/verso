@@ -3313,23 +3313,15 @@ square fades from its photo at the level shown to its photo at the next.
   tall at every level and the months break into rows differently, so away from the photo under the fingers the two
   levels' headings lie apart and cross-fade, as their tiles do. A finger on a heading holds its month's first photo.
 - **Let go,** the grid finishes the way or goes back, from where it is and as fast as the fingers were going, in about
-  half a second, and a pinch that catches it takes it on. Whether it finishes is the fingers' intent, not how near the
-  grid came to the next level, which Photos' levels set far apart (5 to 15 a row is three times the size): it goes on
-  when the fingers moved some 18% wider or 16% closer that way (`GridPinch.commitsAt`, a natural logarithm of their
-  spread, 0.17), or flicked that way at 80% of their spread a second, and goes back when they did not or turned back.
-  Photos goes on from 5 a row with a slow opening pinch 20% wider and stays with one 16% wider. The grid follows the
-  fingers on the way. The photo grid's pinch goes one level, as Photos' does,
-  however far the fingers go: past it they give a little and no more. A card page's goes through as many sizes as the
-  fingers go.
-- **The tiles are not drawn again on the way:** each is scaled, and draws itself anew once the grid has its level.
-  The next level's tiles are made as that level draws them, light on the way to a dense level. Every tile shows the
-  picture already in memory for its photo from its first frame (`GridTile`, `TimelineLightTile`), so the many that
-  come into view on a zoom outward are not empty squares.
-- **Not chosen:** each photo travelling from its place at one level to its place at the next, which tears the grid into
-  bands mid-pinch and opens holes; UIKit's interactive layout transition (`startInteractiveTransition(to:)`), which
-  moves them so too and ends on UIKit's timing; a picture of the whole view scaled, which shrinks into the middle
-  with nothing around it; and a level for every count a row from 3 to the densest, as the Mac has, through which one
-  pinch reflowed the grid a dozen times, which read as the grid's lines hopping sideways (#28).
+  half a second, and a pinch that catches it takes it on. The photo grid's levels go by the fingers' movement, not by
+  how far apart Photos' levels lie (5 to 15 a row is three times the size): each level is a step of the same
+  movement, 0.14 as a natural logarithm of the fingers' spread as the pinch counts it (`GridPinch.levelStep`; it
+  leaves out the first 12% or so of their movement), and a pinch goes on through as many as the fingers cover, the
+  cells on the way to the next level as far as the fingers are into its step. Lifted a third or more into a step
+  (`commitsInto`), or flicked that way at 80% of their spread a second, the grid goes on to that level, else back to
+  the last one reached. Photos goes on one level from 5 a row with a slow opening pinch 20% wider, stays with one 16%
+  wider, and goes four levels with one twice as wide. A card page scales with the fingers exactly, goes through as
+  many sizes as they go, and goes on to the next once past half the way.
 - **On into Months and Years,** as Photos goes (`LibraryChrome.zoomLibrary`), while View Options' Pinch to Months and
   Years is on (`grid.pinchesToMonths`: on by default, and as the welcome's look sets it, on Like Apple Photos and off
   Like Immich, as Photos goes on into Months and Immich's apps do not): on the Library's whole timeline, a pinch that begins at the
