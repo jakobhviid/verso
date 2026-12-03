@@ -3331,7 +3331,8 @@ square fades from its photo at the level shown to its photo at the next.
   with nothing around it; and a level for every count a row from 3 to the densest, as the Mac has, through which one
   pinch reflowed the grid a dozen times, which read as the grid's lines hopping sideways (#28).
 - **On into Months and Years,** as Photos goes (`LibraryChrome.zoomLibrary`), while View Options' Pinch to Months and
-  Years is on (`grid.pinchesToMonths`, on by default): on the Library's whole timeline, a pinch that begins at the
+  Years is on (`grid.pinchesToMonths`: on by default, and as the welcome's look sets it, on Like Apple Photos and off
+  Like Immich, as Photos goes on into Months and Immich's apps do not): on the Library's whole timeline, a pinch that begins at the
   densest level and lifts closed to 0.6 or less (or below it and still closing) goes to Months, firmer than a level's
   pinch so a pinch made out of habit at the densest level stays there; at
   the month in the middle of the view; one closing on Months goes to Years, at the year of the month at the top; one

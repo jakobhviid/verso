@@ -1201,8 +1201,9 @@ would not otherwise find, on every platform but the Apple TV (Linux's: "Verso's 
   for the newest end and backing up stay; a choice made in the welcome answers the first.
 - **Your Library:** Like Apple Photos (newest at the bottom, one grid) and Like Immich (newest at the top, by month),
   each a small grid of the library's newest photos as it lays them out. A choice sets Newest at the Bottom or at the
-  Top (`grid.newestEnd`) and Month Headings (`grid.monthHeadings`), and on Linux the tiles (squares, or rows fitted to
-  the photos). On a device that signed in for the first time in
+  Top (`grid.newestEnd`) and Month Headings (`grid.monthHeadings`), on Linux the tiles (squares, or rows fitted to
+  the photos), and on the iPhone and the iPad whether a pinch at the densest level goes on to Months and Years
+  (`grid.pinchesToMonths`: Photos does, Immich does not). On a device that signed in for the first time in
   this run nothing is chosen and Continue waits for a choice; elsewhere the look the settings are is chosen, or none for
   a mix, which Continue keeps.
 - **More in Your Library:** Folders and Tags, the account's own settings in Immich (as in Immich Features), each where

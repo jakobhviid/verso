@@ -104,6 +104,10 @@ enum WelcomeLook: String, CaseIterable, Identifiable {
         guard let settings = welcomeLookSettings(look: chosen.rawValue) else { return }
         defaults.set(settings.newestEnd, forKey: GridNewestEnd.storageKey)
         defaults.set(settings.monthHeadings, forKey: GridMonthHeadings.storageKey)
+        #if os(iOS)
+        // The pinch on from the densest level into Months and Years is Photos' and not Immich's.
+        defaults.set(chosen == .photos, forKey: GridZoom.pinchesOnKey)
+        #endif
     }
 
     /// The library's newest photos, for the pictures.
