@@ -207,9 +207,9 @@ title have no more room than the English uses.
 GTK's texts mark a key with `_` before a letter (`_Edit Sidebar`, `_Cancel`), which Alt and the letter press. As
 GNOME's Chinese writes it, the translation keeps exactly one mnemonic, the Latin letter in parentheses after the
 words, before an ellipsis: "编辑边栏(_E)", "首选项(_P)", "解锁(_U)…", "欢迎使用 Verso(_W)…". The letter is the
-English's, so people who know the English keys find them; within one menu no two items share a letter. The English
-main menu gives `New _Album…` and `_About Verso` both A; the Chinese makes About `关于 Verso(_B)`. Apple's texts have
-no mnemonics, and a `_` in a text that has none in English is not added.
+English's, so people who know the English keys find them; within one menu no two items share a letter, as the
+main menu's `新建相簿(_B)…` and `关于 Verso(_A)` follow `New Al_bum…` and `_About Verso`. Apple's texts have no
+mnemonics, and a `_` in a text that has none in English is not added.
 
 ## Where Verso differs from Immich
 

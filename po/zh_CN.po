@@ -2028,7 +2028,7 @@ msgstr "提前"
 #: linux/verso/src/edit.rs:45
 #: linux/verso/src/language.rs:123
 msgid "Later"
-msgstr "稍后"
+msgstr "延后"
 
 #. The title of the row in the Adjust Date and Time dialog that chooses Earlier or Later.
 #: linux/verso/src/edit.rs:48
@@ -2440,7 +2440,7 @@ msgstr "移除面孔"
 #. The first row in the Assign Face dialog's list of people: assign the face to a new person, named next.
 #: linux/verso/src/faces.rs:235
 msgid "New Person…"
-msgstr "新人物…"
+msgstr "新建人物…"
 
 #. The title of the dialog that picks the person a face is, from a searchable list of people.
 #. The title of the sheet that chooses the person a face in a photo belongs to, or makes a new one.
@@ -2452,7 +2452,7 @@ msgstr "指定面孔"
 #. The heading of the dialog that asks for a new person's name, to assign a face to.
 #: linux/verso/src/faces.rs:247
 msgid "New Person"
-msgstr "新人物"
+msgstr "新建人物"
 
 #. The button that makes the new person with the name typed and assigns the face to them.
 #. In the sheet that gives the selected photos a place on the map: the button that gives them the place chosen.
@@ -3943,7 +3943,7 @@ msgstr "尚未打开"
 #. Part of a line on a memory's card, after the place where its photos were taken and a dot: the people in them. {people} is up to three names, as "Anna, Ben and Carl".
 #: linux/verso/src/memories.rs:217
 msgid "with {people}"
-msgstr "与 {people}"
+msgstr "与 {people} 一起"
 
 #. The tooltip of the ribbon button on a memory's card that keeps the memory.
 #: linux/verso/src/memories.rs:232
@@ -4611,7 +4611,7 @@ msgstr "方形照片"
 #: linux/verso/src/pages.rs:682
 msgctxt "library switch"
 msgid "All Photos"
-msgstr ""
+msgstr "全部"
 
 #. The label at the start of the bar at the foot of a photo grid in selection mode, while nothing is selected yet.
 #. A page's title while choosing photos, before the first is chosen.
@@ -6033,7 +6033,7 @@ msgstr "停止共享"
 #: ios/Verso/Albums/AlbumSharingSheet.swift:181
 #: ios/Verso/Albums/AlbumSharingSheet.swift:459
 msgid "Add People"
-msgstr "添加人物"
+msgstr "添加人员"
 
 #. The text under Add People in an album's Share dialog when the album is shared with everyone on the server already.
 #: linux/verso/src/sharing.rs:291
@@ -9425,7 +9425,7 @@ msgstr "已取消。"
 #. An error when a file or folder on this Mac, iPhone, iPad or Apple TV could not be read or written, as when its disk is full. {reason} is the system's own explanation, in English, often with the file's path.
 #: mac/Shared/BridgeErrors.swift:31
 msgid "A file on this device could not be read or written: {reason}"
-msgstr ""
+msgstr "无法读写此设备上的文件：{reason}"
 
 #. An error when something unexpected went wrong talking to Immich or with a file. {detail} is a technical detail, in English, as the server, the system or Verso's core gave it.
 #: mac/Shared/BridgeErrors.swift:33
@@ -10882,12 +10882,12 @@ msgstr "退出 {server} 的登录？"
 #. The message of the question asked on the Mac before signing out.
 #: mac/Verso/Verso/Views/Account/AccountSidebarFooter.swift:106
 msgid "Verso forgets this account on this Mac and removes the thumbnails, photos and videos it downloaded. Your library on the server stays as it is."
-msgstr ""
+msgstr "Verso 会在这台 Mac 上忘记此账户，并移除它下载的缩略图、照片和视频。你在服务器上的图库保持不变。"
 
 #. Added to the message of the question asked on the Mac before signing out, while Verso Drive is on. Upload is the folder's name, which stays in English.
 #: mac/Verso/Verso/Views/Account/AccountSidebarFooter.swift:109
 msgid "Verso Drive leaves Finder. Files in its Upload folder that have not reached Immich stay on this Mac, and Finder shows where."
-msgstr ""
+msgstr "Verso Drive 会从访达中移除。Upload 文件夹中尚未传到 Immich 的文件会留在这台 Mac 上，访达会显示它们的位置。"
 
 #. Added to the message of the question asked before signing out while photos are being imported.
 #: mac/Verso/Verso/Views/Account/AccountSidebarFooter.swift:113
@@ -12510,22 +12510,22 @@ msgstr "选择一张照片以查看其详细信息。"
 #. In the photo inspector: the row with the file's type, as image/jpeg.
 #: mac/Verso/Verso/Views/Inspector/AssetInspector.swift:123
 msgid "Type"
-msgstr ""
+msgstr "类型"
 
 #. In the photo inspector: the row with the photo's width and height in pixels.
 #: mac/Verso/Verso/Views/Inspector/AssetInspector.swift:125
 msgid "Dimensions"
-msgstr ""
+msgstr "尺寸"
 
 #. In the photo inspector: the row with how many megapixels (MP) the photo has.
 #: mac/Verso/Verso/Views/Inspector/AssetInspector.swift:126
 msgid "Resolution"
-msgstr ""
+msgstr "分辨率"
 
 #. In the photo inspector: the row with how long the video lasts.
 #: mac/Verso/Verso/Views/Inspector/AssetInspector.swift:132
 msgid "Duration"
-msgstr ""
+msgstr "时长"
 
 #. In the sign-in window, the choice of signing in with the account's email address and password.
 #: mac/Verso/Verso/Views/Login/LoginView.swift:13
@@ -15869,7 +15869,7 @@ msgstr "无法连接到 Immich（{reason}）。Verso 将于 {time} 以及网络�
 #. The text of the notification that backing up paused. {reason} is the system's or server's error, as it gives it.
 #: ios/Verso/Backup/BackupCenter.swift:876
 msgid "Immich can't be reached ({reason}). Verso tries again soon, and when the connection changes."
-msgstr "无法连接到 Immich（{reason}）。Verso 很快以及网络连接变化时会重试。"
+msgstr "无法连接到 Immich（{reason}）。Verso 会在稍后以及网络连接变化时重试。"
 
 #. A notification's title when the Immich server cannot be reached and backing up waits to try again.
 #: ios/Verso/Backup/BackupCenter.swift:880
@@ -16597,7 +16597,7 @@ msgstr "上传连续多次失败，因此 Verso 会等待，而不是白白逐�
 #. The line under Waiting for Immich on the Backup page, when the time it tries again is not known.
 #: ios/Verso/Backup/BackupPage.swift:589
 msgid "Uploads failed several times in a row, so Verso waits rather than reading photo after photo for nothing. It tries again soon, and when the connection changes."
-msgstr "上传连续多次失败，因此 Verso 会等待，而不是白白逐张读取照片。它很快以及网络连接变化时会重试。"
+msgstr "上传连续多次失败，因此 Verso 会等待，而不是白白逐张读取照片。它会在稍后以及网络连接变化时重试。"
 
 #. The Backup page's headline when the Immich server no longer accepts the sign-in.
 #: ios/Verso/Backup/BackupPage.swift:595
@@ -18855,7 +18855,7 @@ msgstr "Verso 会连接到你的 Immich 服务器，它可能位于你的本地�
 #. The system's question whether Verso may use Face ID, to open the Locked Folder.
 #: ios/Config/Info.plist (NSFaceIDUsageDescription)
 msgid "Verso uses Face ID to open your Locked Folder again without its PIN."
-msgstr "Verso 使用面容 ID 无需 PIN 码即可再次打开你的锁定文件夹。"
+msgstr "Verso 使用面容 ID，无需 PIN 码即可再次打开你的锁定文件夹。"
 
 #. The system's question whether Verso may add photos to the phone's Photos library, as Save to Photos does.
 #: ios/Config/Info.plist (NSPhotoLibraryAddUsageDescription)
@@ -18870,12 +18870,12 @@ msgstr "Verso 会读取你选择的照片和视频，以将它们导入你的 Im
 #. What the iPhone says when an Apple TV asks to be set up with it, from Set Up Apple TV in Verso's Settings: why Verso connects to the TV.
 #: ios/Config/Info.plist (verso-tv-setup-UsageDescription)
 msgid "Verso sets up the Apple TV you choose with a key of its own, which may only view your library."
-msgstr ""
+msgstr "Verso 会用一个专属密钥设置你选择的 Apple TV，该密钥只能查看你的图库。"
 
 #. What the Apple TV says in the system's list of iPhones nearby to set Verso up with (Set Up with iPhone): why Verso connects to an iPhone.
 #: ios/Config/TV-Info.plist (verso-tv-setup-UsageDescription)
 msgid "Verso signs in with the iPhone you choose."
-msgstr ""
+msgstr "Verso 会通过你选择的 iPhone 登录。"
 
 #. What a person says to Siri, or types in Spotlight, to search Verso's library. Keep ${applicationName}, which is the app's name, Verso.
 #: mac/Verso/Verso/App/MacIntegrationIntents.swift:68
