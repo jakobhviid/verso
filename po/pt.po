@@ -2990,7 +2990,7 @@ msgstr "O Verso mostra o idioma escolhido quando você o fechar e abrir novament
 #: linux/verso/src/language.rs:123
 msgctxt "restart"
 msgid "Later"
-msgstr ""
+msgstr "Mais Tarde"
 
 #. A button of the question after a language is chosen in Preferences: Verso closes and starts again at once, its top bar icon too, in the language chosen.
 #: linux/verso/src/language.rs:126
