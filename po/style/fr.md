@@ -4,7 +4,7 @@ French as French speakers read it about technology: the words they see in their 
 English ones among them where French uses them. The glossary (`../glossary.md`) has the terms in English; this guide
 gives their French (Terms, at the end) and the rest, with the reason for each choice where the sources disagree.
 
-Status: made by a model, not yet read by a French speaker (ROADMAP.md, "Translations, English first").
+Status: made by a model, not yet read by a French speaker (ROADMAP.md, "Translations").
 
 The sources, in order of weight:
 - **Apple's French**, which most French speakers read every day: Photos, Finder and Réglages on iOS 27 and macOS,

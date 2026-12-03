@@ -1,2 +1,0 @@
-# The texts without a comment for translators yet (po/i18n.py, UNCOMMENTED), one [context, English] a line.
-# Give a text its comment where it is used and take its line out; the check says when one is due.

@@ -107,7 +107,7 @@ the import panel, Change Password and the profile picture.
 3. **A native KDE frontend,** parked (below).
 4. **Partners' photos** show in the Library (`withPartners` on the gallery's own scope, so the drive's stays as it
    is); a partner's photo there is theirs, and changing it is refused by Immich, not yet kept from the menus.
-5. **Translations** of the gallery's texts: "Translations, English first", below.
+5. **Translations** of the gallery's texts: done ("Translations", below).
 6. **Packages:** Verso's tarball and cask are there (`linux/packaging/verso-tarball.sh`), the rpm and the deb
    (`linux/packaging/verso-packages.sh`, M9, step 6), and the Flatpak's manifest (`linux/packaging/flatpak/`), built by
    hand in the GNOME VM; AppStream data is not.
@@ -691,7 +691,7 @@ none, not there; *by design*, with the reason, where a group goes without it for
 | Immich Crosslink | *by design: iOS cannot target an app* | none | ✓ | ✓ |
 | Sign-in | ✓ (OIDC, password, API key, the demo) | from the iPhone | ✓ | ✓ |
 | Updates | the App Store, TestFlight | the App Store, TestFlight | Sparkle | the rpm and deb tell; the rest update themselves |
-| Translations | English, every text in `po/` | English, every text in `po/` | Italian alone, from Immich Gallery | partial: the window in English |
+| Translations | ✓ (English and nine others) | ✓ | ✓ | ✓ |
 
 The gaps within a group, not on purpose:
 - **Mobile:** tag editing, adding a partner, Find Similar Photos and Assign Location, which the desktop has; the share
@@ -701,7 +701,6 @@ The gaps within a group, not on purpose:
   Mac").
 - **Desktop, the Mac behind Linux:** Verso Drive's unmount without switching it off and its
   start at login ("Verso on the Mac").
-- **Every app:** one set of translations for the window's texts (ARCHITECTURE.md, "Translations").
 
 ## The library as Photos or as Immich, and the welcome
 
@@ -709,51 +708,24 @@ Built, from issue #26: a photo grid's Month Headings and Newest at the Bottom or
 Photos' defaults, and the welcome that shows them and the features people would not otherwise find (SPEC.md, "The
 welcome"; ARCHITECTURE.md, "The welcome, and the library as Photos or as Immich").
 
-## Translations, English first
+## Translations
 
-Planned with the maintainer: every text a person sees, on every platform, goes through translation in English first,
-each with a comment in English that says what it means and where it shows, so a translation is made in context. Then
-languages are chosen and added. ARCHITECTURE.md, "Translations", takes each part as it is built.
-
-Where things stand: the Linux service's texts, the Files extension and Finder's action names are in `po/` in 20
-languages; the gallery's texts are not. Every Linux text is in `po/` with its comment, its counts as plurals and its
-sentences whole; its dates follow the language, the window binds its text domain, the packages' launcher entries carry
-their translations, and Preferences has a Language row (ARCHITECTURE.md, "Translations"). So is every text of the
-Mac's, its widget's and Verso Drive's there (`mac/`, which `check` holds to it), with its tables made from `po/`,
-the App Intents' texts and phrases among them, and a Language row in Settings; and every text of the iPhone's, the
-iPad's and the TV's, their extensions' and backing up's Live Activity (`ios/`, which `check` holds to it too), each
-target with its tables, a Language row in Verso Settings that opens the system's choice, and the TV's own Language
-row. The errors the core gives are kinds that each app words in its own language.
-
-1. **The tools.** `po/i18n.py` reads and writes a comment for translators (`#.`), a context where one English text has
-   two meanings (`msgctxt`: Archive the action and Archive the page), and plural forms (`msgid_plural`, each
-   language's own rule). `extract` covers every source: all of Linux's crates and the Blueprint, the Swift of the Mac,
-   the iPhone and the TV, the Info.plists, the desktop entries. `check` fails on a text without a comment, a
-   placeholder dropped, and a plural without its forms; a text that stays English on purpose carries a mark that says
-   so.
-2. **One way to mark a text on each platform,** the same shape everywhere: the English, a comment, `{name}` values,
-   and a count where it has one. Rust: `tr`, with a `Translators:` comment just above it, a context form and a plural
-   form; GTK's Blueprint the same through `_()` and `C_()`. Swift: one `tr` of the app's own, with a `comment:`
-   argument, rather than SwiftUI's literals, so one extractor and one check serve every platform. A common text such
-   as Cancel needs its comment once.
-3. **`po/` the one source for Apple too:** done, every Apple target's tables (ARCHITECTURE.md, "Translations").
-   Left, on a real Apple TV and iPhone in a language Verso offers: that Set Up Apple TV's question and its answer
-   show translated, from InfoPlist.strings' `verso-tv-setup-UsageDescription` (DeviceDiscoveryUI's key for a
-   service's usage description; the Simulator has no devices to pair).
-4. **The sweep, in English only:** done on every platform. Left, on a real iPhone: that Verso Settings' Language row
-   opens Verso's own page in Settings, as `openSettingsURLString` promises; the iOS 27.2 Simulator opens Settings'
-   first page, though Verso's page there has the Language row once Verso has two languages.
-5. **The core's sentences become kinds:** done; each app words them (ARCHITECTURE.md, "Translations").
-6. **Dates and numbers in the person's language:** done; the iPhone's, the iPad's and the TV's dates and numbers come
-   from the system's formatters, as the Mac's do, and their counts are filled in as the locale writes them. Linux's dates follow the language; its numbers keep Western digits and no
-   grouping, and its times a 24-hour clock.
-7. **Linux's places:** AppStream's data carries its translations once it is written.
-8. **How to translate:** done, the glossary (`po/glossary.md`, Danish filled) and Danish's style guide
-   (`po/style/da.md`); ARCHITECTURE.md, "Translations".
-9. **Then the languages,** chosen with the maintainer. An agent on the strongest model translates a language from the
-   English, its comments, the glossary and the style guide; a second checks it against them (the terms, the
-   placeholders, the length a button has room for). A translation stays marked as made by a model until someone who
-   speaks the language has read it; the people who offered (German in #19) read theirs.
+Built: every text a person sees, on every platform, goes through translation with a comment for whoever translates
+it, and Verso is in English and nine other languages, each translated by a model from the English, its comments,
+the glossary and the language's style guide, and checked by a second (ARCHITECTURE.md, "Translations";
+`po/style/`). Each app has a Language setting. Left:
+1. **Speakers' reading.** Each translation stays marked as made by a model until someone who speaks it has read it:
+   the maintainer reads Danish; German was offered in #19, Dutch is the reporter's of #24, #28 and #29. Each style
+   guide lists its open questions.
+2. **On real devices:** that Set Up Apple TV's question and its answer show translated on an Apple TV and an iPhone
+   (InfoPlist.strings' `verso-tv-setup-UsageDescription`, DeviceDiscoveryUI's key; the Simulator has no devices to
+   pair); and that Verso Settings' Language row on an iPhone opens Verso's own page in Settings, as
+   `openSettingsURLString` promises (the iOS 27.2 Simulator opens Settings' first page).
+3. **Numbers in the person's language:** Linux writes sizes and counts English-style ("351.8 MB", where Danish writes
+   "351,8 MB" and French "Mo"), and keeps a 24-hour clock; the Apple apps use the system's formatters.
+4. **AppStream's data** carries its translations once it is written.
+5. **Keeping up:** every new text gets its comment and its nine translations before a release; a language under 95%
+   drops out of the Language settings and the Apple apps (`po/i18n.py languages`).
 
 Staying English on purpose: the command line and the MCP server's answers (a contract), logs, Verso Drive's folder
 names (SPEC.md, "Names"), the server's own messages, TestFlight's notes and the release notes. The App Store listing
@@ -775,7 +747,7 @@ Agreed with the maintainer; each item's detail is where it points.
 7. Smart albums' and folder covers' iCloud (ARCHITECTURE.md, "Smart albums" and "The server's folders"): a smart album
    made and a folder's cover chosen on the Mac seen on an iPhone of the same iCloud account, with TestFlight's builds
    (Verso Dev keeps them on the device).
-8. The iPhone's and the iPad's grid levels as Photos' (below), once "Translations, English first" is done.
+8. The iPhone's and the iPad's grid levels as Photos' (below).
 
 ## The iPhone's and the iPad's grid levels, as Photos'
 

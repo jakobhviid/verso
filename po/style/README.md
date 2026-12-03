@@ -42,6 +42,6 @@ for the language.
 ## Review
 
 A language translated by a model stays marked as made by a model until someone who speaks it has read it (ROADMAP.md,
-"Translations, English first"). A second pass checks every translation against its comment, the glossary and the
+"Translations"). A second pass checks every translation against its comment, the glossary and the
 style guide: the terms, the placeholders, and the room a button has. Corrections from speakers come as pull requests
 to the language's `.po`, and to its guide or glossary column where they change a rule.

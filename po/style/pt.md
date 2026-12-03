@@ -6,7 +6,7 @@ offer to Portugal; it is written in Brazil's Portuguese, as Apple's `pt_BR` is. 
 the terms in English; this guide gives their Portuguese (Terms, at the end) and the rest, with the reason for each
 choice where the sources disagree.
 
-Status: made by a model, not yet read by a Portuguese speaker (ROADMAP.md, "Translations, English first").
+Status: made by a model, not yet read by a Portuguese speaker (ROADMAP.md, "Translations").
 
 The sources, in order of weight:
 - **Apple's Brazilian Portuguese**, which most Brazilians read every day: Photos, Finder, Files and Settings on iOS 27

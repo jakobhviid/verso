@@ -4,7 +4,7 @@ Italian as Italians read it about technology: the words they see in their iPhone
 ones among them where Italians use them. The glossary (`../glossary.md`) has the terms in English; this guide gives
 their Italian (Terms, at the end) and the rest, with the reason for each choice where the sources disagree.
 
-Status: made by a model, not yet read by an Italian speaker (ROADMAP.md, "Translations, English first").
+Status: made by a model, not yet read by an Italian speaker (ROADMAP.md, "Translations").
 
 The sources, in order of weight:
 - **Apple's Italian**, which most Italians read every day: Photos, Finder and Settings on iOS 27 and macOS, searched at

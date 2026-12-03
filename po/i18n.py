@@ -46,8 +46,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 PO = ROOT / "po"
 TEMPLATE = PO / "verso.pot"
-# The texts that have no comment for translators yet, while the sweep gives every text one (ROADMAP.md, "Translations,
-# English first"). The check fails on any other text without one, and on a line here whose text has one or is gone.
+# Texts allowed to wait for their comment for translators, one [context, English] a line; none do, and without the file
+# the check fails on every text without a comment. It fails too on a line here whose text has one or is gone.
 UNCOMMENTED = PO / "uncommented.txt"
 DOMAIN = "verso"
 # The Apple targets' table tr() and the App Intents' LocalizedStringResource look texts up in (`apple`).

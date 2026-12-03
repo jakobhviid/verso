@@ -6,7 +6,7 @@ words ("vídeo", "Ajustes"), in a register that reads naturally in the Americas 
 (`../glossary.md`) has the terms in English; this guide gives their Spanish (Terms, at the end) and the rest, with
 the reason for each choice where the sources disagree.
 
-Status: made by a model, not yet read by a Spanish speaker (ROADMAP.md, "Translations, English first").
+Status: made by a model, not yet read by a Spanish speaker (ROADMAP.md, "Translations").
 
 The sources, in order of weight:
 - **Apple's Spanish** (`es`), which most Spanish speakers with an iPhone or a Mac read every day: Photos, Finder and

@@ -4012,8 +4012,7 @@ are the next candidates.
 - **Every text carries a comment for translators,** in English: what it means and where it shows, so it is translated
   in context. It is written where the text is used, so it moves with the code: a `Translators:` comment on the lines
   just above the call in Rust, Blueprint, C and Python, Swift's `comment:` argument. A text used in many places (Cancel)
-  needs it once. `po/uncommented.txt` lists the texts still without one while the sweep gives every text its comment
-  (ROADMAP.md, "Translations, English first"), and shrinks to nothing.
+  needs it once, and `po/i18n.py check` fails on a text without one.
 - **A context tells one English text's meanings apart** (`msgctxt`; Archive the action and Archive the page), where
   the English alone is not enough; the key is then the context and the English joined by U+0004, as gettext joins
   them.
