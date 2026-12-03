@@ -115,7 +115,7 @@ msgstr "{used} sur {quota}"
 #. Beside Storage in the account's sheet, where the server sets no limit. {used} is the room the account's photos take, as 12.3 GB.
 #: linux/verso/src/account_settings.rs:64
 #: linux/verso/src/window.rs:1431
-#: mac/Verso/Verso/Views/Account/AccountSidebarFooter.swift:65
+#: mac/Verso/Verso/Views/Account/AccountSidebarFooter.swift:66
 #: ios/Verso/Account/AccountSheet.swift:184
 msgid "{used} used"
 msgstr "{used} utilisés"
@@ -254,6 +254,7 @@ msgstr "Utilisez au moins 8 caractères."
 #: mac/Verso/Verso/Views/Account/AccountSecurityView.swift:130
 #: mac/Verso/Verso/Views/Account/AccountSecurityView.swift:226
 #: mac/Verso/Verso/Views/Account/AccountSecurityView.swift:272
+#: mac/Verso/Verso/Views/Account/AccountSidebarFooter.swift:119
 #: mac/Verso/Verso/Views/Admin/AdminEditors.swift:43
 #: mac/Verso/Verso/Views/Admin/AdminEditors.swift:112
 #: mac/Verso/Verso/Views/Admin/AdminWindow.swift:120
@@ -5421,6 +5422,7 @@ msgstr "La déconnexion retire aussi Verso Drive de Fichiers."
 #: linux/verso/src/window.rs:1464
 #: linux/verso-linux/src/tray.rs:215
 #: mac/Verso/Verso/App/VersoApp.swift:309
+#: mac/Verso/Verso/Views/Account/AccountSidebarFooter.swift:45
 #: ios/Verso/Account/AccountSecurityPage.swift:218
 msgid "Sign Out…"
 msgstr "Se déconnecter…"
@@ -7408,7 +7410,7 @@ msgstr "Verso et son lecteur se déconnectent ensemble, et ce que Verso conserve
 #. A swipe action, and the button of the question it asks, that signs a device or app out of the account.
 #: linux/verso/src/window.rs:1076
 #: mac/Verso/Verso/Views/Account/AccountSecurityView.swift:195
-#: mac/Verso/Verso/Views/Account/AccountSidebarFooter.swift:44
+#: mac/Verso/Verso/Views/Account/AccountSidebarFooter.swift:117
 #: ios/TV/TVSettings.swift:82
 #: ios/TV/TVSettings.swift:108
 #: ios/Verso/Account/AccountSecurityPage.swift:211
@@ -7491,14 +7493,14 @@ msgstr "Renommer la section"
 #. The storage the account uses on the server, under its name at the foot of the window's sidebar and in the account's menu. {used} and {quota} are sizes, as "12.3 GB" and "100 GB".
 #. In the account menu at the foot of the sidebar: the account's storage. {used} and {quota} are sizes, as 2 GB and 10 GB.
 #: linux/verso/src/window.rs:1430
-#: mac/Verso/Verso/Views/Account/AccountSidebarFooter.swift:63
+#: mac/Verso/Verso/Views/Account/AccountSidebarFooter.swift:64
 msgid "{used} of {quota} used"
 msgstr "{used} utilisés sur {quota}"
 
 #. An item in the account's menu at the foot of the window's sidebar that opens the account's settings on the server (name, password, its features).
 #. In the account menu at the foot of the sidebar: opens Settings at the Account tab.
 #: linux/verso/src/window.rs:1455
-#: mac/Verso/Verso/Views/Account/AccountSidebarFooter.swift:37
+#: mac/Verso/Verso/Views/Account/AccountSidebarFooter.swift:38
 msgid "Account Settings…"
 msgstr "Réglages du compte…"
 
@@ -7511,7 +7513,7 @@ msgstr "Préférences…"
 #. An item in the account's menu at the foot of the window's sidebar, for the server's administrators, that opens the server's administration.
 #. A menu item that opens the window that administers the Immich server, for an administrator.
 #: linux/verso/src/window.rs:1460
-#: mac/Verso/Verso/Views/Account/AccountSidebarFooter.swift:41
+#: mac/Verso/Verso/Views/Account/AccountSidebarFooter.swift:42
 #: mac/Verso/Verso/Views/Admin/AdminWindow.swift:20
 msgid "Administration…"
 msgstr "Administration…"
@@ -10597,7 +10599,7 @@ msgstr "Désactiver Verso Drive"
 #. An item of the menu bar icon's menu: opens Verso's Settings window.
 #. A command in the iPad's menu bar that opens the account's sheet, where Verso's settings are.
 #: mac/Verso/Verso/App/VersoMenuBar.swift:63
-#: mac/Verso/Verso/Views/Account/AccountSidebarFooter.swift:39
+#: mac/Verso/Verso/Views/Account/AccountSidebarFooter.swift:40
 #: ios/Verso/App/VersoCommands.swift:44
 msgid "Settings…"
 msgstr "Réglages…"
@@ -10932,8 +10934,8 @@ msgstr "Verso cesse d’approuver ce certificat et se reconnecte, en redemandant
 
 #. The name of the Account tab of Verso's Settings window; also the account menu's tooltip.
 #: mac/Verso/Verso/Views/Account/AccountSettingsView.swift:127
-#: mac/Verso/Verso/Views/Account/AccountSidebarFooter.swift:52
-#: mac/Verso/Verso/Views/Account/AccountSidebarFooter.swift:91
+#: mac/Verso/Verso/Views/Account/AccountSidebarFooter.swift:53
+#: mac/Verso/Verso/Views/Account/AccountSidebarFooter.swift:92
 msgctxt "settings"
 msgid "Account"
 msgstr "Compte"
@@ -10953,6 +10955,28 @@ msgstr "Impossible de recadrer la photo de profil."
 #: mac/Verso/Verso/Views/Account/AccountSettingsView.swift:166
 msgid "Could not encode the profile picture."
 msgstr "Impossible d’encoder la photo de profil."
+
+#. The title of the question asked before signing out. {server} is the server's host name, as photos.example.org.
+#: mac/Verso/Verso/Views/Account/AccountSidebarFooter.swift:104
+#: ios/Verso/Account/AccountSheet.swift:140
+msgid "Sign out of {server}?"
+msgstr "Se déconnecter de {server} ?"
+
+#. The message of the question asked on the Mac before signing out.
+#: mac/Verso/Verso/Views/Account/AccountSidebarFooter.swift:106
+msgid "Verso forgets this account on this Mac and removes the thumbnails, photos and videos it downloaded. Your library on the server stays as it is."
+msgstr "Verso oublie ce compte sur ce Mac et supprime les vignettes, photos et vidéos qu’il a téléchargées. Votre bibliothèque sur le serveur reste inchangée."
+
+#. Added to the message of the question asked on the Mac before signing out, while Verso Drive is on. Upload is the folder's name, which stays in English.
+#: mac/Verso/Verso/Views/Account/AccountSidebarFooter.swift:109
+msgid "Verso Drive leaves Finder. Files in its Upload folder that have not reached Immich stay on this Mac, and Finder shows where."
+msgstr "Verso Drive disparaît du Finder. Les fichiers du dossier Upload qui n’ont pas atteint Immich restent sur ce Mac, et le Finder indique où ils se trouvent."
+
+#. Added to the message of the question asked before signing out while photos are being imported.
+#: mac/Verso/Verso/Views/Account/AccountSidebarFooter.swift:113
+#: ios/Verso/Account/AccountSheet.swift:199
+msgid "The import under way stops."
+msgstr "L’importation en cours s’arrête."
 
 #. In the notifications popover, beside Verso's name: the heading of the section of notifications Verso keeps on this Mac, such as imports that ended.
 #: mac/Verso/Verso/Views/Account/NotificationsPanel.swift:72
@@ -15332,20 +15356,10 @@ msgstr "Configurer l’Apple TV"
 msgid "Verso Settings"
 msgstr "Réglages de Verso"
 
-#. The title of the question asked before signing out. {server} is the server's host name, as photos.example.org.
-#: ios/Verso/Account/AccountSheet.swift:140
-msgid "Sign out of {server}?"
-msgstr "Se déconnecter de {server} ?"
-
 #. The message of the question asked before signing out. {device} is iPhone or iPad, the device's name, untranslated.
 #: ios/Verso/Account/AccountSheet.swift:195
 msgid "Verso forgets this account on this {device}. Your photos and videos stay in your Immich library."
 msgstr "Verso oublie ce compte sur cet {device}. Vos photos et vidéos restent dans votre bibliothèque Immich."
-
-#. Added to the message of the question asked before signing out while photos are being imported.
-#: ios/Verso/Account/AccountSheet.swift:199
-msgid "The import under way stops."
-msgstr "L’importation en cours s’arrête."
 
 #. A menu item under the account's picture that chooses a photo from the device as the profile picture.
 #: ios/Verso/Account/AccountSheet.swift:226
