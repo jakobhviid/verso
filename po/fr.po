@@ -3039,7 +3039,7 @@ msgstr "Actualiser"
 #. A toast from Share Album… on the Shared Links page when the user owns no album.
 #: linux/verso/src/links_page.rs:180
 msgid "You have no albums of your own to share"
-msgstr "Vous n’avez aucun album à vous à partager"
+msgstr "Vous ne possédez aucun album à partager"
 
 #. The title of the dialog that picks an album to make a public link to (from the Shared Links page), and of an album's Share dialog (its people and links).
 #. On the Shared Links page (links that share photos and albums on the web): a toolbar menu of the albums, to make a link that shares one.
@@ -3313,7 +3313,7 @@ msgstr "Dernier jour"
 #. The line under Last Day in the public link editor.
 #: linux/verso/src/links_page.rs:724
 msgid "The link works until the end of this day."
-msgstr "Le lien fonctionne jusqu’à la fin de ce jour."
+msgstr "Le lien fonctionne jusqu’à la fin de cette journée."
 
 #. A switch in the public link editor, under Visitors: visitors see the photos' metadata.
 #. A switch in a shared link's settings: visitors see each photo's details, as its date, place and camera.
@@ -5824,7 +5824,7 @@ msgstr "Partager « {name} »"
 #. The heading of an album's Share dialog's People page when it is shared with no one.
 #: linux/verso/src/sharing.rs:202
 msgid "Not Shared With People"
-msgstr "Partagé avec personne"
+msgstr "Non partagé avec des personnes"
 
 #. The text under the heading of an album's Share dialog's People page, for its owner.
 #: linux/verso/src/sharing.rs:208
@@ -6441,7 +6441,7 @@ msgstr "Le partage avec les partenaires donne à un autre utilisateur toute votr
 #: ios/Verso/Albums/AlbumsView.swift:252
 #: ios/Verso/Albums/AlbumsView.swift:536
 msgid "Shared with Me"
-msgstr "Partagé avec vous"
+msgstr "Partagé avec moi"
 
 #. The text under Shared with Me on the Partners page when nobody shares with the user.
 #. On the Partner Sharing page (Immich's Partner Sharing: a whole library shared with another account): when no one shares with the account.
@@ -6460,7 +6460,7 @@ msgstr "L’interrupteur affiche aussi les photos d’un partenaire dans votre B
 #: linux/verso/src/utility_pages.rs:368
 #: mac/Verso/Verso/Views/Sharing/PartnersView.swift:31
 msgid "Sharing My Library With"
-msgstr "Votre bibliothèque est partagée avec"
+msgstr "Ma bibliothèque est partagée avec"
 
 #. The text under Sharing My Library With on the Partners page when the user shares with nobody.
 #: linux/verso/src/utility_pages.rs:372
@@ -7411,7 +7411,7 @@ msgstr[1] "Téléchargement de {count} éléments…"
 #. Why a photo could not be downloaded, after "{count} failed:" in the toast after a download: every name tried for its file was taken. Lower case, no full stop.
 #: linux/verso/src/window.rs:2191
 msgid "no free name for it in the folder"
-msgstr "aucun nom libre pour lui dans le dossier"
+msgstr "aucun nom disponible dans le dossier"
 
 #. A toast after photos were downloaded. {count} is how many, {folder} the folder they went to, as "/home/anna/Pictures".
 #: linux/verso/src/window.rs:2205
@@ -11214,7 +11214,7 @@ msgstr "Rechercher des albums"
 #: mac/Verso/Verso/Views/Albums/AlbumChooser.swift:53
 #: ios/Verso/Grid/AddToAlbumSheet.swift:79
 msgid "No albums to add to."
-msgstr "Aucun album auquel ajouter."
+msgstr "Aucun album auquel ajouter des photos."
 
 #. Shown in the sheet that adds photos to an album when no album's name matches the search; {query} is what was typed.
 #: mac/Verso/Verso/Views/Albums/AlbumChooser.swift:54
@@ -11760,7 +11760,7 @@ msgstr "Les photos prises à quelques secondes d’intervalle sont comparées su
 #. In the Find Similar Photos sheet, which finds photos taken close together that look alike and stacks them: while it lists the photos. {count} is how many so far.
 #: mac/Verso/Verso/Views/Assets/SimilarPhotosView.swift:156
 msgid "Looking for photos… {count} found"
-msgstr "Recherche des photos… {count} trouvées"
+msgstr "Recherche des photos… Trouvées : {count}"
 
 #. In the Find Similar Photos sheet, which finds photos taken close together that look alike and stacks them: while it compares the photos.
 #: mac/Verso/Verso/Views/Assets/SimilarPhotosView.swift:158
@@ -11917,7 +11917,7 @@ msgstr "Utiliser Touch ID"
 #. On the Locked Folder page (Immich's Locked Folder, photos kept apart behind a PIN code), when Unlock with Touch ID is on in Settings.
 #: mac/Verso/Verso/Views/Explore/ExploreLockedView.swift:130
 msgid "Unlock with the PIN once, and Touch ID unlocks it from then on."
-msgstr "Déverrouillez une fois avec le PIN, puis Touch ID le déverrouille ensuite."
+msgstr "Déverrouillez une fois avec le PIN, et Touch ID le déverrouillera ensuite."
 
 #. On the Locked Folder page (Immich's Locked Folder, photos kept apart behind a PIN code): an error when the server refused to open it.
 #. An alert's message when the server took the Locked Folder PIN but did not open the Locked Folder.
@@ -13090,7 +13090,7 @@ msgstr "Trier les résultats"
 #. On the Search page: the tooltip of the menu of the results' order.
 #: mac/Verso/Verso/Views/Search/SearchView.swift:107
 msgid "Default order uses relevance for smart search and newest first for other searches. Date sorting uses up to the 500 most relevant smart search results."
-msgstr "L’ordre par défaut suit la pertinence pour la recherche intelligente et les plus récents en premier pour les autres recherches. Le tri par date porte sur les 500 résultats les plus pertinents de la recherche intelligente au plus."
+msgstr "L’ordre par défaut suit la pertinence pour la recherche intelligente et les plus récents en premier pour les autres recherches. Le tri par date porte au plus sur les 500 résultats les plus pertinents de la recherche intelligente."
 
 #. On the Search page: the accessibility label of the button on a filter's chip that removes it. {filter} is the chip's text, as Favorites.
 #. VoiceOver's label for a chip above a search's results that takes off one of the search's filters. {filter} is the filter, as Favorites or Paris.
@@ -13104,7 +13104,7 @@ msgstr "Retirer le filtre {filter}"
 #: mac/Verso/Verso/Views/Search/SearchView.swift:162
 #: ios/Verso/Search/SearchTabView.swift:123
 msgid "Showing up to the 500 most relevant smart search results, sorted by date."
-msgstr "Affichage des 500 résultats les plus pertinents de la recherche intelligente au plus, triés par date."
+msgstr "Jusqu’aux 500 résultats les plus pertinents de la recherche intelligente, triés par date."
 
 #. The line under Let AI Agents Use Verso in Settings, AI. Claude Code is the name of a program.
 #: mac/Verso/Verso/Views/Settings/AISettingsView.swift:18
@@ -13224,7 +13224,7 @@ msgstr "La barre d’espace ouvre la photo"
 #. The line under Space Opens the Photo in Settings, General. Photos is Apple's Photos app; Quick Look and Finder are the Mac's.
 #: mac/Verso/Verso/Views/Settings/SettingsView.swift:27
 msgid "As in Photos. Turned off, Space shows Quick Look, as in Finder; ⌘Y shows it either way."
-msgstr "Comme dans Photos. Désactivé, la barre d’espace affiche Coup d’œil, comme dans le Finder ; ⌘Y l’affiche dans tous les cas."
+msgstr "Comme dans Photos. Si cette option est désactivée, la barre d’espace affiche Coup d’œil, comme dans le Finder ; ⌘Y l’affiche dans tous les cas."
 
 #. A slider in Settings, General: how far one notch of a mouse wheel scrolls the photo grid.
 #: mac/Verso/Verso/Views/Settings/SettingsView.swift:30
@@ -13277,7 +13277,7 @@ msgstr "L’objectif dans ses cinq couleurs, gris quand le serveur est injoignab
 #. A switch in Settings, Verso Drive: take Verso Drive out of Finder when Verso quits.
 #: mac/Verso/Verso/Views/Settings/VersoDriveSettingsView.swift:19
 msgid "Disconnect When Verso Quits"
-msgstr "Déconnecter quand Verso quitte"
+msgstr "Déconnecter à la fermeture de Verso"
 
 #. The line under the Verso Drive switch in Settings, Verso Drive.
 #: mac/Verso/Verso/Views/Settings/VersoDriveSettingsView.swift:22
@@ -14266,7 +14266,7 @@ msgstr "Impossible de charger cette photo"
 #. An error shown on the Apple TV when a photo was to be changed with Manage Photos turned off.
 #: ios/TV/TVPhotoActions.swift:75
 msgid "Manage Photos is off on this Apple TV."
-msgstr "Gérer les photos est désactivé sur cette Apple TV."
+msgstr "« Gérer les photos » est désactivé sur cette Apple TV."
 
 #. A menu item on a photo in the Archive that moves it back to the library.
 #: ios/TV/TVPhotoActions.swift:119
@@ -14303,12 +14303,12 @@ msgstr "Ajoutée à « {album} »"
 #. An alert's message on the Apple TV when its key may change photos but not albums.
 #: ios/TV/TVPhotoActions.swift:218
 msgid "This Apple TV may not do that yet. Turn Manage Photos off and on again in Settings to allow it."
-msgstr "Cette Apple TV n’a pas encore le droit de le faire. Désactivez puis réactivez Gérer les photos dans les Réglages pour l’autoriser."
+msgstr "Cette Apple TV n’a pas encore le droit de le faire. Désactivez puis réactivez « Gérer les photos » dans les Réglages pour l’autoriser."
 
 #. Shown on the Apple TV when the iPhone made its key read-only or forgot it, so photos can no longer be changed here.
 #: ios/TV/TVPhotoActions.swift:223
 msgid "Manage Photos was turned off on your iPhone."
-msgstr "Gérer les photos a été désactivé sur votre iPhone."
+msgstr "« Gérer les photos » a été désactivé sur votre iPhone."
 
 #. The Apple TV's setting that lets a photo's menu favorite, archive, move or delete it, as a settings row and a page's title.
 #: ios/TV/TVPhotoActions.swift:288
@@ -14320,12 +14320,12 @@ msgstr "Gérer les photos"
 #. The explanation on the Apple TV's Manage Photos page while it is off. Keep Face ID's name.
 #: ios/TV/TVPhotoActions.swift:290
 msgid "Press and hold a photo to favorite, archive or delete it, or move it to the Locked Folder. Your iPhone allows it, with Face ID, and keeps it in Immich until you turn it off."
-msgstr "Maintenez le doigt sur une photo pour l’ajouter aux favoris, l’archiver, la supprimer ou la placer dans le Dossier verrouillé. Votre iPhone l’autorise, avec Face ID, et cet accès reste dans Immich jusqu’à ce que vous le désactiviez."
+msgstr "Appuyez longuement sur une photo pour l’ajouter aux favoris, l’archiver, la supprimer ou la placer dans le Dossier verrouillé. Votre iPhone l’autorise, avec Face ID, et cet accès reste dans Immich jusqu’à ce que vous le désactiviez."
 
 #. The explanation on the Apple TV's Manage Photos page while it is on.
 #: ios/TV/TVPhotoActions.swift:292
 msgid "On. Press and hold a photo, in a grid or full screen, for its menu."
-msgstr "Activé. Maintenez le doigt sur une photo, dans une grille ou en plein écran, pour afficher son menu."
+msgstr "Activé. Appuyez longuement sur une photo, dans une grille ou en plein écran, pour afficher son menu."
 
 #. The button on the Apple TV that asks a nearby iPhone to turn Manage Photos on.
 #: ios/TV/TVPhotoActions.swift:301
@@ -14438,7 +14438,7 @@ msgstr "Activé"
 #. The footer of the Apple TV's Library settings group. Keep Face ID's name; Manage Photos is the setting above.
 #: ios/TV/TVSettings.swift:53
 msgid "The Locked Folder opens only from your iPhone, with Face ID or your PIN, each time. Manage Photos lets a press and hold on a photo favorite, archive, delete or lock it, once your iPhone allows it."
-msgstr "Le Dossier verrouillé ne s’ouvre que depuis votre iPhone, avec Face ID ou votre PIN, à chaque fois. Gérer les photos permet, en maintenant le doigt sur une photo, de l’ajouter aux favoris, de l’archiver, de la supprimer ou de la verrouiller, une fois que votre iPhone l’a autorisé."
+msgstr "Le Dossier verrouillé ne s’ouvre que depuis votre iPhone, avec Face ID ou votre PIN, à chaque fois. « Gérer les photos » permet, par un appui long sur une photo, de l’ajouter aux favoris, de l’archiver, de la supprimer ou de la verrouiller, une fois que votre iPhone l’a autorisé."
 
 #. A row of the Account settings group: what this Apple TV may do with the photos, shown beside it.
 #: ios/TV/TVSettings.swift:77
@@ -14874,7 +14874,7 @@ msgstr "Autoriser « {name} » à modifier vos photos ?"
 #. The message of the question when an Apple TV asks to change photos. Read Only is the name of the button beside the Apple TV on this page.
 #: ios/Verso/Account/AccountAppleTVPage.swift:182
 msgid "From a long press, it can favorite, archive and delete photos, add them to albums, and move them to the Locked Folder. Turn it off on the Apple TV, or choose Read Only here."
-msgstr "En maintenant le doigt sur une photo, elle peut l’ajouter aux favoris, l’archiver, la supprimer, l’ajouter à des albums et la placer dans le Dossier verrouillé. Désactivez cette option sur l’Apple TV, ou choisissez « Lecture seule » ici."
+msgstr "Par un appui long sur une photo, elle peut l’ajouter aux favoris, l’archiver, la supprimer, l’ajouter à des albums et la placer dans le Dossier verrouillé. Désactivez cette option sur l’Apple TV, ou choisissez « Lecture seule » ici."
 
 #. The title of the question when an Apple TV asks to be set up. {name} is the Apple TV's name, as Living Room.
 #: ios/Verso/Account/AccountAppleTVPage.swift:186
@@ -15307,7 +15307,7 @@ msgstr "Photos"
 #. The footer under the Look Up Place Names with Apple Maps switch in Verso Settings.
 #: ios/Verso/Account/AccountVersoSettingsPage.swift:29
 msgid "Place names come from Apple Maps, which is sent the photo's location; off, from your Immich server alone."
-msgstr "Les noms de lieux viennent de Plans, à qui le lieu de la photo est envoyé ; désactivé, uniquement de votre serveur Immich."
+msgstr "Les noms de lieux viennent de Plans, à qui le lieu de la photo est envoyé ; si l’option est désactivée, uniquement de votre serveur Immich."
 
 #. The footer under the Smart Albums switch in Verso Settings: what smart albums are and where they are kept.
 #: ios/Verso/Account/AccountVersoSettingsPage.swift:37
@@ -15473,7 +15473,7 @@ msgstr "Ces personnes peuvent voir l’album."
 #. The title of Add People when everyone on the server already has the album.
 #: ios/Verso/Albums/AlbumSharingSheet.swift:447
 msgid "No One to Add"
-msgstr "Personne à ajouter"
+msgstr "Aucune personne à ajouter"
 
 #. The message of Add People when everyone on the server already has the album.
 #: ios/Verso/Albums/AlbumSharingSheet.swift:450
@@ -16394,7 +16394,7 @@ msgstr "Renvoyer"
 #. The message of the question before letting the photos gone from Immich go.
 #: ios/Verso/Backup/BackupPage.swift:121
 msgid "Verso counts them as deleted in Immich and never sends them again on its own."
-msgstr "Verso les considère comme supprimés dans Immich et ne les renvoie plus jamais de lui-même."
+msgstr "Verso les considère comme supprimées dans Immich et ne les renvoie plus jamais de lui-même."
 
 #. The message of the question before sending the photos gone from Immich again.
 #: ios/Verso/Backup/BackupPage.swift:123
@@ -16677,7 +16677,7 @@ msgstr[1] "{gone} des {count} photos sauvegardées par Verso ont disparu d’Imm
 #. The Backup page's headline when most photos Verso backed up are suddenly gone from Immich.
 #: ios/Verso/Backup/BackupPage.swift:618
 msgid "Most of your backup is gone from Immich"
-msgstr "La plupart de votre sauvegarde a disparu d’Immich"
+msgstr "La plus grande partie de votre sauvegarde a disparu d’Immich"
 
 #. A row on the Backup page, and the title of its page: the photos not yet checked with Immich.
 #: ios/Verso/Backup/BackupPage.swift:685
@@ -17467,7 +17467,7 @@ msgstr "Enregistrement dans Photos…"
 #. A notice at the foot of a grid once the chosen photo is moved into Immich's Locked Folder.
 #: ios/Verso/Grid/GridActions.swift:459
 msgid "Hidden in the Locked Folder"
-msgstr "Masqué dans le Dossier verrouillé"
+msgstr "Masquée dans le Dossier verrouillé"
 
 #. A notice at the foot of a grid once the chosen photos and videos are moved into Immich's Locked Folder.
 #: ios/Verso/Grid/GridActions.swift:461
