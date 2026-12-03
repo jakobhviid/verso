@@ -792,7 +792,7 @@ def command_apple(directory):
                 variable = {"NSStringFormatSpecTypeKey": "NSStringPluralRuleType", "NSStringFormatValueTypeKey": "d"}
                 variable.update(dict(zip(names, translations[key])))
                 dictionary[key] = {"NSStringLocalizedFormatKey": "%#@count@", "count": variable}
-        (app / f"{APPLE_TABLE}.stringsdict").write_bytes(plistlib.dumps(dictionary, fmt=plistlib.FMT_XML))
+        (app / f"{APPLE_TABLE}.stringsdict").write_bytes(stringsdict(dictionary))
         shortcuts = root / "Shortcuts" / f"{apple}.lproj"
         shortcuts.mkdir(parents=True, exist_ok=True)
         phrases = [(entry.text, translations[key][0]) for key, entry in found.items()
@@ -804,6 +804,15 @@ def command_apple(directory):
             (target / "InfoPlist.strings").write_text(strings_file(info_plist_pairs(platform, plist, translations)),
                                                       encoding="utf-8")
     return 0
+
+
+def stringsdict(dictionary):
+    """The plurals' table as an XML property list, which Xcode's build copies (it takes no binary one). A key in a
+    context holds U+0004, which plistlib refuses in XML, so it goes in as the character reference `&#4;`, which
+    Foundation's reader turns back into U+0004."""
+    standin = ""
+    keyed = {key.replace("\x04", standin): value for key, value in dictionary.items()}
+    return plistlib.dumps(keyed, fmt=plistlib.FMT_XML).replace(standin.encode(), b"&#4;")
 
 
 def info_plist_pairs(name, plist, translations):
