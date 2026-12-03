@@ -531,7 +531,7 @@ msgstr "Taken"
 #. The line under the heading Jobs on the Administration page of Preferences. Run and Pause are the buttons beside each queue.
 #: linux/verso/src/admin.rs:81
 msgid "Immich's background work. Run starts a queue on what is missing; Pause holds it."
-msgstr "Het achtergrondwerk van Immich. Start begint een wachtrij voor wat ontbreekt; Pauzeer houdt hem aan."
+msgstr "Het achtergrondwerk van Immich. Start begint een wachtrij voor wat ontbreekt; Pauzeer zet hem stil."
 
 #. A heading on the Administration page of Preferences, over the server's external libraries (folders on the server that Immich reads photos from), each with a Scan button.
 #. The section of the server's administration that lists Immich's External Libraries (Immich's name for folders on the server it reads photos from).
@@ -3575,7 +3575,7 @@ msgstr "Verplaats naar prullenbak (in “Recent verwijderd”: “Verwijder defi
 #. An action in the Keyboard Shortcuts dialog, beside its keys: the space bar opens the photo with the keyboard's ring around it, or, while photos are being selected, selects it too.
 #: linux/verso/src/main.rs:213
 msgid "Open the Ringed Photo, or Add It to the Selection While Selecting"
-msgstr "Open de omringde foto, of voeg hem toe aan de selectie tijdens het selecteren"
+msgstr "Open de omkaderde foto, of voeg hem toe aan de selectie tijdens het selecteren"
 
 #. The tooltip of the heart button in the bar at the foot of a photo grid while photos are selected, and the item in their right-click menu, which makes them favorites (or not, when ticked).
 #: linux/verso/src/main.rs:214
@@ -4636,7 +4636,7 @@ msgstr "Vierkante foto's"
 #: linux/verso/src/pages.rs:682
 msgctxt "library switch"
 msgid "All Photos"
-msgstr ""
+msgstr "Alles"
 
 #. The label at the start of the bar at the foot of a photo grid in selection mode, while nothing is selected yet.
 #. A page's title while choosing photos, before the first is chosen.
@@ -6449,7 +6449,7 @@ msgstr "Overgang met vervaging"
 #: linux/verso/src/slideshow.rs:286
 #: mac/Verso/Verso/Views/Viewer/ViewerControls.swift:188
 msgid "Limit Videos to Slide Interval"
-msgstr "Beperk video's tot de dia-interval"
+msgstr "Beperk video's tot het dia-interval"
 
 #. The line under the Limit Videos to Slide Interval switch in the slideshow's settings. Space is the keyboard key.
 #: linux/verso/src/slideshow.rs:289
@@ -7545,7 +7545,7 @@ msgstr "Nieuwe sectie…"
 #. The heading of the dialog that asks before the window's sidebar is put back as it first was.
 #: linux/verso/src/window.rs:1555
 msgid "Reset the Sidebar?"
-msgstr "Navigatiekolom herstellen?"
+msgstr "Zijbalk herstellen?"
 
 #. The text of the dialog that asks before the window's sidebar is put back as it first was. "Your own sections" are those the user made.
 #: linux/verso/src/window.rs:1558
@@ -8178,7 +8178,7 @@ msgstr "De sleutelbos bleef vergrendeld"
 #. A message when the desktop's keyring (its store of passwords) failed. {reason} is why, in English from the system.
 #: linux/verso-desktop/src/errors.rs:277
 msgid "The keyring failed: {reason}"
-msgstr "De sleutelbos is mislukt: {reason}"
+msgstr "De sleutelbos gaf een fout: {reason}"
 
 #. A message when the file Verso keeps its sign-in in is missing. {file} is its path, as /home/ana/.config/verso/credential.
 #: linux/verso-desktop/src/errors.rs:286
@@ -9497,7 +9497,7 @@ msgstr "Geannuleerd."
 #. An error when a file or folder on this Mac, iPhone, iPad or Apple TV could not be read or written, as when its disk is full. {reason} is the system's own explanation, in English, often with the file's path.
 #: mac/Shared/BridgeErrors.swift:31
 msgid "A file on this device could not be read or written: {reason}"
-msgstr ""
+msgstr "Een bestand op dit apparaat kon niet worden gelezen of geschreven: {reason}"
 
 #. An error when something unexpected went wrong talking to Immich or with a file. {detail} is a technical detail, in English, as the server, the system or Verso's core gave it.
 #: mac/Shared/BridgeErrors.swift:33
@@ -12592,22 +12592,22 @@ msgstr "Selecteer één foto om de details te zien."
 #. In the photo inspector: the row with the file's type, as image/jpeg.
 #: mac/Verso/Verso/Views/Inspector/AssetInspector.swift:123
 msgid "Type"
-msgstr ""
+msgstr "Type"
 
 #. In the photo inspector: the row with the photo's width and height in pixels.
 #: mac/Verso/Verso/Views/Inspector/AssetInspector.swift:125
 msgid "Dimensions"
-msgstr ""
+msgstr "Afmetingen"
 
 #. In the photo inspector: the row with how many megapixels (MP) the photo has.
 #: mac/Verso/Verso/Views/Inspector/AssetInspector.swift:126
 msgid "Resolution"
-msgstr ""
+msgstr "Resolutie"
 
 #. In the photo inspector: the row with how long the video lasts.
 #: mac/Verso/Verso/Views/Inspector/AssetInspector.swift:132
 msgid "Duration"
-msgstr ""
+msgstr "Duur"
 
 #. In the sign-in window, the choice of signing in with the account's email address and password.
 #: mac/Verso/Verso/Views/Login/LoginView.swift:13
@@ -13413,7 +13413,7 @@ msgstr "Immich"
 #. In Settings, Verso Drive, while the Mac has Verso Drive's location switched off. Enable is the button Finder shows; use the names your language's macOS gives Enable and the System Settings path.
 #: mac/Verso/Verso/Views/Settings/VersoDriveSettingsView.swift:32
 msgid "Switch it on with Enable at the top of its Finder window, or in System Settings ▸ General ▸ Login Items & Extensions ▸ File Providers."
-msgstr "Schakel het in met “Schakel in” bovenaan het Finder-venster, of in Systeeminstellingen ▸ Algemeen ▸ Inlogonderdelen en extensies ▸ Bestandsaanbieders."
+msgstr "Schakel hem in met “Schakel in” bovenaan het Finder-venster, of in Systeeminstellingen ▸ Algemeen ▸ Inlogonderdelen en extensies ▸ Bestandsaanbieders."
 
 #. A button or menu item that opens a Finder window at the item, here Verso Drive.
 #: mac/Verso/Verso/Views/Settings/VersoDriveSettingsView.swift:36
@@ -13730,7 +13730,7 @@ msgstr "Onderdelen gaan terug naar hun standaardsecties. Je foto's en albums wor
 #. The question before putting the sidebar back as it was at first.
 #: mac/Verso/Verso/Views/SidebarView.swift:65
 msgid "Reset the sidebar?"
-msgstr "Navigatiekolom herstellen?"
+msgstr "Zijbalk herstellen?"
 
 #. The button that puts the sidebar back as it was at first, in the question before.
 #: mac/Verso/Verso/Views/SidebarView.swift:66
@@ -13906,7 +13906,7 @@ msgstr "Kan het niet wijzigen in Immich: {error}"
 #. On the Verso Drive page of Welcome to Verso on the iPhone and the iPad, once it is on. {name} is the drive's name in the Files app. Use the names your language's iOS gives the Files app and Browse.
 #: mac/Verso/Verso/Views/Welcome/WelcomePages.swift:308
 msgid "In the Files app, open Browse, choose {name} and turn it on."
-msgstr "Open Bladeren in de app Bestanden, kies {name} en schakel het in."
+msgstr "Open Bladeren in de app Bestanden, kies {name} en schakel hem in."
 
 #. On the Verso Drive page of Welcome to Verso on the Mac, once it is on. Enable is the button Finder shows; use your language's macOS name for it.
 #: mac/Verso/Verso/Views/Welcome/WelcomePages.swift:310
@@ -15074,7 +15074,7 @@ msgstr "Je bibliotheek als mappen in de app Bestanden en in elke app die bestand
 #. On the Verso Drive page while the Files app has not turned the drive's location on. Browse and Turn On are the Files app's own words. {location} is the app's name, as Verso.
 #: ios/Verso/Account/AccountDrivePage.swift:37
 msgid "Turn it on in the Files app: under Browse, tap {location}, then Turn On."
-msgstr "Schakel het in in de app Bestanden: tik onder Bladeren op {location} en dan op “Schakel in”."
+msgstr "Schakel hem in in de app Bestanden: tik onder Bladeren op {location} en dan op “Schakel in”."
 
 #. A button on the Verso Drive page that opens the drive in the Files app.
 #: ios/Verso/Account/AccountDrivePage.swift:42
@@ -15841,7 +15841,7 @@ msgstr "Opnieuw proberen om {time}"
 #. What a photo waiting to be backed up waits for, in a photo's details on the Backup page: Verso has not read it from the library yet.
 #: ios/Verso/Backup/BackupCenter.swift:744
 msgid "Waiting its turn to be read"
-msgstr "Wacht tot hij aan de beurt is om te worden gelezen"
+msgstr "Wachten op de beurt om te worden gelezen"
 
 #. What a Live Photo waiting to be backed up waits for, in its details on the Backup page: its video part is uploaded before its still photo.
 #: ios/Verso/Backup/BackupCenter.swift:748
@@ -16059,22 +16059,22 @@ msgstr "De database van de back-up kon niet worden geopend: {error}"
 #. An error on the Backup page when Verso's own record of what is backed up fails. {error} is the database's error message and {statement} the start of its command, both as they are.
 #: ios/Verso/Backup/BackupDatabase.swift:22
 msgid "The backup's database failed ({error}) on: {statement}"
-msgstr "De database van de back-up mislukte ({error}) bij: {statement}"
+msgstr "De database van de back-up gaf een fout ({error}) bij: {statement}"
 
 #. Why a photo waits to be backed up, in its details on the Backup page: its original is only in iCloud and the device has no network.
 #: ios/Verso/Backup/BackupEngine.swift:533
 msgid "Only in iCloud, waiting for a connection to download it"
-msgstr "Alleen in iCloud, wacht op een verbinding om te downloaden"
+msgstr "Alleen in iCloud, wachten op een verbinding om te downloaden"
 
 #. Why a photo waits to be backed up, in its details on the Backup page: its original is only in iCloud and the system's Low Data Mode is on.
 #: ios/Verso/Backup/BackupEngine.swift:537
 msgid "Only in iCloud, waiting while Low Data Mode is on"
-msgstr "Alleen in iCloud, wacht zolang databesparingsmodus aanstaat"
+msgstr "Alleen in iCloud, wachten zolang databesparingsmodus aanstaat"
 
 #. Why a photo waits to be backed up, in its details on the Backup page: its original is only in iCloud and the settings keep downloads to Wi-Fi.
 #: ios/Verso/Backup/BackupEngine.swift:540
 msgid "Only in iCloud, waiting for Wi-Fi to download it"
-msgstr "Alleen in iCloud, wacht op wifi om te downloaden"
+msgstr "Alleen in iCloud, wachten op wifi om te downloaden"
 
 #. Why a photo waits to be backed up, in its details on the Backup page: its original is only in iCloud and is downloaded after other downloads.
 #: ios/Verso/Backup/BackupEngine.swift:644
@@ -16089,7 +16089,7 @@ msgstr "Alleen in iCloud, en groter dan de vrije ruimte op deze {device} toestaa
 #. Why a photo waits to be backed up, in its details on the Backup page: its original is only in iCloud and the room for downloads is taken by others.
 #: ios/Verso/Backup/BackupEngine.swift:685
 msgid "Only in iCloud, waiting for room while other downloads wait for their uploads"
-msgstr "Alleen in iCloud, wacht op ruimte terwijl andere downloads op hun upload wachten"
+msgstr "Alleen in iCloud, wachten op ruimte terwijl andere downloads op hun upload wachten"
 
 #. Why a photo needs a look, on the Backup page. Photos is Apple's Photos app. {error} is the system's error message, as it gives it.
 #: ios/Verso/Backup/BackupEngine.swift:702
@@ -16205,7 +16205,7 @@ msgstr "Foto's kon het niet lezen: {reason}"
 #. Why a photo waits to be backed up, on the Backup page: the device lacks room to read it. {size} is an amount of space, as 1.2 GB.
 #: ios/Verso/Backup/BackupLibrary.swift:487
 msgid "Waiting for room: it needs more than {size} of free space."
-msgstr "Wacht op ruimte: er is meer dan {size} vrije ruimte nodig."
+msgstr "Wachten op ruimte: er is meer dan {size} vrije ruimte nodig."
 
 #. Why a photo is read again to back it up, on the Backup page: it was edited while Verso read it.
 #: ios/Verso/Backup/BackupLibrary.swift:491
@@ -16802,7 +16802,7 @@ msgstr "Verwijderd in Immich"
 #. A row on the Left Out page, and the title of its page: the photos the person chose to keep out of backing up.
 #: ios/Verso/Backup/BackupPage.swift:697
 msgid "You Chose Not to Send"
-msgstr "Je koos ze niet te versturen"
+msgstr "Door jou niet verstuurd"
 
 #. The footer of the To Check page. {device} is iPhone or iPad. Don't Send is a button: use its translation.
 #: ios/Verso/Backup/BackupPage.swift:717
@@ -16812,7 +16812,7 @@ msgstr "Nog niet gecontroleerd bij Immich. Bij elk staat waarop het wacht, en Ve
 #. The footer of the To Upload page. {device} is iPhone or iPad. Start, Don't Send and You Chose Not to Send are a button, a button and a page: use their translations.
 #: ios/Verso/Backup/BackupPage.swift:721
 msgid "What goes once you say Start, or next while backing up runs. Don't Send keeps a photo on this {device} alone, as after one you deleted in Immich long ago and kept here; it waits under You Chose Not to Send, where you can still send it."
-msgstr "Wat er gaat zodra je op Start tikt, of als volgende terwijl de back-up loopt. “Verstuur niet” houdt een foto alleen op deze {device}, zoals een foto die je lang geleden in Immich verwijderde en hier bewaarde; hij wacht onder “Je koos ze niet te versturen”, waar je hem nog kunt versturen."
+msgstr "Wat er gaat zodra je op Start tikt, of als volgende terwijl de back-up loopt. “Verstuur niet” houdt een foto alleen op deze {device}, zoals een foto die je lang geleden in Immich verwijderde en hier bewaarde; hij wacht onder “Door jou niet verstuurd”, waar je hem nog kunt versturen."
 
 #. The footer of the In Immich in Another Form page.
 #: ios/Verso/Backup/BackupPage.swift:725
@@ -16822,7 +16822,7 @@ msgstr "Immich heeft een foto die op dezelfde seconde is gemaakt onder dezelfde 
 #. The footer of the Needs a Look page. Retry, Don't Send and You Chose Not to Send are two buttons and a page: use their translations.
 #: ios/Verso/Backup/BackupPage.swift:728
 msgid "Verso tried these by itself for a while and needs you: each says why. Retry tries again now; Don't Send leaves it on the phone alone, which you can change under You Chose Not to Send."
-msgstr "Verso heeft deze een tijd zelf geprobeerd en heeft je nodig: bij elk staat waarom. “Probeer opnieuw” probeert het nu opnieuw; “Verstuur niet” laat hem alleen op de telefoon, wat je kunt wijzigen onder “Je koos ze niet te versturen”."
+msgstr "Verso heeft deze een tijd zelf geprobeerd en heeft je nodig: bij elk staat waarom. “Probeer opnieuw” probeert het nu opnieuw; “Verstuur niet” laat hem alleen op de telefoon, wat je kunt wijzigen onder “Door jou niet verstuurd”."
 
 #. The footer of the Missing from Immich page.
 #: ios/Verso/Backup/BackupPage.swift:731
@@ -16842,7 +16842,7 @@ msgstr "Deze zijn verwijderd in Immich. Verso verstuurt ze nooit meer uit zichze
 #. The footer of the You Chose Not to Send page. Send is a button: use its translation.
 #: ios/Verso/Backup/BackupPage.swift:739
 msgid "You chose not to send these. Send one to upload it."
-msgstr "Je koos deze niet te versturen. Verstuur er een om hem te uploaden."
+msgstr "Je hebt ervoor gekozen deze niet te versturen. Verstuur er een om hem te uploaden."
 
 #. A menu item on a page of the Backup page's photos that uploads every photo on the page.
 #: ios/Verso/Backup/BackupPage.swift:819
@@ -17050,7 +17050,7 @@ msgstr "Bewaar {period} op deze {device}"
 #. The message of the question before Free Up Space's first period. {device} is iPhone or iPad; {kept} is a sentence on what Always Keep keeps, as Favorites and hidden photos stay. Recently Deleted is Photos' album of that name.
 #: ios/Verso/Backup/FreeUpSpacePage.swift:99
 msgid "Verso removes photos older than that from this {device} once each is safe in Immich, only after you review them and iOS asks. {kept} With iCloud Photos, deleting a photo here deletes it from iCloud and every device signed in to it; in an iCloud Shared Library, it is deleted for everyone in it. Deleted photos stay in Recently Deleted for 30 days."
-msgstr "Verso verwijdert foto's die ouder zijn van deze {device} zodra elke foto veilig in Immich staat, alleen nadat je ze hebt bekeken en iOS het vraagt. {kept} Met iCloud-foto's verwijdert het verwijderen van een foto hier hem ook uit iCloud en van elk apparaat dat erop is ingelogd; in een gedeelde iCloud-bibliotheek wordt hij voor iedereen erin verwijderd. Verwijderde foto's blijven 30 dagen in Recent verwijderd."
+msgstr "Verso verwijdert foto's die ouder zijn dan dat van deze {device} zodra elke foto veilig in Immich staat, alleen nadat je ze hebt bekeken en iOS het vraagt. {kept} Met iCloud-foto's wordt een foto die je hier verwijdert ook verwijderd uit iCloud en van elk apparaat dat erop is ingelogd; in een gedeelde iCloud-bibliotheek wordt hij voor iedereen erin verwijderd. Verwijderde foto's blijven 30 dagen in Recent verwijderd."
 
 #. A note on Free Up Space's page while photos are kept forever and the device runs short of storage. {device} is iPhone or iPad; {size} a size, as 12 GB.
 #: ios/Verso/Backup/FreeUpSpacePage.swift:104
@@ -17141,8 +17141,8 @@ msgstr "Verwijder van deze {device} en uit iCloud"
 #: ios/Verso/Backup/FreeUpSpacePage.swift:338
 msgid "{count} item of these is stored only in iCloud, a sign iCloud Photos is on: deleting it deletes it from iCloud and every device signed in to it, and for everyone in a Shared Library. It is safe in Immich."
 msgid_plural "{count} items of these are stored only in iCloud, a sign iCloud Photos is on: deleting them deletes them from iCloud and every device signed in to it, and for everyone in a Shared Library. Each is safe in Immich."
-msgstr[0] "{count} van deze onderdelen staat alleen in iCloud, een teken dat iCloud-foto's aanstaat: het verwijderen ervan verwijdert het uit iCloud en van elk apparaat dat erop is ingelogd, en voor iedereen in een gedeelde bibliotheek. Het staat veilig in Immich."
-msgstr[1] "{count} van deze onderdelen staan alleen in iCloud, een teken dat iCloud-foto's aanstaat: het verwijderen ervan verwijdert ze uit iCloud en van elk apparaat dat erop is ingelogd, en voor iedereen in een gedeelde bibliotheek. Elk staat veilig in Immich."
+msgstr[0] "{count} van deze onderdelen staat alleen in iCloud, een teken dat iCloud-foto's aanstaat: als je het verwijdert, verdwijnt het uit iCloud en van elk apparaat dat erop is ingelogd, en voor iedereen in een gedeelde bibliotheek. Het staat veilig in Immich."
+msgstr[1] "{count} van deze onderdelen staan alleen in iCloud, een teken dat iCloud-foto's aanstaat: als je ze verwijdert, verdwijnen ze uit iCloud en van elk apparaat dat erop is ingelogd, en voor iedereen in een gedeelde bibliotheek. Elk staat veilig in Immich."
 
 #. The title of the alert when deleting from the device in Free Up Space failed; the system's reason is below it.
 #: ios/Verso/Backup/FreeUpSpacePage.swift:346
@@ -18131,7 +18131,7 @@ msgstr "Alles"
 #. The title of the card at the Library's newest end that asks whether the newest photos go at the bottom or the top.
 #: ios/Verso/Library/NewestEndCard.swift:15
 msgid "Where Do Your Newest Photos Go?"
-msgstr "Waar komen je nieuwste foto's?"
+msgstr "Waar komen je nieuwste foto's te staan?"
 
 #. The line under Where Do Your Newest Photos Go? on the card at the Library's newest end.
 #: ios/Verso/Library/NewestEndCard.swift:17
@@ -19043,12 +19043,12 @@ msgstr "Verso leest de foto's en video's die je kiest om ze in je Immich-bibliot
 #. What the iPhone says when an Apple TV asks to be set up with it, from Set Up Apple TV in Verso's Settings: why Verso connects to the TV.
 #: ios/Config/Info.plist (verso-tv-setup-UsageDescription)
 msgid "Verso sets up the Apple TV you choose with a key of its own, which may only view your library."
-msgstr ""
+msgstr "Verso stelt de Apple TV die je kiest in met een eigen sleutel, die je bibliotheek alleen mag bekijken."
 
 #. What the Apple TV says in the system's list of iPhones nearby to set Verso up with (Set Up with iPhone): why Verso connects to an iPhone.
 #: ios/Config/TV-Info.plist (verso-tv-setup-UsageDescription)
 msgid "Verso signs in with the iPhone you choose."
-msgstr ""
+msgstr "Verso logt in met de iPhone die je kiest."
 
 #. What a person says to Siri, or types in Spotlight, to search Verso's library. Keep ${applicationName}, which is the app's name, Verso.
 #: mac/Verso/Verso/App/MacIntegrationIntents.swift:68
