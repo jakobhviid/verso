@@ -63,6 +63,8 @@ cp -a %{payload}/usr %{buildroot}/
 # The app's own icons: the app icon's 27 other looks among them.
 %{_datadir}/verso/
 %{_datadir}/locale/*/LC_MESSAGES/verso.mo
+# The languages the Language row offers, beside the catalogs (po/i18n.py mo).
+%{_datadir}/locale/verso-languages
 %{nautilus_extensiondir}/libverso-nautilus.so
 %license %{_licensedir}/%{name}/LICENSE
 %license %{_licensedir}/%{name}/THIRD-PARTY-LICENSES.md
