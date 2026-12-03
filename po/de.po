@@ -597,7 +597,7 @@ msgstr "Scannen"
 #. A brief message after Scan was pressed for an external library: the server has started looking through it.
 #: linux/verso/src/admin.rs:150
 msgid "Scanning the library"
-msgstr "Mediathek wird gescannt"
+msgstr "Bibliothek wird gescannt"
 
 #. After a user's email address on the Administration page of Preferences: the user is one of the server's administrators.
 #: linux/verso/src/admin.rs:161
@@ -1635,7 +1635,7 @@ msgstr "Der gesperrte Ordner öffnet sich nur nach einer Anmeldung mit Passwort 
 #. The text on the Locked Folder's page before the account has a PIN code for it.
 #: linux/verso/src/collections.rs:350
 msgid "Its photos and videos stay out of the library, albums and searches. Set a PIN code to use it."
-msgstr "Seine Fotos und Videos bleiben aus Mediathek, Alben und Suchen heraus. Lege einen PIN-Code fest, um ihn zu nutzen."
+msgstr "Seine Fotos und Videos erscheinen nicht in Mediathek, Alben und Suchen. Lege einen PIN-Code fest, um ihn zu nutzen."
 
 #. The button on the Locked Folder's page that chooses its PIN code, the first time. The underscore marks the letter that, with Alt, presses it.
 #: linux/verso/src/collections.rs:353
@@ -1645,7 +1645,7 @@ msgstr "_Einrichten…"
 #. The text on the Locked Folder's page while it is locked, above the Unlock button.
 #: linux/verso/src/collections.rs:364
 msgid "Its photos and videos stay out of the library, albums and searches. Unlock it with your PIN code."
-msgstr "Seine Fotos und Videos bleiben aus Mediathek, Alben und Suchen heraus. Entsperre ihn mit deinem PIN-Code."
+msgstr "Seine Fotos und Videos erscheinen nicht in Mediathek, Alben und Suchen. Entsperre ihn mit deinem PIN-Code."
 
 #. A toast when the PIN code typed did not open the Locked Folder.
 #: linux/verso/src/collections.rs:411
@@ -2089,14 +2089,14 @@ msgstr "In der Zeitzone, in der das Foto aufgenommen wurde."
 #: linux/verso/src/edit.rs:139
 msgid "Each of the {count} photo moves by the same amount, on the clock where it was taken."
 msgid_plural "Each of the {count} photos moves by the same amount, on the clock where it was taken."
-msgstr[0] "Das {count} Foto wird um denselben Betrag verschoben, in der Zeitzone, in der es aufgenommen wurde."
+msgstr[0] "{count} Foto wird um denselben Betrag verschoben, in der Zeitzone, in der es aufgenommen wurde."
 msgstr[1] "Jedes der {count} Fotos wird um denselben Betrag verschoben, in der Zeitzone, in der es aufgenommen wurde."
 
 #. The line under the toggles of the Adjust Date and Time dialog, setting several photos to one date: each gets it in the time zone where it was taken. {count} is how many.
 #: linux/verso/src/edit.rs:143
 msgid "Each of the {count} photo gets this date and time, on the clock where it was taken."
 msgid_plural "Each of the {count} photos gets this date and time, on the clock where it was taken."
-msgstr[0] "Das {count} Foto erhält dieses Datum und diese Uhrzeit, in der Zeitzone, in der es aufgenommen wurde."
+msgstr[0] "{count} Foto erhält dieses Datum und diese Uhrzeit, in der Zeitzone, in der es aufgenommen wurde."
 msgstr[1] "Jedes der {count} Fotos erhält dieses Datum und diese Uhrzeit, in der Zeitzone, in der es aufgenommen wurde."
 
 #. A message shown when a photo's date could not be changed because the new date would be past the end of the calendar Verso can count (years far in the past or future).
@@ -2209,7 +2209,7 @@ msgstr[1] "{count} Orte"
 #: linux/verso/src/notifications.rs:379
 msgid "{count} more"
 msgid_plural "{count} more"
-msgstr[0] "{count} weiterer"
+msgstr[0] "{count} weitere"
 msgstr[1] "{count} weitere"
 
 #. The title of the page that lists the library's largest photos and videos, biggest first; also its entry in the sidebar.
@@ -3563,7 +3563,7 @@ msgstr "Zurück"
 #. An action in the Keyboard Shortcuts dialog, beside its keys: the space bar goes back from a photo to the grid, or plays and pauses a video, while one fills the window.
 #: linux/verso/src/main.rs:228
 msgid "Back From a Photo, or Play and Pause a Video, in the Viewer"
-msgstr "Zurück vom Foto oder Video abspielen und pausieren, in der Ansicht"
+msgstr "Zurück vom Foto, oder ein Video abspielen und pausieren, in der Ansicht"
 
 #. The name of the General tab of Verso's Settings window.
 #. General: the title of a page of Preferences with the general settings, its entry in the window's sidebar, and the heading of the general keyboard shortcuts.
@@ -3604,7 +3604,7 @@ msgstr "Platzhalter"
 #: linux/verso/src/main.rs:281
 #: ios/Verso/Account/AccountAboutPage.swift:50
 msgid "AI Disclosure"
-msgstr "Offenlegung zur KI"
+msgstr "KI-Offenlegung"
 
 #. The text of the About window's AI Disclosure section.
 #. In Verso's About window: the note that AI coding agents helped write Verso.
@@ -4552,7 +4552,7 @@ msgstr "Sie verschwinden aus Mediathek, Alben und Suchen und erscheinen nur im g
 #: linux/verso/src/viewer.rs:1379
 #: linux/verso/src/window.rs:2551
 msgid "Move"
-msgstr "Bewegen"
+msgstr "Verschieben"
 
 #. The heading of the dialog that asks before one photo is moved to the trash (from a grid, or from the viewer).
 #: linux/verso/src/pages.rs:1148
@@ -4907,7 +4907,7 @@ msgstr "Verso nimmt teil als"
 #. The line under the heading Verso Takes Part As in Preferences, Other Apps.
 #: linux/verso/src/preferences.rs:100
 msgid "Each is announced to other apps while its switch is on, so they offer to show what you choose in it."
-msgstr "Jedes wird anderen Apps angekündigt, solange sein Schalter an ist, damit sie anbieten, das Gewählte darin zu zeigen."
+msgstr "Jeder Name wird anderen Apps angekündigt, solange sein Schalter an ist, damit sie anbieten, das Gewählte darin zu zeigen."
 
 #. Above the switch Immich Crosslink in Preferences, Other Apps, in Verso's Flatpak. Verso Gallery is Verso's name among the other apps (keep it in English); Show in is a menu, and Show in Another App… an item of it.
 #: linux/verso/src/preferences.rs:124
@@ -5115,7 +5115,7 @@ msgstr "Verso mit Homebrew installieren"
 #. At the top of the Verso Drive page of Preferences. Originals are the photos' full files.
 #: linux/verso/src/preferences.rs:537
 msgid "Verso Drive shows your library as folders in Files and in every file dialog, so any program can open a photo. Originals download only when something opens them."
-msgstr "Verso Drive zeigt deine Mediathek als Ordner in Dateien und in jedem Dateidialog, damit jedes Programm ein Foto öffnen kann. Originale werden erst geladen, wenn etwas sie öffnet."
+msgstr "Verso Drive zeigt deine Mediathek als Ordner in Dateien und in jedem Dateidialog, damit jedes Programm ein Foto öffnen kann. Originale werden erst heruntergeladen, wenn etwas sie öffnet."
 
 #. The line under the switch Verso Drive in Preferences: show the photo library in Files, GNOME's file manager.
 #: linux/verso/src/preferences.rs:544
@@ -5301,7 +5301,7 @@ msgstr "Andere Geräte abmelden?"
 #. The text under the question Sign Out the Other Devices?
 #: linux/verso/src/preferences.rs:923
 msgid "Every other app and browser signed in to this account signs out. This one stays signed in."
-msgstr "Alle anderen Apps und Browser, die in diesem Konto angemeldet sind, werden abgemeldet. Diese bleibt angemeldet."
+msgstr "Alle anderen Apps und Browser, die in diesem Konto angemeldet sind, werden abgemeldet. Diese App bleibt angemeldet."
 
 #. The button of the question Sign Out the Other Devices? that signs them out.
 #: linux/verso/src/preferences.rs:925
@@ -5876,12 +5876,12 @@ msgstr "Alle auf diesem Server sehen es bereits."
 #. The text under the Links heading of an album's Share dialog when the album has no link.
 #: linux/verso/src/sharing.rs:320
 msgid "Not shared by link. A link lets anyone with it see the album, and only with its password where it has one."
-msgstr "Nicht per Link geteilt. Mit einem Link kann jeder, der ihn hat, das Album sehen, und mit Passwort nur, wenn er eines hat."
+msgstr "Nicht per Link geteilt. Mit einem Link können alle, die ihn haben, das Album sehen, und nur mit seinem Passwort, falls er eines hat."
 
 #. The text under the Links heading of an album's Share dialog, over its links.
 #: linux/verso/src/sharing.rs:323
 msgid "Anyone with a link sees the album, and only with its password where it has one."
-msgstr "Alle mit einem Link sehen das Album, und mit Passwort nur, wenn er eines hat."
+msgstr "Alle mit einem Link sehen das Album, und nur mit seinem Passwort, falls er eines hat."
 
 #. A button beside the Links heading of an album's Share dialog that opens the public link editor for a new link to the album.
 #. The button in an album's Share sheet that opens a sheet to make a new shared link to the album.
@@ -7138,7 +7138,7 @@ msgstr "Fahre in deinem Browser fort"
 #: linux/verso/src/window.rs:892
 #: linux/verso-desktop/src/errors.rs:204
 msgid "This sign-in belongs to an earlier attempt. Finish the latest one, or sign in again."
-msgstr "Diese Anmeldung gehört zu einem früheren Versuch. Schließ den letzten ab oder melde dich neu an."
+msgstr "Diese Anmeldung gehört zu einem früheren Versuch. Schließ den neuesten ab oder melde dich neu an."
 
 #. A toast when Sign In on the sign-in page is pressed with the email or password left empty.
 #: linux/verso/src/window.rs:906
@@ -7158,7 +7158,7 @@ msgstr "Abmelden?"
 #. The text of the dialog that asks before signing out. Verso's drive is Verso Drive, its folder in Files.
 #: linux/verso/src/window.rs:1055
 msgid "Verso and its drive sign out together, and what Verso keeps on this computer (thumbnails, and the photos and videos it downloaded) is removed. Files you downloaded to a folder of your own stay. Your library on the server stays as it is."
-msgstr "Verso und sein Laufwerk melden sich gemeinsam ab, und was Verso auf diesem Computer speichert (Miniaturen sowie die geladenen Fotos und Videos), wird entfernt. Dateien, die du in einen eigenen Ordner heruntergeladen hast, bleiben. Deine Mediathek auf dem Server bleibt, wie sie ist."
+msgstr "Verso und sein Laufwerk melden sich gemeinsam ab, und was Verso auf diesem Computer speichert (Miniaturen sowie die heruntergeladenen Fotos und Videos), wird entfernt. Dateien, die du in einen eigenen Ordner heruntergeladen hast, bleiben. Deine Mediathek auf dem Server bleibt, wie sie ist."
 
 #. The button of the dialog that asks before signing out, which signs out. A verb.
 #. In Settings, Account, in the sheet of the devices the account is signed in on: a button that signs one device out.
@@ -8560,7 +8560,7 @@ msgstr "{done} von {total} fertig"
 #: linux/verso-desktop/src/uploads.rs:354
 #: ios/Verso/Import/ImportProgress.swift:41
 msgid "Importing {done} of {total}"
-msgstr "{done} von {total} wird importiert"
+msgstr "Import: {done} von {total}"
 
 #. The heading at the foot of the sidebar, and of a notification, once an import into Immich ended with no file imported; under it why, or what happened to the files.
 #: linux/verso-desktop/src/uploads.rs:369
@@ -8879,7 +8879,7 @@ msgstr "Immich nimmt nur Fotos und Videos an."
 #. The body of a desktop notification when a program could not open a file on Verso Drive because the Immich server cannot be reached; files opened before are kept on this computer.
 #: linux/verso-linux/src/notify.rs:72
 msgid "The Immich server is not reachable, so it cannot be downloaded now. What you opened before still opens."
-msgstr "Der Immich-Server ist nicht erreichbar, daher kann die Datei jetzt nicht geladen werden. Was du schon geöffnet hast, lässt sich weiter öffnen."
+msgstr "Der Immich-Server ist nicht erreichbar, daher kann die Datei jetzt nicht heruntergeladen werden. Was du schon geöffnet hast, lässt sich weiter öffnen."
 
 #. The heading of a desktop notification when a program could not open a file on the drive while the Immich server cannot be reached. {drive} is the drive's name, Verso Drive; {name} the file's, as IMG_1234.jpg.
 #: linux/verso-linux/src/notify.rs:80
@@ -8961,7 +8961,7 @@ msgstr "Nach Updates suchen"
 #. An item in the top bar icon's menu when a newer version is out: opens its download page. {app} is the app's name, Verso; {version} the new version, as 0.78.0.
 #: linux/verso-linux/src/tray.rs:206
 msgid "Get {app} {version}…"
-msgstr "{app} {version} laden…"
+msgstr "{app} {version} herunterladen…"
 
 #. An item in the top bar icon's menu while signed out: opens the app's window to sign in.
 #: linux/verso-linux/src/tray.rs:213
@@ -8996,7 +8996,7 @@ msgstr "{app} {version} ist verfügbar"
 #. The body under "{app} {version} is available": where to download it. The web address stays as it is.
 #: linux/verso-linux/src/updates.rs:138
 msgid "Get it from jakob.hviid.phd/verso."
-msgstr "Lade es von jakob.hviid.phd/verso."
+msgstr "Lade es von jakob.hviid.phd/verso herunter."
 
 #. The body of a desktop notification when Verso Drive could not start because the desktop's keyring, which holds the sign-in, stayed locked. {app} is the app's name, Verso; {command} a command to type in a terminal, as "verso-service mount".
 #: linux/verso-service/src/online.rs:547
@@ -9349,7 +9349,7 @@ msgstr "Person"
 #. The line under the person widget's settings, when the widget is edited.
 #: mac/Verso/Shared/WidgetIntents.swift:37
 msgid "Choose the person or pet to show."
-msgstr "Wähle die Person oder das Haustier, die gezeigt werden."
+msgstr "Wähle die Person oder das Haustier für das Widget."
 
 #. The line under the place widget's settings, when the widget is edited.
 #: mac/Verso/Shared/WidgetIntents.swift:45
@@ -9517,7 +9517,7 @@ msgstr "Um dich ohne Verschlüsselung mit einem Server im Internet zu verbinden,
 #. Shown at sign-in after an error, when a web server answered at the address typed but it is not an Immich server.
 #: mac/Verso/Verso/API/ImmichClient.swift:470
 msgid "The server answered, but it isn't Immich."
-msgstr "Der Server hat geantwortet, aber er ist kein Immich."
+msgstr "Der Server hat geantwortet, aber es ist kein Immich-Server."
 
 #. In the server's administration, Jobs: the name of one of Immich's background jobs.
 #: mac/Verso/Verso/API/Models+Admin.swift:72
@@ -9926,7 +9926,7 @@ msgstr "Fotos suchen"
 #. The description of Verso's Search Photos action in the Shortcuts app.
 #: mac/Verso/Verso/App/MacIntegrationIntents.swift:15
 msgid "Search your signed-in Immich library in a new window."
-msgstr "Deine angemeldete Immich-Mediathek in einem neuen Fenster durchsuchen."
+msgstr "Die Immich-Mediathek, bei der du angemeldet bist, in einem neuen Fenster durchsuchen."
 
 #. The name of Verso's Shortcuts action that opens an album by its name, in the Shortcuts app and Spotlight.
 #: mac/Verso/Verso/App/MacIntegrationIntents.swift:27
@@ -10129,7 +10129,7 @@ msgstr "{mount}, dessen API-Schicht auf {library} aufbaut"
 #. In Verso's About window: the heading of the note that AI coding agents helped write Verso.
 #: mac/Verso/Verso/App/VersoAbout.swift:61
 msgid "AI disclosure"
-msgstr "Offenlegung zur KI"
+msgstr "KI-Offenlegung"
 
 #. A banner over the library when the Immich server requires a new password.
 #: mac/Verso/Verso/App/VersoApp.swift:157
@@ -12306,7 +12306,7 @@ msgstr "Favorit"
 #: ios/Verso/Viewer/PhotoViewer.swift:359
 #: ios/Verso/Viewer/ViewerKeys.swift:70
 msgid "Unfavorite"
-msgstr "Kein Favorit"
+msgstr "Aus Favoriten entfernen"
 
 #. The tooltip of the Assign Location button in a photo grid's toolbar.
 #: mac/Verso/Verso/Views/Grid/AssetGridView.swift:743
@@ -12887,8 +12887,8 @@ msgstr "Favorit"
 #: mac/Verso/Verso/Views/People/PersonDetailView.swift:100
 msgid "{birthday} · Age {count}"
 msgid_plural "{birthday} · Age {count}"
-msgstr[0] "{birthday} · {count} Jahr"
-msgstr[1] "{birthday} · {count} Jahre"
+msgstr[0] "{birthday} · {count} Jahr alt"
+msgstr[1] "{birthday} · {count} Jahre alt"
 
 #. A status in a person's header, beside an empty heart: the person is not a favorite. A click changes it.
 #. A status on a person's page saying they are not a favorite; a tap makes them one.
@@ -13090,7 +13090,7 @@ msgstr "Ergebnisse sortieren"
 #. On the Search page: the tooltip of the menu of the results' order.
 #: mac/Verso/Verso/Views/Search/SearchView.swift:107
 msgid "Default order uses relevance for smart search and newest first for other searches. Date sorting uses up to the 500 most relevant smart search results."
-msgstr "Die Standardreihenfolge ist bei der intelligenten Suche die Relevanz und sonst neueste zuerst. Die Sortierung nach Datum nutzt bis zu 500 relevanteste Treffer der intelligenten Suche."
+msgstr "Die Standardreihenfolge ist bei der intelligenten Suche die Relevanz und sonst neueste zuerst. Die Sortierung nach Datum nutzt bis zu 500 der relevantesten Treffer der intelligenten Suche."
 
 #. On the Search page: the accessibility label of the button on a filter's chip that removes it. {filter} is the chip's text, as Favorites.
 #. VoiceOver's label for a chip above a search's results that takes off one of the search's filters. {filter} is the filter, as Favorites or Paris.
@@ -13104,7 +13104,7 @@ msgstr "Filter „{filter}“ entfernen"
 #: mac/Verso/Verso/Views/Search/SearchView.swift:162
 #: ios/Verso/Search/SearchTabView.swift:123
 msgid "Showing up to the 500 most relevant smart search results, sorted by date."
-msgstr "Bis zu 500 relevanteste Treffer der intelligenten Suche, nach Datum sortiert."
+msgstr "Bis zu 500 der relevantesten Treffer der intelligenten Suche, nach Datum sortiert."
 
 #. The line under Let AI Agents Use Verso in Settings, AI. Claude Code is the name of a program.
 #: mac/Verso/Verso/Views/Settings/AISettingsView.swift:18
@@ -13214,7 +13214,7 @@ msgstr "Fotos in High Dynamic Range zeigen"
 #. The line under Show Photos in High Dynamic Range in Settings, General.
 #: mac/Verso/Verso/Views/Settings/SettingsView.swift:23
 msgid "Full brightness on an HDR display. The viewer downloads the original of each photo you open."
-msgstr "Volle Helligkeit auf einem HDR-Display. Die Ansicht lädt das Original jedes geöffneten Fotos."
+msgstr "Volle Helligkeit auf einem HDR-Display. Die Ansicht lädt das Original jedes geöffneten Fotos herunter."
 
 #. A switch in Settings, General: whether the Space bar opens the selected photo in Verso's viewer.
 #: mac/Verso/Verso/Views/Settings/SettingsView.swift:26
@@ -13282,7 +13282,7 @@ msgstr "Beim Beenden von Verso trennen"
 #. The line under the Verso Drive switch in Settings, Verso Drive.
 #: mac/Verso/Verso/Views/Settings/VersoDriveSettingsView.swift:22
 msgid "Your library as a location in Finder's sidebar, and in every app's Open and Save dialogs. Photos download only when you open them."
-msgstr "Deine Mediathek als Ort in der Seitenleiste des Finder und in den Dialogen „Öffnen“ und „Sichern“ jeder App. Fotos werden erst geladen, wenn du sie öffnest."
+msgstr "Deine Mediathek als Ort in der Seitenleiste des Finder und in den Dialogen „Öffnen“ und „Sichern“ jeder App. Fotos werden erst heruntergeladen, wenn du sie öffnest."
 
 #. In Settings, Verso Drive, while Verso is signed out.
 #: mac/Verso/Verso/Views/Settings/VersoDriveSettingsView.swift:26
@@ -13667,7 +13667,7 @@ msgstr "Fotos und Videos importieren"
 #. The status of an import in the sidebar while it uploads. {done} is how many files are done, {count} how many there are.
 #: mac/Verso/Verso/Views/Upload/UploadViews.swift:63
 msgid "Importing {done} of {count}"
-msgstr "{done} von {count} wird importiert"
+msgstr "Import: {done} von {count}"
 
 #. The title of the Import panel, which uploads files chosen on the Mac to Immich.
 #: mac/Verso/Verso/Views/Upload/UploadViews.swift:79
@@ -13899,7 +13899,7 @@ msgstr "Im Widget zeigen"
 #. An error at sign-in when the Immich server accepted the password but gave no session to sign in with.
 #: mac/Verso/VersoCore/CoreConnection.swift:572
 msgid "The server signed in without a session."
-msgstr "Der Server hat ohne Sitzung angemeldet."
+msgstr "Der Server hat dich ohne Sitzung angemeldet."
 
 #. The description of the Library widget in the widget gallery.
 #: mac/Verso/Widget/LibraryWidget.swift:11
@@ -14241,7 +14241,7 @@ msgstr "Dieses Apple TV kann nicht nach iPhones suchen."
 #: ios/TV/TVLockedFolder.swift:133
 #: ios/TV/TVPhotoActions.swift:310
 msgid "Waiting for your iPhone"
-msgstr "Warte auf dein iPhone"
+msgstr "Warten auf dein iPhone"
 
 #. Shown on the Apple TV's Locked Folder page when the iPhone refused to open it.
 #: ios/TV/TVLockedFolder.swift:158
@@ -14507,7 +14507,7 @@ msgstr "die Wiedergabeversion des Servers"
 #. A piece of the Apple TV's notice where a video's sound plays with no picture: which file played. It fills {source} in that notice. {format} is the playback copy's format, as hvc1, 1920×1080, 30 fps, SDR.
 #: ios/TV/TVViewer.swift:326
 msgid "the original, as this Apple TV cannot decode the server's {format}"
-msgstr "das Original, da dieses Apple TV das {format} des Servers nicht decodieren kann"
+msgstr "das Original, da dieses Apple TV das Format {format} des Servers nicht decodieren kann"
 
 #. A piece of the Apple TV's notice where a video's sound plays with no picture: how the video played: unchanged. It fills {how} in that notice.
 #: ios/TV/TVViewer.swift:337
@@ -14761,7 +14761,7 @@ msgstr "Öffne auf dem Apple TV Verso und wähle „Mit iPhone einrichten“, da
 #. On the Set Up Apple TV page while no Apple TV has asked yet.
 #: ios/Verso/Account/AccountAppleTVPage.swift:38
 msgid "Waiting for the Apple TV…"
-msgstr "Warte auf das Apple TV…"
+msgstr "Warten auf das Apple TV…"
 
 #. On the Set Up Apple TV page once an Apple TV is signed in.
 #: ios/Verso/Account/AccountAppleTVPage.swift:42
@@ -14940,7 +14940,7 @@ msgstr "„{name}“ darf keine Fotos ändern: Face ID oder der Code ist nötig.
 #. On the Set Up Apple TV page when the Immich server does not make the Apple TV's second key. {name} is the Apple TV's name, as Living Room. {error} is the system's reason, in its own words.
 #: ios/Verso/Account/AccountAppleTVPage.swift:448
 msgid "“{name}” could not be allowed to change photos: {error}"
-msgstr "„{name}“ konnte das Ändern von Fotos nicht erlaubt werden: {error}"
+msgstr "Das Ändern von Fotos konnte für „{name}“ nicht erlaubt werden: {error}"
 
 #. On the Set Up Apple TV page when Read Only failed. {name} is the Apple TV's name, as Living Room. {error} is the system's reason, in its own words.
 #: ios/Verso/Account/AccountAppleTVPage.swift:463
@@ -14979,7 +14979,7 @@ msgstr[1] "{name}, {count} Mitteilungen"
 #. The footer under Verso Drive's switch: what the drive is. Upload is the name of the drive's folder for uploads, which stays in English.
 #: ios/Verso/Account/AccountDrivePage.swift:28
 msgid "Your library as folders in the Files app and in every app that opens files. Photos download only when you open them, and what you copy into Upload is added to your library."
-msgstr "Deine Mediathek als Ordner in der App „Dateien“ und in jeder App, die Dateien öffnet. Fotos werden erst geladen, wenn du sie öffnest, und was du in „Upload“ kopierst, kommt in deine Mediathek."
+msgstr "Deine Mediathek als Ordner in der App „Dateien“ und in jeder App, die Dateien öffnet. Fotos werden erst heruntergeladen, wenn du sie öffnest, und was du in „Upload“ kopierst, kommt in deine Mediathek."
 
 #. On the Verso Drive page while the Files app has not turned the drive's location on. Browse and Turn On are the Files app's own words. {location} is the app's name, as Verso.
 #: ios/Verso/Account/AccountDrivePage.swift:37
@@ -15433,7 +15433,7 @@ msgstr "Betrachter sehen das Album in Immich und Verso. Bearbeiter können auch 
 #. In the sheet sharing an album, where its links are listed, when its owner has made none.
 #: ios/Verso/Albums/AlbumSharingSheet.swift:246
 msgid "No links yet. A link lets anyone who has it see the album."
-msgstr "Noch keine Links. Mit einem Link kann jeder, der ihn hat, das Album sehen."
+msgstr "Noch keine Links. Mit einem Link können alle, die ihn haben, das Album sehen."
 
 #. VoiceOver's hint for a shared link's card or row: it opens its settings.
 #: ios/Verso/Albums/AlbumSharingSheet.swift:274
@@ -15597,7 +15597,7 @@ msgstr "Passwort behalten"
 #. The footer under a shared link's password, in its settings.
 #: ios/Verso/Albums/SharedLinkForm.swift:120
 msgid "Without a password, anyone with the link can open it."
-msgstr "Ohne Passwort kann jeder mit dem Link ihn öffnen."
+msgstr "Ohne Passwort können alle, die den Link haben, ihn öffnen."
 
 #. The date and time a shared link stops working, chosen in its settings.
 #: ios/Verso/Albums/SharedLinkForm.swift:127
@@ -15974,7 +15974,7 @@ msgstr "Die Datenbank des Backups ist fehlgeschlagen ({error}) bei: {statement}"
 #. Why a photo waits to be backed up, in its details on the Backup page: its original is only in iCloud and the device has no network.
 #: ios/Verso/Backup/BackupEngine.swift:533
 msgid "Only in iCloud, waiting for a connection to download it"
-msgstr "Nur in iCloud, wartet auf eine Verbindung zum Laden"
+msgstr "Nur in iCloud, wartet auf eine Verbindung zum Herunterladen"
 
 #. Why a photo waits to be backed up, in its details on the Backup page: its original is only in iCloud and the system's Low Data Mode is on.
 #: ios/Verso/Backup/BackupEngine.swift:537
@@ -15984,12 +15984,12 @@ msgstr "Nur in iCloud, wartet, solange der Modus für geringe Datennutzung an is
 #. Why a photo waits to be backed up, in its details on the Backup page: its original is only in iCloud and the settings keep downloads to Wi-Fi.
 #: ios/Verso/Backup/BackupEngine.swift:540
 msgid "Only in iCloud, waiting for Wi-Fi to download it"
-msgstr "Nur in iCloud, wartet auf WLAN zum Laden"
+msgstr "Nur in iCloud, wartet auf WLAN zum Herunterladen"
 
 #. Why a photo waits to be backed up, in its details on the Backup page: its original is only in iCloud and is downloaded after other downloads.
 #: ios/Verso/Backup/BackupEngine.swift:644
 msgid "Only in iCloud, downloaded after the ones before it"
-msgstr "Nur in iCloud, wird nach den vorherigen geladen"
+msgstr "Nur in iCloud, wird nach den vorherigen heruntergeladen"
 
 #. Why a photo waits to be backed up, in its details on the Backup page: its original is only in iCloud and too large to download now. {device} is iPhone or iPad.
 #: ios/Verso/Backup/BackupEngine.swift:679
@@ -16159,7 +16159,7 @@ msgstr "Mediathek wird gelesen…"
 #: ios/Verso/Backup/BackupPage.swift:592
 #: ios/Verso/Backup/BackupStatus.swift:41
 msgid "Waiting for Immich"
-msgstr "Warte auf Immich"
+msgstr "Warten auf Immich"
 
 #. Backing up's short line under the Library's title while it asks the server which photos it already has.
 #: ios/Verso/Backup/BackupLibraryLine.swift:51
@@ -16175,7 +16175,7 @@ msgstr "Bereit zum Sichern"
 #. Backing up's short line under the Library's title while it waits before trying failed uploads again.
 #: ios/Verso/Backup/BackupLibraryLine.swift:55
 msgid "Waiting to Try Again"
-msgstr "Warte auf neuen Versuch"
+msgstr "Warten auf neuen Versuch"
 
 #. Backing up's short line under the Library's title when the server no longer takes the sign-in.
 #: ios/Verso/Backup/BackupLibraryLine.swift:61
@@ -16205,7 +16205,7 @@ msgstr "Braucht freien Speicher"
 #. Backing up's short line under the Library's title while the device is offline.
 #: ios/Verso/Backup/BackupLibraryLine.swift:73
 msgid "Waiting for a Connection"
-msgstr "Warte auf Verbindung"
+msgstr "Warten auf Verbindung"
 
 #. Backing up's short line under the Library's title while the system's Low Data Mode is on. Low Data Mode is the name of the system's setting.
 #. What backing up waits for while the system's Low Data Mode is on, on the Backup page, the Library and the Live Activity. Use the system's name for Low Data Mode.
@@ -16221,7 +16221,7 @@ msgstr "Pausiert wegen geringer Datennutzung"
 #: ios/Verso/Backup/BackupOnItsWay.swift:63
 #: ios/Verso/Backup/BackupStatus.swift:25
 msgid "Waiting for Wi-Fi"
-msgstr "Warte auf WLAN"
+msgstr "Warten auf WLAN"
 
 #. VoiceOver's hint for the backup words after the Library's count when photos can be freed: it opens Free Up Space's review.
 #: ios/Verso/Backup/BackupLibraryLine.swift:136
@@ -16241,7 +16241,7 @@ msgstr " · Gesichert"
 #. The Live Activity's title on the Lock Screen while photos are backed up to the Immich server.
 #: ios/Verso/Backup/BackupLiveActivity.swift:67
 msgid "Backing up to Immich"
-msgstr "Sicherung in Immich"
+msgstr "Wird in Immich gesichert"
 
 #. The Live Activity's title on the Lock Screen while Verso checks which of the device's photos Immich has.
 #. The Backup page's headline while Verso checks which of the device's photos Immich has.
@@ -16371,7 +16371,7 @@ msgstr "Backup zurücksetzen"
 #. The footer under Reset Backup, in a development build only. {device} is iPhone or iPad. Keep Verso Dev's name.
 #: ios/Verso/Backup/BackupPage.swift:80
 msgid "Verso Dev only: forgets everything backing up knows on this {device} and switches it off, to walk the first run again from the Library's card. Nothing in Immich changes."
-msgstr "Nur Verso Dev: Vergisst alles, was das Backup auf diesem {device} weiß, und deaktiviert es, um den ersten Durchlauf über die Karte der Mediathek erneut zu durchlaufen. In Immich ändert sich nichts."
+msgstr "Nur Verso Dev: Vergisst alles, was das Backup auf diesem {device} weiß, und deaktiviert es, um den ersten Start über die Karte der Mediathek erneut zu durchlaufen. In Immich ändert sich nichts."
 
 #. The Backup page's title: backing up this iPhone's or iPad's photos to Immich.
 #: ios/Verso/Backup/BackupPage.swift:87
@@ -16608,7 +16608,7 @@ msgstr "Nicht für Immichs Demo"
 #. The line under the Backup page's headline when signed in to Immich's public demo server.
 #: ios/Verso/Backup/BackupPage.swift:543
 msgid "This is Immich's public demo server, where anyone can see what is sent, so Verso does not back up to it. Sign in to your own server to back up."
-msgstr "Dies ist Immichs öffentlicher Demoserver, auf dem jeder sehen kann, was gesendet wird, daher sichert Verso nicht dorthin. Melde dich bei deinem eigenen Server an, um zu sichern."
+msgstr "Dies ist Immichs öffentlicher Demoserver, auf dem alle sehen können, was gesendet wird, daher sichert Verso nicht dorthin. Melde dich bei deinem eigenen Server an, um zu sichern."
 
 #. The line under Backing up on the Backup page: how many photos and videos are not checked with Immich yet.
 #: ios/Verso/Backup/BackupPage.swift:568
@@ -16817,7 +16817,7 @@ msgstr "Auf diesem {device} und in Immich"
 #. The title of the system's progress for backing up, while photos are uploaded to the Immich server.
 #: ios/Verso/Backup/BackupScheduler.swift:138
 msgid "Backing Up to Immich"
-msgstr "Sicherung in Immich"
+msgstr "Wird in Immich gesichert"
 
 #. The line under the system's progress for backing up, as the run starts.
 #. The line under Importing to Immich in the system's progress, before the first file goes.
@@ -16861,12 +16861,12 @@ msgstr "Braucht {size} frei auf diesem {device}"
 #. What backing up waits for when the device has no network, on the Backup page, the Library and the Live Activity.
 #: ios/Verso/Backup/BackupStatus.swift:16
 msgid "Waiting for a connection"
-msgstr "Warte auf Verbindung"
+msgstr "Warten auf Verbindung"
 
 #. What backing up waits for when the Immich server cannot be reached, on the Backup page, the Library and the Live Activity. {time} is a time of day, as 14:32.
 #: ios/Verso/Backup/BackupStatus.swift:30
 msgid "Waiting for Immich, trying again at {time}"
-msgstr "Warte auf Immich, neuer Versuch um {time}"
+msgstr "Warten auf Immich, neuer Versuch um {time}"
 
 #. Backing up's status while photos that failed to upload wait to be tried again. {count} is how many photos and videos wait; {time} is a time of day, as 11:35.
 #: ios/Verso/Backup/BackupStatus.swift:52
@@ -16960,7 +16960,7 @@ msgstr "{period} auf diesem {device} behalten"
 #. The message of the question before Free Up Space's first period. {device} is iPhone or iPad; {kept} is a sentence on what Always Keep keeps, as Favorites and hidden photos stay. Recently Deleted is Photos' album of that name.
 #: ios/Verso/Backup/FreeUpSpacePage.swift:99
 msgid "Verso removes photos older than that from this {device} once each is safe in Immich, only after you review them and iOS asks. {kept} With iCloud Photos, deleting a photo here deletes it from iCloud and every device signed in to it; in an iCloud Shared Library, it is deleted for everyone in it. Deleted photos stay in Recently Deleted for 30 days."
-msgstr "Verso entfernt ältere Fotos von diesem {device}, sobald jedes sicher in Immich ist, und nur, nachdem du sie geprüft hast und iOS nachfragt. {kept} Mit iCloud-Fotos löscht das Löschen eines Fotos hier es auch aus iCloud und von jedem damit angemeldeten Gerät; in einer geteilten iCloud-Mediathek wird es für alle darin gelöscht. Gelöschte Fotos bleiben 30 Tage in „Zuletzt gelöscht“."
+msgstr "Verso entfernt ältere Fotos von diesem {device}, sobald jedes sicher in Immich ist, und nur, nachdem du sie geprüft hast und iOS nachfragt. {kept} Mit iCloud-Fotos wird ein hier gelöschtes Foto auch aus iCloud und von jedem damit angemeldeten Gerät gelöscht; in einer geteilten iCloud-Mediathek wird es für alle darin gelöscht. Gelöschte Fotos bleiben 30 Tage in „Zuletzt gelöscht“."
 
 #. A note on Free Up Space's page while photos are kept forever and the device runs short of storage. {device} is iPhone or iPad; {size} a size, as 12 GB.
 #: ios/Verso/Backup/FreeUpSpacePage.swift:104
@@ -17430,7 +17430,7 @@ msgstr "Das ausgewählte Objekt kommt in das neue Album."
 #: ios/Verso/Grid/AddToAlbumSheet.swift:226
 msgid "The {count} item selected goes into the new album."
 msgid_plural "The {count} items selected go into the new album."
-msgstr[0] "Das {count} ausgewählte Objekt kommt in das neue Album."
+msgstr[0] "{count} ausgewähltes Objekt kommt in das neue Album."
 msgstr[1] "Die {count} ausgewählten Objekte kommen in das neue Album."
 
 #. A notice at the foot of a grid: an action of Immich's left out the chosen photos that are still being backed up from this device.
@@ -17539,7 +17539,7 @@ msgstr "Das Foto auf dem Weg zu Immich wird von diesem {device} gelöscht."
 #: ios/Verso/Grid/GridActions.swift:697
 msgid "The {count} photo on its way to Immich is deleted from this {device}."
 msgid_plural "The {count} photos on their way to Immich are deleted from this {device}."
-msgstr[0] "Das {count} Foto auf dem Weg zu Immich wird von diesem {device} gelöscht."
+msgstr[0] "{count} Foto auf dem Weg zu Immich wird von diesem {device} gelöscht."
 msgstr[1] "Die {count} Fotos auf dem Weg zu Immich werden von diesem {device} gelöscht."
 
 #. A group's heading in a page's View Options menu, above what the page can be narrowed to show.
@@ -17615,7 +17615,7 @@ msgstr "Das Objekt kommt in das neue Album."
 #: ios/Verso/Grid/PhotoActionSheets.swift:154
 msgid "The {count} item goes into the new album."
 msgid_plural "The {count} items go into the new album."
-msgstr[0] "Das {count} Objekt kommt in das neue Album."
+msgstr[0] "{count} Objekt kommt in das neue Album."
 msgstr[1] "Die {count} Objekte kommen in das neue Album."
 
 #. Follows the note under a new shared album's name: once it is made, the next step chooses the people to share it with.
@@ -17691,21 +17691,21 @@ msgstr "Datum und Uhrzeit anpassen"
 #: ios/Verso/Grid/PhotoActionSheets.swift:447
 msgid "The earliest of the {count} item is shown. The others move by as much as it does."
 msgid_plural "The earliest of the {count} items is shown. The others move by as much as it does."
-msgstr[0] "Das früheste des {count} Objekts wird gezeigt. Die anderen verschieben sich um denselben Betrag."
-msgstr[1] "Das früheste der {count} Objekte wird gezeigt. Die anderen verschieben sich um denselben Betrag."
+msgstr[0] "Von {count} Objekt wird das früheste gezeigt. Die anderen verschieben sich um denselben Betrag."
+msgstr[1] "Von den {count} Objekten wird das früheste gezeigt. Die anderen verschieben sich um denselben Betrag."
 
 #. A note under the calendar on the Adjust Date & Time sheet: how far the photos' dates move. {amount} is a length of time, as 2 days, 3 hours.
 #: ios/Verso/Grid/PhotoActionSheets.swift:457
 msgid "The {count} item moves {amount} later."
 msgid_plural "The {count} items move {amount} later."
-msgstr[0] "Das {count} Objekt wird um {amount} nach später verschoben."
+msgstr[0] "{count} Objekt wird um {amount} nach später verschoben."
 msgstr[1] "Die {count} Objekte werden um {amount} nach später verschoben."
 
 #. A note under the calendar on the Adjust Date & Time sheet: how far the photos' dates move. {amount} is a length of time, as 2 days, 3 hours.
 #: ios/Verso/Grid/PhotoActionSheets.swift:460
 msgid "The {count} item moves {amount} earlier."
 msgid_plural "The {count} items move {amount} earlier."
-msgstr[0] "Das {count} Objekt wird um {amount} nach früher verschoben."
+msgstr[0] "{count} Objekt wird um {amount} nach früher verschoben."
 msgstr[1] "Die {count} Objekte werden um {amount} nach früher verschoben."
 
 #. The placeholder of the search field on the list of time zones.
@@ -17901,7 +17901,7 @@ msgstr "Die gewählten Fotos konnten nicht gelesen werden."
 #: ios/Verso/Import/ImportCoordinator.swift:262
 #: ios/Verso/Import/ImportCoordinator.swift:288
 msgid "Importing to Immich"
-msgstr "Import in Immich"
+msgstr "Wird in Immich importiert"
 
 #. The line under Importing to Immich in the system's progress while the chosen folders are read.
 #: ios/Verso/Import/ImportCoordinator.swift:289
@@ -17982,7 +17982,7 @@ msgstr "{sent} von {total}"
 #. The import's line under the Library's title while photos chosen in Photos are made ready. {done} and {total} are counts.
 #: ios/Verso/Import/ImportProgress.swift:31
 msgid "Preparing {done} of {total}"
-msgstr "{done} von {total} wird vorbereitet"
+msgstr "Vorbereitung: {done} von {total}"
 
 #. Under Preparing 3 of 12 in an import's details: the photos come from the Photos library.
 #: ios/Verso/Import/ImportProgress.swift:32
@@ -18013,7 +18013,7 @@ msgstr "Zeigt jede Datei"
 #. A choice of Library View: the account's photos with those of the partners who share theirs.
 #: ios/Verso/Library/LibraryOptionsMenu.swift:124
 msgid "Mine and Partners'"
-msgstr "Meine und von Partnern"
+msgstr "Meine und die von Partnern"
 
 #. An item of the Library's View Options menu, under Filter, that shows only the photos taken on this device; ticked while it is on.
 #: ios/Verso/Library/LibraryOptionsMenu.swift:144
@@ -18602,7 +18602,7 @@ msgstr "Geöffnete Originale werden bis zu dieser Größe auf diesem Computer au
 #. The line under Sharp Thumbnails in Preferences.
 #: linux/verso-desktop/src/preferences.rs:101
 msgid "Also download larger previews, for big icon sizes. Uses more data."
-msgstr "Auch größere Vorschauen laden, für große Symbole. Braucht mehr Daten."
+msgstr "Auch größere Vorschauen herunterladen, für große Symbole. Braucht mehr Daten."
 
 #. The heading of the update check's switch on Verso's General page in Preferences.
 #: linux/verso-desktop/src/preferences.rs:107
@@ -18829,7 +18829,7 @@ msgstr "Verso: als Verso Drive teilnehmen, damit andere Apps Objekte in Dateien 
 #. A setting's description in the list of settings, also its title where a window has none: the apps left out of the Show in menu, each named by its desktop entry or bundle id, separated by semicolons. Keep the ; as it is.
 #: shared/verso-core/src/settings.rs:236
 msgid "Apps left out of Show in, by their desktop entry or bundle id, separated by ;"
-msgstr "Apps, die in „Zeigen in“ fehlen, nach Desktop-Eintrag oder Bundle-ID, getrennt durch ;"
+msgstr "Aus „Zeigen in“ ausgelassene Apps, nach Desktop-Eintrag oder Bundle-ID, getrennt durch ;"
 
 #. A setting's description in the list of settings, also its title where a window has none: let AI agents the user runs use Verso's window, through Verso's MCP server (keep the command verso --mcp as it is), on this computer only.
 #: shared/verso-core/src/settings.rs:240

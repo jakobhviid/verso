@@ -181,6 +181,11 @@ they are: "Bereich „People“ anzeigen", "den Ordner „Upload“".
 - **Gender and case:** a value that is an app is "die" (die App); a photo "das" (das Foto); a video "das"; an album
   "das"; a person "die". Where the comment does not say what a value is, choose a sentence that needs no article,
   often with a colon ("Gelöscht: {name}") or quotation marks after a noun ("das Album „{name}“").
+- **The names' genders:** Verso is neuter, as a program is ("Verso zeigt sein Symbol", "wenn du es schließt"); Verso
+  Drive is neuter, as das Laufwerk ("Aktiviere es"); an app is feminine (die App); the Apple TV is neuter (das Apple
+  TV), as Apple's German writes it; the Locked Folder is masculine (der gesperrte Ordner, "Entsperre ihn").
+- **A status is ongoing, not a command:** "Wird geprüft…", "Warten auf WLAN", or a noun phrase ("Import: {done} von
+  {total}"); never the imperative "Warte auf …".
 
 ## Plurals
 
