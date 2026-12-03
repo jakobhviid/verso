@@ -139,8 +139,11 @@ final class ViewerZoomAnchorView: UIView {
     }
 
     /// The picture a tile or a page shows, for the flight: the preview, else the thumbnail, as already loaded.
+    /// The largest picture of the photo in memory: a light tile's, at the dense levels, is small, and flies blurred for
+    /// the moment the flight takes.
     private func picture(of id: String, _ session: LibrarySession) -> CGImage? {
         session.pipeline.cachedThumbnail(id, size: .preview) ?? session.pipeline.cachedThumbnail(id, size: .thumbnail)
+            ?? session.pipeline.cachedTile(id, size: .thumbnail, pixels: TimelineLightTile.pixels)
     }
 }
 

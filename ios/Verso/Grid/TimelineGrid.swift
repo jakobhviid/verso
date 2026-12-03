@@ -219,6 +219,12 @@ struct TimelineGrid: View {
         look.combine(standIns)
         look.combine(phone.map(\.photo.gridID))
         look.combine(phone.map { $0.arrivedAsset != nil })
+        // Light tiles draw what is selected only as they are drawn; SwiftUI's tiles follow it themselves.
+        let light = zoomLadder.levels[zoomLadder.index(of: zoomLevel)].isDense
+        if light {
+            look.combine(isSelecting)
+            look.combine(model.selection)
+        }
         let lookKey = look.finalize()
         let pipeline = pipeline, actions = actions, model = model, phone = phone, standIns = standIns
         let fitsWhole = fitsWhole, phoneZoom = phoneZoom
@@ -230,6 +236,8 @@ struct TimelineGrid: View {
                                      pipeline: pipeline, fitsWhole: fitsWhole, tagged: tagged, phone: phone, standIns: standIns,
                                      phoneZoom: phoneZoom))
             },
+            lightTile: { index in lightTile(index, layout: layout, fitsWhole: fitsWhole) },
+            tapTile: { index in tapTile(index, layout: layout) },
             heading: { month in
                 AnyView(TimelineHeading(title: layout.months.indices.contains(month) ? title(of: layout.months[month]) : ""))
             },
@@ -328,9 +336,52 @@ struct TimelineGrid: View {
     /// Photos' zoom levels at this size, for the grid's pinch, which leaves the grid where it is rather than landing.
     private func zoom(_ ladder: GridLadder) -> TimelineZoom {
         TimelineZoom(level: ladder.index(of: zoomLevel), metrics: { ladder.metrics($0) },
+                     isLight: { ladder.levels.indices.contains($0) && ladder.levels[$0].isDense },
                      actions: GridZoomActions(began: { landing = false }, changed: { level in
                          if ladder.levels.indices.contains(level) { zoomLevel = ladder.levels[level] }
                      }))
+    }
+
+    /// A tile at a dense level, which its cell draws in a layer (TimelineLightTile): Immich's photo's thumbnail decoded
+    /// at the tile's size, or a photo on its way from the phone, with what is at hand meanwhile.
+    private func lightTile(_ index: Int, layout: TimelineLayout, fitsWhole: Bool) -> TimelineLightTile {
+        var tile = TimelineLightTile(isSelecting: actions.state.isSelecting, fitsWhole: fitsWhole)
+        guard let place = layout.place(ofTile: index) else { return tile }
+        if let phoneIndex = place.phone {
+            guard phone.indices.contains(phoneIndex) else { return tile }
+            let photo = phone[phoneIndex].photo
+            tile.isSelected = model.selection.contains(photo.gridID)
+            tile.atHand = PhoneImages.cached(photo.localID)?.cgImage
+            return tile
+        }
+        let model = model, section = place.section, item = place.item
+        tile.appeared = { model.cellAppeared(section: section, item: item) }
+        guard let asset = model.asset(section, item) else { return tile }
+        let pipeline = pipeline, id = asset.id, pixels = TimelineLightTile.pixels
+        tile.id = id
+        tile.label = TimelineTile.accessibilityLabel(asset)
+        tile.isSelected = model.selection.contains(id)
+        tile.sources = actions.state.zoomSources
+        if let sized = pipeline.cachedTile(id, size: .thumbnail, pixels: pixels) {
+            tile.atHand = sized
+            return tile
+        }
+        tile.atHand = pipeline.cachedThumbnail(id, size: .thumbnail)
+            ?? standIns[id].flatMap { PhoneImages.cached($0)?.cgImage }
+            ?? asset.thumbhash.flatMap { ThumbHash.cachedImage(base64: $0) }
+        tile.thumbhash = asset.thumbhash
+        tile.load = { await pipeline.tileThumbnail(id, size: .thumbnail, pixels: pixels) }
+        return tile
+    }
+
+    /// A tap on a light tile, as on a tile of SwiftUI's: opens its photo, or while selecting chooses it.
+    private func tapTile(_ index: Int, layout: TimelineLayout) {
+        guard let place = layout.place(ofTile: index) else { return }
+        if let phoneIndex = place.phone {
+            if phone.indices.contains(phoneIndex) { TimelineTile.openPhone(phone[phoneIndex], model: model, actions: actions) }
+        } else if let asset = model.asset(place.section, place.item) {
+            TimelineTile.open(asset, model: model, actions: actions)
+        }
     }
 
     /// A selection's keys (GridKeys): Favorite and Delete where they apply to the photos selected, and Cancel.
@@ -641,6 +692,11 @@ struct TimelineTile: View {
 
     /// A tap opens the photo on its way from the phone, or while selecting adds it to the selection or takes it out.
     private func openPhone(_ tile: BackupLibraryTile) {
+        Self.openPhone(tile, model: model, actions: actions)
+    }
+
+    /// A tap on a photo on its way from the phone, on its tile or a light one (TimelineGrid).
+    static func openPhone(_ tile: BackupLibraryTile, model: AssetGridModel, actions: GridActions) {
         let id = tile.photo.gridID
         if actions.state.isSelecting {
             if model.selection.contains(id) { model.selection.remove(id) } else { model.selection.insert(id) }
@@ -673,7 +729,7 @@ struct TimelineTile: View {
                     GridTilePreview(asset: asset, pipeline: pipeline)
                 }
                 .accessibilityElement(children: .ignore)
-                .accessibilityLabel(accessibilityLabel(asset))
+                .accessibilityLabel(Self.accessibilityLabel(asset))
                 .accessibilityAddTraits(isSelecting && model.selection.contains(asset.id) ? [.isButton, .isSelected] : .isButton)
                 // For UI tests, which find a given photo by its Immich identifier; VoiceOver does not read it.
                 .accessibilityIdentifier("photo-" + asset.id)
@@ -685,6 +741,11 @@ struct TimelineTile: View {
 
     /// A tap opens the photo, or while selecting adds it to the selection or takes it out.
     private func open(_ asset: AssetItem) {
+        Self.open(asset, model: model, actions: actions)
+    }
+
+    /// A tap on Immich's photo, on its tile or a light one (TimelineGrid).
+    static func open(_ asset: AssetItem, model: AssetGridModel, actions: GridActions) {
         if actions.state.isSelecting {
             if model.selection.contains(asset.id) { model.selection.remove(asset.id) } else { model.selection.insert(asset.id) }
         } else {
@@ -694,7 +755,8 @@ struct TimelineTile: View {
         }
     }
 
-    private func accessibilityLabel(_ asset: AssetItem) -> String {
+    /// What VoiceOver reads of a photo's tile: its kind, its day and whether it is a favorite.
+    static func accessibilityLabel(_ asset: AssetItem) -> String {
         // Separate facts, each translated by itself, joined as VoiceOver reads a list.
         let kind = asset.isVideo
             ? tr("Video", comment: "VoiceOver: the kind of a tile in a photo grid, read before its date.")

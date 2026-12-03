@@ -3077,9 +3077,19 @@ goes through `TimelineRows`, never a tile's index over the columns.
   top, and would need glass of its own over the photos. The first month's heading counts as the page's background
   for the dark top (`GridViewport.photosUnderBars`), so a grid opening at its top under its newest month's heading
   keeps the usual top until photos come under the bars.
-- **The tiles stay SwiftUI** (`TimelineTile`, in the cells through `UIHostingConfiguration`), with their menus, their
-  anchors for the viewer and their loading as they appear. A tile's cell is always the layout's size and never
-  measures its view.
+- **The tiles are SwiftUI at 1, 3, 5, 7 and 9 a row** (`TimelineTile`, in the cells through `UIHostingConfiguration`),
+  with their marks, menus, anchors for the viewer and loading as they appear. A tile's cell is always the layout's size
+  and never measures its view.
+- **At the dense levels the tiles are light** (`TimelineLightTile`, drawn by `TimelineTileCell` in a layer of its own,
+  the cell holding no configuration), as the Mac's grid's tiles are: about 2,000 show at once at the densest, which
+  SwiftUI's views cannot draw in a frame, so a pinch outward stood on a blank page while they were made. A light tile
+  shows the photo's thumbnail decoded at 96 pixels (`ImagePipeline.tileThumbnail`), what is in memory until it comes
+  (the thumbnail, a photo's picture from the phone, or its ThumbHash), and the selection as a tint; a tap opens or
+  chooses its photo through a tap of the grid's own (the collection view's selection never hears of a tap inside
+  SwiftUI's view), its picture is the viewer's anchor, so a photo flies out of it and back (a light tile's small
+  picture flies where no larger one is in memory), and to VoiceOver and UI tests it is a photo as a SwiftUI tile is.
+  The long press's menu and dragging out are the larger tiles'. Tiles that touch are laid out on the screen's pixels,
+  unscaled at rest: an edge inside a pixel, or a scaled tile's, leaves a hairline of the background between them.
 - **The page's header** (an album's or a person's details) is a cell of its own above the tiles, which tells the layout
   its height as it draws itself and again as its details load, as UIKit's own measuring misses it growing.
 - **The bars and the page's title** are SwiftUI's safe area, which the grid hands the collection view as its insets,
@@ -3296,7 +3306,8 @@ square fades from its photo at the level shown to its photo at the next.
   however far the fingers go: past it they give a little and no more. A card page's goes through as many sizes as the
   fingers go.
 - **The tiles are not drawn again on the way:** each is scaled, and draws itself anew once the grid has its level.
-  Every tile shows the picture already in memory for its photo from its first frame (`GridTile`), so the many that
+  The next level's tiles are made as that level draws them, light on the way to a dense level. Every tile shows the
+  picture already in memory for its photo from its first frame (`GridTile`, `TimelineLightTile`), so the many that
   come into view on a zoom outward are not empty squares.
 - **Not chosen:** each photo travelling from its place at one level to its place at the next, which tears the grid into
   bands mid-pinch and opens holes; UIKit's interactive layout transition (`startInteractiveTransition(to:)`), which

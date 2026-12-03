@@ -80,6 +80,19 @@ final class GridPinchWalkTests: XCTestCase {
             }
             Thread.sleep(forTimeInterval: 2)
             keep(step.name, application)
+            if step.name == "Zoom Out to densest", let tile = tileNearMiddle(application, grid: grid) {
+                // A light tile opens its photo, which flies out of it and back into it.
+                mark("open at the densest")
+                application.descendants(matching: .any)[tile.identifier].tap()
+                Thread.sleep(forTimeInterval: 1.5)
+                keep("opened at the densest", application)
+                let back = application.buttons["Back"].firstMatch
+                XCTAssertTrue(back.waitForExistence(timeout: 5), "a light tile opens the viewer")
+                mark("close at the densest")
+                back.tap()
+                Thread.sleep(forTimeInterval: 1.5)
+                keep("closed at the densest", application)
+            }
             let after = columns(application, grid: grid)
             print("RESULT \(step.name): \(before) to \(after) a row")
             XCTAssertTrue(closing ? after > before : after < before,

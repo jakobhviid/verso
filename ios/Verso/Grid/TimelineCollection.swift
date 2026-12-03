@@ -69,6 +69,9 @@ struct TimelineCollection: UIViewRepresentable {
     let layoutKey: AnyHashable
     let header: AnyView?
     let tile: (Int) -> AnyView
+    /// A tile at the dense levels, drawn in a layer (TimelineLightTile), and a tap on one.
+    let lightTile: (Int) -> TimelineLightTile
+    let tapTile: (Int) -> Void
     /// A month's heading, by the month's index in the grid, with Month Headings.
     let heading: (Int) -> AnyView
     /// The page's safe area, the bars over the grid and its title's among them, which the photos run on under but
@@ -120,6 +123,10 @@ struct TimelineCollection: UIViewRepresentable {
         sideways.delegate = coordinator
         view.addGestureRecognizer(sideways)
         coordinator.sideways = sideways
+        let tap = UITapGestureRecognizer(target: coordinator, action: #selector(Coordinator.tapped(_:)))
+        tap.delegate = coordinator
+        view.addGestureRecognizer(tap)
+        coordinator.lightTap = tap
         coordinator.pinch.attach(to: view)
         // One level a pinch, as Photos' grid on iOS 27.
         coordinator.pinch.goesThroughLevels = false
@@ -251,7 +258,11 @@ struct TimelineCollection: UIViewRepresentable {
         /// The page's zoom actions, and once a zoom from View Options has arrived at the level the page already shows,
         /// the tiles in view drawn at its size: the page has nothing new to tell the grid then.
         func zoomActions(_ actions: GridZoomActions, in view: UICollectionView) -> GridZoomActions {
-            GridZoomActions(began: actions.began) { [weak self, weak view] level in
+            GridZoomActions(began: actions.began, wentBack: { [weak view] in
+                // Tiles made for the level the pinch went toward are drawn for the level shown.
+                guard let view else { return }
+                view.reconfigureItems(at: view.indexPathsForVisibleItems.filter { $0.section == TimelineCollectionLayout.tileSection })
+            }) { [weak self, weak view] level in
                 actions.changed(level)
                 guard let self, let view, let parent, parent.zoom.level == level,
                       let layout = view.collectionViewLayout as? TimelineCollectionLayout, layout.metrics == parent.metrics
@@ -299,7 +310,14 @@ struct TimelineCollection: UIViewRepresentable {
                                                           for: indexPath) as! TimelineTileCell
             if let parent {
                 let index = indexPath.item
-                cell.contentConfiguration = UIHostingConfiguration { parent.tile(index) }.margins(.all, 0)
+                // The level the tile is drawn for: the one a pinch is on its way to, or the one shown.
+                let layout = collectionView.collectionViewLayout as? TimelineCollectionLayout
+                let level = layout?.transition?.toLevel ?? layout?.level ?? parent.zoom.level
+                if parent.zoom.isLight(level) {
+                    cell.show(light: parent.lightTile(index))
+                } else {
+                    cell.show(hosted: UIHostingConfiguration { parent.tile(index) }.margins(.all, 0))
+                }
             }
             return cell
         }
@@ -321,6 +339,25 @@ struct TimelineCollection: UIViewRepresentable {
             } else if !atTop {
                 view.contentOffset.y += change
             }
+        }
+
+        // MARK: Light tiles' taps
+
+        /// A tap of the grid's own, which takes a tap only on a light tile: the SwiftUI tiles have theirs, and the
+        /// collection view's selection never hears of a tap inside SwiftUI's view.
+        var lightTap: UITapGestureRecognizer?
+
+        /// The light tile under a point of the content, by its index.
+        private func lightTile(at point: CGPoint, in view: UICollectionView) -> Int? {
+            guard let indexPath = view.indexPathForItem(at: point), indexPath.section == TimelineCollectionLayout.tileSection,
+                  (view.cellForItem(at: indexPath) as? TimelineTileCell)?.isLight == true else { return nil }
+            return indexPath.item
+        }
+
+        @objc func tapped(_ recognizer: UITapGestureRecognizer) {
+            guard let view = recognizer.view as? UICollectionView,
+                  let index = lightTile(at: recognizer.location(in: view), in: view) else { return }
+            parent?.tapTile(index)
         }
 
         // MARK: Scrolling, as ScrollGeometry and ScrollPhase said it
@@ -401,6 +438,9 @@ struct TimelineCollection: UIViewRepresentable {
 
         /// It begins only when the finger first moves more across than up or down.
         func gestureRecognizerShouldBegin(_ gestureRecognizer: UIGestureRecognizer) -> Bool {
+            if gestureRecognizer === lightTap, let view = gestureRecognizer.view as? UICollectionView {
+                return lightTile(at: gestureRecognizer.location(in: view), in: view) != nil
+            }
             guard gestureRecognizer === sideways, let pan = gestureRecognizer as? UIPanGestureRecognizer else { return true }
             let velocity = pan.velocity(in: pan.view)
             return abs(velocity.x) > abs(velocity.y)
@@ -490,13 +530,113 @@ private final class TimelineCollectionView: UICollectionView {
     }
 }
 
-/// A tile's cell: always the layout's size, so it never measures its SwiftUI content.
+/// A tile's cell: always the layout's size, so it never measures its SwiftUI content. At the dense levels it draws
+/// the photo's thumbnail in a layer of its own instead (TimelineLightTile), its content holding no configuration.
 private final class TimelineTileCell: UICollectionViewCell {
     static let identifier = "tile"
+
+    /// The light tile's picture, over the cell's content.
+    private let picture = UIView()
+    /// A light tile selected: tinted with the accent colour.
+    private let selection = CALayer()
+    private var loading: Task<Void, Never>?
+    /// The photo the light tile shows, and where its anchor for the viewer is kept.
+    private var shownID: String?
+    private weak var sources: ViewerZoomSources?
+    private(set) var isLight = false
+
+    override init(frame: CGRect) {
+        super.init(frame: frame)
+        picture.isHidden = true
+        picture.isUserInteractionEnabled = false
+        picture.clipsToBounds = true
+        picture.frame = bounds
+        picture.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+        selection.isHidden = true
+        picture.layer.addSublayer(selection)
+        addSubview(picture)
+    }
+
+    required init?(coder: NSCoder) { nil }
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        selection.frame = picture.bounds
+        CATransaction.commit()
+    }
 
     override func preferredLayoutAttributesFitting(_ attributes: UICollectionViewLayoutAttributes)
         -> UICollectionViewLayoutAttributes {
         attributes
+    }
+
+    /// A tile drawn by SwiftUI, at the levels that show a photo's marks.
+    func show(hosted configuration: UIContentConfiguration) {
+        clearLight()
+        contentConfiguration = configuration
+    }
+
+    /// A light tile: what is at hand at once, its ThumbHash and then its thumbnail as they come.
+    func show(light tile: TimelineLightTile) {
+        if contentConfiguration != nil { contentConfiguration = nil }
+        isLight = true
+        loading?.cancel()
+        loading = nil
+        if let shownID, shownID != tile.id { sources?.unregister(picture, for: shownID) }
+        shownID = tile.id
+        picture.isHidden = false
+        draw(tile.atHand, fitsWhole: tile.fitsWhole)
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        selection.backgroundColor = tintColor.withAlphaComponent(0.45).cgColor
+        selection.isHidden = !(tile.isSelecting && tile.isSelected)
+        CATransaction.commit()
+        if let id = tile.id, let sources = tile.sources {
+            sources.register(picture, for: id)
+            self.sources = sources
+        }
+        isAccessibilityElement = tile.id != nil
+        accessibilityIdentifier = tile.id.map { "photo-" + $0 }
+        accessibilityLabel = tile.label
+        accessibilityTraits = tile.isSelecting && tile.isSelected ? [.button, .selected] : .button
+        tile.appeared()
+        let hash = tile.atHand == nil ? tile.thumbhash : nil
+        guard tile.load != nil || hash != nil else { return }
+        let id = tile.id
+        loading = Task { @MainActor [weak self] in
+            if let hash, let decoded = await ThumbHash.placeholder(base64: hash) {
+                guard !Task.isCancelled, let self, self.shownID == id else { return }
+                draw(decoded, fitsWhole: tile.fitsWhole)
+            }
+            guard let load = tile.load, let image = await load(), !Task.isCancelled, let self, self.shownID == id
+            else { return }
+            draw(image, fitsWhole: tile.fitsWhole)
+        }
+    }
+
+    private func draw(_ image: CGImage?, fitsWhole: Bool) {
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        picture.layer.contents = image
+        picture.layer.contentsGravity = fitsWhole ? .resizeAspect : .resizeAspectFill
+        picture.backgroundColor = image == nil ? .quaternarySystemFill : .clear
+        CATransaction.commit()
+    }
+
+    private func clearLight() {
+        guard isLight else { return }
+        isLight = false
+        loading?.cancel()
+        loading = nil
+        if let shownID { sources?.unregister(picture, for: shownID) }
+        shownID = nil
+        picture.isHidden = true
+        picture.layer.contents = nil
+        isAccessibilityElement = false
+        accessibilityIdentifier = nil
+        accessibilityLabel = nil
     }
 }
 
@@ -539,7 +679,35 @@ private final class TimelineHeaderCell: UICollectionViewCell {
 struct TimelineZoom {
     let level: Int
     let metrics: (Int) -> GridTileMetrics?
+    /// The dense levels, whose tiles are light (TimelineLightTile).
+    let isLight: (Int) -> Bool
     let actions: GridZoomActions
+}
+
+/// A tile at the dense levels, which its cell draws in a layer rather than SwiftUI (TimelineTileCell), as the Mac's grid
+/// draws its tiles: about 2,000 show at once at the densest. It shows the photo's thumbnail decoded at about the tile's
+/// size, what is at hand until it comes, and the selection; a tap opens or chooses its photo (TimelineGrid), its
+/// picture is the viewer's anchor, and to UI tests and VoiceOver it is a photo as a SwiftUI tile is. The long press's
+/// menu and dragging out are the larger tiles'.
+struct TimelineLightTile {
+    /// The pixels of the thumbnail's longer side: a dense tile's on a 3x screen, 28 points, or an iPad's 44 at 2x.
+    static let pixels = 96
+
+    /// Immich's photo, for the viewer's flight and UI tests; none for a photo not read yet or one on its way.
+    var id: String?
+    var label: String?
+    var isSelected = false
+    var isSelecting = false
+    var fitsWhole = false
+    /// The picture already in memory, shown from the tile's first frame.
+    var atHand: CGImage?
+    /// The photo's ThumbHash, decoded while the thumbnail loads where nothing is at hand.
+    var thumbhash: String?
+    /// Loads the thumbnail, where what is at hand is not it.
+    var load: (@MainActor () async -> CGImage?)?
+    var sources: ViewerZoomSources?
+    /// The tile came into view: its month's photos are read.
+    var appeared: () -> Void = {}
 }
 
 /// Where everything in the grid's collection view goes: the header at the top, as tall as it draws itself, then the
@@ -697,16 +865,33 @@ final class TimelineCollectionLayout: UICollectionViewLayout, PinchZoomLayout {
     }
 
     /// A tile shown at `frame`, at the size its view was drawn at, scaled to the size it shows.
+    /// Where tiles touch (the dense levels), their edges are on the screen's pixels, so no hairline of the background
+    /// shows between them where an edge falls inside a pixel.
     private func tileAttributes(_ index: Int, shown: CGRect? = nil) -> UICollectionViewLayoutAttributes {
-        let frame = shown ?? shownFrame(index)
+        let natural = shown ?? shownFrame(index)
+        let touching = ((nextLevel.flatMap { levelMetrics($0) }) ?? metrics).spacing == 0
+        let frame = touching ? pixelAligned(natural) : natural
         let attributes = UICollectionViewLayoutAttributes(forCellWith: IndexPath(item: index, section: Self.tileSection))
+        if touching, transition == nil {
+            // Light tiles, which are not drawn at a size: a scaled one leaves a hairline at its edges.
+            attributes.frame = frame
+            return attributes
+        }
         attributes.size = CGSize(width: drawnSide, height: drawnSide)
         attributes.center = CGPoint(x: frame.midX, y: frame.midY)
-        if abs(frame.width - drawnSide) > 0.01 {
-            attributes.transform = CGAffineTransform(scaleX: frame.width / drawnSide, y: frame.width / drawnSide)
+        if abs(frame.width - drawnSide) > 0.01 || abs(frame.height - drawnSide) > 0.01 {
+            attributes.transform = CGAffineTransform(scaleX: frame.width / drawnSide, y: frame.height / drawnSide)
         }
         if transition != nil { attributes.zIndex = GridPinch.cellDepth }
         return attributes
+    }
+
+    private func pixelAligned(_ frame: CGRect) -> CGRect {
+        let scale = max(1, collectionView?.traitCollection.displayScale ?? 1)
+        let align = { (value: CGFloat) in (value * scale).rounded() / scale }
+        let minX = align(frame.minX), minY = align(frame.minY)
+        return CGRect(x: minX, y: minY, width: max(1 / scale, align(frame.maxX) - minX),
+                      height: max(1 / scale, align(frame.maxY) - minY))
     }
 
     /// A month's heading at its place; on a pinch's way at its place at the next level where the grid shows it, at

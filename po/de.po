@@ -301,7 +301,7 @@ msgstr "Mindestens 8 Zeichen verwenden."
 #: ios/Verso/Grid/PhotoActionSheets.swift:590
 #: ios/Verso/Grid/PhotoActionSheets.swift:684
 #: ios/Verso/Grid/ShareLinkActivities.swift:153
-#: ios/Verso/Grid/TimelineCollection.swift:450
+#: ios/Verso/Grid/TimelineCollection.swift:490
 #: ios/Verso/People/PeopleView.swift:78
 #: ios/Verso/People/PersonEditing.swift:43
 #: ios/Verso/People/PersonEditing.swift:97
@@ -442,7 +442,7 @@ msgstr "Er wird für alle gelöscht, die das Album sehen."
 #: ios/Verso/Grid/GridActions.swift:163
 #: ios/Verso/Grid/GridActions.swift:550
 #: ios/Verso/Grid/GridActions.swift:592
-#: ios/Verso/Grid/TimelineGrid.swift:361
+#: ios/Verso/Grid/TimelineGrid.swift:412
 #: ios/Verso/Viewer/PhotoViewer.swift:391
 #: ios/Verso/Viewer/ViewerKeys.swift:81
 msgid "Delete"
@@ -7010,7 +7010,7 @@ msgstr "Video wiederholen"
 #: ios/Verso/Albums/AlbumsPhotoPicker.swift:131
 #: ios/Verso/Backup/BackupOnItsWayViews.swift:130
 #: ios/Verso/Backup/PhoneViewer.swift:262
-#: ios/Verso/Grid/TimelineGrid.swift:701
+#: ios/Verso/Grid/TimelineGrid.swift:763
 #: ios/Verso/Viewer/ViewerDetails.swift:631
 #: ios/Verso/Viewer/ViewerDetails.swift:653
 #: ios/Verso/Viewer/ViewerFilmstrip.swift:36
@@ -11798,8 +11798,8 @@ msgstr "Nicht ausgewählte Objekte endgültig löschen?"
 #: ios/Verso/Grid/AssetGridPage.swift:126
 #: ios/Verso/Grid/GridActions.swift:120
 #: ios/Verso/Grid/GridActions.swift:162
-#: ios/Verso/Grid/TimelineGrid.swift:342
-#: ios/Verso/Grid/TimelineGrid.swift:359
+#: ios/Verso/Grid/TimelineGrid.swift:393
+#: ios/Verso/Grid/TimelineGrid.swift:410
 #: ios/Verso/Viewer/PhotoViewer.swift:390
 #: ios/Verso/Viewer/PhotoViewer.swift:505
 #: ios/Verso/Viewer/ViewerKeys.swift:80
@@ -12459,7 +12459,7 @@ msgstr "Infos einblenden (⌘I)"
 #: ios/Verso/Backup/PhoneViewer.swift:97
 #: ios/Verso/Grid/GridActions.swift:574
 #: ios/Verso/Grid/PhotoActionsMenu.swift:163
-#: ios/Verso/Grid/TimelineGrid.swift:353
+#: ios/Verso/Grid/TimelineGrid.swift:404
 #: ios/Verso/Viewer/PhotoViewer.swift:360
 #: ios/Verso/Viewer/ViewerKeys.swift:71
 msgctxt "verb"
@@ -12478,7 +12478,7 @@ msgstr "Favorit"
 #: ios/Verso/Backup/PhoneViewer.swift:96
 #: ios/Verso/Grid/GridActions.swift:573
 #: ios/Verso/Grid/PhotoActionsMenu.swift:162
-#: ios/Verso/Grid/TimelineGrid.swift:351
+#: ios/Verso/Grid/TimelineGrid.swift:402
 #: ios/Verso/Viewer/PhotoViewer.swift:359
 #: ios/Verso/Viewer/ViewerKeys.swift:70
 msgid "Unfavorite"
@@ -14308,7 +14308,7 @@ msgstr "Filter"
 #: ios/Verso/Albums/AlbumsPhotoPicker.swift:129
 #: ios/Verso/Backup/BackupOnItsWayViews.swift:130
 #: ios/Verso/Backup/PhoneViewer.swift:261
-#: ios/Verso/Grid/TimelineGrid.swift:700
+#: ios/Verso/Grid/TimelineGrid.swift:762
 #: ios/Verso/Viewer/ViewerVideoPage.swift:21
 msgid "Video"
 msgstr "Video"
@@ -17992,7 +17992,7 @@ msgstr "Links zu gewählten Fotos erscheinen hier. Erstelle einen mit „Link er
 
 #. VoiceOver: said of a photo marked as a favorite, after its kind and date.
 #. Says that a person or photo is a favorite: VoiceOver's word for the heart on it, or a status on a person's page.
-#: ios/Verso/Grid/TimelineGrid.swift:704
+#: ios/Verso/Grid/TimelineGrid.swift:766
 #: ios/Verso/People/PersonFace.swift:106
 #: ios/Verso/People/PersonPage.swift:116
 msgctxt "state"

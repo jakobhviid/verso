@@ -757,8 +757,7 @@ row on every width, then two dense levels set by the tiles' size (about 28 and 1
 iPhone 17 Pro, 13 and 31 on a 390-point one, 15 and 33 on a Pro Max; in landscape 31 and 67 on the 17 Pro. The iPad
 in portrait has 1, 3, 5, 19 and 53, in landscape 7 and 9 besides. A fresh install opens at 3.
 1. **The levels:** built (ARCHITECTURE.md, "Pinching between sizes").
-2. **Light tiles at the dense levels:** at 15 and 31 a row the tiles only draw their thumbnails, layers rather than
-   SwiftUI views, as the Mac's grid does, since about 2,000 of them show at once.
+2. **Light tiles at the dense levels:** built (ARCHITECTURE.md, "The photo grid on the iPhone").
 3. **Months and years at the dense levels:** floating month labels at the second-densest, year labels at the
    densest, as Photos has them; Month Headings' rows give way to them there.
 4. **On into Months and Years:** a pinch past the densest level goes to the Library's Months, and past that to

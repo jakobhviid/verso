@@ -41,6 +41,8 @@ extension PinchZoomLayout {
 struct GridZoomActions {
     /// A pinch has begun: the grid stops landing at its end.
     var began: () -> Void = {}
+    /// A pinch went back to the level shown.
+    var wentBack: () -> Void = {}
     /// A pinch has settled on another level.
     var changed: (Int) -> Void
 }
@@ -333,6 +335,7 @@ struct GridZoomActions {
         target = nil
         view?.layoutIfNeeded()
         dropPicture()
+        actions?.wentBack()
     }
 
     private func stopSettling() {
