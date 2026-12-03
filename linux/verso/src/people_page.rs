@@ -18,7 +18,7 @@ use verso_desktop::library::Source;
 use verso_desktop::settings;
 use verso_core::links::ImmichItem;
 use verso_core::people::{Arrangement, Show};
-use verso_linux::i18n::{tr, tr_n};
+use verso_linux::i18n::{tr, tr_in, tr_n};
 
 use crate::collections::{card_page, item_actions, SquareFrame};
 use crate::grid::{Grid, WeakGrid};
@@ -27,7 +27,7 @@ use crate::window::Window;
 
 pub fn people_page(window: &Window) -> adw::NavigationPage {
     let cards = card_page(
-        tr("People"),
+        tr_in("page", "People"),
         // Translators: The heading on the People page when Immich knows no people (faces it has grouped and named).
         tr("No People"),
         "system-users-symbolic",
@@ -42,7 +42,8 @@ pub fn people_page(window: &Window) -> adw::NavigationPage {
         // Translators: One of three toggles at the top of the People page: show every person. The others are
         // Favorites and Hidden People.
         (Show::All, tr("All People")),
-        (Show::Favorites, tr("Favorites")),
+        // Translators: One of three toggles at the top of the People page: show only the people marked as favorites.
+        (Show::Favorites, tr_in("filter", "Favorites")),
         // Translators: One of three toggles at the top of the People page: show only the people hidden from it.
         (Show::Hidden, tr("Hidden People")),
     ];

@@ -11,6 +11,7 @@ use adw::prelude::*;
 use gtk::{gio, glib};
 use verso_desktop::session;
 use verso_linux::i18n::{to_translate, tr, tr_n};
+use verso_linux::to_translate_in;
 
 use verso_core::settings::Pane;
 use verso_desktop::preferences::{Group, Page, Row};
@@ -41,14 +42,16 @@ const GENERAL: Page = Page {
             apps: false,
         },
         Group {
-            title: Some("Photos"),
+            // Translators: A heading on the General page of Preferences, over the settings for how photos show.
+            title: Some(to_translate_in!("settings", "Photos")),
             description: None,
             rows: &[Row { key: "grid.tags", title: "Show Tags on Photos", subtitle: Some("A tag on each photo that has one or more tags."), inner: None }],
             apps: false,
         },
         // Off by default; on, the albums page shows them and Search saves them.
         Group {
-            title: Some("Albums"),
+            // Translators: A heading on the General page of Preferences, over the settings for albums.
+            title: Some(to_translate_in!("settings", "Albums")),
             description: None,
             rows: &[Row { key: "smart_albums.enabled", title: "Smart Albums", subtitle: None, inner: None }],
             apps: false,

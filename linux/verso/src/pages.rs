@@ -14,7 +14,8 @@ use gtk::{gio, glib};
 use verso_desktop::actions;
 use verso_desktop::library::{Source, Tile};
 use verso_core::links::ImmichItem;
-use verso_linux::i18n::{to_translate, tr, tr_n};
+use verso_linux::i18n::{to_translate, tr, tr_in, tr_n};
+use verso_linux::to_translate_in;
 
 use crate::dialogs::{self, AlbumChoice};
 use crate::grid::{Grid, Move};
@@ -205,7 +206,9 @@ fn selection_actions(kind: &Kind) -> Vec<(&'static str, &'static str, &'static s
         _ => vec![
             ("favorite", to_translate("Favorite"), "verso-heart-symbolic"),
             ("add-to-album", to_translate("Add to Album"), "list-add-symbolic"),
-            ("archive", to_translate("Archive"), "folder-symbolic"),
+            // Translators: The tooltip of a button in the bar at the foot of a photo grid while photos are selected: it
+            // moves them to Immich's Archive, out of the library's view. A verb.
+            ("archive", to_translate_in!("verb", "Archive"), "folder-symbolic"),
             ("download", to_translate("Download"), "folder-download-symbolic"),
             ("trash", to_translate("Move to Trash"), "user-trash-symbolic"),
         ],
@@ -372,7 +375,8 @@ fn context_menu(kind: &Kind) -> gio::Menu {
     let last = match kind {
         Kind::Locked => vec![(tr("Move Out of the Locked Folder"), "unlock"), (trash, "trash")],
         Kind::Archive => vec![(tr("Unarchive"), "unarchive"), (trash, "trash")],
-        _ => vec![(tr("Archive"), "archive"), (trash, "trash")],
+        // Translators: An item in the right-click menu of photos: it moves them to Immich's Archive. A verb.
+        _ => vec![(tr_in("verb", "Archive"), "archive"), (trash, "trash")],
     };
     section(&last);
     menu
@@ -415,7 +419,9 @@ fn view_options_menu(page: Option<GridPage>, arrangement: &Arrangement, newest_e
                     // Translators: An item under Show in a photo grid's View Options menu: every photo and video, not
                     // only the favorites.
                     (tr("All Items"), Show::All.code()),
-                    (tr("Favorites"), Show::Favorites.code()),
+                    // Translators: An item under Show in a photo grid's View Options menu: only the photos marked as
+                    // favorites.
+                    (tr_in("filter", "Favorites"), Show::Favorites.code()),
                 ],
             );
         }
@@ -428,7 +434,8 @@ fn view_options_menu(page: Option<GridPage>, arrangement: &Arrangement, newest_e
                 &[
                     // Translators: An item under Media Type in a photo grid's View Options menu: both kinds shown.
                     (tr("Photos and Videos"), MediaType::All.code()),
-                    (tr("Photos"), MediaType::Photos.code()),
+                    // Translators: An item under Media Type in a photo grid's View Options menu: only photos, no videos.
+                    (tr_in("filter", "Photos"), MediaType::Photos.code()),
                     // Translators: Videos: an item under Media Type in a photo grid's View Options menu and a search
                     // filter, and the title of the sidebar's page of the library's videos.
                     (tr("Videos"), MediaType::Videos.code()),

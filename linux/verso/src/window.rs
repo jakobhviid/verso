@@ -20,7 +20,8 @@ use verso_core::links::ImmichItem;
 use verso_core::sign_in::BrowserSignIn;
 use verso_desktop::errors::{Failure, FailureKind};
 use verso_desktop::session::{self, ServerOffer, SignInError, SignedIn};
-use verso_linux::i18n::{to_translate, tr, tr_n};
+use verso_linux::i18n::{to_translate, tr, tr_in, tr_n};
+use verso_linux::to_translate_in;
 
 use crate::grid::Grid;
 use verso_core::welcome::NewestEnd;
@@ -52,7 +53,8 @@ const SIDEBAR: &[(&str, &[Entry])] = &[
         to_translate("Photos"),
         &[
             ("library", to_translate("Library"), "image-x-generic-symbolic"),
-            ("favorites", to_translate("Favorites"), "verso-heart-symbolic"),
+            // Translators: A page in the window's sidebar, and its title: the photos marked as favorites.
+            ("favorites", to_translate_in!("page", "Favorites"), "verso-heart-symbolic"),
             ("videos", to_translate("Videos"), "video-x-generic-symbolic"),
         ],
     ),
@@ -63,7 +65,9 @@ const SIDEBAR: &[(&str, &[Entry])] = &[
         &[
             // Translators: A page in the window's sidebar, and its title: the photos on a world map.
             ("map", to_translate("Map"), "find-location-symbolic"),
-            ("places", to_translate("Places"), "mark-location-symbolic"),
+            // Translators: A page in the window's sidebar, and its title: the places photos were taken, by country and
+            // city.
+            ("places", to_translate_in!("page", "Places"), "mark-location-symbolic"),
             // Translators: A page in the window's sidebar, and its title: the photos of this day in earlier years,
             // as Immich gathers them.
             ("memories", to_translate("Memories"), "document-open-recent-symbolic"),
@@ -74,7 +78,13 @@ const SIDEBAR: &[(&str, &[Entry])] = &[
     (
         // Translators: A heading in the window's sidebar, over the Albums and People pages.
         to_translate("Collections"),
-        &[("albums", to_translate("Albums"), "folder-pictures-symbolic"), ("people", to_translate("People"), "system-users-symbolic")],
+        &[
+            // Translators: A page in the window's sidebar, and its title: the library's albums.
+            ("albums", to_translate_in!("page", "Albums"), "folder-pictures-symbolic"),
+            // Translators: A page in the window's sidebar, and its title: the people and pets Immich recognised in the
+            // photos.
+            ("people", to_translate_in!("page", "People"), "system-users-symbolic"),
+        ],
     ),
     (
         // Translators: A heading in the window's sidebar, over the Shared Links and Partners pages. A noun.
@@ -101,7 +111,9 @@ const SIDEBAR: &[(&str, &[Entry])] = &[
             // Translators: A page in the window's sidebar, and its title: the photos without a place, to set one.
             // Also the page's button that sets it ("Assign Location…").
             ("assign-location", to_translate("Assign Location"), "mark-location-symbolic"),
-            ("archive", to_translate("Archive"), "package-x-generic-symbolic"),
+            // Translators: A page in the window's sidebar, and its title: the archived photos, which Immich hides from
+            // the library (Immich's Archive).
+            ("archive", to_translate_in!("page", "Archive"), "package-x-generic-symbolic"),
             // Translators: A page in the window's sidebar, and its title: the trash, where deleted photos stay until
             // it is emptied.
             ("trash", to_translate("Recently Deleted"), "user-trash-symbolic"),
@@ -1639,7 +1651,7 @@ impl Window {
                     .empty(tr("No Photos Yet"), "image-x-generic-symbolic"),
             ),
             "favorites" => grid_page(
-                Spec::new(tr("Favorites"), Source::Timeline(TimelineScope::Favorites), Kind::Favorites)
+                Spec::new(tr_in("page", "Favorites"), Source::Timeline(TimelineScope::Favorites), Kind::Favorites)
                     .arranged(GridPage::Favorites)
                     // Translators: The heading the Favorites page shows when no photo is a favorite.
                     .empty(tr("No Favorites"), "verso-heart-symbolic"),
@@ -1651,7 +1663,7 @@ impl Window {
                     .empty(tr("No Videos"), "video-x-generic-symbolic"),
             ),
             "archive" => grid_page(
-                Spec::new(tr("Archive"), Source::Timeline(TimelineScope::Archive), Kind::Archive)
+                Spec::new(tr_in("page", "Archive"), Source::Timeline(TimelineScope::Archive), Kind::Archive)
                     .arranged(GridPage::Archive)
                     // Translators: The heading the Archive page shows when no photo is archived.
                     .empty(tr("Nothing Archived"), "package-x-generic-symbolic"),
@@ -2588,6 +2600,9 @@ fn section_title(section: &verso_desktop::sidebar::Section) -> String {
         // Translators: A heading in the window's sidebar, over the albums others share with the account; also a
         // choice on the Albums page of which albums it shows, and the heading over them there.
         (None, "shared-albums") => tr("Shared Albums").to_owned(),
+        // Translators: A heading in the window's sidebar, over the Library, Favorites and Videos pages: the library's
+        // photos.
+        (None, "Photos") => tr_in("sidebar", "Photos").to_owned(),
         (None, id) => tr(id).to_owned(),
     }
 }

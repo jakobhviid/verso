@@ -18,8 +18,8 @@ meanings, and `{name}` marks a value filled in at run time. Every text carries a
 translates it: what it means and where it shows. Texts are marked so:
 
     Rust        tr("Sign In"), tr_in("verb", "Archive"), tr_n("{count} photo", "{count} photos", count), and
-                to_translate("...") in a table of texts translated where they show, each with a
-                `// Translators: ...` comment on the lines just above
+                to_translate("...") in a table of texts translated where they show (to_translate_in!("settings",
+                "Albums") in a context), each with a `// Translators: ...` comment on the lines just above
     Swift       tr("Sign In", comment: "..."), tr("Archive", context: "verb", comment: "..."),
                 tr("Files: {count}", ["count": count], comment: "..."),
                 tr(one: "{count} photo", other: "{count} photos", count: count, comment: "..."), and
@@ -104,7 +104,8 @@ PATTERN_SOURCES = [
 
 # Each kind of source: the calls that mark a text, and their arguments by name or place.
 CALLS = {
-    "rust": {"tr": ["text"], "tr_in": ["context", "text"], "tr_n": ["text", "plural"], "to_translate": ["text"]},
+    "rust": {"tr": ["text"], "tr_in": ["context", "text"], "tr_n": ["text", "plural"], "to_translate": ["text"],
+             "to_translate_in!": ["context", "text"]},
     "swift": {"tr": ["text"], "LocalizedStringResource": ["text"]},
     "blueprint": {"_": ["text"], "C_": ["context", "text"]},
     "c": {"dgettext": [None, "text"]},
@@ -114,7 +115,8 @@ CALLS = {
 SWIFT_LABELS = {"context": "context", "comment": "comment", "one": "text", "other": "plural"}
 
 # Names and examples, never translated: the drive's own folders among them, which keep their names in every
-# language (SPEC.md, "Names"), so a switch or a setting that names one names it as the drive shows it.
+# language (SPEC.md, "Names"), so a switch or a setting that names one names it as the drive shows it. The same English
+# as the gallery's page, heading or filter is translated in a context of its own (`tr_in("page", "Albums")`).
 UNTRANSLATED = {
     "Immich Mount", "Immich Drive", "Immich", "Immich Crosslink", "photos.example.org",
     "Photos", "Albums", "People", "Places", "Favorites", "Archive", "Upload",

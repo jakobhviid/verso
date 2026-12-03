@@ -58,7 +58,7 @@ mod window;
 
 use adw::prelude::*;
 use gtk::{gdk, gio, glib};
-use verso_linux::i18n::{to_translate, tr};
+use verso_linux::i18n::{to_translate, tr, tr_in};
 
 pub const APP_ID: &str = "dev.hviid.Verso";
 
@@ -233,7 +233,8 @@ fn show_shortcuts(application: &adw::Application) {
     for (_, title, keys) in SHORTCUTS {
         general.add(adw::ShortcutsItem::new(tr(title), keys[0]));
     }
-    let photos = adw::ShortcutsSection::new(Some(tr("Photos")));
+    // Translators: A heading in the Keyboard Shortcuts window, over the shortcuts for photos (zoom, select, open).
+    let photos = adw::ShortcutsSection::new(Some(tr_in("noun", "Photos")));
     for (title, keys) in VIEW_KEYS {
         photos.add(adw::ShortcutsItem::new(tr(title), keys));
     }

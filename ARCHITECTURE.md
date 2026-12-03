@@ -4029,7 +4029,10 @@ are the next candidates.
 - **The drive's folders keep their names** in every language (SPEC.md, "Names"; folder names in the user's language
   are parked in the ROADMAP), so a switch or a setting that names one (Photos, Albums, People, Places, Favorites,
   Archive, Upload) names it as the drive shows it, in a translated sentence. The extractor leaves the bare names
-  out of the catalogs.
+  out of the catalogs. The same English as the gallery's own page, heading or filter (the Albums page, Preferences'
+  Photos heading, the Favorites filter) is translated, in a context of its own: `tr_in("page", "Albums")` in Rust,
+  `to_translate_in!("settings", "Albums")` in a table, whose value is the context and the text joined as gettext joins
+  them, which `tr` takes as it takes a text, and Swift's `tr(..., context:)`.
 - **The core and the command line stay English.** The core holds no translation machinery, so it stays portable; the
   command line's output is a contract (its JSON, these docs, `--llm`), and English there is what a search for an error
   finds.
