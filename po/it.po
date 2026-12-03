@@ -118,7 +118,7 @@ msgstr "{used} di {quota}"
 #: mac/Verso/Verso/Views/Account/AccountSidebarFooter.swift:65
 #: ios/Verso/Account/AccountSheet.swift:184
 msgid "{used} used"
-msgstr "{used} utilizzati"
+msgstr "{used} usati"
 
 #. Under Storage in the account's profile in Preferences, when the server does not say how much space the account uses.
 #: linux/verso/src/account_settings.rs:67
@@ -7493,7 +7493,7 @@ msgstr "Rinomina sezione"
 #: linux/verso/src/window.rs:1430
 #: mac/Verso/Verso/Views/Account/AccountSidebarFooter.swift:63
 msgid "{used} of {quota} used"
-msgstr "{used} di {quota} utilizzati"
+msgstr "{used} di {quota} usati"
 
 #. An item in the account's menu at the foot of the window's sidebar that opens the account's settings on the server (name, password, its features).
 #. In the account menu at the foot of the sidebar: opens Settings at the Account tab.

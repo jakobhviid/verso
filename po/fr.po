@@ -5625,7 +5625,7 @@ msgstr "Clé copiée"
 #: mac/Verso/Verso/Views/Grid/TimelineRail.swift:76
 #: ios/Verso/Grid/DateScroller.swift:158
 msgid "Now"
-msgstr "Maintenant"
+msgstr "Maint."
 
 #. A choice of where Search looks for the words typed (the menu at the start of Search's header, and a smart album's Look In row): in what the photos show, found by the server's machine learning.
 #: linux/verso/src/search_page.rs:36
@@ -5693,7 +5693,7 @@ msgstr "L’album intelligent n’existe plus"
 #. The placeholder in Search's search field, in the middle of its header.
 #: linux/verso/src/search_page.rs:172
 msgid "Search your library"
-msgstr "Rechercher dans votre bibliothèque"
+msgstr "Rechercher"
 
 #. The tooltip of the menu at the start of Search's header that chooses where the words are looked for.
 #: linux/verso/src/search_page.rs:175
