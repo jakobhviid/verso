@@ -2,7 +2,8 @@
 """The translations' one tool (ARCHITECTURE.md, "Translations"). The catalogs in this folder are the single source for
 every platform: one `<language>.po` per language, made from `verso.pot`, which this tool extracts from the sources.
 
-    po/i18n.py extract            write verso.pot from the sources, and bring every .po in line with it
+    po/i18n.py extract            write verso.pot from the sources, and bring every .po in line with it (a text
+                                  whose English changes only in its mnemonic, `_`, keeps its translation)
     po/i18n.py check              fail when the template is stale, a text has no comment for translators, a
                                   translation drops a placeholder, a plural lacks its forms, or a Swift text in a
                                   folder of ENFORCED is shown without tr() (CI runs it)
@@ -18,8 +19,8 @@ meanings, and `{name}` marks a value filled in at run time. Every text carries a
 translates it: what it means and where it shows. Texts are marked so:
 
     Rust        tr("Sign In"), tr_in("verb", "Archive"), tr_n("{count} photo", "{count} photos", count), and
-                to_translate("...") in a table of texts translated where they show, each with a
-                `// Translators: ...` comment on the lines just above
+                to_translate("...") in a table of texts translated where they show (to_translate_in!("settings",
+                "Albums") in a context), each with a `// Translators: ...` comment on the lines just above
     Swift       tr("Sign In", comment: "..."), tr("Archive", context: "verb", comment: "..."),
                 tr("Files: {count}", ["count": count], comment: "..."),
                 tr(one: "{count} photo", other: "{count} photos", count: count, comment: "..."), and
@@ -104,7 +105,8 @@ PATTERN_SOURCES = [
 
 # Each kind of source: the calls that mark a text, and their arguments by name or place.
 CALLS = {
-    "rust": {"tr": ["text"], "tr_in": ["context", "text"], "tr_n": ["text", "plural"], "to_translate": ["text"]},
+    "rust": {"tr": ["text"], "tr_in": ["context", "text"], "tr_n": ["text", "plural"], "to_translate": ["text"],
+             "to_translate_in!": ["context", "text"]},
     "swift": {"tr": ["text"], "LocalizedStringResource": ["text"]},
     "blueprint": {"_": ["text"], "C_": ["context", "text"]},
     "c": {"dgettext": [None, "text"]},
@@ -114,7 +116,8 @@ CALLS = {
 SWIFT_LABELS = {"context": "context", "comment": "comment", "one": "text", "other": "plural"}
 
 # Names and examples, never translated: the drive's own folders among them, which keep their names in every
-# language (SPEC.md, "Names"), so a switch or a setting that names one names it as the drive shows it.
+# language (SPEC.md, "Names"), so a switch or a setting that names one names it as the drive shows it. The same English
+# as the gallery's page, heading or filter is translated in a context of its own (`tr_in("page", "Albums")`).
 UNTRANSLATED = {
     "Immich Mount", "Immich Drive", "Immich", "Immich Crosslink", "photos.example.org",
     "Photos", "Albums", "People", "Places", "Favorites", "Archive", "Upload",
@@ -132,7 +135,7 @@ DESKTOP_ENTRY_COMMENTS = {
     "Keywords": "Words the desktop's app search finds Verso by. Keep the semicolons: each ends one word or phrase.",
 }
 
-# The texts the system shows from an Info.plist, by key (the top level's only: the system looks no deeper), and what
+# The texts the system shows from an Info.plist's top level, by key (InfoPlist.strings names no deeper key), and what
 # each is, for whoever translates it. The Mac app's table goes beside the others; each other plist's in a folder of
 # its own (`apple_tables`).
 INFO_PLIST_COMMENTS = {
@@ -144,6 +147,16 @@ INFO_PLIST_COMMENTS = {
                                          "library, as Save to Photos does.",
     "NSPhotoLibraryUsageDescription": "The system's question whether Verso may read the phone's Photos library, to "
                                       "back it up to Immich.",
+}
+# The usage description of each service DeviceDiscoveryUI connects (`NSApplicationServices`, its `Advertises` and
+# `Browses`: Set Up Apple TV), which sits below the top level. DeviceDiscoveryUI looks it up in InfoPlist.strings
+# under a key of its own, the service's identifier and `-UsageDescription` (`verso-tv-setup-UsageDescription`), by the
+# plist it is in.
+SERVICE_USAGE_COMMENTS = {
+    "ios": "What the iPhone says when an Apple TV asks to be set up with it, from Set Up Apple TV in Verso's "
+           "Settings: why Verso connects to the TV.",
+    "tv": "What the Apple TV says in the system's list of iPhones nearby to set Verso up with (Set Up with iPhone): "
+          "why Verso connects to an iPhone.",
 }
 INFO_PLISTS = {
     "mac": ROOT / "mac/Verso/Config/Info.plist",
@@ -385,8 +398,8 @@ def extract():
             key, _, value = line.partition("=")
             add(found, problems, value, None, None, DESKTOP_ENTRY_COMMENTS[key], f"{entry.relative_to(ROOT)} ({key})")
     for name, plist in INFO_PLISTS.items():
-        for key, value in info_plist_texts(plist).items():
-            add(found, problems, value, None, None, INFO_PLIST_COMMENTS[key], f"{plist.relative_to(ROOT)} ({key})")
+        for key, (value, comment) in info_plist_texts(name, plist).items():
+            add(found, problems, value, None, None, comment, f"{plist.relative_to(ROOT)} ({key})")
     for pattern, kind in CALL_SOURCES:
         if kind == "swift":
             for path in sorted(ROOT.glob(pattern)):
@@ -398,10 +411,18 @@ def extract():
     return found, problems
 
 
-def info_plist_texts(plist):
+def info_plist_texts(name, plist):
+    """The plist's texts by their key in InfoPlist.strings, each with its comment for translators: the top level's,
+    and each service's usage description under DeviceDiscoveryUI's key for it."""
     with plist.open("rb") as file:
         values = plistlib.load(file)
-    return {key: values[key] for key in INFO_PLIST_COMMENTS if isinstance(values.get(key), str)}
+    texts = {key: (values[key], INFO_PLIST_COMMENTS[key]) for key in INFO_PLIST_COMMENTS if isinstance(values.get(key), str)}
+    for role in ("Advertises", "Browses"):
+        for service in values.get("NSApplicationServices", {}).get(role, []):
+            usage = service.get("NSApplicationServiceUsageDescription")
+            if isinstance(usage, str):
+                texts[f"{service['NSApplicationServiceIdentifier']}-UsageDescription"] = (usage, SERVICE_USAGE_COMMENTS[name])
+    return texts
 
 
 def file_provider_action_names():
@@ -544,6 +565,12 @@ def command_extract():
         path = PO / f"{language}.po"
         existing = read_catalog(path)[0] if path.exists() else {}
         dropped = [key for key in existing if key not in found]
+        # A text whose English changed only in its mnemonic (the letter after `_`, which a menu underlines) keeps its
+        # translation, and the translation its own mnemonic, which goes with its own words.
+        renamed = {key.replace("_", ""): key for key in dropped if existing[key]}
+        for key in found:
+            if not existing.get(key) and key.replace("_", "") in renamed:
+                existing[key] = existing[renamed[key.replace("_", "")]]
         write_catalog(path, found.values(), existing, language, f"Verso in {language}.")
         missing = sum(1 for key in found if not existing.get(key))
         print(f"{language}: {len(found) - missing} of {len(found)} translated, {len(dropped)} dropped")
@@ -765,7 +792,7 @@ def command_apple(directory):
                 variable = {"NSStringFormatSpecTypeKey": "NSStringPluralRuleType", "NSStringFormatValueTypeKey": "d"}
                 variable.update(dict(zip(names, translations[key])))
                 dictionary[key] = {"NSStringLocalizedFormatKey": "%#@count@", "count": variable}
-        (app / f"{APPLE_TABLE}.stringsdict").write_bytes(plistlib.dumps(dictionary, fmt=plistlib.FMT_XML))
+        (app / f"{APPLE_TABLE}.stringsdict").write_bytes(stringsdict(dictionary))
         shortcuts = root / "Shortcuts" / f"{apple}.lproj"
         shortcuts.mkdir(parents=True, exist_ok=True)
         phrases = [(entry.text, translations[key][0]) for key, entry in found.items()
@@ -774,13 +801,22 @@ def command_apple(directory):
         for platform, plist in INFO_PLISTS.items():
             target = root / f"InfoPlist-{platform}" / f"{apple}.lproj"
             target.mkdir(parents=True, exist_ok=True)
-            (target / "InfoPlist.strings").write_text(strings_file(info_plist_pairs(plist, translations)),
+            (target / "InfoPlist.strings").write_text(strings_file(info_plist_pairs(platform, plist, translations)),
                                                       encoding="utf-8")
     return 0
 
 
-def info_plist_pairs(plist, translations):
-    return [(name, translations[value][0]) for name, value in info_plist_texts(plist).items() if translations.get(value)]
+def stringsdict(dictionary):
+    """The plurals' table as an XML property list, which Xcode's build copies (it takes no binary one). A key in a
+    context holds U+0004, which plistlib refuses in XML, so it goes in as the character reference `&#4;`, which
+    Foundation's reader turns back into U+0004."""
+    standin = ""
+    keyed = {key.replace("\x04", standin): value for key, value in dictionary.items()}
+    return plistlib.dumps(keyed, fmt=plistlib.FMT_XML).replace(standin.encode(), b"&#4;")
+
+
+def info_plist_pairs(name, plist, translations):
+    return [(key, translations[value][0]) for key, (value, _) in info_plist_texts(name, plist).items() if translations.get(value)]
 
 
 def command_desktop(source, target):

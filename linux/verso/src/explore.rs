@@ -14,7 +14,7 @@ use verso_desktop::settings;
 use verso_core::links::ImmichItem;
 use verso_core::names::caseless;
 use verso_core::places::{self, GroupBy, Header, SortBy};
-use verso_linux::i18n::{tr, tr_n};
+use verso_linux::i18n::{tr, tr_in, tr_n};
 
 use crate::collections::{add_card, card_page, item_actions};
 use crate::pages::{self, Kind, Spec};
@@ -59,7 +59,7 @@ fn arranged(shown: &[Place], group_by: GroupBy) -> Vec<Country> {
 
 pub fn places_page(window: &Window) -> adw::NavigationPage {
     let cards = card_page(
-        tr("Places"),
+        tr_in("page", "Places"),
         // Translators: The heading on the Places page, or on a country's page of cities, when no photo has a place.
         tr("No Places"),
         "mark-location-symbolic",

@@ -1,3 +1,4 @@
+import AppKit
 import SwiftUI
 
 /// The signed-in account and its notifications, at the bottom of the sidebar. They are about
@@ -41,7 +42,7 @@ struct AccountMenu: View {
                 Button(tr("Administration…", comment: "A menu item that opens the window that administers the Immich server, for an administrator.")) { openWindow(id: "admin") } // Admin
             }
             Divider()
-            Button(tr("Sign Out", comment: "A button or menu item that signs out of the Immich server in Verso on this device."), role: .destructive) { Task { await app.signOut() } }.disabled(app.switching)
+            Button(tr("Sign Out…", comment: "A menu item that signs out of the Immich server, after asking."), role: .destructive) { SignOutQuestion.ask(app) }.disabled(app.switching)
         } label: {
             AccountMenuLabel(services: services)
         }
@@ -90,6 +91,44 @@ private struct AccountMenuLabel: View {
     private var displayName: String {
         guard let user = services.user else { return tr("Account", context: "settings", comment: "The name of the Account tab of Verso's Settings window; also the account menu's tooltip.") }
         return user.name.isEmpty ? user.email : user.name
+    }
+}
+
+/// The question Sign Out… asks, from the account menu at the sidebar's foot and from Verso's menu: whether to sign out
+/// of the server, what goes with the account, and what stays. Nothing is signed out without Sign Out.
+@MainActor
+enum SignOutQuestion {
+    static func ask(_ app: AppModel) {
+        guard let services = app.services, !app.switching else { return }
+        let alert = NSAlert()
+        alert.messageText = tr("Sign out of {server}?", ["server": services.client.serverURL.host() ?? ""],
+                               comment: "The title of the question asked before signing out. {server} is the server's host name, as photos.example.org.")
+        var message = [tr("Verso forgets this account on this Mac and removes the thumbnails, photos and videos it downloaded. Your library on the server stays as it is.",
+                          comment: "The message of the question asked on the Mac before signing out.")]
+        if VersoDrive.shared.isOn {
+            message.append(tr("Verso Drive leaves Finder. Files in its Upload folder that have not reached Immich stay on this Mac, and Finder shows where.",
+                              comment: "Added to the message of the question asked on the Mac before signing out, while Verso Drive is on. Upload is the folder's name, which stays in English."))
+        }
+        if services.upload.isRunning {
+            message.append(tr("The import under way stops.",
+                              comment: "Added to the message of the question asked before signing out while photos are being imported."))
+        }
+        alert.informativeText = message.joined(separator: " ")
+        alert.addButton(withTitle: tr("Sign Out", comment: "A button or menu item that signs out of the Immich server in Verso on this device."))
+            .hasDestructiveAction = true
+        alert.addButton(withTitle: tr("Cancel", comment: "A button that closes a dialog or sheet without doing anything."))
+            .keyEquivalent = "\u{1b}"
+        let answered = { (response: NSApplication.ModalResponse) in
+            guard response == .alertFirstButtonReturn else { return }
+            Task { await app.signOut() }
+        }
+        // A sheet on the window it was asked from; from Verso's menu with no window open, a window of its own.
+        if let window = NSApp.keyWindow ?? NSApp.mainWindow, window.styleMask.contains(.titled), window.attachedSheet == nil {
+            alert.beginSheetModal(for: window, completionHandler: answered)
+        } else {
+            NSApp.activate()
+            answered(alert.runModal())
+        }
     }
 }
 

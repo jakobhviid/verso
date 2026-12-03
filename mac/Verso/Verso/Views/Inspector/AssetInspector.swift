@@ -120,16 +120,16 @@ struct AssetInspector: View {
 
             card {
                 VStack(alignment: .leading, spacing: 6) {
-                    row("Type", asset.originalMimeType ?? asset.type.rawValue.capitalized)
+                    row(tr("Type", comment: "In the photo inspector: the row with the file's type, as image/jpeg."), asset.originalMimeType ?? asset.type.rawValue.capitalized)
                     if let w = exif?.exifImageWidth ?? asset.width, let h = exif?.exifImageHeight ?? asset.height {
-                        row("Dimensions", "\(w) × \(h)")
-                        row("Resolution", "\(String(format: "%.1f", Double(w * h) / 1_000_000)) MP")
+                        row(tr("Dimensions", comment: "In the photo inspector: the row with the photo's width and height in pixels."), "\(w) × \(h)")
+                        row(tr("Resolution", comment: "In the photo inspector: the row with how many megapixels (MP) the photo has."), "\((Double(w * h) / 1_000_000).formatted(.number.precision(.fractionLength(1)))) MP")
                     }
                     if let bytes = exif?.fileSizeInByte {
-                        row("Size", bytes.formatted(.byteCount(style: .file)))
+                        row(tr("Size", comment: "In the photo inspector: the row with the size of the photo's file."), bytes.formatted(.byteCount(style: .file)))
                     }
                     if let duration = asset.duration?.milliseconds, asset.type == .video {
-                        row("Duration", Duration.formatMilliseconds(duration))
+                        row(tr("Duration", comment: "In the photo inspector: the row with how long the video lasts."), Duration.formatMilliseconds(duration))
                     }
                 }
             }
@@ -147,13 +147,13 @@ struct AssetInspector: View {
             }
 
             if layout == .panel {
-                section("People") {
+                section(tr("People", context: "noun", comment: "In the photo inspector: the heading of the people and pets recognised in the photo.")) {
                     InspectorPeopleList(assetID: asset.id, people: asset.people ?? [], source: source)
                 }
             }
 
             if !state.albums.isEmpty {
-                section("Albums") {
+                section(tr("Albums", context: "noun", comment: "In the photo inspector: the heading of the albums the photo is in.")) {
                     FlowText(state.albums.map(\.albumName), symbol: "rectangle.stack")
                 }
             }
@@ -182,14 +182,14 @@ struct AssetInspector: View {
             .background(.quaternary.opacity(0.5), in: .rect(cornerRadius: 10))
     }
 
-    private func section<Content: View>(_ title: LocalizedStringKey, @ViewBuilder _ content: () -> Content) -> some View {
+    private func section<Content: View>(_ title: String, @ViewBuilder _ content: () -> Content) -> some View {
         VStack(alignment: .leading, spacing: 6) {
             Text(title).font(.subheadline.weight(.semibold)).foregroundStyle(.secondary)
             content()
         }
     }
 
-    private func row(_ label: LocalizedStringKey, _ value: String) -> some View {
+    private func row(_ label: String, _ value: String) -> some View {
         HStack(alignment: .firstTextBaseline) {
             Text(label).foregroundStyle(.secondary)
             Spacer()
