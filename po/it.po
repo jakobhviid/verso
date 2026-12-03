@@ -1023,7 +1023,7 @@ msgstr "Esci dall’album"
 #. A toast after the user left an album shared with them.
 #: linux/verso/src/album_page.rs:531
 msgid "You left the album"
-msgstr "Sei uscito dall’album"
+msgstr "Hai lasciato l’album"
 
 #. New Album: an action in the Keyboard Shortcuts dialog, a tooltip on the Albums page's add button, and the heading of the dialog that names a new album. Title case.
 #. The heading of the dialog that asks for a new album's name, and the tooltip of the Albums page's plus button that opens it.
@@ -2972,7 +2972,7 @@ msgstr "Nessun link corrispondente"
 #. The text under No Matching Links on the Shared Links page.
 #: linux/verso/src/links_page.rs:59
 msgid "No links match the View Options."
-msgstr "Nessun link corrisponde alle opzioni vista."
+msgstr "Nessun link corrisponde alle Opzioni vista."
 
 #. The tooltip of the + button on the Shared Links page, which picks an album to make a public link to.
 #: linux/verso/src/links_page.rs:65
@@ -4468,7 +4468,7 @@ msgstr "Altro"
 #: ios/Verso/Grid/DateScroller.swift:85
 #: ios/Verso/Grid/GridOptionsMenu.swift:201
 msgid "Date Scroller"
-msgstr "Scorrimento per data"
+msgstr "Barra delle date"
 
 #. The tooltip of a toggle button in a photo grid's header that shows the thumbnails cut to squares, rather than in their own shape.
 #: linux/verso/src/pages.rs:586
@@ -4849,7 +4849,7 @@ msgstr[1] "{count} foto e video"
 #. A button under a person's name on their page, which edits it: their birthday and age. {date} is the day they were born, as "12 Mar 1990", {age} their age in years, as 34.
 #: linux/verso/src/people_page.rs:454
 msgid "Born {date} ({age})"
-msgstr "Nato il {date} ({age})"
+msgstr "Nascita: {date} ({age})"
 
 #. A button under a person's name on their page, when they have no birthday: it opens the Edit Name and Birthday dialog.
 #. The link under a person's name on their page, when they have no birthday, that opens the sheet to add one.
@@ -5125,7 +5125,7 @@ msgstr "Mostra la tua libreria in File"
 #. Under Drive on the drive's Status page in Preferences, while whether it is mounted is looked up.
 #: linux/verso/src/preferences.rs:553
 msgid "Checking…"
-msgstr "Verifica…"
+msgstr "Verifica in corso…"
 
 #. A row on the drive's Status page in Preferences: the drive's connection to the Immich server.
 #: linux/verso/src/preferences.rs:556
@@ -5181,7 +5181,7 @@ msgstr "Non configurata"
 #. Under Drive on the drive's Status page in Preferences, just after it was switched on.
 #: linux/verso/src/preferences.rs:693
 msgid "Mounting…"
-msgstr "Montaggio…"
+msgstr "Montaggio in corso…"
 
 #. A row on the Account page of Preferences, over the account's name and email address.
 #: linux/verso/src/preferences.rs:737
@@ -5301,7 +5301,7 @@ msgstr "Uscire dagli altri dispositivi?"
 #. The text under the question Sign Out the Other Devices?
 #: linux/verso/src/preferences.rs:923
 msgid "Every other app and browser signed in to this account signs out. This one stays signed in."
-msgstr "Ogni altra app e browser connessi a questo account escono. Questa resta connessa."
+msgstr "Tutte le altre app e i browser connessi a questo account escono. Questa resta connessa."
 
 #. The button of the question Sign Out the Other Devices? that signs them out.
 #: linux/verso/src/preferences.rs:925
@@ -8163,7 +8163,7 @@ msgstr "{name}, {phase}"
 #. The subtitle of the Uploads row on the Verso Drive page of Preferences, while several files are being uploaded. {name} is the first file's name, as IMG_1234.jpg; {count} how many others.
 #: linux/verso-desktop/src/session.rs:117
 msgid "{name} and {count} more"
-msgstr "{name} e {count} in più"
+msgstr "{name} e altri {count}"
 
 #. The last sentence of the question whether to trust a server's certificate, a dialog: how to check the fingerprint shown under it. The command in quotes stays as it is.
 #. The last sentence of the question Verso asks when an Immich server's certificate is not one the device trusts. Keep the command in quotes as it is.
@@ -8302,7 +8302,7 @@ msgstr "Il portachiavi è rimasto bloccato, quindi non è stato salvato nulla."
 #. Why Verso asks to run in the background and start at login, shown by the desktop in its own question to the user (the Flatpak's Background permission).
 #: linux/verso-desktop/src/session.rs:442
 msgid "Verso shows its icon in the top bar while you are signed in."
-msgstr "Verso mostra la sua icona nella barra superiore mentre sei connesso."
+msgstr "Verso mostra la sua icona nella barra superiore mentre hai eseguito l’accesso."
 
 #. A message after signing in when Verso's background service (its top bar icon, and Verso Drive) did not start. {error} is the system's reason, in English.
 #: linux/verso-desktop/src/session.rs:446
@@ -8329,7 +8329,7 @@ msgstr "Il servizio in background non si è riavviato: {error}"
 #. A message on the sign-in page when taking over Immich Mount's account (an older app of the same maker) and it is no longer signed in. "Immich Mount" is a name and stays as it is.
 #: linux/verso-desktop/src/session.rs:535
 msgid "Immich Mount is no longer signed in."
-msgstr "Immich Mount non è più connesso."
+msgstr "Immich Mount non ha più un accesso attivo."
 
 #. A message on the sign-in page when taking over Immich Mount's account (an older app of the same maker) and Immich refuses its sign-in. "Immich Mount" is a name and stays as it is.
 #: linux/verso-desktop/src/session.rs:543
@@ -8498,7 +8498,7 @@ msgstr "In attesa"
 #. The state of one file in the import panel's list: it is being sent to Immich.
 #: linux/verso-desktop/src/uploads.rs:173
 msgid "Importing…"
-msgstr "Importazione…"
+msgstr "Importazione in corso…"
 
 #. The state of one file in the import panel's list: it is now in the Immich library.
 #. The title of a group of files in an import's details, followed by how many, as Imported (12).
@@ -8575,7 +8575,7 @@ msgstr "Nessun file importato"
 #: mac/Verso/Verso/App/UploadQueue.swift:169
 msgid "{count} not photos or videos"
 msgid_plural "{count} not photos or videos"
-msgstr[0] "{count} non è foto o video"
+msgstr[0] "{count} non è una foto o un video"
 msgstr[1] "{count} non sono foto o video"
 
 #. The heading at the foot of the sidebar, and of a notification, once an import into Immich ended with every file in the library already.
@@ -8609,7 +8609,7 @@ msgstr "Verso Drive non è montato"
 #: linux/verso-linux/src/daemon.rs:537
 #: linux/verso-service/src/commands.rs:504
 msgid "Switch it on in Verso's Preferences, then open the link again."
-msgstr "Attivala nelle impostazioni di Verso, poi apri di nuovo il link."
+msgstr "Attivalo nelle impostazioni di Verso, poi apri di nuovo il link."
 
 #. The heading of a desktop notification when another app sent Verso a link it cannot read.
 #: linux/verso-linux/src/daemon.rs:541
@@ -8981,7 +8981,7 @@ msgstr "Verso Drive non è stato smontato: {error}"
 #. The heading of a desktop notification after Check for Updates in the top bar icon's menu found nothing newer. {app} is the app's name, Verso.
 #: linux/verso-linux/src/updates.rs:118
 msgid "{app} is up to date"
-msgstr "{app} è aggiornato"
+msgstr "Nessun aggiornamento per {app}"
 
 #. The body under "{app} is up to date". {version} is the version running, as 0.78.0.
 #: linux/verso-linux/src/updates.rs:120
@@ -8996,7 +8996,7 @@ msgstr "{app} {version} è disponibile"
 #. The body under "{app} {version} is available": where to download it. The web address stays as it is.
 #: linux/verso-linux/src/updates.rs:138
 msgid "Get it from jakob.hviid.phd/verso."
-msgstr "Scaricalo da jakob.hviid.phd/verso."
+msgstr "Disponibile su jakob.hviid.phd/verso."
 
 #. The body of a desktop notification when Verso Drive could not start because the desktop's keyring, which holds the sign-in, stayed locked. {app} is the app's name, Verso; {command} a command to type in a terminal, as "verso-service mount".
 #: linux/verso-service/src/online.rs:547
@@ -10663,12 +10663,12 @@ msgstr "Copia chiave"
 #: mac/Verso/Verso/Views/Account/AccountSecurityView.swift:258
 #: ios/Verso/Account/AccountSecurityPage.swift:346
 msgid "Choose only the permissions this key needs."
-msgstr "Scegli solo le autorizzazioni necessarie per questa chiave."
+msgstr "Scegli solo i permessi necessari per questa chiave."
 
 #. In Settings, Account, in the sheet that makes or renames an API key: the placeholder of the field that narrows the list of permissions.
 #: mac/Verso/Verso/Views/Account/AccountSecurityView.swift:259
 msgid "Filter permissions"
-msgstr "Filtra autorizzazioni"
+msgstr "Filtra permessi"
 
 #. In Settings, Account: a button that saves the account's name.
 #: mac/Verso/Verso/Views/Account/AccountSettingsView.swift:24
@@ -10787,7 +10787,7 @@ msgstr "Cancella tutto"
 #: ios/Verso/Account/AccountNotifications.swift:344
 #: ios/Verso/Account/AccountNotifications.swift:357
 msgid "Mark Read"
-msgstr "Segna come letto"
+msgstr "Segna come letta"
 
 #. In the server's administration window, Users: a toolbar button that adds a user account; also the title of its sheet.
 #. A button on Administration's Users page that makes a new user on the Immich server, and the title of its sheet.
@@ -11632,7 +11632,7 @@ msgstr "Gli elementi selezionati rimarranno nella libreria. Gli altri verranno s
 #: mac/Verso/Verso/Views/Assets/AssetsDuplicatesView.swift:90
 #: ios/Verso/Collections/CollectionsPages.swift:157
 msgid "Selected items stay in your library. The other items are permanently deleted. This cannot be undone."
-msgstr "Gli elementi selezionati rimarranno nella libreria. Gli altri verranno eliminati definitivamente. L’operazione non può essere annullata."
+msgstr "Gli elementi selezionati rimarranno nella libreria. Gli altri verranno eliminati definitivamente. L’azione è irreversibile."
 
 #. On the Duplicates page (photos Immich found to be duplicates): the title of a message when something failed.
 #: mac/Verso/Verso/Views/Assets/AssetsDuplicatesView.swift:91
@@ -11730,7 +11730,7 @@ msgstr "Ripristinare tutti gli elementi in Eliminati di recente?"
 #. In the Utilities menu of the Recently Deleted page: under the question before emptying it.
 #: mac/Verso/Verso/Views/Assets/AssetsUtilities.swift:100
 msgid "This cannot be undone."
-msgstr "L’operazione non può essere annullata."
+msgstr "L’azione è irreversibile."
 
 #. In the Utilities menu of the Recently Deleted page: under the question before restoring every photo.
 #: mac/Verso/Verso/Views/Assets/AssetsUtilities.swift:100
@@ -12722,7 +12722,7 @@ msgstr "Data e ora"
 #. In the sheet that changes the date and time of the selected photos, when it gives several photos one date.
 #: mac/Verso/Verso/Views/Metadata/MetadataSheet.swift:71
 msgid "All selected items will receive the same date and time."
-msgstr "A tutti gli elementi selezionati verranno assegnate la stessa data e ora."
+msgstr "A tutti gli elementi selezionati verranno assegnate la stessa data e la stessa ora."
 
 #. In the sheet that changes the date and time of the selected photos: the label of the choice of time zone.
 #: mac/Verso/Verso/Views/Metadata/MetadataSheet.swift:74
@@ -12881,7 +12881,7 @@ msgstr "Aggiungi nome"
 #: mac/Verso/Verso/Views/People/PersonDetailView.swift:118
 msgctxt "noun"
 msgid "Favorite"
-msgstr "Preferito"
+msgstr "Tra i preferiti"
 
 #. Under a person's name on their page: their birthday, then how many years old they are; {birthday} is the date, {count} the age in years.
 #: mac/Verso/Verso/Views/People/PersonDetailView.swift:100
@@ -12895,7 +12895,7 @@ msgstr[1] "{birthday} · {count} anni"
 #: mac/Verso/Verso/Views/People/PersonDetailView.swift:119
 #: ios/Verso/People/PersonPage.swift:118
 msgid "Not a Favorite"
-msgstr "Non preferito"
+msgstr "Non tra i preferiti"
 
 #. The tooltip of the Favorite status in a person's header.
 #: mac/Verso/Verso/Views/People/PersonDetailView.swift:123
@@ -13272,7 +13272,7 @@ msgstr "Mostra l’icona nella barra dei menu a colori"
 #. The line under Show the Menu Bar Icon in Color in Settings, Appearance. The lens is Verso's icon, a camera lens in five colors.
 #: mac/Verso/Verso/Views/Settings/SettingsView.swift:79
 msgid "The lens in its five colors, gray while the server cannot be reached or you are signed out."
-msgstr "L’obiettivo nei suoi cinque colori, grigio quando il server non è raggiungibile o sei uscito."
+msgstr "L’obiettivo nei suoi cinque colori, grigio quando il server non è raggiungibile o non hai eseguito l’accesso."
 
 #. A switch in Settings, Verso Drive: take Verso Drive out of Finder when Verso quits.
 #: mac/Verso/Verso/Views/Settings/VersoDriveSettingsView.swift:19
@@ -15113,7 +15113,7 @@ msgstr "GiB"
 #. The footer under Archive Size on the Immich Features page. GiB is gibibytes.
 #: ios/Verso/Account/AccountPreferencesPage.swift:174
 msgid "A download of many photos is split into archives of at most this many GiB."
-msgstr "Un download di molte foto viene diviso in archivi di al massimo questi GiB."
+msgstr "Un download di molte foto viene diviso in archivi di al massimo questo numero di GiB."
 
 #. A switch on the Immich Features page, Immich Web App: shows the page in the sidebar of Immich's web app.
 #: ios/Verso/Account/AccountPreferencesPage.swift:205
@@ -16034,7 +16034,7 @@ msgstr "Impossibile interpellare Immich"
 #. Why a photo stays on the device in Free Up Space's review: Immich has no copy matching the device's. {device} is iPhone or iPad.
 #: ios/Verso/Backup/BackupEngine.swift:1393
 msgid "Immich doesn't have it as it is on this {device}"
-msgstr "Immich non la ha com’è su questo {device}"
+msgstr "Immich non ce l’ha così com’è su questo {device}"
 
 #. Why a photo stays in Free Up Space's review: it was deleted from the device meanwhile. {device} is iPhone or iPad.
 #: ios/Verso/Backup/BackupEngine.swift:1396
@@ -16732,7 +16732,7 @@ msgstr "Immich ha una foto scattata nello stesso secondo con lo stesso nome, con
 #. The footer of the Needs a Look page. Retry, Don't Send and You Chose Not to Send are two buttons and a page: use their translations.
 #: ios/Verso/Backup/BackupPage.swift:728
 msgid "Verso tried these by itself for a while and needs you: each says why. Retry tries again now; Don't Send leaves it on the phone alone, which you can change under You Chose Not to Send."
-msgstr "Verso ha provato questi elementi da solo per un po’ e ha bisogno di te: ognuno indica il motivo. Riprova riprova subito; Non inviare lo lascia solo sul telefono, cosa che puoi cambiare in Hai scelto di non inviare."
+msgstr "Verso ha provato questi elementi da solo per un po’ e ha bisogno di te: ognuno indica il motivo. Riprova tenta di nuovo subito; Non inviare lo lascia solo sul telefono, cosa che puoi cambiare in Hai scelto di non inviare."
 
 #. The footer of the Missing from Immich page.
 #: ios/Verso/Backup/BackupPage.swift:731
@@ -17147,7 +17147,7 @@ msgstr "Verifica di ciascuno con Immich: {checked} di {total}"
 #. VoiceOver's label for a ticked photo in Free Up Space's review: it will be removed from the device.
 #: ios/Verso/Backup/FreeUpSpacePage.swift:719
 msgid "Goes"
-msgstr "Viene rimosso"
+msgstr "Da rimuovere"
 
 #. VoiceOver's label for an unticked photo in Free Up Space's review: it stays on the device.
 #: ios/Verso/Backup/FreeUpSpacePage.swift:720
@@ -17238,7 +17238,7 @@ msgstr[1] "{count} elementi spostati in Eliminati di recente"
 #. On the sheet after Free Up Space deleted photos. Photos is Apple's app; {size} is the space they take, as 2.4 GB.
 #: ios/Verso/Backup/FreeUpSpacePage.swift:922
 msgid "Photos keeps them there for 30 days, and Verso keeps checking Immich for them until then. To get the {size} now, empty Recently Deleted in Photos."
-msgstr "Foto li conserva lì per 30 giorni, e Verso continua a cercarli in Immich fino ad allora. Per recuperare subito {size}, svuota Eliminati di recente in Foto."
+msgstr "Foto le conserva lì per 30 giorni, e Verso continua a cercarle in Immich fino ad allora. Per recuperare subito {size}, svuota Eliminati di recente in Foto."
 
 #. On the sheet after Free Up Space deleted photos, when some ProRAW photos were left. Keep ProRAW, Apple's name for the format.
 #: ios/Verso/Backup/FreeUpSpacePage.swift:928
@@ -17443,7 +17443,7 @@ msgstr[1] "{count} foto in arrivo su Immich sono state escluse"
 #. A notice at the foot of a grid while the chosen photo is downloaded to be copied.
 #: ios/Verso/Grid/GridActions.swift:331
 msgid "Copying…"
-msgstr "Copia…"
+msgstr "Copia in corso…"
 
 #. A notice at the foot of a grid while the chosen photos and videos are downloaded to be copied.
 #: ios/Verso/Grid/GridActions.swift:332
@@ -17539,7 +17539,7 @@ msgstr "La foto in arrivo su Immich viene eliminata da questo {device}."
 #: ios/Verso/Grid/GridActions.swift:697
 msgid "The {count} photo on its way to Immich is deleted from this {device}."
 msgid_plural "The {count} photos on their way to Immich are deleted from this {device}."
-msgstr[0] "La {count} foto in arrivo su Immich viene eliminata da questo {device}."
+msgstr[0] "{count} foto in arrivo su Immich viene eliminata da questo {device}."
 msgstr[1] "Le {count} foto in arrivo su Immich vengono eliminate da questo {device}."
 
 #. A group's heading in a page's View Options menu, above what the page can be narrowed to show.
@@ -17746,7 +17746,7 @@ msgstr "Nessun luogo chiamato “{place}”."
 #: ios/Verso/Grid/PhotoActionSheets.swift:679
 #: ios/Verso/Grid/PhotoActionsMenu.swift:286
 msgid "Adjust Description"
-msgstr "Regola descrizione"
+msgstr "Modifica descrizione"
 
 #. A notice at the foot of a grid after Save to Photos when there was nothing to save.
 #: ios/Verso/Grid/PhotoActionWork.swift:30
@@ -17811,7 +17811,7 @@ msgstr "Mostra"
 #. A submenu that changes the chosen photos' date, place, description or rating.
 #: ios/Verso/Grid/PhotoActionsMenu.swift:291
 msgid "Adjust Info"
-msgstr "Regola informazioni"
+msgstr "Modifica informazioni"
 
 #. An item in the Rating submenu that takes the chosen photo's star rating off.
 #: ios/Verso/Grid/PhotoActionsMenu.swift:307
@@ -17885,7 +17885,7 @@ msgstr "Qui compaiono i link a foto scelte. Creane uno con Crea link… nel fogl
 #: ios/Verso/People/PersonPage.swift:116
 msgctxt "state"
 msgid "Favorite"
-msgstr "Preferito"
+msgstr "Preferita"
 
 #. An import's error when the one photo chosen could not be read.
 #: ios/Verso/Import/ImportCoordinator.swift:133
@@ -17927,7 +17927,7 @@ msgstr[1] "{count} non leggibili"
 #: ios/Verso/Import/ImportDetailsSheet.swift:48
 msgid "{count} not a photo or video, left out"
 msgid_plural "{count} not photos or videos, left out"
-msgstr[0] "{count} non è foto o video, escluso"
+msgstr[0] "{count} non è una foto o un video, escluso"
 msgstr[1] "{count} non sono foto o video, esclusi"
 
 #. A group's heading in an import's details. {group} is the group's name (Imported, Waiting), {count} how many files it has.
@@ -18177,7 +18177,7 @@ msgstr "Modifica compleanno"
 #. A person's birthday under their face on their page. {date} is the date, as Mar 4, 1990.
 #: ios/Verso/People/PersonPage.swift:91
 msgid "Born {date}"
-msgstr "Nato il {date}"
+msgstr "Nascita: {date}"
 
 #. A person's age in years, beside their birthday on their page. {age} is a number, as 34.
 #: ios/Verso/People/PersonPage.swift:93
@@ -18664,7 +18664,7 @@ msgstr "Mostra la libreria come unità nel gestore di file"
 #. A setting's description in the list of settings, also its title where a window has none: the folder where the drive appears.
 #: shared/verso-core/src/settings.rs:126
 msgid "Where the mount appears"
-msgstr "Dove compare il montaggio"
+msgstr "Dove compare l’unità montata"
 
 #. A setting's description in the list of settings, also its title where a window has none: the name the drive has in the file manager's sidebar.
 #: shared/verso-core/src/settings.rs:129
