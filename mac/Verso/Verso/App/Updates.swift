@@ -34,17 +34,23 @@ final class UpdateChannel: NSObject, SPUUpdaterDelegate {
     }
 }
 
-/// ⌘Q closes Verso's windows and leaves the menu bar icon running, Verso Drive's account with it, as Immich Mount's app
-/// does; Quit Verso in the icon's menu quits it all. The system's own quits (logging out, an update) still quit.
+/// While Verso Drive is on, ⌘Q closes Verso's windows and leaves the menu bar icon running, Verso Drive's account with
+/// it, as Immich Mount's app does; Quit Verso in the icon's menu quits it all. With the drive off there is no icon, and
+/// ⌘Q quits Verso as other apps quit. The system's own quits (logging out, an update) always quit.
 struct QuitCommands: Commands {
     var body: some Commands {
         CommandGroup(replacing: .appTermination) {
-            Button(tr("Quit Verso Gallery", comment: "The Verso menu's Quit item (Command-Q): closes Verso's windows but leaves the menu bar icon and Verso Drive running.")) {
-                for window in NSApp.windows where window.isVisible && window.styleMask.contains(.titled) { window.close() }
-                // No window left: the Dock icon goes too, until a window opens again (MacIntegrationLifecycle).
-                NSApp.setActivationPolicy(.accessory)
+            if VersoDrive.shared.isOn {
+                Button(tr("Quit Verso Gallery", comment: "The Verso menu's Quit item (Command-Q): closes Verso's windows but leaves the menu bar icon and Verso Drive running.")) {
+                    for window in NSApp.windows where window.isVisible && window.styleMask.contains(.titled) { window.close() }
+                    // No window left: the Dock icon goes too, until a window opens again (MacIntegrationLifecycle).
+                    NSApp.setActivationPolicy(.accessory)
+                }
+                .keyboardShortcut("q")
+            } else {
+                Button(tr("Quit Verso", comment: "An item of the menu bar icon's menu: quits Verso, its menu bar icon and Verso Drive's connection with it.")) { NSApp.terminate(nil) }
+                    .keyboardShortcut("q")
             }
-            .keyboardShortcut("q")
         }
     }
 }

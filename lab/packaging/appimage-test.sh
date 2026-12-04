@@ -76,26 +76,24 @@ printf '%s' "$IMMICH_KEY" | "$image" verso-service login --server "$IMMICH_URL" 
 secret-tool search --all application dev.hviid.Verso >/tmp/secret.log 2>&1
 grep -q 'dev.hviid.Verso' /tmp/secret.log || { echo "the sign-in is not in the keyring: $(tail -1 /tmp/secret.log)"; exit 1; }
 [ ! -e /root/.config/verso/credential ] || { echo "a credential file was written beside the keyring"; exit 1; }
-# An autostart entry written when the file was somewhere else: the window names the file where it is now.
-mkdir -p /root/.config/autostart
-printf '[Desktop Entry]\nType=Application\nName=Verso\nExec="/old/place/Verso.AppImage" verso-service daemon\n' >/root/.config/autostart/dev.hviid.Verso.Service.desktop
-# The window starts the service, which takes its name on the bus, as an AppImage of its own.
+# No service: the AppImage has no Verso Drive, and the service is the drive's. The window, signed in, starts none.
+owned() { gdbus call --session --dest org.freedesktop.DBus --object-path /org/freedesktop/DBus --method org.freedesktop.DBus.NameHasOwner "$1" 2>/dev/null | grep -q true; }
 timeout 25 "$image" >/tmp/window2.log 2>&1 &
-for attempt in $(seq 20); do
-  gdbus call --session --dest org.freedesktop.DBus --object-path /org/freedesktop/DBus --method org.freedesktop.DBus.NameHasOwner dev.hviid.Verso.Daemon 2>/dev/null | grep -q true && break
-  sleep 1
-done
-gdbus call --session --dest org.freedesktop.DBus --object-path /org/freedesktop/DBus --method org.freedesktop.DBus.NameHasOwner dev.hviid.Verso.Daemon | grep -q true || { echo "the window did not start the service: $(tail -2 /tmp/window2.log | tr '\n' ' ')"; exit 1; }
-[ "$(pgrep -fc 'verso-service daemon')" -ge 1 ] || { echo "no service process"; exit 1; }
-grep -qx "Exec=\"$image\" verso-service daemon" /root/.config/autostart/dev.hviid.Verso.Service.desktop ||
-  { echo "the autostart entry does not name the file: $(grep ^Exec= /root/.config/autostart/dev.hviid.Verso.Service.desktop)"; exit 1; }
+for attempt in $(seq 20); do owned dev.hviid.Verso && break; sleep 1; done
+owned dev.hviid.Verso || { echo "the window did not start: $(tail -2 /tmp/window2.log | tr '\n' ' ')"; exit 1; }
+for attempt in $(seq 10); do owned dev.hviid.Verso.Daemon && { echo "the window started a service"; exit 1; }; sleep 1; done
+# A login entry for a service, as an AppImage once wrote one: the service it starts takes it away, and leaves.
+mkdir -p /root/.config/autostart
+printf '[Desktop Entry]\nType=Application\nName=Verso\nExec="%s" verso-service daemon\n' "$image" >/root/.config/autostart/dev.hviid.Verso.Service.desktop
+timeout 20 "$image" verso-service daemon >/tmp/daemon.log 2>&1 || { echo "the service did not leave: $(tail -1 /tmp/daemon.log)"; exit 1; }
+[ ! -e /root/.config/autostart/dev.hviid.Verso.Service.desktop ] || { echo "the service left its login entry"; exit 1; }
 "$image" verso-service logout >/tmp/logout.log 2>&1 || { echo "logout: $(tail -1 /tmp/logout.log)"; exit 1; }
 secret-tool search --all application dev.hviid.Verso 2>&1 | grep -q 'dev.hviid.Verso' && { echo "the sign-in is still in the keyring"; exit 1; }
 [ ! -e /root/.config/autostart/dev.hviid.Verso.Service.desktop ] || { echo "the autostart entry is still there after logout"; exit 1; }
 exit 0
 INNER
   dbus-run-session -- sh /tmp/signed-in.sh >/tmp/signed-in.out 2>&1 || fail "$(tail -2 /tmp/signed-in.out | tr '\n' ' ')"
-  signed_in=", signed in to the lab server with the sign-in in the keyring, the service started by the window, the autostart entry kept current, signed out"
+  signed_in=", signed in to the lab server with the sign-in in the keyring, no service started by the window, a service's login entry taken away, signed out"
 fi
 kill "$weston" 2>/dev/null
 echo "ok: $version on $PRETTY_NAME (glibc $glibc), ${size} MB, window started, doctor answered${signed_in}"

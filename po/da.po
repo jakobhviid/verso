@@ -282,14 +282,14 @@ msgstr "Brug mindst 8 tegn."
 #: ios/Verso/Account/AccountSecurityPage.swift:364
 #: ios/Verso/Albums/AlbumPage.swift:95
 #: ios/Verso/Albums/AlbumsPhotoPicker.swift:64
-#: ios/Verso/Albums/AlbumsView.swift:131
-#: ios/Verso/Albums/AlbumsView.swift:143
+#: ios/Verso/Albums/AlbumsView.swift:132
+#: ios/Verso/Albums/AlbumsView.swift:144
 #: ios/Verso/Albums/SharedLinkForm.swift:74
 #: ios/Verso/App/CertificateQuestionSheet.swift:51
 #: ios/Verso/Backup/FreeUpSpacePage.swift:568
 #: ios/Verso/Collections/CollectionsCustomizeSheet.swift:91
 #: ios/Verso/Collections/CollectionsCustomizeSheet.swift:255
-#: ios/Verso/Collections/CollectionsToolbar.swift:64
+#: ios/Verso/Collections/CollectionsToolbar.swift:65
 #: ios/Verso/Grid/AddToAlbumSheet.swift:92
 #: ios/Verso/Grid/AddToAlbumSheet.swift:99
 #: ios/Verso/Grid/AddToAlbumSheet.swift:243
@@ -855,7 +855,7 @@ msgstr "Tilføj en beskrivelse"
 #: mac/Verso/Verso/Views/Admin/AdminEditors.swift:87
 #: mac/Verso/Verso/Views/Albums/AlbumSharingSheet.swift:103
 #: ios/Verso/Albums/AlbumSharingSheet.swift:129
-#: ios/Verso/Albums/AlbumsView.swift:573
+#: ios/Verso/Albums/AlbumsView.swift:574
 msgid "Owner"
 msgstr "Ejer"
 
@@ -923,10 +923,10 @@ msgstr "Rediger album"
 #: ios/Verso/Account/AccountSecurityPage.swift:371
 #: ios/Verso/Account/AccountSheet.swift:316
 #: ios/Verso/Albums/AlbumPage.swift:97
-#: ios/Verso/Albums/AlbumsView.swift:133
-#: ios/Verso/Albums/AlbumsView.swift:145
+#: ios/Verso/Albums/AlbumsView.swift:134
+#: ios/Verso/Albums/AlbumsView.swift:146
 #: ios/Verso/Albums/SharedLinkForm.swift:85
-#: ios/Verso/Collections/CollectionsToolbar.swift:67
+#: ios/Verso/Collections/CollectionsToolbar.swift:68
 #: ios/Verso/Grid/AddToAlbumSheet.swift:101
 #: ios/Verso/Grid/PhotoActionSheets.swift:688
 #: ios/Verso/People/PersonEditing.swift:44
@@ -989,8 +989,8 @@ msgstr "Albummet forsvinder; dets fotos og videoer bliver i dit bibliotek."
 #: mac/Verso/Verso/Views/Albums/AlbumDetailView.swift:93
 #: ios/Verso/Albums/AlbumPage.swift:106
 #: ios/Verso/Albums/AlbumPage.swift:185
-#: ios/Verso/Albums/AlbumsView.swift:152
-#: ios/Verso/Albums/AlbumsView.swift:370
+#: ios/Verso/Albums/AlbumsView.swift:153
+#: ios/Verso/Albums/AlbumsView.swift:371
 msgid "Delete Album"
 msgstr "Slet album"
 
@@ -1016,8 +1016,8 @@ msgstr "Det deles ikke længere med dig; ejeren beholder det."
 #: mac/Verso/Verso/Views/Albums/AlbumDetailView.swift:97
 #: ios/Verso/Albums/AlbumPage.swift:116
 #: ios/Verso/Albums/AlbumPage.swift:192
-#: ios/Verso/Albums/AlbumsView.swift:163
-#: ios/Verso/Albums/AlbumsView.swift:376
+#: ios/Verso/Albums/AlbumsView.swift:164
+#: ios/Verso/Albums/AlbumsView.swift:377
 msgid "Leave Album"
 msgstr "Forlad album"
 
@@ -1033,17 +1033,17 @@ msgstr "Du har forladt albummet"
 #: linux/verso/src/albums_page.rs:57
 #: linux/verso/src/albums_page.rs:66
 #: linux/verso/src/dialogs.rs:98
-#: linux/verso/src/main.rs:190
+#: linux/verso/src/main.rs:192
 #: linux/verso/src/window.rs:1988
 #: mac/Verso/Verso/Views/Albums/AlbumActionsView.swift:58
 #: mac/Verso/Verso/Views/Albums/AlbumsView.swift:112
-#: ios/Verso/Albums/AlbumsView.swift:85
-#: ios/Verso/Albums/AlbumsView.swift:95
-#: ios/Verso/Albums/AlbumsView.swift:99
-#: ios/Verso/Albums/AlbumsView.swift:128
-#: ios/Verso/Albums/AlbumsView.swift:307
-#: ios/Verso/Collections/CollectionsToolbar.swift:31
-#: ios/Verso/Collections/CollectionsToolbar.swift:61
+#: ios/Verso/Albums/AlbumsView.swift:86
+#: ios/Verso/Albums/AlbumsView.swift:96
+#: ios/Verso/Albums/AlbumsView.swift:100
+#: ios/Verso/Albums/AlbumsView.swift:129
+#: ios/Verso/Albums/AlbumsView.swift:308
+#: ios/Verso/Collections/CollectionsToolbar.swift:32
+#: ios/Verso/Collections/CollectionsToolbar.swift:62
 #: ios/Verso/Grid/AddToAlbumSheet.swift:65
 #: ios/Verso/Grid/AddToAlbumSheet.swift:96
 #: ios/Verso/Grid/AddToAlbumSheet.swift:238
@@ -1096,8 +1096,8 @@ msgstr "Alle album"
 #: mac/Verso/Verso/Views/SidebarNavigationRow.swift:11
 #: ios/TV/TVCards.swift:169
 #: ios/TV/TVFilter.swift:125
-#: ios/Verso/Albums/AlbumsView.swift:250
-#: ios/Verso/Albums/AlbumsView.swift:263
+#: ios/Verso/Albums/AlbumsView.swift:251
+#: ios/Verso/Albums/AlbumsView.swift:264
 #: ios/Verso/Collections/CollectionsLinks.swift:31
 msgid "My Albums"
 msgstr "Mine album"
@@ -1139,7 +1139,7 @@ msgstr "Delte album"
 #: mac/Verso/Verso/Views/People/PeopleView.swift:156
 #: mac/Verso/Verso/Views/Sharing/SharedLinksView.swift:111
 #: mac/Verso/Verso/Views/Sharing/SharedLinksView.swift:114
-#: ios/Verso/Albums/AlbumsView.swift:429
+#: ios/Verso/Albums/AlbumsView.swift:430
 #: ios/Verso/Albums/SharedLinksView.swift:162
 #: ios/Verso/Collections/CollectionsFolders.swift:104
 #: ios/Verso/Grid/GridOptionsMenu.swift:193
@@ -1161,7 +1161,7 @@ msgstr "Visningsindstillinger"
 #: ios/Messages/PickerGrid.swift:178
 #: ios/TV/TVCards.swift:125
 #: ios/TV/TVFilter.swift:86
-#: ios/Verso/Albums/AlbumsView.swift:298
+#: ios/Verso/Albums/AlbumsView.swift:299
 msgid "No Albums"
 msgstr "Ingen album"
 
@@ -1178,7 +1178,7 @@ msgstr "Ingen album"
 #: mac/Verso/Verso/Views/Settings/SettingsView.swift:40
 #: mac/Verso/Verso/Views/Welcome/WelcomePages.swift:247
 #: ios/Verso/Account/AccountVersoSettingsPage.swift:33
-#: ios/Verso/Albums/AlbumsView.swift:321
+#: ios/Verso/Albums/AlbumsView.swift:322
 msgid "Smart Albums"
 msgstr "Smarte album"
 
@@ -1198,7 +1198,7 @@ msgstr "Smarte album"
 #: ios/TVTopShelf/TVShelfData.swift:28
 #: ios/Verso/Account/AccountPreferencesPage.swift:150
 #: ios/Verso/Account/AccountVersoSettingsPage.swift:35
-#: ios/Verso/Albums/AlbumsView.swift:78
+#: ios/Verso/Albums/AlbumsView.swift:79
 #: ios/Verso/App/TabBarChoice.swift:25
 #: ios/Verso/Collections/CollectionsLinks.swift:73
 #: ios/Verso/Viewer/ViewerDetails.swift:446
@@ -1228,7 +1228,7 @@ msgstr "Vis alle album"
 #: mac/Verso/Verso/Views/Albums/AlbumsView.swift:398
 #: ios/TV/TVCards.swift:168
 #: ios/TV/TVFilter.swift:124
-#: ios/Verso/Albums/AlbumsView.swift:261
+#: ios/Verso/Albums/AlbumsView.swift:262
 msgid "Unknown Year"
 msgstr "Ukendt år"
 
@@ -1241,9 +1241,9 @@ msgstr "Ukendt år"
 #: mac/Verso/Verso/App/AlbumsOptions.swift:47
 #: mac/Verso/Verso/Views/Albums/AlbumsView.swift:223
 #: ios/Verso/Albums/AlbumPage.swift:94
-#: ios/Verso/Albums/AlbumsView.swift:130
-#: ios/Verso/Albums/AlbumsView.swift:142
-#: ios/Verso/Collections/CollectionsToolbar.swift:63
+#: ios/Verso/Albums/AlbumsView.swift:131
+#: ios/Verso/Albums/AlbumsView.swift:143
+#: ios/Verso/Collections/CollectionsToolbar.swift:64
 #: ios/Verso/Grid/AddToAlbumSheet.swift:98
 #: ios/Verso/Grid/AddToAlbumSheet.swift:214
 #: ios/Verso/Grid/PhotoActionSheets.swift:105
@@ -1482,7 +1482,7 @@ msgstr "Ingen gruppering"
 #. A choice of the Albums page's Sections: a section for each year of the albums' photos.
 #: linux/verso/src/albums_page.rs:907
 #: mac/Verso/Verso/App/AlbumsOptions.swift:33
-#: ios/Verso/Albums/AlbumsView.swift:571
+#: ios/Verso/Albums/AlbumsView.swift:572
 msgid "Year"
 msgstr "År"
 
@@ -1529,7 +1529,7 @@ msgstr "Skjul alle grupper"
 #: mac/Verso/Verso/Views/Explore/ExploreView.swift:108
 #: mac/Verso/Verso/Views/Grid/GridViewOptions.swift:48
 #: mac/Verso/Verso/Views/SidebarView.swift:233
-#: ios/Verso/Albums/AlbumsView.swift:415
+#: ios/Verso/Albums/AlbumsView.swift:416
 #: ios/Verso/Collections/CollectionsFolders.swift:99
 #: ios/Verso/Collections/CollectionsPages.swift:123
 #: ios/Verso/Places/PlacesCities.swift:60
@@ -1541,7 +1541,7 @@ msgstr "Sorter efter"
 #. A choice in the Albums page's View Options: the order of the albums within a section.
 #: linux/verso/src/albums_page.rs:930
 #: mac/Verso/Verso/Views/Albums/AlbumsView.swift:378
-#: ios/Verso/Albums/AlbumsView.swift:422
+#: ios/Verso/Albums/AlbumsView.swift:423
 msgid "Album Order"
 msgstr "Rækkefølge for album"
 
@@ -1569,7 +1569,7 @@ msgstr "{list} og {last}"
 #. The Search tab, or a search field's name, where the library is searched.
 #: linux/verso/src/collections.rs:191
 #: linux/verso/src/collections.rs:202
-#: linux/verso/src/main.rs:179
+#: linux/verso/src/main.rs:181
 #: linux/verso/src/search_page.rs:169
 #: linux/verso/src/search_page.rs:169
 #: linux/verso/src/search_page.rs:248
@@ -2635,7 +2635,7 @@ msgstr "Ingen GPS"
 #. Import: an action in the Keyboard Shortcuts dialog that imports files from this computer into Immich, and the heading of the import panel. Title case, short.
 #. The button of Import's file chooser, which uploads the files chosen to Immich; also the heading of the import's progress at the foot of the window's sidebar. A verb.
 #: linux/verso/src/imports.rs:78
-#: linux/verso/src/main.rs:183
+#: linux/verso/src/main.rs:185
 #: linux/verso/src/window.rs:2344
 msgid "Import"
 msgstr "Importer"
@@ -3088,7 +3088,7 @@ msgstr "Enkeltdelinger"
 #: linux/verso/src/pages.rs:416
 #: linux/verso/src/window.rs:2488
 #: mac/Verso/Shared/WidgetIntents.swift:71
-#: ios/Verso/Albums/AlbumsView.swift:199
+#: ios/Verso/Albums/AlbumsView.swift:200
 #: ios/Verso/Albums/SharedLinksView.swift:152
 #: ios/Verso/Backup/FreeUpSpacePage.swift:540
 msgid "Show"
@@ -3108,7 +3108,7 @@ msgstr "Skjul udløbne links"
 #. In the server's administration window: a toolbar button that reads the page again from the server.
 #. On the Shared Links page (links that share photos and albums on the web): a toolbar button that reads the links again from the server.
 #: linux/verso/src/links_page.rs:88
-#: linux/verso/src/main.rs:180
+#: linux/verso/src/main.rs:182
 #: linux/verso/src/pages.rs:543
 #: mac/Verso/Verso/App/VersoApp.swift:381
 #: mac/Verso/Verso/Views/Admin/AdminWindow.swift:80
@@ -3128,7 +3128,7 @@ msgstr "Du har ingen egne album at dele"
 #: linux/verso/src/sharing.rs:103
 #: mac/Verso/Verso/Views/Sharing/SharedLinksView.swift:80
 #: ios/Verso/Albums/AlbumSharingSheet.swift:50
-#: ios/Verso/Albums/AlbumsView.swift:360
+#: ios/Verso/Albums/AlbumsView.swift:361
 msgid "Share Album"
 msgstr "Del album"
 
@@ -3509,30 +3509,30 @@ msgstr "Verso er et uafhængigt, uofficielt projekt. Det er ikke tilknyttet, god
 
 #. An action in the Keyboard Shortcuts dialog, beside its keys: opens another window.
 #. A File menu item that opens another Verso window.
-#: linux/verso/src/main.rs:176
+#: linux/verso/src/main.rs:178
 #: mac/Verso/Verso/App/MacIntegrationWindows.swift:77
 msgid "New Window"
 msgstr "Nyt vindue"
 
 #. An action in the Keyboard Shortcuts dialog, beside its keys: shows or hides the side panel with a photo's details.
-#: linux/verso/src/main.rs:185
+#: linux/verso/src/main.rs:187
 msgid "Show or Hide Info"
 msgstr "Vis eller skjul info"
 
 #. The tooltip of the plus button in a photo grid's header, which makes the thumbnails bigger.
-#: linux/verso/src/main.rs:186
+#: linux/verso/src/main.rs:188
 #: linux/verso/src/pages.rs:607
 msgid "Bigger Thumbnails"
 msgstr "Større miniaturer"
 
 #. The tooltip of the minus button in a photo grid's header, which makes the thumbnails smaller.
-#: linux/verso/src/main.rs:187
+#: linux/verso/src/main.rs:189
 #: linux/verso/src/pages.rs:601
 msgid "Smaller Thumbnails"
 msgstr "Mindre miniaturer"
 
 #. Preferences: the window with the app's settings, its title and sidebar heading, the menu item that opens it, and a choice for what a double click on Verso's top bar icon opens.
-#: linux/verso/src/main.rs:191
+#: linux/verso/src/main.rs:193
 #: linux/verso/src/preferences.rs:266
 #: linux/verso/src/preferences.rs:277
 #: shared/verso-core/src/settings.rs:377
@@ -3540,50 +3540,50 @@ msgid "Preferences"
 msgstr "Indstillinger"
 
 #. An action in the Keyboard Shortcuts dialog, beside its keys: opens this dialog, which has the same title.
-#: linux/verso/src/main.rs:193
+#: linux/verso/src/main.rs:195
 msgid "Keyboard Shortcuts"
 msgstr "Tastaturgenveje"
 
 #. An action in the Keyboard Shortcuts dialog, beside its keys: quits the app. Title case, short.
-#: linux/verso/src/main.rs:195
+#: linux/verso/src/main.rs:197
 msgid "Quit"
 msgstr "Afslut"
 
 #. An item in the More menu of a photo grid's header that selects every photo on the page.
 #. A button or menu item that chooses every photo or item on the page.
-#: linux/verso/src/main.rs:200
+#: linux/verso/src/main.rs:202
 #: linux/verso/src/pages.rs:540
 #: ios/Verso/Grid/AssetGridPage.swift:261
 msgid "Select All"
 msgstr "Vælg alt"
 
 #. An action in the Keyboard Shortcuts dialog, beside its keys: the arrow keys move between photos in the grid.
-#: linux/verso/src/main.rs:202
+#: linux/verso/src/main.rs:204
 msgid "Move Between Photos"
 msgstr "Gå mellem fotos"
 
 #. An action in the Keyboard Shortcuts dialog, beside its keys: Shift with an arrow key selects more photos.
-#: linux/verso/src/main.rs:204
+#: linux/verso/src/main.rs:206
 msgid "Extend the Selection"
 msgstr "Udvid valget"
 
 #. An action in the Keyboard Shortcuts dialog, beside its keys: opens the photo in the grid that has the keyboard's ring around it.
-#: linux/verso/src/main.rs:206
+#: linux/verso/src/main.rs:208
 msgid "Open the Photo"
 msgstr "Åbn fotoet"
 
 #. An action in the Keyboard Shortcuts dialog, beside its keys: the Delete key moves photos to the trash; on the Recently Deleted page it deletes them for good, after asking. "Recently Deleted" and "Delete Forever" name a page and a button.
-#: linux/verso/src/main.rs:210
+#: linux/verso/src/main.rs:212
 msgid "Move to Trash (in Recently Deleted's grid: Delete Forever, after asking)"
 msgstr "Flyt til papirkurv (i gitteret Slettet for nylig: Slet for altid, efter at have spurgt)"
 
 #. An action in the Keyboard Shortcuts dialog, beside its keys: the space bar opens the photo with the keyboard's ring around it, or, while photos are being selected, selects it too.
-#: linux/verso/src/main.rs:213
+#: linux/verso/src/main.rs:215
 msgid "Open the Ringed Photo, or Add It to the Selection While Selecting"
 msgstr "Åbn fotoet med ringen, eller føj det til valget, mens du vælger"
 
 #. The tooltip of the heart button in the bar at the foot of a photo grid while photos are selected, and the item in their right-click menu, which makes them favorites (or not, when ticked).
-#: linux/verso/src/main.rs:214
+#: linux/verso/src/main.rs:216
 #: linux/verso/src/pages.rs:178
 #: linux/verso/src/pages.rs:189
 #: linux/verso/src/pages.rs:199
@@ -3601,7 +3601,7 @@ msgstr "Favorit"
 #. In a photo grid's toolbar: shows the selected photo's details. Keep it short.
 #. A button in the photo viewer's bar that shows or hides the photo's details: date, camera, place, people, albums.
 #. The title of the panel beside the photo on an iPad with the photo's details: date, camera, place, people, albums.
-#: linux/verso/src/main.rs:215
+#: linux/verso/src/main.rs:217
 #: linux/verso/src/pages.rs:647
 #: linux/verso/src/viewer.rs:185
 #: mac/Verso/Verso/Views/Grid/AssetGridView.swift:684
@@ -3612,17 +3612,17 @@ msgid "Info"
 msgstr "Info"
 
 #. An action in the Keyboard Shortcuts dialog, beside its keys: the left and right arrows go to the photo before or after while one photo fills the window.
-#: linux/verso/src/main.rs:218
+#: linux/verso/src/main.rs:220
 msgid "Previous or Next Photo in the Viewer"
 msgstr "Forrige eller næste foto i fremviseren"
 
 #. An action in the Keyboard Shortcuts dialog, beside its keys: the down arrow shows the photo's details under it, and the up arrow goes back to the photo, while one photo fills the window.
-#: linux/verso/src/main.rs:221
+#: linux/verso/src/main.rs:223
 msgid "The Photo's Details, or Back to the Photo, in the Viewer"
 msgstr "Fotoets detaljer, eller tilbage til fotoet, i fremviseren"
 
 #. An action in the Keyboard Shortcuts dialog, beside its keys: plus, minus and 0 zoom the photo in, out and back.
-#: linux/verso/src/main.rs:223
+#: linux/verso/src/main.rs:225
 msgid "Zoom the Photo"
 msgstr "Zoom fotoet"
 
@@ -3630,7 +3630,7 @@ msgstr "Zoom fotoet"
 #. A button that goes back to the previous page.
 #. A button that goes back to the previous page, here of Welcome to Verso.
 #. The button at the top left of the photo viewer that closes it and goes back to the grid; read by VoiceOver.
-#: linux/verso/src/main.rs:225
+#: linux/verso/src/main.rs:227
 #: mac/Verso/Verso/Views/Grid/AssetGridView.swift:610
 #: mac/Verso/Verso/Views/Welcome/WelcomeView.swift:165
 #: mac/Verso/Verso/Views/Welcome/WelcomeView.swift:172
@@ -3641,13 +3641,13 @@ msgid "Back"
 msgstr "Tilbage"
 
 #. An action in the Keyboard Shortcuts dialog, beside its keys: the space bar goes back from a photo to the grid, or plays and pauses a video, while one fills the window.
-#: linux/verso/src/main.rs:228
+#: linux/verso/src/main.rs:230
 msgid "Back From a Photo, or Play and Pause a Video, in the Viewer"
 msgstr "Tilbage fra et foto, eller afspil og sæt en video på pause, i fremviseren"
 
 #. The name of the General tab of Verso's Settings window.
 #. General: the title of a page of Preferences with the general settings, its entry in the window's sidebar, and the heading of the general keyboard shortcuts.
-#: linux/verso/src/main.rs:232
+#: linux/verso/src/main.rs:234
 #: linux/verso/src/preferences.rs:34
 #: mac/Verso/Verso/Views/Account/AccountSettingsView.swift:123
 #: linux/verso-desktop/src/preferences.rs:141
@@ -3657,7 +3657,7 @@ msgstr "Generelt"
 #. A heading in the Keyboard Shortcuts window, over the shortcuts for photos (zoom, select, open).
 #. In the Library widget, under the number of photos in the library.
 #. A row on Administration's Server page, beside how many photos the server holds.
-#: linux/verso/src/main.rs:237
+#: linux/verso/src/main.rs:239
 #: mac/Verso/Widget/LibraryWidget.swift:65
 #: mac/Verso/Widget/LibraryWidget.swift:75
 #: ios/Verso/Account/AccountAdministrationPage.swift:138
@@ -3666,33 +3666,33 @@ msgid "Photos"
 msgstr "Fotos"
 
 #. The app's one-line description in its About window, under its name.
-#: linux/verso/src/main.rs:260
+#: linux/verso/src/main.rs:262
 msgid "Your Immich photos and videos, on your desktop."
 msgstr "Dine Immich-fotos og -videoer på dit skrivebord."
 
 #. The heading of a credits section in the About window, over the people who made Immich Gallery, the Mac app Verso on the Mac starts from. "Immich Gallery" is a name and stays as it is.
-#: linux/verso/src/main.rs:268
+#: linux/verso/src/main.rs:270
 msgid "Immich Gallery for the Mac"
 msgstr "Immich Gallery til Mac"
 
 #. The heading of a credits section in the About window, over the app Verso Drive comes from.
-#: linux/verso/src/main.rs:272
+#: linux/verso/src/main.rs:274
 msgid "The Drive"
 msgstr "Drevet"
 
 #. The heading of a credits section in the About window, over the project Verso's code that talks to the Immich server comes from.
-#: linux/verso/src/main.rs:275
+#: linux/verso/src/main.rs:277
 msgid "The Immich API Layer"
 msgstr "Immich-API-laget"
 
 #. The heading of a credits section in the About window, over the method that draws the blurred pictures shown while photos load.
-#: linux/verso/src/main.rs:278
+#: linux/verso/src/main.rs:280
 msgid "Placeholders"
 msgstr "Pladsholdere"
 
 #. The heading of a section of the About window's Legal page that says how AI was used to make the app.
 #. A group's title on the About page, over the sentence on how AI was used in writing Verso.
-#: linux/verso/src/main.rs:282
+#: linux/verso/src/main.rs:284
 #: ios/Verso/Account/AccountAboutPage.swift:50
 msgid "AI Disclosure"
 msgstr "Oplysning om AI"
@@ -3701,7 +3701,7 @@ msgstr "Oplysning om AI"
 #. In Verso's About window: the note that AI coding agents helped write Verso.
 #. The disclosure of AI use in About Verso.
 #. The AI disclosure on the About page.
-#: linux/verso/src/main.rs:286
+#: linux/verso/src/main.rs:288
 #: mac/Verso/Verso/App/VersoAbout.swift:62
 #: ios/TV/TVSettings.swift:186
 #: ios/Verso/Account/AccountAboutPage.swift:51
@@ -4978,7 +4978,7 @@ msgstr "Flet med en anden person…"
 #: linux/verso/src/window.rs:1343
 #: mac/Verso/Verso/Views/Account/AccountSecurityView.swift:104
 #: ios/Verso/Albums/AlbumPage.swift:169
-#: ios/Verso/Albums/AlbumsView.swift:364
+#: ios/Verso/Albums/AlbumsView.swift:365
 #: ios/Verso/Collections/CollectionsCustomizeSheet.swift:257
 #: ios/Verso/People/PersonPage.swift:139
 msgid "Rename"
@@ -5355,7 +5355,7 @@ msgstr "Login"
 
 #. Open in Files: a button on the drive's Status page in Preferences, and an item of Verso's top bar menu, that open the drive in Files, GNOME's file manager.
 #: linux/verso/src/preferences.rs:569
-#: linux/verso-linux/src/tray.rs:182
+#: linux/verso-linux/src/tray.rs:175
 msgid "Open in Files"
 msgstr "Åbn i Filer"
 
@@ -5421,7 +5421,7 @@ msgstr "Når du logger ud, fjernes Verso Drive også fra Filer."
 #. A menu item on a device on the Devices page that signs it out of the account, after asking.
 #: linux/verso/src/preferences.rs:771
 #: linux/verso/src/window.rs:1464
-#: linux/verso-linux/src/tray.rs:215
+#: linux/verso-linux/src/tray.rs:208
 #: mac/Verso/Verso/App/VersoApp.swift:309
 #: mac/Verso/Verso/Views/Account/AccountSidebarFooter.swift:45
 #: ios/Verso/Account/AccountSecurityPage.swift:218
@@ -5910,7 +5910,7 @@ msgstr "Visning"
 #: linux/verso/src/search_page.rs:811
 #: mac/Verso/Verso/Views/Search/SearchFiltersView.swift:104
 #: ios/Verso/Account/AccountSecurityPage.swift:384
-#: ios/Verso/Albums/AlbumsView.swift:533
+#: ios/Verso/Albums/AlbumsView.swift:534
 #: ios/Verso/Backup/BackupPage.swift:790
 #: ios/Verso/Search/SearchFiltersSheet.swift:90
 msgid "All"
@@ -5944,7 +5944,7 @@ msgstr "Nulstil filtre"
 #. The title of the dialog that makes a smart album: its name, words and filters.
 #. A menu item that opens the sheet making a smart album: one that shows the photos matching rules, kept on the person's Apple devices.
 #: linux/verso/src/search_page.rs:864
-#: ios/Verso/Albums/AlbumsView.swift:90
+#: ios/Verso/Albums/AlbumsView.swift:91
 msgid "New Smart Album"
 msgstr "Nyt smart album"
 
@@ -5953,7 +5953,7 @@ msgstr "Nyt smart album"
 #. A menu item that opens a smart album's rules to change them.
 #: linux/verso/src/search_page.rs:866
 #: mac/Verso/Verso/Views/Albums/SmartAlbumViews.swift:103
-#: ios/Verso/Albums/AlbumsView.swift:339
+#: ios/Verso/Albums/AlbumsView.swift:340
 #: ios/Verso/Albums/SmartAlbumViews.swift:112
 msgid "Edit Smart Album"
 msgstr "Rediger smart album"
@@ -6653,8 +6653,8 @@ msgstr "Partnerdeling giver en anden bruger hele dit bibliotek og dets detaljer,
 #. A section of the Albums page, and a choice of which albums it shows: the albums others share with the account.
 #: linux/verso/src/utility_pages.rs:352
 #: mac/Verso/Verso/Views/Sharing/PartnersView.swift:15
-#: ios/Verso/Albums/AlbumsView.swift:252
-#: ios/Verso/Albums/AlbumsView.swift:536
+#: ios/Verso/Albums/AlbumsView.swift:253
+#: ios/Verso/Albums/AlbumsView.swift:537
 msgid "Shared with Me"
 msgstr "Delt med mig"
 
@@ -7230,7 +7230,6 @@ msgstr "Verso Drive er slået til"
 #. A button on the welcome dialog's Verso Drive page that switches the drive on.
 #. The button on the Verso Drive page of Welcome to Verso that switches Verso Drive on.
 #: linux/verso/src/welcome.rs:573
-#: mac/Verso/Verso/App/VersoMenuBar.swift:59
 #: mac/Verso/Verso/Views/Welcome/WelcomePages.swift:329
 msgid "Turn On Verso Drive"
 msgstr "Slå Verso Drive til"
@@ -7423,7 +7422,7 @@ msgstr "Log ud"
 
 #. A toast after Verso signed out.
 #: linux/verso/src/window.rs:1091
-#: mac/Verso/Verso/App/VersoMenuBar.swift:72
+#: mac/Verso/Verso/App/VersoMenuBar.swift:69
 msgid "Signed out"
 msgstr "Logget ud"
 
@@ -7507,7 +7506,7 @@ msgstr "Kontoindstillinger…"
 
 #. A menu item that opens the Preferences window: in the top bar icon's menu, and in the main window's menu.
 #: linux/verso/src/window.rs:1456
-#: linux/verso-linux/src/tray.rs:197
+#: linux/verso-linux/src/tray.rs:190
 msgid "Preferences…"
 msgstr "Indstillinger…"
 
@@ -8533,68 +8532,67 @@ msgid "Trust This Certificate"
 msgstr "Stol på dette certifikat"
 
 #. Where the sign-in is kept on this computer, shown as the subtitle of the Sign-In row on the Verso Drive page of Preferences. {file} is a file's path, as /home/ana/.config/verso/credential.
-#: linux/verso-desktop/src/session.rs:343
-#: linux/verso-desktop/src/session.rs:355
-#: linux/verso-desktop/src/session.rs:715
-#: linux/verso-desktop/src/session.rs:718
+#: linux/verso-desktop/src/session.rs:346
+#: linux/verso-desktop/src/session.rs:358
+#: linux/verso-desktop/src/session.rs:748
+#: linux/verso-desktop/src/session.rs:751
 msgid "Kept in {file}"
 msgstr "Gemt i {file}"
 
 #. Where the sign-in is kept on this computer, shown as the subtitle of the Sign-In row on the Verso Drive page of Preferences: the desktop's keyring (its store of passwords).
-#: linux/verso-desktop/src/session.rs:350
-#: linux/verso-desktop/src/session.rs:720
+#: linux/verso-desktop/src/session.rs:353
+#: linux/verso-desktop/src/session.rs:753
 msgid "Kept in the keyring"
 msgstr "Gemt i nøgleringen"
 
 #. A message after signing in when the desktop's keyring (its store of passwords) was not unlocked, so the sign-in could not be kept.
-#: linux/verso-desktop/src/session.rs:360
+#: linux/verso-desktop/src/session.rs:363
 msgid "The keyring stayed locked, so nothing was saved."
 msgstr "Nøgleringen forblev låst, så intet blev gemt."
 
-#. Why Verso asks to run in the background and start at login, shown by the desktop in its own question to the user (the Flatpak's Background permission).
-#: linux/verso-desktop/src/session.rs:442
-msgid "Verso shows its icon in the top bar while you are signed in."
-msgstr "Verso viser sit ikon i toppanelet, mens du er logget ind."
-
-#. A message after signing in when Verso's background service (its top bar icon, and Verso Drive) did not start. {error} is the system's reason, in English.
-#: linux/verso-desktop/src/session.rs:446
-#: linux/verso-desktop/src/session.rs:452
-msgid "Signed in, but the background service did not start: {error}"
-msgstr "Logget ind, men baggrundstjenesten startede ikke: {error}"
-
 #. A message after signing in when Verso's background service (its top bar icon, and Verso Drive) could not be set up to start. {error} is the system's reason, in English.
-#: linux/verso-desktop/src/session.rs:451
+#: linux/verso-desktop/src/session.rs:452
 msgid "Signed in, but the background service cannot start: {error}."
 msgstr "Logget ind, men baggrundstjenesten kan ikke starte: {error}."
 
+#. A message after signing in when Verso's background service (Verso Drive, and its top bar icon) did not start. {error} is the system's reason, in English.
+#: linux/verso-desktop/src/session.rs:455
+msgid "Signed in, but the background service did not start: {error}"
+msgstr "Logget ind, men baggrundstjenesten startede ikke: {error}"
+
 #. A message when Verso Drive is switched on in a version of Verso that has no drive (the Flatpak and the AppImage).
-#: linux/verso-desktop/src/session.rs:484
+#: linux/verso-desktop/src/session.rs:501
 msgid "Verso Drive is not part of this version of Verso."
 msgstr "Verso Drive er ikke en del af denne version af Verso."
 
 #. A message after Verso Drive was switched on or off in Preferences, when Verso's background service did not start again. {error} is the system's reason, in English.
-#: linux/verso-desktop/src/session.rs:489
-#: linux/verso-desktop/src/session.rs:492
+#: linux/verso-desktop/src/session.rs:509
+#: linux/verso-desktop/src/session.rs:512
 msgid "The background service did not restart: {error}"
 msgstr "Baggrundstjenesten genstartede ikke: {error}"
 
+#. A message after Verso Drive was switched off in Preferences, when Verso's background service did not stop. {error} is the system's reason, in English.
+#: linux/verso-desktop/src/session.rs:523
+msgid "The background service did not stop: {error}"
+msgstr "Baggrundstjenesten stoppede ikke: {error}"
+
 #. A message on the sign-in page when taking over Immich Mount's account (an older app of the same maker) and it is no longer signed in. "Immich Mount" is a name and stays as it is.
-#: linux/verso-desktop/src/session.rs:535
+#: linux/verso-desktop/src/session.rs:568
 msgid "Immich Mount is no longer signed in."
 msgstr "Immich Mount er ikke længere logget ind."
 
 #. A message on the sign-in page when taking over Immich Mount's account (an older app of the same maker) and Immich refuses its sign-in. "Immich Mount" is a name and stays as it is.
-#: linux/verso-desktop/src/session.rs:543
+#: linux/verso-desktop/src/session.rs:576
 msgid "Immich no longer accepts Immich Mount's sign-in; sign in instead."
 msgstr "Immich accepterer ikke længere Immich Mounts login; log ind i stedet."
 
 #. A message after signing in when Verso Drive's service could not be set up to start. {error} is the system's reason, in English.
-#: linux/verso-desktop/src/session.rs:594
+#: linux/verso-desktop/src/session.rs:627
 msgid "Signed in, but the mount cannot start: {error}."
 msgstr "Logget ind, men monteringen kan ikke starte: {error}."
 
 #. A message after signing in when Verso Drive's service did not start. {error} is the system's reason, in English.
-#: linux/verso-desktop/src/session.rs:600
+#: linux/verso-desktop/src/session.rs:633
 msgid "Signed in, but the mount did not start: {error}"
 msgstr "Logget ind, men monteringen startede ikke: {error}"
 
@@ -8836,113 +8834,108 @@ msgstr[1] "{count} ikke fotos eller videoer"
 msgid "Nothing new"
 msgstr "Intet nyt"
 
-#. The description of the AppImage's entry that starts Verso's service at login, which the desktop shows in its list of apps that start at login (GNOME Tweaks' Startup Applications), under the name Verso.
-#: linux/verso-linux/src/autostart.rs:50
-msgid "Verso's icon in the top bar, while you are signed in"
-msgstr "Versos ikon i toppanelet, mens du er logget ind"
-
 #. The heading of a desktop notification when another app (Immich's web page, say) asked to show a photo on Verso Drive, and the setting that lets it is off.
-#: linux/verso-linux/src/daemon.rs:526
+#: linux/verso-linux/src/daemon.rs:519
 msgid "Links from other apps are off"
 msgstr "Links fra andre apps er slået fra"
 
 #. The body of the notification "Links from other apps are off". "Immich Crosslink" is the setting's name and stays as it is.
-#: linux/verso-linux/src/daemon.rs:529
+#: linux/verso-linux/src/daemon.rs:522
 msgid "Turn on Immich Crosslink in Verso's settings to show what other apps link to."
 msgstr "Slå Immich Crosslink til i Versos indstillinger for at vise det, andre apps linker til."
 
 #. The heading of a desktop notification when a link from another app asks to show something on Verso Drive while the drive is switched off or its service is not running.
-#: linux/verso-linux/src/daemon.rs:534
-#: linux/verso-service/src/commands.rs:504
+#: linux/verso-linux/src/daemon.rs:527
+#: linux/verso-service/src/commands.rs:507
 msgid "Verso Drive is not mounted"
 msgstr "Verso Drive er ikke monteret"
 
 #. The body under "Verso Drive is not mounted": the drive is switched on in the Preferences window.
-#: linux/verso-linux/src/daemon.rs:537
-#: linux/verso-service/src/commands.rs:504
+#: linux/verso-linux/src/daemon.rs:530
+#: linux/verso-service/src/commands.rs:507
 msgid "Switch it on in Verso's Preferences, then open the link again."
 msgstr "Slå det til i Versos indstillinger, og åbn så linket igen."
 
 #. The heading of a desktop notification when another app sent Verso a link it cannot read.
-#: linux/verso-linux/src/daemon.rs:541
+#: linux/verso-linux/src/daemon.rs:534
 msgid "A link from another app cannot be opened"
 msgstr "Et link fra en anden app kan ikke åbnes"
 
 #. The body under "A link from another app cannot be opened".
-#: linux/verso-linux/src/daemon.rs:543
+#: linux/verso-linux/src/daemon.rs:536
 msgid "It is not a valid Immich link."
 msgstr "Det er ikke et gyldigt Immich-link."
 
 #. The heading of a desktop notification when a link from another app points to something Verso Drive has no folder or file for, or that the drive does not show.
-#: linux/verso-linux/src/daemon.rs:548
-#: linux/verso-linux/src/daemon.rs:567
+#: linux/verso-linux/src/daemon.rs:541
+#: linux/verso-linux/src/daemon.rs:560
 msgid "Nothing to show"
 msgstr "Intet at vise"
 
 #. The body under "Nothing to show" when the drive has no place for the link's kind of thing.
-#: linux/verso-linux/src/daemon.rs:550
+#: linux/verso-linux/src/daemon.rs:543
 msgid "Verso Drive has no place for what this link points to."
 msgstr "Verso Drive har intet sted til det, linket peger på."
 
 #. The heading of a desktop notification when a link from another app is for an Immich server Verso is not signed in to. {host} is that server's address, as photos.example.org.
-#: linux/verso-linux/src/daemon.rs:555
+#: linux/verso-linux/src/daemon.rs:548
 msgid "Not signed in to {host}"
 msgstr "Ikke logget ind på {host}"
 
 #. The body under "Not signed in to {host}".
-#: linux/verso-linux/src/daemon.rs:557
+#: linux/verso-linux/src/daemon.rs:550
 msgid "Verso is signed in to another Immich server."
 msgstr "Verso er logget ind på en anden Immich-server."
 
 #. The heading of a desktop notification when a link from another app is for another account on the same Immich server.
-#: linux/verso-linux/src/daemon.rs:562
+#: linux/verso-linux/src/daemon.rs:555
 msgid "Another Immich account"
 msgstr "En anden Immich-konto"
 
 #. The body under "Another Immich account".
-#: linux/verso-linux/src/daemon.rs:564
+#: linux/verso-linux/src/daemon.rs:557
 msgid "The link is for another account than the one Verso is signed in with."
 msgstr "Linket er til en anden konto end den, Verso er logget ind med."
 
 #. The body under "Nothing to show" when the photo or album a link from another app points to is not on Verso Drive.
-#: linux/verso-linux/src/daemon.rs:570
+#: linux/verso-linux/src/daemon.rs:563
 msgid "The drive does not show this. It may be hidden, in a section that is switched off, or not shared with you."
 msgstr "Drevet viser ikke dette. Det kan være skjult, i en sektion, der er slået fra, eller ikke delt med dig."
 
 #. The heading of a desktop notification when the Immich server cannot be reached, after a link from another app or when the connection is lost.
-#: linux/verso-linux/src/daemon.rs:575
-#: linux/verso-linux/src/daemon.rs:667
+#: linux/verso-linux/src/daemon.rs:568
+#: linux/verso-linux/src/daemon.rs:660
 msgid "Immich is unreachable"
 msgstr "Immich kan ikke nås"
 
 #. The body under "Immich is unreachable" when a link from another app could not be followed.
-#: linux/verso-linux/src/daemon.rs:577
+#: linux/verso-linux/src/daemon.rs:570
 msgid "The Immich server cannot be reached. Try the link again later."
 msgstr "Immich-serveren kan ikke nås. Prøv linket igen senere."
 
 #. The heading of a desktop notification when the Immich server's certificate is not one Verso trusts, so Verso stops talking to it.
-#: linux/verso-linux/src/daemon.rs:662
+#: linux/verso-linux/src/daemon.rs:655
 msgid "Immich's certificate is not trusted"
 msgstr "Immichs certifikat er ikke betroet"
 
 #. The body under "Immich's certificate is not trusted". {app} is the app's name, Verso.
-#: linux/verso-linux/src/daemon.rs:664
+#: linux/verso-linux/src/daemon.rs:657
 msgid "The Immich server presented a certificate {app} does not trust, so nothing is sent to it. Open {app} to check the certificate. Files you opened before stay available."
 msgstr "Immich-serveren viste et certifikat, som {app} ikke stoler på, så der sendes intet til den. Åbn {app} for at tjekke certifikatet. Filer, du har åbnet før, er stadig tilgængelige."
 
 #. The body under "Immich is unreachable" when the connection to the server is lost: files on Verso Drive that were opened before are kept on this computer.
-#: linux/verso-linux/src/daemon.rs:670
+#: linux/verso-linux/src/daemon.rs:663
 msgid "The Immich server cannot be reached. Files you opened before stay available."
 msgstr "Immich-serveren kan ikke nås. Filer, du har åbnet før, er stadig tilgængelige."
 
 #. The heading of a desktop notification when Immich stops accepting Verso's sign-in, and the first line of the top bar icon's menu while signed out.
-#: linux/verso-linux/src/daemon.rs:675
-#: linux/verso-linux/src/tray.rs:144
+#: linux/verso-linux/src/daemon.rs:668
+#: linux/verso-linux/src/tray.rs:137
 msgid "Signed out of Immich"
 msgstr "Logget ud af Immich"
 
 #. The body under "Signed out of Immich". {app} is the app's name, Verso.
-#: linux/verso-linux/src/daemon.rs:677
+#: linux/verso-linux/src/daemon.rs:670
 msgid "Immich no longer accepts this sign-in. Open {app} to sign in again."
 msgstr "Immich accepterer ikke længere dette login. Åbn {app} for at logge ind igen."
 
@@ -9141,8 +9134,8 @@ msgstr "{drive} kan ikke åbne “{name}”"
 #. The first line of the top bar icon's menu, a status line, while the Immich server answers. {server} is its address, as photos.example.org.
 #. In Settings, Verso Drive, Status: Verso Drive reaches the server. {server} is the server's address, as photos.example.org.
 #. Beside Server on the Verso Drive page, when the drive reaches the server. {server} is the server's host name, as photos.example.org.
-#: linux/verso-linux/src/tray.rs:140
-#: mac/Verso/Verso/App/VersoMenuBar.swift:75
+#: linux/verso-linux/src/tray.rs:133
+#: mac/Verso/Verso/App/VersoMenuBar.swift:72
 #: mac/Verso/Verso/Views/Settings/VersoDriveSettingsView.swift:67
 #: ios/Verso/Account/AccountDrivePage.swift:109
 msgid "Connected to {server}"
@@ -9151,8 +9144,8 @@ msgstr "Forbundet til {server}"
 #. The first line of the top bar icon's menu, a status line, while the Immich server cannot be reached. {server} is its address, as photos.example.org.
 #. In Settings, Verso Drive, Status: Verso Drive cannot reach the server. {server} is the server's address, as photos.example.org.
 #. Beside Server on the Verso Drive page, when the drive cannot reach the server. {server} is the server's host name, as photos.example.org.
-#: linux/verso-linux/src/tray.rs:143
-#: mac/Verso/Verso/App/VersoMenuBar.swift:75
+#: linux/verso-linux/src/tray.rs:136
+#: mac/Verso/Verso/App/VersoMenuBar.swift:72
 #: mac/Verso/Verso/Views/Settings/VersoDriveSettingsView.swift:67
 #: ios/Verso/Account/AccountDrivePage.swift:111
 msgid "{server} is not reachable"
@@ -9160,50 +9153,50 @@ msgstr "{server} kan ikke nås"
 
 #. The first line of the top bar icon's menu, a status line, while Verso is signed in and first reaches the server. {server} is its address, as photos.example.org.
 #. The first line of the menu bar icon's menu while Verso Drive is off. {server} is the server's address, as photos.example.org.
-#: linux/verso-linux/src/tray.rs:147
-#: mac/Verso/Verso/App/VersoMenuBar.swift:74
+#: linux/verso-linux/src/tray.rs:140
+#: mac/Verso/Verso/App/VersoMenuBar.swift:71
 msgid "Signed in to {server}"
 msgstr "Logget ind på {server}"
 
 #. A status line in the top bar icon's menu while Verso Drive is switched on but unmounted.
-#: linux/verso-linux/src/tray.rs:157
+#: linux/verso-linux/src/tray.rs:150
 msgid "Verso Drive is unmounted"
 msgstr "Verso Drive er afmonteret"
 
 #. A status line in the top bar icon's menu. {version} is the Immich server's version, as 2.3.1.
-#: linux/verso-linux/src/tray.rs:162
+#: linux/verso-linux/src/tray.rs:155
 msgid "Server version: Immich {version}"
 msgstr "Serverversion: Immich {version}"
 
 #. A status line in the top bar icon's menu. {account} is the Immich account's name or email address, as ana@example.org.
-#: linux/verso-linux/src/tray.rs:167
+#: linux/verso-linux/src/tray.rs:160
 msgid "Signed in as: {account}"
 msgstr "Logget ind som: {account}"
 
 #. An item in the top bar icon's menu while the server cannot be reached: try to reach it now rather than wait for the next try.
-#: linux/verso-linux/src/tray.rs:173
+#: linux/verso-linux/src/tray.rs:166
 msgid "Try Again Now"
 msgstr "Prøv igen nu"
 
 #. An item in the top bar icon's menu that opens the app's window. {app} is the app's name, Verso.
 #. A button in Verso's Messages app that opens the app to sign in. {app} is the app's name, Verso (or Verso Dev).
-#: linux/verso-linux/src/tray.rs:179
+#: linux/verso-linux/src/tray.rs:172
 #: ios/Messages/MessagesPicker.swift:196
 msgid "Open {app}"
 msgstr "Åbn {app}"
 
 #. An item in the top bar icon's menu while Verso Drive is mounted.
-#: linux/verso-linux/src/tray.rs:189
+#: linux/verso-linux/src/tray.rs:182
 msgid "Unmount Verso Drive"
 msgstr "Afmonter Verso Drive"
 
 #. An item in the top bar icon's menu while Verso Drive is switched on but unmounted.
-#: linux/verso-linux/src/tray.rs:192
+#: linux/verso-linux/src/tray.rs:185
 msgid "Mount Verso Drive"
 msgstr "Monter Verso Drive"
 
 #. Check for Updates: a switch in Preferences, under Updates, that has the app tell when a new version is out; also the item of Verso's top bar menu that looks for one now.
-#: linux/verso-linux/src/tray.rs:200
+#: linux/verso-linux/src/tray.rs:193
 #: linux/verso-desktop/src/preferences.rs:112
 #: linux/verso-desktop/src/preferences.rs:112
 #: linux/verso-desktop/src/preferences.rs:112
@@ -9211,22 +9204,22 @@ msgid "Check for Updates"
 msgstr "Søg efter opdateringer"
 
 #. An item in the top bar icon's menu when a newer version is out: opens its download page. {app} is the app's name, Verso; {version} the new version, as 0.78.0.
-#: linux/verso-linux/src/tray.rs:206
+#: linux/verso-linux/src/tray.rs:199
 msgid "Get {app} {version}…"
 msgstr "Hent {app} {version}…"
 
 #. An item in the top bar icon's menu while signed out: opens the app's window to sign in.
-#: linux/verso-linux/src/tray.rs:213
+#: linux/verso-linux/src/tray.rs:206
 msgid "Sign In…"
 msgstr "Log ind…"
 
 #. The last item in the top bar icon's menu: quits the app and its icon. {app} is the app's name, Verso.
-#: linux/verso-linux/src/tray.rs:219
+#: linux/verso-linux/src/tray.rs:212
 msgid "Quit {app}"
 msgstr "Afslut {app}"
 
 #. The body of a desktop notification when Unmount in the top bar icon's menu did not unmount Verso Drive. {error} is why, in English, as the service said it.
-#: linux/verso-linux/src/tray.rs:578
+#: linux/verso-linux/src/tray.rs:561
 msgid "Verso Drive was not unmounted: {error}"
 msgstr "Verso Drive blev ikke afmonteret: {error}"
 
@@ -9251,12 +9244,12 @@ msgid "Get it from jakob.hviid.phd/verso."
 msgstr "Hent den fra jakob.hviid.phd/verso."
 
 #. The body of a desktop notification when Verso Drive could not start because the desktop's keyring, which holds the sign-in, stayed locked. {app} is the app's name, Verso; {command} a command to type in a terminal, as "verso-service mount".
-#: linux/verso-service/src/online.rs:547
+#: linux/verso-service/src/online.rs:561
 msgid "The keyring stayed locked. Open {app}, or run “{command}”, to try again."
 msgstr "Nøgleringen forblev låst. Åbn {app}, eller kør “{command}”, for at prøve igen."
 
 #. The heading of the desktop notification whose body says the keyring stayed locked: Verso Drive (the Immich library in Files) did not start.
-#: linux/verso-service/src/online.rs:552
+#: linux/verso-service/src/online.rs:566
 msgid "Immich is not mounted"
 msgstr "Immich er ikke monteret"
 
@@ -9762,17 +9755,17 @@ msgid "The server returned an error ({code})."
 msgstr "Serveren returnerede en fejl ({code})."
 
 #. Shown at sign-in after an error, when the server's certificate (for an encrypted connection) is not trusted. http:// is typed as it is, not translated.
-#: mac/Verso/Verso/API/ImmichClient.swift:451
+#: mac/Verso/Verso/API/ImmichClient.swift:458
 msgid "The server's certificate isn't trusted. To connect without encryption anyway, type the address with http://."
 msgstr "Serverens certifikat er ikke betroet. Skriv adressen med http:// for alligevel at forbinde uden kryptering."
 
 #. Shown at sign-in after an error, when an encrypted connection to a server outside the local network failed. http:// is typed as it is, not translated.
-#: mac/Verso/Verso/API/ImmichClient.swift:458
+#: mac/Verso/Verso/API/ImmichClient.swift:465
 msgid "To connect to a server on the internet without encryption, type the address with http://."
 msgstr "Skriv adressen med http:// for at forbinde til en server på internettet uden kryptering."
 
 #. Shown at sign-in after an error, when a web server answered at the address typed but it is not an Immich server.
-#: mac/Verso/Verso/API/ImmichClient.swift:470
+#: mac/Verso/Verso/API/ImmichClient.swift:477
 msgid "The server answered, but it isn't Immich."
 msgstr "Serveren svarede, men den er ikke Immich."
 
@@ -10241,13 +10234,19 @@ msgid "Smart albums are kept in your iCloud, on your Apple devices, not on your 
 msgstr "Smarte album gemmes i din iCloud, på dine Apple-enheder, ikke på din Immich-server, så Immichs egne apps viser dem ikke."
 
 #. The Verso menu's Quit item (Command-Q): closes Verso's windows but leaves the menu bar icon and Verso Drive running.
-#: mac/Verso/Verso/App/Updates.swift:42
+#: mac/Verso/Verso/App/Updates.swift:44
 msgid "Quit Verso Gallery"
 msgstr "Slut Verso Gallery"
 
-#. A menu item that looks for a newer Verso.
-#: mac/Verso/Verso/App/Updates.swift:55
+#. An item of the menu bar icon's menu: quits Verso, its menu bar icon and Verso Drive's connection with it.
+#: mac/Verso/Verso/App/Updates.swift:51
 #: mac/Verso/Verso/App/VersoMenuBar.swift:64
+msgid "Quit Verso"
+msgstr "Slut Verso"
+
+#. A menu item that looks for a newer Verso.
+#: mac/Verso/Verso/App/Updates.swift:61
+#: mac/Verso/Verso/App/VersoMenuBar.swift:61
 msgid "Check for Updates…"
 msgstr "Søg efter opdateringer…"
 
@@ -10407,7 +10406,7 @@ msgstr "Kontofejl"
 #: ios/Verso/Albums/AlbumSharingSheet.swift:64
 #: ios/Verso/Albums/AlbumSharingSheet.swift:476
 #: ios/Verso/Albums/AlbumsPhotoPicker.swift:77
-#: ios/Verso/Albums/AlbumsView.swift:176
+#: ios/Verso/Albums/AlbumsView.swift:177
 #: ios/Verso/Albums/SharedLinkForm.swift:48
 #: ios/Verso/Albums/SharedLinksView.swift:80
 #: ios/Verso/Albums/SharedLinksView.swift:295
@@ -10594,7 +10593,7 @@ msgid "The Files app did not open. Verso Drive is in Files under Browse, by the 
 msgstr "Appen Arkiver blev ikke åbnet. Verso Drive er i Arkiver under Gennemse, med appens navn."
 
 #. An item of the menu bar icon's menu: opens Verso's window.
-#: mac/Verso/Verso/App/VersoMenuBar.swift:52
+#: mac/Verso/Verso/App/VersoMenuBar.swift:53
 msgid "Open Verso"
 msgstr "Åbn Verso"
 
@@ -10610,16 +10609,11 @@ msgstr "Slå Verso Drive fra"
 
 #. An item of the menu bar icon's menu: opens Verso's Settings window.
 #. A command in the iPad's menu bar that opens the account's sheet, where Verso's settings are.
-#: mac/Verso/Verso/App/VersoMenuBar.swift:63
+#: mac/Verso/Verso/App/VersoMenuBar.swift:60
 #: mac/Verso/Verso/Views/Account/AccountSidebarFooter.swift:40
 #: ios/Verso/App/VersoCommands.swift:44
 msgid "Settings…"
 msgstr "Indstillinger…"
-
-#. An item of the menu bar icon's menu: quits Verso, its menu bar icon and Verso Drive's connection with it.
-#: mac/Verso/Verso/App/VersoMenuBar.swift:67
-msgid "Quit Verso"
-msgstr "Slut Verso"
 
 #. The title of the full-screen viewer's window.
 #: mac/Verso/Verso/App/ViewerState.swift:79
@@ -11277,7 +11271,7 @@ msgstr "Serveren fjerner dette biblioteks emner fra Immich. De originale filer p
 #. The VoiceOver label of the play sign over a paused video in the Apple TV's viewer.
 #. Beside a job queue's name on Administration's Jobs page while the queue is paused.
 #: mac/Verso/Verso/Views/Admin/AdminWindow.swift:234
-#: ios/TV/TVViewer.swift:609
+#: ios/TV/TVViewer.swift:633
 #: ios/Verso/Account/AccountAdministrationPage.swift:224
 msgid "Paused"
 msgstr "På pause"
@@ -11357,7 +11351,7 @@ msgstr "Opdateres hvert 10. sekund, mens Job er åben."
 #: mac/Verso/Verso/Views/Albums/AlbumActionsView.swift:64
 #: mac/Verso/Verso/Views/Albums/AlbumDetailView.swift:99
 #: ios/Verso/Albums/AlbumPage.swift:124
-#: ios/Verso/Albums/AlbumsView.swift:174
+#: ios/Verso/Albums/AlbumsView.swift:175
 #: ios/Verso/App/LibraryTabs.swift:415
 msgid "Album Error"
 msgstr "Albumfejl"
@@ -11426,7 +11420,7 @@ msgstr[1] "Føj {count} fotos til et album"
 #. The placeholder of the search field on the Albums page, which finds albums by name.
 #. The placeholder of the search field that finds albums by name on the Add to Album sheet.
 #: mac/Verso/Verso/Views/Albums/AlbumChooser.swift:33
-#: ios/Verso/Albums/AlbumsView.swift:196
+#: ios/Verso/Albums/AlbumsView.swift:197
 #: ios/Verso/Grid/AddToAlbumSheet.swift:86
 msgid "Search Albums"
 msgstr "Søg i album"
@@ -11466,7 +11460,7 @@ msgstr "Føj fotos til “{name}”"
 #. The question asked before an album is deleted.
 #: mac/Verso/Verso/Views/Albums/AlbumDetailView.swift:91
 #: ios/Verso/Albums/AlbumPage.swift:104
-#: ios/Verso/Albums/AlbumsView.swift:149
+#: ios/Verso/Albums/AlbumsView.swift:150
 msgid "Delete Album?"
 msgstr "Slet album?"
 
@@ -11474,7 +11468,7 @@ msgstr "Slet album?"
 #. The message of the question asked before an album is deleted.
 #: mac/Verso/Verso/Views/Albums/AlbumDetailView.swift:94
 #: ios/Verso/Albums/AlbumPage.swift:111
-#: ios/Verso/Albums/AlbumsView.swift:157
+#: ios/Verso/Albums/AlbumsView.swift:158
 msgid "The album will be deleted for everyone. Its photos and videos stay in the library."
 msgstr "Albummet slettes for alle. Dets fotos og videoer bliver i biblioteket."
 
@@ -11482,7 +11476,7 @@ msgstr "Albummet slettes for alle. Dets fotos og videoer bliver i biblioteket."
 #. The question asked before the account leaves an album another shares with it.
 #: mac/Verso/Verso/Views/Albums/AlbumDetailView.swift:95
 #: ios/Verso/Albums/AlbumPage.swift:114
-#: ios/Verso/Albums/AlbumsView.swift:160
+#: ios/Verso/Albums/AlbumsView.swift:161
 msgid "Leave Album?"
 msgstr "Forlad album?"
 
@@ -11642,7 +11636,7 @@ msgstr "Ingen album passer til det valgte filter."
 #. The message of the Albums page, showing all albums, when there are none.
 #: mac/Verso/Verso/Views/Albums/AlbumsView.swift:50
 #: ios/TV/TVCards.swift:127
-#: ios/Verso/Albums/AlbumsView.swift:304
+#: ios/Verso/Albums/AlbumsView.swift:305
 msgid "Albums you create or that are shared with you appear here."
 msgstr "Album, du opretter, eller som deles med dig, vises her."
 
@@ -11652,8 +11646,8 @@ msgstr "Album, du opretter, eller som deles med dig, vises her."
 #: mac/Verso/Verso/Views/Albums/AlbumsView.swift:75
 #: mac/Verso/Verso/Views/Albums/SmartAlbumViews.swift:107
 #: mac/Verso/Verso/Views/Albums/SmartAlbumViews.swift:123
-#: ios/Verso/Albums/AlbumsView.swift:116
-#: ios/Verso/Albums/AlbumsView.swift:344
+#: ios/Verso/Albums/AlbumsView.swift:117
+#: ios/Verso/Albums/AlbumsView.swift:345
 #: ios/Verso/Albums/SmartAlbumViews.swift:116
 #: ios/Verso/Albums/SmartAlbumViews.swift:135
 msgid "Delete Smart Album"
@@ -11663,7 +11657,7 @@ msgstr "Slet smart album"
 #. The message of the question asked before a smart album is deleted. Smart albums are kept in iCloud, on the person's Apple devices alone.
 #: mac/Verso/Verso/Views/Albums/AlbumsView.swift:78
 #: mac/Verso/Verso/Views/Albums/SmartAlbumViews.swift:129
-#: ios/Verso/Albums/AlbumsView.swift:121
+#: ios/Verso/Albums/AlbumsView.swift:122
 #: ios/Verso/Albums/SmartAlbumViews.swift:141
 msgid "The smart album goes from your Apple devices. The photos it shows stay in your library."
 msgstr "Det smarte album forsvinder fra dine Apple-enheder. Fotoene, det viser, bliver i dit bibliotek."
@@ -14379,7 +14373,7 @@ msgstr "Din iPhone åbnede den ikke: {error}"
 #. Shown in place of a photo of a memory playing on the Apple TV when it could not be read.
 #. Shown over a memory's story when its photo could not be loaded.
 #. Shown in the viewer in place of a photo whose picture could not be read from the server.
-#: ios/TV/TVMemoryStory.swift:97
+#: ios/TV/TVMemoryStory.swift:104
 #: ios/Verso/Memories/MemoryStory.swift:140
 #: ios/Verso/Viewer/ViewerPhotoPage.swift:220
 msgid "Can't Load This Photo"
@@ -14616,53 +14610,53 @@ msgstr "Verso viser det valgte sprog, næste gang den åbnes."
 
 #. The VoiceOver label of the mark on a Live Photo in the Apple TV's viewer. Keep Apple's name for it.
 #. VoiceOver's name for the Live Photo symbol in a photo's details. Keep Apple's name for a Live Photo.
-#: ios/TV/TVViewer.swift:185
+#: ios/TV/TVViewer.swift:192
 #: ios/Verso/Viewer/ViewerDetails.swift:290
 msgid "Live Photo"
 msgstr "Live Photo"
 
 #. A piece of the Apple TV's notice where a video's sound plays with no picture: which file played: the copy Immich made for playback. It fills {source} in that notice.
-#: ios/TV/TVViewer.swift:317
+#: ios/TV/TVViewer.swift:337
 msgid "the server's version for playback"
 msgstr "serverens version til afspilning"
 
 #. A piece of the Apple TV's notice where a video's sound plays with no picture: which file played. It fills {source} in that notice. {format} is the playback copy's format, as hvc1, 1920×1080, 30 fps, SDR.
-#: ios/TV/TVViewer.swift:326
+#: ios/TV/TVViewer.swift:346
 msgid "the original, as this Apple TV cannot decode the server's {format}"
 msgstr "originalen, da dette Apple TV ikke kan afkode serverens {format}"
 
 #. A piece of the Apple TV's notice where a video's sound plays with no picture: how the video played: unchanged. It fills {how} in that notice.
-#: ios/TV/TVViewer.swift:337
+#: ios/TV/TVViewer.swift:357
 msgid "as recorded"
 msgstr "som optaget"
 
 #. A piece of the Apple TV's notice where a video's sound plays with no picture: how the video played, after the box refused it converted. It fills {how} in that notice. {error} is the system's reason.
-#: ios/TV/TVViewer.swift:342
+#: ios/TV/TVViewer.swift:362
 msgid "as recorded, the conversion to SDR refused: {error}"
 msgstr "som optaget, konverteringen til SDR blev afvist: {error}"
 
 #. A piece of the Apple TV's notice where a video's sound plays with no picture: what the video is, when its format could not be read. It fills {video} in that notice.
-#: ios/TV/TVViewer.swift:356
+#: ios/TV/TVViewer.swift:376
 msgid "a video of an unknown format"
 msgstr "en video i et ukendt format"
 
 #. Shown on the Apple TV's viewer when a video's sound plays with no picture. {video} is its format, as hvc1, 3840×2160, 60 fps, HLG; {source} which file played, as the server's version for playback; {how} how, as as recorded.
-#: ios/TV/TVViewer.swift:362
+#: ios/TV/TVViewer.swift:382
 msgid "The sound plays, but no picture has come. The video: {video}, {source}, played {how}."
 msgstr "Lyden afspilles, men der er ikke kommet noget billede. Videoen: {video}, {source}, afspillet {how}."
 
 #. A piece of the Apple TV's notice where a video's sound plays with no picture: how the video played, converted from HDR to SDR. It fills {how} in that notice. {width} is its width in pixels, as 1920, {rate} its frames a second, as 30.
-#: ios/TV/TVViewer.swift:462
+#: ios/TV/TVViewer.swift:482
 msgid "converted to SDR at {width} wide, {rate} fps"
 msgstr "konverteret til SDR i {width} bredde, {rate} fps"
 
 #. Shown under Can't Play This Video on the Apple TV's viewer when the system gave no reason.
-#: ios/TV/TVViewer.swift:471
+#: ios/TV/TVViewer.swift:491
 msgid "The video stopped."
 msgstr "Videoen stoppede."
 
 #. The title shown on the Apple TV's viewer when a video cannot play; the reason is under it.
-#: ios/TV/TVViewer.swift:590
+#: ios/TV/TVViewer.swift:614
 msgid "Can't Play This Video"
 msgstr "Denne video kan ikke afspilles"
 
@@ -15479,13 +15473,13 @@ msgstr "Vælg"
 
 #. The title of the question that asks for an album's new name.
 #: ios/Verso/Albums/AlbumPage.swift:92
-#: ios/Verso/Albums/AlbumsView.swift:140
+#: ios/Verso/Albums/AlbumsView.swift:141
 msgid "Rename Album"
 msgstr "Omdøb album"
 
 #. The message of the question asked before the account leaves an album another shares with it.
 #: ios/Verso/Albums/AlbumPage.swift:121
-#: ios/Verso/Albums/AlbumsView.swift:168
+#: ios/Verso/Albums/AlbumsView.swift:169
 msgid "You will no longer see this album until its owner shares it with you again."
 msgstr "Du kan ikke længere se dette album, før ejeren deler det med dig igen."
 
@@ -15628,61 +15622,61 @@ msgid "download"
 msgstr "hente"
 
 #. The question asked before a smart album is deleted. {album} is its name, as Beach Days.
-#: ios/Verso/Albums/AlbumsView.swift:113
+#: ios/Verso/Albums/AlbumsView.swift:114
 #: ios/Verso/Albums/SmartAlbumViews.swift:133
 msgid "Delete “{album}”?"
 msgstr "Slet “{album}”?"
 
 #. The message of the question that asks for a new album's name.
-#: ios/Verso/Albums/AlbumsView.swift:137
-#: ios/Verso/Collections/CollectionsToolbar.swift:71
+#: ios/Verso/Albums/AlbumsView.swift:138
+#: ios/Verso/Collections/CollectionsToolbar.swift:72
 #: ios/Verso/Grid/AddToAlbumSheet.swift:105
 msgid "Enter a name for this album."
 msgstr "Skriv et navn til dette album."
 
 #. The title of the Albums page, showing albums shared with me, when there are none.
-#: ios/Verso/Albums/AlbumsView.swift:291
+#: ios/Verso/Albums/AlbumsView.swift:292
 msgid "No Shared Albums"
 msgstr "Ingen delte album"
 
 #. The message of the Albums page, showing albums shared with me, when there are none.
-#: ios/Verso/Albums/AlbumsView.swift:294
+#: ios/Verso/Albums/AlbumsView.swift:295
 msgid "Albums others share with you appear here."
 msgstr "Album, andre deler med dig, vises her."
 
 #. The message of the Albums page, showing my albums, when there are none.
-#: ios/Verso/Albums/AlbumsView.swift:302
+#: ios/Verso/Albums/AlbumsView.swift:303
 msgid "Albums you create appear here."
 msgstr "Album, du opretter, vises her."
 
 #. A choice in the Albums page's View Options: how the albums are cut into sections.
 #. The header of Customize's list of the sections Collections shows.
 #. The heading of the drive's top folders (Photos, Albums, People...) on the Folders page of Preferences, each with a switch.
-#: ios/Verso/Albums/AlbumsView.swift:396
+#: ios/Verso/Albums/AlbumsView.swift:397
 #: ios/Verso/Collections/CollectionsCustomizeSheet.swift:51
 #: linux/verso-desktop/src/preferences.rs:156
 msgid "Sections"
 msgstr "Sektioner"
 
 #. A choice in the Albums page's View Options: the order of the sections, as newest year first.
-#: ios/Verso/Albums/AlbumsView.swift:405
+#: ios/Verso/Albums/AlbumsView.swift:406
 msgid "Section Order"
 msgstr "Rækkefølge for sektioner"
 
 #. A choice at the top of the Albums page: show the account's own albums.
 #. A choice of Library View: the account's own photos alone.
-#: ios/Verso/Albums/AlbumsView.swift:535
+#: ios/Verso/Albums/AlbumsView.swift:536
 #: ios/Verso/Library/LibraryOptionsMenu.swift:123
 msgid "Mine"
 msgstr "Mine"
 
 #. A choice of the Albums page's Sections: the account's own albums, then those others share with it.
-#: ios/Verso/Albums/AlbumsView.swift:569
+#: ios/Verso/Albums/AlbumsView.swift:570
 msgid "Mine and Shared with Me"
 msgstr "Mine og delt med mig"
 
 #. A choice of the Albums page's Sections: every album in one list.
-#: ios/Verso/Albums/AlbumsView.swift:574
+#: ios/Verso/Albums/AlbumsView.swift:575
 msgid "No Sections"
 msgstr "Ingen sektioner"
 
@@ -15834,14 +15828,14 @@ msgstr "Server fundet, med en advarsel"
 #. A command in the iPad's File menu that chooses photos from the device's Photos library to upload to Immich.
 #. A menu item under Collections' + that chooses photos from the device's Photos library to upload to Immich.
 #: ios/Verso/App/VersoCommands.swift:54
-#: ios/Verso/Collections/CollectionsToolbar.swift:39
+#: ios/Verso/Collections/CollectionsToolbar.swift:40
 msgid "Import from Photos…"
 msgstr "Importer fra Fotos…"
 
 #. A command in the iPad's File menu that chooses files from the Files app to upload to Immich.
 #. A menu item under Collections' + that chooses files from the Files app to upload to Immich.
 #: ios/Verso/App/VersoCommands.swift:56
-#: ios/Verso/Collections/CollectionsToolbar.swift:42
+#: ios/Verso/Collections/CollectionsToolbar.swift:43
 msgid "Import from Files…"
 msgstr "Importer fra Arkiver…"
 
@@ -17499,7 +17493,7 @@ msgid "Collapsed"
 msgstr "Skjult"
 
 #. VoiceOver's name for the + menu in Collections' bar, which makes an album or imports photos.
-#: ios/Verso/Collections/CollectionsToolbar.swift:48
+#: ios/Verso/Collections/CollectionsToolbar.swift:49
 msgctxt "menu"
 msgid "Add"
 msgstr "Tilføj"

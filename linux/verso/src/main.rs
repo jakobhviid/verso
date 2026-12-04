@@ -93,6 +93,8 @@ fn main() -> glib::ExitCode {
         load_style();
         // Verso's MCP server, while Preferences, AI, has it on (`ai.mcp`).
         mcp::follow(application);
+        // What the service would keep up with, while Verso Drive is off and it is not running.
+        tasks::runtime().spawn(verso_desktop::session::follow_without_drive());
     });
     application.connect_shutdown(|_| mcp::shut_down());
     application.connect_activate(|application| window_of(application).present());

@@ -10,7 +10,6 @@ mod commands;
 mod completions;
 mod online;
 mod ui;
-mod updates;
 
 use clap::{CommandFactory, FromArgMatches, Parser, Subcommand};
 use verso_linux::daemon::StopReason;

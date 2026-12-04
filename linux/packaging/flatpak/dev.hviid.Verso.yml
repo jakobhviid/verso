@@ -22,8 +22,7 @@ finish-args:
   - --device=dri
   # Videos' sound: GStreamer plays it through the sound server, PipeWire's or PulseAudio's, both on this socket.
   - --socket=pulseaudio
-  # The top bar icon, and the service's notifications.
-  - --talk-name=org.kde.StatusNotifierWatcher
+  # Notifications (`verso_linux::notify`). No top bar icon: it is Verso Drive's, which the Flatpak has not.
   - --talk-name=org.freedesktop.Notifications
 build-options:
   append-path: /usr/lib/sdk/rust-stable/bin

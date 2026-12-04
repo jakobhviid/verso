@@ -469,7 +469,8 @@ fn write_config(paths: &Paths, updated: String) -> Result<(), String> {
 pub fn change(key: &str, value: &str) -> Result<bool, String> {
     store(key, value)?;
     if key == "mount.at_login" {
-        let verb = if value == "true" { "enable" } else { "disable" };
+        // With the drive off the service stays off, and switching the drive on enables it as this says.
+        let verb = if value == "true" && crate::session::drive_enabled() { "enable" } else { "disable" };
         std::thread::spawn(move || {
             let _ = std::process::Command::new("systemctl").args(["--user", verb, &verso_linux::service::user_service()]).status();
         });
@@ -533,14 +534,17 @@ fn refresh_tray_icon() {
     });
 }
 
-/// The daemon reads its settings at start: restart it, if it is running, off the caller's thread.
+/// The daemon reads its settings at start: restart it, if it is running, off the caller's thread. Verso's participants
+/// in Immich Crosslink follow the settings here too, as the daemon is not running while Verso Drive is off.
 pub fn restart_daemon() {
-    if !verso_core::product::current().installed() {
-        std::thread::spawn(crate::instance::restart);
-        return;
-    }
     std::thread::spawn(|| {
-        let _ = std::process::Command::new("systemctl").args(["--user", "try-restart", &verso_linux::service::user_service()]).status();
+        let paths = Paths::from_environment();
+        if let Some(config) = std::fs::read_to_string(paths.config_file()).ok().and_then(|text| verso_core::settings::Config::from_toml(&text).ok()) {
+            verso_linux::participants::sync(&paths, &config);
+        }
+        if verso_core::product::current().installed() {
+            let _ = std::process::Command::new("systemctl").args(["--user", "try-restart", &verso_linux::service::user_service()]).status();
+        }
     });
 }
 

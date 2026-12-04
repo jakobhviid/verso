@@ -472,7 +472,6 @@ fn disk_usage(directory: &Path) -> u64 {
 /// Files goes with it, as a removable drive's does, the folder while empty and our bookmark where it stands in for
 /// the drive. Both come back with the next mount. Nothing while another daemon still serves it.
 fn leave_files(paths: &Paths, mount_point: &Path) {
-    use verso_linux::mounts::{mount_state, MountState};
     if mount_state(mount_point) != MountState::NotMounted {
         return;
     }
@@ -484,38 +483,32 @@ fn leave_files(paths: &Paths, mount_point: &Path) {
     }
 }
 
-/// What the drive's absence means to the daemon that goes on without it.
-#[derive(Clone, Copy, PartialEq, Eq)]
-enum Without {
-    /// The drive is off (`mount.enabled`): what it left in Files goes.
-    Off,
-    /// The drive was unmounted (Files' unmount button, or Unmount in the app): it comes back with Mount or at the next
-    /// login, so its bookmark and folder stay.
-    Unmounted,
+/// Verso Drive is off (`mount.enabled`), and with it the service (ARCHITECTURE.md, "The service runs while Verso Drive
+/// is on"): what the drive left in Files goes, Verso Drive leaves Immich Crosslink, and the service ends. The window
+/// stops the service as it switches the drive off; this is for a start that finds it off all the same (the setting
+/// changed with `configure`, an AppImage's login entry, a build without the drive).
+fn drive_off(paths: &Paths, config: &Config) {
+    if verso_core::product::current().drive {
+        leave_files(paths, &paths.expand(&config.mount_path));
+    }
+    verso_linux::participants::sync(paths, config);
+    if verso_core::product::current().appimage {
+        verso_linux::autostart::remove(paths);
+    }
+    log::info!("Verso Drive is off, so the service has nothing to do; it stops");
 }
 
-/// The daemon without its drive (Verso's, until it is switched on, or once it was unmounted): the tray and the D-Bus
-/// interface alone, until stopped. With the drive off, what it left in Files goes: its bookmark, and its folder while
-/// empty.
-#[allow(clippy::too_many_arguments)]
+/// The daemon without its drive once it was unmounted (Files' unmount button, or Unmount in the app), while the drive
+/// is switched on: the tray and the D-Bus interface alone, until stopped. It comes back with Mount or at the next login.
 fn daemon_without_drive(
     paths: &Paths,
     config: &Config,
-    mount_point: &Path,
     server_url: String,
     version: Option<String>,
     client: &Client,
     runtime: &tokio::runtime::Runtime,
-    without: Without,
 ) -> Result<Option<StopReason>> {
     use verso_linux::dbus::State;
-    use verso_linux::mounts::canonical_mount_point;
-    // Not in a build that never had a drive (the Flatpak's, the AppImage's), whose Files has no entry of Verso's to keep.
-    let had_drive = verso_core::product::current().drive;
-    if without == Without::Off && had_drive && mount_state(&canonical_mount_point(mount_point)) == MountState::NotMounted {
-        let _ = verso_linux::gnome::set_sidebar_entry(paths, mount_point, config.mount_name, verso_linux::gnome::SidebarEntry::Drive);
-        verso_linux::mounts::remove_mount_point(mount_point);
-    }
     let account = version.is_some().then(|| runtime.block_on(client.my_email()).ok()).flatten();
     let server = daemon::ServerInfo { url: server_url, version, account, user_id: None };
     let client = client.clone();
@@ -532,8 +525,8 @@ fn daemon_without_drive(
             }
         }
     };
-    let updates = crate::updates::wanted(config).then(|| (crate::updates::check(), paths.state_directory.join("update-told")));
-    match daemon::serve_without_drive(server, check, updates, runtime, without == Without::Unmounted) {
+    let updates = verso_linux::feed::wanted(config).then(|| (verso_linux::feed::check(), paths.state_directory.join("update-told")));
+    match daemon::serve_without_drive(server, check, updates, runtime) {
         StopReason::Uninstalled => {
             if let Some(unit) = verso_linux::service::own_unit() {
                 let _ = std::process::Command::new("systemctl").args(["--user", "disable", &unit]).output();
@@ -545,11 +538,16 @@ fn daemon_without_drive(
     }
 }
 
-/// Run the daemon in the foreground until it is stopped or the mount is ejected. `None` when it never started because
-/// the user dismissed the keyring's unlock prompt: that ends the run cleanly, so the service is not restarted into
-/// prompting again.
+/// Run the daemon in the foreground until it is stopped or the mount is ejected. `None` when it never started, because
+/// the drive is off or the user dismissed the keyring's unlock prompt: that ends the run cleanly, so the service is
+/// not restarted into prompting again.
 pub fn daemon(paths: &Paths) -> Result<Option<StopReason>> {
     let config = load_config(paths)?;
+    // Before the sign-in is read: a service with nothing to do never asks for the keyring.
+    if !config.mount_enabled {
+        drive_off(paths, &config);
+        return Ok(None);
+    }
     let server_url = configured_server(&config)?;
     let runtime = runtime()?;
     let credential = match load_credential(paths, &config, &server_url, &runtime) {
@@ -594,9 +592,6 @@ pub fn daemon(paths: &Paths) -> Result<Option<StopReason>> {
     if verso_core::product::current().installed() {
         runtime.spawn(verso_linux::app_icon::follow_style(paths.clone()));
     }
-    if !config.mount_enabled {
-        return daemon_without_drive(paths, &config, &mount_point, server_url, version, &client, &runtime, Without::Off);
-    }
     // The drive's icon in Files' sidebar (ARCHITECTURE.md, "The drive's icon"): the volume monitor's fstab lists the
     // mount from before it is mounted, so GVfs has its volume when the mount appears, and until it stops. Another
     // daemon serving the mount keeps its line: this one then stops at once, and touches none of it.
@@ -637,7 +632,7 @@ pub fn daemon(paths: &Paths) -> Result<Option<StopReason>> {
     let (kept_config, kept_url, kept_version, kept_client) = (config.clone(), server_url.clone(), version.clone(), client.clone());
     let source = Arc::new(ImmichSource::new(client));
     let server = daemon::ServerInfo { url: server_url, version, account, user_id };
-    let updates = crate::updates::wanted(&config).then(|| (crate::updates::check(), paths.state_directory.join("update-told")));
+    let updates = verso_linux::feed::wanted(&config).then(|| (verso_linux::feed::check(), paths.state_directory.join("update-told")));
     // The mount point's folder icon in Files, as the folder is seen unmounted and, once up, mounted.
     if std::fs::create_dir_all(&mount_point).is_ok() {
         verso_linux::gnome::set_folder_icon(&mount_point);
@@ -682,7 +677,7 @@ pub fn daemon(paths: &Paths) -> Result<Option<StopReason>> {
         // was.
         Ok(StopReason::Ejected) => {
             log::info!("the drive was unmounted; going on without it until Mount or the next login");
-            daemon_without_drive(paths, &kept_config, &mount_point, kept_url, kept_version, &kept_client, &runtime, Without::Unmounted)
+            daemon_without_drive(paths, &kept_config, kept_url, kept_version, &kept_client, &runtime)
         }
         outcome => Ok(Some(outcome?)),
     }

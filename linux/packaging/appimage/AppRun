@@ -7,8 +7,8 @@
 #
 # One file, three names: the AppImage's runtime runs it as AppRun, and `usr/bin/verso` and `usr/bin/verso-service`
 # are links to it, which is how the programs run one another from inside the AppImage (`verso_linux::programs`). Run
-# as AppRun, it starts the window; its first argument `verso-service` starts the service and the command line instead
-# (`$APPIMAGE verso-service daemon`), which is how an instance of the service of its own starts.
+# as AppRun, it starts the window; its first argument `verso-service` starts the command line instead
+# (`$APPIMAGE verso-service status`).
 
 self=$(readlink -f "$0")
 here=${self%/*}

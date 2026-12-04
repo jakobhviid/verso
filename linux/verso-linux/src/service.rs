@@ -99,7 +99,7 @@ mod tests {
     fn the_written_unit_runs_the_daemon_it_was_given() {
         let unit = unit_text(Path::new("/home/linuxbrew/.linuxbrew/bin/verso-service"));
         assert!(unit.contains("ExecStart=\"/home/linuxbrew/.linuxbrew/bin/verso-service\" daemon"), "{unit}");
-        assert!(unit.contains("Description=Verso: "), "{unit}");
+        assert!(unit.contains("Description=Verso Drive: "), "{unit}");
         assert!(unit.contains("Restart=on-failure"));
         assert!(unit.contains("RestartForceExitStatus=75"));
         assert!(!unit.contains('@'));

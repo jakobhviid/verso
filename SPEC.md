@@ -16,10 +16,11 @@ Use these words in code, docs and issues.
 - **Window**: the program `verso`, Verso's gallery: sign-in, the library, and Preferences. One instance per session
   (`dev.hviid.Verso`). Closing it stops nothing.
 - **Service**: the per-user background process `verso-service daemon` (the daemon), which the user service
-  `verso.service` runs from login while signed in. It shows the top bar icon and serves the D-Bus interface, and
-  while the drive is on it owns the mount, the caches and the uploads. It runs without a display. On the Mac, the app
-  and Verso Drive's File Provider extension share its work.
-- **Top bar icon**: the service's tray icon (a StatusNotifierItem) and its menu; on the Mac, the menu bar item.
+  `verso.service` runs from login while signed in and Verso Drive is on. It owns the mount, the caches and the
+  uploads, shows the top bar icon and serves the D-Bus interface. It runs without a display. With the drive off
+  nothing of Verso's runs but the window. On the Mac, the app and Verso Drive's File Provider extension share its work.
+- **Top bar icon**: the service's tray icon (a StatusNotifierItem) and its menu; on the Mac, the menu bar item. It is
+  Verso Drive's, there only while the drive is on.
 - **Verso Drive**, the drive: the library as folders in the file manager, off until switched on. On Linux it is the
   **mount**, the FUSE filesystem the service serves, by default at `~/Verso`, which Files shows under the drive's
   name, "Verso" unless `mount.name` chooses "Verso Drive" or "Immich"; the name never changes the mount point. On the
@@ -60,12 +61,16 @@ Use these words in code, docs and issues.
 ### Switching it on
 
 - **Off until switched on** (`mount.enabled`): on Linux with the Verso Drive switch in Preferences, Verso Drive,
-  Status; on the Mac in Settings, Verso Drive, or from the menu bar item; or by taking Immich Mount's account over
-  ("Signing in and credentials"). On Linux the switch writes the setting and restarts the service.
-- **Off,** the service runs without the drive: the top bar icon and the D-Bus interface alone. It takes away the
-  bookmark it made for the drive and the drive's folder while empty, the top bar menu offers no way to the drive, and
-  Verso Drive is not announced to other apps (Links from other apps).
-- **On,** the service mounts the drive as it starts, and so at every login.
+  Status; on the Mac in Settings, Verso Drive; in the welcome on both; or by taking Immich Mount's account over
+  ("Signing in and credentials"). On Linux switching it on writes the setting, enables the service and starts it
+  again; switching it off writes the setting, then stops the service and keeps it from starting at login.
+- **Off,** nothing runs in the background: no service, no top bar icon or menu bar item, no D-Bus interface. The
+  drive's folder and the bookmark it made go with the mount, and Verso Drive is not announced to other apps (Links
+  from other apps). The window looks for a newer release itself where the service would (`updates.check`), and
+  keeps Verso's Crosslink entries as the settings say. A service started all the same (`systemctl --user start
+  verso`, or at the next login after `verso-service configure set mount.enabled false`) takes away what the drive
+  left and leaves.
+- **On,** the service mounts the drive as it starts, and so at every login, and shows the top bar icon.
 - **Unmounting only unmounts.** Files' unmount button, Unmount on the Status page, Unmount Verso Drive in the top bar
   menu and `verso-service unmount` leave the switch on, and the service goes on without the drive. **Mount** (on the
   Status page, in the top bar menu, or `verso-service mount`) restarts the service, which mounts, and so does the next
@@ -692,10 +697,10 @@ a newer release and the app icon's two looks, and read none of them.
 |---|---|---|---|
 | `server.url` | URL | none | The Immich server; `/api` is added |
 | `server.certificate_sha256` | a SHA-256 fingerprint: 64 hexadecimal digits, in pairs separated by colons or not | none | The certificate trusted for `server.url` where the system does not trust the server's own ("A certificate of the server's own"). Set by Trust This Certificate and by `login`, written or removed whenever signing in sets `server.url`, and removed by Forget… on the Account page; signing out keeps it with the server's address, as it keeps the other settings. Linux only |
-| `mount.enabled` | bool | `false` | Verso Drive's switch (Switching it on). Off, the service runs the top bar icon alone |
+| `mount.enabled` | bool | `false` | Verso Drive's switch (Switching it on). Off, the service does not run, and there is no top bar icon |
 | `mount.path` | path | `~/Verso` | Where the drive is mounted. Linux only |
 | `mount.name` | `verso`, `verso-drive`, `immich` | `verso` | The drive's name: "Verso", "Verso Drive" or "Immich" in Files' sidebar, and the location's name in Finder. The mount point stays `mount.path`. (Immich Mount's `immich-mount` and `immich-drive` are accepted too) |
-| `mount.at_login` | bool | `true` | Not used by Verso, whose service starts at every login while signed in: Preferences do not show it, and its value is not read |
+| `mount.at_login` | bool | `true` | Not used by Verso, whose service starts at every login while signed in and the drive is on: Preferences do not show it, and its value is not read |
 | `mount.unmount_button` | bool | `true` | Files' sidebar lists the drive as a drive, with its unmount button; off, GVfs leaves it out and a bookmark takes its place ("Bookmark Instead of Drive" in Preferences). Linux only |
 | `sections.photos` / `.albums` / `.people` / `.places` | bool | `true` | Show the section |
 | `sections.favorites` / `.archive` | bool | `false` | Show the section |
@@ -721,7 +726,7 @@ a newer release and the app icon's two looks, and read none of them.
 | `crosslink.gallery` | bool | `true` | Take part as Verso Gallery, so other apps show items in Verso's window |
 | `crosslink.drive` | bool | `true` | Take part as Verso Drive while the drive is on, so other apps show items in Files |
 | `crosslink.hidden` | ids separated by `;` | none | The apps left out of Show in *app*, by desktop entry id (`org.example.Photos.desktop`) or bundle id; Preferences show a switch per app found instead |
-| `updates.check` | bool | `true` in the rpm and the deb, else `false` | Whether the service looks for a newer release on Verso's page and tells of it, once in a notification and on the top bar menu (ARCHITECTURE.md, "Updates on Linux"). "Check for Updates" in Preferences, General, in the rpm and the deb alone; elsewhere hidden and read as off, whatever is stored, and never under Homebrew, which updates its own, or in the Flatpak, a test build installed again for a newer one. Linux only |
+| `updates.check` | bool | `true` in the rpm and the deb, else `false` | Whether the service, or the window while Verso Drive is off, looks for a newer release on Verso's page and tells of it, once in a notification and, while the drive is on, on the top bar menu (ARCHITECTURE.md, "Updates on Linux"). "Check for Updates" in Preferences, General, in the rpm and the deb alone; elsewhere hidden and read as off, whatever is stored, and never under Homebrew, which updates its own, or in the Flatpak, a test build installed again for a newer one. Linux only |
 | `ai.mcp` | bool | `false` | Let AI Agents Use Verso (Preferences, AI): Verso's window serves AI agents ("Verso for AI agents"). Off, `verso --mcp` says how to switch it on. On the Mac an app setting of the same name |
 | `ai.pictures` | bool | `true` | Allow Pictures of Verso's Windows: while `ai.mcp` is on, an agent may take a picture of Verso's windows, the person's photos in them |
 | `ai.settings` | bool | `false` | Allow Changing Verso's Settings: while `ai.mcp` is on, an agent may change Verso's own settings, never these three |
@@ -737,9 +742,9 @@ One program: Verso's service and its command line. The window is `verso`, instal
 |---|---|
 | `verso-service` | Opens Verso's window where there is a display (as `verso-service app`); prints this help where there is none |
 | `verso-service app [link]` | Opens Verso's window (`verso`), handing it what it was given. An `immich-crosslink:` link is shown by Verso Drive instead (`ShowLink`), without opening the window: Verso Drive's participant runs this, and with no service answering, a notification says the drive is not mounted |
-| `verso-service daemon` | Runs the service in the foreground (what the user service starts): the top bar icon and the D-Bus interface, and the drive while it is on. Once the program it was started from is replaced by an upgrade and nothing on the drive is open or uploading, it unmounts and exits with status 75, on which the user service starts the new version. Once the program has been gone for two minutes (uninstalled), it unmounts, turns off the service that started it, takes the drive's bookmark out of Files' sidebar, removes the GVfs drop-in, its seeded thumbnails and Verso's Crosslink entries, and exits 0 |
+| `verso-service daemon` | Runs the service in the foreground (what the user service starts): the drive, the top bar icon and the D-Bus interface. With the drive off it takes away what the drive left (its folder while empty, its bookmark, Verso Drive's Crosslink entry) and exits 0. Once the program it was started from is replaced by an upgrade and nothing on the drive is open or uploading, it unmounts and exits with status 75, on which the user service starts the new version. Once the program has been gone for two minutes (uninstalled), it unmounts, turns off the service that started it, takes the drive's bookmark out of Files' sidebar, removes the GVfs drop-in, its seeded thumbnails and Verso's Crosslink entries, and exits 0 |
 | `verso-service login [--password \| --api-key] [--server URL] [--trust-certificate SHA256]` | Signs in; prompts only on a terminal. A server certificate the system does not trust is asked about, or trusted with `--trust-certificate` when it is the one presented ("A certificate of the server's own"). A running service restarts with the new sign-in, unless a copy into Upload is in flight |
-| `verso-service logout` | Ends the session on the server, unmounts, stops the service (its systemd unit, or over D-Bus, `Quit`, where none runs it: the AppImage's and the Flatpak's), then removes the seeded thumbnails, the drive's bookmark and GVfs drop-in, Verso's Crosslink entries, the credential (every keyring item of Verso's, and the credential file) and every cache, the window's included; and turns the user service off. Settings and files not uploaded are kept. A cache something still writes into (a window open on the account) is tried again for three seconds; where it stays, signing out finishes all the same and says so (`cache_left` in `--json`) |
+| `verso-service logout` | Ends the session on the server, unmounts, stops the service (its systemd unit, or over D-Bus, `Quit`, where none runs it), then removes the seeded thumbnails, the drive's bookmark, its folder while empty and the GVfs drop-in, Verso's Crosslink entries, the credential (every keyring item of Verso's, and the credential file) and every cache, the window's included; and turns the user service off. Settings and files not uploaded are kept. A cache something still writes into (a window open on the account) is tried again for three seconds; where it stays, signing out finishes all the same and says so (`cache_left` in `--json`) |
 | `verso-service mount` / `unmount` | Mounts: refused while the drive is off; else starts the user service (writing it first where no install brought one, and enabling it), or restarts it where it runs without the drive, and waits up to 15 s for the mount. Unmounts: the service goes on without the drive until Mount or the next login. When something keeps the mount busy, such as a file manager window showing it, `unmount` detaches it lazily (`fusermount3 -uz`), unless a copy into Upload is in flight: then it refuses, naming the file ("… is still uploading") |
 | `verso-service status` | Connection state, server and its version, account, credential, mount point, cache usage |
 | `verso-service doctor` | A read-only health check (see WORKFLOWS) |
@@ -785,7 +790,7 @@ The window's application ID is `dev.hviid.Verso`. The service owns the bus name 
 | `ClearCache()` | method | Empty the content cache, except Assets being read |
 | `CheckNow()` | method | Ask the server how it is at once, rather than at the next poll (the window's Try Now) |
 | `RefreshIcon()` | method | Draw the top bar icon again, after `tray.colour` changed |
-| `Quit()` | method | Stop the service, as the top bar menu's Quit does; the Flatpak's and the AppImage's window ask this, having no systemd to stop it |
+| `Quit()` | method | Stop the service, as the top bar menu's Quit does; signing out asks this of a service no systemd unit runs |
 | `Unmount()` | method | Unmount; the service goes on without the drive |
 | `Links(path s) → (web s, crosslink s, kind s, hidden s)` | method | The links of the item at `path` for the menus: its web address, its crosslink (empty while `crosslink.enabled` is off), its kind (`asset`, `album`, `person`, `place`, `page`) and the apps left out (`crosslink.hidden`); all empty where `WebLink` is |
 | `ShowLink(link s, select b, notify b) → (result s, detail s)` | method | The item a crosslink or a web address names (Links to Immich): `show` with its path, or `invalid`, `cannot-show`, `other-server` with its host, `other-user`, `not-found`, `off` (Immich Crosslink switched off), `no-drive` (Verso Drive off or unmounted) or `unreachable`. With `select` the file manager shows it selected (`org.freedesktop.FileManager1.ShowItems`); with `notify` a notification says why not. Without the drive, `no-drive` |
@@ -846,7 +851,7 @@ systemd scope of its own, so a window it opened outlives the service.
 | The mount point's folder icon in Files | `metadata::custom-icon-name=dev.hviid.Verso.Drive` on the mount point, in gvfsd-metadata's store (`~/.local/share/gvfs-metadata/`), set by the service as it mounts and once mounted |
 | The drive's bookmark in Files' sidebar, with `mount.unmount_button` off | A line `file://<mount point> <drive's name>` in `~/.config/gtk-3.0/bookmarks`: added by the service as it starts after the setting was turned off, taken away after it was turned back on (the last choice noted in `~/.local/state/verso/sidebar-entry`), renamed as it starts when `mount.name` changed (a bookmark the user titled otherwise keeps its title), and removed by `logout` |
 | Verso's Crosslink participants | `~/.local/share/applications/dev.hviid.Verso.Gallery.desktop` and `dev.hviid.Verso.Drive.desktop` (Links from other apps) |
-| The app icon chosen (`app.icon`, `app.icon_dark`) | The `Icon` line of the launcher entry `dev.hviid.Verso.desktop` in `~/.local/share/applications/` (Homebrew's cask, the tarball and a build of one's own put it there), naming the look of the desktop's style: `dev.hviid.Verso` for Mist's Day look in colour, else the path of a copy of the look's drawing, `~/.local/share/verso/icons/dev.hviid.Verso-<look>.svg`; that folder holds the copies of the two looks chosen and no other (Mist Night's, with the defaults). Set by the window as it starts, when its style changes and when the choice changes, by `configure`, and by the service as it starts and at each change of the desktop's colour scheme, so it is back after an upgrade put the install's entry in place. Where the entry is a package's own (in `$XDG_DATA_DIRS`), Verso writes its own copy of it with that line into `~/.local/share/applications/`, first line `# Written by Verso over the installed entry...`, and removes it while the line would be the package's own (`dev.hviid.Verso`) or once the package's entry is gone |
+| The app icon chosen (`app.icon`, `app.icon_dark`) | The `Icon` line of the launcher entry `dev.hviid.Verso.desktop` in `~/.local/share/applications/` (Homebrew's cask, the tarball and a build of one's own put it there), naming the look of the desktop's style: `dev.hviid.Verso` for Mist's Day look in colour, else the path of a copy of the look's drawing, `~/.local/share/verso/icons/dev.hviid.Verso-<look>.svg`; that folder holds the copies of the two looks chosen and no other (Mist Night's, with the defaults). Set by the window as it starts, when its style changes and when the choice changes, by `configure`, and, while Verso Drive is on, by the service as it starts and at each change of the desktop's colour scheme, so it is back after an upgrade put the install's entry in place. Where the entry is a package's own (in `$XDG_DATA_DIRS`), Verso writes its own copy of it with that line into `~/.local/share/applications/`, first line `# Written by Verso over the installed entry...`, and removes it while the line would be the package's own (`dev.hviid.Verso`) or once the package's entry is gone |
 | The apps seen that take part in Immich Crosslink | `~/.local/state/verso/crosslink-seen.json` |
 | The sign-in redirect's handler | `x-scheme-handler/app.immich` in `~/.config/mimeapps.list`, set by Verso as it starts a browser sign-in |
 | Verso's menu in Files, Homebrew's cask | `~/.local/share/nautilus-python/extensions/verso-nautilus.py` |
@@ -878,11 +883,10 @@ Signing out removes every cache, which is the way to switch accounts. Directorie
 
 Verso as a Flatpak keeps its settings, caches and state in the sandbox's own folders, under
 `~/.var/app/dev.hviid.Verso/`. Verso as an AppImage keeps them where an install does, in Verso's own folders, so a
-Verso of another channel on the same account reads the same settings and sign-in; it is no sandbox. It writes one file
-outside them, while it is signed in and has the service start at login: `~/.config/autostart/dev.hviid.Verso.Service.desktop`,
-which runs `"<the AppImage file>" verso-service daemon` (the file where it is: the window writes it again where the
-file moved, and sign-out removes it). The service itself is the AppImage file run with `verso-service daemon` as its
-first argument, as an instance of its own.
+Verso of another channel on the same account reads the same settings and sign-in; it is no sandbox. Neither has
+Verso Drive, so neither runs a service or shows a top bar icon. An AppImage's login entry for a service
+(`~/.config/autostart/dev.hviid.Verso.Service.desktop`) is taken away by the service it starts, which leaves, and by
+signing out.
 
 ## Verso's window on Linux
 
@@ -1267,7 +1271,7 @@ and user) has its own.
 The same layout, names, attributes and content as the mount, through Apple's File Provider: an extension of Verso's
 app (ARCHITECTURE.md, "Verso on the Mac"). Where Finder's way differs:
 
-- **Switching it on:** in Settings, Verso Drive, or with the menu bar item's **Turn On Verso Drive**. On and signed
+- **Switching it on:** in Settings, Verso Drive, or in the welcome. On and signed
   in, Verso keeps its account for the extension, in the Keychain group and App Group they share, and adds one
   location (the File Provider domain `library`), named by `mount.name`. A new location waits to be switched on with
   Enable at the top of its Finder window, or in System Settings, General, Login Items & Extensions, File Providers;
@@ -1302,12 +1306,16 @@ app (ARCHITECTURE.md, "Verso on the Mac"). Where Finder's way differs:
   **Show in Finder**); **Folders**, each section with its date folders, and Upload; and **Names and Uploads**: album
   folders, file names, folders copied into Upload, and Open in Immich and Copy Immich Link. A change is written to
   `config.toml`, and the system lists every item again.
-- **The menu bar item:** its icon shows the state, as the top bar icon's does (signed out, the server out of reach,
-  the location waiting to be switched on in Finder), in the menu bar's one colour, or in colour with **Show the Menu
-  Bar Icon in Color** in Settings, Appearance (off by default; an app setting, not `tray.colour`). Its menu: the state
-  ("Connected to *host*", "*host* is not reachable", "Signed in to *host*" while the drive is off, "Signed out"),
-  **Open Verso**, then, signed in, **Show Verso Drive in Finder** and **Turn Off Verso Drive**, or **Turn On Verso
-  Drive**, then **Settings…** and **Quit Verso**.
+- **The menu bar item** is there only while the drive is on. Its icon shows the state, as the top bar icon's does
+  (signed out, the server out of reach, the location waiting to be switched on in Finder), in the menu bar's one
+  colour, or in colour with **Show the Menu Bar Icon in Color** in Settings, Appearance (off by default; an app
+  setting, not `tray.colour`). Its menu: the state ("Connected to *host*", "*host* is not reachable", "Signed in to
+  *host*" until the extension has reached the server, "Signed out"), **Open Verso**, then, signed in, **Show Verso
+  Drive in Finder** and **Turn Off Verso Drive**, then **Settings…** and **Quit Verso**. Turn Off Verso Drive takes
+  the item away, and quits Verso too when no window of it is open, as nothing of it would be left to see.
+- **⌘Q** (the Verso menu's Quit) while the drive is on is **Quit Verso Gallery**: it closes Verso's windows and leaves
+  the menu bar item and the drive running, the Dock icon gone until a window opens again; **Quit Verso** in the
+  item's menu quits it all. With the drive off it is **Quit Verso**, and quits Verso as other apps quit.
 - **Updates:** Sparkle, from Verso's page's signed feed, on its own schedule and from **Check for Updates…**, for the
   release run from Applications; a beta's build takes the feed's beta channel too (AGENTS.md, "Versioning").
 - **Files on disk:**

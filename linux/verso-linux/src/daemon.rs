@@ -395,9 +395,9 @@ where
     Ok(reason)
 }
 
-/// Serve without a drive (Verso's, until it is switched on, `mount.enabled`, or once it was unmounted, `unmounted`,
-/// when the tray offers to mount it): the D-Bus interface, so the app finds the daemon and how the server is, and the
-/// tray, until stopped, or the program is upgraded or uninstalled. `check` asks the server how it is, as the change
+/// Serve without the drive once it was unmounted, while it is switched on (`mount.enabled`), and the tray offers to
+/// mount it again: the D-Bus interface, so the app finds the daemon and how the server is, and the tray, until
+/// stopped, or the program is upgraded or uninstalled. `check` asks the server how it is, as the change
 /// polling does with a drive, and whether it is out of reach because its certificate was refused. `updates` is the look
 /// for a newer release, as `serve` has it, so an install without the drive is told too.
 pub fn serve_without_drive<Check, Answer>(
@@ -405,7 +405,6 @@ pub fn serve_without_drive<Check, Answer>(
     check: Check,
     updates: Option<(crate::updates::Check, PathBuf)>,
     runtime: &tokio::runtime::Runtime,
-    unmounted: bool,
 ) -> StopReason
 where
     Check: Fn() -> Answer + Send + 'static,
@@ -416,12 +415,6 @@ where
     let account = server.account.clone().unwrap_or_default();
     let actions = crate::dbus::Actions::without_drive();
     let connection = runtime.block_on(crate::dbus::serve(state.clone(), "", &server.url, &version, &account, actions));
-    // In a Flatpak or an AppImage, each start is a new instance, and nothing keeps a second one from starting: one
-    // whose name is taken leaves, so there is one service and one tray.
-    if connection.is_none() && !verso_core::product::current().installed() {
-        log::info!("another Verso service runs; this one leaves");
-        return StopReason::Signal;
-    }
     let mut tray = None;
     if let Some(connection) = &connection {
         let view = crate::tray::View {
@@ -434,7 +427,7 @@ where
             checks_updates: updates.is_some(),
             gallery: crate::tray::gallery_program(),
             product: verso_core::product::current(),
-            unmounted,
+            unmounted: true,
         };
         tray = runtime.block_on(crate::tray::show(connection, view));
     }

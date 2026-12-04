@@ -15,8 +15,6 @@ path = "src/main.rs"
 verso-linux = { path = "../verso-linux" }
 verso-core = { path = "../../shared/verso-core" }
 immich-api = { path = "../../shared/immich-api" }
-# The look for a newer release (src/updates.rs); TLS comes with immich-api's default feature.
-reqwest = { version = "0.12", default-features = false, features = ["json"] }
 tokio = { version = "1", features = ["rt-multi-thread", "time"] }
 log = "0.4"
 rpassword = "7"

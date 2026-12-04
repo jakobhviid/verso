@@ -69,9 +69,9 @@ memories, the newest photos, albums, favorites or people. It is set up from the 
 and changes nothing unless you turn on Manage Photos, which your iPhone allows; the Locked Folder opens there only from
 the iPhone, with Face ID or the PIN, each time.
 
-**On the Mac:** widgets with your photos, Shortcuts actions, and an icon in the menu bar.
+**On the Mac:** widgets with your photos, Shortcuts actions, and Verso Drive's icon in the menu bar.
 
-**On Linux:** an icon in the top bar, which keeps Verso Drive working with the window closed, and Verso's menu in
+**On Linux:** Verso Drive's icon in the top bar, while the drive works with the window closed, and Verso's menu in
 Files.
 
 **With other Immich apps, on the Mac and Linux:** Verso takes part in
@@ -178,8 +178,8 @@ parts that need an install:
   has added it; email and password and an API key work without.
 - **Videos that need an H.264 or H.265 decoder do not play.**
 
-The sign-in is kept in your keyring, and the top bar icon starts as you sign in and at every login. Update it with an
-AppImage updater, or by downloading the next release over the file.
+The sign-in is kept in your keyring, and nothing of it runs once its window is closed: it has no Verso Drive, so no
+top bar icon. Update it with an AppImage updater, or by downloading the next release over the file.
 
 ## Building from source
 

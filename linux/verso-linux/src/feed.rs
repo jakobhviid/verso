@@ -1,13 +1,14 @@
 //! The look at Verso's page for a newer release (ARCHITECTURE.md, "Updates on Linux"), and which installs make it: the
 //! rpm and the deb, which nothing else updates, built as `verso_core::product::VERSO_PACKAGE`, whose `updates.check`
-//! is on until switched off. Every other product reads the setting as off; Homebrew updates its own, a Flatpak's
-//! remote updates it, and a development build has no release to compare (`verso_linux::updates`).
+//! is on until switched off. Every other product reads the setting as off; Homebrew updates its own, the Flatpak is
+//! installed again for a newer one, and a development build has no release to compare (`crate::updates`). The service
+//! looks while Verso Drive is on, the window while it is off.
 
 use std::path::Path;
 use std::time::Duration;
 
 use verso_core::settings::Config;
-use verso_linux::updates::{Check, Release};
+use crate::updates::{Check, Release};
 
 /// Written by Verso's page for its latest release (site/build.py): the version and the page's address.
 const LATEST: &str = "https://jakob.hviid.phd/verso/latest.json";
@@ -37,7 +38,7 @@ fn installed_by_homebrew(program: &Path) -> bool {
     ["/Caskroom/", "/Cellar/", "/.linuxbrew/"].iter().any(|part| text.contains(part))
 }
 
-/// One look, as the daemon makes it once a day, at this install's channel: a beta's at the beta channel. Nothing is
+/// One look, as the service or the window makes it once a day, at this install's channel: a beta's at the beta channel. Nothing is
 /// sent but the request and its User-Agent.
 pub fn check() -> Check {
     let feed = feed(verso_core::product::VERSION);
@@ -46,7 +47,7 @@ pub fn check() -> Check {
 
 /// The feed an install of `version` looks at.
 fn feed(version: &str) -> &'static str {
-    if verso_linux::updates::is_beta(version) { BETA } else { LATEST }
+    if crate::updates::is_beta(version) { BETA } else { LATEST }
 }
 
 async fn latest(feed: &'static str) -> Option<Release> {

@@ -935,7 +935,7 @@ Open in Immich and Copy Immich Link take an item from the file manager to its pa
   switch), the headless credential file, and `thumbnails.safety_net`: off, a thumbnailer may download every original
   it is shown, gigabytes for icons, and no one could judge that from a switch; it stays in `config.toml` and
   `verso-service configure`. Verso's windows also leave out what Verso has no use for (`Product::hidden_settings`:
-  `mount.at_login`, since the service starts at login while signed in, and `updates.check`), and show Verso's own
+  `mount.at_login`, since the service starts at login while signed in and the drive is on, and `updates.check`), and show Verso's own
   settings (the drive's switch, the tray's, the Crosslink switches) on its own pages.
 - **Each setting as the platforms show its kind:** a section's switch and its date folders together, a folder in the
   system's folder chooser, and the cache's size as a choice of 5, 10, 25, 50 and 100 GB, in decimal units, as Files
@@ -1145,13 +1145,13 @@ them, the Files extension (`linux/files-extension/`) and the packaging (`linux/p
    immich-api ─────────────────────────────────────────────────────────────────────▶ Immich
 ```
 
-**The service** (`verso-service daemon`, run by the user service `verso.service`) owns the tray and, while Verso
-Drive is on, the mount, the metadata store, the caches, thumbnail seeding and uploads. **The window** (`verso`) is the
+**The service** (`verso-service daemon`, run by the user service `verso.service`) runs while Verso Drive is on, and
+owns the mount, the metadata store, the caches, thumbnail seeding, uploads and the tray. **The window** (`verso`) is the
 gallery: it reads and changes the library through `immich-api` itself, signs in, and shows Preferences, the drive's
 status and settings among them. Closing it never stops the drive or the tray.
 
 **One package, two programs:** one install and one version, one app, one tray icon, one Preferences and one sign-in.
-The service runs from login while signed in: the tray, and the drive when it is on. Why two programs:
+The service runs from login while signed in and Verso Drive is on: the drive and its tray. Why two programs:
 - **The drive must outlive the window.** When the program behind a FUSE mount ends, every program with a file open on
   it gets "Transport endpoint is not connected" and the mount must be undone by hand; a stalled FUSE process freezes
   everything that touches the mount (Files, file dialogs, shells).
@@ -1172,10 +1172,33 @@ sees.
   over ("Taking Immich Mount's account over"); nothing runs as it. No name is shared, so Immich Mount and Verso can be
   installed at once, both drives on; only the volume monitor's private fstab is one per session, so then one drive
   keeps its icon in Files ("The drive's icon").
-- **Verso Drive is off until switched on** (`mount.enabled`, Verso's default `false`). Off, the service serves its
-  D-Bus interface and the tray alone (`daemon::serve_without_drive`), takes the drive's bookmark and empty folder
-  away, and the menus leave Show in Files out. The switch writes the setting and restarts the service, and the Status
-  page reads Mounting until the drive is up. What Verso hides takes Verso's own value, whatever is stored.
+- **Verso Drive is off until switched on** (`mount.enabled`, Verso's default `false`), and off, no service runs
+  ("The service runs while Verso Drive is on"). Switching it on writes the setting, enables the service and starts it
+  again, and the Status page reads Mounting until the drive is up; switching it off writes the setting and disables
+  and stops the service (`session::set_drive`), and `systemctl` waits for the daemon to unmount, so the folder and
+  bookmark are gone once the switch has turned. What Verso hides takes Verso's own value, whatever is stored.
+- **The service runs while Verso Drive is on.** The top bar icon and the Mac's menu bar item are the drive's, as every
+  drive and sync app has one (Dropbox, Google Drive, OneDrive, Nextcloud): its state, whether what was copied in has
+  reached the server, and the way to the drive and its switch. A gallery has none (Photos, Shotwell, digiKam), and
+  with the drive off Verso is a gallery, so nothing of it runs in the background: no service, no icon, no D-Bus
+  interface. What the service did besides the drive goes where it is needed:
+  - **a newer release** (the rpm and the deb): the window looks, once a day while it is open, and tells as the
+    service does ("Updates on Linux", `session::follow_without_drive`);
+  - **a revoked sign-in:** the window finds it as it next asks the server, the only time it matters without a drive;
+  - **the server's state:** nothing in the background depends on it;
+  - **Verso's Crosslink entries:** the window writes them as it starts and whenever a setting changes;
+  - **the launcher's app icon for the desktop's style:** the window names it as it starts and while it is open; a
+    style that turns while Verso is closed shows in the dash at the window's next start (the app grid takes a new
+    icon only at the next login in any case). This is the cost, accepted.
+
+  A service started with the drive off all the same (by hand, or at a login after `configure` switched it off) takes
+  away what the drive left and exits 0, which `Restart=on-failure` leaves be. On the Mac the item is there while the
+  drive is on (`MenuBarExtra`'s `isInserted`), and without it ⌘Q quits Verso as other apps quit, which the App Store
+  wants too (guideline 2.4.5(iii): no process running on after the person quit). **Flatpak impact:** none to bear: the
+  Flatpak and the AppImage have no drive, so they run no service and show no icon, and the Flatpak asks neither for
+  the Background portal nor to talk to the tray's watcher. **Not chosen:** a service without its icon while the drive
+  is off, for the update look and the app icon (a background process with no handle, which GNOME's Background Apps
+  does not list either); the icon with the drive off, showing the server's state, which nothing then depends on.
 - **Unmounting only unmounts.** Files' unmount button, and Unmount on the Status page or the tray's menu, leave the
   switch on, and the service goes on without the drive (the tray, the D-Bus interface); **Mount** restarts the
   service, which mounts, and so does the next login.
@@ -1195,8 +1218,8 @@ sees.
   what they start stays in it. A Flatpak is updated by installing a newer bundle over it, and runs on until closed.
 - **One sign-in.** The window reads the server and the credential the service uses (`config.toml`, then the
   credential file or the keyring, as the daemon looks), and Sign Out signs both out through `verso-service logout`.
-  Signing in stores the credential and starts the service (`session::start_service`); opening the window starts it
-  again if the tray was quit (`session::wake_service`).
+  Signing in stores the credential and, while the drive is on, starts the service (`session::start_service`);
+  opening the window starts it again if the tray was quit (`session::wake_service`), the drive on.
 
 ### The daemon's lifecycle
 
@@ -1240,10 +1263,9 @@ sees.
 tarball, Homebrew's cask, a build from source), signing in, the drive's switch and `verso-service mount` write it into
 `~/.config/systemd/user`, running the `verso-service` they find, and start it, so nobody starts a service by hand.
 They look first in the `bin` of the Homebrew prefix they run from, whose links survive an upgrade, never in one
-version's folder. The service starts at login while signed in, drive on or not, so Verso hides `mount.at_login`. A
-daemon that finds the mount already served by another leaves cleanly, so systemd does not restart it every few
-seconds. **Flatpak impact:** a Flatpak cannot write that unit; Verso's Flatpak starts its service through the Flatpak
-portal and asks the Background portal for login ("Verso as a Flatpak").
+version's folder. The service starts at login while signed in and the drive is on, so Verso hides `mount.at_login`.
+A daemon that finds the mount already served by another leaves cleanly, so systemd does not restart it every few
+seconds. **Flatpak impact:** a Flatpak cannot write that unit, and needs none: it has no drive, so no service.
 
 ### Why FUSE
 
@@ -1455,12 +1477,13 @@ failure records for search hits that were never seeded, since those URIs carry a
 
 ### The tray
 
-The Mac's menu bar item on Linux (DESIGN.md, "The apps' interfaces"): a glance at the connection, and the way to the
-window and the drive, without opening a window. **The service serves it,** as a StatusNotifierItem with a
+The Mac's menu bar item on Linux (DESIGN.md, "The apps' interfaces"), Verso Drive's, there only while the drive is on
+("The service runs while Verso Drive is on"): a glance at the drive and its connection, and the way to the window and
+the drive, without opening a window. **The service serves it,** as a StatusNotifierItem with a
 `com.canonical.dbusmenu` menu (SPEC.md, "The daemon's D-Bus interface", has the menu line by line), and it anchors
 the work in the background: closing the window leaves it, the cache and the drive running.
 - **D-Bus alone,** so the service carries no toolkit, and the icon lives as long as the service, which runs from login
-  while signed in and already holds the session bus and knows the state.
+  while signed in and the drive is on, and already holds the session bus and knows the state.
 - **GNOME** shows it where the AppIndicator extension is on (Ubuntu and Bazzite ship it); stock GNOME has no tray, and
   its guidelines want none, so there the window and Files' sidebar are the way in. KDE Plasma shows it in its system
   tray. Where no tray watches, the registration fails quietly, and is made again whenever a tray starts.
@@ -1480,9 +1503,9 @@ the work in the background: closing the window leaves it, the cache and the driv
   shows the state ("When the server cannot be reached").
 - **One top bar icon:** what served the drive stops with it (`tray::show` returns the task that keeps the icon
   registered), so a service that goes on without the drive leaves no second item holding the old D-Bus connection.
-- **Flatpak impact:** the sandbox needs `--talk-name=org.kde.StatusNotifierWatcher` to register; the item itself is
-  served on the app's own connection, by object path. In a Flatpak the tray opens the window through `flatpak-spawn`,
-  so it does not close with the service ("Verso as a Flatpak").
+- **Flatpak impact:** none: the Flatpak has no drive, so no tray. A Flatpak with a drive would need
+  `--talk-name=org.kde.StatusNotifierWatcher` to register the item, served on the app's own connection by object
+  path, and `flatpak-spawn` to open the window so it does not close with the service.
 - **Not chosen:** the GTK window holding the icon (it would have to run at every login, and GTK 4 has no tray at all);
   `libayatana-appindicator` (a C library, and GTK 3, in a service that links no toolkit).
 
@@ -1955,15 +1978,15 @@ a Flatpak").
 
 ### Updates on Linux
 
-An rpm or a deb downloaded from a release page is never updated: no repository stands behind it. **The service tells
-of a new release** (`updates.check`): while it runs, with the drive or without it, five minutes after it starts and
-then every 24 hours, it reads Verso's page's `latest.json` (`https://jakob.hviid.phd/verso/latest.json`, the latest
-release's version and the page's address, which `site/build.py` writes), or, where it is a beta's (`0.78.0-beta.1`),
-`beta.json` beside it (the newest beta where one is ahead of the release, else the release, as the beta channel takes
-both), compares the versions as semantic versioning orders them (a beta before the release it leads to), and tells
-of a newer version once, in a
-notification (the version told of is kept in `~/.local/state/verso/update-told`), and on the tray's menu ("Get Verso
-*version*…", which opens the page) for as long as it runs. It sends nothing but the request and its User-Agent.
+An rpm or a deb downloaded from a release page is never updated: no repository stands behind it. **The service tells of
+a new release** (`updates.check`), and so does Verso's window while Verso Drive is off, and the service with it
+(`session::follow_without_drive`): five minutes after it starts and then every 24 hours, it reads Verso's page's
+`latest.json` (`https://jakob.hviid.phd/verso/latest.json`, the latest release's version and the page's address, which
+`site/build.py` writes), or, where it is a beta's (`0.78.0-beta.1`), `beta.json` beside it (the newest beta where one is
+ahead of the release, else the release, as the beta channel takes both), compares the versions as semantic versioning
+orders them (a beta before the release it leads to), and tells of a newer version once, in a notification (the version
+told of is kept in `~/.local/state/verso/update-told`), and on the tray's menu ("Get Verso *version*…", which opens the
+page) for as long as the service runs. It sends nothing but the request and its User-Agent.
 - **On for the rpm and the deb alone:** they carry a channel file beside the programs, `/usr/share/verso/channel`
   reading `package` (`linux/packaging/verso-packages.sh`), which the programs read as they start
   (`verso_linux::installed`, from their own place: `libexec/` and `bin/` both find it under their prefix), and which
@@ -2263,27 +2286,21 @@ core needs host components. So the Flatpak leaves the drive out rather than ask 
 
 - **Verso Drive.** Your library as a drive in Files and in every file dialog is not part of the Flatpak: it needs
   access outside the sandbox. Preferences says so where the drive's pages are, and points to the Homebrew version,
-  which has it. Without the drive there is no Show in Files, no Verso Drive in other apps' Show in, and no menu of
-  Verso's own in Files.
+  which has it. Without the drive there is no Show in Files, no Verso Drive in other apps' Show in, no menu of
+  Verso's own in Files, and no top bar icon, which is the drive's: nothing of Verso's runs once its window is closed.
 - **Show in other apps (Immich Crosslink)** offers one **Show in Another App…**, where you choose the app, rather than
   an item for each app that takes part: a sandboxed app cannot list the others. Other apps still show items in Verso
   (it takes part as Verso Gallery), and Open in Immich and Copy Immich Link work as in every other build.
 - **Taking over Immich Mount's account** on first start is not offered: the sandbox cannot read Immich Mount's
   settings or keyring. You sign in as usual.
-- **Starting at login** is asked of you by the desktop the first time you sign in (the Background portal), and can be
-  changed in its settings; the top bar icon then starts with your session.
 
 Everything else is the same: the gallery, the viewer, editing, sharing, importing (files from the file chooser or
-dropped in), the account's and server's settings, and the top bar icon.
+dropped in), and the account's and server's settings.
 
 **How each part works in the sandbox:**
 
-- **The service** (tray and D-Bus interface) has no systemd unit. The window starts it as an instance of the app's
-  sandbox of its own through the Flatpak portal (`flatpak-spawn verso-service daemon`), which outlives the window; a
-  second instance whose D-Bus name is taken leaves at once, so there is one tray. It stops on its D-Bus `Quit` (signing
-  out, a change of its settings, which restarts it), as the window cannot signal a process in another instance
-  (`verso_desktop::sandbox`). The tray opens the window through `flatpak-spawn` too, so it does not close with the
-  service. At sign-in the window asks the Background portal to start the service at every login.
+- **No service:** it runs while Verso Drive is on, and the Flatpak has no drive ("The service runs while Verso Drive
+  is on"). The window's `verso-service` is the command line alone (`logout`, as it signs out).
 - **The drive's settings** are hidden and read as their defaults, the drive off for good (`VERSO_FLATPAK`'s
   `hidden_settings`); `session::set_drive` refuses, `drive_enabled` is false.
 - **Crosslink:** no participant entries are written (`participants::sync` does nothing); the Flatpak's exported desktop
@@ -2298,9 +2315,7 @@ dropped in), the account's and server's settings, and the top bar icon.
 
 **What the manifest grants** (`finish-args`): `--share=network`, `--share=ipc`, `--socket=wayland`,
 `--socket=fallback-x11`, `--device=dri`, `--socket=pulseaudio` (videos' sound, through the sound server, PipeWire's
-or PulseAudio's), `--talk-name=org.kde.StatusNotifierWatcher` (the tray),
-`--talk-name=org.freedesktop.Notifications` (the service's notifications). The D-Bus name `dev.hviid.Verso.Daemon` is
-under the app ID, which a Flatpak may own. No filesystem access is needed: imports come through the file chooser and
+or PulseAudio's), `--talk-name=org.freedesktop.Notifications` (notifications). No filesystem access is needed: imports come through the file chooser and
 drag and drop (the document portal), and downloads through the save dialog. Flathub's rules (2026-11): the manifest and
 the submission are written by the maintainer, without AI tools, and the AI-written code is disclosed with its extent.
 
@@ -2323,10 +2338,10 @@ that told them apart:
 - **`Product::installed()`** (true for the tarball, the rpm and the deb alone: neither `sandboxed` nor `appimage`):
   the programs stay where they were put. Only then does a systemd user unit run the service
   (`verso_linux::service::user_services` lists none for the others, so `login` and `logout` never touch another
-  install's unit), does the service write entries for Verso Gallery and Verso Drive, and is the launcher's entry Verso's
+  install's unit), do the service and the window write entries for Verso Gallery and Verso Drive, and is the launcher's entry Verso's
   to give the app icon's look; only then does a window or a service watch its own program for an upgrade.
-- **`Product::sandboxed`** (the Flatpak alone) keeps what the sandbox is: the Secret portal's keyring, `flatpak-spawn`
-  and the Background portal, no reading Immich Mount's account, the OpenURI portal's Show in Another App…
+- **`Product::sandboxed`** (the Flatpak alone) keeps what the sandbox is: the Secret portal's keyring, no reading
+  Immich Mount's account, the OpenURI portal's Show in Another App…
 - **Not split further:** a field for each thing would say the same three facts again. The AppImage is a case of the
   first two and not the third, which is the whole difference.
 
@@ -2358,24 +2373,11 @@ runs the program of the name it was called by; a program that runs another from 
 logout`) finds one it can run, and a process outside runs `$APPIMAGE verso-service ...`, the AppImage file with the
 program as its first argument.
 
-**The service runs as an AppImage of its own.** A systemd unit would name a path inside a mount that goes with the
-process that made it; copying the file somewhere to name it would leave a second copy. So the window starts the service
-by running `$APPIMAGE verso-service daemon` (`APPIMAGE` is the file where it is, which the runtime sets), in a process
-group of its own: that mount belongs to the service, and lives as long as it. It is the Flatpak's design in
-`verso_desktop::instance`, with the AppImage file in place of `flatpak-spawn`:
-- **One instance:** a second one whose D-Bus name is taken leaves at once, so there is one tray.
-- **At login,** an autostart entry in `~/.config/autostart` (`dev.hviid.Verso.Service.desktop`) runs
-  `"<the file>" verso-service daemon`, quoted as the Desktop Entry Specification wants. The window writes it as it signs
-  in, and writes it again at every start if it exists, so a file that moved is named where it is; a person who took
-  the entry away asked for no service at login, which stays so. Signing out removes it, in the window and with
-  `verso-service logout` (`verso_linux::autostart`).
-- **The tray opens the window** by running `$APPIMAGE` again, so the window does not close with the service, and the
-  service's mount does not go with the window.
-- **An upgrade** is the file replaced (AppImageUpdate from the zsync file, or by hand): a running service stays the old
-  version until it restarts, at the next sign-in or login.
-- **Not chosen: a systemd unit that runs `$APPIMAGE`,** written by the window as the packages' unit is: the unit would
-  hold a path that goes stale when the file moves, and a unit under `~/.config/systemd/user` is a file of Verso's left
-  behind when the AppImage is deleted. An autostart entry is what AppImage tools already manage and the desktop shows.
+**No service:** it runs while Verso Drive is on, and the AppImage has no drive ("The service runs while Verso Drive
+is on"), so nothing of it runs once its window is closed. An autostart entry in `~/.config/autostart`
+(`dev.hviid.Verso.Service.desktop`) that runs `"<the file>" verso-service daemon` is taken away by the service it
+starts, which then leaves, and by signing out (`verso_linux::autostart`). An upgrade is the file replaced
+(AppImageUpdate from the zsync file, or by hand).
 
 **Signing in** keeps the credential in the session's keyring as the tarball does (the Secret Service, through `oo7`;
 `keyring.rs` asks for the Secret portal only inside a Flatpak, by `/.flatpak-info`), and takes over Immich Mount's
@@ -2452,7 +2454,7 @@ These rules keep a future Flatpak cheap:
 | Rule | Why it matters inside a Flatpak |
 |---|---|
 | Mounting goes through one replaceable **mounter**: `fusermount3` natively, a host wrapper later | The sandbox cannot run the setuid helper |
-| The daemon's logic never assumes **systemd**; startup lives in packaging, and `sd_notify` is optional | A Flatpak starts in the background through the Background portal |
+| The daemon's logic never assumes **systemd**; startup lives in packaging, and `sd_notify` is optional | A Flatpak with a drive would start its service through the Background portal |
 | Every path goes through the **`Dirs` trait**, and the thumbnail cache is addressed as the host's `$HOME/.cache/thumbnails` | Flatpak remaps `XDG_CACHE_HOME` to a private directory that thumbnail lookups never read |
 | Secrets go through **`oo7`** | It speaks both the Secret Service and the Secret portal |
 | The browser opens through the **OpenURI portal**, not `xdg-open` | Spawning host programs is unavailable |
@@ -2842,7 +2844,7 @@ keeping files not yet uploaded, which macOS keeps, and forgets the drive's accou
 session is the gallery's: the drive never ends it.
 - **Not yet** (ROADMAP, M8, "Verso Drive"): Finder's Show in Another App… ("Finder's actions", below), the question
   about folders copied into Upload ("Folders copied into Upload"), unmounting that only unmounts, as on Linux, and
-  starting at login while signed in, so changes keep reaching Finder with the app closed.
+  starting at login while signed in and the drive is on, so changes keep reaching Finder with the app closed.
 
 **Identity.** An item's identifier is its `NodeKey`'s storage key, the text form the store already keys names by;
 `NodeKey::Root` is the root container. One item per Appearance, as on Linux. A parent is derived from the key itself
@@ -4376,8 +4378,7 @@ are the next candidates.
   finds the catalogs beside `verso-service`, where the tarball puts them; in C, in `/usr/share/locale`. Every package's
   launcher entry is made with `po/i18n.py desktop`, its `Comment` and `Keywords` in every language: the main entry's
   in the tarball, the rpm and the deb, and the Flatpak's and the AppImage's, which say the same but for the drive they
-  lack (the extractor reads all three). The AppImage's autostart entry, written at run time, carries its comment in
-  English and in the language Verso's texts are in.
+  lack (the extractor reads all three).
 - **Dates on Linux** (`verso-desktop`'s `text.rs`): a date's order and words are a text translated with the others
   (`{day} {month} {year}`, `{weekday}, {day} {month} {year}`, `{month} {year}` for a heading, a range's), and the
   names of the months and days are the locale's own, from the C library's locale data compiled into pure Rust

@@ -292,8 +292,9 @@ a machine's translation of a store page reads as one.
 
 ## The apps' interfaces
 
-Verso is one app on each platform: the gallery's window, Verso Drive, and an icon in the top bar or the menu bar
-(ARCHITECTURE.md, "Verso's window" and "Verso on the Mac"). Its layout follows Immich Gallery's on the Mac (the sidebar's
+Verso is one app on each platform: the gallery's window, Verso Drive, and, while the drive is on, its icon in the top
+bar or the menu bar (ARCHITECTURE.md, "Verso's window", "Verso on the Mac" and "The service runs while Verso Drive is
+on"). Its layout follows Immich Gallery's on the Mac (the sidebar's
 sections, the pages, the viewer's info), drawn with each platform's own toolkit:
 - **Status where it can be glanced at:** the top bar icon's menu on Linux, where the desktop has a tray
   (ARCHITECTURE.md, "The tray"), its first line the state and then grey lines, each saying what it is ("Server

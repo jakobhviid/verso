@@ -84,15 +84,8 @@ pub struct View {
     pub unmounted: bool,
 }
 
-/// The program the tray opens as the app: Verso's window, where it is found. An AppImage's is the AppImage file run
-/// again, an instance of its own (the service's mount goes with the service, and the window it opened should not).
+/// The program the tray opens as the app: Verso's window, where it is found.
 pub fn gallery_program() -> Option<std::path::PathBuf> {
-    if product::current().appimage {
-        let image = std::env::var_os("APPIMAGE").map(std::path::PathBuf::from).filter(|file| file.is_absolute());
-        if image.is_some() {
-            return image;
-        }
-    }
     crate::programs::find(product::WINDOW)
 }
 
@@ -519,8 +512,8 @@ async fn quit_window(app: &'static str) {
     }
 }
 
-/// Quit without a drive (Verso's, switched off): the daemon stops as a `systemctl stop` would have it, and its service
-/// does not start it again until the next login.
+/// Quit without the drive (unmounted): the daemon stops as a `systemctl stop` would have it, and its service does not
+/// start it again until the next login.
 pub(crate) fn leave() {
     // SAFETY: `kill` with this process's own id and a signal it handles (`daemon::wait_for_stop`).
     unsafe {
@@ -533,16 +526,6 @@ pub(crate) fn leave() {
 /// opened closed whenever the daemon stopped (signing out, Quit, a change of settings). Its
 /// own scope keeps it; where `systemd-run` is missing, it starts as a child. Either way the daemon reaps it.
 fn launch(program: &std::path::Path, arguments: &[String]) -> std::io::Result<()> {
-    // In a Flatpak, the window opens in an instance of the sandbox of its own (the Flatpak portal's), which outlives
-    // this one: a child would close with the service.
-    if verso_core::product::current().sandboxed {
-        let child = std::process::Command::new("flatpak-spawn").arg(program).args(arguments).spawn()?;
-        std::thread::spawn(move || {
-            let mut child = child;
-            let _ = child.wait();
-        });
-        return Ok(());
-    }
     let scoped = std::process::Command::new("systemd-run")
         .args(["--user", "--scope", "--collect", "--quiet", "--"])
         .arg(program)

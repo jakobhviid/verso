@@ -320,11 +320,14 @@ pub fn certificate_question(refusal: &immich_api::CertificateRefusal, host: &str
 }
 
 /// Keep the credential where the daemon will read it (a configured `credential.file`; else the keyring, or the
-/// private file without one), remember the server, and enable the user service so the mount comes at the next login
-/// even if setup is left unfinished. Starting it is [`apply_setup`]'s job. Returns where the credential went.
+/// private file without one), remember the server, and, while Verso Drive is on, enable the user service so the mount
+/// comes at the next login even if setup is left unfinished. Starting it is [`apply_setup`]'s job. Returns where the
+/// credential went.
 pub async fn save(url: String, credential: Credential, trusted: Option<CertificatePin>) -> Result<String, String> {
     let place = store_credential(url, credential, trusted).await?;
-    let _ = Command::new("systemctl").args(["--user", "enable", &verso_linux::service::user_service()]).output();
+    if drive_enabled() {
+        let _ = Command::new("systemctl").args(["--user", "enable", &verso_linux::service::user_service()]).output();
+    }
     Ok(place)
 }
 
@@ -393,7 +396,7 @@ pub fn current_setup() -> Setup {
     }
 }
 
-/// Store the first-run choices, then start (or restart) the mount.
+/// Store the first-run choices, then start (or restart) the mount, while Verso Drive is on.
 pub fn apply_setup(setup: &Setup) -> Result<(), String> {
     let paths = Paths::from_environment();
     let flag = |on: bool| if on { "true" } else { "false" };
@@ -410,6 +413,9 @@ pub fn apply_setup(setup: &Setup) -> Result<(), String> {
         text = settings::set_value(&text, key, value).map_err(|error| errors::setting(&error))?;
     }
     write_config(&paths, &text)?;
+    if !drive_enabled() {
+        return Ok(());
+    }
     start_daemon()
 }
 
@@ -433,36 +439,46 @@ fn remember_server(paths: &Paths, url: &str, trusted: Option<CertificatePin>) ->
     write_config(paths, &updated)
 }
 
-/// Enable Verso's service and restart it, so the tray (and the drive, when it is on) comes now and at every login,
-/// with the new credential and settings.
+/// While Verso Drive is on, enable Verso's service and restart it, so the drive and the tray come now and at every
+/// login, with the new credential and settings. With the drive off nothing runs in the background (ARCHITECTURE.md,
+/// "The service runs while Verso Drive is on"), and a build without the drive (the Flatpak, the AppImage) never has it.
 pub fn start_service() -> Result<(), String> {
-    if !verso_core::product::current().installed() {
-        // Translators: Why Verso asks to run in the background and start at login, shown by the desktop in its own
-        // question to the user (the Flatpak's Background permission).
-        crate::instance::run_at_login(tr("Verso shows its icon in the top bar while you are signed in."));
-        return crate::instance::restart()
-            // Translators: A message after signing in when Verso's background service (its top bar icon, and Verso
-            // Drive) did not start. {error} is the system's reason, in English.
-            .map_err(|error| tr("Signed in, but the background service did not start: {error}").replace("{error}", &error));
+    if !drive_enabled() {
+        return Ok(());
     }
     let unit = verso_linux::service::ensure_user_service(&Paths::from_environment())
         // Translators: A message after signing in when Verso's background service (its top bar icon, and Verso Drive)
         // could not be set up to start. {error} is the system's reason, in English.
         .map_err(|error| tr("Signed in, but the background service cannot start: {error}.").replace("{error}", &error.to_string()))?;
+    // Translators: A message after signing in when Verso's background service (Verso Drive, and its top bar icon) did
+    // not start. {error} is the system's reason, in English.
     restart(&unit, tr("Signed in, but the background service did not start: {error}"))
 }
 
-/// Start the service if it is installed and not running (Verso's tray, quit from its menu, comes back with the window),
-/// and have it start at every login, with the drive while it is on.
+/// While Verso Drive is on, start the service if it is installed and not running (Verso's tray, quit from its menu,
+/// comes back with the window), and have it start at every login.
 pub fn wake_service() {
-    if !verso_core::product::current().installed() {
-        crate::instance::refresh_login();
-        let _ = crate::instance::start();
+    if !drive_enabled() {
         return;
     }
     if let Some(unit) = verso_linux::service::installed_user_service() {
         let _ = Command::new("systemctl").args(["--user", "enable", "--now", &unit]).output();
     }
+}
+
+/// What the window keeps up with as it starts, of what the service does while it runs: Verso's participants in Immich
+/// Crosslink as the settings say, and, while Verso Drive is off and the service with it, the look for a newer release
+/// where this install makes one (the rpm and the deb), once a day while the window is open and told once per version,
+/// as the service tells it (ARCHITECTURE.md, "Updates on Linux").
+pub async fn follow_without_drive() {
+    let paths = Paths::from_environment();
+    let Some(config) = config_text(&paths).ok().and_then(|text| Config::from_toml(&text).ok()) else { return };
+    verso_linux::participants::sync(&paths, &config);
+    if drive_enabled() || !verso_linux::feed::wanted(&config) {
+        return;
+    }
+    let told = paths.state_directory.join("update-told");
+    verso_linux::updates::follow(verso_linux::feed::check(), verso_core::product::VERSION, None, told).await;
 }
 
 /// Whether the drive is on (`mount.enabled`): Verso's is off until switched on in its preferences.
@@ -475,8 +491,9 @@ pub fn drive_enabled() -> bool {
     config_text(&paths).ok().and_then(|text| Config::from_toml(&text).ok()).is_some_and(|config| config.mount_enabled)
 }
 
-/// Switch the drive on or off (`mount.enabled`), and restart the service, which then mounts it, or takes it away and
-/// keeps the tray.
+/// Switch the drive on or off (`mount.enabled`): on, the service is enabled and started again, and mounts it; off, it
+/// is stopped and kept from starting at login, and takes the drive with it, its folder and bookmark too, before this
+/// returns. The tray comes and goes with it.
 pub fn set_drive(enabled: bool) -> Result<(), String> {
     if !verso_core::product::current().drive {
         // Translators: A message when Verso Drive is switched on in a version of Verso that has no drive (the Flatpak
@@ -486,10 +503,26 @@ pub fn set_drive(enabled: bool) -> Result<(), String> {
     let paths = Paths::from_environment();
     let text = settings::set_value(&config_text(&paths)?, "mount.enabled", if enabled { "true" } else { "false" }).map_err(|error| errors::setting(&error))?;
     write_config(&paths, &text)?;
+    if !enabled {
+        return stop_service();
+    }
     let unit = verso_linux::service::ensure_user_service(&paths).map_err(|error| tr("The background service did not restart: {error}").replace("{error}", &error.to_string()))?;
     // Translators: A message after Verso Drive was switched on or off in Preferences, when Verso's background service
     // did not start again. {error} is the system's reason, in English.
     restart(&unit, tr("The background service did not restart: {error}"))
+}
+
+/// Stop Verso's user service and keep it from starting at login: `systemctl` waits for the daemon to unmount and
+/// leave. One that was never installed has nothing to stop.
+fn stop_service() -> Result<(), String> {
+    let Some(unit) = verso_linux::service::installed_user_service() else { return Ok(()) };
+    let outcome = Command::new("systemctl").args(["--user", "disable", "--now", &unit]).output().map_err(|error| format!("systemctl: {error}"))?;
+    if !outcome.status.success() {
+        // Translators: A message after Verso Drive was switched off in Preferences, when Verso's background service did
+        // not stop. {error} is the system's reason, in English.
+        return Err(tr("The background service did not stop: {error}").replace("{error}", String::from_utf8_lossy(&outcome.stderr).trim()));
+    }
+    Ok(())
 }
 
 /// Immich Mount's account on this computer, which Verso offers to take over: its server, when it has a sign-in.

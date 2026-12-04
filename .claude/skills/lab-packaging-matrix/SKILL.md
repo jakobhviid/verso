@@ -39,8 +39,9 @@ lab/packaging/matrix.sh v0.73.0 fedora/44 ubuntu/24.04        # one tag, chosen 
     and is the AppImage's build (`updates.check` and `mount.enabled` off), `doctor --json` answers, its `usr/bin`
     links run, the graphics libraries are not in it, the window keeps running for 10 seconds under headless weston
     (GTK 4.22 and libadwaita 1.9 loaded on a system with GTK 4.14), and, with a lab server, the read-only key signs in
-    with GNOME Keyring unlocked on the session bus (the sign-in is in the keyring, not a file), the window starts the
-    service as an AppImage of its own, and `logout` removes the sign-in. The container has no FUSE, so the file runs
+    with GNOME Keyring unlocked on the session bus (the sign-in is in the keyring, not a file), the window, signed in,
+    starts no service (the AppImage has no drive), a service started from a login entry takes the entry away and
+    leaves, and `logout` removes the sign-in. The container has no FUSE, so the file runs
     unpacked (`APPIMAGE_EXTRACT_AND_RUN`, which its own children inherit); `weston-screenshooter` shows nothing on the
     headless backend, so for a picture run the window under `Xvfb` with `GDK_BACKEND=x11` and `import -window root`
     in a kept container (the signed-in library showed with its thumbnails and icons).

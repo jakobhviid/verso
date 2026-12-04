@@ -6,7 +6,8 @@ it works this way. Where a step is not built yet, it says so.
 ## 1. Install
 
 Verso is one app with two programs, installed together: **Verso** (`verso`), the window you open from the app grid,
-and its service (`verso-service`), which runs the top bar icon and Verso Drive from login, and is the command line.
+and its service (`verso-service`), which runs Verso Drive and its top bar icon from login while the drive is on, and
+is the command line.
 Verso is made for the current GNOME, and runs on x86_64 Linux with GNOME 49's libraries or newer, libadwaita 1.8 and
 GTK 4.18: Fedora 43 and newer, Ubuntu 25.10 and 26.04 LTS, Debian 14, Arch and other rolling distributions. On an
 older system (Ubuntu 24.04 LTS and what is built on it, Debian 13, Fedora 42), `verso` says so as it starts, and the
@@ -18,8 +19,8 @@ AppImage or the Flatpak below runs instead, without Verso Drive.
 brew install jakobhviid/tap/verso
 ```
 
-Then open **Verso** from the app grid and sign in (section 2): signing in sets up the service, with nothing to start
-by hand. Verso Drive needs FUSE 3 (`fuse3`, from your distribution), Verso's menu in Files needs nautilus-python, and
+Then open **Verso** from the app grid and sign in (section 2); switching Verso Drive on (section 3) sets up the
+service, with nothing to start by hand. Verso Drive needs FUSE 3 (`fuse3`, from your distribution), Verso's menu in Files needs nautilus-python, and
 the top bar icon needs a tray: on GNOME, the AppIndicator extension.
 
 **Upgrades:** `brew upgrade verso`. Once nothing on the drive is open or uploading, the service restarts into the new
@@ -67,14 +68,13 @@ chmod +x verso-x86_64.AppImage
 It carries its libraries, the C library among them, and uses your system's graphics drivers; it needs FUSE 3
 (`fusermount3`, which Ubuntu 24.04 has), or `./verso-x86_64.AppImage --appimage-extract-and-run`. Its command line is
 the AppImage with the program as its first argument: `./verso-x86_64.AppImage verso-service status`. It is Verso
-without Verso Drive and its menu in Files, and with the rest: the sign-in is kept in your keyring as the other
-installs keep it, Immich Mount's account is offered, and the top bar icon's service starts as you sign in and at every
-login (an entry `~/.config/autostart/dev.hviid.Verso.Service.desktop` naming the file where it is; after moving the
-file, open it once from its new place). Single sign-on in the browser comes back to
+without Verso Drive, its top bar icon and its menu in Files, and with the rest: the sign-in is kept in your keyring as
+the other installs keep it, and Immich Mount's account is offered. Nothing of it runs once its window is closed.
+Single sign-on in the browser comes back to
 Verso once a tool that adds AppImages to your desktop (Gear Lever, AppImageLauncher) has added it; signing in with an
 email and password or an API key needs none. Videos that need an H.264 or H.265 decoder do not play in it. Update it
 with an AppImage updater (AppImageUpdate reads `verso-x86_64.AppImage.zsync`) or by downloading the next release over
-the file; the top bar icon's service then restarts into it at the next sign-in or login.
+the file.
 
 **From source**, on Fedora 44 or in a Fedora 44 toolbox, with `gcc`, `cargo`, `rust`, `gtk4-devel`,
 `libadwaita-devel`, `libshumate-devel`, `blueprint-compiler` and `fuse3`:
@@ -84,7 +84,7 @@ cargo build --release -p verso -p verso-service
 target/release/verso
 ```
 
-The window finds `verso-service` beside itself, and writes the user service for it as you sign in. Single sign-on in
+The window finds `verso-service` beside itself, and writes the user service for it as you switch Verso Drive on. Single sign-on in
 the browser hands back to Verso through its desktop entry, which registers the `app.immich` scheme:
 
 ```sh
@@ -118,8 +118,8 @@ dependencies only.
 sign-in Immich publishes for it, as the Mac, the iPhone and the Apple TV do. The demo is reset now and then, and takes
 no uploads.
 
-You sign in once; the credential is kept in your keyring across reboots. Signing in starts Verso's service, with its
-top bar icon, and has it start at every login. Verso Drive stays off until you switch it on (section 3).
+You sign in once; the credential is kept in your keyring across reboots. Verso Drive stays off until you switch it on
+(section 3), and until then nothing of Verso's runs once its window is closed.
 
 **Where Immich Mount is signed in** on this computer, the first page offers **Use Immich Mount's Account**: Verso
 signs in to the same server with a sign-in of its own, takes Immich Mount's settings but the drive's place and name,
@@ -187,7 +187,8 @@ window, a key's permissions limit what you can change.
   `/home/you` while the folder is `/var/home/you`), Files lists no mount in the home folder by itself, ours or any
   other. The service sets GVfs up as it mounts, so it is a drive with an unmount button there too; the setting is a
   drop-in for GVfs's volume monitor (SPEC.md, "Files on disk"), and `logout` removes it.
-- While it is on, it mounts at every login, with the service.
+- While it is on, it mounts at every login, with the service and its top bar icon. Switched off, the service stops
+  and the icon goes with the drive; nothing of Verso's runs in the background then.
 - **Unmount** on the Status page, **Unmount Verso Drive** in the top bar menu, Files' unmount button, or
   `verso-service unmount` takes it out until the next login, or until **Mount** on the Status page, **Mount Verso
   Drive** in the top bar menu, or `verso-service mount`. The switch stays on, and so does the top bar icon. A Files
@@ -260,14 +261,14 @@ Immich Link** on its items.
 
 ## 4. Status
 
-**At a glance:** while you are signed in, Verso's icon sits in GNOME's top bar, where the AppIndicator extension is on
+**At a glance:** while Verso Drive is on, Verso's icon sits in GNOME's top bar, where the AppIndicator extension is on
 (Ubuntu and Bazzite have it). The icon changes while the server cannot
 be reached, while you are signed out, and while the drive is on but unmounted. A click shows the menu: whether it is
 connected, to which server and as whom, **Try Again Now** while the server cannot be reached, then **Open Verso**,
 **Open in Files** and **Unmount Verso Drive** (or **Mount Verso Drive**), **Preferences…**, then **Sign Out…** and
 **Quit Verso**, which closes Verso and stops its service until the next login or until you open Verso. A double click
-opens Verso, or what Preferences, Appearance, **Double-Click Opens** chooses. On the Mac the menu bar item has its own
-menu. Without a tray, Preferences, Verso Drive, Status says the same.
+opens Verso, or what Preferences, Appearance, **Double-Click Opens** chooses. On the Mac the menu bar item, there too
+only while the drive is on, has its own menu. Without a tray, Preferences, Verso Drive, Status says the same.
 
 ```sh
 verso-service status
@@ -357,9 +358,10 @@ Verso's settings is not, each with its own switch on the page; SPEC.md, "Verso f
 **Updates.** Homebrew updates Verso with `brew upgrade verso`, and the AppImage is replaced by a newer file. The
 Flatpak, a test build that no repository stands behind, is updated by installing a newer release's bundle the same
 way. Verso's rpm and deb,
-which nothing else updates, look for a new version once a day and tell you in a notification and on the top bar menu
-(**Get Verso *version*…**, which opens Verso's page); **Check for Updates** in Preferences, General, switches that
-off (`updates.check`). The other installs do not look.
+which nothing else updates, look for a new version once a day and tell you in a notification and, while Verso Drive
+is on, on the top bar menu (**Get Verso *version*…**, which opens Verso's page); with the drive off, Verso's window
+looks while it is open. **Check for Updates** in Preferences, General, switches that off (`updates.check`). The other
+installs do not look.
 
 **Language.** Verso follows the desktop's language (`LANGUAGE`, then `LC_ALL`, `LC_MESSAGES` and `LANG`, as every
 gettext program does): its window, the top bar icon's menu and the notifications, with dates in that language's

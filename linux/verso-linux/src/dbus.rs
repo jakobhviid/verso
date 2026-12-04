@@ -139,7 +139,7 @@ pub struct Actions {
 }
 
 impl Actions {
-    /// A daemon's actions without a drive (switched off, or unmounted): nothing cached, fetched, uploading or mounted,
+    /// A daemon's actions without its drive, once unmounted: nothing cached, fetched, uploading or mounted,
     /// and no link shown (`no-drive`).
     pub fn without_drive() -> Actions {
         Actions {
@@ -237,8 +237,8 @@ impl Daemon {
         crate::tray::refresh_icon(connection).await;
     }
 
-    /// Stop the daemon, as the tray's Quit does. Verso's Flatpak has no systemd to stop its service, and its window,
-    /// in another instance of the sandbox, cannot signal it: it asks so (`verso_desktop::sandbox`).
+    /// Stop the daemon, as the tray's Quit does: how signing out stops a service no systemd unit runs
+    /// (`verso_desktop::instance`).
     fn quit(&self) {
         crate::tray::leave();
     }

@@ -27,6 +27,9 @@ png = "0.18"
 # Thumbnails other programs wrote keep their URI compressed (zTXt); png already brings it.
 flate2 = "1"
 md-5 = "0.11"
+# The look for a newer release (src/feed.rs), by the service or the window; TLS comes with immich-api's default feature,
+# in both programs.
+reqwest = { version = "0.12", default-features = false, features = ["json"] }
 
 [dev-dependencies]
 tempfile = "3"

@@ -199,7 +199,8 @@ app, its location added with the gallery's account. Next:
   are more than six apps, as Immich Mount's
 - unmounting that only unmounts, as on Linux: the location disconnected (`NSFileProviderManager.disconnect`) with the
   switch left on
-- starting at login while signed in, as Verso's service does on Linux, so changes keep reaching Finder
+- starting at login while signed in and the drive is on, as Verso's service does on Linux, so changes keep reaching
+  Finder
 - **Settings as a sidebar,** as the Mac's System Settings and Verso's Preferences on Linux have it, with its icons at
   the side: easier to navigate, to group into categories and to hide pages in. (Immich Mount's Settings on the Mac
   switch their panes from the toolbar.) Its look is the maintainer's to settle. Verso Drive's switch then shows two more
@@ -228,41 +229,35 @@ purchase): one listing, and TestFlight for macOS as its testing stages (the `rel
    for Updates…** is in it, with entitlements without the sandbox's temporary exception Sparkle's installer needs
    (the `-spks` and `-spki` mach-lookup names). Hiding the updater is not enough: Sparkle's own helper services in
    its framework fail the store's validation. The disk image keeps Sparkle.
-3. **The menu bar item only while Verso Drive is on** (below, "The menu bar item and the top bar icon"): with no item,
-   ⌘Q quits Verso, which the store's guideline 2.4.5(iii) wants (no process running on after the person quit without
-   their consent). Until then the review's notes say that the item is the app and Quit Verso is in its menu.
-4. **Signing for the store:** the Apple Distribution certificate the iPhone's uploads use serves the Mac too; new are
+3. **Signing for the store:** the Apple Distribution certificate the iPhone's uploads use serves the Mac too; new are
    a Mac Installer Distribution certificate and Mac App Store profiles for the app, Verso Drive's extension and the
    widget, made in the developer account or through App Store Connect's API with the key the Mac has, and macOS added
    to the record as a platform in App Store Connect (the maintainer's).
-5. **Building and sending:** a store path in `mac/apple.sh` (`--mac-store`: archive, export for the App Store, upload
+4. **Building and sending:** a store path in `mac/apple.sh` (`--mac-store`: archive, export for the App Store, upload
    the package), after `ios/release.sh`, and macOS in `ios/appstore.py`: the listing's Mac screenshots (16:10, up to
    2880 × 1800, from the test VM through Verso's MCP server), TestFlight's What to Test, and review.
-6. **The review's notes:** the demo server to sign in with, as the iPhone's; that Verso Drive waits for Enable in
+5. **The review's notes:** the demo server to sign in with, as the iPhone's; that Verso Drive waits for Enable in
    Finder; that the AI agents' server is off by default, a local socket only. Its questions follow the iPhone's review
    (the name, signing in through the person's own server).
-7. **Both on one Mac:** the store's build and the disk image are the same app, so switching keeps the sign-in and the
+6. **Both on one Mac:** the store's build and the disk image are the same app, so switching keeps the sign-in and the
    settings; the store's replaces the other in Applications, and never runs Sparkle.
-8. **Into the release matrix:** the Mac App Store becomes a row of the `release` skill's channels, with what it takes
+7. **Into the release matrix:** the Mac App Store becomes a row of the `release` skill's channels, with what it takes
    at each stage (TestFlight for macOS internal, then external, then App Review), the checks before each and the
    commands, and AGENTS.md's rules name it, as Android's channels will be when Android comes.
 
-**The menu bar item and the top bar icon,** on every desktop alike, the Mac and Linux:
-1. **Only while Verso Drive is on.** The icon is the drive's presence: its state, Show in Finder (or Files), Turn Off
-   Verso Drive. With the drive off it has no reason to be there, so it goes, in every build, the Mac App Store's, the
-   disk image, the rpm, the deb, the tarball and the AppImage; the Flatpak, which has no drive, shows none. Turn On
-   Verso Drive is then in Settings (Preferences on Linux) and the welcome. On the Mac, with no item, ⌘Q quits Verso as
-   other apps quit.
-2. **A switch to hide it while the drive is on,** in Settings, Appearance, on the Mac, and in Preferences, Appearance,
+**The menu bar item and the top bar icon,** on every desktop alike, the Mac and Linux, Verso Drive's and there only
+while the drive is on (ARCHITECTURE.md, "The service runs while Verso Drive is on"):
+1. **A switch to hide it while the drive is on,** in Settings, Appearance, on the Mac, and in Preferences, Appearance,
    under Top Bar Icon, on Linux (a config key beside `tray.double_click` and `tray.colour`, SPEC.md, "Configuration").
    Hidden, what its menu reaches stays reachable: Verso's window, Settings, and Verso Drive's switch and Show in
    Finder (or Files) on Verso Drive's page.
-3. **Open, to settle before it is built:** what the icon carries besides the drive, and where that goes without it.
-   On Linux the service runs from login while signed in and shows the icon with the drive off too: the state (signed
-   out, the server out of reach), the one notification after a revoked sign-in, and an update found
-   (`updates.check`), which tells in a notification and on the icon's menu. Whether the service runs at all while the
-   drive is off, and what tells of a revoked sign-in or a new release then (a notification alone, the window), is the
-   question; on the Mac the same for the item's state.
+2. **What the uploads are doing, on the menu's first line:** "Uploading 4 photos", "2 files waiting", "Up to date",
+   whether what was copied in has reached Immich, the question a drive's icon is there to answer. The service and the
+   extension know it already: the staging area's files in flight on Linux (`Uploads` on D-Bus), the system's pending
+   set on the Mac (`filesWaitingInUpload`).
+3. **The icon's activity and attention states:** uploading, and something waiting on the person (an upload that
+   failed, files waiting in Upload), beside signed out, out of reach and unmounted; drawn in the icon family
+   (DESIGN.md, "The icon family"), symbolic and in colour, for Linux and the Mac.
 
 ## M9. The repository becomes Verso's alone
 
@@ -651,8 +646,8 @@ and on Verso's page (ARCHITECTURE, "Verso as an AppImage"; SPEC, "Files on disk"
 - **Browser sign-in without an AppImage tool:** the `app.immich` redirect needs the AppImage added to the desktop. An
   entry written by Verso itself, naming the file and written again where it moved, would do; it was left out, as the
   entry is a file of Verso's that outlives a deleted AppImage.
-- **To see by hand, in a GNOME session:** the top bar icon and its menu from an AppImage, the autostart entry at a
-  real login, and the AppImage added by Gear Lever (the matrix runs it unpacked, under a headless compositor).
+- **To see by hand, in a GNOME session:** the AppImage added by Gear Lever (the matrix runs it unpacked, under a
+  headless compositor).
 
 ## Watch upstream
 

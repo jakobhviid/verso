@@ -1,5 +1,5 @@
 [Unit]
-Description=Verso: the tray, and the Immich library as a drive when it is on
+Description=Verso Drive: the Immich library as a drive, and its top bar icon
 
 [Service]
 Type=simple
