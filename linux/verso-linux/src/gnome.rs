@@ -124,31 +124,72 @@ fn sidebar_entry_file(paths: &Paths) -> PathBuf {
     paths.state_directory.join("sidebar-entry")
 }
 
-/// After `mount.unmount_button` changed: off, bookmark the drive (named `title`), as GVfs no longer lists it; on, take
-/// that bookmark away, as the drive takes its place. Nothing when it did not change. `Ok(true)` when it changed
-/// something. Called by the daemon as it starts.
-pub fn set_sidebar_entry(paths: &Paths, mount_point: &Path, title: &str, wanted: SidebarEntry) -> Result<bool, String> {
-    let file = sidebar_entry_file(paths);
-    let last = std::fs::read_to_string(&file).ok();
-    let last = if last.as_deref().map(str::trim) == Some(SidebarEntry::Bookmark.code()) { SidebarEntry::Bookmark } else { SidebarEntry::Drive };
-    if last == wanted {
-        return Ok(false);
+/// What the sidebar entry file says the daemon last did: the drive listed by GVfs, our bookmark in its place, or that
+/// bookmark taken away with the mount (`put_bookmark_away`), to come back with it.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+enum LastEntry {
+    Drive,
+    Bookmark,
+    Away,
+}
+
+const AWAY: &str = "away";
+
+fn last_entry(paths: &Paths) -> LastEntry {
+    match std::fs::read_to_string(sidebar_entry_file(paths)).ok().as_deref().map(str::trim) {
+        Some(code) if code == SidebarEntry::Bookmark.code() => LastEntry::Bookmark,
+        Some(AWAY) => LastEntry::Away,
+        _ => LastEntry::Drive,
     }
-    let changed = match wanted {
-        SidebarEntry::Bookmark => add_bookmark(paths, mount_point, title)?,
-        SidebarEntry::Drive => {
-            let mut removed = false;
-            for name in mount_names() {
-                removed |= remove_bookmark_titled(paths, mount_point, Some(name))?;
-            }
-            removed
-        }
-    };
+}
+
+fn write_last_entry(paths: &Paths, code: &str) -> Result<(), String> {
+    let file = sidebar_entry_file(paths);
     if let Some(parent) = file.parent() {
         std::fs::create_dir_all(parent).map_err(|error| format!("{}: {error}", parent.display()))?;
     }
-    std::fs::write(&file, wanted.code()).map_err(|error| format!("{}: {error}", file.display()))?;
+    std::fs::write(&file, code).map_err(|error| format!("{}: {error}", file.display()))
+}
+
+/// As the drive mounts, after `mount.unmount_button` changed or the drive was unmounted: off, bookmark the drive (named
+/// `title`), as GVfs no longer lists it, or bring back the bookmark that went with the last unmount; on, take that
+/// bookmark away, as the drive takes its place. Nothing when it did not change, so a bookmark the user removed stays
+/// removed. `Ok(true)` when it changed something. Called by the daemon as it starts.
+pub fn set_sidebar_entry(paths: &Paths, mount_point: &Path, title: &str, wanted: SidebarEntry) -> Result<bool, String> {
+    let changed = match (last_entry(paths), wanted) {
+        (LastEntry::Drive, SidebarEntry::Drive) | (LastEntry::Bookmark, SidebarEntry::Bookmark) => return Ok(false),
+        (LastEntry::Drive | LastEntry::Away, SidebarEntry::Bookmark) => add_bookmark(paths, mount_point, title)?,
+        // It went with the unmount already.
+        (LastEntry::Away, SidebarEntry::Drive) => false,
+        (LastEntry::Bookmark, SidebarEntry::Drive) => remove_our_bookmarks(paths, mount_point)?,
+    };
+    write_last_entry(paths, wanted.code())?;
     Ok(changed)
+}
+
+/// The drive unmounted: our bookmark of it goes with it, as GVfs's entry for the drive does, so the sidebar never
+/// points at a folder that is not there; `set_sidebar_entry` brings it back with the mount. One the user removed
+/// meanwhile is not brought back. `Ok(true)` when it went.
+pub fn put_bookmark_away(paths: &Paths, mount_point: &Path) -> Result<bool, String> {
+    if last_entry(paths) != LastEntry::Bookmark || !remove_our_bookmarks(paths, mount_point)? {
+        return Ok(false);
+    }
+    write_last_entry(paths, AWAY)?;
+    Ok(true)
+}
+
+/// Forget what the sidebar had (signing out, uninstalled): the next sign-in starts from GVfs's entry.
+pub fn forget_sidebar_entry(paths: &Paths) {
+    let _ = std::fs::remove_file(sidebar_entry_file(paths));
+}
+
+/// Take out the bookmarks of the mount titled with one of the drive's names: ours, not one the user made.
+fn remove_our_bookmarks(paths: &Paths, mount_point: &Path) -> Result<bool, String> {
+    let mut removed = false;
+    for name in mount_names() {
+        removed |= remove_bookmark_titled(paths, mount_point, Some(name))?;
+    }
+    Ok(removed)
 }
 
 /// Write the volume monitor's fstab: the system's, as it is now, and the mount's line while `mounted` names it. Only
@@ -225,9 +266,7 @@ pub fn show_mounts_in_sidebar(paths: &Paths, mount_point: &Path) -> Result<bool,
     for arguments in [["--user", "daemon-reload", ""], ["--user", "try-restart", VOLUME_MONITOR]] {
         let _ = std::process::Command::new("systemctl").args(arguments.iter().filter(|argument| !argument.is_empty())).output();
     }
-    for name in mount_names() {
-        remove_bookmark_titled(paths, mount_point, Some(name))?;
-    }
+    remove_our_bookmarks(paths, mount_point)?;
     Ok(true)
 }
 
@@ -271,9 +310,8 @@ pub fn has_bookmark(paths: &Paths, mount_point: &Path) -> bool {
     uris(mount_point).iter().any(|uri| bookmark_line(&text, uri).is_some())
 }
 
-/// Bookmark the mount in the sidebar, titled `title`, unless it has a bookmark already. Called once, by the GNOME
-/// app's setup and only where GVfs does not list the mount, so a bookmark the user removed stays removed. `Ok(true)`
-/// when it was added.
+/// Bookmark the mount in the sidebar, titled `title`, unless it has a bookmark already. Called where GVfs does not
+/// list the mount (`set_sidebar_entry`). `Ok(true)` when it was added.
 pub fn add_bookmark(paths: &Paths, mount_point: &Path, title: &str) -> Result<bool, String> {
     if has_bookmark(paths, mount_point) {
         return Ok(false);
@@ -463,5 +501,38 @@ mod tests {
         set_sidebar_entry(&paths, &mount, title, SidebarEntry::Bookmark).unwrap();
         assert!(set_sidebar_entry(&paths, &mount, title, SidebarEntry::Drive).unwrap(), "the bookmark goes");
         assert!(!has_bookmark(&paths, &mount));
+    }
+
+    #[test]
+    fn the_bookmark_goes_with_the_mount_and_comes_back_with_it() {
+        let folder = tempfile::tempdir().unwrap();
+        let mut paths = Paths::from_environment();
+        paths.home = folder.path().to_path_buf();
+        paths.config_directory = folder.path().join("config").join("verso");
+        paths.state_directory = folder.path().join("state");
+        let mount = folder.path().join("Verso");
+        let title = mount_names().next().unwrap();
+        assert!(!put_bookmark_away(&paths, &mount).unwrap(), "a drive in GVfs's list has no bookmark to take");
+        set_sidebar_entry(&paths, &mount, title, SidebarEntry::Bookmark).unwrap();
+        assert!(put_bookmark_away(&paths, &mount).unwrap());
+        assert!(!has_bookmark(&paths, &mount), "unmounted, the sidebar points at nothing");
+        assert!(set_sidebar_entry(&paths, &mount, title, SidebarEntry::Bookmark).unwrap(), "mounted again, it is back");
+        assert!(has_bookmark(&paths, &mount));
+        // Removed by the user while mounted: the unmount finds none, and the next mount brings none.
+        remove_bookmark(&paths, &mount).unwrap();
+        assert!(!put_bookmark_away(&paths, &mount).unwrap());
+        assert!(!set_sidebar_entry(&paths, &mount, title, SidebarEntry::Bookmark).unwrap());
+        assert!(!has_bookmark(&paths, &mount));
+        // Taken away with the mount, then the unmount button switched on: nothing is left to remove.
+        set_sidebar_entry(&paths, &mount, title, SidebarEntry::Drive).unwrap();
+        set_sidebar_entry(&paths, &mount, title, SidebarEntry::Bookmark).unwrap();
+        put_bookmark_away(&paths, &mount).unwrap();
+        assert!(!set_sidebar_entry(&paths, &mount, title, SidebarEntry::Drive).unwrap());
+        assert!(!has_bookmark(&paths, &mount));
+        // A user's own bookmark of the folder, under another name, is theirs.
+        add_bookmark(&paths, &mount, "My Photos").unwrap();
+        set_sidebar_entry(&paths, &mount, title, SidebarEntry::Bookmark).unwrap();
+        assert!(!put_bookmark_away(&paths, &mount).unwrap());
+        assert!(has_bookmark(&paths, &mount));
     }
 }

@@ -468,6 +468,22 @@ fn disk_usage(directory: &Path) -> u64 {
         .sum()
 }
 
+/// The drive gone from its mount point, however it went (unmounted, stopped, upgraded, uninstalled): what showed it in
+/// Files goes with it, as a removable drive's does, the folder while empty and our bookmark where it stands in for
+/// the drive. Both come back with the next mount. Nothing while another daemon still serves it.
+fn leave_files(paths: &Paths, mount_point: &Path) {
+    use verso_linux::mounts::{mount_state, MountState};
+    if mount_state(mount_point) != MountState::NotMounted {
+        return;
+    }
+    if let Err(error) = verso_linux::gnome::put_bookmark_away(paths, mount_point) {
+        log::warn!("could not take the drive's bookmark out of Files' sidebar: {error}");
+    }
+    if verso_linux::mounts::remove_mount_point(mount_point) {
+        log::info!("removed the empty folder {}", mount_point.display());
+    }
+}
+
 /// What the drive's absence means to the daemon that goes on without it.
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Without {
@@ -498,7 +514,7 @@ fn daemon_without_drive(
     let had_drive = verso_core::product::current().drive;
     if without == Without::Off && had_drive && mount_state(&canonical_mount_point(mount_point)) == MountState::NotMounted {
         let _ = verso_linux::gnome::set_sidebar_entry(paths, mount_point, config.mount_name, verso_linux::gnome::SidebarEntry::Drive);
-        let _ = std::fs::remove_dir(mount_point);
+        verso_linux::mounts::remove_mount_point(mount_point);
     }
     let account = version.is_some().then(|| runtime.block_on(client.my_email()).ok()).flatten();
     let server = daemon::ServerInfo { url: server_url, version, account, user_id: None };
@@ -643,6 +659,7 @@ pub fn daemon(paths: &Paths) -> Result<Option<StopReason>> {
             log::warn!("could not take the mount out of the volume monitor's fstab: {error}");
         }
     }
+    leave_files(paths, &mount_point);
     match served {
         // Another daemon serves it (the packages' service and Homebrew's both on): this one leaves cleanly, so its
         // service is not restarted every few seconds.

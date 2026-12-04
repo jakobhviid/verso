@@ -67,9 +67,14 @@ Use these words in code, docs and issues.
   Verso Drive is not announced to other apps (Links from other apps).
 - **On,** the service mounts the drive as it starts, and so at every login.
 - **Unmounting only unmounts.** Files' unmount button, Unmount on the Status page, Unmount Verso Drive in the top bar
-  menu and `verso-service unmount` leave the switch on, and the service goes on without the drive, its bookmark and
-  folder kept. **Mount** (on the Status page, in the top bar menu, or `verso-service mount`) restarts the service,
-  which mounts, and so does the next login.
+  menu and `verso-service unmount` leave the switch on, and the service goes on without the drive. **Mount** (on the
+  Status page, in the top bar menu, or `verso-service mount`) restarts the service, which mounts, and so does the next
+  login.
+- **The drive's folder is there only while it is mounted,** as a removable drive's is. However the drive goes
+  (unmounted, switched off, the service stopped or upgraded, signing out, uninstalled), its folder goes while empty,
+  and with it the bookmark that stands in for the drive where it has no unmount button (`mount.unmount_button` off);
+  both come back with the next mount. A folder with anything in it is left alone, and so is a bookmark of the folder
+  the user made.
 - **Verso as a Flatpak has no drive:** its sandbox reaches neither FUSE nor Files. **Verso as an AppImage has none
   either:** the drive hangs on files of the install that name its programs (the user unit, Files' menu, the sidebar's
   entry), which a file that may move cannot hold.

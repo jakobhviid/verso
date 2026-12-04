@@ -263,9 +263,9 @@ pub fn unmount(paths: &Paths) -> Result<UnmountReport> {
     Ok(UnmountReport { mount_point, was })
 }
 
-/// Take away what the mount left in the desktop's shared places: its bookmark in Files' sidebar and the GVfs drop-in,
-/// and every thumbnail under it, our seeds and anything a thumbnailer made or recorded as failed there, since their
-/// URIs carry album and person names. At logout, and by the daemon once its program is uninstalled. Returns how many
+/// Take away what the mount left in the desktop's shared places: its bookmark in Files' sidebar, its folder while empty,
+/// the GVfs drop-in, and every thumbnail under it, our seeds and anything a thumbnailer made or recorded as failed
+/// there, since their URIs carry album and person names. At logout, and by the daemon once its program is uninstalled. Returns how many
 /// thumbnails went.
 pub fn remove_desktop_traces(paths: &Paths, mount_point: &std::path::Path) -> Result<usize> {
     // Verso's participants in Immich Crosslink go with it: signed out or uninstalled, it shows nothing.
@@ -273,6 +273,9 @@ pub fn remove_desktop_traces(paths: &Paths, mount_point: &std::path::Path) -> Re
     if let Err(error) = verso_linux::gnome::remove_bookmark(paths, mount_point) {
         eprintln!("warning: could not remove the mount's bookmark from Files' sidebar: {error}");
     }
+    verso_linux::gnome::forget_sidebar_entry(paths);
+    // The folder the drive was mounted on, while empty: the unmount came first.
+    mounts::remove_mount_point(mount_point);
     if let Err(error) = verso_linux::gnome::remove_sidebar_drop_in(paths) {
         eprintln!("warning: could not remove the GVfs drop-in: {error}");
     }

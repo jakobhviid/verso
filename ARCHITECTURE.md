@@ -1177,8 +1177,15 @@ sees.
   away, and the menus leave Show in Files out. The switch writes the setting and restarts the service, and the Status
   page reads Mounting until the drive is up. What Verso hides takes Verso's own value, whatever is stored.
 - **Unmounting only unmounts.** Files' unmount button, and Unmount on the Status page or the tray's menu, leave the
-  switch on, and the service goes on without the drive (the tray, the D-Bus interface), its bookmark and folder kept;
-  **Mount** restarts the service, which mounts, and so does the next login.
+  switch on, and the service goes on without the drive (the tray, the D-Bus interface); **Mount** restarts the
+  service, which mounts, and so does the next login.
+- **The drive's folder is there only while it is mounted,** as a removable drive's mount point is: the daemon makes it
+  as it mounts and, however the mount ends, removes it while empty (`mounts::remove_mount_point`), and takes the
+  bookmark that stands in for the drive with it (`gnome::put_bookmark_away`); signing out and uninstalling do the
+  same. Left behind, the folder showed an empty library, a bookmark of it opened nothing (and Files marks one whose
+  folder is gone with a warning), and what was copied into it unmounted stayed on the disk, never reached Immich, and
+  kept the drive from mounting again, as the daemon mounts on no folder with anything in it. **Not chosen:** keeping the folder for the drive to come back to; Mount and the next login bring it back
+  either way.
 - **Upgrades** close the old Verso and open the new one in its place (the service: "The daemon's lifecycle", step
   6). The window watches its own program the same way (`upgrade`), or, behind the tarball's launcher, the launcher, by
   the path the desktop starts it by (Homebrew's `bin/verso`; "Packaging"): replaced, it closes, once any import is
@@ -1209,7 +1216,8 @@ sees.
    bookmark with no eject button, run the command line's `mount` and `unmount`, so every way in takes the same steps.
 4. **Server or account change:** refused while uploads are staged or in flight. Otherwise unmount, switch to the
    new account's cache namespace, and remount. Old namespaces are deleted.
-5. **Stop** (logout, `systemctl --user stop`): finish or cancel in-flight work, then unmount cleanly.
+5. **Stop** (logout, `systemctl --user stop`): finish or cancel in-flight work, then unmount cleanly, and take the
+   empty folder away ("The drive's folder is there only while it is mounted").
 6. **Upgrade and uninstall.** Homebrew, rpm and dpkg put a new file in a running program's place, and the daemon
    keeps its old file until it exits: left alone it would serve the old version against the new window until the
    next login, and after an uninstall keep the mount up and its service enabled, failing at every login. So the
@@ -1332,9 +1340,10 @@ place its own way:
     `/etc/fstab` only as each daemon starts. Should GVfs stop honouring it, the drive keeps the generic symbol;
     nothing else depends on it. It works only where the volume monitor is a user service.
   - **Without its unmount button** (`mount.unmount_button` off, **Bookmark Instead of Drive** in Preferences): a mount
-    GVfs lists always has one, so the line says `x-gvfs-hide`, and the daemon bookmarks the drive instead. It changes
-    the bookmark only when the setting changes (`sidebar-entry` in its state), so a bookmark the user removed stays
-    removed. GNOME Files only: Dolphin lists no FUSE mount as a device.
+    GVfs lists always has one, so the line says `x-gvfs-hide`, and the daemon bookmarks the drive instead. The
+    bookmark goes with each unmount and comes back with the mount, as GVfs's entry does, and otherwise changes only
+    when the setting changes (`sidebar-entry` in its state says which, and that it went with the mount), so a bookmark
+    the user removed stays removed. GNOME Files only: Dolphin lists no FUSE mount as a device.
   - **Not chosen:** a line in `/etc/fstab` (written by root for each user, and a volume that cannot mount whenever the
     drive is not mounted); GVfs's options in the mount table (`/run/mount/utab`, where GVfs reads only `x-gvfs-show`
     and `x-gvfs-hide`, written by fusermount3 only from fuse3 3.17, into a utab that may not exist); a remote volume

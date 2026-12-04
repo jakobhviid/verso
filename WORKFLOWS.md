@@ -193,6 +193,9 @@ window, a key's permissions limit what you can change.
   Drive** in the top bar menu, or `verso-service mount`. The switch stays on, and so does the top bar icon. A Files
   window showing the drive does not stop it; the window keeps what it showed until it is refreshed (F5). A copy into
   Upload still uploading does: unmount when it is done.
+- **Its folder is in your home only while it is mounted,** as a USB drive's is: unmounted, switched off or signed out,
+  the empty `~/Verso` goes, and comes back with the drive. A folder you put files in is left alone, and the drive
+  does not mount on it until it is empty again.
 - **Switching it off** takes it out of Files, with its bookmark and its empty folder.
 
 Browse it like any folder: Photos by year and month (busy months by day), Albums (`2023 - Summer trip`),

@@ -95,6 +95,13 @@ pub fn mount_state(path: &Path) -> MountState {
     }
 }
 
+/// Remove the mount point's folder once nothing is mounted there, and only while it is empty: it is there while the
+/// drive is, as a removable drive's is, so nothing can be copied into it unmounted and then hidden under the next
+/// mount. A folder with anything in it is left alone. `true` when it went.
+pub fn remove_mount_point(path: &Path) -> bool {
+    mount_state(path) == MountState::NotMounted && std::fs::remove_dir(path).is_ok()
+}
+
 /// Unmount through `fusermount3`; `lazy` detaches a stale mount even while something holds it.
 pub fn unmount(path: &Path, lazy: bool) -> Result<(), String> {
     let mut command = Command::new("fusermount3");
@@ -175,5 +182,20 @@ mod tests {
         std::os::unix::fs::symlink(&real, directory.path().join("link")).unwrap();
         let expected = std::fs::canonicalize(&real).unwrap().join("Immich");
         assert_eq!(canonical_mount_point(&directory.path().join("link/Immich/")), expected);
+    }
+
+    #[test]
+    fn the_mount_point_goes_only_while_empty() {
+        let home = tempfile::tempdir().unwrap();
+        let empty = home.path().join("Verso");
+        std::fs::create_dir(&empty).unwrap();
+        assert!(remove_mount_point(&empty));
+        assert!(!empty.exists());
+        assert!(!remove_mount_point(&empty), "nothing there");
+        let kept = home.path().join("Kept");
+        std::fs::create_dir(&kept).unwrap();
+        std::fs::write(kept.join("IMG_0001.jpg"), b"mine").unwrap();
+        assert!(!remove_mount_point(&kept));
+        assert!(kept.join("IMG_0001.jpg").exists(), "what is in it stays");
     }
 }
