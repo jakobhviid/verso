@@ -424,6 +424,10 @@ def awaited_build(connect, app, api, number, processed, minutes=45):
         time.sleep(60)
 
 
+# A build's external TestFlight states that need no beta review submitted (`buildBetaDetails`' `externalBuildState`).
+BETA_REVIEWED = {"WAITING_FOR_BETA_REVIEW", "IN_BETA_REVIEW", "BETA_APPROVED", "IN_BETA_TESTING"}
+
+
 def beta(platforms, external, number=None, what_to_test=None):
     """The beta channel (AGENTS.md, "Versioning"): each platform's newest build with its What to Test, which the
     internal testers have as soon as Apple has processed it. With `external`, which the maintainer chooses, usually at
@@ -462,6 +466,12 @@ def beta(platforms, external, number=None, what_to_test=None):
                 {"data": [{"type": "builds", "id": build["id"]}]}))
 
         def review():
+            # A build whose version passed beta review before goes to the external testers at once, and one already in
+            # review or approved needs no other: App Store Connect refuses those with 422, "not in a valid processing
+            # state", rather than 409.
+            detail = connect.get(f"/v1/builds/{build['id']}/buildBetaDetail")["data"]["attributes"]
+            if detail.get("externalBuildState") in BETA_REVIEWED:
+                return
             try:
                 connect.create("betaAppReviewSubmissions", {}, {"build": related("builds", build["id"])})
             except RuntimeError as error:

@@ -1069,13 +1069,24 @@ appstore_on_mac() {
   ci/mac.sh sh "set -a; . mac/.env.local; set +a; python3 ios/appstore.py $(printf '%q ' "$@")"
 }
 
+# TestFlight's external groups, with each platform's What to Test: RUN, the build number of the run's uploads (one for
+# the disk image and every upload of a run), the platforms uploaded, then every platform to give the groups. A platform
+# uploaded in the run gets that build, waited for until App Store Connect has processed it: the newest listed may
+# still be the one before, minutes after an upload. Another gets its newest, which its last internal build left.
 testflight_external() {
-  local folder=mac/build/runs/$1 platform
-  shift
+  local folder=mac/build/runs/$1 build=$2 uploaded=" $3 " platform failed=no
+  shift 3
   for platform in "$@"; do
     ci/mac.sh put "$step_logs/what-to-test-$platform.txt" "$folder"
-    appstore_on_mac beta --external --platform "$platform" --what-to-test "$folder/what-to-test-$platform.txt"
+    if [[ $uploaded == *" $platform "* && -n $build ]]; then
+      appstore_on_mac beta --external --platform "$platform" --build "$build" \
+        --what-to-test "$folder/what-to-test-$platform.txt" || failed=yes
+    else
+      appstore_on_mac beta --external --platform "$platform" --what-to-test "$folder/what-to-test-$platform.txt" ||
+        failed=yes
+    fi
   done
+  [ "$failed" = no ]
 }
 
 # The Linux and Mac builds of a tag, at once, then the disk image attached, then the matrix and the smoke test at once.
@@ -1097,7 +1108,7 @@ build_and_test() {
 }
 
 beta() {
-  local publish=yes version number tag previous platform base apple_args=(--dmg) uploads=() external=()
+  local publish=yes version number tag previous platform base build apple_args=(--dmg) uploads=() external=()
   for argument in "$@"; do
     case $argument in
       --no-publish) publish=no ;;
@@ -1142,7 +1153,9 @@ beta() {
   build_and_test "$tag" "${apple_args[@]}"
   if [ "$publish" = yes ]; then
     step publish "$0" publish "$tag"
-    step testflight-external testflight_external "release-${tag//./}" "${external[@]}"
+    build=""
+    [ ! -f "$root/target/dist/$tag.dmg" ] || read -r _ build < "$root/target/dist/$tag.dmg"
+    step testflight-external testflight_external "release-${tag//./}" "$build" "${uploads[*]-}" "${external[@]}"
   else
     echo "  not published (--no-publish): ci/release.sh publish $tag, then ios/appstore.py beta --external, publish it"
   fi

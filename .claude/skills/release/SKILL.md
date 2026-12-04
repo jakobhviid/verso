@@ -106,7 +106,11 @@ is kept.
   so `apple.sh` runs them one after another; a walk or a build by hand after a run builds it again
   (`mac/build-rust.sh debug --ios`).
 - **A build just uploaded is listed by App Store Connect some minutes later:** `appstore.py beta --build` waits up to
-  45 minutes for it; adding a build to the external groups needs it processed.
+  45 minutes for it; adding a build to the external groups needs it processed. `beta`'s TestFlight step gives each
+  platform it uploaded that run's build number, so the newest listed, still the one before, is not taken instead.
+- **A build of a version that passed beta review before goes to the external testers at once:** App Store Connect
+  answers its review submission with 422 ("not in a valid processing state"), so `appstore.py` reads the build's
+  external state first and submits only one that needs it.
 - **A build in TestFlight's beta review holds the next of its version back** until Apple is done: an external beta at
   the end of a day's work at most.
 - **The first signed build after a new key or certificate stops at a keychain dialog** in the Terminal window, which
