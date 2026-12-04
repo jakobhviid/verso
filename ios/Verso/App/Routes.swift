@@ -1,6 +1,7 @@
-// Every page a tab can push, as one list of values, and where each leads (ROADMAP.md, M10). Each tab's NavigationStack
-// registers them once at its root (`versoDestinations`), and every link in the app pushes a `Route` value: a stack
-// that mixes value links with links that build their page directly puts the value pages beneath the others.
+// Every page a tab can push, as one list of values, and where each leads (ARCHITECTURE.md, "Verso on the iPhone"). Each
+// tab's NavigationStack registers them once at its root (`versoDestinations`), and every link in the app pushes a
+// `Route` value: a stack that mixes value links with links that build their page directly puts the value pages beneath
+// the others.
 
 import SwiftUI
 

@@ -1,8 +1,8 @@
-// The Library's View Options on iOS, as Photos' Library filter menu (ROADMAP.md, M10): the sort, Added or Captured; one
-// filter, in Photos' order (All Items, Favorites, Shared with You, Captured by Me, Not in an Album, or Photos or Videos
-// alone); Library View, Mine or Mine and Partners', where the account has partners, with the one in use under its
-// name; and the View Options submenu every grid has (GridOptionsMenu). Photos' Edited is left out: Immich keeps whether
-// a photo is edited, but neither its timeline nor its search filters by it.
+// The Library's View Options on iOS, as Photos' Library filter menu (ARCHITECTURE.md, "Verso on the iPhone"): the sort,
+// Added or Captured; one filter, in Photos' order (All Items, Favorites, Shared with You, Captured by Me, Not in an
+// Album, or Photos or Videos alone); Library View, Mine or Mine and Partners', where the account has partners, with the
+// one in use under its name; and the View Options submenu every grid has (GridOptionsMenu). Photos' Edited is left out:
+// Immich keeps whether a photo is edited, but neither its timeline nor its search filters by it.
 //
 // Each filter is what Immich does well for it:
 // - Favorites, Captured by Me, Photos and Videos are the Library's own view options, kept under the Mac's keys

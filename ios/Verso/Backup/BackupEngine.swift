@@ -1,4 +1,4 @@
-// Backing the iPhone up (ROADMAP.md, M10, "Backing the iPhone up"): the engine, platform-neutral Swift with no UIKit or
+// Backing the iPhone up (ARCHITECTURE.md, "Backing the iPhone up"): the engine, platform-neutral Swift with no UIKit or
 // SwiftUI, over the store (BackupStore), PhotoKit (BackupLibrary), the server (BackupServer) and the transport
 // (BackupTransport). Two promises lead it: no photo is lost, and none is uploaded twice.
 //

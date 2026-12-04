@@ -351,8 +351,9 @@ claude mcp add verso -- /Applications/Verso.app/Contents/MacOS/Verso --mcp   # o
 `verso --mcp` starts Verso if it is not running. Pictures of Verso's windows are allowed while AI is on, and changing
 Verso's settings is not, each with its own switch on the page; SPEC.md, "Verso for AI agents", lists the tools.
 
-**Updates.** Homebrew updates Verso with `brew upgrade verso`, Flatpak updates the Flatpak, and the AppImage is
-replaced by a newer file. Verso's rpm and deb,
+**Updates.** Homebrew updates Verso with `brew upgrade verso`, and the AppImage is replaced by a newer file. The
+Flatpak, a test build that no repository stands behind, is updated by installing a newer release's bundle the same
+way. Verso's rpm and deb,
 which nothing else updates, look for a new version once a day and tell you in a notification and on the top bar menu
 (**Get Verso *version*…**, which opens Verso's page); **Check for Updates** in Preferences, General, switches that
 off (`updates.check`). The other installs do not look.

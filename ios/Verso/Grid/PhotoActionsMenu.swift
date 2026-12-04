@@ -1,12 +1,12 @@
 // The one menu of photo actions on iOS, wherever a photo is acted on: a long press on a tile, the "..." in the
-// selection's bar, and the viewer's "..." (ROADMAP.md, M10). It is built from Photos' own long-press menu on iOS 26, in
-// its order: a row of three quick actions along the top (Copy, Save to Photos, Hide), the common pair (Share,
-// Favorite), the submenus, which open in place as iOS 26's submenus in a context menu do (Add To, Move To, Adjust Info),
-// what only this page offers (Show in All Photos or Show in Archive, Use as Album Cover or Use as Folder Cover, Stack,
-// Remove from Album), and Delete alone, in red, at the bottom. Where a photo lives goes by the photo, not the page: an
-// archived photo in an album or a search has Show in Archive and Move To the Library, the others Show in All Photos and
-// Move To the Archive, as Photos' Move To offers the other library; a selection of both is offered both, and each photo
-// moves only where it is not already.
+// selection's bar, and the viewer's "..." (ARCHITECTURE.md, "Verso on the iPhone"). It is built from Photos' own
+// long-press menu on iOS 26, in its order: a row of three quick actions along the top (Copy, Save to Photos, Hide), the
+// common pair (Share, Favorite), the submenus, which open in place as iOS 26's submenus in a context menu do (Add To,
+// Move To, Adjust Info), what only this page offers (Show in All Photos or Show in Archive, Use as Album Cover or Use
+// as Folder Cover, Stack, Remove from Album), and Delete alone, in red, at the bottom. Where a photo lives goes by the
+// photo, not the page: an archived photo in an album or a search has Show in Archive and Move To the Library, the
+// others Show in All Photos and Move To the Archive, as Photos' Move To offers the other library; a selection of both
+// is offered both, and each photo moves only where it is not already.
 //
 // Each action shows once, and one that does not apply is left out rather than dimmed: someone else's photo has no
 // Hide, Move To, Adjust Info, Favorite or Delete; Recently Deleted has Restore and Delete Permanently alone; a photo

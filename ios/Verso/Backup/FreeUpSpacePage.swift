@@ -1,4 +1,4 @@
-// Free Up Space on the iPhone (ROADMAP.md, M10, "Free Up Space"; ARCHITECTURE.md, "Free Up Space"): photos older
+// Free Up Space on the iPhone (ARCHITECTURE.md, "Free Up Space"): photos older
 // than the person keeps on the phone, safe in Immich, removed from the phone only after the person reviews them and
 // iOS asks. Nothing deletes on its own: a reminder may say there is space to gain, never more.
 // - FreeUpRow, the Backup page's row, with what is ready to free, opening FreeUpSpacePage: Keep on This iPhone

@@ -1,9 +1,9 @@
-// The ways into an import on iOS (ROADMAP.md, M10), from Collections' "+" menu or the keyboard (VersoCommands):
-// Import from Photos…, the system's photo picker, many at once, each written out as the original the library keeps
-// (ImportCoordinator); and Import from Files…, files and folders from any place Files reaches. On an iPad, photos and
-// videos dropped from another app on the Library or on an album, as files dropped from the Finder are on the Mac. All
-// go into the library through the shared UploadQueue, which checks each against Immich by its checksum first, as on
-// the Mac and Linux; the Library's title line shows how the import goes (ImportProgress).
+// The ways into an import on iOS (ARCHITECTURE.md, "Verso on the iPhone"), from Collections' "+" menu or the keyboard
+// (VersoCommands): Import from Photos…, the system's photo picker, many at once, each written out as the original the
+// library keeps (ImportCoordinator); and Import from Files…, files and folders from any place Files reaches. On an
+// iPad, photos and videos dropped from another app on the Library or on an album, as files dropped from the Finder are
+// on the Mac. All go into the library through the shared UploadQueue, which checks each against Immich by its checksum
+// first, as on the Mac and Linux; the Library's title line shows how the import goes (ImportProgress).
 
 import PhotosUI
 import SwiftUI

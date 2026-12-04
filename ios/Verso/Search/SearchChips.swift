@@ -1,6 +1,6 @@
-// Search's suggestions and filters as glass chips (ROADMAP.md, M10): the system's glass button style, laid out to wrap
-// line after line, or in a row that scrolls sideways. The chips are controls on the page's own background, never on
-// photos.
+// Search's suggestions and filters as glass chips (ARCHITECTURE.md, "Verso on the iPhone"): the system's glass button
+// style, laid out to wrap line after line, or in a row that scrolls sideways. The chips are controls on the page's own
+// background, never on photos.
 
 import SwiftUI
 

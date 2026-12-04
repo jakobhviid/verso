@@ -1,4 +1,4 @@
-// A photo on its way to Immich, full screen, from the phone (ROADMAP.md, M10, "Backing the iPhone up"): a viewer of its
+// A photo on its way to Immich, full screen, from the phone (ARCHITECTURE.md, "Backing the iPhone up"): a viewer of its
 // own rather than the grid's (PhotoViewer), which pages through a grid's model of Immich's assets and loads each
 // photo's details, edits, people and stack from Immich, none of which a photo on the phone has yet. It looks as that
 // one does: the photos on black, swiped through left and right in the order of the grid it opened from, opening out of

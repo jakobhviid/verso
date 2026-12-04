@@ -1,8 +1,8 @@
-// What Search suggests (ROADMAP.md, M10: "Search's suggestions as glass chips: people with their faces, places,
-// recent searches"). Before typing: the quick filters the Mac's search page has, people, places, tags and the recent
-// searches. While typing: the words to search for, then the people Immich finds by that name, and the places, tags
-// and recent searches that match. A quick filter or a recent search runs at once; a person opens their page, and a
-// place or a tag its photos, as Immich's app opens them from its search page.
+// What Search suggests (ARCHITECTURE.md, "Verso on the iPhone": "Search's suggestions as glass chips: people with their
+// faces, places, recent searches"). Before typing: the quick filters the Mac's search page has, people, places, tags
+// and the recent searches. While typing: the words to search for, then the people Immich finds by that name, and the
+// places, tags and recent searches that match. A quick filter or a recent search runs at once; a person opens their
+// page, and a place or a tag its photos, as Immich's app opens them from its search page.
 
 import SwiftUI
 

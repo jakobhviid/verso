@@ -1,6 +1,6 @@
-// An import under the Library's title on iOS, as Photos says "Syncing 1 Item…" there (ROADMAP.md, M10): the import's
-// ring and "Importing 3 of 12…", or what it came to once it ended, until it goes into the notifications. A tap opens
-// each file (ImportDetailsSheet), and the import stays shown while they are open.
+// An import under the Library's title on iOS, as Photos says "Syncing 1 Item…" there (ARCHITECTURE.md, "Verso on the
+// iPhone"): the import's ring and "Importing 3 of 12…", or what it came to once it ended, until it goes into the
+// notifications. A tap opens each file (ImportDetailsSheet), and the import stays shown while they are open.
 
 import SwiftUI
 

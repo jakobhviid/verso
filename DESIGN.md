@@ -399,10 +399,11 @@ sections, the pages, the viewer's info), drawn with each platform's own toolkit:
   names what is so and a click changes it: a person's Favorite or Not a Favorite, Shown or Hidden; an album's Private,
   Shared with 2 people or Shared publicly, which opens its Share sheet, with whom it is shared just beside it; then,
   after a divider, the actions (Add Photos, Edit, Merge…). There are no Hide and Unhide pairs and no "…" in a header.
-- **On the iPhone and the iPad,** Photos' places win where the phone has its own (ROADMAP, M10): a page's title is large
-  in the bar's own row and stays there as the page scrolls, the line under it saying what matters now; the top bar holds
-  the page's View Options and Select, and the cards' and the grid's zoom is a pinch, with Zoom Out and Zoom In in View
-  Options, rather than − and + in the bar; a new size is laid out at once, with what was under the fingers kept in place
+- **On the iPhone and the iPad,** Photos' places win where the phone has its own (ARCHITECTURE.md, "Verso on the
+  iPhone"): a page's title is large in the bar's own row and stays there as the page scrolls, the line under it saying
+  what matters now; the top bar holds the page's View Options and Select, and the cards' and the grid's zoom is a
+  pinch, with Zoom Out and Zoom In in View Options, rather than − and + in the bar; a new size is laid out at once,
+  with what was under the fingers kept in place
   and the old layout fading into the new, never sliding. Search's order and filters are at the top of View Options,
   where a photo page keeps its sort and filters, so the bar over a search's results holds what the Library's does (the
   Mac shows them as controls of their own, which its window has room for). Every page's top, the map's too, is a light blur over what runs
@@ -424,9 +425,10 @@ sections, the pages, the viewer's info), drawn with each platform's own toolkit:
   yellow with dark text as the Camera's Live is yellow when on, or OFF on plain glass, plays nothing, and shows a
   moment's LIVE or LIVE OFF at the top's middle as the Camera does (Photos' is a menu that also has effects Immich has
   none of). The selection's bar is Share, then Add To, Favorite and "..." together, then Delete. One menu of photo
-  actions serves a long press, the selection's "..." and the viewer's, in Photos' order (ROADMAP, M10, item 3): a row
-  of three along its top (Copy, Save to Photos, Hide), then Share and Favorite, the submenus opening in place, the
-  page's own actions, and Delete alone in red at the foot; what does not apply is left out, never dimmed. A photo grows
+  actions serves a long press, the selection's "..." and the viewer's, in Photos' order (ARCHITECTURE.md, "Verso on the
+  iPhone"): a row of three along its top (Copy, Save to Photos, Hide), then Share and Favorite, the submenus opening
+  in place, the page's own actions, and Delete alone in red at the foot; what does not apply is left out, never
+  dimmed. A photo grows
   alone out of its tile with the system's zoom, the grid darkening behind it, and its controls come once it has
   landed; Back or a drag down shrinks it alone into the tile of the photo shown last. Signing in opens on a welcome (the icon, "Verso for Immich" and its one line, the server's address, a line
   saying Verso needs an Immich server, run by the person or a hosting provider, with Try the Demo, which signs in to

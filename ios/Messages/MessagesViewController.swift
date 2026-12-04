@@ -1,4 +1,4 @@
-// Verso in Messages (ROADMAP.md, M10, "A photo picker in Messages"): the iMessage app's view controller, which Messages
+// Verso in Messages (ARCHITECTURE.md, "Verso in Messages"): the iMessage app's view controller, which Messages
 // makes as the person opens Verso from its row of apps. It hosts the picker's SwiftUI views (MessagesPicker), tells
 // them which of Messages' two sizes shows (compact, under the conversation, or expanded over it), and does for them
 // what only it can: put a photo into the conversation's message field, ask for the other size, and open Verso. The

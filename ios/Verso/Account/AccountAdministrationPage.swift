@@ -1,8 +1,8 @@
-// Administration on iOS, for an admin, in the account's sheet (ROADMAP.md, M10): the Mac's Administration window
-// (mac/Verso/Verso/Views/Admin/AdminWindow.swift) as pages of iOS's own over the same AdminModel. The server's
-// statistics, storage and version; its jobs, each started and paused from its menu; its users, made, changed, deleted
-// and restored; its external libraries, scanned or deleted; and its settings, read only. Changing a library's paths
-// is left to the Mac and Immich's web app.
+// Administration on iOS, for an admin, in the account's sheet (ARCHITECTURE.md, "Verso on the iPhone"): the Mac's
+// Administration window (mac/Verso/Verso/Views/Admin/AdminWindow.swift) as pages of iOS's own over the same AdminModel.
+// The server's statistics, storage and version; its jobs, each started and paused from its menu; its users, made,
+// changed, deleted and restored; its external libraries, scanned or deleted; and its settings, read only. Changing a
+// library's paths is left to the Mac and Immich's web app.
 
 import SwiftUI
 

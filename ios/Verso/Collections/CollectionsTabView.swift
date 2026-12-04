@@ -1,12 +1,12 @@
-// The Collections tab on iOS (ROADMAP.md, M10): every section of the library but the timeline, in the order and with
-// the sections Edit Sidebar keeps (CollectionsLinks.swift), as blocks down the page, as Photos' Collections in iOS 26.
-// Albums, People, Places and Memories are blocks of their own: a header line (the title, the count and a chevron)
-// that opens the whole page, and cards scrolling sideways beneath it. A section's other links (Sharing, Utilities,
-// Tags and Folders) are rows in a grouped box under the section's name, which collapses it, remembered in the layout as
-// the Mac's sidebar remembers it. What the tab bar holds leaves Collections (TabBarChoice), as do Favorites and Videos,
-// the Library's filters, and the shared albums, a filter in Albums. Customize, at the foot as Photos has it, orders the
-// sections and links, chooses what shows and what the tab bar holds. The toolbar holds "+" and the account
-// (CollectionsToolbar). Every page opens as a `Route` on the tab's stack.
+// The Collections tab on iOS (ARCHITECTURE.md, "Verso on the iPhone"): every section of the library but the timeline,
+// in the order and with the sections Edit Sidebar keeps (CollectionsLinks.swift), as blocks down the page, as Photos'
+// Collections in iOS 26. Albums, People, Places and Memories are blocks of their own: a header line (the title, the
+// count and a chevron) that opens the whole page, and cards scrolling sideways beneath it. A section's other links
+// (Sharing, Utilities, Tags and Folders) are rows in a grouped box under the section's name, which collapses it,
+// remembered in the layout as the Mac's sidebar remembers it. What the tab bar holds leaves Collections (TabBarChoice),
+// as do Favorites and Videos, the Library's filters, and the shared albums, a filter in Albums. Customize, at the foot
+// as Photos has it, orders the sections and links, chooses what shows and what the tab bar holds. The toolbar holds "+"
+// and the account (CollectionsToolbar). Every page opens as a `Route` on the tab's stack.
 
 import SwiftUI
 

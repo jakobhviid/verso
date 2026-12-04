@@ -1,7 +1,7 @@
-// The Search tab on iOS, the trailing tab with the search role (ROADMAP.md, M10), the root of the tab's stack. Before
-// typing, suggestions as glass chips: quick filters, people with their faces, places, tags, and the recent searches
-// (SearchHistory, as on the Mac); while typing, the suggestions that match; on Search, the results in place under the
-// field: Immich's smart search, as the Mac's, or a search by its filters and mode once those are set
+// The Search tab on iOS, the trailing tab with the search role (ARCHITECTURE.md, "Verso on the iPhone"), the root of
+// the tab's stack. Before typing, suggestions as glass chips: quick filters, people with their faces, places, tags, and
+// the recent searches (SearchHistory, as on the Mac); while typing, the suggestions that match; on Search, the results
+// in place under the field: Immich's smart search, as the Mac's, or a search by its filters and mode once those are set
 // (SearchFiltersSheet). A person, a place or a tag opens its page as a `Route` on the tab's stack. On a server without
 // smart search, a search is by file name, as on the Mac (SearchQuery.clampMode). With Smart Albums on, Save as Smart
 // Album keeps the results' search under a name (SmartAlbums).

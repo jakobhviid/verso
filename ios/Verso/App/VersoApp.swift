@@ -1,5 +1,5 @@
-// Verso on iPhone and iPad (ROADMAP.md, "M10. Verso on iOS"): the app's entry, which starts the shared Rust core and
-// keeps the one AppModel, as the Mac's VersoApp does, and its root, which shows sign-in or the library by the
+// Verso on iPhone and iPad (ARCHITECTURE.md, "Verso on the iPhone"): the app's entry, which starts the shared Rust core
+// and keeps the one AppModel, as the Mac's VersoApp does, and its root, which shows sign-in or the library by the
 // account's phase and gives backing up the signed-in account, and tells it when Verso comes to the foreground, where
 // new photos go at once.
 

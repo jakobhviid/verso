@@ -1,8 +1,8 @@
-// Search's filters in a sheet (ROADMAP.md, M10), as the Mac's search filters: what the words search (smart search,
-// file name, description, text in the photos, as the server offers them), people, a place, the dates taken, the media
-// type, and favorites, the archive, photos in no album and a rating. Search runs the search with them. For a smart album
-// (`albumName` set) the sheet has its name, its words and its order too, says under them where smart albums are kept,
-// and Save keeps it (SmartAlbums).
+// Search's filters in a sheet (ARCHITECTURE.md, "Verso on the iPhone"), as the Mac's search filters: what the words
+// search (smart search, file name, description, text in the photos, as the server offers them), people, a place, the
+// dates taken, the media type, and favorites, the archive, photos in no album and a rating. Search runs the search with
+// them. For a smart album (`albumName` set) the sheet has its name, its words and its order too, says under them where
+// smart albums are kept, and Save keeps it (SmartAlbums).
 
 import SwiftUI
 

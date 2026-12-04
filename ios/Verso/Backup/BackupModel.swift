@@ -1,4 +1,4 @@
-// What backing the iPhone up knows and decides (ROADMAP.md, M10, "Backing the iPhone up"), as plain values and pure
+// What backing the iPhone up knows and decides (ARCHITECTURE.md, "Backing the iPhone up"), as plain values and pure
 // rules, with no PhotoKit, no network and no store, so the logic tests (ios/VersoTests) run them as they are:
 // - a photo's parts, each a stored resource with its own content, and the photo backed up only when every part is on
 //   the server (`BackupRules.state`);
@@ -334,7 +334,7 @@ enum BackupDiskBudget {
     }
 }
 
-/// Free Up Space's rules (ROADMAP.md, M10, "Free Up Space"; ARCHITECTURE.md, "Free Up Space"), as plain values: a
+/// Free Up Space's rules (ARCHITECTURE.md, "Free Up Space"), as plain values: a
 /// photo's age, the periods offered, the months the review groups by, and when the reminder and the Library's cards may
 /// come.
 enum FreeUpRules {

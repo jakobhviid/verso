@@ -1,8 +1,8 @@
-// How an import goes on iOS (ROADMAP.md, M10), as the Library's title line and the import's details sheet
-// (ImportDetailsSheet) say it: a ring that fills as the files go, "Importing 12 of 40", and once it ended what it came
-// to, a tick or a warning in the ring. It shows from an import's start, picked photos still being written out included
-// (`ImportProgress.isShown(for:)`), and goes into the notifications at the top of the account's sheet 5 seconds after it
-// ended, as into the bell on the Mac and Linux (UploadQueue).
+// How an import goes on iOS (ARCHITECTURE.md, "Verso on the iPhone"), as the Library's title line and the import's
+// details sheet (ImportDetailsSheet) say it: a ring that fills as the files go, "Importing 12 of 40", and once it ended
+// what it came to, a tick or a warning in the ring. It shows from an import's start, picked photos still being written
+// out included (`ImportProgress.isShown(for:)`), and goes into the notifications at the top of the account's sheet 5
+// seconds after it ended, as into the bell on the Mac and Linux (UploadQueue).
 
 import SwiftUI
 

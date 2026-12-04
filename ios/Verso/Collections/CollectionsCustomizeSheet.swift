@@ -1,8 +1,8 @@
-// Customize, Collections' own Edit Sidebar (ROADMAP.md, M10), as Photos' Customize and Reorder: the pages the tab bar
-// holds between Library and Collections, ticked and dragged into order; the sections in a list to drag into order and
-// tick to show, each opening its links to drag, tick and move to another section; a section of one's own to add,
-// rename or delete; and Reset. The tab bar's pages are kept on this device (TabBarChoice); every other change goes
-// straight into the shared SidebarLayout, saved where the Mac's sidebar saves it.
+// Customize, Collections' own Edit Sidebar (ARCHITECTURE.md, "Verso on the iPhone"), as Photos' Customize and Reorder:
+// the pages the tab bar holds between Library and Collections, ticked and dragged into order; the sections in a list to
+// drag into order and tick to show, each opening its links to drag, tick and move to another section; a section of
+// one's own to add, rename or delete; and Reset. The tab bar's pages are kept on this device (TabBarChoice); every
+// other change goes straight into the shared SidebarLayout, saved where the Mac's sidebar saves it.
 
 import SwiftUI
 

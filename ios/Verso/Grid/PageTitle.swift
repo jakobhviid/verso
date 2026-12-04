@@ -1,9 +1,9 @@
-// A page's title on iOS, as Photos has it (ROADMAP.md, M10): large and bold, on a photo page with one line under it,
-// which stay put while the photos or cards scroll on under them with the soft scroll edge effect, never shrinking to a
-// small title. The soft edge is asked for here, for every page's scroll view: without it, iOS cut the card pages'
-// cards in a hard line under the title. On a tab's own page they stand in the bar's own row, leading, beside the page's buttons; on a page
-// pushed onto the tab, under the back button's row, as iOS sets a large title below a back button. A card page
-// (Albums, People, Memories) has the title alone (`cardPageTitle`).
+// A page's title on iOS, as Photos has it (ARCHITECTURE.md, "Verso on the iPhone"): large and bold, on a photo page
+// with one line under it, which stay put while the photos or cards scroll on under them with the soft scroll edge
+// effect, never shrinking to a small title. The soft edge is asked for here, for every page's scroll view: without it,
+// iOS cut the card pages' cards in a hard line under the title. On a tab's own page they stand in the bar's own row,
+// leading, beside the page's buttons; on a page pushed onto the tab, under the back button's row, as iOS sets a large
+// title below a back button. A card page (Albums, People, Memories) has the title alone (`cardPageTitle`).
 //
 // Over photos the top is dark, as Photos has it in either appearance (`onPhotos`): a dark shade with a blur from the
 // top of the screen to below the title, the title and its line white, the bar's buttons on dark glass. It follows what

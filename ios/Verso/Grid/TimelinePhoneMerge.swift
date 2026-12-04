@@ -1,4 +1,4 @@
-// The phone's new photos among Immich's in the Library's timeline (ROADMAP.md, M10, "Backing the iPhone up"), worked
+// The phone's new photos among Immich's in the Library's timeline (ARCHITECTURE.md, "Backing the iPhone up"), worked
 // out from the months alone, with no views and no model, so the logic tests (ios/VersoTests) run it as it is. The
 // grid's model stays Immich's (AssetGridModel, shared with the Mac); the photos on their way are a layer of iOS's own
 // over it, placed here and laid out by TimelineLayout.

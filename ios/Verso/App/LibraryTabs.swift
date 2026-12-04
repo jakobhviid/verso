@@ -1,8 +1,8 @@
-// The signed-in app on iOS: Photos' tabs, Library first, then the pages the person chose for the tab bar (TabBarChoice),
-// Collections, and Search in the trailing search tab, apart from the others (ROADMAP.md, "M10. Verso on iOS"). The
-// system's tab bar and its glass are iOS's own: at the foot on an iPhone, and on an iPad iPadOS's floating bar at the
-// top, never a sidebar, which made the iPad look like another app. No tab's own
-// page but Collections' has the account; Collections' tab carries the number of unread notifications as its badge.
+// The signed-in app on iOS: Photos' tabs, Library first, then the pages the person chose for the tab bar
+// (TabBarChoice), Collections, and Search in the trailing search tab, apart from the others (ARCHITECTURE.md, "Verso on
+// the iPhone"). The system's tab bar and its glass are iOS's own: at the foot on an iPhone, and on an iPad iPadOS's
+// floating bar at the top, never a sidebar, which made the iPad look like another app. No tab's own page but
+// Collections' has the account; Collections' tab carries the number of unread notifications as its badge.
 //
 // The tab bar shrinks to the tab shown as a page scrolls away from where it opens: back in time, up, on a page that
 // opens at its newest photos at the bottom (the Library, a timeline, with Newest at the Bottom, GridNewestEnd), down

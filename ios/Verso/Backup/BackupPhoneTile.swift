@@ -1,4 +1,4 @@
-// A photo on its way to Immich as a square tile (ROADMAP.md, M10, "Backing the iPhone up"), in the Library's timeline
+// A photo on its way to Immich as a square tile (ARCHITECTURE.md, "Backing the iPhone up"), in the Library's timeline
 // among Immich's photos and in On Its Way on the Backup page: the phone's own picture (PhotoKit), so it shows at once,
 // drawn as Immich's tiles are (GridTile), with a favourite's heart and a video's length at its foot, and its state as a
 // small mark in its top trailing corner (BackupTileMarkView): a ring filling while it uploads, a cloud with an upward

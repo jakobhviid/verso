@@ -1,8 +1,8 @@
-// A photo page's View Options on iOS, as Photos' filter button has them (ROADMAP.md, M10): one glass menu in the top
-// toolbar, the horizontal lines tinted while a filter is on. At the top the sort, Added or Captured, as two large
-// buttons side by side; then "Filter:" with what the page can show; Order where the page reads down from the top; and
-// a View Options submenu with the aspect ratio grid, and on a grid of months Month Headings (GridMonthHeadings) and the
-// date scroller, and on a timeline Newest at the Bottom or at the Top (GridNewestEnd).
+// A photo page's View Options on iOS, as Photos' filter button has them (ARCHITECTURE.md, "Verso on the iPhone"): one
+// glass menu in the top toolbar, the horizontal lines tinted while a filter is on. At the top the sort, Added or
+// Captured, as two large buttons side by side; then "Filter:" with what the page can show; Order where the page reads
+// down from the top; and a View Options submenu with the aspect ratio grid, and on a grid of months Month Headings
+// (GridMonthHeadings) and the date scroller, and on a timeline Newest at the Bottom or at the Top (GridNewestEnd).
 //
 // What a page offers is the Mac's (GridPage, GridArrangement, mac/Verso/Verso/Views/Grid/GridViewOptions.swift): the
 // settings are kept per page under the Mac's keys, and the grid model reads them on every reload, so a change reloads

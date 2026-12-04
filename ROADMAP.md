@@ -64,8 +64,8 @@ Open:
 - **Apple silicon only:** build the Mac app for `arm64` alone, without `x86_64-apple-darwin` in the bridge
   (`mac/build-rust.sh`), the archive and the disk image, and have the cask's macOS part depend on `arm64`. macOS 26
   is the last release for Intel Macs (Apple, WWDC 2025), so macOS 27 runs on Apple silicon only, and no one the
-  maintainer knows uses an Intel Mac; meanwhile every release compiles the bridge a second time on the Mac runner, the
-  slowest job of the release workflow. Easily added back, should an Intel user ask.
+  maintainer knows uses an Intel Mac; meanwhile every Mac release builds the bridge a second time, for Intel. Easily
+  added back, should an Intel user ask.
 - **The Local Network prompt,** with a server on the LAN: macOS asks only before an app reaches a local address, so
   a server whose address is public never brings it.
 - **How Finder shows a refused upload,** and **signing out with a file waiting in Upload** (removed with
@@ -88,8 +88,8 @@ Open:
 ## M8. Verso
 
 One app with a gallery, the drive and the tray, as Immich Gallery is on the Mac, on the same crates (ARCHITECTURE,
-"Verso"). Built in this repository, public since 2026-11-24. The releases are 0.x builds, made by hand on the Linux
-workstation and the Mac and published here, which Homebrew's `verso` cask and Verso's page download from.
+"Verso"). Built in this repository, public since 2026-11-24, and released on the one version line in three stages
+(AGENTS.md, "Versioning"), which Homebrew's casks, Sparkle, TestFlight, the App Store and Verso's page take.
 
 Built on Linux: the gallery's window with Immich Gallery's pages (ARCHITECTURE, "Verso's window"), and Verso's service
 with the tray and the drive, off until switched on; named apart from Immich Mount so both can be installed, and taking
@@ -97,41 +97,24 @@ Immich Mount's account over on request (SPEC, "Signing in and credentials"). Not
 resolving duplicates (which needs the lab server built with machine learning, `up.sh --ml`), stacking similar photos,
 the import panel, Change Password and the profile picture.
 
-1. **On a real GNOME desktop** (`lab/gnome-vm/`), still to see: Open With's chooser (the lab session has no
-   `xdg-desktop-portal`), a sign-in by single sign-on (the `app.immich` redirect, which Verso and Immich Mount's app
-   both claim), drag and drop to and from Files, and how the grid scrolls through a large library.
-2. **What Immich Gallery has on the Mac and Verso lacks:** tabs (several accounts are left out on both: Verso
-   signs in to one), and Places sorted by when each city was last visited, as the core sorts them for the Mac
-   (`verso_core::places`; the window reads no visits yet). Check `edited=true` on thumbnails against Immich v3.2.0,
-   the floor (the spec check, `tests/contract_spec.rs`).
+1. **On a real GNOME desktop** (`lab/gnome-vm/`), still to see: Open With's chooser (the lab session starts no
+   `xdg-desktop-portal` by itself; the `lab-desktop-vm` skill starts it by hand), a sign-in by single sign-on (the
+   `app.immich` redirect, which Verso and Immich Mount's app both claim), drag and drop to and from Files, and how the
+   grid scrolls through a large library.
+2. **Check `edited=true` on thumbnails against Immich v3.2.0,** the floor, on the lab's v3.2.0 server: the spec check
+   (`tests/contract_spec.rs`) holds the endpoints and their permissions, not their parameters. What Linux lacks of
+   the Mac's is in "Linux, to match the Mac".
 3. **A native KDE frontend,** parked (below).
 4. **Partners' photos** show in the Library (`withPartners` on the gallery's own scope, so the drive's stays as it
-   is); a partner's photo there is theirs, and changing it is refused by Immich, not yet kept from the menus.
-5. **Translations** of the gallery's texts: done ("Translations", below).
-6. **Packages:** Verso's tarball and cask are there (`linux/packaging/verso-tarball.sh`), the rpm and the deb
-   (`linux/packaging/verso-packages.sh`, M9, step 6), and the Flatpak's manifest (`linux/packaging/flatpak/`), built by
-   hand in the GNOME VM; AppStream data is not.
-7. **On macOS, then iOS,** named Verso there too, on the same crates and the one version line (ARCHITECTURE,
-   "Verso's releases"). The Mac edition comes first, from the maintainer's fork of Immich Gallery ("Verso on the
-   Mac", below).
-8. **Going public,** with the first public release. Before it:
-   - a Mac edition at parity with Linux ("Verso on the Mac", below)
-   - a map whose tiles allow the traffic: done, Linux's maps draw the Immich server's own map setting (ARCHITECTURE,
-     "Verso's window", the map)
-   - every release built on the maintainer's machines, the release workflow the backup started by hand (AGENTS.md,
-     "Versioning"): built; left, a whole release cut that way, the Flatpak from its container among it
-   - decided with the maintainer:
-     - **The history:** public since 2026-11-24, with what came before 23 November at 13:45 in one commit and
-       the commits since kept, tagged from `v0.72.1`. The whole earlier history, every branch, tag and release's
-       files, is kept in git bundles on the workstation's disk (`~/developer/Backups/verso/`) and in the private
-       `jakobhviid/verso-history`.
-     - **The releases before the launch:** evaluation builds the maintainer alone uses; `verso-releases`, which
-       carried them, is private and archived, to be deleted after 25 May 2027; the releases come from this
-       repository.
-     - **The license:** MIT, as today (`LICENSE`, the workspace's `Cargo.toml`), with the notices of the code taken
-       from others in THIRD-PARTY-NOTICES.md, so anyone, Immich's own apps first, may take any idea, design or code
-       from Verso (README, "License").
-     - **How Verso is paid for:** free, on every platform. Donations may come later, not now.
+   is); a partner's photo there is theirs, and changing it is refused by Immich. Crop and turn are offered on the
+   owner's photos alone (`actions::can_edit_picture`); Favorite, Delete and the menu's other changes are still
+   offered on a partner's.
+5. **AppStream's data** (the metainfo file the rpm, the deb and the Flatpak would carry, for software centres) is not
+   written. The packages themselves are built: the tarball, the AppImage, the rpm, the deb and the test Flatpak, each
+   by `ci/release.sh build` (ARCHITECTURE, "The rpm and the deb", "Verso as a Flatpak").
+6. **`verso-releases`,** the private, archived repository that carried the evaluation builds before the launch, is to
+   be deleted after 25 May 2027. Verso went public on 2026-11-24, MIT and free on every platform (README, "License";
+   the earlier history in git bundles in `~/developer/Backups/verso/` and the private `jakobhviid/verso-history`).
 
 ### Verso on the Mac
 
@@ -162,15 +145,14 @@ upstream's main with the maintainer's pull requests merged in, taken at `50bb4c3
    non-affiliation notice.
 5. **Updates from Verso's own feed,** never Immich Gallery's: Sparkle with Verso's own key (ARCHITECTURE, "Verso on
    the Mac", "Updates with Sparkle, from Verso's own feed").
-6. **Verso's identifiers** are in the project: `dev.hviid.Verso` and `dev.hviid.Verso.Dev`, each with `.FileProvider`
-   and `.Widget`, and an App Group of its own. The developer portal does not have them yet: the maintainer makes the
-   App IDs, the App Groups and the Developer ID provisioning profiles. The team's Developer ID certificate signs
-   Verso too. Verso Dev is built signed with automatic signing, which registered its development App IDs.
+6. **Verso's identifiers:** `dev.hviid.Verso` and `dev.hviid.Verso.Dev`, each with `.FileProvider` and `.Widget`,
+   and an App Group of its own, with their App IDs, App Groups and Developer ID profiles in the developer account
+   (`mac/apple.sh`). Verso Dev is built signed with automatic signing.
 7. **Verso's icons,** drawn by `mac/Verso/make-icons.py` (DESIGN.md, "The icon family") and approved by the
    maintainer; the Icon Composer documents' glass, tinted and clear appearances are unseen.
 
-**Immich Gallery's design notes** (`docs/` in the fork at `50bb4c3`: the account, the Finder extension, the widget
-and the rest), which the copied code cites, go into ARCHITECTURE.md and SPEC.md, and the comments then cite those.
+**Immich Gallery's design notes** (`docs/` in the fork at `50bb4c3`), which no code here cites: what ARCHITECTURE.md
+and SPEC.md lack of them, the widgets' feed of photos above all, goes in when that code next changes.
 
 **What the Mac takes from the iPhone:** the iPhone app, built after the Mac's, found how to make a grid, a pinch, Live
 Photos and sharing feel native, and the Mac follows it where that applies; backing up, Free Up Space and the iPhone's
@@ -211,8 +193,10 @@ turns and mirrors).
 app, its location added with the gallery's account. Next:
 - the location as Finder shows it (its root and sections are served): browsing into the folders, opening,
   thumbnails, uploads (Immich Mount's Finder check, `lab/mac/check.sh` in its repository, shows what to check)
-- the question about folders copied into Upload, as Immich Mount's app has it (its SPEC.md, "In Finder"); and Show in
-  Which App? as a list once there are more than six apps, as Immich Mount's
+- the question about folders copied into Upload, as Immich Mount's app has it (its SPEC.md, "In Finder"), and the
+  notice of what came of a copy's albums: the bridge has both (`folder_questions`, `answer_folder_question`,
+  `take_folder_notices`), and the app calls neither (SPEC, "In Finder"); and Show in Which App? as a list once there
+  are more than six apps, as Immich Mount's
 - unmounting that only unmounts, as on Linux: the location disconnected (`NSFileProviderManager.disconnect`) with the
   switch left on
 - starting at login while signed in, as Verso's service does on Linux, so changes keep reaching Finder
@@ -221,35 +205,64 @@ app, its location added with the gallery's account. Next:
   switch their panes from the toolbar.) Its look is the maintainer's to settle. Verso Drive's switch then shows two more
   entries, its Status and its settings, as Verso's Preferences do on Linux
 
-**Building and releasing:** on the Mac (`mac/release.sh`, signed with Developer ID and notarized), or by GitHub's Mac
-runner once the release pipeline builds Verso; never on the Linux workstation, which cannot. Built: the disk image and
+**Building and releasing:** on the Mac (`mac/release.sh`, signed with Developer ID and notarized), or by the release
+workflow's Mac job, the backup; never on the Linux workstation, which cannot. Built: the disk image and
 its update file put on the tag's release (`ci/release.sh mac`, which writes the macOS section of the notes), its title
 naming macOS, and the tap's `verso` cask with a part and a version per system, which Homebrew's audit takes. Left
 (ARCHITECTURE, "Verso's releases"):
-- Linux's notes without the Apple editions' commits
-- the release workflow's Mac job, with the Developer ID certificate, the two profiles, the notary key and Sparkle's
-  key as secrets
+- a release's notes split by platform, as the Mac's section is (`ci/release-notes.sh --platform`): the main notes
+  take every platform's commits
 
 **The Mac App Store,** a third way to the Mac beside the disk image and Homebrew, which stay. The app is ready for it
-in what matters: sandboxed, its extensions (Verso Drive's File Provider, the widget) and everything else it uses
-allowed in the store, and its category named (Photography). It shares the iPhone's bundle identifier, so it is the same
-App Store record, "Verso for Immich", with macOS added as a platform (a universal purchase): one listing, and TestFlight
-for macOS as its external testing stage (the `release` skill's channels). To do:
-1. **A store build without Sparkle:** a build setting that leaves Sparkle's updater and its menu item out
-   (`Updates.swift`), and entitlements without the sandbox's temporary exception Sparkle's installer needs, which App
-   Review refuses. The disk image keeps Sparkle.
-2. **Signing for the store** (the maintainer's, in the developer account): an Apple Distribution certificate and a Mac
-   Installer Distribution certificate, and App Store profiles for the app, Verso Drive's extension and the widget.
-3. **Building and sending:** a store path in `mac/release.sh` (archive, export for the App Store, upload the
-   package), and macOS in `ios/appstore.py`: the listing's Mac screenshots, TestFlight's What to Test, and review.
-4. **The review's notes:** the demo server to sign in with, as the iPhone's; that Verso Drive waits for Enable in
+in what matters: sandboxed in every build, the disk image's included, its extensions (Verso Drive's File Provider, the
+widget) and everything else it uses allowed in the store, its App Group named with the team's prefix, as the store
+wants, and its category named (Photography). Verso Drive goes in with it: a File Provider extension is what the
+iPhone's Verso already ships through the App Store, and what store apps such as OneDrive use on the Mac, unlike
+Linux's drive, which the Flatpak leaves out (ARCHITECTURE.md, "What the Flatpak leaves out"). It shares the iPhone's
+bundle identifier, so it is the same App Store record, "Verso for Immich", with macOS added as a platform (a universal
+purchase): one listing, and TestFlight for macOS as its testing stages (the `release` skill's channels). To do:
+1. **First, a spike:** the store's target built, archived and put through App Store validation without uploading, so
+   whatever besides Sparkle the store refuses shows before any of the rest is built.
+2. **A store build without Sparkle:** a second app target from the same sources (an XcodeGen target template) that
+   links no Sparkle and turns `Updates.swift` into a stub by a compile condition, so neither the updater nor **Check
+   for Updates…** is in it, with entitlements without the sandbox's temporary exception Sparkle's installer needs
+   (the `-spks` and `-spki` mach-lookup names). Hiding the updater is not enough: Sparkle's own helper services in
+   its framework fail the store's validation. The disk image keeps Sparkle.
+3. **The menu bar item only while Verso Drive is on** (below, "The menu bar item and the top bar icon"): with no item,
+   ⌘Q quits Verso, which the store's guideline 2.4.5(iii) wants (no process running on after the person quit without
+   their consent). Until then the review's notes say that the item is the app and Quit Verso is in its menu.
+4. **Signing for the store:** the Apple Distribution certificate the iPhone's uploads use serves the Mac too; new are
+   a Mac Installer Distribution certificate and Mac App Store profiles for the app, Verso Drive's extension and the
+   widget, made in the developer account or through App Store Connect's API with the key the Mac has, and macOS added
+   to the record as a platform in App Store Connect (the maintainer's).
+5. **Building and sending:** a store path in `mac/apple.sh` (`--mac-store`: archive, export for the App Store, upload
+   the package), after `ios/release.sh`, and macOS in `ios/appstore.py`: the listing's Mac screenshots (16:10, up to
+   2880 × 1800, from the test VM through Verso's MCP server), TestFlight's What to Test, and review.
+6. **The review's notes:** the demo server to sign in with, as the iPhone's; that Verso Drive waits for Enable in
    Finder; that the AI agents' server is off by default, a local socket only. Its questions follow the iPhone's review
    (the name, signing in through the person's own server).
-5. **Both on one Mac:** the store's build and the disk image are the same app, so switching keeps the sign-in and the
+7. **Both on one Mac:** the store's build and the disk image are the same app, so switching keeps the sign-in and the
    settings; the store's replaces the other in Applications, and never runs Sparkle.
-6. **Into the release matrix:** the Mac App Store becomes a row of the `release` skill's channels, with what it takes
+8. **Into the release matrix:** the Mac App Store becomes a row of the `release` skill's channels, with what it takes
    at each stage (TestFlight for macOS internal, then external, then App Review), the checks before each and the
    commands, and AGENTS.md's rules name it, as Android's channels will be when Android comes.
+
+**The menu bar item and the top bar icon,** on every desktop alike, the Mac and Linux:
+1. **Only while Verso Drive is on.** The icon is the drive's presence: its state, Show in Finder (or Files), Turn Off
+   Verso Drive. With the drive off it has no reason to be there, so it goes, in every build, the Mac App Store's, the
+   disk image, the rpm, the deb, the tarball and the AppImage; the Flatpak, which has no drive, shows none. Turn On
+   Verso Drive is then in Settings (Preferences on Linux) and the welcome. On the Mac, with no item, ⌘Q quits Verso as
+   other apps quit.
+2. **A switch to hide it while the drive is on,** in Settings, Appearance, on the Mac, and in Preferences, Appearance,
+   under Top Bar Icon, on Linux (a config key beside `tray.double_click` and `tray.colour`, SPEC.md, "Configuration").
+   Hidden, what its menu reaches stays reachable: Verso's window, Settings, and Verso Drive's switch and Show in
+   Finder (or Files) on Verso Drive's page.
+3. **Open, to settle before it is built:** what the icon carries besides the drive, and where that goes without it.
+   On Linux the service runs from login while signed in and shows the icon with the drive off too: the state (signed
+   out, the server out of reach), the one notification after a revoked sign-in, and an update found
+   (`updates.check`), which tells in a notification and on the icon's menu. Whether the service runs at all while the
+   drive is off, and what tells of a revoked sign-in or a new release then (a notification alone, the window), is the
+   question; on the Mac the same for the item's state.
 
 ## M9. The repository becomes Verso's alone
 
@@ -275,58 +288,40 @@ linux/
   verso-linux/      FUSE, the keyring, D-Bus, thumbnails, the tray: what the service and the window share on Linux
   verso-service/    the drive's daemon, the tray and the command line
   files-extension/  the Files extension (Nautilus)
-  packaging/        the Flatpak, the tarball, the rpm and the deb, the desktop entry, the service unit, the icons
+  packaging/        the tarball, the AppImage, the rpm and the deb, the Flatpak, the desktop entry, the service
+                    unit, the icons
 mac/                Verso/ (the Xcode project: the app, the widget, the checks), FileProvider/ (Verso Drive's
                     extension), Shared/, build-rust.sh (the bridge for Xcode)
-ios/                the iPhone and iPad app (M10)
-lab/                the GNOME and Bazzite VMs, the Immich server, the Mac's helpers
+ios/                the iPhone and iPad app (M10) and the Apple TV's (TV/, TVTopShelf/)
+lab/                the GNOME and Bazzite VMs, the Immich server, the packaging matrix, the macOS test VM, the Mac's
+                    helpers
 ```
 
-Translations stay in `po/` at the root, where gettext's tools look, and serve Linux and the Mac alike.
+Translations stay in `po/` at the root, where gettext's tools look, and serve every platform.
 
 **Two crates where the first sketch had one:** `verso-linux` stays free of GTK, so the service never links it; the
 drive's settings pages, which are GTK, live in the window (`verso`), and what the window does without a toolkit is
 `verso-desktop`, from Immich Mount's desktop crate and the gallery's together. Later, an area at a time (step 8): the
-library as files leaves `verso-core` for a `verso-drive`, what is portable in `verso-desktop` moves into
-`verso-core`, and `VersoKit/`, the Swift the Mac and iOS share with the bridge's bindings, comes with iOS (M10, "How
-it is built").
+library as files leaves `verso-core` for a `verso-drive`, and what is portable in `verso-desktop` moves into
+`verso-core`. Whether the Swift the Mac and iOS share gets a folder of its own is open (M10, "VersoKit").
 
 **What still names Immich Mount,** on purpose: the credit to Kartax's app (Verso's drive comes from Immich Mount),
 Immich Crosslink, the protocol between apps, and the takeover of Immich Mount's account.
 
-**The order:**
-1. The Linux and the Mac work under way committed. Done.
-2. What leaves removed in one commit: the Immich Mount apps, the Mac's Immich Mount app, KDE whole, and Immich Mount's
-   package names, desktop entry, metainfo, Homebrew template and download page (`site/`). Done.
-3. One commit moves and renames, changing no behaviour. Done.
-4. The product switch keeps Verso alone, and the names inside the code are Verso's, on Linux and the Mac. Done.
-5. The docs are Verso's alone. Done. The principles stand as written, KDE's among them, for the native KDE frontend
-   that may come, which takes the drive's Plasma integration from Immich Mount's repository ("Parked on purpose").
-6. Releases cut by a tag, Linux and the Mac together (below). Built: `ci/release.sh` with every step and `--dry-run`,
-   `ci/version.sh`, the Mac's and iOS's build number as the build's UTC time, and `.github/workflows/release.yml`
-   building Linux's files and the Mac's (AGENTS.md, "Versioning"), and the rpm and the deb,
-   which `build` makes beside the tarball, each in a container of its distribution (ARCHITECTURE.md, "The rpm and the
-   deb"), with the packaging matrix that checks them (`lab/packaging/`). `mac/release.sh`, which builds the Mac's disk image signed with Developer ID, notarized and stapled, and Sparkle's
-   update file beside it (`ci/sign-mac-update.sh`). `ios/release.sh`, which builds the iPhone and iPad app signed with the four App Store profiles and uploads it
-   for TestFlight with an App Store Connect API key. Left:
-   the Flatpak on the workstation, which has no flatpak (the GNOME VM builds it from the source archive `build` leaves
-   in `target/dist/`, and it is attached to the drafts by hand); Verso's release check, for the check of a draft,
-   built after Immich Mount's (`lab/check/` and `lab/mac/check.sh` in its repository); publishing's rebuild of the
-   page (step 7); and the first release cut with it.
-7. Verso's page at `jakob.hviid.phd/verso`, presented at the top of `jakob.hviid.phd/software`, with a design of its
-   own rather than a list: Verso on each platform in pictures from the lab's showcase server, a download for each
-   (the Flatpak, the tarball, Homebrew, the Mac's disk image, the App Store), what Verso Drive is, the non-affiliation
-   notice and the credits. Drafted in `site/` (DESIGN.md, "The website"), with the pictures of Linux, the iPhone
-   (its Library, viewer, Backup page and Free Up Space), the iPad (its Library) and the Mac (its Library, a window as
-   macOS draws it) in light and dark.
-   Served at `jakob.hviid.phd/verso/` from this repository's GitHub Pages (`.github/workflows/pages.yml`, on a push
-   that changes `site/`, or `gh workflow run pages.yml`). Left: its place at the top of `jakob.hviid.phd/software`; and
-   `ci/release.sh publish` running the page's workflow, so `latest.json` follows each release.
-8. Next after the releases (the maintainer: very near), an area at a time: what the Mac does in Swift and Linux in
-   Rust moves into `verso-core`, the Mac and the iPhone call it through the bridge (`arrangements`, or a module of the
-   area's own, as the date scroller's `rail`), and the Swift twin goes (ARCHITECTURE.md, "Verso on the Mac", "What the
-   gallery arranges comes from the core"). Each area keeps its behaviour, the Swift checks' cases in the core's and
-   the bridge's tests.
+**The order:** steps 1 to 5 are done: the work under way committed, Immich Mount's apps, KDE and their packaging
+removed, the tree moved and renamed, the names inside the code made Verso's, and the docs Verso's alone. The principles
+stand as written, KDE's among them, for the native KDE frontend that may come ("Parked on purpose").
+6. **Releases:** built (AGENTS.md, "Versioning"; ARCHITECTURE, "Verso's releases"; the `release` skill). Left: Verso's
+   release check, built after Immich Mount's (`lab/check/` and `lab/mac/check.sh` in its repository); `beta` and
+   `stable` run the packaging matrix and the disk image's smoke test meanwhile.
+7. **Verso's page** at `jakob.hviid.phd/verso/`: built (`site/`; DESIGN.md, "The website"), served from this
+   repository's GitHub Pages and rebuilt by `ci/release.sh publish`. Left: its place at the top of
+   `jakob.hviid.phd/software`.
+8. **The Swift twins into the core,** an area at a time: what the Mac does in Swift and Linux in Rust moves into
+   `verso-core`, the Mac and the iPhone call it through the bridge (`arrangements`, or a module of the area's own, as
+   the date scroller's `rail`), and the Swift twin goes (ARCHITECTURE.md, "Verso on the Mac", "What the gallery
+   arranges comes from the core"). Each area keeps its behaviour, the Swift checks' cases in the core's and the
+   bridge's tests.
    - Done: the Library's Years and Months (`verso_core::overview`), the map's clusters (`verso_core::map`),
      duplicates' order and shared links' filter (`verso_core::duplicates`, `verso_core::shared_links`), people's
      filter (`verso_core::people`), Places' groups and order (`verso_core::places`), the albums' view settings and
@@ -340,185 +335,29 @@ Immich Crosslink, the protocol between apps, and the takeover of Immich Mount's 
      2. The Immich client's calls: the typed calls (ARCHITECTURE.md, "Typed calls") bring immich-api's models, and
         the Swift models and `ImmichClient` go as the views take the bridge's records.
 
-**Releases are cut by a tag** (AGENTS.md, "Versioning", has how; ARCHITECTURE, "Verso's releases", why), built on the
-maintainer's machines, with `ci/release.sh publish` rebuilding Verso's page, whose `latest.json` the rpm's and the
-deb's look for a newer release reads. What is left is in step 6's list.
-
 ## M10. Verso on iOS
 
-Verso on iPhone and iPad, native, in Liquid Glass, on the same crates and Swift as the Mac, and on the one version line
-(ARCHITECTURE, "Verso's releases").
+Built: Verso on the iPhone and the iPad, in Liquid Glass, on the same crates and Swift as the Mac, with Verso Drive in
+the Files app, Verso in Messages, backing up and Free Up Space, through TestFlight and the App Store on the one version
+line (ARCHITECTURE, "Verso on the iPhone", "Verso on the iPad", "Backing the iPhone up"; SPEC, "On the iPad"). Left:
+- **A share extension:** Verso in every share sheet, to the library or an album.
+- **The walkthrough video** (below).
+- **What only a real device shows** (below, and "The smaller gaps on the iPhone").
 
-**What it is beside Immich's own app.** Immich's app is cross-platform and backup first. Verso on iOS is the gallery:
-native SwiftUI in iOS's own design, the library laid out as on the Mac and Linux (the same sections, pages, edits and
-links), Verso Drive in the Files app, and one design from the phone to the Mac. It backs the iPhone up too (below).
+**What only a real iPad shows** (ARCHITECTURE, "Verso on the iPad"): Esc and ⌘⌫ from a hardware keyboard (the
+Simulator's test keys never reach an app) and the list ⌘ held shows; a drag out into Files, Mail and Notes, and a drop
+from Photos and Files, a Live Photo among them; a trackpad's pointer over the cards and rows; Stage Manager's small
+windows and two windows side by side; and whether the navigation bar's buttons always stand in the tab bar's row, as
+Photos' do, where the Simulator sometimes gives them a row of their own under it. A selection dragged out as one is
+not built.
 
-**The floor: iOS and iPadOS 26.1,** Liquid Glass's first release with `tabViewBottomAccessory(isEnabled:)`, which
-switches the tab bar's capsule on and off without the empty capsule 26.0 leaves (iPhone 11 and later), built with Xcode
-27's SDK. iOS 27's refinements, the Liquid Glass slider from clear to opaque among them, reach the system's own
-components without our code, which is the main reason to build on them. Nothing in Photos' iOS 26 design needs 27.
+**VersoKit, open:** the Swift the Mac's app and iOS's share (the API layer, the core's wrapper, the drive's account,
+the models in `App/` that import Foundation alone) is compiled into each Apple app where it is in `mac/` (ARCHITECTURE,
+"Verso on the iPhone", "How it is built"), and both apps build so. Whether it moves to `shared/VersoKit` in one commit
+(the paths in the projects, `check.py` and `check-core.sh` with it), as M9's layout planned, or stays where it is, is
+to decide; the widgets' and the intents' code would join it once iOS has widgets.
 
-### The design: the photos are the content, the glass is the controls
-
-- **Glass only on the controls,** never on photos and never glass on glass: the tab bar, toolbars, sheets, menus, and
-  a few floating controls of our own. The system's components first (`TabView`, `toolbar`, sheets,
-  `.buttonStyle(.glass)` and `.glassProminent`), since each iOS release refines them for us; `.glassEffect` inside a
-  `GlassEffectContainer` only for our own floating controls.
-- **The grid edge to edge under the glass,** as Photos in iOS 26, and a dark top keeps the top controls readable over
-  photos in either appearance, as Photos' does.
-- **The tabs:** Library first, Collections last, Search in the trailing search tab (`Tab(role: .search)`), and between
-  them up to two pages of the person's choosing (Albums by default, the maintainer's choice; People, Map, Memories,
-  Shared Links, Archive). Two, as the iPhone shows four tabs beside Search and folds a fifth into the system's More tab,
-  which Verso never shows. Collections holds every other section, as the Mac's sidebar has them, in the order Edit
-  Sidebar keeps, leaving out what the bar holds; each collection with cards is a block of its own (a header, its cards
-  beneath), plain rows in grouped boxes. Every tab is a NavigationStack over its own path of `Route` values
-  (`ios/Verso/App/Routes.swift`). The Archive in the bar is its photo grid with its own View Options, selection and
-  Unarchive, and a tap on its tab goes to its newest photos, as the Library's does.
-- **The account stands at the top right of every tab's page on the iPhone,** as Apple's apps keep an account in the
-  top bar, and in Collections alone on the iPad, as Photos keeps its profile there: its picture with the unread count
-  as a badge (also on the Collections tab), opening the account's sheet, whose first section is the notifications,
-  Verso's and Immich's; in Collections, beside it "+", for New Album and importing from Photos or Files.
-- **The Library's top bar holds View Options and Select alone,** beside a large title whose line says what matters
-  now: an import's progress (a tap for its details), the days in view, or the count at the newest end. Every page's
-  title stays large in the bar's row (under the back button on a pushed page) and never shrinks, with the photos or
-  cards running under it and the soft scroll edge effect. It is the page's own view in a bar over the content
-  (`ios/Verso/Grid/PageTitle.swift`), as the system's large title shrinks once the content leaves its top, and a
-  timeline opens at its bottom.
-- **View Options, as Photos' menu:** the sort (Date Captured, Date Added) as two large buttons on top, then the filter
-  (All Items, Favorites, Shared with You, Captured by Me, which is the account's own photos without partners', Not in
-  an Album, Media Types), Library View (Mine, or Mine and Partners', Immich's own "Show in timeline" for each partner,
-  its choice under its name), and the grid's look (square or aspect ratio, the date scroller). Photos' Edited is left
-  out: Immich cannot filter by it. Every photo page has the options that fit it, from the Mac's per-page keys; Order
-  only on pages that read down.
-- **The bottom, as Photos':** scrolling away from the newest photos (back in time) shrinks the tab bar to the current
-  tab, and Years / Months / All stands inside it between that tab and Search, as narrow as its three segments; at the
-  newest end the full bar returns and the picker goes. The picker is never the accessory's full width: the accessory is
-  switched on only while it reports itself inline (`tabViewBottomAccessoryPlacement`), the one sign of a shrunk bar. In
-  Years and Months the whole bar stays, with the picker in a glass capsule of our own above it.
-- **Where the Library lands:** its home is the newest photo, at the bottom (or the top, with Newest at the Top), where
-  it opens. Whatever replaces what the grid shows (a filter, the sort, Library View, Years or Months back to All) lands
-  there, with the full bar and no picker, and so does a tap on the Library tab while it shows (iOS's would go to the
-  top, which with Newest at the Bottom is the oldest photo). Only a chosen photo is kept in view: a month or year picked
-  in Years or Months, Show in All Photos, and the photo the viewer closed on.
-- **Newest at the Bottom or at the Top:** one setting of the device's own, in every timeline's View Options: Newest at
-  the Bottom, as Photos, by default, or Newest at the Top. Every grid that opens at its newest photos follows it (the
-  Library, Favorites, Videos, the Archive, Recently Deleted, a person's photos): where it opens and lands, which way
-  scrolling shrinks the tab bar (away from the newest end), when Years / Months / All shows, the count under the title,
-  the date scroller, the viewer's order, and Years and Months. An album keeps its own sort and order, as on the Mac.
-  Changing it lands the grid at its newest end. It is asked once on a device, a new one or one updated from before
-  the question, by a card above the tab bar where the Library opens, before backing up's: At the Bottom, as in Apple
-  Photos, or At the Top, as in Immich, each with a little grid whose newest row is in the accent colour, and a line
-  saying View Options changes it later (`NewestEndCard`). A choice made there or in View Options is kept, and the card
-  does not come back.
-- **The card pages** (Albums, People, Memories, Places and a country's places, Shared Links) share the Mac's five card
-  sizes (`cards.size`), through a pinch or View Options' Zoom Out and Zoom In: Albums shows the Mac's cards (the cover
-  beside two more of its photos, on a fade at its foot the name, the count and the years, and whom it is shared with;
-  its reach in the corner); people are their faces with their names on them; a shared link is the Mac's card (what it
-  shares, on a fade its name, what it is and who may see it, in its corners until when it works and what visitors may
-  do), two to a row on an iPhone at the smallest, with Share in the fade's corner at a finger's size and Copy Link,
-  Share Link, Edit and Delete in its long press, as the Mac's row of small buttons under a card suits a pointer. Their
-  titles stay large in the bar's row. Albums is in sections by year, newest first, by default; its search and All /
-  Mine / Shared with Me wait above the page and come with a pull down, as Mail's search. A pinch zooms the cards as one
-  grid about the card under the fingers, each card fading to its look at the next size, as the photo grid's pinch
-  does, and Zoom Out and Zoom In make the same motion about the middle of the view (ARCHITECTURE.md, "Pinching between
-  sizes").
-- **An album's page:** its name is the bar's title; above the photos the count and the days, the description written
-  in place, and the header's statuses as on the Mac (its reach with the faces it is shared with, comments and likes
-  in a sheet, Add Photos); its menu has Sort, Newest First or Oldest First, for anyone (ARCHITECTURE.md, "An album's
-  order is its own"), with the page opening at the first photo of its order, then Rename, Choose Cover, Comments and
-  Likes, and Delete or Leave. A person's page likewise: the face, the count and the birthday; Favorite, Shown, Merge
-  and Rename.
-- **iPad:** the iPhone's tabs in iPadOS's floating bar at the top (`.tabViewStyle(.tabBarOnly)`), never a sidebar,
-  which made the iPad look like another app (the maintainer's choice), with room for one more chosen page (Albums and
-  People by default) and Search apart at the bar's end. The iPad is the iPhone app, with no interface of its own to
-  keep (the maintainer: as little to maintain twice as possible), its views laid out by the size class where Photos on
-  the iPad lays its own out otherwise: five photos a row in portrait, Years, Months and All always at the foot, the
-  viewer's buttons in its top bar and its details in a panel; with the Mac's keys in the menu bar, the pointer's
-  effects, drag and drop between apps, and several windows (ARCHITECTURE, "Verso on the iPad"; SPEC, "On the iPad").
-- **Motion:** the maintainer's rule holds (motion only for what the person does; nothing animates in as it loads).
-  iOS's push and zoom transitions are the platform's answer to a tap, and platform conventions win (PRINCIPLES).
-
-**What makes it fresh, with Liquid Glass:**
-1. **The date scroller** as a glass pill on the trailing edge that names the month it points at, and, held, shows the
-   years down the edge on a glass strip, scrubbing finer as the finger moves left.
-2. **An import goes on in the background** (`BGContinuedProcessingTask`) with the system's own progress, and ends in
-   the account's notifications, as on the Mac and Linux.
-3. **Selecting morphs:** the Select button becomes the selection toolbar, with the count, and Share, then Add To,
-   Favorite and "..." (the menu of photo actions) together, then Delete along the bottom; a sideways drag across the
-   tiles selects them.
-   - **One menu of photo actions** wherever a photo is acted on: a long press on a tile, the selection bar's "...",
-     and the viewer's "..." (`ios/Verso/Grid/PhotoActionsMenu.swift`), from Photos' long-press menu on iOS 26 and in
-     its order: Copy, Save to Photos and Hide in a row along the top; Share and Favorite; Add To (Album…, Shared
-     Album…, New Album…, New Shared Album…, Tag…), Move To and Adjust Info (Adjust Date & Time, Adjust Location,
-     Adjust Description, Rating), opening in place; what only the page offers (Show in All Photos or Show in Archive,
-     Use as Album Cover, Stack, Remove from Album in red; in the viewer, Start Slideshow); Delete alone in red at the
-     foot. What does not apply is left out, never dimmed, and what a bar beside it holds is left to the bar.
-   - **Decided by the photo, not the page:** an archived photo shows in albums, Favorites, people, places and
-     searches too, so wherever it shows it has Show in Archive (Verso's counterpart of Show in All Photos, as Photos
-     has no archive: the Archive opened at the photo, on its tab or as Collections' page) and Move To the Library;
-     the others Show in All Photos and Move To the Archive, as Photos' Move To offers the other library. A selection
-     of both is offered both, each photo moving only where it is not already; out of the Locked Folder, both. The
-     Mac's viewer follows the same rule for Show in All Photos; the Mac has no reveal in the Archive.
-   - **Share is Photos'** (SPEC.md, "Sharing from the iPhone"): the system's share sheet opens at once, each original
-     downloaded only when the chosen app asks, under its own name, and beside the apps Create Link… and Add to Link…,
-     which download nothing.
-   - **Hide** is Photos' word for Immich's Locked Folder, which opens with the PIN or Face ID; once the photos are
-     there, the grid says so ("Hidden in the Locked Folder"), naming the place as Collections does.
-   - **Save to Photos** puts the originals into the phone's library with add-only access, a Live Photo as both its
-     parts, dated and placed as Immich has them; a photo backing up knows is on the phone already is not saved again.
-4. **The viewer, as Photos':** it opens out of its tile with UIKit's zoom transition, presented over the grid, the
-   shown photo its alignment rect, and Back or a drag down shrinks it into the tile of the photo shown last, which the
-   grid keeps in view as the viewer pages (ARCHITECTURE.md, "The viewer on the iPhone"). The photo travels alone: the
-   controls come once it has landed, fade before Back's zoom and as a drag begins, and come back if the drag is let
-   go, and the system's dimming, in the viewer's background colour, is the only background meanwhile. A drag closes it
-   only with the photo fitted and its details down, never sideways; a playing video shows its poster as it closes. A
-   tap hides its controls, leaving the photo on black; a capsule with the place and the date at the top, "..." beside
-   it, a filmstrip of the neighbouring photos above a bottom bar of Share, Favorite and Info, and Delete. A swipe up
-   slides the photo up and scrolls its details beneath it, as cards: the caption, the rating's stars where the account
-   has ratings on, the date, the camera, the exposure, the map, then the people, albums and tags. Edit (the sliders,
-   beside Favorite and Info) crops and turns the photo through Immich's edit list, changed as Linux changes it; a
-   stack's badge under "..." opens its photos (Set as Cover, Remove from Stack, Unstack). Places are named from
-   Immich; Apple's names for landmarks and parks only with Look Up Place Names with Apple Maps, a setting of the
-   device's own (ARCHITECTURE, "Security and privacy").
-5. **Memories full screen,** as stories: progress along the top, glass controls, the next with a tap.
-6. **Search's suggestions as glass chips:** people with their faces, places, recent searches; the filters in a sheet.
-7. **The Locked Folder behind Face ID:** Immich's PIN typed once, then kept in the Keychain behind Face ID
-   (ARCHITECTURE, "Kept on the device"), as the Mac keeps it for Touch ID.
-8. **The app icon is the Mac's Icon Composer document** (`AppIcon.icon`), which has the clear and tinted looks iOS
-   asks for, and Mist's Night look as its dark appearance; the picture's other designs and the graphite lens are
-   alternate icons, chosen in App Icon in the account's sheet (ARCHITECTURE, "The app icon's designs on the Mac, the
-   iPhone and the iPad").
-9. **Places by name lead to photos:** Map | Places, the countries, a country's cities, a city's photos; a cluster on the
-   map opens that area's photos. A pinch or a pan that starts on a pin moves the map, and a tap on one opens that area's
-   photos.
-
-### How every feature maps
-
-| Verso on the Mac and Linux | Verso on iOS |
-|---|---|
-| The sidebar: Library, Albums, People, Places, Map, Memories, Favorites, Shared Links, Archive, Trash, Locked Folder, Duplicates, Similar Photos, Explore | Library tab; the rest in Collections, ordered as Edit Sidebar keeps them (the setting both share); on iPad, too, the tab bar, not a sidebar |
-| Search, its filters, order and history | The Search tab: suggestions as chips, filters in a sheet |
-| The grid: zoom levels, selection, drag | Pinch through the zoom levels; Select and swipe to select; a long press for the menu of photo actions with a preview; drag on iPad |
-| The viewer: details, date, place, description, rating, favorite, stacks, Live Photos, video, crop and turn | Shown in place, as on the Mac, the photo flying out of its tile and back (ARCHITECTURE.md, "The viewer on the iPhone"); details pulled up beneath the photo; a Live Photo moving briefly as it is swiped to and played whole while held, its LIVE badge one switch for all of them (ARCHITECTURE.md, "Live Photos"); a video zooming and pinched closed as a photo, with the viewer's own video bar; crop and turn through Immich's edit list, as on Linux; a stack's photos in a sheet |
-| Albums as cards, sharing with people and links, Add Photos | The Mac's five card sizes, by pinch; the Mac's cards; an album page with its header's statuses; sharing in a sheet |
-| Import by drop and Import… | The photo picker (the camera roll), the Files importer, a share extension (Verso in every share sheet, to the library or an album), drops on iPad; progress in the line under the Library's title |
-| The bell: Verso's notifications and Immich's | The account's sheet in Collections, its first section, each with × and a section of several with Clear All, with a ring round the account's picture while any is kept and the unread count on it and the Collections tab; an import's end as a local notification while in the background |
-| Verso Drive (FUSE on Linux, a File Provider on the Mac) | Verso Drive in the Files app: the Mac's File Provider extension and the same bridge, off until switched on |
-| Immich Crosslink | None for now: Open in Immich and Copy Link, web addresses (ARCHITECTURE.md, Crosslink "Not on the iPhone and the iPad") |
-| Widgets (the Mac's eight) and Shortcuts (Search, Open Album, Next Photo) | The same WidgetKit and App Intents code: Home Screen, Lock Screen and StandBy widgets, Shortcuts, Spotlight; a Control Center control that opens Search |
-| The menu bar item, the tray | None: iOS has neither |
-| Preferences | The account's sheet: the account, its Immich features, Verso Drive, Administration for admins |
-| Administration | In the account's sheet, for admins: the server's statistics, jobs and users |
-| Sign-in in the browser, with a password, with an API key | A welcome and the server's address, then its ways in: single sign-on through `ASWebAuthenticationSession` (passkeys and password managers work there), a password, an API key; the Keychain group shared with the extensions |
-| The slideshow | The memories player for any album or selection; AirPlay |
-| Taking Immich Mount's account over | Not on iOS |
-
-**Not in the first version:** several accounts (as on the Mac and Linux), and Show in other apps.
-
-**A photo picker in Messages,** Verso in Messages' list of apps, is built (ARCHITECTURE and SPEC, "Verso in
-Messages"); what is left of it is in "The smaller gaps on the iPhone".
-
-### Backing the iPhone up, and Free Up Space (step 8)
+### Backing the iPhone up, and Free Up Space
 
 **Backing up is built** (ARCHITECTURE, "Backing the iPhone up"; SPEC, "Backing the iPhone up"), and so are hidden
 photos, into Immich's Locked Folder while Hidden Photos is on. What is left:
@@ -558,50 +397,6 @@ checks.
 
 **To check:** an upload into the Locked Folder with a session token not unlocked (an API key's needs none).
 
-### How it is built
-
-1. **The bridge for iOS:** built: `VersoBridge.xcframework` has the iOS slices beside the Mac's (`aarch64-apple-ios`,
-   `aarch64-apple-ios-sim`; `mac/build-rust.sh --ios`), one framework for every Apple target.
-2. **VersoKit** (`shared/VersoKit`; M9's layout): what the Mac's app has that is not AppKit, the API layer (`API/`),
-   the core's wrapper (`VersoCore/`), the drive's account (`mac/Shared/`), the widgets' and the intents' code, and the
-   models. Shared sources compiled into each Apple app, as `mac/Shared` is, not a Swift package: a package would need
-   every type the apps use made public. Most of `App/`'s models import Foundation alone; `AppModel`,
-   `AssetGridModel` and `UploadQueue` keep their few AppKit lines (`NSImage`, one `NSEvent`, the open panel) behind
-   `#if os(macOS)`, and the Mac-only rest (the menu bar, the viewer's windows, the downloads' panel) stays the Mac's.
-   iOS's project compiles them where they are in `mac/` first; once both apps build, they move to `shared/VersoKit`
-   in one commit, the paths in the projects, `check.py` and `check-core.sh` with them.
-3. **`ios/`,** an XcodeGen project as the Mac's: the app, Verso Drive's File Provider extension (the Mac's code, on the
-   replicated File Provider API iOS has too), the Messages app and the widget extension, with Verso Dev beside the
-   release, as on the Mac, are built; the widgets themselves and the share extension are not.
-4. **iOS's own views** (tabs, sheets, the viewer), with VersoKit's shared pieces where they fit: the thumbnail
-   loading, the tile, the cards' layout. Built.
-5. **Checks:** VersoKit's tests on the Mac; the app in the Simulator over SSH (`xcodebuild test` with an iOS Simulator
-   destination, and `xcrun simctl io booted screenshot` for the design checks, as the Mac's offscreen renders); on a
-   phone by the maintainer, through TestFlight.
-6. **Release:** TestFlight, then the App Store, on the one version line. It needs the paid Apple Developer Program
-   (the team behind the Mac's Developer ID), an App Store Connect record named "Verso for Immich" with the
-   non-affiliation notice in its description, the privacy manifests (built: ARCHITECTURE, "Privacy manifests"), and a
-   demo server for App Review (Immich's demo).
-
-**The order:**
-1. The bridge's iOS slices and the shared models compiling for iOS, then steps 2 to 4 by area in `ios/Verso/`: built,
-   in the Simulator against Immich's demo, where the UI tests in `ios/VersoUITests` walk it and keep a screenshot of
-   each place. What is left is in "The smaller gaps on the iPhone".
-2. The skeleton: sign-in, the three tabs, Library's grid and the viewer with its zoom. Built.
-3. Collections and Search; album pages; selecting and its actions. Built.
-4. Imports: the photo picker, Files, their progress under the Library's title, going on in the background, and the
-   notifications, built; the share extension is not.
-5. iPad: built (ARCHITECTURE, "Verso on the iPad"). What only a real iPad shows: Esc and ⌘⌫ from a hardware
-   keyboard (the Simulator's test keys never reach an app) and the list ⌘ held shows; a drag out into Files, Mail and
-   Notes, and a drop from Photos and Files, a Live Photo among them; a trackpad's pointer over the cards and rows;
-   Stage Manager's small windows and two windows side by side; and whether the navigation bar's buttons always stand
-   in the tab bar's row, as Photos' do, where the Simulator sometimes gives them a row of their own under it. A
-   selection dragged out as one is not built.
-6. Verso Drive in Files (built; SPEC, "In the Files app"); widgets, Shortcuts, Control Center (below, "Verso in the
-   system's places").
-7. TestFlight, then the App Store, with the walkthrough video (below, "The walkthrough video").
-8. Backing the iPhone up and Free Up Space: built; what is left is above ("Backing the iPhone up, and Free Up Space").
-
 ### The walkthrough video
 
 Once the iPhone app is near done: one long screen recording of the release build (Verso, not Verso Dev) against the
@@ -634,9 +429,9 @@ Every idea below is a possible choice, none chosen yet:
 - Verso in Messages: Recents and Favorites read only the newest month as the picker opens. The grid asks for more each
   time its count of photos changes (`PickerGrid`'s `.task(id: feed.photos.count)`), and the feed adds a month at a
   time, so the first month's photos restart the task while its read still runs, and the new one finds it loading and
-  stops; a page added at once would load on. On This iPhone, the phone's own newest photos from PhotoKit with those
-  on their way to Immich, and videos; and what only a real iPhone shows: its memory, sending, large originals, a server on the local network, and
-  the icon.
+  stops; a page added at once would load on. On This iPhone, the phone's own newest photos from PhotoKit with those on
+  their way to Immich, and videos; and what only a real iPhone shows: its memory, sending, large originals, a server
+  on the local network, and the icon.
 - Share on an iPhone: Messages, Mail and AirDrop, a large video on a slow network (the sheet shows no progress while an
   original downloads), Save Image, and the phone's own photos.
 - Save to Photos for a Live Photo and a video, and the phone's own tiles' menu.
@@ -665,7 +460,7 @@ none, not there; *by design*, with the reason, where a group goes without it for
 | A photo's details | ✓ | partial: place and date | ✓ | ✓ |
 | Memories, as stories | ✓ | ✓ | as a gallery, *by design* (ARCHITECTURE.md) | ✓ |
 | Albums, People, Places (by country, then cities) | ✓ | ✓, to look at | ✓ | ✓ (no sort by last visit) |
-| Changing anything (albums, people, edits, tags, favourites, the trash) | ✓ | partial: Manage Photos (favourite, archive, the Locked Folder, delete), once the iPhone allows it | ✓ | ✓ |
+| Changing anything (albums, people, edits, tags, favourites, the trash) | ✓ | partial: Manage Photos (favourite, add to an album, archive, the Locked Folder, delete), once the iPhone allows it | ✓ | ✓ |
 | Sharing (with people, links, comments and likes) | ✓ | *by design* | ✓ | ✓ |
 | Map | ✓ | none | ✓ | ✓ |
 | Search: smart, filters, text in photos and names | ✓ | smart, with quick chips | ✓ | ✓ |
@@ -690,15 +485,14 @@ none, not there; *by design*, with the reason, where a group goes without it for
 | Menu bar or top bar icon | *by design: iOS has neither* | none | ✓ | ✓ |
 | Immich Crosslink | *by design: iOS cannot target an app* | none | ✓ | ✓ |
 | Sign-in | ✓ (OIDC, password, API key, the demo) | from the iPhone | ✓ | ✓ |
-| Updates | the App Store, TestFlight | the App Store, TestFlight | Sparkle | the rpm and deb tell; the rest update themselves |
+| Updates | the App Store, TestFlight | the App Store, TestFlight | Sparkle | the rpm and the deb tell; Homebrew's and the AppImage update themselves; the test Flatpak is installed again by hand |
 | Translations | ✓ (English and nine others) | ✓ | ✓ | ✓ |
 
 The gaps within a group, not on purpose:
 - **Mobile:** tag editing, adding a partner, Find Similar Photos and Assign Location, which the desktop has; the share
   extension and Home Screen widgets (above, "Verso in the system's places").
-- **Desktop, Linux behind the Mac:** widgets and Shortcuts (GNOME's counterpart, a Shell search provider, is parked),
-  Administration's editors, a system share picker, Places' sort by last visit and window tabs ("Linux, to match the
-  Mac").
+- **Desktop, Linux behind the Mac:** widgets and Shortcuts, Administration's editors, a system share picker, Places'
+  sort by last visit and window tabs ("Linux, to match the Mac").
 - **Desktop, the Mac behind Linux:** Verso Drive's unmount without switching it off and its
   start at login ("Verso on the Mac").
 
@@ -724,9 +518,7 @@ the glossary and the language's style guide, and checked by a second (ARCHITECTU
 3. **Linux's decimal mark,** parked: Linux writes a size's or a count's decimals with a point in every language
    ("351.8 MB", where Danish writes "351,8 MB"), in the middle of translated sentences, and the comma is not worth
    much work there. Units stay as they are (MB in every language), and the Apple apps use the system's formatters.
-4. **AppStream's data** carries its translations once it is written.
-5. **Keeping up:** every new text gets its comment and its nine translations before a release; a language under 95%
-   drops out of the Language settings and the Apple apps (`po/i18n.py languages`).
+4. **AppStream's data** carries its translations once it is written (M8, step 5).
 
 Staying English on purpose: the command line and the MCP server's answers (a contract), logs, Verso Drive's folder
 names (SPEC.md, "Names"), the server's own messages, TestFlight's notes and the release notes. The App Store listing
@@ -737,18 +529,15 @@ takes its tables from `po/` the same way. Flatpak impact: none; the catalogs tra
 ## Next, in order
 
 Agreed with the maintainer; each item's detail is where it points.
-1. Releases cut by a tag (M9, step 6): built for Linux's tarball, rpm, deb and Flatpak; left, the Apple builds (the
-   maintainer's, with the Developer ID and TestFlight). Verso goes public with the Mac and Linux before the App
-   Store.
-2. The Swift twins into the Rust core (M9, step 8), an area at a time.
-3. iPad on a real iPad, before the first release (M10, step 5).
-4. Verso's page, with its design (M9, step 7).
-5. Verso in the system's places, and the smaller gaps on the iPhone (M10).
-6. The walkthrough video (M10).
-7. Smart albums' and folder covers' iCloud (ARCHITECTURE.md, "Smart albums" and "The server's folders"): a smart album
+1. The Swift twins into the Rust core (M9, step 8), an area at a time.
+2. The iPad on a real iPad (M10, "What only a real iPad shows").
+3. Verso's page in its place at the top of `jakob.hviid.phd/software` (M9, step 7).
+4. Verso in the system's places, and the smaller gaps on the iPhone (M10).
+5. The walkthrough video (M10).
+6. Smart albums' and folder covers' iCloud (ARCHITECTURE.md, "Smart albums" and "The server's folders"): a smart album
    made and a folder's cover chosen on the Mac seen on an iPhone of the same iCloud account, with TestFlight's builds
    (Verso Dev keeps them on the device).
-8. The iPhone's and the iPad's grid levels as Photos': their feel judged on a real iPhone (below).
+7. The iPhone's and the iPad's grid levels as Photos': their feel judged on a real iPhone (below).
 
 ## A release in one command
 
@@ -783,7 +572,7 @@ CI (`contract` in `.github/workflows/ci.yml`) (ARCHITECTURE.md, "The Immich API 
 Right-click items in the file manager that open what it shows somewhere else: in Immich's own web app, and in other
 Immich apps on the same computer; the other way round, any app can ask Verso to show a photo, album, person or place.
 Apps find each other through [Immich Crosslink](https://github.com/jakobhviid/immich-crosslink), a small open protocol
-published at <https://jakob.hviid.phd/immich-crosslink/>; Verso implements draft 0.2. When this section and the
+published at <https://jakob.hviid.phd/immich-crosslink/>; Verso implements version 1. When this section and the
 protocol differ, the protocol wins and this section is the bug. Neither app signs in for the other: a link carries ids
 and the server's address, and works when both apps are signed in to that server. SPEC.md, "Links to Immich", "Links
 from other apps" and "Show in other apps", has what Verso does; ARCHITECTURE.md, "Links to Immich", why.
@@ -832,9 +621,13 @@ Shelf, and the simpler interface and the video fallbacks for the older boxes. **
 
 ## Linux, to match the Mac
 
-Built: the Show In submenu, the account row's storage, `.hidden` for `CACHEDIR.TAG`, Check for Updates in the tray,
-and the lens as the top bar icon and Files' sidebar symbol; quitting from the tray already stops the service and
-unmounts the drive, as the Mac's Quit Verso disconnects it.
+What the Mac has and Linux's window lacks (Parity):
+- **Window tabs,** as Immich Gallery's on the Mac (several accounts are left out on both: Verso signs in to one).
+- **Places sorted by when each city was last visited,** as the core sorts them for the Mac (`verso_core::places`;
+  the window reads no visits yet).
+- **Administration's editors:** Linux shows the users and links to Immich for the rest.
+- **A system share picker,** where the desktop offers one.
+- **Widgets and Shortcuts:** GNOME's counterpart, a Shell search provider, is parked.
 
 ## Package repositories
 
@@ -873,17 +666,11 @@ and on Verso's page (ARCHITECTURE, "Verso as an AppImage"; SPEC, "Files on disk"
 - **fuser and `FUSE_REQUEST_TIMEOUT`.** Once fuser can set the request timeout in its init reply, the daemon asks
   the kernel for a long one instead of shortening its own waits (ARCHITECTURE.md, "Uploads").
 
-## Open questions
-
-- **Opening a photo from the grid lands low on one person's Mac** (issue 15; macOS 27.2.1, a normal window, every
-  page, also on Immich's demo): not seen on the maintainer's Mac yet. The flight's start is the cell's frame; a picture
-  taken during the motion would show where it starts. Next: a way for the AI agents' server to take a picture mid-flight
-  (or to run the motion slowed down), on the Mac test VM, and the reporter's setup (the display's scaling, the toolbar).
-
 ## Verso for AI agents, still open
 
 Built (ARCHITECTURE, "Verso for AI agents"). Left:
-- On the Mac, `open_photo` answers the square the photo came from, not where it shows once open, as Linux does.
+- On the Mac, `open_photo` answers the square the photo came from and the area the viewer fits it in
+  (`contentFrame`), not the photo's own frame once open, as Linux does.
 - On Linux, `get_log` holds GLib's and GTK's lines, not Verso's own (which go to stderr and the journal).
 - The Flatpak's `verso --mcp`, which asks for Verso to be opened first, and the AppImage's and the packages' commands,
   not yet run.
@@ -917,7 +704,7 @@ These are the options for when that is not enough on a real server, with what ea
 
 | Idea | Why it waits |
 |---|---|
-| **Flatpak** | It needs host-command access for FUSE (the Pika Backup pattern), and Flathub acceptance is uncertain. When it comes: our own repository first, then Flathub. The design follows the Flatpak readiness rules in ARCHITECTURE until then |
+| **Verso Drive in the Flatpak, and Flathub** | The Flatpak is a test build without the drive (ARCHITECTURE, "Verso as a Flatpak"), installed from a release's bundle, which no repository stands behind. The drive needs host-command access for FUSE (the Pika Backup pattern), and Flathub's acceptance of that is uncertain. When it comes: our own repository first, then Flathub. The design follows the Flatpak readiness rules in ARCHITECTURE until then |
 | **A sealed headless credential** | Without a keyring the credential is a 0600 file, as SSH keys and most CLIs keep theirs. Encrypting it with a key kept beside it would add nothing; `systemd-creds encrypt --user` could seal it to the machine (and its TPM), so disk copies and backups never carry it readable |
 | **Partners in Verso Drive** | Partners' photos belong to someone else's timeline; a `Partners/` section, far ahead (the maintainer's choice) |
 | **Offline albums** | Pin chosen albums in the cache, showing the size first. Never the whole library |
@@ -928,7 +715,7 @@ These are the options for when that is not enough on a real server, with what ea
 | **Several servers or accounts** | The cache already separates accounts, so this is additive |
 | **"Move to Trash" mapped to Immich's trash** | It makes a library-wide change one keystroke away in a file manager. Needs careful thought first |
 | **Folder names in the user's language** | The interface is translated (ARCHITECTURE, "Translations"), the folders are not: a section's or a month's name is part of the mount's contract (SPEC, "Names"), and a path that changes with the desktop's language breaks scripts, links and bookmarks |
-| **A Mac in the lab** | A Mac build server would run the Mac's checks unattended, as the Linux VMs do, and take its README pictures against the lab server, which come from the maintainer's own library until then (DESIGN.md, "Screenshots") |
+| **A Mac build server in the lab** | It would build and run the Mac's checks unattended, as the Linux VMs do. The Mac's builds come from the maintainer's laptop meanwhile, in sessions, and the macOS test VM runs them but never builds (no Apple ID is on it) |
 | **More languages** | Next by reach: Persian, Swahili, Tagalog, Punjabi and Hausa, once someone asks or offers to check them |
 | **The websocket for `all` API keys** | Every credential is polled every 10 seconds, so changes show within seconds already; the websocket would shave those seconds for one kind of key, at the price of a socket.io client and a second connection |
 | **fanotify pre-content events** | Real placeholder files, the closest Linux match to macOS and Windows. They need root today |

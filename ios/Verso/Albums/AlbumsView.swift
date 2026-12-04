@@ -1,13 +1,14 @@
-// Every album on iOS, as cards (ROADMAP.md, M10): the root of a tab of its own, Albums, by default, and a page
-// Collections pushes when the tab bar does not hold it. The cards come in the five sizes every card page shares
-// (CardSize): the Mac's cards, two to a row on iPhone at the smallest, then one; a pinch goes through them, as do Zoom
-// Out and Zoom In in View Options. The albums are in sections by year by default, the newest first, as on the Mac and
-// in Immich; View Options offers Photos' own (My Albums, then Shared with Me), by owner or none, and the order. Above the albums a search field over their titles and a
-// segmented control for all of them, the account's own or those shared with it sit hidden at rest, above the top of
-// the page, and come into view as the page is pulled down, as Mail's and Settings' search does (CardGrid's `finder`);
-// a pull further reads the albums again. New Album in the toolbar. A card pushes its album as a `Route`, into the
-// stack of the tab it is in. With Smart Albums on (the account's Verso Settings), the smart albums come first, in a section of
-// their own, and New Album's button is a menu that offers New Smart Album too (SmartAlbumViews).
+// Every album on iOS, as cards (ARCHITECTURE.md, "Verso on the iPhone"): the root of a tab of its own, Albums, by
+// default, and a page Collections pushes when the tab bar does not hold it. The cards come in the five sizes every card
+// page shares (CardSize): the Mac's cards, two to a row on iPhone at the smallest, then one; a pinch goes through them,
+// as do Zoom Out and Zoom In in View Options. The albums are in sections by year by default, the newest first, as on
+// the Mac and in Immich; View Options offers Photos' own (My Albums, then Shared with Me), by owner or none, and the
+// order. Above the albums a search field over their titles and a segmented control for all of them, the account's own
+// or those shared with it sit hidden at rest, above the top of the page, and come into view as the page is pulled down,
+// as Mail's and Settings' search does (CardGrid's `finder`); a pull further reads the albums again. New Album in the
+// toolbar. A card pushes its album as a `Route`, into the stack of the tab it is in. With Smart Albums on (the
+// account's Verso Settings), the smart albums come first, in a section of their own, and New Album's button is a menu
+// that offers New Smart Album too (SmartAlbumViews).
 
 import SwiftUI
 import VersoCore

@@ -8,7 +8,7 @@ import WidgetKit
 /// Keeps the desktop widgets fresh while the app runs. For every source an installed photo widget
 /// shows (featured, favorites, an album, a person, a place, the chosen photos) it saves downscaled
 /// JPEGs in the App Group container, plus the albums, people and places to choose from and the
-/// library statistics. See docs/Widget.md.
+/// library statistics.
 @MainActor @Observable
 final class WidgetFeedUpdater {
     static let shared = WidgetFeedUpdater()

@@ -1,6 +1,6 @@
-# Verso on iPhone and iPad (ROADMAP.md, "M10. Verso on iOS"), on the Mac's Swift and the same bridge. `xcodegen` here
-# writes Verso.xcodeproj from this file after `mac/build-rust.sh debug --ios` has built the bridge with its iOS slices
-# into mac/build/; neither result is committed.
+# Verso on iPhone and iPad (ARCHITECTURE.md, "Verso on the iPhone"), on the Mac's Swift and the same bridge. `xcodegen`
+# here writes Verso.xcodeproj from this file after `mac/build-rust.sh debug --ios` has built the bridge with its iOS
+# slices into mac/build/; neither result is committed.
 name: Verso
 options:
   bundleIdPrefix: dev.hviid

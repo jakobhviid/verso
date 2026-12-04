@@ -1,4 +1,4 @@
-// What is on its way to Immich (ROADMAP.md, M10, "Backing the iPhone up"), as plain values and pure rules with no
+// What is on its way to Immich (ARCHITECTURE.md, "Backing the iPhone up"), as plain values and pure rules with no
 // PhotoKit, no network and no views, so the logic tests (ios/VersoTests) run them as they are:
 // - a photo waiting or uploading, as the store lists it for On Its Way on the Backup page and for the Library;
 // - which photos are new: those that came to the phone after backing up was switched on for the account (or, on a

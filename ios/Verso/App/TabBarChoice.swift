@@ -1,7 +1,7 @@
-// What the tab bar holds besides Library, first, and Collections, last: pages of the person's choosing, up to two on
-// an iPhone, Albums alone by default (the maintainer's choice), and up to three on an iPad, whose bar at the top has
-// room for one more, Albums and People by default; or Map, Memories, Shared Links and the Archive (ROADMAP.md, M10).
-// Kept on this device; Collections leaves out what the bar holds.
+// What the tab bar holds besides Library, first, and Collections, last: pages of the person's choosing, up to two on an
+// iPhone, Albums alone by default (the maintainer's choice), and up to three on an iPad, whose bar at the top has room
+// for one more, Albums and People by default; or Map, Memories, Shared Links and the Archive (ARCHITECTURE.md, "Verso
+// on the iPhone"). Kept on this device; Collections leaves out what the bar holds.
 
 import UIKit
 

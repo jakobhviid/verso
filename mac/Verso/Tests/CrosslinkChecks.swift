@@ -1,6 +1,6 @@
 import Foundation
 
-/// Crosslink: the protocol's test links (immich-crosslink draft 0.2, tests/links.json at 8a3c16e, copied to
+/// Crosslink: the protocol's test links (immich-crosslink version 1, tests/links.json at 8a3c16e, copied to
 /// Tests/Fixtures/crosslink-links.json): every link written byte for byte, every link read to the given result.
 @main struct CrosslinkChecks {
     static func main() throws {

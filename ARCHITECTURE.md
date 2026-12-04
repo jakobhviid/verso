@@ -34,7 +34,8 @@ Order of platforms:
 1. **Linux, on GNOME** (GTK 4 and libadwaita, and Files for the drive) first.
 2. **macOS** next: Immich Gallery's app made Verso's, with Verso Drive through Apple's File Provider ("The Mac";
    ROADMAP, M8).
-3. **iOS** later, on the same crates and the one version line ("Verso's releases").
+3. **iOS** then, the iPhone and the iPad, and the Apple TV, on the same crates and the one version line ("Verso on the
+   iPhone", "Verso on the Apple TV", "Verso's releases").
 
 **On KDE Plasma, Verso runs as on GNOME: the GTK window, and the drive without Plasma's integration.** Without a
 maintainer who uses KDE every day there is no Plasma interface (ROADMAP, M9). The drive's Plasma integration
@@ -1184,7 +1185,7 @@ sees.
   done, and the new version opens on the page it showed (`verso:show:<page>`), started from a scope of its own once
   this process has gone, since one started sooner would hand itself to the old one and leave. Uninstalled, the window
   closes. Not from the cask: Homebrew runs a cask's steps in a sandbox (Landlock, no network, a home of its own), and
-  what they start stays in it. A Flatpak is updated by Flatpak and runs on until closed.
+  what they start stays in it. A Flatpak is updated by installing a newer bundle over it, and runs on until closed.
 - **One sign-in.** The window reads the server and the credential the service uses (`config.toml`, then the
   credential file or the keyring, as the daemon looks), and Sign Out signs both out through `verso-service logout`.
   Signing in stores the credential and starts the service (`session::start_service`); opening the window starts it
@@ -1223,8 +1224,8 @@ sees.
      an uninstall may be a reinstall.
    - **Not chosen: restarting from the packages** (`%systemd_user_postun_with_restart`, a postinst, a cask
      postflight): it restarts at once, with a copy into Upload in flight or a video open, and needs three channels
-     to get right, Homebrew's steps running in a sandbox. **Flatpak impact:** none; Flatpak updates a Flatpak, which
-     runs on until closed.
+     to get right, Homebrew's steps running in a sandbox. **Flatpak impact:** none; a newer bundle installed over a
+     Flatpak replaces it, which runs on until closed.
 
 **The user service** is `verso.service` (`linux/packaging/systemd/verso.service.in`: `Type=simple`,
 `Restart=on-failure`, and the exit status 75 of an upgrade), which the packages install. Where none is installed (the
@@ -1961,9 +1962,10 @@ notification (the version told of is kept in `~/.local/state/verso/update-told`)
   (General, Updates), so it can be switched off. Every other build is `VERSO`, `VERSO_FLATPAK` or `VERSO_APPIMAGE`, which hide the
   setting and read it as off, whatever `config.toml` says (`Product::hidden_settings`).
 - **Who looks, besides:** never Homebrew's installs (in its Cellar or a cask's folder, which `brew upgrade` keeps
-  current) nor a Flatpak (its remote updates it) or an AppImage (its updater replaces the file), whatever the setting, and not a development build (version 0.0.0),
-  which has no release to compare (`linux/verso-service/src/updates.rs`, `verso_linux::updates`). A pre-release is
-  never told of: the page names the latest release.
+  current) nor the Flatpak (a test build, a release's bundle with no repository behind it, installed again for a newer
+  one) or an AppImage (its updater replaces the file), whatever the setting, and not a development build (version
+  0.0.0), which has no release to compare (`linux/verso-service/src/updates.rs`, `verso_linux::updates`). A
+  pre-release is never told of: the page names the latest release.
 - **Not chosen: deciding by where the program is** (`/usr/bin`): a build of one's own installed there would look, and
   packages from a repository, which update themselves, would too. The release's packages say what they are, in their
   channel file; a repository's leave it out (ROADMAP.md, "Package repositories"). Nor a build feature for it, which
@@ -3070,6 +3072,198 @@ to any photo lands on it in a library of any size.
   shows hundreds of tiles at once, which layers draw cheaply.
 - **Flatpak impact:** none; this is the Mac's.
 
+### Verso on the iPhone
+
+Verso on iPhone and iPad, native, in Liquid Glass, on the same crates and Swift as the Mac, and on the one version line
+("Verso's releases"). What is left of it is in ROADMAP.md, M10.
+
+**What it is beside Immich's own app.** Immich's app is cross-platform and backup first. Verso on iOS is the gallery:
+native SwiftUI in iOS's own design, the library laid out as on the Mac and Linux (the same sections, pages, edits and
+links), Verso Drive in the Files app, and one design from the phone to the Mac. It backs the iPhone up too ("Backing
+the iPhone up").
+
+**The floor: iOS and iPadOS 26.1,** Liquid Glass's first release with `tabViewBottomAccessory(isEnabled:)`, which
+switches the tab bar's capsule on and off without the empty capsule 26.0 leaves (iPhone 11 and later), built with Xcode
+27's SDK. iOS 27's refinements, the Liquid Glass slider from clear to opaque among them, reach the system's own
+components without our code, which is the main reason to build on them. Nothing in Photos' iOS 26 design needs 27.
+
+**The design: the photos are the content, the glass is the controls.**
+- **Glass only on the controls,** never on photos and never glass on glass: the tab bar, toolbars, sheets, menus, and
+  a few floating controls of our own. The system's components first (`TabView`, `toolbar`, sheets,
+  `.buttonStyle(.glass)` and `.glassProminent`), since each iOS release refines them for us; `.glassEffect` inside a
+  `GlassEffectContainer` only for our own floating controls.
+- **The grid edge to edge under the glass,** as Photos in iOS 26, and a dark top keeps the top controls readable over
+  photos in either appearance, as Photos' does.
+- **The tabs:** Library first, Collections last, Search in the trailing search tab (`Tab(role: .search)`), and between
+  them up to two pages of the person's choosing (Albums by default, the maintainer's choice; People, Map, Memories,
+  Shared Links, Archive). Two, as the iPhone shows four tabs beside Search and folds a fifth into the system's More tab,
+  which Verso never shows. Collections holds every other section, as the Mac's sidebar has them, in the order Edit
+  Sidebar keeps, leaving out what the bar holds; each collection with cards is a block of its own (a header, its cards
+  beneath), plain rows in grouped boxes. Every tab is a NavigationStack over its own path of `Route` values
+  (`ios/Verso/App/Routes.swift`). The Archive in the bar is its photo grid with its own View Options, selection and
+  Unarchive, and a tap on its tab goes to its newest photos, as the Library's does.
+- **The account stands at the top right of every tab's page on the iPhone,** as Apple's apps keep an account in the
+  top bar, and in Collections alone on the iPad, as Photos keeps its profile there: its picture with the unread count
+  as a badge (also on the Collections tab), opening the account's sheet, whose first section is the notifications,
+  Verso's and Immich's; in Collections, beside it "+", for New Album and importing from Photos or Files.
+- **The Library's top bar holds View Options and Select alone,** beside a large title whose line says what matters
+  now: an import's progress (a tap for its details), the days in view, or the count at the newest end. Every page's
+  title stays large in the bar's row (under the back button on a pushed page) and never shrinks, with the photos or
+  cards running under it and the soft scroll edge effect. It is the page's own view in a bar over the content
+  (`ios/Verso/Grid/PageTitle.swift`), as the system's large title shrinks once the content leaves its top, and a
+  timeline opens at its bottom.
+- **View Options, as Photos' menu:** the sort (Date Captured, Date Added) as two large buttons on top, then the filter
+  (All Items, Favorites, Shared with You, Captured by Me, which is the account's own photos without partners', Not in
+  an Album, Media Types), Library View (Mine, or Mine and Partners', Immich's own "Show in timeline" for each partner,
+  its choice under its name), and the grid's look (square or aspect ratio, the date scroller). Photos' Edited is left
+  out: Immich cannot filter by it. Every photo page has the options that fit it, from the Mac's per-page keys; Order
+  only on pages that read down.
+- **The bottom, as Photos':** scrolling away from the newest photos (back in time) shrinks the tab bar to the current
+  tab, and Years / Months / All stands inside it between that tab and Search, as narrow as its three segments; at the
+  newest end the full bar returns and the picker goes. The picker is never the accessory's full width: the accessory is
+  switched on only while it reports itself inline (`tabViewBottomAccessoryPlacement`), the one sign of a shrunk bar. In
+  Years and Months the whole bar stays, with the picker in a glass capsule of our own above it.
+- **Where the Library lands:** its home is the newest photo, at the bottom (or the top, with Newest at the Top), where
+  it opens. Whatever replaces what the grid shows (a filter, the sort, Library View, Years or Months back to All) lands
+  there, with the full bar and no picker, and so does a tap on the Library tab while it shows (iOS's would go to the
+  top, which with Newest at the Bottom is the oldest photo). Only a chosen photo is kept in view: a month or year picked
+  in Years or Months, Show in All Photos, and the photo the viewer closed on.
+- **Newest at the Bottom or at the Top:** one setting of the device's own, in every timeline's View Options: Newest at
+  the Bottom, as Photos, by default, or Newest at the Top. Every grid that opens at its newest photos follows it (the
+  Library, Favorites, Videos, the Archive, Recently Deleted, a person's photos): where it opens and lands, which way
+  scrolling shrinks the tab bar (away from the newest end), when Years / Months / All shows, the count under the title,
+  the date scroller, the viewer's order, and Years and Months. An album keeps its own sort and order, as on the Mac.
+  Changing it lands the grid at its newest end. It is asked once on a device, a new one or one updated from before
+  the question, by a card above the tab bar where the Library opens, before backing up's: At the Bottom, as in Apple
+  Photos, or At the Top, as in Immich, each with a little grid whose newest row is in the accent colour, and a line
+  saying View Options changes it later (`NewestEndCard`). A choice made there or in View Options is kept, and the card
+  does not come back.
+- **The card pages** (Albums, People, Memories, Places and a country's places, Shared Links) share the Mac's five card
+  sizes (`cards.size`), through a pinch or View Options' Zoom Out and Zoom In: Albums shows the Mac's cards (the cover
+  beside two more of its photos, on a fade at its foot the name, the count and the years, and whom it is shared with;
+  its reach in the corner); people are their faces with their names on them; a shared link is the Mac's card (what it
+  shares, on a fade its name, what it is and who may see it, in its corners until when it works and what visitors may
+  do), two to a row on an iPhone at the smallest, with Share in the fade's corner at a finger's size and Copy Link,
+  Share Link, Edit and Delete in its long press, as the Mac's row of small buttons under a card suits a pointer. Their
+  titles stay large in the bar's row. Albums is in sections by year, newest first, by default; its search and All /
+  Mine / Shared with Me wait above the page and come with a pull down, as Mail's search. A pinch zooms the cards as one
+  grid about the card under the fingers, each card fading to its look at the next size, as the photo grid's pinch
+  does, and Zoom Out and Zoom In make the same motion about the middle of the view (ARCHITECTURE.md, "Pinching between
+  sizes").
+- **An album's page:** its name is the bar's title; above the photos the count and the days, the description written
+  in place, and the header's statuses as on the Mac (its reach with the faces it is shared with, comments and likes
+  in a sheet, Add Photos); its menu has Sort, Newest First or Oldest First, for anyone (ARCHITECTURE.md, "An album's
+  order is its own"), with the page opening at the first photo of its order, then Rename, Choose Cover, Comments and
+  Likes, and Delete or Leave. A person's page likewise: the face, the count and the birthday; Favorite, Shown, Merge
+  and Rename.
+- **iPad:** the iPhone's tabs in iPadOS's floating bar at the top (`.tabViewStyle(.tabBarOnly)`), never a sidebar,
+  which made the iPad look like another app (the maintainer's choice), with room for one more chosen page (Albums and
+  People by default) and Search apart at the bar's end. The iPad is the iPhone app, with no interface of its own to
+  keep (the maintainer: as little to maintain twice as possible), its views laid out by the size class where Photos on
+  the iPad lays its own out otherwise: five photos a row in portrait, Years, Months and All always at the foot, the
+  viewer's buttons in its top bar and its details in a panel; with the Mac's keys in the menu bar, the pointer's
+  effects, drag and drop between apps, and several windows ("Verso on the iPad"; SPEC, "On the iPad").
+- **Motion:** the maintainer's rule holds (motion only for what the person does; nothing animates in as it loads).
+  iOS's push and zoom transitions are the platform's answer to a tap, and platform conventions win (PRINCIPLES).
+
+**What makes it fresh, with Liquid Glass:**
+1. **The date scroller** as a glass pill on the trailing edge that names the month it points at, and, held, shows the
+   years down the edge on a glass strip, scrubbing finer as the finger moves left.
+2. **An import goes on in the background** (`BGContinuedProcessingTask`) with the system's own progress, and ends in
+   the account's notifications, as on the Mac and Linux.
+3. **Selecting morphs:** the Select button becomes the selection toolbar, with the count, and Share, then Add To,
+   Favorite and "..." (the menu of photo actions) together, then Delete along the bottom; a sideways drag across the
+   tiles selects them.
+   - **One menu of photo actions** wherever a photo is acted on: a long press on a tile, the selection bar's "...",
+     and the viewer's "..." (`ios/Verso/Grid/PhotoActionsMenu.swift`), from Photos' long-press menu on iOS 26 and in
+     its order: Copy, Save to Photos and Hide in a row along the top; Share and Favorite; Add To (Album…, Shared
+     Album…, New Album…, New Shared Album…, Tag…), Move To and Adjust Info (Adjust Date & Time, Adjust Location,
+     Adjust Description, Rating), opening in place; what only the page offers (Show in All Photos or Show in Archive,
+     Use as Album Cover, Stack, Remove from Album in red; in the viewer, Start Slideshow); Delete alone in red at the
+     foot. What does not apply is left out, never dimmed, and what a bar beside it holds is left to the bar.
+   - **Decided by the photo, not the page:** an archived photo shows in albums, Favorites, people, places and
+     searches too, so wherever it shows it has Show in Archive (Verso's counterpart of Show in All Photos, as Photos
+     has no archive: the Archive opened at the photo, on its tab or as Collections' page) and Move To the Library;
+     the others Show in All Photos and Move To the Archive, as Photos' Move To offers the other library. A selection
+     of both is offered both, each photo moving only where it is not already; out of the Locked Folder, both. The
+     Mac's viewer follows the same rule for Show in All Photos; the Mac has no reveal in the Archive.
+   - **Share is Photos'** (SPEC.md, "Sharing from the iPhone"): the system's share sheet opens at once, each original
+     downloaded only when the chosen app asks, under its own name, and beside the apps Create Link… and Add to Link…,
+     which download nothing.
+   - **Hide** is Photos' word for Immich's Locked Folder, which opens with the PIN or Face ID; once the photos are
+     there, the grid says so ("Hidden in the Locked Folder"), naming the place as Collections does.
+   - **Save to Photos** puts the originals into the phone's library with add-only access, a Live Photo as both its
+     parts, dated and placed as Immich has them; a photo backing up knows is on the phone already is not saved again.
+4. **The viewer, as Photos':** it opens out of its tile with UIKit's zoom transition, presented over the grid, the
+   shown photo its alignment rect, and Back or a drag down shrinks it into the tile of the photo shown last, which the
+   grid keeps in view as the viewer pages ("The viewer on the iPhone"). The photo travels alone: the
+   controls come once it has landed, fade before Back's zoom and as a drag begins, and come back if the drag is let
+   go, and the system's dimming, in the viewer's background colour, is the only background meanwhile. A drag closes it
+   only with the photo fitted and its details down, never sideways; a playing video shows its poster as it closes. A
+   tap hides its controls, leaving the photo on black; a capsule with the place and the date at the top, "..." beside
+   it, a filmstrip of the neighbouring photos above a bottom bar of Share, Favorite and Info, and Delete. A swipe up
+   slides the photo up and scrolls its details beneath it, as cards: the caption, the rating's stars where the account
+   has ratings on, the date, the camera, the exposure, the map, then the people, albums and tags. Edit (the sliders,
+   beside Favorite and Info) crops and turns the photo through Immich's edit list, changed as Linux changes it; a
+   stack's badge under "..." opens its photos (Set as Cover, Remove from Stack, Unstack). Places are named from
+   Immich; Apple's names for landmarks and parks only with Look Up Place Names with Apple Maps, a setting of the
+   device's own ("Security and privacy").
+5. **Memories full screen,** as stories: progress along the top, glass controls, the next with a tap.
+6. **Search's suggestions as glass chips:** people with their faces, places, recent searches; the filters in a sheet.
+7. **The Locked Folder behind Face ID:** Immich's PIN typed once, then kept in the Keychain behind Face ID
+   ("Kept on the device"), as the Mac keeps it for Touch ID.
+8. **The app icon is the Mac's Icon Composer document** (`AppIcon.icon`), which has the clear and tinted looks iOS
+   asks for, and Mist's Night look as its dark appearance; the picture's other designs and the graphite lens are
+   alternate icons, chosen in App Icon in the account's sheet ("The app icon's designs on the Mac, the iPhone and the
+   iPad").
+9. **Places by name lead to photos:** Map | Places, the countries, a country's cities, a city's photos; a cluster on the
+   map opens that area's photos. A pinch or a pan that starts on a pin moves the map, and a tap on one opens that area's
+   photos.
+
+**How every feature maps:**
+
+| Verso on the Mac and Linux | Verso on iOS |
+|---|---|
+| The sidebar: Library, Albums, People, Places, Map, Memories, Favorites, Shared Links, Archive, Trash, Locked Folder, Duplicates, Similar Photos, Explore | Library tab; the rest in Collections, ordered as Edit Sidebar keeps them (the setting both share); on iPad, too, the tab bar, not a sidebar |
+| Search, its filters, order and history | The Search tab: suggestions as chips, filters in a sheet |
+| The grid: zoom levels, selection, drag | Pinch through the zoom levels; Select and swipe to select; a long press for the menu of photo actions with a preview; drag on iPad |
+| The viewer: details, date, place, description, rating, favorite, stacks, Live Photos, video, crop and turn | Shown in place, as on the Mac, the photo flying out of its tile and back ("The viewer on the iPhone"); details pulled up beneath the photo; a Live Photo moving briefly as it is swiped to and played whole while held, its LIVE badge one switch for all of them ("Live Photos"); a video zooming and pinched closed as a photo, with the viewer's own video bar; crop and turn through Immich's edit list, as on Linux; a stack's photos in a sheet |
+| Albums as cards, sharing with people and links, Add Photos | The Mac's five card sizes, by pinch; the Mac's cards; an album page with its header's statuses; sharing in a sheet |
+| Import by drop and Import… | The photo picker (the camera roll), the Files importer, drops on iPad; progress in the line under the Library's title; a share extension is not built (ROADMAP.md, M10) |
+| The bell: Verso's notifications and Immich's | The account's sheet in Collections, its first section, each with × and a section of several with Clear All, with a ring round the account's picture while any is kept and the unread count on it and the Collections tab; an import's end as a local notification while in the background |
+| Verso Drive (FUSE on Linux, a File Provider on the Mac) | Verso Drive in the Files app: the Mac's File Provider extension and the same bridge, off until switched on |
+| Immich Crosslink | None for now: Open in Immich and Copy Link, web addresses (Crosslink, "Not on the iPhone and the iPad") |
+| Widgets (the Mac's eight) and Shortcuts (Search, Open Album, Next Photo) | Backing up's Live Activity alone; widgets, Shortcuts, Spotlight and Control Center are not built (ROADMAP.md, M10, "Verso in the system's places") |
+| The menu bar item, the tray | None: iOS has neither |
+| Preferences | The account's sheet: the account, its Immich features, Verso Drive, Administration for admins |
+| Administration | In the account's sheet, for admins: the server's statistics, jobs and users |
+| Sign-in in the browser, with a password, with an API key | A welcome and the server's address, then its ways in: single sign-on through `ASWebAuthenticationSession` (passkeys and password managers work there), a password, an API key; the Keychain group shared with the extensions |
+| The slideshow | The memories player for any album or selection; AirPlay |
+| Taking Immich Mount's account over | Not on iOS |
+
+**Not on iOS:** several accounts (Verso signs in to one account on every platform), and Show in other apps.
+
+**How it is built:**
+- **The bridge for iOS:** `VersoBridge.xcframework` has the iOS slices beside the Mac's (`aarch64-apple-ios`,
+  `aarch64-apple-ios-sim`; `mac/build-rust.sh --ios`), one framework for every Apple target.
+- **The Mac's Swift, compiled where it is:** iOS's project (`ios/project.yml`) compiles what the Mac's app has that is
+  not AppKit from `mac/`: the API layer (`API/`), the core's wrapper (`VersoCore/`, `Core/`), the drive's account
+  (`mac/Shared/`) and the models in `App/` that import Foundation alone. Shared sources, not a Swift package, which
+  would need every type the apps use made public; the few AppKit lines in the shared models stay behind
+  `#if os(macOS)`. Whether they move to a folder of their own is open (ROADMAP.md, M10, "VersoKit").
+- **`ios/`,** an XcodeGen project as the Mac's: the app, Verso Drive's File Provider extension (the Mac's code, on the
+  replicated File Provider API iOS has too), the Messages app and the widget extension, which holds backing up's Live
+  Activity, with Verso Dev beside the release, as on the Mac; the Apple TV's targets beside them ("Verso on the Apple
+  TV"). iOS's own views (tabs, sheets, the viewer) take the shared pieces where they fit: the thumbnail loading, the
+  tile, the cards' layout.
+- **Checks:** `ios/VersoTests` and the UI tests in `ios/VersoUITests`, which walk the app in the Simulator against
+  Immich's demo or the lab's servers and keep a screenshot of each place; on a phone by the maintainer, through Verso
+  Dev and TestFlight.
+- **Release:** TestFlight, then the App Store, on the one version line (`ios/release.sh`, `ios/appstore.py`; AGENTS.md,
+  "Versioning"), in the App Store Connect record "Verso for Immich" with the non-affiliation notice in its
+  description, the privacy manifests ("Privacy manifests"), and Immich's demo for App Review.
+- **Flatpak impact:** none; this is the iPhone's and the iPad's.
+
 ### The photo grid on the iPhone
 
 The photo grid is UIKit's collection view, as Photos' grid is (`ios/Verso/Grid/TimelineCollection.swift`), with a
@@ -3205,7 +3399,7 @@ legal notice clear of them.
 ### The viewer on the iPhone
 
 A photo opens as Photos opens one: the photo alone grows out of its tile while the grid darkens behind it and the
-controls fade in where they stand, and it shrinks back into the tile of the photo shown last (ROADMAP.md, M10, item 4).
+controls fade in where they stand, and it shrinks back into the tile of the photo shown last ("Verso on the iPhone").
 - **Shown in place, as on the Mac** (`ios/Verso/Viewer/ViewerHost.swift`; the Mac's `AssetGridView`): the viewer is
   drawn over the tabs, not presented, so opening and closing are at once. A picture of the photo flies between its tile
   and its place (`ViewerFlight`, the tile found through its UIKit anchor, `ViewerZoomAnchor`), the page hidden under it
@@ -3403,7 +3597,7 @@ the apps (SPEC.md, "Sharing from the iPhone"; `ios/Verso/Grid/ShareSheet.swift`,
 
 The iPad is the iPhone's app (the maintainer's choice: as little to maintain twice as possible), its views laid out by
 the size class where Photos on the iPad lays its own out otherwise, and following the Mac where the Mac solved the same
-thing (SPEC.md, "On the iPad"; ROADMAP.md, M10). A window narrower than a regular width (Split View, a small window) is
+thing (SPEC.md, "On the iPad"; "Verso on the iPhone"). A window narrower than a regular width (Split View, a small window) is
 the iPhone's layout.
 - **The tabs at the top, never a sidebar** (`.tabViewStyle(.tabBarOnly)`; the maintainer's choice, as a sidebar made
   the iPad look like another app), with room for one more page.
@@ -3663,10 +3857,11 @@ has what the person sees. Flatpak impact: none, as it is iOS's alone.
 ### Backing the iPhone up
 
 Two promises lead it: no photo is lost, and none is uploaded twice, on libraries of 100,000 photos and more. SPEC.md,
-"Backing the iPhone up", has what the person sees; ROADMAP, M10, step 8, keeps what is open. Flatpak impact: none, as
+"Backing the iPhone up", has what the person sees; ROADMAP, M10, "Backing the iPhone up, and Free Up Space", keeps
+what is open. Flatpak impact: none, as
 it is iOS's alone.
-- **Where it lives:** `ios/Verso/Backup/`, a Swift engine with no UIKit or SwiftUI, which moves to VersoKit with M10's
-  step 2. PhotoKit, background `URLSession` and BackgroundTasks are Swift's alone, so none of it is in Rust. The server
+- **Where it lives:** `ios/Verso/Backup/`, a Swift engine with no UIKit or SwiftUI, which goes with the shared Swift
+  should it get a folder of its own (ROADMAP, M10, "VersoKit"). PhotoKit, background `URLSession` and BackgroundTasks are Swift's alone, so none of it is in Rust. The server
   and the transport sit behind protocols (`BackupServer`, `BackupSending`), so the system's own upload extension can
   take over (ROADMAP, M10).
 - **The store:** SQLite (the system's, in WAL mode) in the App Group's container, `Backup/backup.sqlite`: `photo`, the

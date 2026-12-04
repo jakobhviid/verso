@@ -1,6 +1,6 @@
 //! Links to what the mount shows: each key's Immich path, the path Immich's own web app uses for the item, and from it
 //! the item's web address and its crosslink (ROADMAP.md, "Open in Immich, and links between apps"; the protocol is
-//! immich-crosslink, draft 0.1). Every platform asks here, so one item gives the same link everywhere.
+//! immich-crosslink, version 1). Every platform asks here, so one item gives the same link everywhere.
 
 use crate::tree::{NodeKey, SectionKey};
 

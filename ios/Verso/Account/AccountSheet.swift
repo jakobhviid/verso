@@ -1,12 +1,12 @@
-// The account's sheet on iOS, opened from its picture in Collections' toolbar (ROADMAP.md, M10: Preferences live
-// here): first the notifications while there are any (AccountNotifications.swift), where the Mac and Linux have the
-// bell; then the profile with its picture, name and email, the storage used and the server (with the certificate
-// trusted for it, and Forget), the account's Immich features, its password and security (with the Locked Folder's
-// Unlock with Face ID, the API keys and the devices signed in, a page of their own), Administration for an admin,
-// backing this iPhone up (BackupSettingsSection), Verso Settings (AccountVersoSettingsPage: what Verso itself does on
-// this device, as the Mac's General and Appearance), About Verso, and Sign Out. A list of iOS's own, as Settings has
-// the Apple Account; what each page does is the Mac's Settings'. The server's notifications and the account are read
-// again as it opens and on a pull.
+// The account's sheet on iOS, opened from its picture in Collections' toolbar (ARCHITECTURE.md, "Verso on the iPhone":
+// Preferences live here): first the notifications while there are any (AccountNotifications.swift), where the Mac and
+// Linux have the bell; then the profile with its picture, name and email, the storage used and the server (with the
+// certificate trusted for it, and Forget), the account's Immich features, its password and security (with the Locked
+// Folder's Unlock with Face ID, the API keys and the devices signed in, a page of their own), Administration for an
+// admin, backing this iPhone up (BackupSettingsSection), Verso Settings (AccountVersoSettingsPage: what Verso itself
+// does on this device, as the Mac's General and Appearance), About Verso, and Sign Out. A list of iOS's own, as
+// Settings has the Apple Account; what each page does is the Mac's Settings'. The server's notifications and the
+// account are read again as it opens and on a pull.
 
 import ImageIO
 import PhotosUI

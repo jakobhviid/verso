@@ -244,9 +244,10 @@ Build on Fedora 44, or in a Fedora 44 toolbox (the easy way on an immutable host
     (`-signInServer` with `-signInAPIKey`, or with `-signInEmail` and `-signInPassword`; `-signOut`), as the
     `mac-dev` skill shows.
   - The Mac's copy of it comes from Linux with `rsync`, work not yet pushed included, as the `mac-dev` skill says.
-- **Verso on iOS** (`ios/`; ROADMAP.md, M10) builds on the same Mac, from the same bridge (`mac/build-rust.sh debug
-  --ios`) and `xcodegen` in `ios/`. Its Simulator build needs no signing and runs over SSH; the UI tests in
-  `ios/VersoUITests` walk the app against Immich's demo with launch arguments and keep a screenshot of each place.
+- **Verso on iOS** (`ios/`; ARCHITECTURE.md, "Verso on the iPhone") builds on the same Mac, from the same bridge
+  (`mac/build-rust.sh debug --ios`) and `xcodegen` in `ios/`. Its Simulator build needs no signing and runs over SSH;
+  the UI tests in `ios/VersoUITests` walk the app against Immich's demo with launch arguments and keep a screenshot of
+  each place.
   - Verso Dev on a real iPhone or iPad: `ios/dev-iphone.sh` builds it signed with the developer's team, installs it
     on the first paired device and starts it. Signing needs the login keychain, so from SSH it runs in a Terminal
     window in the developer's session (`open -g -a Terminal ios/dev-iphone.command`).

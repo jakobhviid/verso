@@ -426,7 +426,7 @@ switch.
 
 ### Links from other apps (Immich Crosslink)
 
-Verso takes part in [Immich Crosslink](https://jakob.hviid.phd/immich-crosslink/), draft 0.2: other Immich apps on
+Verso takes part in [Immich Crosslink](https://jakob.hviid.phd/immich-crosslink/), version 1: other Immich apps on
 the computer can ask it to show a photo, album, person or place. On Linux it takes part twice, as two participants:
 **Verso Gallery**, which opens the item in Verso's window, and **Verso Drive**, which shows the item's file or folder
 in Files, selected.
@@ -495,11 +495,11 @@ part in Immich Crosslink, which shows it there: from Verso Drive's menu in Files
   offers, as its switches leave them): the item's crosslink goes to the one app there is, or, with several, Verso asks
   **Show in Which App?**, a button for each app by its name and icon and **Cancel**, Return for the app chosen last.
   An app removed since, or none left, is said in an alert.
-- **Which apps:** those whose desktop entry takes the scheme and announces draft 0.2 (`X-Immich-Crosslink-Version`)
-  and the item's kind (`X-Immich-Crosslink-Shows`), less the participant asking (Files' menu leaves out Verso Drive,
-  the window Verso Gallery, so each offers the other) and the ones switched off in the settings (`crosslink.hidden`).
-  A photo's kind is `asset` wherever it is listed; an album's `album`, a person's `person`, a city's or a country's
-  `place`, a section's `page`. Each is named and drawn by its desktop entry.
+- **Which apps:** those whose desktop entry takes the scheme and announces version 1 (`X-Immich-Crosslink-Version`,
+  `0.2`) and the item's kind (`X-Immich-Crosslink-Shows`), less the participant asking (Files' menu leaves out Verso
+  Drive, the window Verso Gallery, so each offers the other) and the ones switched off in the settings
+  (`crosslink.hidden`). A photo's kind is `asset` wherever it is listed; an album's `album`, a person's `person`, a
+  city's or a country's `place`, a section's `page`. Each is named and drawn by its desktop entry.
 - **Sending:** the crosslink, with the signed-in user's id when known, goes to that app alone (GIO's
   `g_app_info_launch_uris` in Files), never to the scheme's default, and byte for byte as the service wrote it.
   An app whose program is missing (its `TryExec`, where it has one, or the program of its `Exec`) is not offered.
@@ -716,7 +716,7 @@ a newer release and the app icon's two looks, and read none of them.
 | `crosslink.gallery` | bool | `true` | Take part as Verso Gallery, so other apps show items in Verso's window |
 | `crosslink.drive` | bool | `true` | Take part as Verso Drive while the drive is on, so other apps show items in Files |
 | `crosslink.hidden` | ids separated by `;` | none | The apps left out of Show in *app*, by desktop entry id (`org.example.Photos.desktop`) or bundle id; Preferences show a switch per app found instead |
-| `updates.check` | bool | `true` in the rpm and the deb, else `false` | Whether the service looks for a newer release on Verso's page and tells of it, once in a notification and on the top bar menu (ARCHITECTURE.md, "Updates on Linux"). "Check for Updates" in Preferences, General, in the rpm and the deb alone; elsewhere hidden and read as off, whatever is stored, and never under Homebrew or in a Flatpak, which update their own. Linux only |
+| `updates.check` | bool | `true` in the rpm and the deb, else `false` | Whether the service looks for a newer release on Verso's page and tells of it, once in a notification and on the top bar menu (ARCHITECTURE.md, "Updates on Linux"). "Check for Updates" in Preferences, General, in the rpm and the deb alone; elsewhere hidden and read as off, whatever is stored, and never under Homebrew, which updates its own, or in the Flatpak, a test build installed again for a newer one. Linux only |
 | `ai.mcp` | bool | `false` | Let AI Agents Use Verso (Preferences, AI): Verso's window serves AI agents ("Verso for AI agents"). Off, `verso --mcp` says how to switch it on. On the Mac an app setting of the same name |
 | `ai.pictures` | bool | `true` | Allow Pictures of Verso's Windows: while `ai.mcp` is on, an agent may take a picture of Verso's windows, the person's photos in them |
 | `ai.settings` | bool | `false` | Allow Changing Verso's Settings: while `ai.mcp` is on, an agent may change Verso's own settings, never these three |
@@ -1274,7 +1274,9 @@ app (ARCHITECTURE.md, "Verso on the Mac"). Where Finder's way differs:
 - **Uploads:** the system hands over a finished file, so there is no staging. A file Immich refuses stays in Upload
   with its reason, and one that has not reached Immich yet stays there while the system tries again; there is no
   `not-uploaded/` folder. An uploaded file leaves Upload after about 10 seconds, as on Linux. Folders copied into
-  Upload are taken as on Linux ("Folders copied into Upload").
+  Upload are followed as on Linux ("Folders copied into Upload"), `albums` and `timeline` alike, but the app does not
+  ask yet: with `ask`, the default, a copy is the timeline only once its day is up, and what came of a copy's albums is
+  not told (ROADMAP.md, M8, "Verso on the Mac").
 - **Signing out,** and **Turn Off Verso Drive**, take the location away with what was downloaded, and forget the
   drive's account and store. A file in Upload that has not reached Immich is kept: the system preserves it, and Finder
   opens the folder it is kept in. Signed out, the switch stays on, so the next sign-in brings the location back. The

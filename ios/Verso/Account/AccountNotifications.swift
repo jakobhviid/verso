@@ -1,11 +1,11 @@
-// The notifications at the top of the account's sheet on iOS (ROADMAP.md, M10), where the Mac and Linux have the bell,
-// in two sections that say where each comes from (DESIGN.md): Verso's own, kept on this device (the imports that ended,
-// read once seen, unread when one needs a look), and Immich's, from the server (album invitations, failed jobs, its
-// admin's messages). A section shows while it holds any, under Verso's lens or Immich's server and its address. A tap
-// on one marks it read and opens the files an import did not bring in; its × clears it, as a swipe does, and a swipe
-// the other way marks it read; Mark All Read heads the first section while any is unread, and Clear All each section
-// that holds more than one. The account's picture in Collections wears a ring while any is kept, and carries the
-// unread count (NotificationCount.swift).
+// The notifications at the top of the account's sheet on iOS (ARCHITECTURE.md, "Verso on the iPhone"), where the Mac
+// and Linux have the bell, in two sections that say where each comes from (DESIGN.md): Verso's own, kept on this device
+// (the imports that ended, read once seen, unread when one needs a look), and Immich's, from the server (album
+// invitations, failed jobs, its admin's messages). A section shows while it holds any, under Verso's lens or Immich's
+// server and its address. A tap on one marks it read and opens the files an import did not bring in; its × clears it,
+// as a swipe does, and a swipe the other way marks it read; Mark All Read heads the first section while any is unread,
+// and Clear All each section that holds more than one. The account's picture in Collections wears a ring while any is
+// kept, and carries the unread count (NotificationCount.swift).
 
 import SwiftUI
 import UIKit

@@ -1,6 +1,7 @@
 import Foundation
 
-/// Run with the command documented in docs/Account.md. No writes to a server or Keychain.
+/// Decodes the answers `AccountLiveCheck.py` saves from Immich's demo into `build/AccountChecks` (or the directory
+/// given) with the app's account models. No writes to a server or Keychain.
 @main
 struct AccountChecks {
     static func main() async throws {

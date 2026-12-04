@@ -1,8 +1,8 @@
-// What Collections on iOS makes of the sidebar's layout (ROADMAP.md, M10): the shared SidebarLayout, saved where the
-// Mac's Edit Sidebar saves it, gives the sections, their order, what is hidden and what is collapsed; this file gives
-// each link its title, its symbol and its page, as the Mac's sidebar names them, whether this account has it, and the
-// blocks the page shows: a block of cards for Albums, People, Places and Memories, and each section's other links as
-// rows. The Mac keeps these facts in its sidebar's views, which iOS does not compile.
+// What Collections on iOS makes of the sidebar's layout (ARCHITECTURE.md, "Verso on the iPhone"): the shared
+// SidebarLayout, saved where the Mac's Edit Sidebar saves it, gives the sections, their order, what is hidden and what
+// is collapsed; this file gives each link its title, its symbol and its page, as the Mac's sidebar names them, whether
+// this account has it, and the blocks the page shows: a block of cards for Albums, People, Places and Memories, and
+// each section's other links as rows. The Mac keeps these facts in its sidebar's views, which iOS does not compile.
 
 import SwiftUI
 

@@ -4,7 +4,7 @@
 # The same as verso-nautilus.c, for systems whose /usr is read-only (Bazzite): nautilus-python loads it from
 # ~/.local/share/nautilus-python/extensions. The daemon decides: it knows the mount point and every item's Immich page,
 # so this asks it (Links on D-Bus) and offers the items only when it gives an address. The other apps are found as
-# immich-crosslink says: registered for its scheme, announcing draft 0.2 and the item's kind.
+# immich-crosslink says: registered for its scheme, announcing version 1 (`0.2`) and the item's kind.
 
 import gettext
 import os
