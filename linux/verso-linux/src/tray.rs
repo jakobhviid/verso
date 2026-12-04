@@ -107,6 +107,8 @@ pub enum Action {
     OpenUpdate,
     Mount,
     Unmount,
+    /// Switch Verso Drive off (`mount.enabled`), and with it the service and this icon.
+    TurnOff,
     SignOut,
     Quit,
     /// Ask the server now, while it cannot be reached, rather than at the next poll.
@@ -182,7 +184,7 @@ impl View {
             lines.push(Line::Action(tr("Open in Files").to_owned(), Action::OpenDrive));
         }
         // Verso's drive from the menu, as from Preferences: Unmount while it is mounted, Mount while it is on and not,
-        // so nobody has to look for it in Preferences to have it back.
+        // so nobody has to look for it in Preferences to have it back; then its switch, as the Mac's menu has it.
         if self.product.drive {
             if !self.mount_point.is_empty() {
                 // Translators: An item in the top bar icon's menu while Verso Drive is mounted.
@@ -191,6 +193,9 @@ impl View {
                 // Translators: An item in the top bar icon's menu while Verso Drive is switched on but unmounted.
                 lines.push(Line::Action(tr("Mount Verso Drive").to_owned(), Action::Mount));
             }
+            // Translators: An item in the top bar icon's menu, and in the Mac's menu bar icon's: switches Verso Drive
+            // off, and the icon goes with it.
+            lines.push(Line::Action(tr("Turn Off Verso Drive").to_owned(), Action::TurnOff));
         }
         // Translators: A menu item that opens the Preferences window: in the top bar icon's menu, and in the main
         // window's menu.
@@ -487,6 +492,10 @@ fn run(action: Action, view: &View) {
             return;
         }
         Action::Unmount => return unmount(),
+        Action::TurnOff => {
+            tokio::spawn(turn_off());
+            return;
+        }
         Action::TryAgain => return crate::daemon::check_now(),
         Action::CheckForUpdates => return crate::updates::check_now(),
         // The command restarts the service, which mounts; launched in a scope of its own, it outlives this one.
@@ -547,6 +556,34 @@ fn launch(program: &std::path::Path, arguments: &[String]) -> std::io::Result<()
         let _ = child.wait();
     });
     Ok(())
+}
+
+/// Turn Verso Drive off from its own menu, as Preferences' switch does (`drive::switch`), but from inside the service
+/// it stops: a `systemctl stop` run from here would be stopped with it. Refused while a file is still uploading, and
+/// said in a notification; else the setting is written, the service kept from starting at login, and the daemon stops
+/// as a `systemctl stop` would have it (`leave`), unmounting and taking the drive's folder away, and exits 0, which
+/// its service does not restart.
+async fn turn_off() {
+    let refused = match crate::drive::refuse_while_uploading().await {
+        Ok(()) => crate::drive::write_switch(&crate::paths::Paths::from_environment(), false).err(),
+        Err(error) => Some(error),
+    };
+    if let Some(error) = refused {
+        log::warn!("the tray did not turn Verso Drive off: {error}");
+        let body = match error {
+            crate::drive::SwitchError::Uploading(name) => tr("{name} is still uploading. Switch Verso Drive off when it is done.").replace("{name}", &name),
+            // Translators: The body of a desktop notification when Turn Off Verso Drive in the top bar icon's menu did
+            // not switch it off. {error} is why, in English.
+            error => tr("Verso Drive was not switched off: {error}").replace("{error}", &error.to_string()),
+        };
+        crate::notify::notify(verso_core::product::current().name, &body).await;
+        return;
+    }
+    if let Some(unit) = crate::service::own_unit() {
+        let _ = tokio::task::spawn_blocking(move || std::process::Command::new("systemctl").args(["--user", "disable", &unit]).output()).await;
+    }
+    log::info!("Verso Drive was switched off from the top bar menu; stopping");
+    leave();
 }
 
 /// Unmount Verso Drive: `verso-service unmount`, as the window's Unmount and Files' eject, so the drive leaves cleanly
@@ -703,9 +740,10 @@ mod tests {
         assert_eq!(lines[4], Line::Action("Open Verso".to_owned(), Action::OpenGallery), "the app, first");
         assert_eq!(lines[5], Line::Action("Open in Files".to_owned(), Action::OpenDrive));
         assert_eq!(lines[6], Line::Action("Unmount Verso Drive".to_owned(), Action::Unmount), "the drive's opposite of how it is");
-        assert_eq!(lines[7], Line::Action("Preferences…".to_owned(), Action::OpenSettings));
-        assert_eq!(lines[8], Line::Separator);
-        assert_eq!(lines[9], Line::Action("Sign Out…".to_owned(), Action::SignOut));
+        assert_eq!(lines[7], Line::Action("Turn Off Verso Drive".to_owned(), Action::TurnOff), "its switch, as on the Mac");
+        assert_eq!(lines[8], Line::Action("Preferences…".to_owned(), Action::OpenSettings));
+        assert_eq!(lines[9], Line::Separator);
+        assert_eq!(lines[10], Line::Action("Sign Out…".to_owned(), Action::SignOut));
         assert_eq!(lines.last(), Some(&Line::Action("Quit Verso".to_owned(), Action::Quit)), "Quit at the foot");
         let offline = view(State::Offline).lines();
         assert_eq!(offline[0], Line::Text("photos.example.org is not reachable".to_owned()));
@@ -736,20 +774,18 @@ mod tests {
     }
 
     #[test]
-    fn the_window_is_offered_only_where_it_is_installed_and_the_drive_only_while_it_is_on() {
+    fn the_window_is_offered_only_where_it_is_installed_and_the_drive_as_it_is() {
         let without = View { gallery: None, ..view(State::Online) }.lines();
         assert!(!without.iter().any(|line| matches!(line, Line::Action(_, Action::OpenGallery))));
         assert_eq!(without[4], Line::Action("Open in Files".to_owned(), Action::OpenDrive));
-        let off = View { mount_point: String::new(), ..view(State::Online) }.lines();
-        assert!(!off.iter().any(|line| matches!(line, Line::Action(_, Action::OpenDrive | Action::Mount | Action::Unmount))), "no drive while it is off");
-        assert_eq!(off[5], Line::Action("Preferences…".to_owned(), Action::OpenSettings));
         let unmounted = View { mount_point: String::new(), unmounted: true, ..view(State::Online) }.lines();
         assert_eq!(unmounted[1], Line::Text("Verso Drive is unmounted".to_owned()), "what the icon's pause says");
         assert_eq!(unmounted[6], Line::Action("Mount Verso Drive".to_owned(), Action::Mount));
+        assert_eq!(unmounted[7], Line::Action("Turn Off Verso Drive".to_owned(), Action::TurnOff), "off from unmounted too");
         let signed_out = view(State::SignedOut).lines();
         assert_eq!(signed_out[signed_out.len() - 2], Line::Action("Sign In…".to_owned(), Action::OpenGallery), "back in, not out");
         let flatpak = View { product: &verso_core::product::VERSO_FLATPAK, ..view(State::Online) }.lines();
-        assert!(!flatpak.iter().any(|line| matches!(line, Line::Action(_, Action::Mount | Action::Unmount))), "a Flatpak has no drive");
+        assert!(!flatpak.iter().any(|line| matches!(line, Line::Action(_, Action::Mount | Action::Unmount | Action::TurnOff))), "a Flatpak has no drive");
     }
 
     #[test]
@@ -764,7 +800,7 @@ mod tests {
         let (root, properties, children) = layout(&view(State::Online).lines());
         assert_eq!(root, 0);
         assert!(properties.contains_key("children-display"));
-        assert_eq!(children.len(), 11, "three lines, a separator, the window, the drive, Unmount, Preferences, a separator, Sign Out… and Quit");
+        assert_eq!(children.len(), 12, "three lines, a separator, the window, the drive, Unmount, Turn Off, Preferences, a separator, Sign Out… and Quit");
         // Each child is the structure dbusmenu wants, (ia{sv}av), inside a variant.
         assert_eq!(children[0].value_signature().to_string(), "(ia{sv}av)");
     }

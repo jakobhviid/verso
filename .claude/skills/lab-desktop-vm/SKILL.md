@@ -62,10 +62,10 @@ lab/gnome-vm/run-in-session.sh -d /opt/verso/verso
   password for new keyring": answer it with `exp/input.sh type` (twice, `key Tab` between, then `key Return`), or
   first `/opt/verso/verso-service configure set credential.file ~/.config/verso/credential`, the headless path, which
   asks nothing.
-- **Verso Drive is off until switched on:** `/opt/verso/verso-service configure set mount.enabled true`, then
-  `/opt/verso/verso-service mount`, which writes the user unit (`~/.config/systemd/user/verso.service`, its
-  `ExecStart` the program that wrote it), starts it, and waits for the drive at `~/Verso`, "Verso" in Files'
-  sidebar. Preferences, Verso Drive, Status, has the same switch.
+- **Verso Drive is off until switched on:** `/opt/verso/verso-service configure set mount.enabled true` writes the
+  user unit (`~/.config/systemd/user/verso.service`, its `ExecStart` the program that wrote it), enables it and starts
+  it; `/opt/verso/verso-service mount` after it waits for the drive at `~/Verso`, "Verso" in Files' sidebar.
+  Preferences, Verso Drive, Status, has the same switch.
 - **What unpacking does not install:** the desktop entry (the launcher and the `app.immich` scheme the browser
   sign-in returns through), the theme's icons, which the top bar icon is looked up in (its `IconThemePath` is
   empty; the tarball's `hicolor/` holds them, for `~/.local/share/icons/hicolor/`), and Verso's menu in Files,

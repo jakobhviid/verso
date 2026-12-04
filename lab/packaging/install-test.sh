@@ -119,7 +119,11 @@ if [ -f /root/server.env ]; then
     fail "login: $(tail -1 /tmp/login.log)"
   mkdir -p /root/Verso
   verso-service configure set mount.path /root/Verso >/dev/null || fail "configure mount.path"
-  verso-service configure set mount.enabled true >/dev/null || fail "configure mount.enabled"
+  # The switch starts the user service as Preferences does; the container has no systemd user manager, so it saves the
+  # setting, says the service did not follow, and the daemon runs by hand below.
+  verso-service configure set mount.enabled true >/tmp/configure.log 2>&1 ||
+    grep -q "did not follow the switch" /tmp/configure.log || fail "configure mount.enabled: $(tail -1 /tmp/configure.log)"
+  [ "$(verso-service configure get mount.enabled 2>/dev/null)" = true ] || fail "mount.enabled was not saved"
   verso-service daemon >/tmp/daemon.log 2>&1 &
   daemon=$!
   for attempt in $(seq 30); do grep -q " /root/Verso fuse" /proc/mounts && break; sleep 1; done

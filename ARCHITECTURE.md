@@ -1176,8 +1176,16 @@ sees.
 - **Verso Drive is off until switched on** (`mount.enabled`, Verso's default `false`), and off, no service runs
   ("The service runs while Verso Drive is on"). Switching it on writes the setting, enables the service and starts it
   again, and the Status page reads Mounting until the drive is up; switching it off writes the setting and disables
-  and stops the service (`session::set_drive`), and `systemctl` waits for the daemon to unmount, so the folder and
-  bookmark are gone once the switch has turned. What Verso hides takes Verso's own value, whatever is stored.
+  and stops the service, and `systemctl` waits for the daemon to unmount, so the folder and bookmark are gone once the
+  switch has turned. What Verso hides takes Verso's own value, whatever is stored.
+- **One switch, wherever it is turned** (`verso_linux::drive`): Preferences and the welcome (`session::set_drive`),
+  `verso-service configure` and the top bar menu's **Turn Off Verso Drive** do the same, so the setting and what runs
+  never disagree. **Switching off is refused while a copy into Upload is still uploading** (the daemon's `Uploads`),
+  as Unmount is: stopping the service cuts the copy short, the copying program gets "Input/output error", and nothing
+  of it is kept. The top bar menu turns it off from inside the service it stops, where a `systemctl stop`
+  would be stopped with it: it writes the setting, disables its own unit, and stops as a `systemctl stop` would have
+  it, exiting 0, which `Restart=on-failure` leaves be. **Not chosen:** `configure` as a plain writer of the setting,
+  which leaves the drive and its icon running under a switch that says off until the next start.
 - **The service runs while Verso Drive is on.** The top bar icon and the Mac's menu bar item are the drive's, as every
   drive and sync app has one (Dropbox, Google Drive, OneDrive, Nextcloud): its state, whether what was copied in has
   reached the server, and the way to the drive and its switch. A gallery has none (Photos, Shotwell, digiKam), and
@@ -1499,7 +1507,8 @@ the work in the background: closing the window leaves it, the cache and the driv
   its guidelines want none, so there the window and Files' sidebar are the way in. KDE Plasma shows it in its system
   tray. Where no tray watches, the registration fails quietly, and is made again whenever a tray starts.
 - **The menu is the Mac's,** and a click shows it, as on the Mac (`ItemIsMenu`); a double click opens what
-  `tray.double_click` says. **Quit Verso** closes the window (its own `quit` action, through
+  `tray.double_click` says. Beside Unmount and Mount it has the drive's switch, **Turn Off Verso Drive**, as the
+  Mac's has, since the icon is the drive's ("One switch, wherever it is turned"). **Quit Verso** closes the window (its own `quit` action, through
   `org.freedesktop.Application`) and stops the service, which unmounts; opening the window starts it again. KDE's own
   tray items end with Quit, and so do the apps' that use GNOME's AppIndicator.
 - **What the tray opens runs on its own:** the window, the file manager or a browser, each in a scope of its own

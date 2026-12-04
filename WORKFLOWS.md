@@ -176,8 +176,7 @@ window, a key's permissions limit what you can change.
   terminal:
 
   ```sh
-  verso-service configure set mount.enabled true
-  verso-service mount
+  verso-service configure set mount.enabled true    # mounts it, and at every login
   ```
 
 - It appears at `~/Verso` and in Files' sidebar as **Verso**, with an unmount button. Preferences, Drive, has its
@@ -187,8 +186,10 @@ window, a key's permissions limit what you can change.
   `/home/you` while the folder is `/var/home/you`), Files lists no mount in the home folder by itself, ours or any
   other. The service sets GVfs up as it mounts, so it is a drive with an unmount button there too; the setting is a
   drop-in for GVfs's volume monitor (SPEC.md, "Files on disk"), and `logout` removes it.
-- While it is on, it mounts at every login, with the service and its top bar icon. Switched off, the service stops
-  and the icon goes with the drive; nothing of Verso's runs in the background then.
+- While it is on, it mounts at every login, with the service and its top bar icon. Switch it off with the same switch,
+  **Turn Off Verso Drive** in the top bar menu, or `verso-service configure set mount.enabled false`: the service stops
+  and the icon goes with the drive, and nothing of Verso's runs in the background then. While a file you copied into
+  Upload is still uploading it stays on and says so: switch it off when the upload is done.
 - **Unmount** on the Status page, **Unmount Verso Drive** in the top bar menu, Files' unmount button, or
   `verso-service unmount` takes it out until the next login, or until **Mount** on the Status page, **Mount Verso
   Drive** in the top bar menu, or `verso-service mount`. The switch stays on, and so does the top bar icon. A Files
@@ -263,10 +264,10 @@ Immich Link** on its items.
 
 **At a glance:** while Verso Drive is on, Verso's icon sits in GNOME's top bar, where the AppIndicator extension is on
 (Ubuntu and Bazzite have it). The icon changes while the server cannot be reached, while you are signed out, and while
-the drive is on but unmounted; no notification repeats it, but where there is no tray, one tells you when you are
-signed out or the server's certificate is not trusted. A click shows the menu: whether it is connected (or why not),
-to which server and as whom, **Try Again Now** while the server cannot be reached, then **Open Verso**,
-**Open in Files** and **Unmount Verso Drive** (or **Mount Verso Drive**), **Preferences…**, then **Sign Out…** and
+the drive is on but unmounted; no notification repeats it, but where there is no tray, one tells you when you are signed
+out or the server's certificate is not trusted. A click shows the menu: whether it is connected (or why not), to which
+server and as whom, **Try Again Now** while the server cannot be reached, then **Open Verso**, **Open in Files** and
+**Unmount Verso Drive** (or **Mount Verso Drive**), **Turn Off Verso Drive**, **Preferences…**, then **Sign Out…** and
 **Quit Verso**, which closes Verso and stops its service until the next login or until you open Verso. A double click
 opens Verso, or what Preferences, Appearance, **Double-Click Opens** chooses. On the Mac the menu bar item, there too
 only while the drive is on, has its own menu. Without a tray, Preferences, Verso Drive, Status says the same.

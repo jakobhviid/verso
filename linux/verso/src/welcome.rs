@@ -590,7 +590,7 @@ fn drive_page(window: &Window, textures: &Rc<Textures>, fills: &Rc<RefCell<Vec<F
         button.set_sensitive(false);
         let (weak_window, weak_button, show) = (weak_window.clone(), button.downgrade(), show.clone());
         // As Preferences' switch: `mount.enabled`, and the service restarted, which mounts it.
-        crate::tasks::run(async { verso_desktop::session::set_drive(true) }, move |outcome| {
+        crate::tasks::run(async { verso_desktop::session::set_drive(true).await }, move |outcome| {
             if let Some(button) = weak_button.upgrade() {
                 button.set_sensitive(true);
             }

@@ -665,7 +665,7 @@ fn drive_page(window: &Window) -> adw::PreferencesPage {
         }
         let (refresh, weak_window, weak_group, weak_switch, reverting) = (refresh.clone(), weak_window.clone(), weak_group.clone(), switch.downgrade(), reverting.clone());
         let (weak_state, weak_mount) = (weak_state.clone(), weak_mount.clone());
-        crate::tasks::run(async move { session::set_drive(on) }, move |outcome| {
+        crate::tasks::run(async move { session::set_drive(on).await }, move |outcome| {
             let Some(switch) = weak_switch.upgrade() else { return };
             switch.set_sensitive(true);
             let now = match outcome {

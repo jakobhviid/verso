@@ -61,15 +61,18 @@ Use these words in code, docs and issues.
 ### Switching it on
 
 - **Off until switched on** (`mount.enabled`): on Linux with the Verso Drive switch in Preferences, Verso Drive,
-  Status; on the Mac in Settings, Verso Drive; in the welcome on both; or by taking Immich Mount's account over
-  ("Signing in and credentials"). On Linux switching it on writes the setting, enables the service and starts it
-  again; switching it off writes the setting, then stops the service and keeps it from starting at login.
+  Status, or `verso-service configure set mount.enabled true`; on the Mac in Settings, Verso Drive; in the welcome on
+  both; or by taking Immich Mount's account over ("Signing in and credentials"). Off again the same ways, and with
+  **Turn Off Verso Drive** in the top bar menu and the menu bar item. On Linux the switch turns the same way wherever
+  it is turned: on, it writes the setting, enables the service and starts it again; off, it writes the setting, then
+  stops the service and keeps it from starting at login. Switching off there is refused while a file copied into Upload is
+  still uploading, which stopping would cut short: "*file* is still uploading. Switch Verso Drive off when it is
+  done.", in Preferences, in a notification from the top bar menu, and as `configure`'s error.
 - **Off,** nothing runs in the background: no service, no top bar icon or menu bar item, no D-Bus interface. The
   drive's folder and the bookmark it made go with the mount, and Verso Drive is not announced to other apps (Links
   from other apps). The window looks for a newer release itself where the service would (`updates.check`), and
   keeps Verso's Crosslink entries as the settings say. A service started all the same (`systemctl --user start
-  verso`, or at the next login after `verso-service configure set mount.enabled false`) takes away what the drive
-  left and leaves.
+  verso`, or the setting changed in `config.toml` by hand) takes away what the drive left and leaves.
 - **On,** the service mounts the drive as it starts, and so at every login, and shows the top bar icon.
 - **Unmounting only unmounts.** Files' unmount button, Unmount on the Status page, Unmount Verso Drive in the top bar
   menu and `verso-service unmount` leave the switch on, and the service goes on without the drive. **Mount** (on the
@@ -749,7 +752,7 @@ One program: Verso's service and its command line. The window is `verso`, instal
 | `verso-service mount` / `unmount` | Mounts: refused while the drive is off; else starts the user service (writing it first where no install brought one, and enabling it), or restarts it where it runs without the drive, and waits up to 15 s for the mount. Unmounts: the service goes on without the drive until Mount or the next login. When something keeps the mount busy, such as a file manager window showing it, `unmount` detaches it lazily (`fusermount3 -uz`), unless a copy into Upload is in flight: then it refuses, naming the file ("… is still uploading") |
 | `verso-service status` | Connection state, server and its version, account, credential, mount point, cache usage |
 | `verso-service doctor` | A read-only health check (see WORKFLOWS) |
-| `verso-service configure list \| keys \| get \| set \| unset` | Reads and writes settings |
+| `verso-service configure list \| keys \| get \| set \| unset` | Reads and writes settings. `mount.enabled` turns the drive's switch as Preferences does: the service started (and the drive mounted) or stopped, and switching off refused while a file is uploading |
 | `verso-service show <link>` | Shows in Files, selected, the item an `immich-crosslink:` link or an address of Immich's web app on the signed-in server names (Links to Immich), and prints its path. With `--json` it prints `{"link": …, "result": …, "path": …, "message": …}` and selects nothing. A link it cannot show exits non-zero with the reason. With `crosslink.enabled` off it shows nothing, web addresses included (`off`) |
 | `verso-service web [--copy] <path>` | Opens the item at `path` in Immich's web app, in the default browser (`xdg-open`), or with `--copy` puts its web address on the clipboard (Links to Immich). With `--json` it prints `{"path": …, "url": …}` and opens nothing. A path outside the mount, an item Immich has no page for, and a mount that is not running each exit non-zero, saying which. `--copy` hands the address to `wl-copy` on Wayland, or `xclip` or `xsel` on X11, which keep it after the command ends. With `web.links` off it says so and exits non-zero |
 | `verso-service completions <shell>` | Shell completions |
@@ -819,6 +822,7 @@ first, then the server out of reach, then the drive on and unmounted (`dev.hviid
 | "Open in Files" | while the drive is mounted: the mount point, in the file manager (`xdg-open`) |
 | "Unmount Verso Drive" | while the drive is mounted: `verso-service unmount`; refused while a file is uploading, with a notification saying which |
 | "Mount Verso Drive" | while the drive is on and unmounted: `verso-service mount` |
+| "Turn Off Verso Drive" | switches the drive off, as Preferences' switch: refused while a file is uploading, with a notification saying which; else the setting is written, the service kept from starting at login, and the service stops, which unmounts, and the icon goes |
 | "Preferences…" | the window on Preferences (`verso verso:settings`) |
 | "Check for Updates" | where the install looks for releases (the rpm and the deb, `updates.check`) and none newer is known: looks now, and says so in a notification when Verso is up to date |
 | "Get Verso *version*…" | after a separator, once a newer release is known: its page |

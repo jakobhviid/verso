@@ -491,38 +491,30 @@ pub fn drive_enabled() -> bool {
     config_text(&paths).ok().and_then(|text| Config::from_toml(&text).ok()).is_some_and(|config| config.mount_enabled)
 }
 
-/// Switch the drive on or off (`mount.enabled`): on, the service is enabled and started again, and mounts it; off, it
-/// is stopped and kept from starting at login, and takes the drive with it, its folder and bookmark too, before this
-/// returns. The tray comes and goes with it.
-pub fn set_drive(enabled: bool) -> Result<(), String> {
-    if !verso_core::product::current().drive {
+/// Switch the drive on or off (`mount.enabled`), as everywhere else (`verso_linux::drive`): on, the service is enabled
+/// and started again, and mounts; off, refused while a file is still uploading, else the service is stopped and kept
+/// from starting at login, and takes the drive with it, its folder and bookmark too, before this returns. The tray
+/// comes and goes with it.
+pub async fn set_drive(enabled: bool) -> Result<(), String> {
+    use verso_linux::drive::SwitchError;
+    verso_linux::drive::switch(&Paths::from_environment(), enabled).await.map_err(|error| match error {
         // Translators: A message when Verso Drive is switched on in a version of Verso that has no drive (the Flatpak
         // and the AppImage).
-        return Err(tr("Verso Drive is not part of this version of Verso.").to_owned());
-    }
-    let paths = Paths::from_environment();
-    let text = settings::set_value(&config_text(&paths)?, "mount.enabled", if enabled { "true" } else { "false" }).map_err(|error| errors::setting(&error))?;
-    write_config(&paths, &text)?;
-    if !enabled {
-        return stop_service();
-    }
-    let unit = verso_linux::service::ensure_user_service(&paths).map_err(|error| tr("The background service did not restart: {error}").replace("{error}", &error.to_string()))?;
-    // Translators: A message after Verso Drive was switched on or off in Preferences, when Verso's background service
-    // did not start again. {error} is the system's reason, in English.
-    restart(&unit, tr("The background service did not restart: {error}"))
-}
-
-/// Stop Verso's user service and keep it from starting at login: `systemctl` waits for the daemon to unmount and
-/// leave. One that was never installed has nothing to stop.
-fn stop_service() -> Result<(), String> {
-    let Some(unit) = verso_linux::service::installed_user_service() else { return Ok(()) };
-    let outcome = Command::new("systemctl").args(["--user", "disable", "--now", &unit]).output().map_err(|error| format!("systemctl: {error}"))?;
-    if !outcome.status.success() {
+        SwitchError::NoDrive => tr("Verso Drive is not part of this version of Verso.").to_owned(),
+        // Translators: A message when Verso Drive was to be switched off while a file copied into its Upload folder is
+        // still uploading, which switching off would cut short: in Preferences, and in a notification from the top
+        // bar icon's menu. {name} is the file's name, as IMG_1234.jpg.
+        SwitchError::Uploading(name) => tr("{name} is still uploading. Switch Verso Drive off when it is done.").replace("{name}", &name),
+        // Translators: A message when a change to Verso's settings could not be saved. {error} is the system's own
+        // explanation, in English, as "No space left on device (os error 28)".
+        SwitchError::Setting(reason) => tr("Verso's settings could not be saved: {error}").replace("{error}", &reason),
+        // Translators: A message after Verso Drive was switched on in Preferences, when Verso's background service did
+        // not start again. {error} is the system's reason, in English.
+        SwitchError::Service(reason) if enabled => tr("The background service did not restart: {error}").replace("{error}", &reason),
         // Translators: A message after Verso Drive was switched off in Preferences, when Verso's background service did
         // not stop. {error} is the system's reason, in English.
-        return Err(tr("The background service did not stop: {error}").replace("{error}", String::from_utf8_lossy(&outcome.stderr).trim()));
-    }
-    Ok(())
+        SwitchError::Service(reason) => tr("The background service did not stop: {error}").replace("{error}", &reason),
+    })
 }
 
 /// Immich Mount's account on this computer, which Verso offers to take over: its server, when it has a sign-in.

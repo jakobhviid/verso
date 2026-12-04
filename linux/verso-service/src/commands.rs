@@ -72,10 +72,21 @@ pub fn configure_set(paths: &Paths, key: &str, value: &str) -> Result<SettingRow
         anyhow::bail!("credential.file must name a file, and {value} is a folder");
     }
     let updated = settings::set_value(&config_text(paths)?, key, value)?;
-    write_config(paths, &updated)?;
+    save(paths, key, &updated)?;
     mount_at_login(paths, key, value);
     app_icon(paths, key);
     configure_get(paths, key)
+}
+
+/// Write the settings file's new `text` for a change of `key`. Verso Drive's switch turns as everywhere else
+/// (`verso_linux::drive`): the service started or stopped with it, and refused while a file is still uploading.
+fn save(paths: &Paths, key: &str, text: &str) -> Result<()> {
+    if key != "mount.enabled" {
+        return write_config(paths, text);
+    }
+    let on = Config::from_toml(text)?.mount_enabled;
+    let runtime = tokio::runtime::Builder::new_current_thread().enable_all().build().context("starting the async runtime")?;
+    runtime.block_on(verso_linux::drive::apply(paths, text, on)).map_err(anyhow::Error::msg)
 }
 
 /// The app icon's look for the desktop's style now is named in the launcher's entry at once, as Preferences names it.
@@ -100,7 +111,7 @@ fn mount_at_login(paths: &Paths, key: &str, value: &str) {
 /// Remove one setting, so its default applies again.
 pub fn configure_unset(paths: &Paths, key: &str) -> Result<SettingRow> {
     let updated = settings::unset_value(&config_text(paths)?, key)?;
-    write_config(paths, &updated)?;
+    save(paths, key, &updated)?;
     mount_at_login(paths, key, "true");
     app_icon(paths, key);
     configure_get(paths, key)

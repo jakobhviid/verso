@@ -5355,7 +5355,7 @@ msgstr "Sessão"
 
 #. Open in Files: a button on the drive's Status page in Preferences, and an item of Verso's top bar menu, that open the drive in Files, GNOME's file manager.
 #: linux/verso/src/preferences.rs:569
-#: linux/verso-linux/src/tray.rs:182
+#: linux/verso-linux/src/tray.rs:184
 msgid "Open in Files"
 msgstr "Abrir em Arquivos"
 
@@ -5421,7 +5421,7 @@ msgstr "Finalizar a sessão também tira o Verso Drive de Arquivos."
 #. A menu item on a device on the Devices page that signs it out of the account, after asking.
 #: linux/verso/src/preferences.rs:771
 #: linux/verso/src/window.rs:1464
-#: linux/verso-linux/src/tray.rs:215
+#: linux/verso-linux/src/tray.rs:220
 #: mac/Verso/Verso/App/VersoApp.swift:309
 #: mac/Verso/Verso/Views/Account/AccountSidebarFooter.swift:45
 #: ios/Verso/Account/AccountSecurityPage.swift:218
@@ -7506,7 +7506,7 @@ msgstr "Ajustes da Conta…"
 
 #. A menu item that opens the Preferences window: in the top bar icon's menu, and in the main window's menu.
 #: linux/verso/src/window.rs:1456
-#: linux/verso-linux/src/tray.rs:197
+#: linux/verso-linux/src/tray.rs:202
 msgid "Preferences…"
 msgstr "Preferências…"
 
@@ -8167,6 +8167,7 @@ msgstr "Não foi possível ler os ajustes do Verso: {error}"
 
 #. A message when a change to Verso's settings could not be saved. {error} is the system's own explanation, in English, as "No space left on device (os error 28)".
 #: linux/verso-desktop/src/errors.rs:263
+#: linux/verso-desktop/src/session.rs:510
 msgid "Verso's settings could not be saved: {error}"
 msgstr "Não foi possível salvar os ajustes do Verso: {error}"
 
@@ -8534,14 +8535,14 @@ msgstr "Confiar Neste Certificado"
 #. Where the sign-in is kept on this computer, shown as the subtitle of the Sign-In row on the Verso Drive page of Preferences. {file} is a file's path, as /home/ana/.config/verso/credential.
 #: linux/verso-desktop/src/session.rs:346
 #: linux/verso-desktop/src/session.rs:358
-#: linux/verso-desktop/src/session.rs:748
-#: linux/verso-desktop/src/session.rs:751
+#: linux/verso-desktop/src/session.rs:740
+#: linux/verso-desktop/src/session.rs:743
 msgid "Kept in {file}"
 msgstr "Guardada em {file}"
 
 #. Where the sign-in is kept on this computer, shown as the subtitle of the Sign-In row on the Verso Drive page of Preferences: the desktop's keyring (its store of passwords).
 #: linux/verso-desktop/src/session.rs:353
-#: linux/verso-desktop/src/session.rs:753
+#: linux/verso-desktop/src/session.rs:745
 msgid "Kept in the keyring"
 msgstr "Guardada no chaveiro"
 
@@ -8561,38 +8562,43 @@ msgid "Signed in, but the background service did not start: {error}"
 msgstr "Sessão iniciada, mas o serviço em segundo plano não foi iniciado: {error}"
 
 #. A message when Verso Drive is switched on in a version of Verso that has no drive (the Flatpak and the AppImage).
-#: linux/verso-desktop/src/session.rs:501
+#: linux/verso-desktop/src/session.rs:503
 msgid "Verso Drive is not part of this version of Verso."
 msgstr "O Verso Drive não faz parte desta versão do Verso."
 
-#. A message after Verso Drive was switched on or off in Preferences, when Verso's background service did not start again. {error} is the system's reason, in English.
-#: linux/verso-desktop/src/session.rs:509
-#: linux/verso-desktop/src/session.rs:512
+#. A message when Verso Drive was to be switched off while a file copied into its Upload folder is still uploading, which switching off would cut short: in Preferences, and in a notification from the top bar icon's menu. {name} is the file's name, as IMG_1234.jpg.
+#: linux/verso-desktop/src/session.rs:507
+#: linux/verso-linux/src/tray.rs:574
+msgid "{name} is still uploading. Switch Verso Drive off when it is done."
+msgstr "{name} ainda está sendo enviado. Desative o Verso Drive quando terminar."
+
+#. A message after Verso Drive was switched on in Preferences, when Verso's background service did not start again. {error} is the system's reason, in English.
+#: linux/verso-desktop/src/session.rs:513
 msgid "The background service did not restart: {error}"
 msgstr "O serviço em segundo plano não foi reiniciado: {error}"
 
 #. A message after Verso Drive was switched off in Preferences, when Verso's background service did not stop. {error} is the system's reason, in English.
-#: linux/verso-desktop/src/session.rs:523
+#: linux/verso-desktop/src/session.rs:516
 msgid "The background service did not stop: {error}"
 msgstr "O serviço em segundo plano não foi parado: {error}"
 
 #. A message on the sign-in page when taking over Immich Mount's account (an older app of the same maker) and it is no longer signed in. "Immich Mount" is a name and stays as it is.
-#: linux/verso-desktop/src/session.rs:568
+#: linux/verso-desktop/src/session.rs:560
 msgid "Immich Mount is no longer signed in."
 msgstr "O Immich Mount não está mais com a sessão iniciada."
 
 #. A message on the sign-in page when taking over Immich Mount's account (an older app of the same maker) and Immich refuses its sign-in. "Immich Mount" is a name and stays as it is.
-#: linux/verso-desktop/src/session.rs:576
+#: linux/verso-desktop/src/session.rs:568
 msgid "Immich no longer accepts Immich Mount's sign-in; sign in instead."
 msgstr "O Immich não aceita mais a sessão do Immich Mount; inicie uma sessão própria."
 
 #. A message after signing in when Verso Drive's service could not be set up to start. {error} is the system's reason, in English.
-#: linux/verso-desktop/src/session.rs:627
+#: linux/verso-desktop/src/session.rs:619
 msgid "Signed in, but the mount cannot start: {error}."
 msgstr "Sessão iniciada, mas a montagem não pode começar: {error}."
 
 #. A message after signing in when Verso Drive's service did not start. {error} is the system's reason, in English.
-#: linux/verso-desktop/src/session.rs:633
+#: linux/verso-desktop/src/session.rs:625
 msgid "Signed in, but the mount did not start: {error}"
 msgstr "Sessão iniciada, mas a montagem não começou: {error}"
 
@@ -8846,13 +8852,13 @@ msgstr "Ative o Immich Crosslink nos ajustes do Verso para mostrar aquilo para q
 
 #. The heading of a desktop notification when a link from another app asks to show something on Verso Drive while the drive is switched off or its service is not running.
 #: linux/verso-linux/src/daemon.rs:529
-#: linux/verso-service/src/commands.rs:507
+#: linux/verso-service/src/commands.rs:518
 msgid "Verso Drive is not mounted"
 msgstr "O Verso Drive não está montado"
 
 #. The body under "Verso Drive is not mounted": the drive is switched on in the Preferences window.
 #: linux/verso-linux/src/daemon.rs:532
-#: linux/verso-service/src/commands.rs:507
+#: linux/verso-service/src/commands.rs:518
 msgid "Switch it on in Verso's Preferences, then open the link again."
 msgstr "Ative-o nas Preferências do Verso e abra o link novamente."
 
@@ -8924,7 +8930,7 @@ msgstr "O servidor Immich apresentou um certificado em que {app} não confia, en
 
 #. The heading of a desktop notification when Immich stops accepting Verso's sign-in, and the first line of the top bar icon's menu while signed out.
 #: linux/verso-linux/src/daemon.rs:671
-#: linux/verso-linux/src/tray.rs:143
+#: linux/verso-linux/src/tray.rs:145
 msgid "Signed out of Immich"
 msgstr "Sessão do Immich finalizada"
 
@@ -9128,7 +9134,7 @@ msgstr "{drive} não consegue abrir “{name}”"
 #. The first line of the top bar icon's menu, a status line, while the Immich server answers. {server} is its address, as photos.example.org.
 #. In Settings, Verso Drive, Status: Verso Drive reaches the server. {server} is the server's address, as photos.example.org.
 #. Beside Server on the Verso Drive page, when the drive reaches the server. {server} is the server's host name, as photos.example.org.
-#: linux/verso-linux/src/tray.rs:135
+#: linux/verso-linux/src/tray.rs:137
 #: mac/Verso/Verso/App/VersoMenuBar.swift:72
 #: mac/Verso/Verso/Views/Settings/VersoDriveSettingsView.swift:67
 #: ios/Verso/Account/AccountDrivePage.swift:109
@@ -9136,14 +9142,14 @@ msgid "Connected to {server}"
 msgstr "Conectado a {server}"
 
 #. The first line of the top bar icon's menu, a status line, while Verso sends nothing to the Immich server because its certificate is not the one trusted for it; Verso's window asks what to do. {server} is its address, as photos.example.org.
-#: linux/verso-linux/src/tray.rs:139
+#: linux/verso-linux/src/tray.rs:141
 msgid "The certificate of {server} is not trusted"
 msgstr "O certificado de {server} não é confiável"
 
 #. The first line of the top bar icon's menu, a status line, while the Immich server cannot be reached. {server} is its address, as photos.example.org.
 #. In Settings, Verso Drive, Status: Verso Drive cannot reach the server. {server} is the server's address, as photos.example.org.
 #. Beside Server on the Verso Drive page, when the drive cannot reach the server. {server} is the server's host name, as photos.example.org.
-#: linux/verso-linux/src/tray.rs:142
+#: linux/verso-linux/src/tray.rs:144
 #: mac/Verso/Verso/App/VersoMenuBar.swift:72
 #: mac/Verso/Verso/Views/Settings/VersoDriveSettingsView.swift:67
 #: ios/Verso/Account/AccountDrivePage.swift:111
@@ -9152,50 +9158,57 @@ msgstr "{server} está inacessível"
 
 #. The first line of the top bar icon's menu, a status line, while Verso is signed in and first reaches the server. {server} is its address, as photos.example.org.
 #. The first line of the menu bar icon's menu while Verso Drive is off. {server} is the server's address, as photos.example.org.
-#: linux/verso-linux/src/tray.rs:146
+#: linux/verso-linux/src/tray.rs:148
 #: mac/Verso/Verso/App/VersoMenuBar.swift:71
 msgid "Signed in to {server}"
 msgstr "Sessão iniciada em {server}"
 
 #. A status line in the top bar icon's menu while Verso Drive is switched on but unmounted.
-#: linux/verso-linux/src/tray.rs:156
+#: linux/verso-linux/src/tray.rs:158
 msgid "Verso Drive is unmounted"
 msgstr "O Verso Drive está desmontado"
 
 #. A status line in the top bar icon's menu. {version} is the Immich server's version, as 2.3.1.
-#: linux/verso-linux/src/tray.rs:161
+#: linux/verso-linux/src/tray.rs:163
 msgid "Server version: Immich {version}"
 msgstr "Versão do servidor: Immich {version}"
 
 #. A status line in the top bar icon's menu. {account} is the Immich account's name or email address, as ana@example.org.
-#: linux/verso-linux/src/tray.rs:166
+#: linux/verso-linux/src/tray.rs:168
 msgid "Signed in as: {account}"
 msgstr "Sessão iniciada como: {account}"
 
 #. An item in the top bar icon's menu while the server cannot be reached: try to reach it now rather than wait for the next try.
-#: linux/verso-linux/src/tray.rs:173
+#: linux/verso-linux/src/tray.rs:175
 msgid "Try Again Now"
 msgstr "Tentar Novamente Agora"
 
 #. An item in the top bar icon's menu that opens the app's window. {app} is the app's name, Verso.
 #. A button in Verso's Messages app that opens the app to sign in. {app} is the app's name, Verso (or Verso Dev).
-#: linux/verso-linux/src/tray.rs:179
+#: linux/verso-linux/src/tray.rs:181
 #: ios/Messages/MessagesPicker.swift:196
 msgid "Open {app}"
 msgstr "Abrir {app}"
 
 #. An item in the top bar icon's menu while Verso Drive is mounted.
-#: linux/verso-linux/src/tray.rs:189
+#: linux/verso-linux/src/tray.rs:191
 msgid "Unmount Verso Drive"
 msgstr "Desmontar o Verso Drive"
 
 #. An item in the top bar icon's menu while Verso Drive is switched on but unmounted.
-#: linux/verso-linux/src/tray.rs:192
+#: linux/verso-linux/src/tray.rs:194
 msgid "Mount Verso Drive"
 msgstr "Montar o Verso Drive"
 
+#. An item in the top bar icon's menu, and in the Mac's menu bar icon's: switches Verso Drive off, and the icon goes with it.
+#. An item of the menu bar icon's menu: switches Verso Drive off.
+#: linux/verso-linux/src/tray.rs:198
+#: mac/Verso/Verso/App/VersoMenuBar.swift:57
+msgid "Turn Off Verso Drive"
+msgstr "Desativar o Verso Drive"
+
 #. Check for Updates: a switch in Preferences, under Updates, that has the app tell when a new version is out; also the item of Verso's top bar menu that looks for one now.
-#: linux/verso-linux/src/tray.rs:200
+#: linux/verso-linux/src/tray.rs:205
 #: linux/verso-desktop/src/preferences.rs:112
 #: linux/verso-desktop/src/preferences.rs:112
 #: linux/verso-desktop/src/preferences.rs:112
@@ -9203,22 +9216,27 @@ msgid "Check for Updates"
 msgstr "Verificar Atualizações"
 
 #. An item in the top bar icon's menu when a newer version is out: opens its download page. {app} is the app's name, Verso; {version} the new version, as 0.78.0.
-#: linux/verso-linux/src/tray.rs:206
+#: linux/verso-linux/src/tray.rs:211
 msgid "Get {app} {version}…"
 msgstr "Obter {app} {version}…"
 
 #. An item in the top bar icon's menu while signed out: opens the app's window to sign in.
-#: linux/verso-linux/src/tray.rs:213
+#: linux/verso-linux/src/tray.rs:218
 msgid "Sign In…"
 msgstr "Iniciar Sessão…"
 
 #. The last item in the top bar icon's menu: quits the app and its icon. {app} is the app's name, Verso.
-#: linux/verso-linux/src/tray.rs:219
+#: linux/verso-linux/src/tray.rs:224
 msgid "Quit {app}"
 msgstr "Encerrar {app}"
 
+#. The body of a desktop notification when Turn Off Verso Drive in the top bar icon's menu did not switch it off. {error} is why, in English.
+#: linux/verso-linux/src/tray.rs:577
+msgid "Verso Drive was not switched off: {error}"
+msgstr "O Verso Drive não foi desativado: {error}"
+
 #. The body of a desktop notification when Unmount in the top bar icon's menu did not unmount Verso Drive. {error} is why, in English, as the service said it.
-#: linux/verso-linux/src/tray.rs:568
+#: linux/verso-linux/src/tray.rs:605
 msgid "Verso Drive was not unmounted: {error}"
 msgstr "O Verso Drive não foi desmontado: {error}"
 
@@ -10600,11 +10618,6 @@ msgstr "Abrir o Verso"
 #: mac/Verso/Verso/App/VersoMenuBar.swift:56
 msgid "Show Verso Drive in Finder"
 msgstr "Mostrar o Verso Drive no Finder"
-
-#. An item of the menu bar icon's menu: switches Verso Drive off.
-#: mac/Verso/Verso/App/VersoMenuBar.swift:57
-msgid "Turn Off Verso Drive"
-msgstr "Desativar o Verso Drive"
 
 #. An item of the menu bar icon's menu: opens Verso's Settings window.
 #. A command in the iPad's menu bar that opens the account's sheet, where Verso's settings are.
