@@ -3,19 +3,22 @@ import os
 import SwiftUI
 import VideoToolbox
 
-// The viewer on the TV, as the iPhone's (ios/Verso/Viewer/PhotoViewer.swift) where a remote can have it: a photo filling
-// the screen, the preview first and then the full-size image a 4K screen wants; left and right slide to the photo beside
-// it, as the iPhone's pages slide, and a click brings up what the iPhone's title capsule says, its place over its day
-// and time, and takes it away again. It opens out of its tile and closes into the tile of the photo shown last
-// (TVViewerCover). A Live Photo has the Live Photo sign small in the corner, and play/pause plays its movie over the
-// photo. A video plays at once, as in Apple's Photos, and left and right step on from it as from a photo; a click or up
-// brings tvOS's own controls over it, still playing (the timeline, scrubbed with a swipe or left and right, audio,
-// subtitles, the place and the day), as YouTube's up-into-the-controls has it, and Menu leaves them for the video playing
-// on in the viewer; play/pause pauses and plays on, with a play sign while it is paused. A video stepped to slides in as
-// its picture and starts once the slide has settled, and its player shows once it has a frame, so the video takes over
-// from its picture where it lies. On a box without HLG (TVDevice), an iPhone's HDR video plays converted to SDR; a video
-// that cannot play says why over its picture. Once a video in HDR has put the TV in HDR, it stays there until the viewer
-// closes (TVDisplayMode), rather than going back to SDR and again to HDR from photo to photo.
+// The viewer on the TV, as the iPhone's (ios/Verso/Viewer/PhotoViewer.swift) where a remote can have it: a photo
+// filling the screen as large as the screen shows it, its preview standing in until then; left and right slide to the
+// photo beside it, as the iPhone's pages slide, and a click brings up what the iPhone's title capsule says, its place
+// over its day and time, and takes it away again. Once the photo shown is in, the photos beside it are made ready, so a
+// step shows each as it stays; a better picture of a photo takes the place of the one shown without a fade, as on the
+// iPhone and the Mac, as a fade between two pictures of one photo blinks. It opens out of its tile and closes into the
+// tile of the photo shown last (TVViewerCover). A Live Photo has the Live Photo sign small in the corner, and
+// play/pause plays its movie over the photo. A video plays at once, as in Apple's Photos, and left and right step on
+// from it as from a photo; a click or up brings tvOS's own controls over it, still playing (the timeline, scrubbed with
+// a swipe or left and right, audio, subtitles, the place and the day), as YouTube's up-into-the-controls has it, and
+// Menu leaves them for the video playing on in the viewer; play/pause pauses and plays on, with a play sign while it is
+// paused. A video stepped to slides in as its picture and starts once the slide has settled, and its player shows once
+// it has a frame, so the video takes over from its picture where it lies. On a box without HLG (TVDevice), an iPhone's
+// HDR video plays converted to SDR; a video that cannot play says why over its picture. Once a video in HDR has put the
+// TV in HDR, it stays there until the viewer closes (TVDisplayMode), rather than going back to SDR and again to HDR
+// from photo to photo.
 
 private let videoLog = Logger(subsystem: "dev.hviid.Verso", category: "video")
 
@@ -35,6 +38,8 @@ struct TVViewer: View {
     @State private var pictureCame: ObjectIdentifier?
     /// A photo has been shown: the next comes by a step, sliding in.
     @State private var shownOne = false
+    /// The photo whose picture is in, as large as the screen shows it, so the photos beside it can load.
+    @State private var readyID: String?
     @State private var details: AssetResponse?
     @State private var showsInfo = false
     @State private var exhausted = false
@@ -102,6 +107,7 @@ struct TVViewer: View {
             }
             .modifier(TVPhotoMenu(item: item, changed: apply))
             .task(id: item?.id) { await show() }
+            .task(id: readyID == item?.id ? readyID : nil) { await prepareNeighbours() }
             .task(id: "\(item?.id ?? "")|\(showsInfo)") { await readDetails() }
             .onDisappear {
                 player?.pause()
@@ -128,7 +134,8 @@ struct TVViewer: View {
                 // Above the black, or the photo leaving is drawn under it and vanishes rather than sliding away.
                 TVViewerPage(item: item, player: playerItemID == item.id ? player : nil,
                              tile: expanded ? nil : frames?.frame(item.id), paused: videoPaused,
-                             failure: videoFailure, pictureCame: { pictureCame = ObjectIdentifier($0) })
+                             failure: videoFailure, pictureCame: { pictureCame = ObjectIdentifier($0) },
+                             ready: { readyID = $0 })
                     .id(item.id)
                     .zIndex(1)
                     .transition(TVDevice.simpler ? .identity : .asymmetric(
@@ -241,6 +248,19 @@ struct TVViewer: View {
         withAnimation(TVDevice.simpler ? nil : .smooth(duration: 0.35)) { index = next }
         // Near the last photo read, the page reads on.
         if by > 0, next >= items.count - 3 { Task { await readOn() } }
+    }
+
+    /// The photos beside the one shown, made ready once its own picture is in: the one the last step went toward first,
+    /// then the other; on an older box that one alone, as its picture cache is small (TVDevice). A step cancels it.
+    private func prepareNeighbours() async {
+        guard let current = item, readyID == current.id, let images = model.images else { return }
+        let pixels = TVDisplayMode.pixels
+        for at in [index + direction, index - direction].prefix(TVDevice.simpler ? 1 : 2) where items.indices.contains(at) {
+            let neighbour = items[at]
+            _ = await images.thumbnail(neighbour.id, size: .preview)
+            if !neighbour.isVideo, !Task.isCancelled { _ = await images.screenPhoto(neighbour.id, fitting: pixels) }
+            if Task.isCancelled { return }
+        }
     }
 
     /// The photos after the last read, from the page; false when there are none.
@@ -544,9 +564,10 @@ final class TVVideoPresentation: NSObject, AVPlayerViewControllerDelegate {
     }
 }
 
-/// One photo of the viewer, which slides in and out whole: its preview at once where the grid read it, then the
-/// full-size image; a Live Photo's movie over it while it plays; a video playing over its first picture, with a play sign
-/// while it is paused.
+/// One photo of the viewer, which slides in and out whole: the best picture of it already in memory at once (as large as
+/// the screen shows it, its preview, its tile, its ThumbHash), then better ones as they come, each in place without a
+/// fade; a Live Photo's movie over it while it plays; a video playing over its first picture, with a play sign while it
+/// is paused.
 private struct TVViewerPage: View {
     let item: TVItem
     let player: AVPlayer?
@@ -555,6 +576,8 @@ private struct TVViewerPage: View {
     var paused = false
     var failure: String?
     var pictureCame: (AVPlayer) -> Void = { _ in }
+    /// Told once its picture is in, as large as the screen shows it (a video's, its preview).
+    var ready: (String) -> Void = { _ in }
     @Environment(TVModel.self) private var model
     @State private var image: CGImage?
 
@@ -562,7 +585,8 @@ private struct TVViewerPage: View {
         ZStack {
             GeometryReader { geometry in
                 // Its ThumbHash where the server has no picture for it yet, as a tile shows it.
-                if let picture = image ?? model.images?.cachedThumbnail(item.id, size: .preview)
+                if let picture = image ?? model.images?.cachedScreenPhoto(item.id)
+                    ?? model.images?.cachedThumbnail(item.id, size: .preview)
                     ?? model.images?.cachedTile(item.id, size: .preview, pixels: TVGridTile.pixels)
                     ?? item.thumbhash.flatMap({ ThumbHash.cachedImage(base64: $0) }) {
                     // Filling a frame that goes from the tile's square to the photo fitted to the screen, so the
@@ -622,11 +646,16 @@ private struct TVViewerPage: View {
                       width: fitted.width, height: fitted.height)
     }
 
+    /// The preview, unless the picture as large as the screen shows it is in memory already, then that picture. Each takes
+    /// the place of the one shown without a fade: two pictures of one photo faded into each other blink, and Immich's
+    /// full-size image of a HEIC photo is its preview again.
     private func load() async {
         guard let images = model.images else { return }
-        if image == nil { image = await images.thumbnail(item.id, size: .preview) }
-        guard !item.isVideo, let full = await images.thumbnail(item.id, size: .fullsize), !Task.isCancelled else { return }
-        withAnimation(.easeInOut(duration: 0.3)) { image = full }
+        if image == nil, images.cachedScreenPhoto(item.id) == nil { image = await images.thumbnail(item.id, size: .preview) }
+        if !item.isVideo, let full = await images.screenPhoto(item.id, fitting: TVDisplayMode.pixels), !Task.isCancelled {
+            image = full
+        }
+        if !Task.isCancelled { ready(item.id) }
     }
 }
 
@@ -645,6 +674,12 @@ enum TVDisplayMode {
         let rate = Float(displayWindow?.screen.maximumFramesPerSecond ?? 60)
         manager.preferredDisplayCriteria = AVDisplayCriteria(refreshRate: rate, formatDescription: format)
         held = true
+    }
+
+    /// The screen's size in pixels, which a photo is decoded to fit: 3840 × 2160 where the box sends 4K, 1920 × 1080 at
+    /// 1080p, where the preview is about as large as the screen shows it.
+    static var pixels: CGSize {
+        displayWindow?.screen.nativeBounds.size ?? CGSize(width: 3840, height: 2160)
     }
 
     static func release() {

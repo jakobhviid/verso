@@ -350,6 +350,13 @@ final class ImmichClient: Sendable {
         return try Self.checked(data, response)
     }
 
+    /// Media through the session, with the address it came from after the server's redirects.
+    func dataAndURL(for request: URLRequest) async throws -> (Data, URL?) {
+        try Self.refuseIfClosed(session)
+        let (data, response) = try await session.data(for: request)
+        return (try Self.checked(data, response), response.url)
+    }
+
     /// Ends a session views may still hold (an account signed out of, the Locked Folder left): its requests are
     /// cancelled and new ones refused at once as cancelled, and the session itself is invalidated half a minute later,
     /// when nothing can still be starting on it. URLSession aborts the app when a task is made on an invalidated

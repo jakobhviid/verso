@@ -6,7 +6,9 @@ import SwiftUI
 // that fills as it shows, and what the memory recalls beside them. Right on the remote goes on and left goes back, a click
 // or play/pause holds the photo and lets it go again, and Menu closes. As a memory ends the next one plays, as the
 // iPhone's does; after the last the story closes. A photo's time starts once it shows, so a slow server never skips one.
-// A video plays for its own length. A viewer changes nothing, so a memory is never marked seen from here.
+// A video plays for its own length. A photo shows as large as the screen shows it, its preview standing in until then,
+// and the next photo is made ready as one shows, as the viewer's are (TVViewer). A viewer changes nothing, so a memory
+// is never marked seen from here.
 
 struct TVMemoryStory: View {
     let memories: [ExploreMemory]
@@ -37,6 +39,11 @@ struct TVMemoryStory: View {
     private var memory: ExploreMemory? { memories.indices.contains(memoryIndex) ? memories[memoryIndex] : nil }
     private var assets: [AssetResponse] { memory?.assets ?? [] }
     private var asset: AssetResponse? { assets.indices.contains(photoIndex) ? assets[photoIndex] : nil }
+    /// The photo `next()` shows.
+    private var upcoming: AssetResponse? {
+        if photoIndex + 1 < assets.count { return assets[photoIndex + 1] }
+        return memories.indices.contains(memoryIndex + 1) ? memories[memoryIndex + 1].assets.first : nil
+    }
     private var shownDuration: TimeInterval { photoDuration ?? TimeInterval(duration) }
 
     /// Whether the photo's time runs: it shows, and nothing holds it.
@@ -166,12 +173,13 @@ struct TVMemoryStory: View {
         photoDuration = nil
         player?.pause()
         player = nil
-        image = nil
+        // The best picture of it already in memory, made ready while the last one showed.
+        image = asset.flatMap { model.images?.cachedScreenPhoto($0.id) ?? model.images?.cachedThumbnail($0.id, size: .preview) }
     }
 
     private func loadPhoto() async {
         guard let asset, let images = model.images, let client = model.client else { return }
-        image = await images.thumbnail(asset.id, size: .preview)
+        if image == nil { image = await images.thumbnail(asset.id, size: .preview) }
         guard !Task.isCancelled else { return }
         if asset.type == .video {
             let video = client.videoAsset(asset.id)
@@ -183,7 +191,11 @@ struct TVMemoryStory: View {
             return
         }
         readyAssetID = asset.id
-        if let full = await images.thumbnail(asset.id, size: .fullsize), !Task.isCancelled { image = full }
+        let pixels = TVDisplayMode.pixels
+        if let full = await images.screenPhoto(asset.id, fitting: pixels), !Task.isCancelled { image = full }
+        guard let upcoming, !Task.isCancelled else { return }
+        _ = await images.thumbnail(upcoming.id, size: .preview)
+        if upcoming.type != .video, !Task.isCancelled { _ = await images.screenPhoto(upcoming.id, fitting: pixels) }
     }
 }
 

@@ -824,6 +824,11 @@ Shelf, and the simpler interface and the video fallbacks for the older boxes. **
 3. **The older box's videos, on the box:** whether the Apple TV 4K (1st generation) plays an iPhone's HDR video through
    the SDR conversion, and the original where the server's version is AV1. The Simulator plays no video composition,
    so only the box can say.
+4. **A HEIC photo sharp on a 4K screen.** The viewer shows a photo at Immich's full-size image fitted to the screen,
+   which for a HEIC or RAW photo is its 1440-pixel preview unless the server makes full-size images: half the 2880
+   pixels a 4:3 photo fills on a 4K screen. Its original, decoded to fit, would be sharp, at a download of a few
+   megabytes per photo and a full decode on the box, the costlier on an older one. Open: whether that is worth it,
+   and on which boxes.
 
 ## Linux, to match the Mac
 

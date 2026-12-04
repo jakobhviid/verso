@@ -208,7 +208,9 @@ What the API does, all of which the client encodes:
 - **The connection probe** is `/api-keys/me` for keys, which needs no scope. `/users/me` needs `user.read`, which
   scoped keys lack.
 - **Thumbnail sizes:** `thumbnail` is a 250 px WebP and `preview` a 1440 px JPEG. `fullsize` redirects to the
-  original (a video's, to its preview), so it is never used.
+  original where a browser shows it (JPEG, PNG, WebP), to the full-size JPEG of a server set to make them, and else to
+  the preview: by default, a HEIC or RAW photo's full-size image is its preview again (a video's too). Verso Drive
+  never uses it; the Apple TV takes it as large as the screen shows a photo ("Verso on the Apple TV").
 - **Uploads:** they need `assetData`, `fileCreatedAt` and `fileModifiedAt`. The checksum is base64 SHA-1, and
   `bulk-upload-check` accepts hex or base64. A duplicate of a trashed Asset returns the trashed id, and the Asset
   stays trashed.
@@ -3557,6 +3559,17 @@ TV"; what is left, ROADMAP.md's.
   2nd generation, by model, and a model Verso does not know only where it has under 4 GB, so a later box is never held
   back. It leaves out what costs them most: the viewer's zoom out of its tile and its slide, the focused tile's lift and
   shadow (its outline stays), and most of the picture cache, with fewer pictures loading at once.
+- **A photo in the viewer is as large as the screen shows it, and a step shows it as it stays.** The picture is
+  Immich's full-size image decoded to fit the screen's pixels (`ImagePipeline.screenPhoto`), never the original's own
+  size: a 48 MP photo decoded whole is about 195 MB, more than an older box's whole picture cache, which would never
+  keep it, where fitted to a 4K screen it is about 25 MB. Where Immich answers with the preview (a HEIC or RAW photo
+  on a server that makes no full-size images), the preview is the picture, and that photo's full-size image is not
+  asked for again. A page starts at the best picture in memory (that one, the preview, the grid's tile, the
+  ThumbHash), and a better one takes its place without a fade, as on the iPhone and the Mac: two pictures of one photo
+  faded into each other blink, at every step, even for a HEIC photo whose two pictures are the same. Once the photo
+  shown is in, the one the last step went toward is made ready, and on a newer box the other neighbour too; memories
+  make the next photo ready as one shows. A HEIC photo stays at the preview's size on a 4K screen (ROADMAP.md, "Verso
+  on the Apple TV").
 - **A video plays as in Apple's Photos, with YouTube's way into its controls.** It plays at once, full screen in the
   viewer, and left and right step on from it as from a photo; a click or up brings tvOS's own controls
   (`AVPlayerViewController`, presented by UIKit) over the same player as it plays, for the timeline (scrubbed with a

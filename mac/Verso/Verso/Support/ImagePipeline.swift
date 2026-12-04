@@ -16,6 +16,8 @@ final class ImagePipeline: Sendable {
     nonisolated(unsafe) private var revision = 0
     /// Originals already found to be SDR, so the viewer doesn't download them again.
     nonisolated(unsafe) private var sdrOriginals: Set<String> = []
+    /// Photos Immich answers full-size with their preview, having nothing larger (`screenPhoto`).
+    nonisolated(unsafe) private var previewOnly: Set<String> = []
     /// The last few HDR photos decoded at screen size, the most recently used last: the open photo and its neighbours,
     /// so they slide as bright as they show and show at once when stepped to.
     nonisolated(unsafe) private var hdrPhotos: [(id: String, image: CGImage)] = []
@@ -126,6 +128,51 @@ final class ImagePipeline: Sendable {
         invalidatePerson(id)
     }
 
+    /// A photo as large as a screen of `pixels` shows it: Immich's full-size image decoded to fit, where Immich has one
+    /// larger than the preview (a JPEG's, PNG's or WebP's original, or the full-size image of a server set to make
+    /// them); else the preview, which Immich sends for full-size where it has nothing larger (HEIC and RAW originals, by
+    /// default), and which is then never asked for again. Never decoded larger than the screen, so a 48 MP original
+    /// takes the memory of a screenful.
+    @concurrent func screenPhoto(_ id: String, fitting pixels: CGSize) async -> CGImage? {
+        if let cached = cachedScreenPhoto(id) { return cached }
+        guard !Task.isCancelled else { return nil }
+        let key = "\(id)-screen"
+        let started = evictionLock.withLock { previewOnly.contains(id) ? nil : (revision, revisions[key, default: 0]) }
+        guard let started else { return await thumbnail(id, size: .preview) }
+        let request = client.thumbnailRequest(id, size: .fullsize)
+        guard let answer = try? await client.dataAndURL(for: request), !Task.isCancelled else { return nil }
+        let (data, url) = answer
+        if url.map(Self.isPreview) == true {
+            evictionLock.withLock { if started == (revision, revisions[key, default: 0]) { _ = previewOnly.insert(id) } }
+            // The preview's own request, with the edits, from the URL cache where the preview was read.
+            return await thumbnail(id, size: .preview)
+        }
+        let image = Self.decode(data, fitting: pixels)
+        return evictionLock.withLock {
+            // As in `load`: a download that outlived an eviction mustn't leave the old picture cached.
+            guard started == (revision, revisions[key, default: 0]) else {
+                client.session.configuration.urlCache?.removeCachedResponse(for: request)
+                return nil
+            }
+            guard !Task.isCancelled, let image else { return nil }
+            cache.setObject(image, forKey: key as NSString, cost: image.bytesPerRow * image.height)
+            return image
+        }
+    }
+
+    /// `screenPhoto`'s picture, where it is in memory.
+    func cachedScreenPhoto(_ id: String) -> CGImage? {
+        if evictionLock.withLock({ previewOnly.contains(id) }) { return cachedThumbnail(id, size: .preview) }
+        return cache.object(forKey: "\(id)-screen" as NSString)
+    }
+
+    /// Immich's address for a preview, where it redirects a request for the full-size image.
+    private static func isPreview(_ url: URL) -> Bool {
+        guard let components = URLComponents(url: url, resolvingAgainstBaseURL: false) else { return false }
+        return components.path.hasSuffix("/thumbnail")
+            && components.queryItems?.contains { $0.name == "size" && $0.value == ImmichClient.ThumbnailSize.preview.rawValue } == true
+    }
+
     /// Full-resolution original (HEIC, RAW, JPEG…), downsampled to `maxPixelSize`.
     func original(_ id: String, maxPixelSize: Int = 8192, edited: Bool = false) async -> CGImage? {
         await load(client.originalRequest(id, edited: edited), key: "\(id)-original-\(edited)", maxPixelSize: maxPixelSize)
@@ -157,6 +204,7 @@ final class ImagePipeline: Sendable {
         evictionLock.withLock {
             revision += 1
             sdrOriginals.removeAll()
+            previewOnly.removeAll()
             hdrPhotos.removeAll()
             cache.removeAllObjects()
             client.session.configuration.urlCache?.removeAllCachedResponses()
@@ -170,6 +218,8 @@ final class ImagePipeline: Sendable {
                 sdrOriginals.remove(id)
                 revisions["\(id)-hdr", default: 0] += 1
                 hdrPhotos.removeAll { $0.id == id }
+                previewOnly.remove(id)
+                evict(key: "\(id)-screen", request: client.thumbnailRequest(id, size: .fullsize))
                 for edited in [true, false] {
                     for size in [ImmichClient.ThumbnailSize.thumbnail, .preview, .fullsize] {
                         evict(key: "\(id)-\(size.rawValue)-\(edited)", request: client.thumbnailRequest(id, size: size, edited: edited))
@@ -221,6 +271,19 @@ final class ImagePipeline: Sendable {
             options[kCGImageSourceThumbnailMaxPixelSize] = max(w, h)
         }
         return CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary)
+    }
+
+    /// Decoded to fit a screen of `pixels`, never enlarged.
+    static func decode(_ data: Data, fitting pixels: CGSize) -> CGImage? {
+        guard let source = CGImageSourceCreateWithData(data as CFData, [kCGImageSourceShouldCache: false] as CFDictionary),
+              let properties = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any],
+              var width = properties[kCGImagePropertyPixelWidth] as? Int,
+              var height = properties[kCGImagePropertyPixelHeight] as? Int, width > 0, height > 0
+        else { return decode(data, maxPixelSize: nil) }
+        // Turned a quarter (orientations 5 to 8), its sides swap on screen.
+        if let orientation = properties[kCGImagePropertyOrientation] as? Int, orientation >= 5 { swap(&width, &height) }
+        let scale = min(1, pixels.width / CGFloat(width), pixels.height / CGFloat(height))
+        return decode(data, maxPixelSize: Int((CGFloat(max(width, height)) * scale).rounded(.up)))
     }
 }
 
