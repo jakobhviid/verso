@@ -262,9 +262,10 @@ Immich Link** on its items.
 ## 4. Status
 
 **At a glance:** while Verso Drive is on, Verso's icon sits in GNOME's top bar, where the AppIndicator extension is on
-(Ubuntu and Bazzite have it). The icon changes while the server cannot
-be reached, while you are signed out, and while the drive is on but unmounted. A click shows the menu: whether it is
-connected, to which server and as whom, **Try Again Now** while the server cannot be reached, then **Open Verso**,
+(Ubuntu and Bazzite have it). The icon changes while the server cannot be reached, while you are signed out, and while
+the drive is on but unmounted; no notification repeats it, but where there is no tray, one tells you when you are
+signed out or the server's certificate is not trusted. A click shows the menu: whether it is connected (or why not),
+to which server and as whom, **Try Again Now** while the server cannot be reached, then **Open Verso**,
 **Open in Files** and **Unmount Verso Drive** (or **Mount Verso Drive**), **Preferences…**, then **Sign Out…** and
 **Quit Verso**, which closes Verso and stops its service until the next login or until you open Verso. A double click
 opens Verso, or what Preferences, Appearance, **Double-Click Opens** chooses. On the Mac the menu bar item, there too
@@ -413,8 +414,8 @@ the drive keep their English names, and the command line is in English.
 |---|---|
 | Verso does not open from the app grid, or says it needs GNOME 49 or newer | The system's GNOME libraries are older than Verso's (section 1); `verso` in a terminal says which it found. Install the AppImage or the Flatpak instead, which run without Verso Drive |
 | The keyring prompt appeared at login | Unlock it. If it was dismissed, Verso's service did not start (a notification says so): open Verso, or run `systemctl --user start verso` |
-| "Signed out of Immich" notification | Open Verso (the top bar menu's **Sign In…**) and sign in again. Caches are kept |
-| "Immich's certificate is not trusted" notification, or **Check Certificate…** in Verso | The server presents another certificate than the one trusted for it. If it was renewed or replaced, compare the new fingerprint with the server's (section 2) and trust it in Verso, or with `verso-service login --trust-certificate`; if not, do not: someone may be pretending to be the server |
+| "Signed out of Immich" on the top bar menu, or in a notification where there is no tray | Open Verso (the top bar menu's **Sign In…**) and sign in again. Caches are kept |
+| "The certificate of *host* is not trusted" on the top bar menu, "Immich's certificate is not trusted" in a notification where there is no tray, or **Check Certificate…** in Verso | The server presents another certificate than the one trusted for it. If it was renewed or replaced, compare the new fingerprint with the server's (section 2) and trust it in Verso, or with `verso-service login --trust-certificate`; if not, do not: someone may be pretending to be the server |
 | The top bar icon does not show | Stock GNOME has no tray: turn on the AppIndicator extension. Verso and its drive work without it; Preferences, Verso Drive, Status shows the drive's state |
 | An app under Apps That Take Part is not wanted, or reads Not found | Switch it off in Preferences, Other Apps, to leave it out of Show in; an installed app stays listed while it is installed. One that reads **Not found** (removed, moved, or its program gone) has **Forget**, which removes it now; otherwise it goes by itself after 30 days |
 | A change made in Immich does not show in an open folder | The drive has it within about 10 seconds, but Files does not redraw an open folder on its own: press F5, or open the folder again |

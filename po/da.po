@@ -5153,7 +5153,7 @@ msgstr "AI"
 #: linux/verso/src/preferences.rs:525
 #: linux/verso/src/preferences.rs:544
 #: linux/verso/src/welcome.rs:608
-#: linux/verso-linux/src/notify.rs:81
+#: linux/verso-linux/src/notify.rs:82
 #: mac/Verso/Verso/Views/Account/AccountSettingsView.swift:131
 #: mac/Verso/Verso/Views/MacIntegration/CrosslinkIntegration.swift:244
 #: mac/Verso/Verso/Views/Settings/VersoDriveSettingsView.swift:16
@@ -5355,7 +5355,7 @@ msgstr "Login"
 
 #. Open in Files: a button on the drive's Status page in Preferences, and an item of Verso's top bar menu, that open the drive in Files, GNOME's file manager.
 #: linux/verso/src/preferences.rs:569
-#: linux/verso-linux/src/tray.rs:175
+#: linux/verso-linux/src/tray.rs:182
 msgid "Open in Files"
 msgstr "Åbn i Filer"
 
@@ -5421,7 +5421,7 @@ msgstr "Når du logger ud, fjernes Verso Drive også fra Filer."
 #. A menu item on a device on the Devices page that signs it out of the account, after asking.
 #: linux/verso/src/preferences.rs:771
 #: linux/verso/src/window.rs:1464
-#: linux/verso-linux/src/tray.rs:208
+#: linux/verso-linux/src/tray.rs:215
 #: mac/Verso/Verso/App/VersoApp.swift:309
 #: mac/Verso/Verso/Views/Account/AccountSidebarFooter.swift:45
 #: ios/Verso/Account/AccountSecurityPage.swift:218
@@ -7506,7 +7506,7 @@ msgstr "Kontoindstillinger…"
 
 #. A menu item that opens the Preferences window: in the top bar icon's menu, and in the main window's menu.
 #: linux/verso/src/window.rs:1456
-#: linux/verso-linux/src/tray.rs:190
+#: linux/verso-linux/src/tray.rs:197
 msgid "Preferences…"
 msgstr "Indstillinger…"
 
@@ -8835,107 +8835,101 @@ msgid "Nothing new"
 msgstr "Intet nyt"
 
 #. The heading of a desktop notification when another app (Immich's web page, say) asked to show a photo on Verso Drive, and the setting that lets it is off.
-#: linux/verso-linux/src/daemon.rs:519
+#: linux/verso-linux/src/daemon.rs:521
 msgid "Links from other apps are off"
 msgstr "Links fra andre apps er slået fra"
 
 #. The body of the notification "Links from other apps are off". "Immich Crosslink" is the setting's name and stays as it is.
-#: linux/verso-linux/src/daemon.rs:522
+#: linux/verso-linux/src/daemon.rs:524
 msgid "Turn on Immich Crosslink in Verso's settings to show what other apps link to."
 msgstr "Slå Immich Crosslink til i Versos indstillinger for at vise det, andre apps linker til."
 
 #. The heading of a desktop notification when a link from another app asks to show something on Verso Drive while the drive is switched off or its service is not running.
-#: linux/verso-linux/src/daemon.rs:527
+#: linux/verso-linux/src/daemon.rs:529
 #: linux/verso-service/src/commands.rs:507
 msgid "Verso Drive is not mounted"
 msgstr "Verso Drive er ikke monteret"
 
 #. The body under "Verso Drive is not mounted": the drive is switched on in the Preferences window.
-#: linux/verso-linux/src/daemon.rs:530
+#: linux/verso-linux/src/daemon.rs:532
 #: linux/verso-service/src/commands.rs:507
 msgid "Switch it on in Verso's Preferences, then open the link again."
 msgstr "Slå det til i Versos indstillinger, og åbn så linket igen."
 
 #. The heading of a desktop notification when another app sent Verso a link it cannot read.
-#: linux/verso-linux/src/daemon.rs:534
+#: linux/verso-linux/src/daemon.rs:536
 msgid "A link from another app cannot be opened"
 msgstr "Et link fra en anden app kan ikke åbnes"
 
 #. The body under "A link from another app cannot be opened".
-#: linux/verso-linux/src/daemon.rs:536
+#: linux/verso-linux/src/daemon.rs:538
 msgid "It is not a valid Immich link."
 msgstr "Det er ikke et gyldigt Immich-link."
 
 #. The heading of a desktop notification when a link from another app points to something Verso Drive has no folder or file for, or that the drive does not show.
-#: linux/verso-linux/src/daemon.rs:541
-#: linux/verso-linux/src/daemon.rs:560
+#: linux/verso-linux/src/daemon.rs:543
+#: linux/verso-linux/src/daemon.rs:562
 msgid "Nothing to show"
 msgstr "Intet at vise"
 
 #. The body under "Nothing to show" when the drive has no place for the link's kind of thing.
-#: linux/verso-linux/src/daemon.rs:543
+#: linux/verso-linux/src/daemon.rs:545
 msgid "Verso Drive has no place for what this link points to."
 msgstr "Verso Drive har intet sted til det, linket peger på."
 
 #. The heading of a desktop notification when a link from another app is for an Immich server Verso is not signed in to. {host} is that server's address, as photos.example.org.
-#: linux/verso-linux/src/daemon.rs:548
+#: linux/verso-linux/src/daemon.rs:550
 msgid "Not signed in to {host}"
 msgstr "Ikke logget ind på {host}"
 
 #. The body under "Not signed in to {host}".
-#: linux/verso-linux/src/daemon.rs:550
+#: linux/verso-linux/src/daemon.rs:552
 msgid "Verso is signed in to another Immich server."
 msgstr "Verso er logget ind på en anden Immich-server."
 
 #. The heading of a desktop notification when a link from another app is for another account on the same Immich server.
-#: linux/verso-linux/src/daemon.rs:555
+#: linux/verso-linux/src/daemon.rs:557
 msgid "Another Immich account"
 msgstr "En anden Immich-konto"
 
 #. The body under "Another Immich account".
-#: linux/verso-linux/src/daemon.rs:557
+#: linux/verso-linux/src/daemon.rs:559
 msgid "The link is for another account than the one Verso is signed in with."
 msgstr "Linket er til en anden konto end den, Verso er logget ind med."
 
 #. The body under "Nothing to show" when the photo or album a link from another app points to is not on Verso Drive.
-#: linux/verso-linux/src/daemon.rs:563
+#: linux/verso-linux/src/daemon.rs:565
 msgid "The drive does not show this. It may be hidden, in a section that is switched off, or not shared with you."
 msgstr "Drevet viser ikke dette. Det kan være skjult, i en sektion, der er slået fra, eller ikke delt med dig."
 
 #. The heading of a desktop notification when the Immich server cannot be reached, after a link from another app or when the connection is lost.
-#: linux/verso-linux/src/daemon.rs:568
-#: linux/verso-linux/src/daemon.rs:660
+#: linux/verso-linux/src/daemon.rs:570
 msgid "Immich is unreachable"
 msgstr "Immich kan ikke nås"
 
 #. The body under "Immich is unreachable" when a link from another app could not be followed.
-#: linux/verso-linux/src/daemon.rs:570
+#: linux/verso-linux/src/daemon.rs:572
 msgid "The Immich server cannot be reached. Try the link again later."
 msgstr "Immich-serveren kan ikke nås. Prøv linket igen senere."
 
 #. The heading of a desktop notification when the Immich server's certificate is not one Verso trusts, so Verso stops talking to it.
-#: linux/verso-linux/src/daemon.rs:655
+#: linux/verso-linux/src/daemon.rs:664
 msgid "Immich's certificate is not trusted"
 msgstr "Immichs certifikat er ikke betroet"
 
 #. The body under "Immich's certificate is not trusted". {app} is the app's name, Verso.
-#: linux/verso-linux/src/daemon.rs:657
+#: linux/verso-linux/src/daemon.rs:666
 msgid "The Immich server presented a certificate {app} does not trust, so nothing is sent to it. Open {app} to check the certificate. Files you opened before stay available."
 msgstr "Immich-serveren viste et certifikat, som {app} ikke stoler på, så der sendes intet til den. Åbn {app} for at tjekke certifikatet. Filer, du har åbnet før, er stadig tilgængelige."
 
-#. The body under "Immich is unreachable" when the connection to the server is lost: files on Verso Drive that were opened before are kept on this computer.
-#: linux/verso-linux/src/daemon.rs:663
-msgid "The Immich server cannot be reached. Files you opened before stay available."
-msgstr "Immich-serveren kan ikke nås. Filer, du har åbnet før, er stadig tilgængelige."
-
 #. The heading of a desktop notification when Immich stops accepting Verso's sign-in, and the first line of the top bar icon's menu while signed out.
-#: linux/verso-linux/src/daemon.rs:668
-#: linux/verso-linux/src/tray.rs:137
+#: linux/verso-linux/src/daemon.rs:671
+#: linux/verso-linux/src/tray.rs:143
 msgid "Signed out of Immich"
 msgstr "Logget ud af Immich"
 
 #. The body under "Signed out of Immich". {app} is the app's name, Verso.
-#: linux/verso-linux/src/daemon.rs:670
+#: linux/verso-linux/src/daemon.rs:673
 msgid "Immich no longer accepts this sign-in. Open {app} to sign in again."
 msgstr "Immich accepterer ikke længere dette login. Åbn {app} for at logge ind igen."
 
@@ -9122,29 +9116,34 @@ msgid "Immich takes photos and videos only."
 msgstr "Immich tager kun imod fotos og videoer."
 
 #. The body of a desktop notification when a program could not open a file on Verso Drive because the Immich server cannot be reached; files opened before are kept on this computer.
-#: linux/verso-linux/src/notify.rs:72
+#: linux/verso-linux/src/notify.rs:73
 msgid "The Immich server is not reachable, so it cannot be downloaded now. What you opened before still opens."
 msgstr "Immich-serveren kan ikke nås, så filen kan ikke hentes nu. Det, du har åbnet før, kan stadig åbnes."
 
 #. The heading of a desktop notification when a program could not open a file on the drive while the Immich server cannot be reached. {drive} is the drive's name, Verso Drive; {name} the file's, as IMG_1234.jpg.
-#: linux/verso-linux/src/notify.rs:80
+#: linux/verso-linux/src/notify.rs:81
 msgid "{drive} cannot open “{name}”"
 msgstr "{drive} kan ikke åbne “{name}”"
 
 #. The first line of the top bar icon's menu, a status line, while the Immich server answers. {server} is its address, as photos.example.org.
 #. In Settings, Verso Drive, Status: Verso Drive reaches the server. {server} is the server's address, as photos.example.org.
 #. Beside Server on the Verso Drive page, when the drive reaches the server. {server} is the server's host name, as photos.example.org.
-#: linux/verso-linux/src/tray.rs:133
+#: linux/verso-linux/src/tray.rs:135
 #: mac/Verso/Verso/App/VersoMenuBar.swift:72
 #: mac/Verso/Verso/Views/Settings/VersoDriveSettingsView.swift:67
 #: ios/Verso/Account/AccountDrivePage.swift:109
 msgid "Connected to {server}"
 msgstr "Forbundet til {server}"
 
+#. The first line of the top bar icon's menu, a status line, while Verso sends nothing to the Immich server because its certificate is not the one trusted for it; Verso's window asks what to do. {server} is its address, as photos.example.org.
+#: linux/verso-linux/src/tray.rs:139
+msgid "The certificate of {server} is not trusted"
+msgstr "Certifikatet for {server} er ikke betroet"
+
 #. The first line of the top bar icon's menu, a status line, while the Immich server cannot be reached. {server} is its address, as photos.example.org.
 #. In Settings, Verso Drive, Status: Verso Drive cannot reach the server. {server} is the server's address, as photos.example.org.
 #. Beside Server on the Verso Drive page, when the drive cannot reach the server. {server} is the server's host name, as photos.example.org.
-#: linux/verso-linux/src/tray.rs:136
+#: linux/verso-linux/src/tray.rs:142
 #: mac/Verso/Verso/App/VersoMenuBar.swift:72
 #: mac/Verso/Verso/Views/Settings/VersoDriveSettingsView.swift:67
 #: ios/Verso/Account/AccountDrivePage.swift:111
@@ -9153,50 +9152,50 @@ msgstr "{server} kan ikke nås"
 
 #. The first line of the top bar icon's menu, a status line, while Verso is signed in and first reaches the server. {server} is its address, as photos.example.org.
 #. The first line of the menu bar icon's menu while Verso Drive is off. {server} is the server's address, as photos.example.org.
-#: linux/verso-linux/src/tray.rs:140
+#: linux/verso-linux/src/tray.rs:146
 #: mac/Verso/Verso/App/VersoMenuBar.swift:71
 msgid "Signed in to {server}"
 msgstr "Logget ind på {server}"
 
 #. A status line in the top bar icon's menu while Verso Drive is switched on but unmounted.
-#: linux/verso-linux/src/tray.rs:150
+#: linux/verso-linux/src/tray.rs:156
 msgid "Verso Drive is unmounted"
 msgstr "Verso Drive er afmonteret"
 
 #. A status line in the top bar icon's menu. {version} is the Immich server's version, as 2.3.1.
-#: linux/verso-linux/src/tray.rs:155
+#: linux/verso-linux/src/tray.rs:161
 msgid "Server version: Immich {version}"
 msgstr "Serverversion: Immich {version}"
 
 #. A status line in the top bar icon's menu. {account} is the Immich account's name or email address, as ana@example.org.
-#: linux/verso-linux/src/tray.rs:160
+#: linux/verso-linux/src/tray.rs:166
 msgid "Signed in as: {account}"
 msgstr "Logget ind som: {account}"
 
 #. An item in the top bar icon's menu while the server cannot be reached: try to reach it now rather than wait for the next try.
-#: linux/verso-linux/src/tray.rs:166
+#: linux/verso-linux/src/tray.rs:173
 msgid "Try Again Now"
 msgstr "Prøv igen nu"
 
 #. An item in the top bar icon's menu that opens the app's window. {app} is the app's name, Verso.
 #. A button in Verso's Messages app that opens the app to sign in. {app} is the app's name, Verso (or Verso Dev).
-#: linux/verso-linux/src/tray.rs:172
+#: linux/verso-linux/src/tray.rs:179
 #: ios/Messages/MessagesPicker.swift:196
 msgid "Open {app}"
 msgstr "Åbn {app}"
 
 #. An item in the top bar icon's menu while Verso Drive is mounted.
-#: linux/verso-linux/src/tray.rs:182
+#: linux/verso-linux/src/tray.rs:189
 msgid "Unmount Verso Drive"
 msgstr "Afmonter Verso Drive"
 
 #. An item in the top bar icon's menu while Verso Drive is switched on but unmounted.
-#: linux/verso-linux/src/tray.rs:185
+#: linux/verso-linux/src/tray.rs:192
 msgid "Mount Verso Drive"
 msgstr "Monter Verso Drive"
 
 #. Check for Updates: a switch in Preferences, under Updates, that has the app tell when a new version is out; also the item of Verso's top bar menu that looks for one now.
-#: linux/verso-linux/src/tray.rs:193
+#: linux/verso-linux/src/tray.rs:200
 #: linux/verso-desktop/src/preferences.rs:112
 #: linux/verso-desktop/src/preferences.rs:112
 #: linux/verso-desktop/src/preferences.rs:112
@@ -9204,22 +9203,22 @@ msgid "Check for Updates"
 msgstr "Søg efter opdateringer"
 
 #. An item in the top bar icon's menu when a newer version is out: opens its download page. {app} is the app's name, Verso; {version} the new version, as 0.78.0.
-#: linux/verso-linux/src/tray.rs:199
+#: linux/verso-linux/src/tray.rs:206
 msgid "Get {app} {version}…"
 msgstr "Hent {app} {version}…"
 
 #. An item in the top bar icon's menu while signed out: opens the app's window to sign in.
-#: linux/verso-linux/src/tray.rs:206
+#: linux/verso-linux/src/tray.rs:213
 msgid "Sign In…"
 msgstr "Log ind…"
 
 #. The last item in the top bar icon's menu: quits the app and its icon. {app} is the app's name, Verso.
-#: linux/verso-linux/src/tray.rs:212
+#: linux/verso-linux/src/tray.rs:219
 msgid "Quit {app}"
 msgstr "Afslut {app}"
 
 #. The body of a desktop notification when Unmount in the top bar icon's menu did not unmount Verso Drive. {error} is why, in English, as the service said it.
-#: linux/verso-linux/src/tray.rs:561
+#: linux/verso-linux/src/tray.rs:568
 msgid "Verso Drive was not unmounted: {error}"
 msgstr "Verso Drive blev ikke afmonteret: {error}"
 

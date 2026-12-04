@@ -381,8 +381,9 @@ with any stream, and no video is kept on disk. How GTK is handed the stream depe
 
 **What the person sees** is the platform's own: on Linux an Adwaita question with the certificate's details, Cancel
 first, and Trust This Certificate as the destructive choice; in the library, a banner and the same question when the
-certificate changes, and the trusted certificate with Forget on Preferences' Account page; a notification from the
-service, whose drive serves what it holds meanwhile, as while the server cannot be reached; a question on the
+certificate changes, and the trusted certificate with Forget on Preferences' Account page; the top bar icon's menu, or a
+notification where no tray shows it, from the service, whose drive serves what it holds meanwhile, as while the server
+cannot be reached; a question on the
 terminal from `login`. The wording lives in `verso_desktop::session::certificate_question`, translated. On the Mac,
 the iPhone and the iPad the same question, in the same words, is a sheet (`CertificateQuestionSheet`, one for the Mac
 and one in iOS's list, where Trust This Certificate follows the details), over the sign-in or the library, whose
@@ -1233,7 +1234,8 @@ sees.
    - Mount, and answer from the metadata store at once; the server connection comes up in the background. *(Built so
      far: the daemon asks for the version and media types first, up to about ten seconds each, then mounts; listings
      kept in the metadata store answer offline.)*
-2. **Server unreachable:** stay mounted. Serve cached listings and content, fail uncached reads fast, notify once.
+2. **Server unreachable:** stay mounted. Serve cached listings and content, fail uncached reads fast, show it on the
+   top bar icon, and notify only of the first original a program cannot read.
 3. **Eject from the file manager:** respected ("Unmounting only unmounts"); the daemon notices within two seconds and
    unmounts cleanly. Mount and Unmount on the Status page and the tray's menu, which matter where Files shows a
    bookmark with no eject button, run the command line's `mount` and `unmount`, so every way in takes the same steps.
@@ -1323,13 +1325,22 @@ fanotify pre-content events, a sync folder.
   that walk `$HOME` (Déjà Dup, restic, borg) would see it; WORKFLOWS says how to exclude it.
 - **The tray** shows only where the AppIndicator extension is on ("The tray"); elsewhere status lives in the window
   and in notifications. The service is a user service, so it needs neither the Background portal nor a tray.
-- **Notifications** cover only what the user cannot otherwise see:
+- **Notifications** cover only what the user cannot otherwise see. **A state is the icon's:** the top bar icon shows
+  it and its menu says it, so a notification never repeats it. A server out of reach is the icon's alone, as it passes
+  by itself; signing in again and a certificate to decide on wait on the person, so where no tray shows the icon
+  (stock GNOME without the AppIndicator extension; `tray::is_shown`, which follows the tray's watcher) one
+  notification says so. **What answers the person's own act** is always told, as the program that acted cannot say it:
   - a refused or failed upload
   - a long upload
-  - the server unreachable (once), and the first original that cannot be fetched then
-  - signed out
-  - a locked keyring
+  - the first original a program cannot read while the server is out of reach, which it shows only as "Input/output
+    error"
+  - a locked keyring, which kept the drive from starting
   - the question about folders copied into Upload, and what came of their albums
+  - a link from another app that could not be shown, or an unmount the tray's menu asked for that did not happen
+
+  **Not chosen:** a notification for every state, the server out of reach among them (it repeats what the icon
+  shows, and passes by itself); none where no tray shows the icon either (a revoked sign-in would then stop the drive
+  with nothing said until a program fails).
 
   They carry the name and the symbolic icon, and no `desktop-entry`: GNOME 50 drops a notification whose
   `desktop-entry` names an app it did not come from, and the daemon is not the app. GNOME 50 draws every header icon in

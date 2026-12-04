@@ -1,5 +1,6 @@
 //! Desktop notifications, for what the user cannot otherwise see (ARCHITECTURE.md, "GNOME integration"): a refused
-//! or failed upload, a long upload, and the mount stopping on a locked keyring.
+//! or failed upload, a long upload, the mount stopping on a locked keyring, and a state that waits on the person where
+//! no tray shows the top bar icon.
 //!
 //! Sent over the session bus to `org.freedesktop.Notifications`, which GNOME, KDE and most desktops provide. Without
 //! a session bus or a notification service the message is only logged, so a headless daemon behaves the same.

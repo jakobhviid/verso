@@ -369,6 +369,7 @@ where
             gallery: crate::tray::gallery_program(),
             product: verso_core::product::current(),
             unmounted: false,
+            certificate: false,
         };
         tray = runtime.block_on(crate::tray::show(connection, view));
     }
@@ -428,6 +429,7 @@ where
             gallery: crate::tray::gallery_program(),
             product: verso_core::product::current(),
             unmounted: true,
+            certificate: false,
         };
         tray = runtime.block_on(crate::tray::show(connection, view));
     }
@@ -628,8 +630,9 @@ async fn follow_changes<Source, Names>(
     }
 }
 
-/// Keep the connection's new state, and tell D-Bus, the tray and, when something went wrong, the user. `certificate`:
-/// the server is out of reach because its certificate is not trusted, or not the one trusted for it.
+/// Keep the connection's new state, and tell D-Bus and the tray, and the user what waits on them where no tray shows
+/// it (ARCHITECTURE.md, "GNOME integration"). `certificate`: the server is out of reach because its certificate is not
+/// trusted, or not the one trusted for it.
 async fn changed_state(state: &std::sync::Mutex<State>, current: State, certificate: bool, connection: Option<&zbus::Connection>) {
     *state.lock().expect("state lock") = current;
     let product = verso_core::product::current().name;
@@ -645,9 +648,15 @@ async fn changed_state(state: &std::sync::Mutex<State>, current: State, certific
     }
     if let Some(connection) = connection {
         let _ = tokio::time::timeout(Duration::from_secs(3), crate::dbus::announce(connection, current, &message)).await;
-        let _ = tokio::time::timeout(Duration::from_secs(3), crate::tray::update(connection, current)).await;
+        let _ = tokio::time::timeout(Duration::from_secs(3), crate::tray::update(connection, current, certificate)).await;
     }
-    // The log and D-Bus keep the message in English; the notification says it in the user's language.
+    // The icon shows the state, and the menu says it. A server out of reach is the icon's alone: it passes by itself,
+    // and a program that cannot open a file is told why (`notify::offline_read`). What waits on the person, signing in
+    // again or deciding on a certificate, is told once in a notification where no tray shows the icon. The log and
+    // D-Bus keep the message in English; the notification says it in the user's language.
+    if connection.is_some() && crate::tray::is_shown().await {
+        return;
+    }
     match current {
         State::Offline if certificate => crate::notify::notify_in_background(
             // Translators: The heading of a desktop notification when the Immich server's certificate is not one
@@ -656,12 +665,6 @@ async fn changed_state(state: &std::sync::Mutex<State>, current: State, certific
             // Translators: The body under "Immich's certificate is not trusted". {app} is the app's name, Verso.
             tr("The Immich server presented a certificate {app} does not trust, so nothing is sent to it. Open {app} to check the certificate. Files you opened before stay available.").replace("{app}", product),
         ),
-        State::Offline => crate::notify::notify_in_background(
-            tr("Immich is unreachable").to_owned(),
-            // Translators: The body under "Immich is unreachable" when the connection to the server is lost: files on
-            // Verso Drive that were opened before are kept on this computer.
-            tr("The Immich server cannot be reached. Files you opened before stay available.").to_owned(),
-        ),
         State::SignedOut => crate::notify::notify_in_background(
             // Translators: The heading of a desktop notification when Immich stops accepting Verso's sign-in, and the
             // first line of the top bar icon's menu while signed out.
@@ -669,7 +672,7 @@ async fn changed_state(state: &std::sync::Mutex<State>, current: State, certific
             // Translators: The body under "Signed out of Immich". {app} is the app's name, Verso.
             tr("Immich no longer accepts this sign-in. Open {app} to sign in again.").replace("{app}", product),
         ),
-        State::Online | State::Connecting => {}
+        State::Offline | State::Online | State::Connecting => {}
     }
 }
 

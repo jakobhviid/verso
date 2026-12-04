@@ -570,8 +570,9 @@ part in Immich Crosslink, which shows it there: from Verso Drive's menu in Files
   - **Preferences, Account** shows **Trusted Certificate (SHA-256)** while one is kept, with **Forget…**, which asks,
     then forgets it and connects again: the question comes again, unless the system trusts the server's certificate
     by then.
-  - **The service** tells once, in a notification ("Immich's certificate is not trusted"), and Verso Drive serves what
-    it holds, as while the server cannot be reached.
+  - **The service** says so on the top bar icon's menu ("The certificate of *host* is not trusted"), with the icon of
+    a server out of reach, or, where no tray shows the icon, once in a notification ("Immich's certificate is not
+    trusted"); Verso Drive serves what it holds, as while the server cannot be reached.
   - **`verso-service login`** shows the same on a terminal and asks "Trust this certificate? [y/N]". `--trust-certificate
     <SHA-256>` trusts it without asking, only when it is the certificate the server presents; without a terminal and
     without the flag, it stops, printing the certificate and the command with its fingerprint. A certificate kept for
@@ -612,8 +613,8 @@ part in Immich Crosslink, which shows it there: from Verso Drive's menu in Files
 - A locked keyring triggers the system's unlock prompt. If the user dismisses it, the service says so in its log and
   stops cleanly, so it is not restarted into another prompt, and one notification says why. There is no repeated
   prompting, and no silent failure.
-- A revoked credential (401) leads to one notification, "Signed out of Immich"; the top bar icon shows it, and its
-  menu offers **Sign In…**, which opens Verso. Caches are kept.
+- A revoked credential (401) shows on the top bar icon, whose menu says "Signed out of Immich" and offers **Sign
+  In…**, which opens Verso; where no tray shows the icon, one notification says the same. Caches are kept.
 - The redirect to `app.immich:///oauth-callback` opens the app that handles the scheme. Verso's desktop entry
   declares it, and Verso makes itself the scheme's default handler (in `~/.config/mimeapps.list`) as it starts a
   browser sign-in. The window is single instance and receives the address in its open window; a redirect for an
@@ -795,7 +796,7 @@ The window's application ID is `dev.hviid.Verso`. The service owns the bus name 
 | `Links(path s) → (web s, crosslink s, kind s, hidden s)` | method | The links of the item at `path` for the menus: its web address, its crosslink (empty while `crosslink.enabled` is off), its kind (`asset`, `album`, `person`, `place`, `page`) and the apps left out (`crosslink.hidden`); all empty where `WebLink` is |
 | `ShowLink(link s, select b, notify b) → (result s, detail s)` | method | The item a crosslink or a web address names (Links to Immich): `show` with its path, or `invalid`, `cannot-show`, `other-server` with its host, `other-user`, `not-found`, `off` (Immich Crosslink switched off), `no-drive` (Verso Drive off or unmounted) or `unreachable`. With `select` the file manager shows it selected (`org.freedesktop.FileManager1.ShowItems`); with `notify` a notification says why not. Without the drive, `no-drive` |
 | `WebLink(path s) → (url s)` | method | The web address in Immich of the item at `path` (Links to Immich); empty for a path outside the mount or an item Immich has no page for. A path through a symlink to the mount's folder (`/home` on Fedora's atomic desktops) counts |
-| `StateChanged(state s, message s)` | signal | Sent when the connection state changes; a desktop notification says the same once, when the server cannot be reached or the sign-in is refused |
+| `StateChanged(state s, message s)` | signal | Sent when the connection state changes; where no tray shows the top bar icon, a desktop notification says the same once when the sign-in is refused or the server's certificate is not trusted |
 
 The credential itself never crosses D-Bus.
 
@@ -809,7 +810,7 @@ first, then the server out of reach, then the drive on and unmounted (`dev.hviid
 
 | Line | Kind |
 |---|---|
-| "Connected to *host*", "*host* is not reachable", "Signed out of Immich" | grey: the state |
+| "Connected to *host*", "*host* is not reachable", "The certificate of *host* is not trusted", "Signed out of Immich" | grey: the state |
 | "Verso Drive is unmounted" | grey, while the drive is on and unmounted |
 | "Server version: Immich *version*" | grey, when the server said |
 | "Signed in as: *email*" | grey, when the credential may read it |
@@ -1634,9 +1635,9 @@ Linux's alone: neither app keeps the choice in `config.toml`.
 
 | Condition | Error code | Service behaviour |
 |---|---|---|
-| Server unreachable | Cached answer if any (a folder visited before lists as it was, after a restart too, and also when the server stops answering mid-request), otherwise `EIO` at once | State `offline` and one notification; requests fail fast until the next change poll succeeds |
-| The server's certificate not trusted, or not the one trusted for it | As when the server is unreachable | State `offline` and one notification, "Immich's certificate is not trusted"; nothing is sent until the certificate is trusted in Verso or with `login` |
-| Signed out (401) | `EACCES` | State `signed-out`; one notification |
+| Server unreachable | Cached answer if any (a folder visited before lists as it was, after a restart too, and also when the server stops answering mid-request), otherwise `EIO` at once | State `offline`, shown on the top bar icon; one notification only when a program's read of an original fails, for the first of the outage; requests fail fast until the next change poll succeeds |
+| The server's certificate not trusted, or not the one trusted for it | As when the server is unreachable | State `offline`, shown on the top bar icon and its menu, or, where no tray shows it, in one notification, "Immich's certificate is not trusted"; nothing is sent until the certificate is trusted in Verso or with `login` |
+| Signed out (401) | `EACCES` | State `signed-out`, shown on the top bar icon, or, where no tray shows it, in one notification |
 | Missing permission (403) | `EACCES` | `status` and `doctor` name the missing permission |
 | Asset gone (404, or 400 `Not found`) | A read fails with `EIO` (the kernel reports any failed page read so, though the service answers `ENOENT`); looking it up again fails with `ENOENT` | The folder it was read from is listed again on its next visit, without it |
 | Server busy (408, 429, 5xx) | Retried within the deadline, then the cached listing if any, else `EIO` | Backs off, honouring `Retry-After` |

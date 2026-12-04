@@ -82,6 +82,8 @@ pub struct View {
     pub product: &'static Product,
     /// Verso's drive is on but not mounted (unmounted from Files, or from the menu): the menu offers to mount it.
     pub unmounted: bool,
+    /// The server is out of reach because its certificate was refused (`state` is `Offline`): the menu says so.
+    pub certificate: bool,
 }
 
 /// The program the tray opens as the app: Verso's window, where it is found.
@@ -131,6 +133,10 @@ impl View {
             // Translators: The first line of the top bar icon's menu, a status line, while the Immich server answers.
             // {server} is its address, as photos.example.org.
             State::Online => tr("Connected to {server}").replace("{server}", &self.host()),
+            // Translators: The first line of the top bar icon's menu, a status line, while Verso sends nothing to the
+            // Immich server because its certificate is not the one trusted for it; Verso's window asks what to do.
+            // {server} is its address, as photos.example.org.
+            State::Offline if self.certificate => tr("The certificate of {server} is not trusted").replace("{server}", &self.host()),
             // Translators: The first line of the top bar icon's menu, a status line, while the Immich server cannot be
             // reached. {server} is its address, as photos.example.org.
             State::Offline => tr("{server} is not reachable").replace("{server}", &self.host()),
@@ -159,8 +165,9 @@ impl View {
             // address, as ana@example.org.
             lines.push(Line::Text(tr("Signed in as: {account}").replace("{account}", &self.account)));
         }
-        // The service tries again by itself every few seconds; this is for not waiting.
-        if self.state == State::Offline {
+        // The service tries again by itself every few seconds; this is for not waiting. A refused certificate waits
+        // on the person, in the window.
+        if self.state == State::Offline && !self.certificate {
             // Translators: An item in the top bar icon's menu while the server cannot be reached: try to reach it now
             // rather than wait for the next try.
             lines.push(Line::Action(tr("Try Again Now").to_owned(), Action::TryAgain));
@@ -564,6 +571,32 @@ fn unmount() {
     });
 }
 
+/// Whether a tray shows the icon: the desktop's tray took it, and has not gone since. Where none does (stock GNOME,
+/// without the AppIndicator extension), a state that waits on the person is told in a notification instead
+/// (`daemon::changed_state`). Unknown until the first registration has its answer.
+static TRAY: std::sync::atomic::AtomicU8 = std::sync::atomic::AtomicU8::new(TRAY_UNKNOWN);
+const TRAY_UNKNOWN: u8 = 0;
+const TRAY_SHOWN: u8 = 1;
+const TRAY_NONE: u8 = 2;
+
+fn set_shown(shown: bool) {
+    TRAY.store(if shown { TRAY_SHOWN } else { TRAY_NONE }, std::sync::atomic::Ordering::Relaxed);
+}
+
+/// Whether a tray shows the icon. A state found as the daemon starts, before the tray has answered, waits for the
+/// answer, up to three seconds: a refused sign-in found at once would otherwise be told in a notification beside the
+/// icon that shows it.
+pub async fn is_shown() -> bool {
+    for _ in 0..30 {
+        match TRAY.load(std::sync::atomic::Ordering::Relaxed) {
+            TRAY_SHOWN => return true,
+            TRAY_NONE => return false,
+            _ => tokio::time::sleep(std::time::Duration::from_millis(100)).await,
+        }
+    }
+    false
+}
+
 /// Show the tray icon on `connection`, and keep it registered with the desktop's tray, which may start after the
 /// daemon or start again. Nothing shows where no tray watches (stock GNOME). The task that keeps it registered holds
 /// the connection: whoever stops serving on it aborts the task, or the item stays in the tray.
@@ -583,6 +616,8 @@ pub async fn show(connection: &zbus::Connection, view: View) -> Option<tokio::ta
         while let Some(change) = owners.next().await {
             if change.args().is_ok_and(|args| args.new_owner().is_some()) {
                 register(&connection).await;
+            } else {
+                set_shown(false);
             }
         }
     }))
@@ -592,15 +627,21 @@ async fn register(connection: &zbus::Connection) {
     let outcome = connection
         .call_method(Some(WATCHER), "/StatusNotifierWatcher", Some(WATCHER), "RegisterStatusNotifierItem", &(ITEM_PATH,))
         .await;
+    set_shown(outcome.is_ok());
     match outcome {
         Ok(_) => log::info!("the tray icon is shown"),
         Err(error) => log::debug!("no tray to show the icon in ({error})"),
     }
 }
 
-/// The state changed: the menu and the tooltip follow.
-pub async fn update(connection: &zbus::Connection, state: State) {
-    change(connection, |view| view.state = state).await;
+/// The state changed: the menu and the tooltip follow. `certificate`: out of reach because the server's certificate
+/// was refused.
+pub async fn update(connection: &zbus::Connection, state: State, certificate: bool) {
+    change(connection, |view| {
+        view.state = state;
+        view.certificate = certificate;
+    })
+    .await;
 }
 
 /// A newer release is out: the menu offers it.
@@ -648,6 +689,7 @@ mod tests {
             gallery: Some("/usr/local/bin/verso".into()),
             product: &verso_core::product::VERSO,
             unmounted: false,
+            certificate: false,
         }
     }
 
@@ -669,6 +711,9 @@ mod tests {
         assert_eq!(offline[0], Line::Text("photos.example.org is not reachable".to_owned()));
         assert_eq!(offline[3], Line::Action("Try Again Now".to_owned(), Action::TryAgain), "under the grey lines");
         assert!(!lines.iter().any(|line| matches!(line, Line::Action(_, Action::TryAgain))), "only while offline");
+        let refused = View { certificate: true, ..view(State::Offline) }.lines();
+        assert_eq!(refused[0], Line::Text("The certificate of photos.example.org is not trusted".to_owned()));
+        assert!(!refused.iter().any(|line| matches!(line, Line::Action(_, Action::TryAgain))), "it waits on the person, not on time");
         let release = crate::updates::Release { version: "2.21.0".to_owned(), page: "https://example.org/".to_owned() };
         let behind = View { update: Some(release), ..view(State::Online) };
         let behind = behind.lines();
