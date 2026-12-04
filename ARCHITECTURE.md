@@ -1336,8 +1336,8 @@ fanotify pre-content events, a sync folder.
 - **Notifications** cover only what the user cannot otherwise see. **A state is the icon's:** the top bar icon shows
   it and its menu says it, so a notification never repeats it. A server out of reach is the icon's alone, as it passes
   by itself; signing in again and a certificate to decide on wait on the person, so where no tray shows the icon
-  (stock GNOME without the AppIndicator extension; `tray::is_shown`, which follows the tray's watcher) one
-  notification says so. **What answers the person's own act** is always told, as the program that acted cannot say it:
+  (stock GNOME without the AppIndicator extension, or the icon hidden, `tray.show`; `tray::is_shown`, which follows
+  the tray's watcher and the setting) one notification says so. **What answers the person's own act** is always told, as the program that acted cannot say it:
   - a refused or failed upload
   - a long upload
   - the first original a program cannot read while the server is out of reach, which it shows only as "Input/output
@@ -1506,6 +1506,14 @@ the work in the background: closing the window leaves it, the cache and the driv
 - **GNOME** shows it where the AppIndicator extension is on (Ubuntu and Bazzite ship it); stock GNOME has no tray, and
   its guidelines want none, so there the window and Files' sidebar are the way in. KDE Plasma shows it in its system
   tray. Where no tray watches, the registration fails quietly, and is made again whenever a tray starts.
+- **It can be hidden while the drive is on** (`tray.show`, Show in Top Bar; on the Mac, Show the Menu Bar Icon), for
+  a person who wants the drive without an icon: what its menu reaches is in Preferences and the window too. Hidden,
+  the item stays registered and says it is `Passive`, the StatusNotifierItem's own way to ask a tray to leave it out,
+  which GNOME's AppIndicator extension honours at once and KDE's tray by keeping it among its hidden items; so it comes
+  and goes without the service starting again, and the drive goes on untouched. A hidden icon counts as none for the
+  notifications ("GNOME integration"). On the Mac, without the item ⌘Q quits Verso as other apps quit. **Not chosen:**
+  taking the item off the bus (a tray may keep showing an item whose objects went, as long as its name is there) or
+  restarting the service (it remounts the drive for a change of look).
 - **The menu is the Mac's,** and a click shows it, as on the Mac (`ItemIsMenu`); a double click opens what
   `tray.double_click` says. Beside Unmount and Mount it has the drive's switch, **Turn Off Verso Drive**, as the
   Mac's has, since the icon is the drive's ("One switch, wherever it is turned"). **Quit Verso** closes the window (its own `quit` action, through

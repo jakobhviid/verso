@@ -34,13 +34,16 @@ final class UpdateChannel: NSObject, SPUUpdaterDelegate {
     }
 }
 
-/// While Verso Drive is on, ⌘Q closes Verso's windows and leaves the menu bar icon running, Verso Drive's account with
-/// it, as Immich Mount's app does; Quit Verso in the icon's menu quits it all. With the drive off there is no icon, and
-/// ⌘Q quits Verso as other apps quit. The system's own quits (logging out, an update) always quit.
+/// While the menu bar icon is there (Verso Drive on, the icon not hidden), ⌘Q closes Verso's windows and leaves the icon
+/// running, Verso Drive's account with it, as Immich Mount's app does; Quit Verso in the icon's menu quits it all.
+/// Without the icon, ⌘Q quits Verso as other apps quit, and the drive follows Disconnect When Verso Quits. The system's
+/// own quits (logging out, an update) always quit.
 struct QuitCommands: Commands {
+    @AppStorage(VersoMenuBar.shownKey) private var menuBarShown = true
+
     var body: some Commands {
         CommandGroup(replacing: .appTermination) {
-            if VersoDrive.shared.isOn {
+            if VersoDrive.shared.isOn && menuBarShown {
                 Button(tr("Quit Verso Gallery", comment: "The Verso menu's Quit item (Command-Q): closes Verso's windows but leaves the menu bar icon and Verso Drive running.")) {
                     for window in NSApp.windows where window.isVisible && window.styleMask.contains(.titled) { window.close() }
                     // No window left: the Dock icon goes too, until a window opens again (MacIntegrationLifecycle).

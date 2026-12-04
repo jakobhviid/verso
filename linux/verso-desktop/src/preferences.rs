@@ -345,6 +345,9 @@ pub fn title(setting: &Setting) -> &'static str {
         // grids that has tags.
         "grid.tags" => return tr("Show Tags on Photos"),
         // Verso's General, under Top Bar Icon.
+        // Translators: A switch on the Appearance page of Preferences, under Top Bar Icon: whether Verso's icon shows in
+        // the desktop's top bar.
+        "tray.show" => return tr("Show in Top Bar"),
         // Translators: A row on the Appearance page of Preferences, under Top Bar Icon (Verso's icon in the desktop's
         // top bar), choosing what a double click on the icon opens.
         "tray.double_click" => return tr("Double-Click Opens"),
@@ -490,7 +493,7 @@ pub fn change(key: &str, value: &str) -> Result<bool, String> {
         return Ok(false);
     }
     if key.starts_with("tray.") {
-        if key == "tray.colour" {
+        if key == "tray.colour" || key == "tray.show" {
             refresh_tray_icon();
         }
         return Ok(false);

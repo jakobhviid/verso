@@ -264,13 +264,14 @@ Immich Link** on its items.
 
 **At a glance:** while Verso Drive is on, Verso's icon sits in GNOME's top bar, where the AppIndicator extension is on
 (Ubuntu and Bazzite have it). The icon changes while the server cannot be reached, while you are signed out, and while
-the drive is on but unmounted; no notification repeats it, but where there is no tray, one tells you when you are signed
-out or the server's certificate is not trusted. A click shows the menu: whether it is connected (or why not), to which
-server and as whom, **Try Again Now** while the server cannot be reached, then **Open Verso**, **Open in Files** and
-**Unmount Verso Drive** (or **Mount Verso Drive**), **Turn Off Verso Drive**, **Preferences…**, then **Sign Out…** and
-**Quit Verso**, which closes Verso and stops its service until the next login or until you open Verso. A double click
-opens Verso, or what Preferences, Appearance, **Double-Click Opens** chooses. On the Mac the menu bar item, there too
-only while the drive is on, has its own menu. Without a tray, Preferences, Verso Drive, Status says the same.
+the drive is on but unmounted; Preferences, Appearance, **Show in Top Bar** hides it while the drive goes on. No
+notification repeats it, but where there is no tray or the icon is hidden, one tells you when you are signed out or the
+server's certificate is not trusted. A click shows the menu: whether it is connected (or why not), to which server and
+as whom, **Try Again Now** while the server cannot be reached, then **Open Verso**, **Open in Files** and **Unmount
+Verso Drive** (or **Mount Verso Drive**), **Turn Off Verso Drive**, **Preferences…**, then **Sign Out…** and **Quit
+Verso**, which closes Verso and stops its service until the next login or until you open Verso. A double click opens
+Verso, or what Preferences, Appearance, **Double-Click Opens** chooses. On the Mac the menu bar item, there too only
+while the drive is on, has its own menu. Without a tray, Preferences, Verso Drive, Status says the same.
 
 ```sh
 verso-service status

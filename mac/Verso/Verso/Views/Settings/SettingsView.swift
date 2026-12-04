@@ -69,15 +69,21 @@ struct SettingsView: View {
 /// Settings, Appearance: how Verso looks on this Mac, its app icon and its menu bar icon.
 struct AppearanceSettingsView: View {
     @AppStorage(VersoMenuBar.colourKey) private var menuBarIconInColour = false
+    @AppStorage(VersoMenuBar.shownKey) private var menuBarIconShown = true
 
     var body: some View {
         Form {
             AppIconChoiceSection()
             Section(tr("Menu Bar Icon", comment: "In Settings, Appearance: the heading of the box about Verso's icon in the Mac's menu bar.")) {
+                Toggle(isOn: $menuBarIconShown) {
+                    Text(tr("Show the Menu Bar Icon", comment: "A switch in Settings, Appearance: whether Verso's icon shows in the Mac's menu bar while Verso Drive is on."))
+                    Text(tr("While Verso Drive is on. Hidden, ⌘Q quits Verso as other apps quit, and Verso Drive's status and switch are in Settings, Verso Drive.", comment: "The line under Show the Menu Bar Icon in Settings, Appearance. ⌘Q is the keyboard shortcut Command-Q."))
+                }
                 Toggle(isOn: $menuBarIconInColour) {
                     Text(tr("Show the Menu Bar Icon in Color", comment: "A switch in Settings, Appearance: draw Verso's menu bar icon in its colors rather than in one."))
                     Text(tr("The lens in its five colors, gray while the server cannot be reached or you are signed out.", comment: "The line under Show the Menu Bar Icon in Color in Settings, Appearance. The lens is Verso's icon, a camera lens in five colors."))
                 }
+                .disabled(!menuBarIconShown)
             }
         }
         .formStyle(.grouped)

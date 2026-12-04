@@ -57,6 +57,17 @@ fn colour_chosen() -> bool {
         .is_some_and(|config| config.tray_colour)
 }
 
+/// Whether the top bar icon is to show (`tray.show`), read as it is asked for, so a change in Preferences counts at
+/// once. Hidden, the item stays registered and says it is `Passive`, which GNOME's AppIndicator extension hides and
+/// KDE's tray keeps among its hidden items, so it comes back without the service starting again.
+fn show_chosen() -> bool {
+    let paths = crate::paths::Paths::from_environment();
+    std::fs::read_to_string(paths.config_file())
+        .ok()
+        .and_then(|text| verso_core::settings::Config::from_toml(&text).ok())
+        .is_none_or(|config| config.tray_show)
+}
+
 /// The item's id: the product's folder name (`verso`).
 fn item_id() -> &'static str {
     product::current().folder
@@ -320,7 +331,7 @@ impl Item {
 
     #[zbus(property)]
     fn status(&self) -> &str {
-        "Active"
+        if show_chosen() { "Active" } else { "Passive" }
     }
 
     #[zbus(property)]
@@ -384,6 +395,9 @@ impl Item {
 
     #[zbus(signal)]
     async fn new_icon(emitter: &SignalEmitter<'_>) -> zbus::Result<()>;
+
+    #[zbus(signal)]
+    async fn new_status(emitter: &SignalEmitter<'_>, status: &str) -> zbus::Result<()>;
 }
 
 /// `com.canonical.dbusmenu`: the menu, flat, built anew from the view at each change.
@@ -620,10 +634,13 @@ fn set_shown(shown: bool) {
     TRAY.store(if shown { TRAY_SHOWN } else { TRAY_NONE }, std::sync::atomic::Ordering::Relaxed);
 }
 
-/// Whether a tray shows the icon. A state found as the daemon starts, before the tray has answered, waits for the
-/// answer, up to three seconds: a refused sign-in found at once would otherwise be told in a notification beside the
-/// icon that shows it.
+/// Whether a tray shows the icon: one took it, and it is not hidden (`tray.show`). A state found as the daemon starts,
+/// before the tray has answered, waits for the answer, up to three seconds: a refused sign-in found at once would
+/// otherwise be told in a notification beside the icon that shows it.
 pub async fn is_shown() -> bool {
+    if !show_chosen() {
+        return false;
+    }
     for _ in 0..30 {
         match TRAY.load(std::sync::atomic::Ordering::Relaxed) {
             TRAY_SHOWN => return true,
@@ -691,6 +708,7 @@ pub async fn refresh_icon(connection: &zbus::Connection) {
     if let Ok(item) = connection.object_server().interface::<_, Item>(ITEM_PATH).await {
         let _ = Item::new_icon(item.signal_emitter()).await;
         let _ = Item::new_tool_tip(item.signal_emitter()).await;
+        let _ = Item::new_status(item.signal_emitter(), if show_chosen() { "Active" } else { "Passive" }).await;
     }
 }
 

@@ -33,7 +33,7 @@ msgstr "Quitar"
 
 #. Picture: a row inside the app icon's row in Preferences, choosing the picture (design) on the icon's photo print; also the row of the account's profile picture in Preferences, Account.
 #: linux/verso/src/account_settings.rs:29
-#: linux/verso/src/drive_preferences.rs:223
+#: linux/verso/src/drive_preferences.rs:229
 msgid "Picture"
 msgstr "Imagen"
 
@@ -54,7 +54,7 @@ msgstr "Imagen"
 #: linux/verso/src/menu_actions.rs:54
 #: linux/verso/src/people_page.rs:244
 #: linux/verso/src/people_page.rs:253
-#: linux/verso/src/preferences.rs:972
+#: linux/verso/src/preferences.rs:981
 #: linux/verso/src/search_page.rs:101
 #: linux/verso/src/search_page.rs:541
 #: linux/verso/src/utility_pages.rs:150
@@ -323,7 +323,7 @@ msgstr "Contraseña cambiada"
 #. The name of the tab of Verso's Settings window with the account's settings in Immich.
 #. The title of the page in the account's sheet with the account's features and settings kept on the Immich server. Keep Immich's name.
 #: linux/verso/src/account_settings.rs:245
-#: linux/verso/src/preferences.rs:197
+#: linux/verso/src/preferences.rs:206
 #: mac/Verso/Verso/Views/Account/AccountSettingsView.swift:129
 #: ios/Verso/Account/AccountPreferencesPage.swift:71
 #: ios/Verso/Account/AccountSheet.swift:91
@@ -505,8 +505,8 @@ msgstr "Abrir Administración en Immich"
 #. A row on the Verso Drive page, beside whether the drive reaches the Immich server.
 #. A group's title in the account's sheet, over the Immich server's address and version.
 #: linux/verso/src/admin.rs:71
-#: linux/verso/src/preferences.rs:232
-#: linux/verso/src/preferences.rs:737
+#: linux/verso/src/preferences.rs:241
+#: linux/verso/src/preferences.rs:746
 #: mac/Verso/Verso/App/AdminModel.swift:10
 #: mac/Verso/Verso/Views/Account/AccountSettingsView.swift:50
 #: mac/Verso/Verso/Views/Login/LoginView.swift:98
@@ -1173,7 +1173,7 @@ msgstr "No hay álbumes"
 #: linux/verso/src/albums_page.rs:87
 #: linux/verso/src/albums_page.rs:303
 #: linux/verso/src/welcome.rs:465
-#: linux/verso-desktop/src/preferences.rs:361
+#: linux/verso-desktop/src/preferences.rs:364
 #: mac/Verso/Verso/Views/Albums/AlbumsView.swift:129
 #: mac/Verso/Verso/Views/Settings/SettingsView.swift:40
 #: mac/Verso/Verso/Views/Welcome/WelcomePages.swift:247
@@ -1829,7 +1829,7 @@ msgstr "Buscar álbumes"
 #. A button on the New Album sheet that makes the album.
 #: linux/verso/src/dialogs.rs:98
 #: linux/verso/src/menu_actions.rs:54
-#: linux/verso/src/preferences.rs:976
+#: linux/verso/src/preferences.rs:985
 #: linux/verso/src/utility_pages.rs:150
 #: linux/verso/src/window.rs:1988
 #: mac/Verso/Verso/Views/Account/AccountSecurityView.swift:274
@@ -1906,48 +1906,48 @@ msgid "Set PIN and Unlock"
 msgstr "Definir PIN y desbloquear"
 
 #. The app icon's look, under its row in Preferences, Appearance: its three parts, as "Sand, Night, Graphite". {picture} is the design's name (Mist, Sand...), {paper} Day or Night, {lens} Colour or Graphite.
-#: linux/verso/src/drive_preferences.rs:197
+#: linux/verso/src/drive_preferences.rs:203
 msgid "{picture}, {paper}, {lens}"
 msgstr "{picture}, {paper}, {lens}"
 
 #. One of two toggles beside Paper in the app icon's row in Preferences: the icon's photo print on dark paper, as by night (the other is Day). Also a part of the icon's look under its row.
 #. The name of the Apple TV's dark app icon, among the icons to choose in Settings.
-#: linux/verso/src/drive_preferences.rs:199
+#: linux/verso/src/drive_preferences.rs:205
 #: mac/Verso/Verso/App/AppIconDesign.swift:42
 #: ios/TV/TVSettings.swift:237
-#: linux/verso/src/drive_preferences.rs:234
+#: linux/verso/src/drive_preferences.rs:240
 msgid "Night"
 msgstr "Noche"
 
 #. One of two toggles beside Paper in the app icon's row in Preferences: the icon's photo print on white paper, as by day (the other is Night). Also a part of the icon's look under its row.
 #. The name of the Apple TV's light app icon, among the icons to choose in Settings.
-#: linux/verso/src/drive_preferences.rs:199
+#: linux/verso/src/drive_preferences.rs:205
 #: mac/Verso/Verso/App/AppIconDesign.swift:41
 #: ios/TV/TVSettings.swift:236
-#: linux/verso/src/drive_preferences.rs:231
+#: linux/verso/src/drive_preferences.rs:237
 msgid "Day"
 msgstr "Día"
 
 #. One of two toggles beside Lens in the app icon's row in Preferences: the camera lens drawn on the icon in shades of grey (the other is Colour). Also a part of the icon's look under its row.
-#: linux/verso/src/drive_preferences.rs:200
+#: linux/verso/src/drive_preferences.rs:206
 #: mac/Verso/Verso/App/AppIconDesign.swift:56
-#: linux/verso/src/drive_preferences.rs:243
+#: linux/verso/src/drive_preferences.rs:249
 msgid "Graphite"
 msgstr "Grafito"
 
 #. Colour: a switch on the Appearance page of Preferences that draws Verso's top bar icon in colour; one of two toggles for the lens drawn on the app icon, Colour or Graphite; and the title of a tag's colour where a tag is edited.
-#: linux/verso/src/drive_preferences.rs:200
+#: linux/verso/src/drive_preferences.rs:206
 #: linux/verso/src/utility_pages.rs:269
-#: linux/verso-desktop/src/preferences.rs:354
-#: linux/verso/src/drive_preferences.rs:240
+#: linux/verso-desktop/src/preferences.rs:357
+#: linux/verso/src/drive_preferences.rs:246
 msgid "Colour"
 msgstr "Color"
 
 #. In Settings, Appearance, App Icon: the label of the choice of the icon's paper, Day or Night. Hidden, read by VoiceOver.
 #. Paper: the name of one of the app icon's seven designs (the picture on its photo print, a gradient named after its colour, here an off-white like paper), and the title of the row that chooses the print's paper, Day or Night.
-#: linux/verso/src/drive_preferences.rs:237
+#: linux/verso/src/drive_preferences.rs:243
 #: mac/Verso/Verso/Views/Settings/AppIconChoice.swift:103
-#: shared/verso-core/src/settings.rs:390
+#: shared/verso-core/src/settings.rs:394
 msgid "Paper"
 msgstr "Papel"
 
@@ -1955,7 +1955,7 @@ msgstr "Papel"
 #. In the sheet of search filters (also the sheet that makes or edits a smart album): the field for the camera's lens.
 #. In Settings, Appearance, App Icon: the label of the choice of the icon's lens, in color or graphite. Hidden, read by VoiceOver.
 #. The name of the choice on the App Icon page between the icon's lens in color and in graphite.
-#: linux/verso/src/drive_preferences.rs:248
+#: linux/verso/src/drive_preferences.rs:254
 #: linux/verso/src/info.rs:78
 #: linux/verso/src/search_page.rs:736
 #: mac/Verso/Verso/Views/Search/SearchFiltersView.swift:95
@@ -1965,19 +1965,19 @@ msgid "Lens"
 msgstr "Lente"
 
 #. Choose a Folder: the tooltip of the button beside the drive's Location in Preferences, and the title of the folder chooser it opens.
-#: linux/verso/src/drive_preferences.rs:365
-#: linux/verso/src/drive_preferences.rs:369
+#: linux/verso/src/drive_preferences.rs:371
+#: linux/verso/src/drive_preferences.rs:375
 msgid "Choose a Folder"
 msgstr "Elegir una carpeta"
 
 #. A link beside the switch Immich Crosslink in Preferences, Other Apps, to the web page that tells what it is.
-#: linux/verso/src/drive_preferences.rs:402
+#: linux/verso/src/drive_preferences.rs:408
 msgid "Learn More"
 msgstr "Más información"
 
 #. The line under an app in the list of apps that take part, in Preferences, Other Apps: the app was seen before but is not installed now.
 #. In Settings, Other Apps, beside an app that takes part in Immich Crosslink but is no longer found on this Mac.
-#: linux/verso/src/drive_preferences.rs:439
+#: linux/verso/src/drive_preferences.rs:445
 #: mac/Verso/Verso/Views/MacIntegration/CrosslinkIntegration.swift:501
 msgid "Not found"
 msgstr "No encontrada"
@@ -1987,8 +1987,8 @@ msgstr "No encontrada"
 #. A button in Settings, Other Apps, that takes an app no longer found out of the list.
 #. A button beside an Apple TV, or in the question before it, that signs it out by deleting its key in Immich.
 #. The button in the question that forgets the server's trusted certificate.
-#: linux/verso/src/drive_preferences.rs:442
-#: linux/verso/src/preferences.rs:812
+#: linux/verso/src/drive_preferences.rs:448
+#: linux/verso/src/preferences.rs:821
 #: mac/Verso/Verso/Views/Account/AccountSettingsView.swift:70
 #: mac/Verso/Verso/Views/MacIntegration/CrosslinkIntegration.swift:505
 #: ios/Verso/Account/AccountAppleTVPage.swift:81
@@ -1998,12 +1998,12 @@ msgid "Forget"
 msgstr "Olvidar"
 
 #. In place of the list of apps that take part, in Preferences, Other Apps, when none is installed.
-#: linux/verso/src/drive_preferences.rs:470
+#: linux/verso/src/drive_preferences.rs:476
 msgid "No other app that takes part is installed."
 msgstr "No hay instalada ninguna otra app que participe."
 
 #. A link beside "No other app that takes part is installed." in Preferences, Other Apps, to a web page listing the apps that take part.
-#: linux/verso/src/drive_preferences.rs:473
+#: linux/verso/src/drive_preferences.rs:479
 msgid "Find Apps That Take Part"
 msgstr "Buscar apps que participan"
 
@@ -3533,9 +3533,9 @@ msgstr "Miniaturas más pequeñas"
 
 #. Preferences: the window with the app's settings, its title and sidebar heading, the menu item that opens it, and a choice for what a double click on Verso's top bar icon opens.
 #: linux/verso/src/main.rs:193
-#: linux/verso/src/preferences.rs:266
-#: linux/verso/src/preferences.rs:277
-#: shared/verso-core/src/settings.rs:377
+#: linux/verso/src/preferences.rs:275
+#: linux/verso/src/preferences.rs:286
+#: shared/verso-core/src/settings.rs:381
 msgid "Preferences"
 msgstr "Ajustes"
 
@@ -4139,8 +4139,8 @@ msgstr[1] "{count} notificaciones sin leer"
 #: linux/verso/src/window.blp:45
 #: linux/verso/src/window.blp:233
 #: linux/verso/src/window.blp:243
-#: shared/verso-core/src/settings.rs:371
-#: shared/verso-core/src/settings.rs:412
+#: shared/verso-core/src/settings.rs:375
+#: shared/verso-core/src/settings.rs:416
 msgid "Verso"
 msgstr "Verso"
 
@@ -5066,9 +5066,14 @@ msgctxt "settings"
 msgid "Photos"
 msgstr "Fotos"
 
+#. The line under Show Tags on Photos on Verso's General page of Preferences: a small tag mark on each photo in the grids that has tags.
+#: linux/verso/src/preferences.rs:51
+msgid "A tag on each photo that has one or more tags."
+msgstr "Una etiqueta en cada foto que tiene una o más etiquetas."
+
 #. A heading on the General page of Preferences, over the settings for albums.
 #. In Settings, General: the heading of the box of settings for albums.
-#: linux/verso/src/preferences.rs:54
+#: linux/verso/src/preferences.rs:58
 #: mac/Verso/Verso/Views/Settings/SettingsView.swift:38
 msgctxt "settings"
 msgid "Albums"
@@ -5078,7 +5083,7 @@ msgstr "Álbumes"
 #. The name of the Appearance tab of Verso's Settings window.
 #. The Apple TV's settings group for how the app looks.
 #. A group's title in Verso Settings, over the choice of the app's icon.
-#: linux/verso/src/preferences.rs:70
+#: linux/verso/src/preferences.rs:74
 #: mac/Verso/Verso/Views/Account/AccountSettingsView.swift:124
 #: ios/TV/TVSettings.swift:57
 #: ios/Verso/Account/AccountVersoSettingsPage.swift:63
@@ -5086,42 +5091,52 @@ msgid "Appearance"
 msgstr "Aspecto"
 
 #. The heading of the settings of Verso's icon in the desktop's top bar, on the Appearance page of Preferences.
-#: linux/verso/src/preferences.rs:77
+#: linux/verso/src/preferences.rs:81
 msgid "Top Bar Icon"
 msgstr "Icono de la barra superior"
 
 #. The line under the heading Top Bar Icon in Preferences: a click on the icon shows its menu.
-#: linux/verso/src/preferences.rs:79
+#: linux/verso/src/preferences.rs:83
 msgid "A click shows its menu."
 msgstr "Un clic muestra su menú."
 
+#. The line under Show in Top Bar on the Appearance page of Preferences: what stays where with Verso's top bar icon hidden.
+#: linux/verso/src/preferences.rs:87
+msgid "While Verso Drive is on. Hidden, the drive keeps working; its status and switch are in Preferences."
+msgstr "Mientras Verso Drive está activado. Oculto, la unidad sigue funcionando; su estado y su interruptor están en Ajustes."
+
+#. The line under Colour, Verso's top bar icon in colour, on the Appearance page of Preferences.
+#: linux/verso/src/preferences.rs:91
+msgid "The lens in its five colours, grey while the server cannot be reached."
+msgstr "El objetivo en sus cinco colores, gris mientras no se puede acceder al servidor."
+
 #. The name of the tab of Verso's Settings window about Immich Crosslink and Immich's web app.
 #. Other Apps: the page of Preferences about other apps (other apps that show the library's photos, and Immich's web app), its entry in the sidebar.
-#: linux/verso/src/preferences.rs:94
-#: linux/verso/src/preferences.rs:119
-#: linux/verso/src/preferences.rs:140
+#: linux/verso/src/preferences.rs:103
+#: linux/verso/src/preferences.rs:128
+#: linux/verso/src/preferences.rs:149
 #: mac/Verso/Verso/Views/Account/AccountSettingsView.swift:132
 #: linux/verso-desktop/src/preferences.rs:206
 msgid "Other Apps"
 msgstr "Otras apps"
 
 #. A heading on the Other Apps page of Preferences, over two switches named Verso Gallery and Verso Drive: the names Verso is announced under to other apps.
-#: linux/verso/src/preferences.rs:101
+#: linux/verso/src/preferences.rs:110
 msgid "Verso Takes Part As"
 msgstr "Verso participa como"
 
 #. The line under the heading Verso Takes Part As in Preferences, Other Apps.
-#: linux/verso/src/preferences.rs:103
+#: linux/verso/src/preferences.rs:112
 msgid "Each is announced to other apps while its switch is on, so they offer to show what you choose in it."
 msgstr "Cada una se anuncia a las demás apps mientras su interruptor está activado, para que ofrezcan mostrar en ella lo que elijas."
 
 #. Above the switch Immich Crosslink in Preferences, Other Apps, in Verso's Flatpak. Verso Gallery is Verso's name among the other apps (keep it in English); Show in is a menu, and Show in Another App… an item of it.
-#: linux/verso/src/preferences.rs:127
+#: linux/verso/src/preferences.rs:136
 msgid "Verso takes part as Verso Gallery. Show in offers Show in Another App…, where you choose the app, as this version of Verso cannot list the apps that take part."
 msgstr "Verso participa como Verso Gallery. “Mostrar en” ofrece “Mostrar en otra app…”, donde eliges la app, ya que esta versión de Verso no puede listar las apps que participan."
 
 #. Above the switch Immich Crosslink in Preferences, Other Apps, in Verso's AppImage (a single file that runs as an app). Show in is a menu that offers the other apps.
-#: linux/verso/src/preferences.rs:147
+#: linux/verso/src/preferences.rs:156
 msgid "Show in offers the apps that take part. This version of Verso takes no part itself: it runs from a file that may move, so it cannot announce itself to them."
 msgstr "“Mostrar en” ofrece las apps que participan. Esta versión de Verso no participa: se ejecuta desde un archivo que puede moverse, así que no puede anunciarse a ellas."
 
@@ -5129,8 +5144,8 @@ msgstr "“Mostrar en” ofrece las apps que participan. Esta versión de Verso 
 #. The Apple TV's settings group for the signed-in Immich account.
 #. The VoiceOver label of the account's button, the profile picture at the top of a page that opens the account's sheet.
 #. The title of the account's sheet, with its notifications, profile, settings and Sign Out.
-#: linux/verso/src/preferences.rs:192
-#: linux/verso/src/preferences.rs:734
+#: linux/verso/src/preferences.rs:201
+#: linux/verso/src/preferences.rs:743
 #: linux/verso/src/window.rs:1466
 #: ios/TV/TVSettings.swift:84
 #: ios/Verso/Account/AccountButton.swift:65
@@ -5140,7 +5155,7 @@ msgstr "Cuenta"
 
 #. The page of Preferences about letting AI agents use Verso, its entry in the sidebar: AI as in artificial intelligence.
 #. The name of the tab of Verso's Settings window about AI agents using Verso.
-#: linux/verso/src/preferences.rs:201
+#: linux/verso/src/preferences.rs:210
 #: mac/Verso/Verso/Views/Account/AccountSettingsView.swift:133
 msgid "AI"
 msgstr "IA"
@@ -5148,10 +5163,10 @@ msgstr "IA"
 #. Verso Drive, Verso's name for the library as files in Finder or the Files app, as a switch, a tab, a menu item or a title. A name: keep it unless your language writes names in another script.
 #. Verso Drive's name, as a row, switch or page title: the library as folders in the Files app. Keep the name.
 #. Verso Drive: the name of Verso's drive, which shows the photo library as folders in Files. Product name: keep it in English unless your language writes it otherwise.
-#: linux/verso/src/preferences.rs:204
-#: linux/verso/src/preferences.rs:212
-#: linux/verso/src/preferences.rs:525
-#: linux/verso/src/preferences.rs:544
+#: linux/verso/src/preferences.rs:213
+#: linux/verso/src/preferences.rs:221
+#: linux/verso/src/preferences.rs:534
+#: linux/verso/src/preferences.rs:553
 #: linux/verso/src/welcome.rs:608
 #: linux/verso-linux/src/notify.rs:82
 #: mac/Verso/Verso/Views/Account/AccountSettingsView.swift:131
@@ -5161,7 +5176,7 @@ msgstr "IA"
 #: ios/Verso/Account/AccountDrivePage.swift:24
 #: ios/Verso/Account/AccountDrivePage.swift:67
 #: ios/Verso/Account/AccountVersoSettingsPage.swift:57
-#: shared/verso-core/src/settings.rs:411
+#: shared/verso-core/src/settings.rs:415
 msgid "Verso Drive"
 msgstr "Verso Drive"
 
@@ -5169,8 +5184,8 @@ msgstr "Verso Drive"
 #. In Settings: the label of a row that says the state of something, here whether an AI agent is connected.
 #. In Settings: the heading of the box that says the state of something, here Verso Drive's.
 #. A group's title on the Verso Drive page, over the server it is connected to and Immich's version.
-#: linux/verso/src/preferences.rs:210
-#: linux/verso/src/preferences.rs:552
+#: linux/verso/src/preferences.rs:219
+#: linux/verso/src/preferences.rs:561
 #: mac/Verso/Verso/Views/Settings/AISettingsView.swift:35
 #: mac/Verso/Verso/Views/Settings/VersoDriveSettingsView.swift:28
 #: ios/Verso/Account/AccountDrivePage.swift:32
@@ -5178,8 +5193,8 @@ msgid "Status"
 msgstr "Estado"
 
 #. Drive: Verso Drive, the photo library as a drive in Files. The heading of the drive's settings in Preferences, the sidebar entry of its settings page, and the row on its Status page that says whether it is mounted.
-#: linux/verso/src/preferences.rs:218
-#: linux/verso/src/preferences.rs:554
+#: linux/verso/src/preferences.rs:227
+#: linux/verso/src/preferences.rs:563
 #: linux/verso-desktop/src/preferences.rs:67
 msgid "Drive"
 msgstr "Unidad"
@@ -5188,7 +5203,7 @@ msgstr "Unidad"
 #. The title of the window that administers the Immich server, for an administrator; also its menu item.
 #. A row in the account's sheet for an administrator, and the title of its page: the Immich server's users and jobs.
 #. The title of an alert on an Administration page with a notice from the server, as a scan queued.
-#: linux/verso/src/preferences.rs:227
+#: linux/verso/src/preferences.rs:236
 #: mac/Verso/Verso/Views/Admin/AdminWindow.swift:6
 #: mac/Verso/Verso/Views/Admin/AdminWindow.swift:73
 #: ios/Verso/Account/AccountAdministrationPage.swift:35
@@ -5199,70 +5214,70 @@ msgstr "Administración"
 
 #. The switch at the top of the AI page of Preferences.
 #. A switch in Settings, AI: lets AI agents the person runs on this Mac use Verso. Off by default.
-#: linux/verso/src/preferences.rs:404
+#: linux/verso/src/preferences.rs:413
 #: mac/Verso/Verso/Views/Settings/AISettingsView.swift:17
 msgid "Let AI Agents Use Verso"
 msgstr "Permitir que agentes de IA usen Verso"
 
 #. The line under the switch Let AI Agents Use Verso in Preferences. Claude Code is an AI agent's name: keep it.
-#: linux/verso/src/preferences.rs:407
+#: linux/verso/src/preferences.rs:416
 msgid "An AI agent you run, Claude Code for one, can use Verso's window as you do: see what it shows, go to a page, open a photo. On this computer only, and nothing it does deletes or changes your photos."
 msgstr "Un agente de IA que ejecutes, como Claude Code, puede usar la ventana de Verso como tú: ver lo que muestra, ir a una página, abrir una foto. Solo en este equipo, y nada de lo que hace elimina ni cambia tus fotos."
 
 #. A heading on the AI page of Preferences, over the commands that connect an AI agent to Verso.
 #. In Settings, AI: the heading of the box that says how to connect an AI agent to Verso.
-#: linux/verso/src/preferences.rs:415
+#: linux/verso/src/preferences.rs:424
 #: mac/Verso/Verso/Views/Settings/AISettingsView.swift:22
 msgid "Connect an Agent"
 msgstr "Conectar un agente"
 
 #. The line under the heading Connect an Agent in Preferences. MCP is the Model Context Protocol, by which AI agents use apps: keep the name. The commands are shown below it.
-#: linux/verso/src/preferences.rs:418
+#: linux/verso/src/preferences.rs:427
 msgid "Verso's MCP server: an agent starts the command, which reaches Verso while this switch is on."
 msgstr "El servidor MCP de Verso: un agente inicia el comando, que llega a Verso mientras este interruptor está activado."
 
 #. A row on the AI page of Preferences, over the command that connects the AI agent Claude Code to Verso: the agent's name, kept as it is.
-#: linux/verso/src/preferences.rs:425
+#: linux/verso/src/preferences.rs:434
 msgid "Claude Code"
 msgstr "Claude Code"
 
 #. A row on the AI page of Preferences, over the command that connects any other AI agent that speaks MCP (the Model Context Protocol) to Verso.
-#: linux/verso/src/preferences.rs:428
+#: linux/verso/src/preferences.rs:437
 msgid "Any MCP Client"
 msgstr "Cualquier cliente MCP"
 
 #. Copy: the tooltip of a button that copies a command to the clipboard, on the AI page of Preferences; also the button that copies a new API key.
 #. A button that copies the text beside it to the clipboard.
 #. A menu item that copies the chosen photos' originals, ready to paste elsewhere.
-#: linux/verso/src/preferences.rs:433
-#: linux/verso/src/preferences.rs:1047
+#: linux/verso/src/preferences.rs:442
+#: linux/verso/src/preferences.rs:1056
 #: mac/Verso/Verso/Views/Settings/AISettingsView.swift:24
 #: ios/Verso/Grid/PhotoActionsMenu.swift:236
 msgid "Copy"
 msgstr "Copiar"
 
 #. A brief message after a command was copied to the clipboard on the AI page of Preferences.
-#: linux/verso/src/preferences.rs:439
+#: linux/verso/src/preferences.rs:448
 msgid "Command copied"
 msgstr "Comando copiado"
 
 #. A row on the AI page of Preferences, saying how many AI agents are connected to Verso now.
-#: linux/verso/src/preferences.rs:446
+#: linux/verso/src/preferences.rs:455
 msgid "Agents"
 msgstr "Agentes"
 
 #. Under Agents on the AI page of Preferences: no AI agent is connected to Verso now.
-#: linux/verso/src/preferences.rs:449
+#: linux/verso/src/preferences.rs:458
 msgid "None connected"
 msgstr "Ninguno conectado"
 
 #. Under Agents on the AI page of Preferences: one AI agent is connected to Verso now.
-#: linux/verso/src/preferences.rs:451
+#: linux/verso/src/preferences.rs:460
 msgid "One connected"
 msgstr "Uno conectado"
 
 #. Under Agents on the AI page of Preferences: how many AI agents are connected to Verso now (two or more in English). {count} is the number, as 3.
-#: linux/verso/src/preferences.rs:454
+#: linux/verso/src/preferences.rs:463
 msgid "{count} connected"
 msgid_plural "{count} connected"
 msgstr[0] "{count} conectado"
@@ -5271,7 +5286,7 @@ msgstr[1] "{count} conectados"
 #. A heading on the AI page of Preferences, over switches for what AI agents may do beyond looking and moving about in Verso.
 #. In Settings, AI: the heading of the box of what an AI agent may do beyond looking and moving about. A verb.
 #. The button in a question from an Apple TV that lets it do what it asks.
-#: linux/verso/src/preferences.rs:468
+#: linux/verso/src/preferences.rs:477
 #: mac/Verso/Verso/Views/Settings/AISettingsView.swift:45
 #: ios/Verso/Account/AccountAppleTVPage.swift:157
 #: ios/Verso/Account/AccountAppleTVPage.swift:179
@@ -5281,147 +5296,147 @@ msgstr "Permitir"
 
 #. A switch under Allow on the AI page of Preferences: AI agents may take pictures (screenshots) of Verso's windows.
 #. A switch in Settings, AI: lets a connected AI agent take pictures of Verso's windows.
-#: linux/verso/src/preferences.rs:474
+#: linux/verso/src/preferences.rs:483
 #: mac/Verso/Verso/Views/Settings/AISettingsView.swift:47
 msgid "Allow Pictures of Verso's Windows"
 msgstr "Permitir capturas de las ventanas de Verso"
 
 #. The line under the switch Allow Pictures of Verso's Windows in Preferences.
-#: linux/verso/src/preferences.rs:476
+#: linux/verso/src/preferences.rs:485
 msgid "An agent may see what Verso's windows show, your photos too."
 msgstr "Un agente puede ver lo que muestran las ventanas de Verso, también tus fotos."
 
 #. A switch under Allow on the AI page of Preferences: AI agents may change Verso's settings.
 #. A switch in Settings, AI: lets a connected AI agent change Verso's own settings.
-#: linux/verso/src/preferences.rs:481
+#: linux/verso/src/preferences.rs:490
 #: mac/Verso/Verso/Views/Settings/AISettingsView.swift:51
 msgid "Allow Changing Verso's Settings"
 msgstr "Permitir cambiar los ajustes de Verso"
 
 #. The line under the switch Allow Changing Verso's Settings in Preferences: an agent may never change the settings on this AI page.
-#: linux/verso/src/preferences.rs:484
+#: linux/verso/src/preferences.rs:493
 msgid "An agent may change Verso's own settings on this computer, never this page's."
 msgstr "Un agente puede cambiar los ajustes propios de Verso en este equipo, nunca los de esta página."
 
 #. On the Verso Drive page of Preferences in Verso's AppImage (a single file that runs as an app), which has no drive. Homebrew is a package manager: keep the name.
-#: linux/verso/src/preferences.rs:519
+#: linux/verso/src/preferences.rs:528
 msgid "Your library as a drive in Files needs Verso installed on the system, not run from an AppImage, so it is not part of this version of Verso. Verso installed with Homebrew has it."
 msgstr "Ver tu fototeca como una unidad en Archivos requiere instalar Verso en el sistema, no ejecutarlo desde una AppImage, así que no forma parte de esta versión de Verso. Si instalas Verso con Homebrew, la tienes."
 
 #. On the Verso Drive page of Preferences in Verso's Flatpak, which has no drive. Homebrew is a package manager: keep the name.
-#: linux/verso/src/preferences.rs:523
+#: linux/verso/src/preferences.rs:532
 msgid "Your library as a drive in Files needs access outside the Flatpak's sandbox, so it is not part of this version of Verso. Verso installed with Homebrew has it."
 msgstr "Ver tu fototeca como una unidad en Archivos requiere acceso fuera del entorno aislado de Flatpak, así que no forma parte de esta versión de Verso. Si instalas Verso con Homebrew, la tienes."
 
 #. A link on the Verso Drive page of Preferences in the Flatpak and the AppImage, to the instructions for installing Verso with Homebrew, a package manager (keep the name).
-#: linux/verso/src/preferences.rs:528
+#: linux/verso/src/preferences.rs:537
 msgid "Installing Verso with Homebrew"
 msgstr "Instalar Verso con Homebrew"
 
 #. At the top of the Verso Drive page of Preferences. Originals are the photos' full files.
-#: linux/verso/src/preferences.rs:540
+#: linux/verso/src/preferences.rs:549
 msgid "Verso Drive shows your library as folders in Files and in every file dialog, so any program can open a photo. Originals download only when something opens them."
 msgstr "Verso Drive muestra tu fototeca como carpetas en Archivos y en todos los diálogos de archivos, así que cualquier programa puede abrir una foto. Los originales solo se descargan cuando algo los abre."
 
 #. The line under the switch Verso Drive in Preferences: show the photo library in Files, GNOME's file manager.
-#: linux/verso/src/preferences.rs:547
+#: linux/verso/src/preferences.rs:556
 msgid "Show your library in Files"
 msgstr "Mostrar tu fototeca en Archivos"
 
 #. Under Drive on the drive's Status page in Preferences, while whether it is mounted is looked up.
-#: linux/verso/src/preferences.rs:556
+#: linux/verso/src/preferences.rs:565
 msgid "Checking…"
 msgstr "Comprobando…"
 
 #. A row on the drive's Status page in Preferences: the drive's connection to the Immich server.
-#: linux/verso/src/preferences.rs:559
+#: linux/verso/src/preferences.rs:568
 msgid "Connection"
 msgstr "Conexión"
 
 #. A row on the drive's Status page in Preferences: the uploads through the drive's Upload folder.
-#: linux/verso/src/preferences.rs:562
+#: linux/verso/src/preferences.rs:571
 msgid "Uploads"
 msgstr "Subidas"
 
 #. A row on the drive's Status page in Preferences: how much its cache of downloaded files holds.
-#: linux/verso/src/preferences.rs:564
+#: linux/verso/src/preferences.rs:573
 msgid "Cache"
 msgstr "Caché"
 
 #. A row on the drive's Status page in Preferences: where the drive's sign-in to the server is kept.
-#: linux/verso/src/preferences.rs:566
+#: linux/verso/src/preferences.rs:575
 msgid "Sign-In"
 msgstr "Inicio de sesión"
 
 #. Open in Files: a button on the drive's Status page in Preferences, and an item of Verso's top bar menu, that open the drive in Files, GNOME's file manager.
-#: linux/verso/src/preferences.rs:569
-#: linux/verso-linux/src/tray.rs:184
+#: linux/verso/src/preferences.rs:578
+#: linux/verso-linux/src/tray.rs:195
 msgid "Open in Files"
 msgstr "Abrir en Archivos"
 
 #. A button on the drive's Status page in Preferences that mounts the drive (makes it appear in Files).
-#: linux/verso/src/preferences.rs:571
+#: linux/verso/src/preferences.rs:580
 msgid "Mount"
 msgstr "Montar"
 
 #. A button on the drive's Status page in Preferences that unmounts the drive (takes it out of Files).
-#: linux/verso/src/preferences.rs:573
+#: linux/verso/src/preferences.rs:582
 msgid "Unmount"
 msgstr "Desmontar"
 
 #. Under Drive on the drive's Status page in Preferences: the drive is mounted.
-#: linux/verso/src/preferences.rs:610
+#: linux/verso/src/preferences.rs:619
 msgid "Mounted"
 msgstr "Montada"
 
 #. Under Drive on the drive's Status page in Preferences: the drive is not mounted.
-#: linux/verso/src/preferences.rs:614
+#: linux/verso/src/preferences.rs:623
 msgid "Not mounted"
 msgstr "Sin montar"
 
 #. Under Drive on the drive's Status page in Preferences: the drive's service is not set up, so there is no drive yet.
-#: linux/verso/src/preferences.rs:625
+#: linux/verso/src/preferences.rs:634
 msgid "Not set up"
 msgstr "Sin configurar"
 
 #. Under Drive on the drive's Status page in Preferences, just after it was switched on.
-#: linux/verso/src/preferences.rs:696
+#: linux/verso/src/preferences.rs:705
 msgid "Mounting…"
 msgstr "Montando…"
 
 #. A row on the Account page of Preferences, over the account's name and email address.
-#: linux/verso/src/preferences.rs:740
+#: linux/verso/src/preferences.rs:749
 msgid "Signed In As"
 msgstr "Sesión iniciada como"
 
 #. Under Signed In With on the Account page of Preferences: the app signed in with an API key.
-#: linux/verso/src/preferences.rs:744
+#: linux/verso/src/preferences.rs:753
 msgid "An API key"
 msgstr "Una clave API"
 
 #. Under Signed In With on the Account page of Preferences: the app signed in with a password or single sign-on, which gave it a session.
-#: linux/verso/src/preferences.rs:748
+#: linux/verso/src/preferences.rs:757
 msgid "A session, from signing in"
 msgstr "Una sesión, al iniciar sesión"
 
 #. A row on the Account page of Preferences: how the app signed in to the account.
 #. A row in the account's sheet, Server, beside how Verso signed in, shown only for an API key.
-#: linux/verso/src/preferences.rs:751
+#: linux/verso/src/preferences.rs:760
 #: ios/Verso/Account/AccountSheet.swift:55
 msgid "Signed In With"
 msgstr "Sesión iniciada con"
 
 #. Above the button Sign Out… on the Account page of Preferences.
-#: linux/verso/src/preferences.rs:767
+#: linux/verso/src/preferences.rs:776
 msgid "Signing out also takes Verso Drive out of Files."
 msgstr "Al cerrar sesión, Verso Drive también desaparece de Archivos."
 
 #. Sign Out…: a button on the Account page of Preferences, an item of the account's menu in the window, and an item of Verso's top bar menu. Each asks before it signs out.
 #. A menu item that signs out of the Immich server, after asking.
 #. A menu item on a device on the Devices page that signs it out of the account, after asking.
-#: linux/verso/src/preferences.rs:771
+#: linux/verso/src/preferences.rs:780
 #: linux/verso/src/window.rs:1464
-#: linux/verso-linux/src/tray.rs:220
+#: linux/verso-linux/src/tray.rs:231
 #: mac/Verso/Verso/App/VersoApp.swift:309
 #: mac/Verso/Verso/Views/Account/AccountSidebarFooter.swift:45
 #: ios/Verso/Account/AccountSecurityPage.swift:218
@@ -5431,7 +5446,7 @@ msgstr "Cerrar sesión…"
 #. A row on the Account page of Preferences over the fingerprint of the server's own certificate, which the user chose to trust. SHA-256 is the fingerprint's kind: keep it.
 #. In Settings, Account, Server: the label of the fingerprint of the server's certificate Verso trusts.
 #. A row in the account's sheet, Server, over the fingerprint of the server's certificate trusted on this device.
-#: linux/verso/src/preferences.rs:792
+#: linux/verso/src/preferences.rs:801
 #: mac/Verso/Verso/Views/Account/AccountSettingsView.swift:60
 #: ios/Verso/Account/AccountSheet.swift:63
 msgid "Trusted Certificate (SHA-256)"
@@ -5439,7 +5454,7 @@ msgstr "Certificado de confianza (SHA-256)"
 
 #. A button beside the trusted certificate on the Account page of Preferences; it asks before it forgets the certificate.
 #. In Settings, Account, Server: a button that stops trusting the server's certificate, after asking.
-#: linux/verso/src/preferences.rs:799
+#: linux/verso/src/preferences.rs:808
 #: mac/Verso/Verso/Views/Account/AccountSettingsView.swift:66
 msgid "Forget…"
 msgstr "Olvidar…"
@@ -5447,22 +5462,22 @@ msgstr "Olvidar…"
 #. The question asked before the server's trusted certificate is forgotten.
 #. In Settings, Account: the question before no longer trusting the server's certificate.
 #. The title of the question asked before forgetting the server's trusted certificate.
-#: linux/verso/src/preferences.rs:809
+#: linux/verso/src/preferences.rs:818
 #: mac/Verso/Verso/Views/Account/AccountSettingsView.swift:69
 #: ios/Verso/Account/AccountSheet.swift:73
 msgid "Forget the Certificate?"
 msgstr "¿Olvidar el certificado?"
 
 #. The text under the question Forget the Certificate?
-#: linux/verso/src/preferences.rs:811
+#: linux/verso/src/preferences.rs:820
 msgid "Verso stops trusting this certificate and connects again, asking about the server's certificate, unless this computer trusts it."
 msgstr "Verso deja de confiar en este certificado y vuelve a conectarse, preguntando por el certificado del servidor, salvo que este equipo confíe en él."
 
 #. Devices: a row on the Account page of Preferences that opens the list of the devices and apps signed in to the account, and the title of that list's page.
 #. In Settings, Account: the heading of the devices the account is signed in on; also the title of their sheet.
 #. A row in Password and Security, and the title of the page it opens: the devices and apps signed in to the account.
-#: linux/verso/src/preferences.rs:833
-#: linux/verso/src/preferences.rs:880
+#: linux/verso/src/preferences.rs:842
+#: linux/verso/src/preferences.rs:889
 #: mac/Verso/Verso/Views/Account/AccountSecurityView.swift:148
 #: mac/Verso/Verso/Views/Account/AccountSecurityView.swift:183
 #: ios/Verso/Account/AccountSecurityPage.swift:51
@@ -5471,14 +5486,14 @@ msgid "Devices"
 msgstr "Dispositivos"
 
 #. The line under Devices on the Account page of Preferences, and over the list of devices.
-#: linux/verso/src/preferences.rs:835
-#: linux/verso/src/preferences.rs:870
+#: linux/verso/src/preferences.rs:844
+#: linux/verso/src/preferences.rs:879
 msgid "Where this account is signed in."
 msgstr "Dónde se ha iniciado sesión en esta cuenta."
 
 #. Under Devices on the Account page of Preferences: how many devices and apps are signed in to the account. {count} is the number, as 3.
 #. Beside Devices in Password and Security: how many devices and apps are signed in to the account.
-#: linux/verso/src/preferences.rs:860
+#: linux/verso/src/preferences.rs:869
 #: ios/Verso/Account/AccountSecurityPage.swift:52
 msgid "{count} signed in"
 msgid_plural "{count} signed in"
@@ -5486,106 +5501,106 @@ msgstr[0] "{count} con sesión iniciada"
 msgstr[1] "{count} con sesión iniciada"
 
 #. A button over the list of devices signed in to the account, in Preferences; it asks before it signs out every device but this app.
-#: linux/verso/src/preferences.rs:873
+#: linux/verso/src/preferences.rs:882
 msgid "Sign Out Others…"
 msgstr "Cerrar sesión en los demás…"
 
 #. Before the time a device was last active, in the list of devices signed in to the account in Preferences: the device is this app itself.
-#: linux/verso/src/preferences.rs:904
+#: linux/verso/src/preferences.rs:913
 msgid "This app"
 msgstr "Esta app"
 
 #. In the list of devices signed in to the account in Preferences: a device whose kind and system the server does not know.
-#: linux/verso/src/preferences.rs:908
+#: linux/verso/src/preferences.rs:917
 msgid "A device"
 msgstr "Un dispositivo"
 
 #. The question asked before every other device signed in to the account is signed out.
-#: linux/verso/src/preferences.rs:924
+#: linux/verso/src/preferences.rs:933
 msgid "Sign Out the Other Devices?"
 msgstr "¿Cerrar sesión en los demás dispositivos?"
 
 #. The text under the question Sign Out the Other Devices?
-#: linux/verso/src/preferences.rs:926
+#: linux/verso/src/preferences.rs:935
 msgid "Every other app and browser signed in to this account signs out. This one stays signed in."
 msgstr "Se cierra la sesión en todas las demás apps y navegadores con esta cuenta. Esta sigue con la sesión iniciada."
 
 #. The button of the question Sign Out the Other Devices? that signs them out.
-#: linux/verso/src/preferences.rs:928
+#: linux/verso/src/preferences.rs:937
 msgid "Sign Out Others"
 msgstr "Cerrar sesión en los demás"
 
 #. A brief message after every other device signed in to the account was signed out.
-#: linux/verso/src/preferences.rs:936
+#: linux/verso/src/preferences.rs:945
 msgid "The other devices are signed out"
 msgstr "Se ha cerrado la sesión en los demás dispositivos"
 
 #. A heading on the Account page of Preferences, over the account's API keys (keys that let programs use the account without its password).
 #. In Settings, Account: the heading of the account's API keys, which let other programs use it.
 #. A group's title in Password and Security, over the account's Immich API keys.
-#: linux/verso/src/preferences.rs:955
+#: linux/verso/src/preferences.rs:964
 #: mac/Verso/Verso/Views/Account/AccountSecurityView.swift:96
 #: ios/Verso/Account/AccountSecurityPage.swift:146
 msgid "API Keys"
 msgstr "Claves API"
 
 #. The line under the heading API Keys on the Account page of Preferences.
-#: linux/verso/src/preferences.rs:957
+#: linux/verso/src/preferences.rs:966
 msgid "Keys let scripts and other apps use this account."
 msgstr "Las claves permiten que scripts y otras apps usen esta cuenta."
 
 #. A button beside the heading API Keys in Preferences; it asks for the new key's name.
-#: linux/verso/src/preferences.rs:960
+#: linux/verso/src/preferences.rs:969
 msgid "New Key…"
 msgstr "Nueva clave…"
 
 #. The title of the dialog that asks for a new API key's name, in Preferences.
 #. The title of the sheet that makes a new Immich API key.
-#: linux/verso/src/preferences.rs:969
+#: linux/verso/src/preferences.rs:978
 #: ios/Verso/Account/AccountSecurityPage.swift:353
 msgid "New API Key"
 msgstr "Nueva clave API"
 
 #. Under an API key's name in Preferences: when the key was made. {date} is a day, as "3 March 2025".
-#: linux/verso/src/preferences.rs:998
+#: linux/verso/src/preferences.rs:1007
 msgid "Made {date}"
 msgstr "Creada el {date}"
 
 #. The tooltip of the button beside an API key in Preferences that deletes it, after asking.
-#: linux/verso/src/preferences.rs:1001
+#: linux/verso/src/preferences.rs:1010
 msgid "Delete the Key"
 msgstr "Eliminar la clave"
 
 #. The question asked before an API key is deleted, in Preferences.
-#: linux/verso/src/preferences.rs:1009
+#: linux/verso/src/preferences.rs:1018
 msgid "Delete the Key?"
 msgstr "¿Eliminar la clave?"
 
 #. The text under the question Delete the Key?
-#: linux/verso/src/preferences.rs:1011
+#: linux/verso/src/preferences.rs:1020
 msgid "Whatever uses it can no longer reach the account. If the drive or this app signed in with it, they sign out."
 msgstr "Lo que la use ya no podrá acceder a la cuenta. Si la unidad o esta app iniciaron sesión con ella, se cierra su sesión."
 
 #. The button of the question Delete the Key? that deletes it.
 #. The button in the question that deletes the API key.
-#: linux/verso/src/preferences.rs:1013
+#: linux/verso/src/preferences.rs:1022
 #: ios/Verso/Account/AccountSecurityPage.swift:166
 msgid "Delete Key"
 msgstr "Eliminar clave"
 
 #. The title of the dialog that shows a new API key once, just after it was made, in Preferences.
-#: linux/verso/src/preferences.rs:1040
+#: linux/verso/src/preferences.rs:1049
 msgid "Your New API Key"
 msgstr "Tu nueva clave API"
 
 #. The text of the dialog Your New API Key, above the key.
-#: linux/verso/src/preferences.rs:1042
+#: linux/verso/src/preferences.rs:1051
 msgid "Copy it now: Immich shows it only once."
 msgstr "Cópiala ahora: Immich solo la muestra una vez."
 
 #. Done: a button that closes a dialog or ends a step (the dialog with a new API key, the last of the welcome pages, editing the window's sidebar).
 #. A button that closes a sheet or ends editing, keeping what was done.
-#: linux/verso/src/preferences.rs:1050
+#: linux/verso/src/preferences.rs:1059
 #: linux/verso/src/welcome.rs:232
 #: linux/verso/src/window.rs:1527
 #: mac/Verso/Verso/App/VersoApp.swift:167
@@ -5617,7 +5632,7 @@ msgid "Done"
 msgstr "OK"
 
 #. A brief message after a new API key was copied to the clipboard.
-#: linux/verso/src/preferences.rs:1059
+#: linux/verso/src/preferences.rs:1068
 msgid "Key copied"
 msgstr "Clave copiada"
 
@@ -7422,7 +7437,7 @@ msgstr "Cerrar sesión"
 
 #. A toast after Verso signed out.
 #: linux/verso/src/window.rs:1091
-#: mac/Verso/Verso/App/VersoMenuBar.swift:69
+#: mac/Verso/Verso/App/VersoMenuBar.swift:78
 msgid "Signed out"
 msgstr "Sesión cerrada"
 
@@ -7506,7 +7521,7 @@ msgstr "Ajustes de la cuenta…"
 
 #. A menu item that opens the Preferences window: in the top bar icon's menu, and in the main window's menu.
 #: linux/verso/src/window.rs:1456
-#: linux/verso-linux/src/tray.rs:202
+#: linux/verso-linux/src/tray.rs:213
 msgid "Preferences…"
 msgstr "Ajustes…"
 
@@ -8337,13 +8352,18 @@ msgstr "Otras apps pueden mostrarlos en Archivos mientras la unidad está activa
 msgid "Show Tags on Photos"
 msgstr "Mostrar etiquetas en las fotos"
 
-#. A row on the Appearance page of Preferences, under Top Bar Icon (Verso's icon in the desktop's top bar), choosing what a double click on the icon opens.
+#. A switch on the Appearance page of Preferences, under Top Bar Icon: whether Verso's icon shows in the desktop's top bar.
 #: linux/verso-desktop/src/preferences.rs:350
+msgid "Show in Top Bar"
+msgstr "Mostrar en la barra superior"
+
+#. A row on the Appearance page of Preferences, under Top Bar Icon (Verso's icon in the desktop's top bar), choosing what a double click on the icon opens.
+#: linux/verso-desktop/src/preferences.rs:353
 msgid "Double-Click Opens"
 msgstr "El doble clic abre"
 
 #. A row under App Icon in Preferences: the icon used while the desktop is in its light style.
-#: linux/verso-desktop/src/preferences.rs:356
+#: linux/verso-desktop/src/preferences.rs:359
 #: linux/verso-desktop/src/preferences.rs:54
 #: linux/verso-desktop/src/preferences.rs:54
 #: linux/verso-desktop/src/preferences.rs:54
@@ -8351,7 +8371,7 @@ msgid "Light Style"
 msgstr "Estilo claro"
 
 #. A row under App Icon in Preferences: the icon used while the desktop is in its dark style.
-#: linux/verso-desktop/src/preferences.rs:357
+#: linux/verso-desktop/src/preferences.rs:360
 #: linux/verso-desktop/src/preferences.rs:56
 #: linux/verso-desktop/src/preferences.rs:56
 msgid "Dark Style"
@@ -8568,7 +8588,7 @@ msgstr "Verso Drive no forma parte de esta versión de Verso."
 
 #. A message when Verso Drive was to be switched off while a file copied into its Upload folder is still uploading, which switching off would cut short: in Preferences, and in a notification from the top bar icon's menu. {name} is the file's name, as IMG_1234.jpg.
 #: linux/verso-desktop/src/session.rs:507
-#: linux/verso-linux/src/tray.rs:574
+#: linux/verso-linux/src/tray.rs:588
 msgid "{name} is still uploading. Switch Verso Drive off when it is done."
 msgstr "{name} todavía se está subiendo. Desactiva Verso Drive cuando termine."
 
@@ -8930,7 +8950,7 @@ msgstr "El servidor Immich ha presentado un certificado en el que {app} no conf�
 
 #. The heading of a desktop notification when Immich stops accepting Verso's sign-in, and the first line of the top bar icon's menu while signed out.
 #: linux/verso-linux/src/daemon.rs:671
-#: linux/verso-linux/src/tray.rs:145
+#: linux/verso-linux/src/tray.rs:156
 msgid "Signed out of Immich"
 msgstr "Sesión de Immich cerrada"
 
@@ -9027,13 +9047,13 @@ msgstr "Archivos no subidos: {count}"
 
 #. A choice for what happens to folders copied into the drive's Upload folder: make an album of each folder.
 #: linux/verso-linux/src/folders.rs:221
-#: shared/verso-core/src/settings.rs:367
+#: shared/verso-core/src/settings.rs:371
 msgid "Make Albums"
 msgstr "Crear álbumes"
 
 #. A choice for what happens to folders copied into the drive's Upload folder: upload their photos to the timeline only, without making albums.
 #: linux/verso-linux/src/folders.rs:221
-#: shared/verso-core/src/settings.rs:364
+#: shared/verso-core/src/settings.rs:368
 msgid "Timeline Only"
 msgstr "Solo la línea de tiempo"
 
@@ -9134,23 +9154,23 @@ msgstr "{drive} no puede abrir “{name}”"
 #. The first line of the top bar icon's menu, a status line, while the Immich server answers. {server} is its address, as photos.example.org.
 #. In Settings, Verso Drive, Status: Verso Drive reaches the server. {server} is the server's address, as photos.example.org.
 #. Beside Server on the Verso Drive page, when the drive reaches the server. {server} is the server's host name, as photos.example.org.
-#: linux/verso-linux/src/tray.rs:137
-#: mac/Verso/Verso/App/VersoMenuBar.swift:72
+#: linux/verso-linux/src/tray.rs:148
+#: mac/Verso/Verso/App/VersoMenuBar.swift:81
 #: mac/Verso/Verso/Views/Settings/VersoDriveSettingsView.swift:67
 #: ios/Verso/Account/AccountDrivePage.swift:109
 msgid "Connected to {server}"
 msgstr "Conectado a {server}"
 
 #. The first line of the top bar icon's menu, a status line, while Verso sends nothing to the Immich server because its certificate is not the one trusted for it; Verso's window asks what to do. {server} is its address, as photos.example.org.
-#: linux/verso-linux/src/tray.rs:141
+#: linux/verso-linux/src/tray.rs:152
 msgid "The certificate of {server} is not trusted"
 msgstr "El certificado de {server} no es de confianza"
 
 #. The first line of the top bar icon's menu, a status line, while the Immich server cannot be reached. {server} is its address, as photos.example.org.
 #. In Settings, Verso Drive, Status: Verso Drive cannot reach the server. {server} is the server's address, as photos.example.org.
 #. Beside Server on the Verso Drive page, when the drive cannot reach the server. {server} is the server's host name, as photos.example.org.
-#: linux/verso-linux/src/tray.rs:144
-#: mac/Verso/Verso/App/VersoMenuBar.swift:72
+#: linux/verso-linux/src/tray.rs:155
+#: mac/Verso/Verso/App/VersoMenuBar.swift:81
 #: mac/Verso/Verso/Views/Settings/VersoDriveSettingsView.swift:67
 #: ios/Verso/Account/AccountDrivePage.swift:111
 msgid "{server} is not reachable"
@@ -9158,57 +9178,57 @@ msgstr "No se puede acceder a {server}"
 
 #. The first line of the top bar icon's menu, a status line, while Verso is signed in and first reaches the server. {server} is its address, as photos.example.org.
 #. The first line of the menu bar icon's menu while Verso Drive is off. {server} is the server's address, as photos.example.org.
-#: linux/verso-linux/src/tray.rs:148
-#: mac/Verso/Verso/App/VersoMenuBar.swift:71
+#: linux/verso-linux/src/tray.rs:159
+#: mac/Verso/Verso/App/VersoMenuBar.swift:80
 msgid "Signed in to {server}"
 msgstr "Sesión iniciada en {server}"
 
 #. A status line in the top bar icon's menu while Verso Drive is switched on but unmounted.
-#: linux/verso-linux/src/tray.rs:158
+#: linux/verso-linux/src/tray.rs:169
 msgid "Verso Drive is unmounted"
 msgstr "Verso Drive está desmontada"
 
 #. A status line in the top bar icon's menu. {version} is the Immich server's version, as 2.3.1.
-#: linux/verso-linux/src/tray.rs:163
+#: linux/verso-linux/src/tray.rs:174
 msgid "Server version: Immich {version}"
 msgstr "Versión del servidor: Immich {version}"
 
 #. A status line in the top bar icon's menu. {account} is the Immich account's name or email address, as ana@example.org.
-#: linux/verso-linux/src/tray.rs:168
+#: linux/verso-linux/src/tray.rs:179
 msgid "Signed in as: {account}"
 msgstr "Sesión iniciada como: {account}"
 
 #. An item in the top bar icon's menu while the server cannot be reached: try to reach it now rather than wait for the next try.
-#: linux/verso-linux/src/tray.rs:175
+#: linux/verso-linux/src/tray.rs:186
 msgid "Try Again Now"
 msgstr "Reintentar ahora"
 
 #. An item in the top bar icon's menu that opens the app's window. {app} is the app's name, Verso.
 #. A button in Verso's Messages app that opens the app to sign in. {app} is the app's name, Verso (or Verso Dev).
-#: linux/verso-linux/src/tray.rs:181
+#: linux/verso-linux/src/tray.rs:192
 #: ios/Messages/MessagesPicker.swift:196
 msgid "Open {app}"
 msgstr "Abrir {app}"
 
 #. An item in the top bar icon's menu while Verso Drive is mounted.
-#: linux/verso-linux/src/tray.rs:191
+#: linux/verso-linux/src/tray.rs:202
 msgid "Unmount Verso Drive"
 msgstr "Desmontar Verso Drive"
 
 #. An item in the top bar icon's menu while Verso Drive is switched on but unmounted.
-#: linux/verso-linux/src/tray.rs:194
+#: linux/verso-linux/src/tray.rs:205
 msgid "Mount Verso Drive"
 msgstr "Montar Verso Drive"
 
 #. An item in the top bar icon's menu, and in the Mac's menu bar icon's: switches Verso Drive off, and the icon goes with it.
 #. An item of the menu bar icon's menu: switches Verso Drive off.
-#: linux/verso-linux/src/tray.rs:198
-#: mac/Verso/Verso/App/VersoMenuBar.swift:57
+#: linux/verso-linux/src/tray.rs:209
+#: mac/Verso/Verso/App/VersoMenuBar.swift:66
 msgid "Turn Off Verso Drive"
 msgstr "Desactivar Verso Drive"
 
 #. Check for Updates: a switch in Preferences, under Updates, that has the app tell when a new version is out; also the item of Verso's top bar menu that looks for one now.
-#: linux/verso-linux/src/tray.rs:205
+#: linux/verso-linux/src/tray.rs:216
 #: linux/verso-desktop/src/preferences.rs:112
 #: linux/verso-desktop/src/preferences.rs:112
 #: linux/verso-desktop/src/preferences.rs:112
@@ -9216,27 +9236,27 @@ msgid "Check for Updates"
 msgstr "Buscar actualizaciones"
 
 #. An item in the top bar icon's menu when a newer version is out: opens its download page. {app} is the app's name, Verso; {version} the new version, as 0.78.0.
-#: linux/verso-linux/src/tray.rs:211
+#: linux/verso-linux/src/tray.rs:222
 msgid "Get {app} {version}…"
 msgstr "Descargar {app} {version}…"
 
 #. An item in the top bar icon's menu while signed out: opens the app's window to sign in.
-#: linux/verso-linux/src/tray.rs:218
+#: linux/verso-linux/src/tray.rs:229
 msgid "Sign In…"
 msgstr "Iniciar sesión…"
 
 #. The last item in the top bar icon's menu: quits the app and its icon. {app} is the app's name, Verso.
-#: linux/verso-linux/src/tray.rs:224
+#: linux/verso-linux/src/tray.rs:235
 msgid "Quit {app}"
 msgstr "Salir de {app}"
 
 #. The body of a desktop notification when Turn Off Verso Drive in the top bar icon's menu did not switch it off. {error} is why, in English.
-#: linux/verso-linux/src/tray.rs:577
+#: linux/verso-linux/src/tray.rs:591
 msgid "Verso Drive was not switched off: {error}"
 msgstr "No se ha desactivado Verso Drive: {error}"
 
 #. The body of a desktop notification when Unmount in the top bar icon's menu did not unmount Verso Drive. {error} is why, in English, as the service said it.
-#: linux/verso-linux/src/tray.rs:605
+#: linux/verso-linux/src/tray.rs:619
 msgid "Verso Drive was not unmounted: {error}"
 msgstr "No se ha desmontado Verso Drive: {error}"
 
@@ -10032,19 +10052,19 @@ msgstr "La ruta del socket es demasiado larga."
 
 #. The name of one of the app icon's seven designs: the picture on its photo print, a gradient named after its colour. Mist: a pale blue-grey, the default.
 #: mac/Verso/Verso/App/AppIconDesign.swift:13
-#: shared/verso-core/src/settings.rs:380
+#: shared/verso-core/src/settings.rs:384
 msgid "Mist"
 msgstr "Bruma"
 
 #. The name of one of the app icon's seven designs: the picture on its photo print, a gradient named after its colour. Sand: a pale beige.
 #: mac/Verso/Verso/App/AppIconDesign.swift:14
-#: shared/verso-core/src/settings.rs:383
+#: shared/verso-core/src/settings.rs:387
 msgid "Sand"
 msgstr "Arena"
 
 #. The name of one of the app icon's seven designs: the picture on its photo print, a gradient named after its colour. Dark: a dark blue-grey.
 #: mac/Verso/Verso/App/AppIconDesign.swift:15
-#: shared/verso-core/src/settings.rs:386
+#: shared/verso-core/src/settings.rs:390
 msgid "Dark"
 msgstr "Oscuro"
 
@@ -10056,19 +10076,19 @@ msgstr "Papel"
 
 #. The name of one of the app icon's seven designs: the picture on its photo print, a gradient named after its colour. Frame: near white, with a grey line inside its edge like a frame.
 #: mac/Verso/Verso/App/AppIconDesign.swift:17
-#: shared/verso-core/src/settings.rs:393
+#: shared/verso-core/src/settings.rs:397
 msgid "Frame"
 msgstr "Marco"
 
 #. The name of one of the app icon's seven designs: the picture on its photo print, a gradient named after its colour. Slate: a darker blue-grey.
 #: mac/Verso/Verso/App/AppIconDesign.swift:18
-#: shared/verso-core/src/settings.rs:396
+#: shared/verso-core/src/settings.rs:400
 msgid "Slate"
 msgstr "Pizarra"
 
 #. The name of one of the app icon's seven designs: the picture on its photo print, a gradient named after its colour. Sky: a light blue.
 #: mac/Verso/Verso/App/AppIconDesign.swift:19
-#: shared/verso-core/src/settings.rs:399
+#: shared/verso-core/src/settings.rs:403
 msgid "Sky"
 msgstr "Cielo"
 
@@ -10251,19 +10271,19 @@ msgid "Smart albums are kept in your iCloud, on your Apple devices, not on your 
 msgstr "Los álbumes inteligentes se guardan en tu iCloud, en tus dispositivos Apple, no en tu servidor Immich, así que las apps de Immich no los muestran."
 
 #. The Verso menu's Quit item (Command-Q): closes Verso's windows but leaves the menu bar icon and Verso Drive running.
-#: mac/Verso/Verso/App/Updates.swift:44
+#: mac/Verso/Verso/App/Updates.swift:47
 msgid "Quit Verso Gallery"
 msgstr "Salir de Verso Gallery"
 
 #. An item of the menu bar icon's menu: quits Verso, its menu bar icon and Verso Drive's connection with it.
-#: mac/Verso/Verso/App/Updates.swift:51
-#: mac/Verso/Verso/App/VersoMenuBar.swift:64
+#: mac/Verso/Verso/App/Updates.swift:54
+#: mac/Verso/Verso/App/VersoMenuBar.swift:73
 msgid "Quit Verso"
 msgstr "Salir de Verso"
 
 #. A menu item that looks for a newer Verso.
-#: mac/Verso/Verso/App/Updates.swift:61
-#: mac/Verso/Verso/App/VersoMenuBar.swift:61
+#: mac/Verso/Verso/App/Updates.swift:64
+#: mac/Verso/Verso/App/VersoMenuBar.swift:70
 msgid "Check for Updates…"
 msgstr "Buscar actualizaciones…"
 
@@ -10610,18 +10630,18 @@ msgid "The Files app did not open. Verso Drive is in Files under Browse, by the 
 msgstr "No se ha abierto la app Archivos. Verso Drive está en Archivos, en Explorar, con el nombre de la app."
 
 #. An item of the menu bar icon's menu: opens Verso's window.
-#: mac/Verso/Verso/App/VersoMenuBar.swift:53
+#: mac/Verso/Verso/App/VersoMenuBar.swift:62
 msgid "Open Verso"
 msgstr "Abrir Verso"
 
 #. An item of the menu bar icon's menu: opens a Finder window at Verso Drive.
-#: mac/Verso/Verso/App/VersoMenuBar.swift:56
+#: mac/Verso/Verso/App/VersoMenuBar.swift:65
 msgid "Show Verso Drive in Finder"
 msgstr "Mostrar Verso Drive en el Finder"
 
 #. An item of the menu bar icon's menu: opens Verso's Settings window.
 #. A command in the iPad's menu bar that opens the account's sheet, where Verso's settings are.
-#: mac/Verso/Verso/App/VersoMenuBar.swift:60
+#: mac/Verso/Verso/App/VersoMenuBar.swift:69
 #: mac/Verso/Verso/Views/Account/AccountSidebarFooter.swift:40
 #: ios/Verso/App/VersoCommands.swift:44
 msgid "Settings…"
@@ -13413,17 +13433,27 @@ msgid "Image Cache"
 msgstr "Caché de imágenes"
 
 #. In Settings, Appearance: the heading of the box about Verso's icon in the Mac's menu bar.
-#: mac/Verso/Verso/Views/Settings/SettingsView.swift:76
+#: mac/Verso/Verso/Views/Settings/SettingsView.swift:77
 msgid "Menu Bar Icon"
 msgstr "Icono de la barra de menús"
 
+#. A switch in Settings, Appearance: whether Verso's icon shows in the Mac's menu bar while Verso Drive is on.
+#: mac/Verso/Verso/Views/Settings/SettingsView.swift:79
+msgid "Show the Menu Bar Icon"
+msgstr "Mostrar el icono de la barra de menús"
+
+#. The line under Show the Menu Bar Icon in Settings, Appearance. ⌘Q is the keyboard shortcut Command-Q.
+#: mac/Verso/Verso/Views/Settings/SettingsView.swift:80
+msgid "While Verso Drive is on. Hidden, ⌘Q quits Verso as other apps quit, and Verso Drive's status and switch are in Settings, Verso Drive."
+msgstr "Mientras Verso Drive está activado. Oculto, ⌘Q cierra Verso como las demás apps, y el estado y el interruptor de Verso Drive están en Ajustes, Verso Drive."
+
 #. A switch in Settings, Appearance: draw Verso's menu bar icon in its colors rather than in one.
-#: mac/Verso/Verso/Views/Settings/SettingsView.swift:78
+#: mac/Verso/Verso/Views/Settings/SettingsView.swift:83
 msgid "Show the Menu Bar Icon in Color"
 msgstr "Mostrar el icono de la barra de menús en color"
 
 #. The line under Show the Menu Bar Icon in Color in Settings, Appearance. The lens is Verso's icon, a camera lens in five colors.
-#: mac/Verso/Verso/Views/Settings/SettingsView.swift:79
+#: mac/Verso/Verso/Views/Settings/SettingsView.swift:84
 msgid "The lens in its five colors, gray while the server cannot be reached or you are signed out."
 msgstr "El objetivo en sus cinco colores, gris mientras no se puede acceder al servidor o no has iniciado sesión."
 
@@ -18904,128 +18934,133 @@ msgstr "Impedir que los generadores de miniaturas lean los originales"
 msgid "Verso's photo grids: a tag mark on each photo that carries one or more tags"
 msgstr "Cuadrículas de fotos de Verso: una marca de etiqueta en cada foto que tiene una o más etiquetas"
 
-#. A setting's description in the list of settings, also its title where a window has none: what opens when Verso's icon in the desktop's top bar is double-clicked.
+#. A setting's description in the list of settings, also its title where a window has none: whether Verso's icon shows in the desktop's top bar while Verso Drive is on.
 #: shared/verso-core/src/settings.rs:202
+msgid "Verso's icon in the top bar while Verso Drive is on"
+msgstr "El icono de Verso en la barra superior mientras Verso Drive está activado"
+
+#. A setting's description in the list of settings, also its title where a window has none: what opens when Verso's icon in the desktop's top bar is double-clicked.
+#: shared/verso-core/src/settings.rs:205
 msgid "What a double click on Verso's top bar icon opens"
 msgstr "Lo que abre un doble clic en el icono de Verso en la barra superior"
 
 #. A setting's description in the list of settings, also its title where a window has none: Verso's icon in the desktop's top bar drawn in colour, its lens in five colours, or grey while the server cannot be reached.
-#: shared/verso-core/src/settings.rs:206
+#: shared/verso-core/src/settings.rs:209
 msgid "Verso's top bar icon in colour: the lens's five colours, grey while the server cannot be reached"
 msgstr "El icono de Verso en la barra superior en color: los cinco colores del objetivo, gris mientras no se puede acceder al servidor"
 
 #. A setting's description in the list of settings, also its title where a window has none: Verso's app icon in the desktop's light style. The icon is a photo print: the picture on it, its paper and a camera lens drawn on it.
-#: shared/verso-core/src/settings.rs:210
+#: shared/verso-core/src/settings.rs:213
 msgid "Verso's app icon in the light style: the picture on its print, its paper and its lens"
 msgstr "El icono de la app Verso en el estilo claro: la imagen de su copia, su papel y su lente"
 
 #. A setting's description in the list of settings, also its title where a window has none: Verso's app icon in the desktop's dark style. The icon is a photo print: the picture on it, its paper and a camera lens drawn on it.
-#: shared/verso-core/src/settings.rs:214
+#: shared/verso-core/src/settings.rs:217
 msgid "Verso's app icon in the dark style: the picture on its print, its paper and its lens"
 msgstr "El icono de la app Verso en el estilo oscuro: la imagen de su copia, su papel y su lente"
 
 #. A setting's description in the list of settings: the language of Verso's texts on Linux, its window's, its top bar icon's and its notifications'; "system" is a value, follow the desktop's language.
-#: shared/verso-core/src/settings.rs:217
+#: shared/verso-core/src/settings.rs:220
 msgid "The language of Verso's texts: system follows the desktop's"
 msgstr "El idioma de los textos de Verso: system sigue el del escritorio"
 
 #. A setting's description in the list of settings, also its title where a window has none: Verso's smart albums, searches saved under a name and kept on this computer, shown among the albums.
-#: shared/verso-core/src/settings.rs:220
+#: shared/verso-core/src/settings.rs:223
 msgid "Verso: smart albums, searches saved under a name and kept on this computer, among the albums"
 msgstr "Verso: álbumes inteligentes, búsquedas guardadas con un nombre en este equipo, entre los álbumes"
 
 #. A setting's description in the list of settings, also its title where a window has none. Immich Crosslink is the name of a way for apps to show each other's photos, albums, people and places: keep it in English.
-#: shared/verso-core/src/settings.rs:224
+#: shared/verso-core/src/settings.rs:227
 msgid "Show what other apps link to (Immich Crosslink)"
 msgstr "Mostrar lo que enlazan otras apps (Immich Crosslink)"
 
 #. A setting's description in the list of settings, also its title where a window has none: Verso announces itself to other apps under the name Verso Gallery (keep it in English), so they can show photos and albums in it.
-#: shared/verso-core/src/settings.rs:228
+#: shared/verso-core/src/settings.rs:231
 msgid "Verso: take part as Verso Gallery, so other apps show items in it"
 msgstr "Verso: participar como Verso Gallery, para que otras apps muestren elementos en ella"
 
 #. A setting's description in the list of settings, also its title where a window has none: Verso announces its drive to other apps under the name Verso Drive (keep it in English), so they can show photos in Files while the drive is on.
-#: shared/verso-core/src/settings.rs:232
+#: shared/verso-core/src/settings.rs:235
 msgid "Verso: take part as Verso Drive, so other apps show items in Files while the drive is on"
 msgstr "Verso: participar como Verso Drive, para que otras apps muestren elementos en Archivos mientras la unidad está activada"
 
 #. A setting's description in the list of settings, also its title where a window has none: the apps left out of the Show in menu, each named by its desktop entry or bundle id, separated by semicolons. Keep the ; as it is.
-#: shared/verso-core/src/settings.rs:236
+#: shared/verso-core/src/settings.rs:239
 msgid "Apps left out of Show in, by their desktop entry or bundle id, separated by ;"
 msgstr "Apps excluidas de Mostrar en, por su entrada de escritorio o id de paquete, separadas por ;"
 
 #. A setting's description in the list of settings, also its title where a window has none: let AI agents the user runs use Verso's window, through Verso's MCP server (keep the command verso --mcp as it is), on this computer only.
-#: shared/verso-core/src/settings.rs:240
+#: shared/verso-core/src/settings.rs:243
 msgid "Verso: let AI agents you run use its window, through its MCP server (verso --mcp), on this computer only"
 msgstr "Verso: permitir que los agentes de IA que ejecutes usen su ventana, mediante su servidor MCP (verso --mcp), solo en este equipo"
 
 #. A setting's description in the list of settings, also its title where a window has none: Verso's MCP server lets AI agents take pictures (screenshots) of Verso's windows, which show the user's photos.
-#: shared/verso-core/src/settings.rs:243
+#: shared/verso-core/src/settings.rs:246
 msgid "Verso's MCP server: agents may take pictures of Verso's windows, your photos in them"
 msgstr "Servidor MCP de Verso: los agentes pueden hacer capturas de las ventanas de Verso, con tus fotos en ellas"
 
 #. A setting's description in the list of settings, also its title where a window has none: Verso's MCP server lets AI agents change Verso's settings, but never the settings that govern the agents themselves.
-#: shared/verso-core/src/settings.rs:246
+#: shared/verso-core/src/settings.rs:249
 msgid "Verso's MCP server: agents may change Verso's own settings, never these"
 msgstr "Servidor MCP de Verso: los agentes pueden cambiar los ajustes propios de Verso, nunca estos"
 
 #. A setting's description in the list of settings, also its title where a window has none: check for and tell of a new version of the app.
-#: shared/verso-core/src/settings.rs:249
+#: shared/verso-core/src/settings.rs:252
 msgid "Tell me when a new version is out"
 msgstr "Avisar cuando sale una versión nueva"
 
 #. A setting's description in the list of settings, also its title where a window has none, for machines without a desktop: a file, readable by its owner alone (0600), that holds the sign-in credential.
-#: shared/verso-core/src/settings.rs:252
+#: shared/verso-core/src/settings.rs:255
 msgid "Headless only: a 0600 file holding the credential"
 msgstr "Solo sin escritorio: un archivo 0600 que guarda la credencial"
 
 #. A choice for when a folder is split into year and month folders (or a month into day folders): never.
-#: shared/verso-core/src/settings.rs:338
+#: shared/verso-core/src/settings.rs:342
 msgid "Never"
 msgstr "Nunca"
 
 #. A choice for when a folder is split into year and month folders (or a month into day folders): once the folder holds 500 items or more.
-#: shared/verso-core/src/settings.rs:341
+#: shared/verso-core/src/settings.rs:345
 msgid "From 500 Items"
 msgstr "A partir de 500 elementos"
 
 #. A choice for when a folder is split into year and month folders (or a month into day folders): always.
-#: shared/verso-core/src/settings.rs:344
+#: shared/verso-core/src/settings.rs:348
 msgid "Always"
 msgstr "Siempre"
 
 #. A choice for how album folders are named: the album's year before its name. The example in parentheses is an album named Trip from 2023; translate Trip, keep the form.
-#: shared/verso-core/src/settings.rs:347
+#: shared/verso-core/src/settings.rs:351
 msgid "Year in the Name (2023 - Trip)"
 msgstr "Año en el nombre (2023 - Viaje)"
 
 #. A choice for how album folders are named: each album's folder inside a folder for its year. The example in parentheses is an album named Trip from 2023; translate Trip, keep the form.
-#: shared/verso-core/src/settings.rs:350
+#: shared/verso-core/src/settings.rs:354
 msgid "Year Folders (2023/Trip)"
 msgstr "Carpetas por año (2023/Viaje)"
 
 #. A choice for how album folders are named: the album's name alone. The example in parentheses is an album named Trip; translate Trip.
-#: shared/verso-core/src/settings.rs:353
+#: shared/verso-core/src/settings.rs:357
 msgid "Name Only (Trip)"
 msgstr "Solo el nombre (Viaje)"
 
 #. A choice for how the drive names photo files: by the date and time each was taken.
-#: shared/verso-core/src/settings.rs:355
+#: shared/verso-core/src/settings.rs:359
 msgid "Date and Time Taken"
 msgstr "Fecha y hora de captura"
 
 #. A choice for how the drive names photo files: by the names the files had when they were uploaded.
-#: shared/verso-core/src/settings.rs:358
+#: shared/verso-core/src/settings.rs:362
 msgid "Original File Names"
 msgstr "Nombres de archivo originales"
 
 #. A choice for what happens to folders copied into the drive's Upload folder: ask each time what to do.
-#: shared/verso-core/src/settings.rs:361
+#: shared/verso-core/src/settings.rs:365
 msgid "Ask Each Time"
 msgstr "Preguntar cada vez"
 
 #. A choice for what a double click on Verso's top bar icon opens: Verso Drive, the photo library as a drive, in Files (GNOME's file manager). Keep Verso Drive in English.
-#: shared/verso-core/src/settings.rs:374
+#: shared/verso-core/src/settings.rs:378
 msgid "Verso Drive in Files"
 msgstr "Verso Drive en Archivos"
 

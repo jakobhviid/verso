@@ -45,7 +45,11 @@ const GENERAL: Page = Page {
             // Translators: A heading on the General page of Preferences, over the settings for how photos show.
             title: Some(to_translate_in!("settings", "Photos")),
             description: None,
-            rows: &[Row { key: "grid.tags", title: "Show Tags on Photos", subtitle: Some("A tag on each photo that has one or more tags."), inner: None }],
+            rows: &[
+                // Translators: The line under Show Tags on Photos on Verso's General page of Preferences: a small tag
+                // mark on each photo in the grids that has tags.
+                Row { key: "grid.tags", title: "Show Tags on Photos", subtitle: Some(to_translate("A tag on each photo that has one or more tags.")), inner: None },
+            ],
             apps: false,
         },
         // Off by default; on, the albums page shows them and Search saves them.
@@ -78,8 +82,13 @@ const APPEARANCE: Page = Page {
             // Translators: The line under the heading Top Bar Icon in Preferences: a click on the icon shows its menu.
             description: Some(to_translate("A click shows its menu.")),
             rows: &[
+                // Translators: The line under Show in Top Bar on the Appearance page of Preferences: what stays
+                // where with Verso's top bar icon hidden.
+                Row { key: "tray.show", title: "Show in Top Bar", subtitle: Some(to_translate("While Verso Drive is on. Hidden, the drive keeps working; its status and switch are in Preferences.")), inner: None },
                 Row { key: "tray.double_click", title: "Double-Click Opens", subtitle: None, inner: None },
-                Row { key: "tray.colour", title: "Colour", subtitle: Some("The lens in its five colours, grey while the server cannot be reached."), inner: None },
+                // Translators: The line under Colour, Verso's top bar icon in colour, on the Appearance page of
+                // Preferences.
+                Row { key: "tray.colour", title: "Colour", subtitle: Some(to_translate("The lens in its five colours, grey while the server cannot be reached.")), inner: None },
             ],
             apps: false,
         },

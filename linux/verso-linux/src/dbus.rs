@@ -232,7 +232,8 @@ impl Daemon {
         crate::daemon::check_now();
     }
 
-    /// Draw the top bar icon again: its colour was changed in Preferences (`tray.colour`).
+    /// Draw the top bar icon again, and show or hide it: its colour or whether it shows changed in Preferences
+    /// (`tray.colour`, `tray.show`).
     async fn refresh_icon(&self, #[zbus(connection)] connection: &zbus::Connection) {
         crate::tray::refresh_icon(connection).await;
     }

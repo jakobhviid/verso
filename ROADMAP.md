@@ -247,15 +247,11 @@ purchase): one listing, and TestFlight for macOS as its testing stages (the `rel
 
 **The menu bar item and the top bar icon,** on every desktop alike, the Mac and Linux, Verso Drive's and there only
 while the drive is on (ARCHITECTURE.md, "The service runs while Verso Drive is on"):
-1. **A switch to hide it while the drive is on,** in Settings, Appearance, on the Mac, and in Preferences, Appearance,
-   under Top Bar Icon, on Linux (a config key beside `tray.double_click` and `tray.colour`, SPEC.md, "Configuration").
-   Hidden, what its menu reaches stays reachable: Verso's window, Settings, and Verso Drive's switch and Show in
-   Finder (or Files) on Verso Drive's page.
-2. **What the uploads are doing, on the menu's first line:** "Uploading 4 photos", "2 files waiting", "Up to date",
+1. **What the uploads are doing, on the menu's first line:** "Uploading 4 photos", "2 files waiting", "Up to date",
    whether what was copied in has reached Immich, the question a drive's icon is there to answer. The service and the
    extension know it already: the staging area's files in flight on Linux (`Uploads` on D-Bus), the system's pending
    set on the Mac (`filesWaitingInUpload`).
-3. **The icon's activity and attention states:** uploading, and something waiting on the person (an upload that
+2. **The icon's activity and attention states:** uploading, and something waiting on the person (an upload that
    failed, files waiting in Upload), beside signed out, out of reach and unmounted; drawn in the icon family
    (DESIGN.md, "The icon family"), symbolic and in colour, for Linux and the Mac.
 

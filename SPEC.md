@@ -659,8 +659,8 @@ Verso's Preferences and the Mac's Settings, where each setting has one place (AR
 settings window"). Verso's Preferences show them on these pages:
 - **General:** Language (when it offers a choice), Show Tags on Photos, Smart Albums, and, in the rpm and the deb,
   Check for Updates.
-- **Appearance:** the app icon in the light style and in the dark style, and the top bar icon's double click and
-  colour.
+- **Appearance:** the app icon in the light style and in the dark style, and the top bar icon: whether it shows, its
+  double click and its colour.
 - **Other Apps:** Immich Crosslink, Verso Gallery and Verso Drive, the other apps (Show in other apps), and Open in
   Immich and Copy Immich Link.
 - **AI:** Let AI Agents Use Verso, and while it is on, Allow Pictures of Verso's Windows and Allow Changing Verso's
@@ -720,6 +720,7 @@ a newer release and the app icon's two looks, and read none of them.
 | `thumbnails.safety_net` | bool | `true` | Refuse thumbnailer reads of originals. In `config.toml` and `configure` only: off, a thumbnailer may download every original it is shown. Linux only |
 | `web.links` | bool | `true` | Open in Immich and Copy Immich Link in Verso's menus, Files' and Finder's (Links to Immich); off, the service gives no web address and the menus offer Show in *app* alone |
 | `grid.tags` | bool | `false` | Show Tags on Photos (Preferences, General, under Photos): a tag on each grid tile whose photo has one or more tags, after a favorite's heart (ARCHITECTURE.md, "The tag mark"). Off, nothing about tags is asked of the server. Shown at once, without restarting the service. Linux only: the Mac and the iPhone keep a switch of their own, Show Tags on Photos in Settings, General, and in the account's sheet |
+| `tray.show` | bool | `true` | The top bar icon shown while Verso Drive is on ("Show in Top Bar" in Preferences, Appearance, under Top Bar Icon); off, the item says it is `Passive`, which GNOME's AppIndicator extension hides and KDE keeps among its hidden items, and the drive goes on as it was. A change counts at once (`RefreshIcon`). Hidden, a refused sign-in or certificate is told in a notification, as where no tray shows the icon. Not in the Flatpak or the AppImage, which have no top bar icon. Linux only; the Mac's is Show the Menu Bar Icon, an app setting |
 | `tray.double_click` | `gallery`, `drive`, `preferences` | `gallery` | What a double click on the top bar icon opens: Verso, Verso Drive in Files (while it is mounted; else Verso), or Preferences ("Double-Click Opens" in Preferences, Appearance, under Top Bar Icon). The Flatpak offers `gallery` and `preferences`. Linux only |
 | `tray.colour` | bool | `false` | The top bar icon in colour, the lens in its five colours, grey while the server cannot be reached; off, in the desktop's one colour. Linux only |
 | `app.icon` | A look: a design (`mist`, `sand`, `dark`, `paper`, `frame`, `slate`, `sky`), with `-night` after it for Night paper and `-graphite` after that for a graphite lens (`sand`, `sand-night`, `sand-graphite`, `sand-night-graphite`): 28 | `mist` | The app icon while the desktop's style is light: the picture on its print, its paper and its lens (DESIGN.md, "The picture's designs"). "Light Style" under App Icon in Preferences, Appearance: a row showing the look's icon and name ("Sand, Night, Graphite"), which opens to Picture (each design by its icon in the row's paper and lens), Paper (Day or Night) and Lens (Colour or Graphite); the group's description says the app grid shows a new icon from the next login. Verso's launcher entry names the look of the desktop's style at once, so the app grid, the dash and the window's place in them show it (Files on disk): on GNOME every icon drawn from then on, the app grid's from the next login. Verso's windows, About and the sign-in page show the look of libadwaita's style, and turn with it while open (set with `configure`, from the window's next start); the picture beside a notification's text is the look of the desktop's style. Verso Drive's icon, the top bar icon and Verso Gallery's Crosslink entry keep theirs. Not in the Flatpak, whose window shows Mist, or Mist Night in the dark style. Linux only: the Mac and the iPhone keep their own choice ("The app icon on the Mac, the iPhone and the iPad") |
@@ -793,7 +794,7 @@ The window's application ID is `dev.hviid.Verso`. The service owns the bus name 
 | `Refresh(path s)` | method | Read folders from Immich again on their next visit (the whole tree, whatever the path) |
 | `ClearCache()` | method | Empty the content cache, except Assets being read |
 | `CheckNow()` | method | Ask the server how it is at once, rather than at the next poll (the window's Try Now) |
-| `RefreshIcon()` | method | Draw the top bar icon again, after `tray.colour` changed |
+| `RefreshIcon()` | method | Draw the top bar icon again and show or hide it, after `tray.colour` or `tray.show` changed |
 | `Quit()` | method | Stop the service, as the top bar menu's Quit does; signing out asks this of a service no systemd unit runs |
 | `Unmount()` | method | Unmount; the service goes on without the drive |
 | `Links(path s) → (web s, crosslink s, kind s, hidden s)` | method | The links of the item at `path` for the menus: its web address, its crosslink (empty while `crosslink.enabled` is off), its kind (`asset`, `album`, `person`, `place`, `page`) and the apps left out (`crosslink.hidden`); all empty where `WebLink` is |
@@ -806,7 +807,8 @@ The credential itself never crosses D-Bus.
 **The top bar icon** (ARCHITECTURE.md, "The tray"): on the same connection, the service serves an
 `org.kde.StatusNotifierItem` at `/StatusNotifierItem` (id `verso`, title "Verso") and its `com.canonical.dbusmenu`
 menu at `/MenuBar`, and registers the item with `org.kde.StatusNotifierWatcher` whenever one appears. GNOME shows it
-where the AppIndicator extension is on; stock GNOME shows none. Its icon shows the state: signed out
+where the AppIndicator extension is on; stock GNOME shows none. With `tray.show` off its `Status` is `Passive`, else
+`Active`, and it says so (`NewStatus`) as the setting changes. Its icon shows the state: signed out
 first, then the server out of reach, then the drive on and unmounted (`dev.hviid.Verso-signed-out-symbolic`,
 `-offline-symbolic`, `-unmounted-symbolic`, else `dev.hviid.Verso-symbolic`; with `tray.colour`,
 `dev.hviid.Verso-tray` and `dev.hviid.Verso-tray-<state>`). The menu, top to bottom:
@@ -1311,16 +1313,19 @@ app (ARCHITECTURE.md, "Verso on the Mac"). Where Finder's way differs:
   **Show in Finder**); **Folders**, each section with its date folders, and Upload; and **Names and Uploads**: album
   folders, file names, folders copied into Upload, and Open in Immich and Copy Immich Link. A change is written to
   `config.toml`, and the system lists every item again.
-- **The menu bar item** is there only while the drive is on. Its icon shows the state, as the top bar icon's does
-  (signed out, the server out of reach, the location waiting to be switched on in Finder), in the menu bar's one
-  colour, or in colour with **Show the Menu Bar Icon in Color** in Settings, Appearance (off by default; an app
-  setting, not `tray.colour`). Its menu: the state ("Connected to *host*", "*host* is not reachable", "Signed in to
+- **The menu bar item** is there only while the drive is on, unless **Show the Menu Bar Icon** in Settings,
+  Appearance, is off (on by default; an app setting, not `tray.show`), which takes it away as the drive goes on as it
+  was. Its icon shows the state, as the top bar icon's does (signed out, the server out of reach, the location waiting
+  to be switched on in Finder), in the menu bar's one colour, or in colour with **Show the Menu Bar Icon in Color** in
+  Settings, Appearance (off by default; an app setting, not `tray.colour`). Its menu: the state ("Connected to *host*", "*host* is not reachable", "Signed in to
   *host*" until the extension has reached the server, "Signed out"), **Open Verso**, then, signed in, **Show Verso
-  Drive in Finder** and **Turn Off Verso Drive**, then **Settings…** and **Quit Verso**. Turn Off Verso Drive takes
-  the item away, and quits Verso too when no window of it is open, as nothing of it would be left to see.
-- **⌘Q** (the Verso menu's Quit) while the drive is on is **Quit Verso Gallery**: it closes Verso's windows and leaves
-  the menu bar item and the drive running, the Dock icon gone until a window opens again; **Quit Verso** in the
-  item's menu quits it all. With the drive off it is **Quit Verso**, and quits Verso as other apps quit.
+  Drive in Finder** and **Turn Off Verso Drive**, then **Settings…** and **Quit Verso**. Whenever the item leaves
+  the menu bar (Turn Off Verso Drive, the drive switched off elsewhere, the icon hidden) while no window of Verso is
+  open, Verso quits too, as nothing of it would be left to see.
+- **⌘Q** (the Verso menu's Quit) while the menu bar item is there is **Quit Verso Gallery**: it closes Verso's
+  windows and leaves the item and the drive running, the Dock icon gone until a window opens again; **Quit Verso** in
+  the item's menu quits it all. Without the item (the drive off, or the icon hidden) it is **Quit Verso**, and quits
+  Verso as other apps quit; the drive then follows **Disconnect When Verso Quits** in Settings, Verso Drive.
 - **Updates:** Sparkle, from Verso's page's signed feed, on its own schedule and from **Check for Updates…**, for the
   release run from Applications; a beta's build takes the feed's beta channel too (AGENTS.md, "Versioning").
 - **Files on disk:**

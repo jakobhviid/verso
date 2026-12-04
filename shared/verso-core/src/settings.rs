@@ -197,6 +197,9 @@ pub const SETTINGS: &[Setting] = &[
     // Translators: A setting's description in the list of settings, also its title where a window has none: a small tag
     // mark on each photo in Verso's grids of photos that has one or more tags.
     Setting { key: "grid.tags", kind: Kind::Bool, description: "Verso's photo grids: a tag mark on each photo that carries one or more tags", default: "false" },
+    // Translators: A setting's description in the list of settings, also its title where a window has none: whether
+    // Verso's icon shows in the desktop's top bar while Verso Drive is on.
+    Setting { key: "tray.show", kind: Kind::Bool, description: "Verso's icon in the top bar while Verso Drive is on", default: "true" },
     // Translators: A setting's description in the list of settings, also its title where a window has none: what opens
     // when Verso's icon in the desktop's top bar is double-clicked.
     Setting { key: "tray.double_click", kind: Kind::Choice(&["gallery", "drive", "preferences"]), description: "What a double click on Verso's top bar icon opens", default: "gallery" },
@@ -305,6 +308,7 @@ pub const PANES: &[(&str, Pane)] = &[
     ("web.links", Pane::OtherApps),
     // Verso's, on its General page.
     ("grid.tags", Pane::CommandLine),
+    ("tray.show", Pane::CommandLine),
     ("tray.double_click", Pane::CommandLine),
     ("tray.colour", Pane::CommandLine),
     ("app.icon", Pane::CommandLine),
@@ -537,6 +541,8 @@ pub struct Config {
     pub web_links: bool,
     /// The tag mark on the photo grids' tiles (`grid.tags`; ARCHITECTURE.md, "The tag mark").
     pub grid_tags: bool,
+    /// Verso's top bar icon shown while the drive is on (`tray.show`); off, the tray hides it (`Passive`).
+    pub tray_show: bool,
     /// What a double click on Verso's top bar icon opens: `gallery`, `drive` (in Files) or `preferences`.
     pub tray_double_click: String,
     /// Verso's top bar icon in colour rather than in the desktop's one colour.
@@ -613,6 +619,7 @@ impl Config {
             crosslink_enabled: flag("crosslink.enabled")?,
             web_links: flag("web.links")?,
             grid_tags: flag("grid.tags")?,
+            tray_show: flag("tray.show")?,
             tray_double_click: effective("tray.double_click")?,
             tray_colour: flag("tray.colour")?,
             app_icon: {

@@ -34,6 +34,12 @@ impl Context {
     }
 }
 
+/// The line under a row's title: the row's own, as Verso's own pages give it, else the drive's pages' or the setting's
+/// (`caption`).
+fn row_caption(row: &Row, shown: &verso_core::settings::Setting) -> Option<&'static str> {
+    row.subtitle.map(tr).or_else(|| caption(shown))
+}
+
 /// One page, as the settings are now.
 pub fn page(page: &'static Page, context: &Context, window: &gtk::Window) -> adw::PreferencesPage {
     let preferences_page = adw::PreferencesPage::new();
@@ -80,7 +86,7 @@ fn widget(row: &'static Row, context: &Context, window: &gtk::Window) -> gtk::Wi
         Kind::Bool if link(shown).is_some() => link_switch_row(row, &current, context),
         Kind::Bool => {
             let switch_row = adw::SwitchRow::builder().title(title(shown)).active(switch_on(row.key, &current)).build();
-            if let Some(line) = caption(shown) {
+            if let Some(line) = row_caption(row, shown) {
                 switch_row.set_subtitle(line);
             }
             let (key, context) = (row.key, context.clone());
@@ -116,7 +122,7 @@ fn section_row(row: &'static Row, inner: &'static str, context: &Context) -> gtk
         .show_enable_switch(true)
         .enable_expansion(current_value(shown) == "true")
         .build();
-    if let Some(line) = caption(shown) {
+    if let Some(line) = row_caption(row, shown) {
         expander.set_subtitle(line);
     }
     if let Kind::Choice(words) = setting(inner).kind {
@@ -393,7 +399,7 @@ fn folder_row(key: &'static str, current: &str, context: &Context, window: &gtk:
 fn link_switch_row(row: &'static Row, current: &str, context: &Context) -> gtk::Widget {
     let shown = setting(row.key);
     let action_row = adw::ActionRow::builder().title(title(shown)).build();
-    if let Some(line) = caption(shown) {
+    if let Some(line) = row_caption(row, shown) {
         action_row.set_subtitle(line);
     }
     let switch = gtk::Switch::builder().active(current == "true").valign(gtk::Align::Center).build();

@@ -105,8 +105,9 @@ pub const VERSO_PACKAGE: Product = Product {
 /// Verso's window, which the tray opens and the service's `app` command runs.
 pub const WINDOW: &str = "verso";
 
-/// The settings a build without a drive leaves out: the drive's, the launcher's look (the Flatpak's and the AppImage's
-/// launcher is not Verso's to change), and the look for a release (the channel that delivers each updates it).
+/// The settings a build without a drive leaves out: the drive's and its top bar icon's, the launcher's look (the
+/// Flatpak's and the AppImage's launcher is not Verso's to change), and the look for a release (the channel that
+/// delivers each updates it).
 const WITHOUT_DRIVE: &[&str] = &[
     "mount.enabled",
     "mount.at_login",
@@ -116,6 +117,9 @@ const WITHOUT_DRIVE: &[&str] = &[
     "cache.limit",
     "thumbnails.sharp",
     "updates.check",
+    "tray.show",
+    "tray.double_click",
+    "tray.colour",
     "app.icon",
     "app.icon_dark",
 ];

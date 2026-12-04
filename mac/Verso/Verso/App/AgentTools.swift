@@ -64,6 +64,7 @@ private struct AgentSetting {
             AgentSetting(key: WheelScroll.multiplierKey, title: "Mouse Wheel Speed", kind: .number, standard: WheelScroll.defaultMultiplier, // Untranslated: AI agents' tools answer in English
                          range: 1...8),
             AgentSetting(key: SmartAlbums.enabledKey, title: "Smart Albums", kind: .bool, standard: false), // Untranslated: AI agents' tools answer in English
+            AgentSetting(key: VersoMenuBar.shownKey, title: "Show the Menu Bar Icon", kind: .bool, standard: true), // Untranslated: AI agents' tools answer in English
             AgentSetting(key: VersoMenuBar.colourKey, title: "Show the Menu Bar Icon in Color", kind: .bool, standard: false), // Untranslated: AI agents' tools answer in English
             AgentSetting(key: MacGridZoom.storageKey, title: "Grid Zoom Level", kind: .choice, standard: MacGridZoom.defaultLevel.rawValue, // Untranslated: AI agents' tools answer in English
                          choices: MacGridZoom.all.map(\.rawValue)),
