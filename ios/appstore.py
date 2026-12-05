@@ -16,7 +16,8 @@ Store Connect. Python's standard library and openssl only, so it runs on the Mac
                                                               Connect some minutes to list), --what-to-test takes the
                                                               text from FILE rather than what_to_test.txt
     ios/appstore.py submit [--version X.Y.Z] [--platform ...] the stable channel: the version's newest build, the one
-                                                              TestFlight tested, attached and sent to App Review
+                                                              TestFlight tested, attached and sent to App Review, where
+                                                              Immich's demo takes the sign-in the reviewers are given
 
 push reads the API key as ios/release.sh does: ASC_KEY_ID, ASC_ISSUER_ID, and the key file (ASC_KEY_FILE, else
 ~/.appstoreconnect/private_keys/AuthKey_<ASC_KEY_ID>.p8). The review contact comes from ios/AppStore/contact.local
@@ -51,6 +52,7 @@ URLS = {
 CATEGORY = "PHOTO_AND_VIDEO"
 # Immich's public demo, which App Review and TestFlight's review sign in to (review_notes.txt says how).
 DEMO = ("demo@immich.app", "demo")
+DEMO_SERVER = "https://demo.immich.app"
 
 # Each platform's version, and its screenshots: the folder in ios/AppStore/screenshots and App Store Connect's display
 # type, with the sizes it takes (either way round).
@@ -476,6 +478,8 @@ def beta(platforms, external, number=None, what_to_test=None):
             detail = connect.get(f"/v1/builds/{build['id']}/buildBetaDetail")["data"]["attributes"]
             if detail.get("externalBuildState") in BETA_REVIEWED:
                 return
+            if not demo_signs_in():
+                raise RuntimeError(DEMO_REFUSED)
             try:
                 connect.create("betaAppReviewSubmissions", {}, {"build": related("builds", build["id"])})
             except RuntimeError as error:
@@ -486,9 +490,39 @@ def beta(platforms, external, number=None, what_to_test=None):
     return ok
 
 
+def demo_signs_in():
+    """Whether Immich's demo takes the sign-in App Review and TestFlight's review are given (DEMO): a review sent while
+    it does not comes back turned down, as nobody could sign in. The session it makes is ended again."""
+    def call(path, body, token=None):
+        headers = {"Content-Type": "application/json", **({"Authorization": f"Bearer {token}"} if token else {})}
+        request = urllib.request.Request(DEMO_SERVER + path, method="POST", data=json.dumps(body).encode(),
+                                         headers=headers)
+        with urllib.request.urlopen(request, timeout=30) as response:
+            raw = response.read()
+            return json.loads(raw) if raw else {}
+    try:
+        token = call("/api/auth/login", {"email": DEMO[0], "password": DEMO[1]}).get("accessToken")
+    except (urllib.error.URLError, TimeoutError, ValueError):
+        return False
+    if token:
+        try:
+            call("/api/auth/logout", {}, token)
+        except (urllib.error.URLError, TimeoutError, ValueError):
+            pass
+    return bool(token)
+
+
+DEMO_REFUSED = (f"Immich's demo ({DEMO_SERVER}) does not take the sign-in review_notes.txt gives the reviewers, who "
+                "could not sign in; nothing was sent to review. Send it again once the demo takes it, or give the "
+                "reviewers another account.")
+
+
 def submit(version, platforms):
     """The stable channel (PRINCIPLES.md, 15): the version's newest build, the one TestFlight tested, attached to the
     App Store version and sent to App Review; releasing it once approved stays the maintainer's, in App Store Connect."""
+    if not demo_signs_in():
+        print(DEMO_REFUSED)
+        return False
     connect = Connect()
     app = connect.get("/v1/apps", **{"filter[bundleId]": BUNDLE_ID})["data"][0]["id"]
     ok = True

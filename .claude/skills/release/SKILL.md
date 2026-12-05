@@ -50,7 +50,10 @@ smoke test, `publish` (both casks, GitHub's Latest, the page) and on the Mac `io
 `submit --version`, which sends the App Store versions to review. A version goes live once approved, unless pushed with
 `--manual-release`, which waits for the maintainer in App Store Connect (a platform's version that must not reach
 people before another's). A platform's first version takes no What's New. After a rejection, `submit` sends the
-version again through the submission Apple turned down.
+version again through the submission Apple turned down. The reviewers sign in to Immich's demo
+(`ios/AppStore/review_notes.txt`), so `submit`, and `beta --external` where a build needs TestFlight's beta review,
+first sign in there with the same account and send nothing while the demo refuses it, which would only come back
+turned down: then wait for the demo, or give the reviewers another account.
 
 The steps run alone too: `ci/release.sh` (the next version and its notes), `check [REF]`, `layout`, `tag [VERSION
 [COMMIT]]`, `build TAG`, `mac TAG DMG BUILD`, `publish TAG` (`ci/release.sh --help`).
