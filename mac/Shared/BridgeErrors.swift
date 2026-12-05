@@ -63,6 +63,8 @@ extension SignInRefusal {
             tr("The sign-in was refused ({code})", ["code": code], comment: "An error when the server's sign-in page (its identity provider) turned the sign-in down, or it was cancelled there, without saying why. {code} is the provider's code, as access_denied.")
         case .wrongPassword:
             tr("Wrong email or password.", comment: "An error at sign-in when the server turned the email and password down.")
+        case .noPasswords:
+            tr("This server does not allow signing in with a password.", comment: "An error at sign-in when the server takes no passwords at all (its password sign-in is switched off), only its own sign-in page (single sign-on) or an API key.")
         case .keyRefused:
             tr("The server did not accept this API key.", comment: "An error at sign-in when the server turned the API key down.")
         }

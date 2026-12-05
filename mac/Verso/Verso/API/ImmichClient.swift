@@ -22,6 +22,10 @@ enum ImmichError: LocalizedError {
     case serverUnreachable(String?)
     case unauthorized(String?)
     case http(Int, String?)
+    /// The server takes no passwords (its password sign-in switched off), only single sign-on or an API key.
+    case noPasswords
+    /// Immich's public demo takes no sign-ins at the moment: Immich has switched its password sign-in off.
+    case demoClosed
 
     var errorDescription: String? {
         switch self {
@@ -35,6 +39,10 @@ enum ImmichError: LocalizedError {
             message ?? tr("Your session has expired or the credentials are wrong.", comment: "An error shown when the Immich server refuses the sign-in: the session ended, or the email, password or API key is wrong.")
         case .http(let code, let message):
             message ?? tr("The server returned an error ({code}).", ["code": code], comment: "An error shown when the Immich server answered a request with an error and gave no message of its own. {code} is the HTTP status code, such as 500.")
+        case .noPasswords:
+            tr("This server does not allow signing in with a password.", comment: "An error at sign-in when the server takes no passwords at all (its password sign-in is switched off), only its own sign-in page (single sign-on) or an API key.")
+        case .demoClosed:
+            tr("Immich's demo is not taking sign-ins at the moment. Try again later.", comment: "An error when Try the Demo found that Immich's public demo server takes no sign-ins at the moment (Immich has switched its password sign-in off).")
         }
     }
 }
@@ -570,6 +578,16 @@ extension ImmichClient {
     func currentUser() async throws -> User {
         if let typed = try await Self.core?(apiURL, credential)?.currentUser() { return typed }
         return try await get("users/me")
+    }
+
+    /// Sign in to Immich's public demo with the sign-in Immich publishes for it: the session's token. The demo taking no
+    /// passwords at the moment is said as Immich's doing, never as a wrong password.
+    func demoSession(email: String, password: String) async throws -> String {
+        do {
+            return try await login(email: email, password: password)
+        } catch ImmichError.noPasswords {
+            throw ImmichError.demoClosed
+        }
     }
 
     /// Sign in with a password: the session's token.

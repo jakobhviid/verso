@@ -4368,24 +4368,24 @@ are the next candidates.
   command line's output is a contract (its JSON, these docs, `--llm`), and English there is what a search for an error
   finds.
 - **The core says what went wrong as kinds, and each app words them.** Immich's client (`ApiError`), the library
-  (`SourceError`, `UploadError`), sign-in (`verso_core::sign_in::SignInError`: an address that cannot be used, no
-  Immich answering, too old an Immich, a wrong password or API key, the identity provider's refusal, another attempt's
-  redirect, a refused certificate), the settings (`SettingError`) and the bridge (`BridgeError`, with `SignInRefusal`
-  and `UploadRefusal` for sign-in's and Verso Drive's refusals) are enums whose variants carry data, never a sentence
-  for people; their English `Display` is for logs, the command line and the MCP server. Linux words them through its
-  `tr`: the window in `verso_desktop::errors` (`said`, `signing_in`, `setting`, the keyring's and the credential
-  file's), the service's notifications in `verso_linux::errors`. The Apple apps word `BridgeError` in its
-  `LocalizedError` conformance (`mac/Shared/BridgeErrors.swift`, with `tr`), which uniffi's own is left out for
-  (`shared/verso-bridge/uniffi.toml`), so `localizedDescription` is in the person's language wherever it shows. Only
-  what a kind carries in the server's or the system's own words is quoted, inside a sentence of Verso's: a connection's
-  failure ("the Immich server cannot be reached (connection refused)"), the server's reason ("Immich says: …"), its word
-  for a refused upload, the identity provider's description, a permission's name, a file's failure on the device ("No
-  space left on device", the bridge's `LocalFile`). A failure a person meets only through a fault of Verso's (a date
-  the app wrote that does not parse, a setting the table lacks, a new account without its password, which the app
-  checks before it asks) has no kind of its own: the bridge's `Failed` carries the core's words in English, which the
-  Apple apps put after "Something went wrong", for a report to quote. The window tells an unreachable
-  server and a refused certificate by the kind a failure keeps (`Failure::kind`) in whatever sentence it is put, to show
-  its banner or ask about the certificate, never by its words.
+  (`SourceError`, `UploadError`), sign-in (`verso_core::sign_in::SignInError`: an address that cannot be used, no Immich
+  answering, too old an Immich, a wrong password or API key, a server that takes no passwords, the identity provider's
+  refusal, another attempt's redirect, a refused certificate), the settings (`SettingError`) and the bridge
+  (`BridgeError`, with `SignInRefusal` and `UploadRefusal` for sign-in's and Verso Drive's refusals) are enums whose
+  variants carry data, never a sentence for people; their English `Display` is for logs, the command line and the MCP
+  server. Linux words them through its `tr`: the window in `verso_desktop::errors` (`said`, `signing_in`, `setting`, the
+  keyring's and the credential file's), the service's notifications in `verso_linux::errors`. The Apple apps word
+  `BridgeError` in its `LocalizedError` conformance (`mac/Shared/BridgeErrors.swift`, with `tr`), which uniffi's own is
+  left out for (`shared/verso-bridge/uniffi.toml`), so `localizedDescription` is in the person's language wherever it
+  shows. Only what a kind carries in the server's or the system's own words is quoted, inside a sentence of Verso's: a
+  connection's failure ("the Immich server cannot be reached (connection refused)"), the server's reason ("Immich says:
+  …"), its word for a refused upload, the identity provider's description, a permission's name, a file's failure on the
+  device ("No space left on device", the bridge's `LocalFile`). A failure a person meets only through a fault of Verso's
+  (a date the app wrote that does not parse, a setting the table lacks, a new account without its password, which the
+  app checks before it asks) has no kind of its own: the bridge's `Failed` carries the core's words in English, which
+  the Apple apps put after "Something went wrong", for a report to quote. The window tells an unreachable server and a
+  refused certificate by the kind a failure keeps (`Failure::kind`) in whatever sentence it is put, to show its banner
+  or ask about the certificate, never by its words.
 - **The gallery's own texts:** Linux's all carry their comments (the window, its Blueprint, `verso-desktop`, the
   service, the Files extension, and the settings table's descriptions and choices), a count as a plural and a sentence
   as one text with its values, and wait for their translations. So do the Mac's: every text a person sees in `mac/`

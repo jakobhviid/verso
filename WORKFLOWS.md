@@ -116,7 +116,7 @@ dependencies only.
 
 **No server yet:** **Try the Demo**, under Continue, signs in to Immich's public demo (`demo.immich.app`) with the
 sign-in Immich publishes for it, as the Mac, the iPhone and the Apple TV do. The demo is reset now and then, and takes
-no uploads.
+no uploads. While Immich has the demo's sign-in switched off, Try the Demo says so: try again later.
 
 You sign in once; the credential is kept in your keyring across reboots. Verso Drive stays off until you switch it on
 (section 3), and until then nothing of Verso's runs once its window is closed.

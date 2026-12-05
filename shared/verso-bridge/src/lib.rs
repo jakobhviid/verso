@@ -261,6 +261,9 @@ pub enum SignInRefusal {
     /// The email or the password is wrong.
     #[error("wrong email or password")]
     WrongPassword,
+    /// The server takes no passwords: only single sign-on or an API key.
+    #[error("the server does not allow signing in with a password")]
+    NoPasswords,
     /// The server does not take the API key.
     #[error("the server did not accept the API key")]
     KeyRefused,
@@ -346,6 +349,7 @@ impl From<sign_in::SignInError> for BridgeError {
             SignInError::OtherAttempt => SignInRefusal::OtherAttempt,
             SignInError::ProviderRefused(refusal) => SignInRefusal::ProviderRefused { error: refusal.error, description: refusal.description },
             SignInError::WrongPassword => SignInRefusal::WrongPassword,
+            SignInError::NoPasswords => SignInRefusal::NoPasswords,
             SignInError::KeyRefused => SignInRefusal::KeyRefused,
         };
         BridgeError::SignIn { refusal }

@@ -63,6 +63,8 @@ pub enum SignInError {
     ProviderRefused(ProviderRefusal),
     /// The email or the password is wrong.
     WrongPassword,
+    /// The server takes no passwords (Immich's password login switched off): only single sign-on or an API key.
+    NoPasswords,
     /// The server does not take the API key.
     KeyRefused,
     /// Anything else, as the server or the connection said it.
@@ -96,6 +98,7 @@ impl std::fmt::Display for SignInError {
             SignInError::OtherAttempt => formatter.write_str("That sign-in belongs to another attempt. Please sign in again."),
             SignInError::ProviderRefused(refusal) => write!(formatter, "{refusal}"),
             SignInError::WrongPassword => formatter.write_str("Wrong email or password."),
+            SignInError::NoPasswords => formatter.write_str("This server does not allow signing in with a password."),
             SignInError::KeyRefused => formatter.write_str("The server did not accept this API key."),
             SignInError::Failed(error) => write!(formatter, "Signing in failed: {error}"),
         }
@@ -163,11 +166,16 @@ pub async fn finish_browser(anonymous: &Client, redirect: &str, attempt: &Browse
 }
 
 pub async fn password_session(anonymous: &Client, email: &str, password: &str) -> Result<Session, SignInError> {
-    let answer = anonymous.login_password(email, password).await.map_err(|error| match error {
-        immich_api::ApiError::Unauthorized => SignInError::WrongPassword,
-        other => SignInError::from_api(other, SignInError::Failed),
-    })?;
-    Ok(Session { token: answer.access_token, account: answer.user_email })
+    match anonymous.login_password(email, password).await {
+        Ok(answer) => Ok(Session { token: answer.access_token, account: answer.user_email }),
+        // Immich answers a server that takes no passwords (password login switched off) as it answers a wrong one:
+        // its switches tell the two apart, so nobody is told a password is wrong that was never asked for.
+        Err(immich_api::ApiError::Unauthorized) => match anonymous.server_features().await {
+            Ok(features) if !features.password_login => Err(SignInError::NoPasswords),
+            _ => Err(SignInError::WrongPassword),
+        },
+        Err(other) => Err(SignInError::from_api(other, SignInError::Failed)),
+    }
 }
 
 /// Check that the server takes the API key `with_key` carries.

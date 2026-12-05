@@ -124,7 +124,7 @@ final class TVModel {
     /// Try the Demo: signs in to Immich's public demo on the TV alone, as the iPhone's sign-in screen does.
     func tryDemo() async throws {
         let client = try await ImmichClient.discover(TVAccount.demo.server)
-        let token = try await client.login(email: TVAccount.demo.email, password: TVAccount.demo.password)
+        let token = try await client.demoSession(email: TVAccount.demo.email, password: TVAccount.demo.password)
         signIn(TVAccount(server: client.serverURL.absoluteString, key: "", demoSession: token))
     }
 

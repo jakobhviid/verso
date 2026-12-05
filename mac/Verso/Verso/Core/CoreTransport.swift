@@ -698,7 +698,11 @@ extension CoreConnection {
     // core's sign-in does not.
 
     func passwordSession(email: String, password: String) async throws -> String? {
-        try await asClientErrors { try await gallerySignIn(email: email, password: password) }
+        do {
+            return try await asClientErrors { try await gallerySignIn(email: email, password: password) }
+        } catch CoreError.noPasswords {
+            throw ImmichError.noPasswords
+        }
     }
 
     func endSession() async -> Bool {
@@ -801,7 +805,7 @@ private func asClientErrors<Value>(_ call: () async throws -> Value) async throw
         case .unreachable(let message): throw URLError(.cannotConnectToHost, userInfo: [NSLocalizedDescriptionKey: message])
         case .untrustedCertificate(let message, _): throw CoreError.certificateError(message, url: nil)
         case .refused(let status, let message): throw ImmichError.http(status, message.isEmpty ? nil : message)
-        case .failed: throw error
+        case .failed, .noPasswords: throw error
         }
     }
 }

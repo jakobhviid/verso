@@ -65,6 +65,8 @@ struct TVSetUpView: View {
         Task {
             do {
                 try await model.tryDemo()
+            } catch ImmichError.demoClosed {
+                failure = ImmichError.demoClosed.localizedDescription
             } catch {
                 failure = tr("The demo could not be reached: {error}", ["error": error.localizedDescription],
                              comment: "Shown on the Apple TV's first screen when Try the Demo failed. {error} is the system's or the server's reason.")

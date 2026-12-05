@@ -214,6 +214,9 @@ pub fn signing_in(error: &SignInError) -> Failure {
         }),
         // Translators: A toast on the sign-in page when the server turned the email and password down.
         SignInError::WrongPassword => Failure::from(tr("Wrong email or password")),
+        // Translators: A toast on the sign-in page when the server takes no passwords at all (its password sign-in is
+        // switched off), only its own sign-in page (single sign-on) or an API key.
+        SignInError::NoPasswords => Failure::from(tr("This server does not allow signing in with a password")),
         // Translators: A toast on the sign-in page when the server turned the API key down.
         SignInError::KeyRefused => Failure::from(tr("The server did not accept this API key")),
         // Translators: A toast on the sign-in page when signing in failed for another reason. {error} is why, as "the
@@ -347,6 +350,7 @@ mod tests {
     #[test]
     fn a_refused_sign_in_is_worded_by_its_kind() {
         assert_eq!(signing_in(&SignInError::WrongPassword).text(), "Wrong email or password");
+        assert_eq!(signing_in(&SignInError::NoPasswords).text(), "This server does not allow signing in with a password");
         let refusal = verso_core::sign_in::ProviderRefusal { error: "access_denied".to_owned(), description: Some("User cancelled".to_owned()) };
         assert_eq!(signing_in(&SignInError::ProviderRefused(refusal)).text(), "The sign-in was refused: User cancelled (access_denied)");
         let busy = signing_in(&SignInError::Failed(ApiError::Transient { retry_after: None }));

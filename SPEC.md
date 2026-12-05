@@ -546,6 +546,10 @@ part in Immich Crosslink, which shows it there: from Verso Drive's menu in Files
 | API key | Always, as the advanced option | **Use an API Key Instead** | `verso-service login --api-key` (stdin or a file) | The key |
 
 - The window asks for the **Server Address** first, then offers the methods the server allows.
+- **A server that takes no passwords:** Immich turns a password down the same way when its password login is off, so
+  where a password sign-in is refused, Verso reads `passwordLogin`, and with it off says the server does not allow
+  signing in with a password, never that the password is wrong. Try the Demo says Immich's demo is not taking
+  sign-ins at the moment, and to try again later.
 - **The address:** typed with `http://` or `https://`, it is reached as typed. Typed without, Linux reaches it with
   https (`normalised_address`); the Mac and the iPhone try https first, as Immich's app does, and plain http after a
   failed https only for a server on the local network (a private or link-local address, Tailscale's 100.64.0.0/10,

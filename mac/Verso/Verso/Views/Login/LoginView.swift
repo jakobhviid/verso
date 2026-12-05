@@ -238,7 +238,7 @@ struct LoginView: View {
         run {
             defer { tryingDemo = false }
             let client = try await ImmichClient.discover(Self.demo.server)
-            let token = try await client.login(email: Self.demo.email, password: Self.demo.password)
+            let token = try await client.demoSession(email: Self.demo.email, password: Self.demo.password)
             try await app.signIn(client: client, credential: .accessToken(token))
         }
     }

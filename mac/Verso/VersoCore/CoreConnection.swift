@@ -83,6 +83,8 @@ public enum CoreError: LocalizedError, Sendable {
     /// The server's certificate is not one the system trusts, nor the one trusted for the server: nothing was sent
     /// (ARCHITECTURE.md, "A certificate of the server's own").
     case untrustedCertificate(message: String, certificate: ServerCertificate)
+    /// The server takes no passwords (its password sign-in switched off), which a sign-in tells apart from a wrong one.
+    case noPasswords
     case failed(String)
 
     init(_ error: BridgeError) {
@@ -93,6 +95,7 @@ public enum CoreError: LocalizedError, Sendable {
         case .ServerUnreachable, .Busy: self = .unreachable(error.localizedDescription)
         case .Refused(let status, let message): self = .refused(status: Int(status), message: message)
         case .UntrustedCertificate(let certificate): self = .untrustedCertificate(message: error.localizedDescription, certificate: certificate)
+        case .SignIn(.noPasswords): self = .noPasswords
         case .LocalFile, .Failed, .AnchorExpired, .Cancelled, .SignIn, .NotUploaded: self = .failed(error.localizedDescription)
         }
     }
@@ -103,6 +106,7 @@ public enum CoreError: LocalizedError, Sendable {
         case .notPermitted(let message), .unreachable(let message), .failed(let message), .untrustedCertificate(let message, _): message
         case .refused(let status, let message): BridgeError.Refused(status: UInt16(clamping: status), message: message).localizedDescription
         case .notFound: BridgeError.NoSuchItem.localizedDescription
+        case .noPasswords: BridgeError.SignIn(refusal: .noPasswords).localizedDescription
         }
     }
 

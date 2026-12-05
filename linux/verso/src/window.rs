@@ -759,8 +759,15 @@ impl Window {
                 let url = offer.url.clone();
                 window.imp().offer.replace(Some(offer));
                 let signing_in = window.clone();
-                crate::tasks::run(session::sign_in_with_password(url, None, email.to_owned(), password.to_owned()), move |outcome| {
-                    signing_in.finish_sign_in(outcome)
+                crate::tasks::run(session::sign_in_with_password(url, None, email.to_owned(), password.to_owned()), move |outcome| match outcome {
+                    // The demo is Immich's, and so is turning its password sign-in off: no fault of the person's.
+                    Err(SignInError::NoPasswords) => {
+                        signing_in.set_busy(false);
+                        // Translators: A toast when Try the Demo on the sign-in page found that Immich's public demo
+                        // server takes no sign-ins at the moment (Immich has switched its password sign-in off).
+                        signing_in.toast(tr("Immich's demo is not taking sign-ins at the moment. Try again later"));
+                    }
+                    outcome => signing_in.finish_sign_in(outcome),
                 });
             }
             Err(error) if !matches!(error, SignInError::Certificate(_)) => {
