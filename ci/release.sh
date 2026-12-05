@@ -17,7 +17,8 @@
 #                                  Linux's files (build) and on the Mac the disk image and the iPhone's and the Apple
 #                                  TV's uploads (none where the last internal build's has the same program), then the
 #                                  packaging matrix and the disk image's smoke test on the test VM, then publish: the
-#                                  pre-release, the beta cask, the feeds, the page, and TestFlight's external groups.
+#                                  pre-release, the beta cask, the feeds, the page, and TestFlight's external groups,
+#                                  whose What to Test holds all since the last stable release.
 #                                  --no-publish stops before publishing
 #   ci/release.sh stable [--no-publish]
 #                                  the release: the last published beta's commit (or develop's head, where only what
@@ -170,11 +171,11 @@ above() {
   fi
 }
 
-# The tag a release's notes count from: before a pre-release the tag before it of any kind; before a release the
-# release before it, so its notes cover its pre-releases too.
+# The tag a release's notes count from: the last stable release before COMMIT, for a beta as for a release. A beta is
+# a step towards its release, not a change of its own, so its notes hold all the release will since the last one, as
+# its betas before it did; a release's hold its betas' too.
 previous_tag() {
-  local commit=$1 version=$2 exclude=(--exclude 'v*-*') tag
-  is_prerelease "$version" && exclude=()
+  local commit=$1 exclude=(--exclude 'v*-*') tag
   # A tag whose release was never published (a draft, or none) is passed over: what it held reached nobody, so the
   # notes start from the release before it.
   while tag=$(git describe --tags --abbrev=0 --match 'v[0-9]*' ${exclude[@]+"${exclude[@]}"} "$commit^" 2>/dev/null); do
@@ -333,7 +334,7 @@ suggest() {
     echo "HEAD is $tag already: build it with ci/release.sh build $tag"
     return
   fi
-  previous=$(previous_tag HEAD "$version")
+  previous=$(previous_tag HEAD)
   echo "The next release: $version, from $(git log -1 --format='%h %s' HEAD)"
   echo "Tag it with ci/release.sh tag, or ci/release.sh tag VERSION for another number."
   echo
@@ -533,7 +534,7 @@ build() {
   # Where zsyncmake was here, AppImage updaters have their file to read.
   [ ! -e "$out/$appimage.zsync" ] || files+=("$out/$appimage.zsync")
   [ ! -e "$out/$flatpak" ] || files+=("$out/$flatpak")
-  previous=$(previous_tag "$commit" "$version")
+  previous=$(previous_tag "$commit")
   release_text "$version" "$previous" "$commit" "$work/verso" > "$out/notes.md"
   title="Verso $version (Linux)"
   is_prerelease "$version" && prerelease=(--prerelease)
@@ -706,15 +707,14 @@ publish() {
 }
 
 # The Mac's disk image on the tag's draft: signed for Sparkle, attached, and the draft's title and notes naming macOS,
-# with a macOS section of the Mac's changes (`ci/release-notes.sh --platform mac`) since the previous Mac release, whose
-# users skip the Linux-only ones: a stable release's since the previous stable one, as the stable channel never had the
-# betas between, and a beta's since the previous one of either kind. Sparkle's update window shows it (site/build.py).
+# with a macOS section of the Mac's changes (`ci/release-notes.sh --platform mac`) since the last stable Mac release,
+# whose users skip the Linux-only ones, for a beta as for a release (`previous_tag`). Sparkle's update window shows it
+# (site/build.py).
 # The release workflow runs the same.
 mac_release() {
   [ $# -eq 3 ] || usage
-  local tag=$1 dmg=$2 build=$3 version key betas=true previous notes body title
+  local tag=$1 dmg=$2 build=$3 version key previous notes body title
   version=$(version_of "$tag")
-  is_prerelease "$version" || betas=false
   key=${VERSO_SPARKLE_KEY:-$HOME/.config/verso-release/sparkle-ed25519.pem}
   signed_in_to_github
   [ -f "$dmg" ] || die "no disk image at $dmg"
@@ -723,7 +723,7 @@ mac_release() {
   ci/sign-mac-update.sh "$dmg" "$key" "$build"
   change gh release upload "$tag" "$dmg" "$dmg.update" --repo "$repository" --clobber
   previous=$(gh release list --repo "$repository" --limit 50 --json tagName,isDraft,isPrerelease \
-    --jq ".[] | select(.isDraft | not) | select($betas or (.isPrerelease | not)) | .tagName" | while read -r earlier; do
+    --jq '.[] | select(.isDraft | not) | select(.isPrerelease | not) | .tagName' | while read -r earlier; do
       if gh release view "$earlier" --repo "$repository" --json assets --jq '.assets[].name' | grep -q '\.dmg$'; then
         echo "$earlier"
         break
@@ -952,11 +952,32 @@ reached_since() {
   } | tr ' ' '\n' | sed '/^$/d' | sort -u
 }
 
-# TestFlight's What to Test for PLATFORM: the feat and fix subjects for it from BASE to HEAD (ci/release-notes.sh).
+# TestFlight's What to Test for PLATFORM: the feat and fix subjects for it from BASE to HEAD (ci/release-notes.sh), in
+# whole lines within TestFlight's 4,000 characters, a last line saying how many more did not fit and where they are
+# (MORE). SINCE names BASE where nothing is new.
 what_to_test() {
   local notes
   notes=$(ci/release-notes.sh --platform "$1" "$2" HEAD | sed -e 's/^### New$/New:/' -e 's/^### Fixed$/Fixed:/' -e '/^$/d')
-  printf '%s\n' "${notes:-Nothing new to test on this platform since the last build.}"
+  [ -n "$notes" ] || { printf 'Nothing new to test on this platform since %s.\n' "${3:-the last build}"; return; }
+  printf '%s\n' "$notes" | python3 -Ic '
+import sys
+lines, more, limit = sys.stdin.read().splitlines(), sys.argv[1], 4000
+def tail(at):
+    left = sum(1 for rest in lines[at:] if rest.startswith("- "))
+    return f"And {left} more: {more}"
+kept, size = [], 0
+for at, line in enumerate(lines):
+    # The line, and room for the last line where any come after it.
+    room = len(tail(at + 1)) + 1 if at + 1 < len(lines) else 0
+    if size + len(line) + 1 + room > limit:
+        while kept and not kept[-1].startswith("- "):
+            kept.pop()
+            at -= 1
+        kept.append(tail(at))
+        break
+    kept.append(line)
+    size += len(line) + 1
+print("\n".join(kept))' "${4:-the commits since the last build}"
 }
 
 # The Mac's part of an internal build: the checkout copied over, then mac/apple.sh in a Terminal window there.
@@ -1122,9 +1143,9 @@ beta() {
   version=${version%%-*}
   number=$(git tag --list "v$version-beta.*" | sed "s/^v$version-beta\\.//" | grep -E '^[0-9]+$' | sort -n | tail -n 1)
   tag=v$version-beta.$((${number:-0} + 1))
-  previous=$(previous_tag HEAD "${tag#v}")
+  previous=$(previous_tag HEAD)
   apple_table=$(apple_sources)
-  echo "External testing: $tag, from $(git log -1 --format='%h %s' HEAD); its notes since ${previous:-the first commit}"
+  echo "External testing: $tag, from $(git log -1 --format='%h %s' HEAD); its notes and What to Test since ${previous:-the first commit}"
   # TestFlight's build of the last internal build serves where the iPhone's or the Apple TV's program has not changed
   # since: App Store Connect takes the version, not the tag.
   for platform in ios tvos; do
@@ -1144,7 +1165,9 @@ beta() {
   done
   begin_steps "beta-$tag"
   for platform in ios tvos; do
-    what_to_test "$platform" "${previous:-$(git rev-list --max-parents=0 HEAD | tail -n 1)}" > "$step_logs/what-to-test-$platform.txt"
+    what_to_test "$platform" "${previous:-$(git rev-list --max-parents=0 HEAD | tail -n 1)}" \
+      "${previous:+Verso ${previous#v}}" "https://github.com/$repository/releases/tag/$tag" \
+      > "$step_logs/what-to-test-$platform.txt"
   done
   step check "$0" check
   step layout "$0" layout

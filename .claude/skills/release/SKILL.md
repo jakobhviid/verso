@@ -38,8 +38,10 @@ Apple TV's uploads, none for a platform whose last internal build has the same p
 then the disk image attached to the draft (`mac`); then at once the packaging matrix on the packages
 (`lab/packaging/matrix.sh --packages`) and the smoke test of the disk image on the test VM (`vm.sh smoke`); then
 `publish` (the pre-release, the `verso@beta` cask, the page and Sparkle's feed) and TestFlight's external groups with
-What to Test since the last published release (`ios/appstore.py beta --external`). `--no-publish` stops before the
-last two. It names the platforms with no internal build since their last change.
+What to Test since the last stable release, not the last beta, as a beta is a step towards its release (`ios/appstore.py
+beta --external`): whole lines within TestFlight's 4,000 characters, the last saying how many more did not fit, with a
+link to the pre-release. `--no-publish` stops before the last two. It names the platforms with no internal build
+since their last change.
 
 **`stable`** takes the last published beta's commit, or `develop`'s head where only what does not ship changed since
 it, checks it unless that commit passed already, pushes it to `main`, tags it (`tag VERSION COMMIT`), then builds as

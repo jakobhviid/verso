@@ -453,10 +453,14 @@ def beta(platforms, external, number=None, what_to_test=None):
             print(f"{api}: no build")
             continue
         notes = Path(what_to_test).read_text().strip() if what_to_test else text("what_to_test", platform)
+        if len(notes) > LIMITS["whats_new"]:
+            # Whole lines: ci/release.sh fits its text itself, and a text longer still ends at a line, not in one.
+            cut = notes[:LIMITS["whats_new"] + 1]
+            notes = cut.rsplit("\n", 1)[0] if "\n" in cut else cut[:-1]
         print(f"{api} build {build['attributes'].get('version')} ({build['attributes'].get('processingState')}):")
         ok &= step("What to Test", lambda: localized(
             connect, f"/v1/builds/{build['id']}/betaBuildLocalizations", "betaBuildLocalizations", "builds",
-            build["id"], {"whatsNew": notes[:4000]}))
+            build["id"], {"whatsNew": notes}))
         if not external:
             print("  for the internal testers; the external groups wait for --external")
             continue

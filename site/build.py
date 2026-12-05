@@ -109,13 +109,13 @@ def update_fields(url):
 def mac_notes(releases):
     """The update window's notes: the macOS sections of the newest Mac releases in `releases` (newest first, the
     latest NOTES_RELEASES), as one small page in the system's font, for Sparkle to show as it is. Each section holds the
-    Mac's changes since the release before it on its channel (ci/release.sh mac), less its first paragraph, the disk
-    image and how to install it, which is for the release's page; a release with no Mac changes shows none. Each is
-    marked with its build number, and Sparkle marks the one installed (`sparkle-installed-version`, Sparkle 2.5 and
-    later), so the style hides it and every older one: a person sees what came since their version. Empty when none
-    has notes."""
+    Mac's changes since the last stable release before it (ci/release.sh mac), less its first paragraph, the disk
+    image and how to install it, which is for the release's page; a release with no Mac changes shows none. A beta's
+    hold its betas' before it, so a line shows once, in the newest section that has it. Each is marked with its build
+    number, and Sparkle marks the one installed (`sparkle-installed-version`, Sparkle 2.5 and later), so the style hides
+    it and every older one: a person sees what came since their version. Empty when none has notes."""
     inline = lambda text: re.sub(r"`([^`]+)`", r"<code>\1</code>", html.escape(text))
-    sections, shown = [], 0
+    sections, shown, seen = [], 0, set()
     for release in releases:
         if shown == NOTES_RELEASES:
             break
@@ -129,7 +129,13 @@ def mac_notes(releases):
             if len(lines) == 1 and lines[0].startswith("### "):
                 parts.append(f"<h4>{inline(lines[0][4:])}</h4>")
             elif lines and all(line.lstrip().startswith("- ") for line in lines):
-                parts.append("<ul>" + "".join(f"<li>{inline(line.lstrip()[2:])}</li>" for line in lines) + "</ul>")
+                items = [line.lstrip()[2:] for line in lines if line.lstrip()[2:] not in seen]
+                seen.update(items)
+                if items:
+                    parts.append("<ul>" + "".join(f"<li>{inline(item)}</li>" for item in items) + "</ul>")
+                elif parts and parts[-1].startswith("<h4>"):
+                    # Every line of its heading's is in a newer section already.
+                    parts.pop()
             elif lines:
                 parts.append(f"<p>{inline(' '.join(lines))}</p>")
         marker = f'<section data-sparkle-version="{html.escape(update["build"])}"'
