@@ -113,7 +113,10 @@ build: `navigate`, `get_state` and `screenshot`. What the tools cannot do (a pin
 - **The smoke test** (`$V smoke <dmg>`, which `ci/release.sh beta` and `stable` run): reset; the image marked as a
   browser marks a download and judged by Gatekeeper (`spctl`, "Notarized Developer ID"), installed, the app judged;
   the quarantine taken off the app, as a person's Open does; started with `-ai.mcp YES`; Try the Demo pressed (it has
-  no label for accessibility, so it is found as the button after the demo's text); the welcome's first look chosen
+  no label for accessibility, so it is found as the button after the demo's text), or, where Immich's demo refuses
+  the sign-in it publishes, the lab server's address and admin typed into the sign-in window, the server reached
+  through `tunnel.sh` on Linux and an `ssh -R` to the VM's loopback (`SMOKE_LAB`, `SMOKE_LAB_PORT`; a warning line
+  says the demo was passed over); the welcome's first look chosen
   and Continue pressed until it is gone; Settings opened with the MCP server's `open_settings`; a screenshot. A line a
   step; a failed one ends it with a screenshot. A disk image signed but not notarized fails Gatekeeper's step.
 - **The lab server:** the VM is on the LAN, so a LAN-mode server answers it directly; a NAT-mode one is forwarded to

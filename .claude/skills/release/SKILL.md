@@ -76,7 +76,9 @@ The steps run alone too: `ci/release.sh` (the next version and its notes), `chec
   installed and judged, started with its MCP server on for the run (`-ai.mcp YES`), signed in to Immich's demo with its
   Try the Demo button, the welcome gone through, Settings opened through the MCP server; a line a step and a
   screenshot's path. A release build takes no sign-in arguments (they are Verso Dev's), so the smoke test signs in as
-  a person does.
+  a person does. Where the demo refuses the sign-in it publishes (Immich's, not the build's), a warning line says so
+  and it signs in to the lab server instead (`ind-immich-srv`, or `SMOKE_LAB`), which must be up: it opens the tunnel
+  to the VM itself and closes what it opened.
 
 The Apple builds carry the bare version (`1.2.0`) with the build's UTC time as their build number, so TestFlight and
 Sparkle see each build as newer; TestFlight and Sparkle's beta channel, not the number, make them betas. Every release

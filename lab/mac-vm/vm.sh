@@ -12,9 +12,11 @@
 #   lab/mac-vm/vm.sh reset                        quit every Verso app, delete them and all they keep, the account too
 #   lab/mac-vm/vm.sh smoke DMG                    a release's disk image checked: reset, Gatekeeper's verdict on it as
 #                                                 downloaded, installed, Gatekeeper's verdict on the app, started, signed
-#                                                 in to Immich's demo (its Try the Demo button), the welcome gone through,
-#                                                 Settings opened through Verso's MCP server; a line a step, and one
-#                                                 screenshot's path
+#                                                 in to Immich's demo (its Try the Demo button), or where the demo refuses
+#                                                 the sign-in it publishes to the lab server (SMOKE_LAB, default
+#                                                 ind-immich-srv, through a tunnel to the VM, typed as a person does), the
+#                                                 welcome gone through, Settings opened through Verso's MCP server; a line
+#                                                 a step, and one screenshot's path
 #   lab/mac-vm/vm.sh shot [NAME]                  a screenshot into $VM_SHOTS (default ~/.cache/verso-vmshot); prints its path
 #   lab/mac-vm/vm.sh window [APP] [NAME]          the same, of the app's front window alone
 #   lab/mac-vm/vm.sh ui [APP]                     the app's accessibility tree: role "label" @x,y
@@ -168,6 +170,42 @@ case $command in
         sleep 3
       done
     }
+    # lab_sign_in: the lab server (SMOKE_LAB, default ind-immich-srv) reached through a tunnel to the VM's loopback
+    # (lab/immich-server/tunnel.sh here, ssh -R there), and its admin signed in by typing, as a person does; the
+    # tunnels it opened close as the smoke test ends.
+    lab_instance=${SMOKE_LAB:-ind-immich-srv}
+    lab_port=${SMOKE_LAB_PORT:-2283}
+    lab_sign_in() {
+      local tunnel=$here/../immich-server/tunnel.sh env_file=$here/../immich-server/.env.local opened=no deadline
+      [ "$lab_instance" = ind-immich-srv ] || env_file=$here/../immich-server/.env.$lab_instance.local
+      [ -f "$env_file" ] || say failed "the lab server: no $env_file (the lab-immich-server skill)"
+      if ! IMMICH_INSTANCE=$lab_instance SHOWCASE_PORT=$lab_port "$tunnel" status | grep -q '^here: open'; then
+        IMMICH_INSTANCE=$lab_instance SHOWCASE_PORT=$lab_port "$tunnel" open >/dev/null 2>&1 ||
+          say failed "the lab server: no tunnel to $lab_instance"
+        opened=yes
+      fi
+      # A connection of its own, not the kept one, so the forward ends with it.
+      ssh -i "$key" -o IdentitiesOnly=yes -o BatchMode=yes -o ControlPath=none -o ExitOnForwardFailure=yes -N \
+        -R "127.0.0.1:$lab_port:127.0.0.1:$lab_port" "$MAC_VM_HOST" </dev/null >/dev/null 2>&1 &
+      lab_forward=$!
+      lab_opened=$opened
+      trap 'kill "$lab_forward" 2>/dev/null; [ "$lab_opened" = no ] ||
+        IMMICH_INSTANCE=$lab_instance SHOWCASE_PORT=$lab_port "$here/../immich-server/tunnel.sh" close >/dev/null 2>&1' EXIT
+      deadline=$((SECONDS + 30))
+      until remote "curl -fsS --max-time 5 http://127.0.0.1:$lab_port/api/server/ping" 2>/dev/null | grep -q pong; do
+        [ "$SECONDS" -lt "$deadline" ] || say failed "the lab server: the VM gets no answer through its 127.0.0.1:$lab_port"
+        sleep 2
+      done
+      # The server's address in the first field, replacing what it holds; then the account on the next page, typed
+      # from a file of cliclick's commands sent over SSH's input, never on a command line.
+      input "kd:cmd" "t:a" "ku:cmd"
+      "$0" type "http://127.0.0.1:$lab_port" && input "kp:return"
+      sleep 4
+      bash -c 'set -a; . "$1"; printf "t:%s\nkp:tab\nt:%s\nkp:return\nw:300\n" "$IMMICH_ADMIN_EMAIL" "$IMMICH_ADMIN_PASSWORD"' \
+        _ "$env_file" | ssh "${ssh_options[@]}" "$MAC_VM_HOST" \
+        'umask 077; cat > /tmp/verso-smoke-input; zsh -lc "cliclick -f /tmp/verso-smoke-input"; rm -f /tmp/verso-smoke-input'
+      until_state '"signedIn" : true' 90 || say failed "signed in to the lab server: not after 90 s"
+    }
     echo "Smoke test of $(basename "$dmg") on the test VM:"
     "$0" reset >/dev/null || say failed "reset"
     # A question about an app from the internet that an earlier run left open goes too.
@@ -199,14 +237,24 @@ case $command in
     sleep 5
     until_state '"kind" : "main"' 90 || say failed "started: no window in 90 s"
     say ok "started"
-    # Try the Demo carries no label for accessibility: it is the button after the text that offers the demo.
-    button=$("$0" ui Verso 2>/dev/null | awk '/public demo/ { after = 1; next } after && /Button/ { print; exit }' |
-      sed -n 's/.*@\([0-9]*\),\([0-9]*\)$/\1 \2/p')
-    [ -n "$button" ] || say failed "signed in: no Try the Demo button in the sign-in window"
-    # shellcheck disable=SC2086 # x and y
-    "$0" click $button
-    until_state '"signedIn" : true' 90 || say failed "signed in to Immich's demo: not after 90 s"
-    say ok "signed in to Immich's demo"
+    # Immich's demo, through Try the Demo, where it takes the sign-in it publishes; where it does not, which is Immich's
+    # to answer and says nothing of the build, the lab server, signed in to as a person does, so the release's check
+    # does not hang on another's server.
+    if curl -fsS --max-time 20 -H 'Content-Type: application/json' -d '{"email":"demo@immich.app","password":"demo"}' \
+      https://demo.immich.app/api/auth/login >/dev/null 2>&1; then
+      # Try the Demo carries no label for accessibility: it is the button after the text that offers the demo.
+      button=$("$0" ui Verso 2>/dev/null | awk '/public demo/ { after = 1; next } after && /Button/ { print; exit }' |
+        sed -n 's/.*@\([0-9]*\),\([0-9]*\)$/\1 \2/p')
+      [ -n "$button" ] || say failed "signed in: no Try the Demo button in the sign-in window"
+      # shellcheck disable=SC2086 # x and y
+      "$0" click $button
+      until_state '"signedIn" : true' 90 || say failed "signed in to Immich's demo: not after 90 s"
+      say ok "signed in to Immich's demo"
+    else
+      say warning "Immich's demo refuses the sign-in it publishes: Try the Demo not checked, the lab server instead"
+      lab_sign_in
+      say ok "signed in to the lab server ($lab_instance)"
+    fi
     # The welcome, a window of its own: its first page's first look chosen, then Continue (the default button) until
     # it is gone.
     if until_state '"kind" : "other"' 20; then
