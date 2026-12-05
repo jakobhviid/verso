@@ -3312,6 +3312,12 @@ scroll to any photo (the date scroller's, the viewer's photo kept in view, landi
 library of any size. `TimelineGrid` keeps what the grid knows and does, and moves it through `GridScroller`; what it
 does by rows (the rows and months in view, the tile under a finger, scrolling to a photo, the selecting drag's edges)
 goes through `TimelineRows`, never a tile's index over the columns.
+- **The counts the collection view is given are the layout's** (the tiles, the headings, the header, the labels),
+  never those of the page SwiftUI has just handed over. The layout's change only together with the reload that tells
+  the collection view (`reloadData` after `configure`, or the labels' sections), so a batch update in between (a
+  reload of the labels, `reconfigureItems`) finds every other section's count as it was: UIKit checks each against
+  the one before and stops the app at one that changed untold. Where the tiles, headings or header change, the labels
+  wait for the grid's reload rather than go before it.
 - **Month Headings** (`grid.monthHeadings`, the Mac's setting, in View Options' View Options on a grid of months; off
   by default): off, the months run on in the same rows with no break, as Photos' library does, and the line under the
   page's title says the days in view; on, each month starts a row of its own under its heading, its title on the

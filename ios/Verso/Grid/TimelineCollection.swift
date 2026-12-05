@@ -171,10 +171,13 @@ struct TimelineCollection: UIViewRepresentable {
         layout.levelFlows = zoom.isLight
         layout.levelLabels = zoom.labels
         if layout.labels.key != labels.key {
-            // Other months: their labels anew.
+            // Other months: their labels anew, by themselves where the tiles, headings and header stay as they are,
+            // and otherwise with the grid laid out anew below.
             layout.labels = labels
-            UIView.performWithoutAnimation {
-                view.reloadSections(IndexSet([TimelineCollectionLayout.monthLabelSection, TimelineCollectionLayout.yearLabelSection]))
+            if layout.shape == shape, layout.hasHeader == (header != nil) {
+                UIView.performWithoutAnimation {
+                    view.reloadSections(IndexSet([TimelineCollectionLayout.monthLabelSection, TimelineCollectionLayout.yearLabelSection]))
+                }
             }
         }
         if zoom.level != layout.level, layout.shape == shape, layout.hasHeader == (header != nil),
@@ -294,14 +297,17 @@ struct TimelineCollection: UIViewRepresentable {
 
         func numberOfSections(in collectionView: UICollectionView) -> Int { 5 }
 
+        /// The counts are the layout's, which change only as the collection view is told (a reload of the labels, or
+        /// of everything after `configure`), never the newest page's, which arrives first: a batch update checks every
+        /// section's count against the one before it, and stops the app at one that changed untold.
         func collectionView(_ collectionView: UICollectionView, numberOfItemsInSection section: Int) -> Int {
-            guard let parent else { return 0 }
+            guard let layout = collectionView.collectionViewLayout as? TimelineCollectionLayout else { return 0 }
             switch section {
-            case TimelineCollectionLayout.headerSection: return parent.header == nil ? 0 : 1
-            case TimelineCollectionLayout.headingSection: return parent.shape.flows ? 0 : parent.shape.monthCount
-            case TimelineCollectionLayout.monthLabelSection: return parent.labels.months.count
-            case TimelineCollectionLayout.yearLabelSection: return parent.labels.years.count
-            default: return parent.shape.tileCount
+            case TimelineCollectionLayout.headerSection: return layout.hasHeader ? 1 : 0
+            case TimelineCollectionLayout.headingSection: return layout.shape.flows ? 0 : layout.shape.monthCount
+            case TimelineCollectionLayout.monthLabelSection: return layout.labels.months.count
+            case TimelineCollectionLayout.yearLabelSection: return layout.labels.years.count
+            default: return layout.shape.tileCount
             }
         }
 
@@ -319,7 +325,7 @@ struct TimelineCollection: UIViewRepresentable {
             if let kind = TimelineCollectionLayout.labelKind(of: indexPath.section) {
                 let cell = collectionView.dequeueReusableCell(withReuseIdentifier: TimelineLabelCell.identifier,
                                                               for: indexPath) as! TimelineLabelCell
-                let labels = parent?.labels.labels(kind) ?? []
+                let labels = (collectionView.collectionViewLayout as? TimelineCollectionLayout)?.labels.labels(kind) ?? []
                 if labels.indices.contains(indexPath.item) { cell.show(labels[indexPath.item].text) }
                 return cell
             }
