@@ -1073,11 +1073,16 @@ internal() {
 # A run of mac/apple.sh for a tag: the disk image, and the uploads asked for; the disk image copied back into
 # target/dist/TAG, and its path and build number written to target/dist/TAG.dmg.
 apple_release() {
-  local tag=$1 run line path build
+  local tag=$1 run line path build status=0
   shift
   run=release-${tag//./}
   ci/mac.sh sync
-  ci/mac.sh run "$run" -- "$@"
+  # The copy is this checkout, which may have moved past the tag (develop's head, for a release made from its beta's
+  # commit): the Mac builds and numbers what the tag holds, then takes this checkout back for the App Store's steps.
+  ci/mac.sh sh "git checkout --quiet --force --detach $tag"
+  ci/mac.sh run "$run" -- "$@" || status=$?
+  ci/mac.sh sync
+  [ "$status" -eq 0 ] || return "$status"
   line=$(ci/mac.sh sh "sed -n 's/^dmg //p' mac/build/runs/$run/run.log")
   [ -n "$line" ] || die "the run on the Mac names no disk image"
   read -r path build <<<"$line"
@@ -1220,7 +1225,13 @@ stable() {
     step check "$0" check "$target"
   fi
   step main change git push origin "$target:refs/heads/main"
-  step tag "$0" tag "$version" "$target"
+  # A release stopped after its tag goes on from it.
+  if [ "$(git rev-parse --quiet --verify "refs/tags/v$version^{commit}")" = "$target" ] &&
+    git ls-remote --exit-code --tags origin "refs/tags/v$version" >/dev/null; then
+    echo "  v$version is on $(git rev-parse --short "$target") already: the release goes on from it"
+  else
+    step tag "$0" tag "$version" "$target"
+  fi
   build_and_test "v$version" --dmg
   if [ "$publish" = yes ]; then
     step publish "$0" publish "v$version"

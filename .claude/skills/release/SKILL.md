@@ -44,8 +44,10 @@ link to the pre-release. `--no-publish` stops before the last two. It names the 
 since their last change.
 
 **`stable`** takes the last published beta's commit, or `develop`'s head where only what does not ship changed since
-it, checks it unless that commit passed already, pushes it to `main`, tags it (`tag VERSION COMMIT`), then builds as
-the beta does with the disk image alone (the App Store takes the TestFlight builds the beta had), the matrix and the
+it, checks it unless that commit passed already, pushes it to `main`, tags it (`tag VERSION COMMIT`; a release stopped
+after its tag goes on from it), then builds as the beta does with the disk image alone (the App Store takes the
+TestFlight builds the beta had), the Mac's copy checked out at the tag for the build, as develop may have moved past
+it, and synced back after for the App Store's steps, which take develop's `ios/appstore.py` and texts, the matrix and the
 smoke test, `publish` (both casks, GitHub's Latest, the page) and on the Mac `ios/appstore.py push --version` and
 `submit --version`, which sends the App Store versions to review. A version goes live once approved, unless pushed with
 `--manual-release`, which waits for the maintainer in App Store Connect (a platform's version that must not reach
