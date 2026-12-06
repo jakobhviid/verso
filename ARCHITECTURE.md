@@ -4082,6 +4082,13 @@ it is iOS's alone.
   opens in a viewer of its own (`PhoneViewer`), as the grid's viewer is built on Immich's assets.
 - **Never Immich's public demo:** backing up is not offered while signed in to `demo.immich.app`, which anyone can read
   and App Review signs in to.
+- **Into Immich's own storage only:** `POST /assets` takes no folder or library, so every upload goes where Immich keeps
+  its uploads; an external library is folders Immich only reads and scans, its calls an admin's alone. Backing up into
+  an external library waits for Immich to take uploads into one, as asked of it in immich-app/immich#5453. Not chosen:
+  writing the files into the library's folders around Immich (over SMB, WebDAV or SFTP, or through a service of
+  Verso's on the server), which would make the phone answer for the server's folders (what is there, where each photo
+  goes, nothing overwritten), could not know a photo safe until Immich's next scan (nightly for most), so Free Up Space
+  could not trust it, and would add a second way to the server, with its own credentials and setup, to keep working.
 
 ### The app icon's designs on the Mac, the iPhone and the iPad
 
