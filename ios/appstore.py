@@ -292,35 +292,6 @@ def push(version, platforms, with_screenshots, manual_release=False):
     print(f"Verso in App Store Connect, version {version}")
     ok = True
 
-    # The app's information, shared by its platforms: its name, subtitle, privacy policy, category and age rating.
-    infos = connect.all(f"/v1/apps/{app}/appInfos")
-    info = next((item for item in infos if item["attributes"].get("appStoreState") in EDITABLE
-                 or item["attributes"].get("state") in {"PREPARE_FOR_SUBMISSION", "WAITING_FOR_REVIEW"}), infos[0])
-    ok &= step("name, subtitle and privacy policy", lambda: localized(
-        connect, f"/v1/appInfos/{info['id']}/appInfoLocalizations", "appInfoLocalizations", "appInfos", info["id"],
-        {"name": text("name"), "subtitle": text("subtitle"), "privacyPolicyUrl": URLS["privacyPolicyUrl"]}))
-    ok &= step("category: Photo & Video", lambda: connect.patch(
-        "appInfos", info["id"], relationships={"primaryCategory": related("appCategories", CATEGORY)}))
-
-    def age_rating():
-        declaration = connect.one(f"/v1/appInfos/{info['id']}/ageRatingDeclaration")
-        if not declaration:
-            raise RuntimeError("App Store Connect has no age rating to fill in yet")
-        none = dict.fromkeys(["alcoholTobaccoOrDrugUseOrReferences", "contests", "gamblingSimulated",
-                              "horrorOrFearThemes", "matureOrSuggestiveThemes", "medicalOrTreatmentInformation",
-                              "profanityOrCrudeHumor", "sexualContentGraphicAndNudity", "sexualContentOrNudity",
-                              "violenceCartoonOrFantasy", "violenceRealistic",
-                              "violenceRealisticProlongedGraphicOrSadistic"], "NONE")
-        none["gunsOrOtherWeapons"] = "NONE"
-        # Verso shows the person's own library on their own server, and what the people they share albums with add to
-        # it (photos, comments and likes in a shared album): no public content, no strangers, no chat of its own.
-        # DESIGN.md, "The App Store listing", has the reasons; the maintainer confirms them in App Store Connect.
-        no = dict.fromkeys(["gambling", "unrestrictedWebAccess", "lootBox", "ageAssurance", "advertising",
-                            "healthOrWellnessTopics", "socialMedia", "userGeneratedContent", "messagingAndChat",
-                            "parentalControls"], False)
-        connect.patch("ageRatingDeclarations", declaration["id"], {**none, **no})
-    ok &= step("age rating: none of the questions apply (4+)", age_rating)
-
     review = {"demoAccountName": DEMO[0], "demoAccountPassword": DEMO[1], "demoAccountRequired": True,
               "notes": text("review_notes"), **contact()}
     for platform in platforms:
@@ -374,6 +345,37 @@ def push(version, platforms, with_screenshots, manual_release=False):
             for display, files in screenshots(platform).items():
                 ok &= step(f"{display}: {len(files)} pictures",
                            lambda: upload_set(connect, holder["localization"], display, files))
+
+    # The app's information, shared by its platforms: its name, subtitle, privacy policy, category and age rating;
+    # after the versions, as a new version is what makes App Store Connect open an editable copy of it.
+    print("App information:")
+    infos = connect.all(f"/v1/apps/{app}/appInfos")
+    info = next((item for item in infos if item["attributes"].get("appStoreState") in EDITABLE
+                 or item["attributes"].get("state") in {"PREPARE_FOR_SUBMISSION", "WAITING_FOR_REVIEW"}), infos[0])
+    ok &= step("name, subtitle and privacy policy", lambda: localized(
+        connect, f"/v1/appInfos/{info['id']}/appInfoLocalizations", "appInfoLocalizations", "appInfos", info["id"],
+        {"name": text("name"), "subtitle": text("subtitle"), "privacyPolicyUrl": URLS["privacyPolicyUrl"]}))
+    ok &= step("category: Photo & Video", lambda: connect.patch(
+        "appInfos", info["id"], relationships={"primaryCategory": related("appCategories", CATEGORY)}))
+
+    def age_rating():
+        declaration = connect.one(f"/v1/appInfos/{info['id']}/ageRatingDeclaration")
+        if not declaration:
+            raise RuntimeError("App Store Connect has no age rating to fill in yet")
+        none = dict.fromkeys(["alcoholTobaccoOrDrugUseOrReferences", "contests", "gamblingSimulated",
+                              "horrorOrFearThemes", "matureOrSuggestiveThemes", "medicalOrTreatmentInformation",
+                              "profanityOrCrudeHumor", "sexualContentGraphicAndNudity", "sexualContentOrNudity",
+                              "violenceCartoonOrFantasy", "violenceRealistic",
+                              "violenceRealisticProlongedGraphicOrSadistic"], "NONE")
+        none["gunsOrOtherWeapons"] = "NONE"
+        # Verso shows the person's own library on their own server, and what the people they share albums with add to
+        # it (photos, comments and likes in a shared album): no public content, no strangers, no chat of its own.
+        # DESIGN.md, "The App Store listing", has the reasons; the maintainer confirms them in App Store Connect.
+        no = dict.fromkeys(["gambling", "unrestrictedWebAccess", "lootBox", "ageAssurance", "advertising",
+                            "healthOrWellnessTopics", "socialMedia", "userGeneratedContent", "messagingAndChat",
+                            "parentalControls"], False)
+        connect.patch("ageRatingDeclarations", declaration["id"], {**none, **no})
+    ok &= step("age rating: none of the questions apply (4+)", age_rating)
 
     # TestFlight: what Verso is, how to review it, and what to test in each platform's newest build.
     print("TestFlight:")
