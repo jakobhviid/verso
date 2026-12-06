@@ -1,7 +1,5 @@
-Verso 1.0
+Verso 1.2
 
-- Videos play at once in the viewer, with tvOS's own controls over them on a click or up.
-- Filter the grids to favorites or videos, and add photos to albums.
-- Manage photos from a press and hold, once your iPhone allows it.
-- The Locked Folder, opened from your iPhone each time with Face ID or the PIN.
-- Settings choose the Top Shelf's rows: memories, recent photos, albums, favorites and people.
+- Verso in nine more languages: Danish, German, French, Spanish, Italian, Dutch, Portuguese (Brazil), Chinese (Simplified) and Japanese, chosen on the Language page in Verso's Settings.
+- The viewer steps from photo to photo without a blink, and large photos stay ready on older Apple TVs.
+- Try the Demo, under Set Up with iPhone, signs in to Immich's public demo on the TV alone.

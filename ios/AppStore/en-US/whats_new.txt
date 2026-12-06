@@ -1,9 +1,9 @@
-Verso 1.1
+Verso 1.2
 
-- Folders: a folder that holds folders has a folder sign in its card's corner, View Options orders them by name either way, and any photo on a folder's page can be its cover, kept in iCloud for your other Apple devices.
-- Search finds folders by name, among the suggestions and above the results.
-- The Library asks once whether the newest photos go at the bottom, as in Apple Photos, or at the top, as in Immich.
-- Search's order and filters are in View Options, and its top bar stays while you type.
-- Albums, People, Memories, Places and Folders turn the bars dark while cards are under them, as the photo pages do.
-- Pinching the grid lands on the next size without hopping or blank bands.
-- A photo whose twin reached Immich while it waited no longer stays under To Upload.
+- Verso in nine more languages: Danish, German, French, Spanish, Italian, Dutch, Portuguese (Brazil), Chinese (Simplified) and Japanese, chosen from the Language row in Verso Settings.
+- Pinch the photo grid through Apple Photos' sizes: 1, 3 and 5 a row, 7 and 9 too on an iPad on its side, two dense levels, then on into Months and Years.
+- The dense levels label each month and year, and stay drawn however far you pinch out.
+- Month Headings, in View Options, start each month on a row of its own under its heading.
+- Welcome to Verso shows once on each device what Verso can do and lets you choose: Like Apple Photos or Like Immich, Folders, Tags and Smart Albums, Verso Drive in the Files app, and backing up. Verso Settings show it again.
+- Deleting a photo, or new photos arriving, no longer closes Verso.
+- Pinching follows your fingers and lands on the next size without pausing.
