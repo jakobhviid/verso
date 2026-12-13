@@ -4,6 +4,7 @@
 // is checked here; the Finder and other apps themselves still need a manual drop.
 import AppKit
 import Foundation
+import ImageIO
 import Synchronization
 import UniformTypeIdentifiers
 
@@ -12,6 +13,8 @@ final class OriginalFixtureProtocol: URLProtocol, @unchecked Sendable {
     static let held = Mutex<OriginalFixtureProtocol?>(nil)
     static let stalled = Mutex<[OriginalFixtureProtocol]>([])
     static let detailRequests = Mutex<[String]>([])
+    /// The bytes of `real`, a HEIC photo made by the check (`heicFixture`), for the drags with Option held.
+    static let realHEIC = Mutex(Data())
     static let details: [String: (type: String, name: String)] = [
         "a": ("IMAGE", "IMG_0001.HEIC"), "b": ("IMAGE", "IMG_0001.HEIC"), "held": ("IMAGE", "IMG_0001.HEIC"),
         "v": ("VIDEO", "MOV_0002.MOV"), "raw": ("IMAGE", "DSC_0003.NEF"), "audio": ("AUDIO", "voice.m4a"),
@@ -20,6 +23,7 @@ final class OriginalFixtureProtocol: URLProtocol, @unchecked Sendable {
         "jpg": ("IMAGE", "A.jpg"), "JPG": ("IMAGE", "A.JPG"), "jpeg": ("IMAGE", "A.jpeg"), "heic": ("IMAGE", "A.heic"), "heif": ("IMAGE", "A.heif"),
         "png": ("IMAGE", "A.png"), "gif": ("IMAGE", "A.gif"), "webp": ("IMAGE", "A.webp"), "tif": ("IMAGE", "A.tif"), "TIFF": ("IMAGE", "A.TIFF"),
         "mov": ("VIDEO", "A.mov"), "MP4": ("VIDEO", "A.MP4"), "mismatch": ("IMAGE", "Clip.mov"), "other": ("OTHER", "Sidecar.jpg"),
+        "real": ("IMAGE", "IMG_0005.HEIC"),
     ]
     override class func canInit(with request: URLRequest) -> Bool { true }
     override class func canonicalRequest(for request: URLRequest) -> URLRequest { request }
@@ -46,7 +50,8 @@ final class OriginalFixtureProtocol: URLProtocol, @unchecked Sendable {
     func respond(id: String) {
         let failed = id == "missing"
         let name = Self.details[id]?.name ?? "Unknown.bin"
-        send(status: failed ? 404 : 200, headers: failed ? [:] : ["Content-Disposition": "attachment; filename=\"\(name)\""], body: Data("original-\(id)".utf8))
+        let body = id == "real" ? Self.realHEIC.withLock { $0 } : Data("original-\(id)".utf8)
+        send(status: failed ? 404 : 200, headers: failed ? [:] : ["Content-Disposition": "attachment; filename=\"\(name)\""], body: body)
     }
     func send(status: Int, headers: [String: String], body: Data) {
         client!.urlProtocol(self, didReceive: HTTPURLResponse(url: request.url!, statusCode: status, httpVersion: nil, headerFields: headers)!,
@@ -92,6 +97,34 @@ final class OriginalFixtureProtocol: URLProtocol, @unchecked Sendable {
                 continuation.resume(returning: url.flatMap { url in (try? Data(contentsOf: url)).map { (type, url.pathExtension, $0) } })
             }
         }
+    }
+
+    /// A small HEIC as a camera writes one: Display P3, turned by its orientation (6, a quarter to the right), with the
+    /// time it was taken in its EXIF.
+    static func heicFixture() -> Data {
+        let context = CGContext(data: nil, width: 32, height: 16, bitsPerComponent: 8, bytesPerRow: 0,
+                                space: CGColorSpace(name: CGColorSpace.displayP3)!, bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue)!
+        context.setFillColor(red: 1, green: 0, blue: 0, alpha: 1)
+        context.fill(CGRect(x: 0, y: 0, width: 32, height: 16))
+        let data = NSMutableData()
+        let destination = CGImageDestinationCreateWithData(data, UTType.heic.identifier as CFString, 1, nil)!
+        let properties: [CFString: Any] = [kCGImagePropertyOrientation: 6,
+                                           kCGImagePropertyExifDictionary: [kCGImagePropertyExifDateTimeOriginal: "2024:05:06 07:08:09"]]
+        CGImageDestinationAddImage(destination, context.makeImage()!, properties as CFDictionary)
+        precondition(CGImageDestinationFinalize(destination), "This Mac writes HEIC")
+        return data as Data
+    }
+
+    /// That a file is the fixture's JPEG: its size, orientation, time taken and colour profile kept.
+    static func isFixtureJPEG(_ bytes: Data) -> Bool {
+        guard let source = CGImageSourceCreateWithData(bytes as CFData, nil),
+              CGImageSourceGetType(source) as String? == UTType.jpeg.identifier,
+              let properties = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any],
+              let image = CGImageSourceCreateImageAtIndex(source, 0, nil) else { return false }
+        let exif = properties[kCGImagePropertyExifDictionary] as? [CFString: Any]
+        return image.width == 32 && image.height == 16 && properties[kCGImagePropertyOrientation] as? Int == 6
+            && exif?[kCGImagePropertyExifDateTimeOriginal] as? String == "2024:05:06 07:08:09"
+            && properties[kCGImagePropertyProfileName] as? String == "Display P3"
     }
 
     static func albumIDs(_ provider: NSItemProvider) async -> [String]? {
@@ -323,6 +356,54 @@ final class OriginalFixtureProtocol: URLProtocol, @unchecked Sendable {
         }
         precondition(missingError != nil, "A failed download fails the promise")
 
-        print("Original drag checks passed: exact format or kind and real name before the download, a data receiver's file, original bytes, receiver copy outlives the cache, fallbacks, multi-item details, one drag's names numbered together and its large drags bounded, in-app IDs/marker, duplicates, failure, Locked Folder revocation, the grid's promised files")
+        // A drag started with Option held (`asJPEG`): a HEIC, HEIF, HIF or AVIF original is named, advertised and
+        // written as its JPEG, its metadata and colour profile kept, and the HEIC beside it goes; every other original
+        // goes as it is; the names are numbered after the conversion.
+        precondition(["a.HEIC", "a.heif", "a.hif", "a.avif"].allSatisfy(JPEGConversion.converts), "HEIC, HEIF, HIF and AVIF convert")
+        precondition(!["a.jpg", "a.png", "a.NEF", "a.mov", "a"].contains(where: JPEGConversion.converts), "Nothing else converts")
+        OriginalFixtureProtocol.realHEIC.withLock { $0 = heicFixture() }
+        let jpegItem = provider(OriginalTransfer(id: "real", client: client, albumIDs: ["real"], asJPEG: true))
+        precondition(jpegItem.registeredTypeIdentifiers == [UTType.jpeg.identifier, marker, ids], "\(jpegItem.registeredTypeIdentifiers)")
+        precondition(jpegItem.suggestedName == "IMG_0005.jpg", "\(jpegItem.suggestedName ?? "nil")")
+        guard case .success(let (jpegName, jpegBytes)) = await file(jpegItem) else { preconditionFailure("The JPEG must export") }
+        precondition(jpegName == "IMG_0005.jpg" && isFixtureJPEG(jpegBytes), "A JPEG with the HEIC's metadata: \(jpegName)")
+        let heicItem = provider(OriginalTransfer(id: "real", client: client))
+        guard case .success(let (heicName, heicBytes)) = await file(heicItem) else { preconditionFailure("The HEIC must export") }
+        precondition(heicName == "IMG_0005.HEIC" && heicBytes == OriginalFixtureProtocol.realHEIC.withLock { $0 }, "Without Option, the original")
+        for (id, expected) in [("raw", "DSC_0003.NEF"), ("png", "A.png"), ("v", "MOV_0002.MOV"), ("jpg", "A.jpg")] {
+            let item = provider(OriginalTransfer(id: id, client: client, asJPEG: true))
+            precondition(item.suggestedName == expected, "\(id) stays as it is with Option held: \(item.suggestedName ?? "nil")")
+            guard case .success(let (_, bytes)) = await file(item) else { preconditionFailure("\(id) must export") }
+            precondition(bytes == Data("original-\(id)".utf8))
+        }
+        let convertedNames = OriginalDrag.named([OriginalFile.asJPEG(.init(name: "A.heic", type: .heic)), .init(name: "A.jpg", type: .jpeg),
+                                                 OriginalFile.asJPEG(.init(name: "B.avif", type: .image)),
+                                                 OriginalFile.asJPEG(.init(name: "C.NEF", type: .image))])
+        precondition(convertedNames.map(\.resolved.name) == ["A.jpg", "A 2.jpg", "B.jpg", "C.NEF"], "\(convertedNames.map(\.resolved.name))")
+        precondition(convertedNames.map(\.resolved.converts) == [true, false, true, false])
+        let promisedJPEGDrag = OriginalDrag(ids: ["real", "a"], client: client, asJPEG: true)
+        promisedJPEGDrag.start()
+        let jpegPromises = ["real", "a"].enumerated().map { position, id in
+            OriginalFilePromise(id: id, file: promisedJPEGDrag.file(at: position), client: client, albumIDs: [id])
+        }
+        precondition(jpegPromises.map(\.fileType) == [UTType.jpeg.identifier, UTType.jpeg.identifier], "\(jpegPromises.map(\.fileType))")
+        let jpegPromisedNames = jpegPromises.map { $0.filePromiseProvider($0, fileNameForType: $0.fileType) }
+        precondition(jpegPromisedNames == ["IMG_0005.jpg", "IMG_0001.jpg"], "\(jpegPromisedNames)")
+        let promisedJPEG = dropped.appendingPathComponent(jpegPromisedNames[0])
+        let jpegError: Error? = await withCheckedContinuation { continuation in
+            jpegPromises[0].filePromiseProvider(jpegPromises[0], writePromiseTo: promisedJPEG) { continuation.resume(returning: $0) }
+        }
+        let promisedBytes = (try? Data(contentsOf: promisedJPEG)) ?? Data()
+        precondition(jpegError == nil && isFixtureJPEG(promisedBytes), "The promised JPEG: \(String(describing: jpegError))")
+        // A file that is no picture fails the drag rather than handing over the original under a JPEG's name.
+        let brokenError: Error? = await withCheckedContinuation { continuation in
+            jpegPromises[1].filePromiseProvider(jpegPromises[1], writePromiseTo: dropped.appendingPathComponent(jpegPromisedNames[1])) {
+                continuation.resume(returning: $0)
+            }
+        }
+        precondition(brokenError != nil && !fm.fileExists(atPath: dropped.appendingPathComponent(jpegPromisedNames[1]).path),
+                     "A HEIC that cannot be read fails the promise")
+
+        print("Original drag checks passed: exact format or kind and real name before the download, a data receiver's file, original bytes, receiver copy outlives the cache, fallbacks, multi-item details, one drag's names numbered together and its large drags bounded, in-app IDs/marker, duplicates, failure, Locked Folder revocation, the grid's promised files, and JPEGs with Option held")
     }
 }

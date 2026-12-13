@@ -1,5 +1,6 @@
 import AVKit
 import SwiftUI
+import UniformTypeIdentifiers
 
 /// Single-asset viewer shown in place of the grid (like double-clicking in Photos). Below the photo, a two-finger scroll
 /// down, are its people, its place and its details, as Photos has them; the Info panel (⌘I) shows them beside it too.
@@ -118,6 +119,10 @@ struct AssetViewer: View {
         .onKeyPress(action: handleKey)
         // ⌫ is the key of the Edit menu's Delete, which takes it before the viewer sees it.
         .onDeleteCommand { delete(command: false) }
+        // The Edit menu's Paste (⌘V) imports what the pasteboard holds, as on the page behind (`PasteImport`).
+        .onPasteCommand(of: [.fileURL, .image], validator: { _ in PasteImport.canPaste() ? true : nil }) { (_: Bool) in
+            model.pasteImport(session: session)
+        }
         .onExitCommand {
             if isPresentation { viewer?.close() } else if !closeOverlay() { model.viewerID = nil }
         }
@@ -375,6 +380,8 @@ private struct ZoomableImage: View {
     @State private var gestureScale: CGFloat = 1
     @State private var offset: CGSize = .zero
     @State private var dragStart: CGSize?
+    /// Option is held: the photo then drags out as JPEG where it is HEIC, HEIF or AVIF, as the grid's photos do.
+    @State private var optionHeld = false
 
     var body: some View {
         GeometryReader { geo in
@@ -398,7 +405,7 @@ private struct ZoomableImage: View {
                             }
                             .animation(.easeInOut(duration: 0.2), value: faces.isEmpty)
                         }
-                        .macOriginalDraggable(OriginalTransfer(id: item.id, client: session.client),
+                        .macOriginalDraggable(OriginalTransfer(id: item.id, client: session.client, asJPEG: optionHeld),
                                               isEnabled: scale * gestureScale <= 1)
                 } else if let hash = item.thumbhash, let placeholder = ThumbHash.image(base64: hash) {
                     Image(decorative: placeholder, scale: 1)
@@ -428,6 +435,8 @@ private struct ZoomableImage: View {
         })
         .task { await load() }
         .task(id: [showHDR, hasOriginal]) { await loadDetail() }
+        // A drag's file is named as it starts, from the payload made last: Option makes a new one, as JPEG.
+        .onModifierKeysChanged(mask: .option) { _, keys in optionHeld = keys.contains(.option) }
         .onChange(of: scale * gestureScale) { _, value in isZoomed = value > 1 }
         .onChange(of: scale) { _, newValue in
             if newValue > 1.1 { hasOriginal = true }

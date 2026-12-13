@@ -49,7 +49,7 @@ cases = {
     'app-icon-choice': [app('AppIconDesign'), 'Verso/Views/Settings/AppIconChoice.swift', 'Tests/AppIconChoiceDesign.swift'],
     'metadata': models + ['Verso/API/Models+Metadata.swift', 'Tests/verify-metadata.swift'],
     'transfer-cache': api + ['Tests/check-mac-transfer-cache.swift'],
-    'original-drag': api + ['Verso/Views/Albums/AlbumAssetTransfer.swift', 'Verso/Views/Upload/UploadDropPolicy.swift', 'Verso/Views/MacIntegration/OriginalTransfer.swift', 'Verso/Views/MacIntegration/OriginalFilePromise.swift', 'Tests/OriginalDragChecks.swift'],
+    'original-drag': api + ['Verso/Views/Albums/AlbumAssetTransfer.swift', 'Verso/Views/Upload/UploadDropPolicy.swift', 'Verso/Views/MacIntegration/OriginalTransfer.swift', 'Verso/Views/MacIntegration/OriginalFilePromise.swift', support('JPEGConversion'), 'Tests/OriginalDragChecks.swift'],
     'photo-grid-layout': [app('GridTileMetrics'), app('GridZoomTransition'), app('MacGridZoom'), 'Verso/Views/Grid/PhotoGridGeometry.swift', 'Verso/Views/Grid/PhotoGridLayout.swift', 'Tests/PhotoGridLayoutChecks.swift'],
     'album-review': api + [app('AlbumsActions'), 'Verso/Views/Albums/AlbumAssetTransfer.swift', 'Tests/verify-album-review.swift'],
     'crosslink': [app('Crosslink'), 'Tests/CrosslinkChecks.swift'],

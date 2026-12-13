@@ -6,13 +6,17 @@ struct AlbumSelectionMenu: View {
     let ids: [String]
     /// The menu bar's Image menu shows the keys, which a context menu leaves out.
     var menuBarShortcuts = false
+    /// New Album with Selection…, which the photo menu leaves to the menu bar and the album chooser.
+    var offersNewAlbum = true
 
     var body: some View {
         // A chooser with a search field rather than a submenu of every album, which grows too long to use.
         Button(tr("Add to Album…", comment: "The menu item that opens a chooser with a search field to add the selected photos to one of the albums on the server.")) { session.albumActions.chooseAlbum(ids: ids, model: model) }
             .disabled(ids.isEmpty || model?.source == .trash)
-        Button(tr("New Album with Selection…", comment: "A menu item or button that opens a sheet to name a new album that will hold the selected photos.")) { session.albumActions.newAlbum(ids: ids, model: model) }
-            .disabled(ids.isEmpty || model?.source == .trash)
+        if offersNewAlbum {
+            Button(tr("New Album with Selection…", comment: "A menu item or button that opens a sheet to name a new album that will hold the selected photos.")) { session.albumActions.newAlbum(ids: ids, model: model) }
+                .disabled(ids.isEmpty || model?.source == .trash)
+        }
         if model?.source.linkID != nil {
             Button(tr("Remove from Link", comment: "The menu item that takes the selected photos out of the shared link whose page is shown (Immich's Shared Links), without deleting them.")) { Task { await model?.removeFromLink(ids) } }
                 .disabled(ids.isEmpty)

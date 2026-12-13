@@ -15,12 +15,15 @@ struct OriginalTransfer: Transferable, Identifiable, Sendable {
     /// The original's name and type, read only once a drag starts: its own, or its place in a drag of several.
     let file: OriginalFile
 
-    init(id: String, isVideo: Bool = false, client: ImmichClient, albumIDs: [String]? = nil, file: OriginalFile? = nil) {
+    /// `asJPEG`: the drag started with Option held on the Mac, so a HEIC, HEIF or AVIF original goes as JPEG
+    /// (`JPEGConversion`); the iPhone and the iPad never ask for it.
+    init(id: String, isVideo: Bool = false, client: ImmichClient, albumIDs: [String]? = nil, asJPEG: Bool = false,
+         file: OriginalFile? = nil) {
         self.id = id
         self.isVideo = isVideo
         self.client = client
         self.albumIDs = albumIDs
-        self.file = file ?? OriginalFile(id: id, client: client)
+        self.file = file ?? OriginalFile(id: id, client: client, asJPEG: asJPEG)
     }
 
     static var transferRepresentation: some TransferRepresentation {
@@ -55,7 +58,7 @@ struct OriginalTransfer: Transferable, Identifiable, Sendable {
         FileRepresentation(exportedContentType: type) { item in
             // A copy for the receiver: the cached original expires after ten minutes. One numbered in its drag is
             // saved under that name too, so the file and its suggested name agree.
-            SentTransferredFile(try await item.client.macIntegrationOriginal(item.id, name: item.file.renamed),
+            SentTransferredFile(try await item.file.download(item.id, client: item.client),
                                 allowAccessingOriginalFile: false)
         }
         .exportingCondition { $0.file.resolved.type == type }
@@ -70,6 +73,9 @@ struct OriginalFile: Sendable {
         let name: String
         /// One of `formats` when the name's extension is one, else `.image`, `.movie` or `.data`: Immich's kind of asset.
         let type: UTType
+        /// A HEIC, HEIF or AVIF original that goes as JPEG (`name` ends in .jpg and `type` is JPEG), in a drag started
+        /// with Option held.
+        var converts = false
     }
 
     /// The formats advertised under their own type. `OriginalTransfer` has a representation for each.
@@ -80,9 +86,9 @@ struct OriginalFile: Sendable {
     private let drag: OriginalDrag
     private let position: Int
 
-    /// An original dragged alone.
-    init(id: String, client: ImmichClient) {
-        self.init(drag: OriginalDrag(ids: [id], client: client), position: 0)
+    /// An original dragged alone, as JPEG where `asJPEG` and its format is one that converts.
+    init(id: String, client: ImmichClient, asJPEG: Bool = false) {
+        self.init(drag: OriginalDrag(ids: [id], client: client, asJPEG: asJPEG), position: 0)
     }
 
     /// One of the originals dragged together.
@@ -102,6 +108,24 @@ struct OriginalFile: Sendable {
     var renamed: String? {
         let decision = drag.decision(at: position)
         return decision.renamed ? decision.resolved.name : nil
+    }
+
+    /// The file a receiver takes: the original, under its name in the drag; or, where it converts, its JPEG, made
+    /// from the original beside it, which then goes.
+    func download(_ id: String, client: ImmichClient) async throws -> URL {
+        let resolved = self.resolved
+        guard resolved.converts else { return try await client.macIntegrationOriginal(id, name: renamed) }
+        let original = try await client.macIntegrationOriginal(id)
+        defer { try? FileManager.default.removeItem(at: original) }
+        let jpeg = original.deletingLastPathComponent().appendingPathComponent(resolved.name)
+        try JPEGConversion.convert(original, to: jpeg)
+        return jpeg
+    }
+
+    /// The same original as JPEG, where its format is one that converts.
+    static func asJPEG(_ resolved: Resolved) -> Resolved {
+        guard resolved.type != .data, JPEGConversion.converts(resolved.name) else { return resolved }
+        return Resolved(name: JPEGConversion.jpegName(resolved.name), type: .jpeg, converts: true)
     }
 
     static func resolve(_ asset: AssetResponse) -> Resolved {
@@ -124,7 +148,8 @@ struct OriginalFile: Sendable {
 /// until then; what hasn't arrived by then is named after its asset, and nothing more is read. The names are decided
 /// together, in the drag's order, and once: one an earlier original in the drag already has gets a number, as the
 /// Finder numbers a copy ("IMG_0001 2.HEIC"), so the files of one drop never share a name. Nothing is downloaded until
-/// a receiver asks for the file.
+/// a receiver asks for the file. A drag started with Option held on the Mac (`asJPEG`) names its HEIC, HEIF and AVIF
+/// originals as their JPEGs before the names are numbered.
 final class OriginalDrag: Sendable {
     struct Decision: Sendable, Equatable {
         let resolved: OriginalFile.Resolved
@@ -136,6 +161,7 @@ final class OriginalDrag: Sendable {
     static let concurrentLookups = 16
     private let ids: [String]
     private let client: ImmichClient
+    private let asJPEG: Bool
     private let lookups = DispatchGroup()
     private struct State {
         var started: Date?
@@ -145,9 +171,10 @@ final class OriginalDrag: Sendable {
     }
     private let state = Mutex(State())
 
-    init(ids: [String], client: ImmichClient) {
+    init(ids: [String], client: ImmichClient, asJPEG: Bool = false) {
         self.ids = ids
         self.client = client
+        self.asJPEG = asJPEG
     }
 
     /// The original of the asset at `position` in the drag.
@@ -186,7 +213,8 @@ final class OriginalDrag: Sendable {
         _ = lookups.wait(timeout: .now() + max(0, deadline.timeIntervalSinceNow))
         return state.withLock { state in
             if state.decisions == nil {
-                state.decisions = Self.named(ids.indices.map { state.found[$0] ?? .init(name: ids[$0], type: .data) })
+                let originals = ids.indices.map { state.found[$0] ?? .init(name: ids[$0], type: .data) }
+                state.decisions = Self.named(asJPEG ? originals.map(OriginalFile.asJPEG) : originals)
                 state.reading?.cancel()
             }
             return state.decisions![position]
@@ -208,7 +236,8 @@ final class OriginalDrag: Sendable {
             }
             lastNumber[key] = number
             taken.insert(comparable(name))
-            return Decision(resolved: .init(name: name, type: original.type), renamed: name != original.name)
+            return Decision(resolved: .init(name: name, type: original.type, converts: original.converts),
+                            renamed: name != original.name)
         }
     }
 

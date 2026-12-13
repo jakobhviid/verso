@@ -59,14 +59,15 @@ final class OriginalFilePromise: NSFilePromiseProvider, NSFilePromiseProviderDel
     func operationQueue(for filePromiseProvider: NSFilePromiseProvider) -> OperationQueue { writing }
 
     /// Downloads the original and puts a copy where the receiver asks: the cached original expires after ten minutes.
-    /// One numbered in its drag is saved under that name, so the file and its name agree.
+    /// One numbered in its drag is saved under that name, so the file and its name agree; one dragged with Option
+    /// held as JPEG (`OriginalFile.download`) is its JPEG.
     func filePromiseProvider(_ filePromiseProvider: NSFilePromiseProvider, writePromiseTo url: URL,
                              completionHandler: @escaping (Error?) -> Void) {
         let done = PromiseCompletion(call: completionHandler)
-        let (client, id, renamed) = (client, assetID, file.renamed)
+        let (client, id, file) = (client, assetID, file)
         Task.detached {
             do {
-                let original = try await client.macIntegrationOriginal(id, name: renamed)
+                let original = try await file.download(id, client: client)
                 try FileManager.default.copyItem(at: original, to: url)
                 done.call(nil)
             } catch {

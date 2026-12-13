@@ -136,10 +136,15 @@ struct UploadDropModifier: ViewModifier {
             .animation(.easeOut(duration: 0.15), value: targeted)
     }
 
+    /// Why files dropped or pasted on an album the account may only view were not imported.
+    static func viewOnlyRefusal(_ album: String) -> String {
+        tr("You can view “{album}” but not add to it.", ["album": album], comment: "When files are dropped or pasted on an album shared with the account only to view. {album} is the album's name.")
+    }
+
     static func enqueue(_ providers: [NSItemProvider], queue: UploadQueue, albumID: String?, viewOnly: String? = nil) -> Bool {
         guard !providers.isEmpty, !UploadDropPolicy.isInternal(providers) else { return false }
         if let viewOnly {
-            Task { @MainActor in queue.lastError = tr("You can view “{album}” but not add to it.", ["album": viewOnly], comment: "When files are dropped on an album shared with the account only to view. {album} is the album's name.") }
+            Task { @MainActor in queue.lastError = viewOnlyRefusal(viewOnly) }
             return false
         }
         Task { @MainActor in

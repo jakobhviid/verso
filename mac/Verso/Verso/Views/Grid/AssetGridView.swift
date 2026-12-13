@@ -927,7 +927,9 @@ struct AssetGridView: View {
                 delete: { ids, command in delete(ids, command: command) },
                 quickLook: quickLook,
                 menu: { asset in AnyView(contextMenu(for: asset)) },
-                setLevel: { level in gridLevel = level }))
+                setLevel: { level in gridLevel = level },
+                canPaste: { PasteImport.canPaste() },
+                paste: { pasteImport() }))
         // The photos run on under the bars, which the scroll view's insets keep them clear of at rest.
         .ignoresSafeArea(.container, edges: .top)
         .onGeometryChange(for: EdgeInsets.self) { $0.safeAreaInsets } action: { gridInsets = $0 }
@@ -1010,6 +1012,11 @@ struct AssetGridView: View {
     private func delete(_ ids: [String], command: Bool) {
         guard !ids.isEmpty else { return }
         if command || !model.source.removesInsteadOfDeleting { onDelete(ids) } else { onRemove(ids) }
+    }
+
+    /// Paste on the page imports what the pasteboard holds (`PasteImport`), as a drop on it does.
+    private func pasteImport() {
+        model.pasteImport(session: session)
     }
 
     @ViewBuilder
@@ -1177,7 +1184,10 @@ struct ThumbnailCell: View {
     }
 }
 
-/// Shared by the grid and the opened photo; callers choose the target IDs.
+/// Shared by the grid and the opened photo; callers choose the target IDs. Three groups, as Apple's guidelines keep a
+/// context menu, and the same items in the same order as Linux's photo menu: where the photo is seen (Open, which the
+/// grid adds above, Show in All Photos, Show In, Copy Immich Link); what is kept, shared and done with it; then where
+/// it goes out of the library's view, Delete… last. Edits are in Image, as in the menu bar.
 struct AssetActionsMenu: View {
     @Environment(LibrarySession.self) private var session
     let model: AssetGridModel
@@ -1196,9 +1206,9 @@ struct AssetActionsMenu: View {
         Divider()
         if model.source == .locked {
             // Like Immich: no albums, sharing, tags or archive for locked items.
-            Button(asset.isFavorite ? tr("Unfavorite", comment: "A menu item or tooltip: unmarks the photos as favorites.") : tr("Favorite", context: "verb", comment: "In a photo grid's toolbar: marks the selected photos as favorites, or unmarks them.")) { Task { await model.setFavorite(ids, !asset.isFavorite) } }
+            favorite
             AssetsContextMenu(model: model, ids: [asset.id] + ids.filter { $0 != asset.id })
-            MetadataMenuItems(ids: ids, canEditImage: !asset.isVideo && asset.livePhotoVideoID == nil).disabled(session.metadata.busy) // Metadata
+            image
             AssetsExportMenu(ids: ids)
             Divider()
             Button(tr("Remove from Locked Folder", comment: "A menu item that moves photos out of Immich's Locked Folder, back into the library.")) { Task { await model.removeFromLockedFolder(ids) } }
@@ -1210,12 +1220,13 @@ struct AssetActionsMenu: View {
             Button(tr("Restore", comment: "A button or menu item that brings photos back from Recently Deleted.")) { Task { await model.restore(ids) } }.disabled(!model.canDelete(ids))
             Button(tr("Delete Permanently…", comment: "A menu item that deletes photos for good, after asking."), role: .destructive) { onDelete(ids) }.disabled(!model.canDelete(ids))
         } else {
-            AlbumSelectionMenu(session: session, model: model, ids: ids) // Albums
-            Button(asset.isFavorite ? tr("Unfavorite", comment: "A menu item or tooltip: unmarks the photos as favorites.") : tr("Favorite", context: "verb", comment: "In a photo grid's toolbar: marks the selected photos as favorites, or unmarks them.")) { Task { await model.setFavorite(ids, !asset.isFavorite) } }
+            favorite
+            // New Album with Selection… stays in the menu bar's Image menu and the album chooser.
+            AlbumSelectionMenu(session: session, model: model, ids: ids, offersNewAlbum: false) // Albums
             SharingMenu(assetIDs: ids) // Sharing
             AssetsContextMenu(model: model, ids: [asset.id] + ids.filter { $0 != asset.id })
-            MetadataMenuItems(ids: ids, canEditImage: !asset.isVideo && asset.livePhotoVideoID == nil).disabled(session.metadata.busy) // Metadata
-            ExploreAssetActions(ids: ids, model: model, onTags: { onTags(ids, $0) }) // Explore
+            image
+            ExploreAssetActions(ids: ids, onTags: { onTags(ids, $0) }) // Tags
             AssetsExportMenu(ids: ids)
             Divider()
             if model.source == .archive {
@@ -1223,7 +1234,23 @@ struct AssetActionsMenu: View {
             } else {
                 Button(tr("Archive Selected Photos", comment: "A menu item that moves the selected photos into Immich's Archive, hidden from the library.")) { Task { await model.setArchived(ids, true) } }
             }
-            Button(tr("Delete…", comment: "A menu item that deletes the chosen photos, after asking."), role: .destructive) { onDelete(ids) }
+            Button(tr("Move to Locked Folder", comment: "A menu item that moves the photo into Immich's Locked Folder, which only a PIN code opens.")) { Task { await model.moveToLockedFolder(ids) } }
+            // A shared link's photos are the library's: its page takes them out of the link, never to the trash.
+            if model.source.linkID == nil {
+                Button(tr("Delete…", comment: "A menu item that deletes the chosen photos, after asking."), role: .destructive) { onDelete(ids) }
+            }
         }
+    }
+
+    private var favorite: some View {
+        Button(asset.isFavorite ? tr("Unfavorite", comment: "A menu item or tooltip: unmarks the photos as favorites.") : tr("Favorite", context: "verb", comment: "In a photo grid's toolbar: marks the selected photos as favorites, or unmarks them.")) { Task { await model.setFavorite(ids, !asset.isFavorite) } }
+    }
+
+    /// The date, the place, and for one still photo the turns and the crop, in a submenu named as the menu bar's menu.
+    private var image: some View {
+        Menu(tr("Image", comment: "A submenu of a photo's right-click menu with what changes the photos themselves: their date and place, and for one photo Rotate and Crop. Named as the menu bar's Image menu, which holds the same.")) {
+            MetadataMenuItems(ids: ids, canEditImage: !asset.isVideo && asset.livePhotoVideoID == nil) // Metadata
+        }
+        .disabled(session.metadata.busy)
     }
 }

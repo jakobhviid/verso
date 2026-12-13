@@ -182,6 +182,7 @@ final class ViewerState: NSObject, NSWindowDelegate {
                     NSPasteboard.general.clearContents()
                     NSPasteboard.general.writeObjects([file as NSURL])
                     session.lockedFolder?.pasteboardChangeCount = NSPasteboard.general.changeCount
+                    PasteImport.noteOwnWrite() // in Immich already: never pasted back
                 } else {
                     let image: NSImage
                     if original {
@@ -199,6 +200,7 @@ final class ViewerState: NSObject, NSWindowDelegate {
                     NSPasteboard.general.clearContents()
                     NSPasteboard.general.writeObjects([image])
                     session.lockedFolder?.pasteboardChangeCount = NSPasteboard.general.changeCount
+                    PasteImport.noteOwnWrite() // in Immich already: never pasted back
                 }
             } catch { model.lastError = error.localizedDescription; session.handle(error) }
         }

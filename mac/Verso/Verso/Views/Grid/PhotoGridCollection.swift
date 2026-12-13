@@ -22,6 +22,9 @@ struct PhotoGridActions {
     var menu: (AssetItem) -> AnyView
     /// The level a pinch or the keys settled on, to keep (`MacGridZoom`).
     var setLevel: (GridLevel) -> Void
+    /// The Edit menu's Paste: whether the pasteboard holds something the page imports, and importing it (`PasteImport`).
+    var canPaste: () -> Bool = { false }
+    var paste: () -> Void = {}
 }
 
 /// The grid's handle for its page: where the grid is and how it lays its rows out, for the date scroller and the
@@ -986,14 +989,24 @@ final class PhotoGridScrollView: NSScrollView {
         band = nil
     }
 
+    // MARK: Paste
+
+    fileprivate func canPaste() -> Bool { parent?.actions.canPaste() == true }
+
+    fileprivate func paste() {
+        guard canPaste() else { return }
+        parent?.actions.paste()
+    }
+
     // MARK: Dragging out
 
     /// The photos dragged out as their originals, promised (OriginalFilePromise): the selection in the grid's order when
-    /// the photo is in it, else the photo alone, as Photos drags.
+    /// the photo is in it, else the photo alone, as Photos drags. With Option held as the drag starts, HEIC, HEIF and
+    /// AVIF photos go as JPEG (`JPEGConversion`); Option at the press selects as a plain click does.
     private func beginDrag(from place: PhotoGridGeometry.Place, event: NSEvent) {
         guard let model, let parent, let dragged = asset(at: place) else { return }
         let ids = model.selection.contains(dragged.id) ? model.macDragSelection : [dragged.id]
-        let drag = OriginalDrag(ids: ids, client: parent.client)
+        let drag = OriginalDrag(ids: ids, client: parent.client, asJPEG: event.modifierFlags.contains(.option))
         drag.start()
         // The tiles in view, each at its place with its picture; the others gather at the dragged one.
         var shown: [String: (frame: NSRect, image: NSImage?)] = [:]
@@ -1243,6 +1256,17 @@ final class PhotoGridCollectionView: NSCollectionView {
     /// The Edit menu's Delete.
     @objc func delete(_ sender: Any?) {
         controller?.deleteSelection()
+    }
+
+    /// The Edit menu's Paste (⌘V): what the pasteboard holds is imported, as a drop on the page is.
+    @objc func paste(_ sender: Any?) {
+        controller?.paste()
+    }
+
+    /// Paste only while the pasteboard holds something to import; the grid's other items as AppKit has them.
+    @objc func validateMenuItem(_ menuItem: NSMenuItem) -> Bool {
+        if menuItem.action == #selector(paste(_:)) { return controller?.canPaste() == true }
+        return true
     }
 
     override func magnify(with event: NSEvent) {

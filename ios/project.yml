@@ -138,6 +138,8 @@ targets:
       # A photo dragged out of a grid as its original, downloaded once another app takes it, and the mark that keeps
       # the app's own drops from importing it again.
       - ../mac/Verso/Verso/Views/MacIntegration/OriginalTransfer.swift
+      # What the Mac's drag with Option held makes of a HEIC original; compiled with the drag, never asked for here.
+      - ../mac/Verso/Verso/Support/JPEGConversion.swift
       - ../mac/Verso/Verso/Views/Albums/AlbumAssetTransfer.swift
       # The Mac's Icon Composer documents, which are documents rather than folders of resources: the release's
       # white paper and Verso Dev's blue.

@@ -2719,6 +2719,27 @@ to come.
     in the drag already has, whatever its case, gets a number before its extension, as Finder numbers a copy
     ("IMG_0001 2.HEIC"), so a drop never has two files of one name. A Live Photo brings its still, every photo its
     unedited original.
+  - **With Option held as the drag starts,** a HEIC, HEIF or AVIF photo goes as JPEG (`JPEGConversion`), as Linux's
+    Shift-drag ("Verso's window on Linux"): named, advertised and promised as `IMG_0001.jpg` before the names are
+    numbered, and made from the original when the receiver asks, through ImageIO at quality 0.9 with the original's
+    EXIF, GPS, orientation and colour profile; every other original, a video or RAW among them, goes as it is. The
+    Mac takes Option where Linux takes Shift: Shift at the press extends the grid's selection, as Photos' does, before
+    a drag begins, and Option at the press selects as a plain click does. The grid reads Option from the event that
+    starts the drag; the open photo's payload is made again as Option goes down or up
+    (`onModifierKeysChanged`), since SwiftUI keeps the payload made last and a receiver names the file as the drag
+    starts. The iPhone and the iPad compile the same drag and never ask for JPEG.
+- **Export as JPEG…** (Export in the photo menu, and the File menu after Export Unmodified Original…) saves the
+  selection in a folder chosen, by the same rule as Option-drag: HEIC, HEIF and AVIF photos as JPEG, every other
+  original as it is, a name already in the folder numbered (`Exporter`).
+- **The photo menu** (a right click on a photo, or on the open photo under its copy items) holds the same items in the
+  same order as Linux's photo menu ("Verso's window on Linux"), in three groups, as Apple's guidelines keep a context
+  menu: Open, Show in All Photos, Show In and Copy Immich Link; Favorite, Add to Album…, the page's own (Remove from
+  Album, Use as Album Cover, Remove from Link, Remove from Memory, Use as Folder Cover), Share…, Stack Selection (two
+  photos or more), **Image** (Adjust Date and Time…, Assign Location…, and for one still photo Rotate Left, Rotate Right
+  and Crop…, named after the menu bar's Image menu, which holds them too), Tags and Export; then Archive Selected
+  Photos (Unarchive in the Archive), Move to Locked Folder and Delete…. New Album with Selection… is in the menu bar's
+  Image menu and the album chooser. A shared link's page has no Delete…, as its photos are the library's. The Locked
+  Folder's, Recently Deleted's and a view-only photo's menus keep their own items, in the same order.
 - **Share opens the system's share picker at once** (`NSSharingServicePicker`, `Views/Sharing/SharingActions.swift`;
   SPEC.md, "Sharing from the Mac"), as Finder's Share… opens it and the iPhone's Share its sheet. Each photo is a
   promise of its original (an `NSItemProvider` that downloads only when the chosen service loads it), answered with
@@ -2780,6 +2801,17 @@ to come.
     account may only view, the pointer refuses the drop, as Finder's does over a folder it cannot write. A row of the
     Albums page's list (`dropDestination` on its `TableRow`) cannot refuse one as it comes, so the import at the
     sidebar's foot says why nothing was imported.
+  - **Paste imports as a drop does,** as on Linux (`PasteImport`): ⌘V or Edit > Paste on a page of photos or the open
+    photo takes the files Finder copied as they are, and a picture with no file (a screenshot to the clipboard, Copy
+    Image in Safari) as "Pasted Image 2026-12-13 at 15.04.22", in the format it came in (PNG, JPEG, HEIC or GIF; TIFF,
+    as AppKit copies a picture, saved as PNG), into the library or the album whose page it is; an album the account
+    may only view takes nothing, and the import at the sidebar's foot says why. Photos' Copy carries only a JPEG of
+    the photo, without its date taken or its place (macOS 27), which comes in as a pasted picture rather than under
+    the internal name of the file in Photos' library it also offers. A pasted picture waits a day in a
+    folder of its own in the temporary directory, so Retry Failed still finds it, and goes at a later paste. What Verso
+    copied itself (Copy Image, Copy Original Image, Copy as File) is in Immich already and is never pasted back: Edit >
+    Paste stays off while the pasteboard's change count is the one Verso's own copy left. The grid answers Paste through
+    the responder chain and the open photo through `onPasteCommand`, so a text field with the keys keeps its own.
   - **An import shows at the foot of the sidebar** (`ImportSidebarStatus` over `ImportStatusRow`, which takes a plain
     `ImportStatus` so `check.py` can render every state), as on Linux (Verso's window, "An import shows at the foot of
     the sidebar"), so a drop always shows what it came to; Immich Gallery's import, a toolbar item hidden by default,
@@ -3145,7 +3177,11 @@ to any photo lands on it in a library of any size.
   ThumbHash, so no grey square flashes on a fast scroll or a zoom. Nothing fades in as it loads.
 - **A click** selects a photo as it goes down, as Finder does, except on a photo already selected with nothing held,
   which is selected alone as the click comes up, so the selection can be dragged. A click between photos clears it.
-- **Dragging originals out** is AppKit's (`OriginalFilePromise`, "Verso on the Mac"), the same on macOS 15 and 26.
+- **Dragging originals out** is AppKit's (`OriginalFilePromise`, "Verso on the Mac"), the same on macOS 15 and 26;
+  with Option held as the drag starts, HEIC, HEIF and AVIF photos go as JPEG.
+- **Paste** (⌘V, Edit > Paste) is the grid view's own `paste:` in the responder chain, enabled only while the
+  pasteboard holds something to import (`PasteImport`, "Verso on the Mac"), so a text field with the keys keeps its
+  paste.
 - **Photos taken out** do not slide into their new places: the grid is drawn again where it is.
 - **Not chosen:** SwiftUI's lazy grid (`LazyVGrid`), which reckons the rows it has not drawn at an estimate, so a deep
   jump lands off and scrolls again, and which cannot follow the viewer's photo while hidden (AppKit's layout loops and

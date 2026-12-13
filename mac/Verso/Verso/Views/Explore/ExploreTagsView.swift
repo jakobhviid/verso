@@ -75,7 +75,6 @@ struct ExploreTagsView: View {
 struct ExploreAssetActions: View {
     @Environment(LibrarySession.self) private var session
     let ids: [String]
-    let model: AssetGridModel
     let onTags: (Bool) -> Void
 
     var body: some View {
@@ -87,6 +86,5 @@ struct ExploreAssetActions: View {
                 Button(tr("Remove Tag…", comment: "On the Tags page or in the tag menu of selected photos: a menu item that takes a tag off the selected photos.")) { onTags(true) }
             }
         }
-        Button(tr("Move to Locked Folder", comment: "A menu item that moves the photo into Immich's Locked Folder, which only a PIN code opens.")) { Task { await model.moveToLockedFolder(ids) } }
     }
 }

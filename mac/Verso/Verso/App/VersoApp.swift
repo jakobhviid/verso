@@ -322,6 +322,10 @@ struct AppCommands: Commands {
             }
             .keyboardShortcut("e", modifiers: [.command, .shift])
             .disabled(grid?.selection.isEmpty ?? true)
+            Button(tr("Export as JPEG…", comment: "A menu item in the Export submenu of photos and in the File menu: saves the selected photos in a folder chosen on the Mac, HEIC and AVIF photos as JPEG and the others as their original files.")) {
+                if let grid { Exporter.exportAsJPEG(grid.selectedItems.map(\.id), session: grid.session ?? session) }
+            }
+            .disabled(grid?.selection.isEmpty ?? true)
         }
 
         CommandGroup(after: .textEditing) {

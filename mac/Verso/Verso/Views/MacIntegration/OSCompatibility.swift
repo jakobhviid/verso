@@ -56,7 +56,7 @@ extension View {
             // The original first: the Finder takes the first representation it can save.
             provider.registerFileRepresentation(forTypeIdentifier: file.type.identifier, fileOptions: [], visibility: .all) { completion in
                 Task {
-                    do { completion(try await original.client.macIntegrationOriginal(original.id), false, nil) }
+                    do { completion(try await original.file.download(original.id, client: original.client), false, nil) }
                     catch { completion(nil, false, error) }
                 }
                 return nil

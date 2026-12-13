@@ -105,8 +105,9 @@ struct AssetsExportMenu: View {
     @Environment(LibrarySession.self) private var session
     let ids: [String]
     var body: some View {
-        Menu(tr("Export", comment: "A submenu of the selected photos' menu with Export Unmodified Original and Download as ZIP.")) {
+        Menu(tr("Export", comment: "A submenu of the selected photos' menu with Export Unmodified Original, Export as JPEG and Download as ZIP.")) {
             Button(tr("Export Unmodified Original…", comment: "A menu item or tooltip: saves the selected photos' original files in a folder chosen on the Mac.")) { Exporter.exportOriginals(ids, session: session) }
+            Button(tr("Export as JPEG…", comment: "A menu item in the Export submenu of photos and in the File menu: saves the selected photos in a folder chosen on the Mac, HEIC and AVIF photos as JPEG and the others as their original files.")) { Exporter.exportAsJPEG(ids, session: session) }
             Button(tr("Download as ZIP…", comment: "A menu item that downloads the selected photos as ZIP archives into a folder chosen on the Mac.")) { AssetsDownloader.start(ids: ids, session: session) }
         }
     }
