@@ -1146,7 +1146,8 @@ beta() {
   signed_in_to_github
   version=$(ci/version.sh)
   version=${version%%-*}
-  number=$(git tag --list "v$version-beta.*" | sed "s/^v$version-beta\\.//" | grep -E '^[0-9]+$' | sort -n | tail -n 1)
+  # The first beta of a version has no earlier one: grep then finds nothing, which must not end the script.
+  number=$(git tag --list "v$version-beta.*" | sed "s/^v$version-beta\\.//" | { grep -E '^[0-9]+$' || true; } | sort -n | tail -n 1)
   tag=v$version-beta.$((${number:-0} + 1))
   previous=$(previous_tag HEAD)
   apple_table=$(apple_sources)
