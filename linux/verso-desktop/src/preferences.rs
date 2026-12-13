@@ -362,6 +362,10 @@ pub fn title(setting: &Setting) -> &'static str {
         // Translators: Smart Albums: searches saved under a name that show among the albums. A switch on Verso's
         // General page of Preferences, a switch on the welcome pages, and the heading of their row on the Albums page.
         "smart_albums.enabled" => return tr("Smart Albums"),
+        // Verso's General, under Photos.
+        // Translators: A switch on Verso's General page of Preferences, under Photos: whether photos dragged out of
+        // Verso with the Shift key held go as JPEG files (HEIC, HEIF and AVIF photos made JPEG). JPEG is a name.
+        "drag.shift_jpeg" => return tr("Shift-Drag as JPEG"),
         _ => {}
     }
     let rows = || PAGES.iter().flat_map(|page| page.groups).flat_map(|group| group.rows);
@@ -486,6 +490,10 @@ pub fn change(key: &str, value: &str) -> Result<bool, String> {
     // The top bar icon's settings are read as they are needed, without a restart; its colour is drawn again at once.
     // Smart albums are the window's alone: it shows them or not as its albums page next shows.
     if key == "smart_albums.enabled" {
+        return Ok(false);
+    }
+    // Read by the window as a drag starts.
+    if key == "drag.shift_jpeg" {
         return Ok(false);
     }
     // The language takes a start of the window and the service, which the Language row asks for itself.

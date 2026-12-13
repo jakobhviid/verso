@@ -661,8 +661,8 @@ part in Immich Crosslink, which shows it there: from Verso Drive's menu in Files
 read, and writes preserve comments. One settings table in the Core drives validation, `verso-service configure`,
 Verso's Preferences and the Mac's Settings, where each setting has one place (ARCHITECTURE.md, "One layout for every
 settings window"). Verso's Preferences show them on these pages:
-- **General:** Language (when it offers a choice), Show Tags on Photos, Smart Albums, and, in the rpm and the deb,
-  Check for Updates.
+- **General:** Language (when it offers a choice), Show Tags on Photos, Shift-Drag as JPEG, Smart Albums, and, in the
+  rpm and the deb, Check for Updates.
 - **Appearance:** the app icon in the light style and in the dark style, and the top bar icon: whether it shows, its
   double click and its colour.
 - **Other Apps:** Immich Crosslink, Verso Gallery and Verso Drive, the other apps (Show in other apps), and Open in
@@ -731,6 +731,7 @@ a newer release and the app icon's two looks, and read none of them.
 | `app.icon_dark` | A look, as `app.icon` | `mist-night` | The app icon while the desktop's style is dark, as `app.icon` is in the light style: "Dark Style" under App Icon in Preferences, Appearance. The service names it in the launcher entry when the desktop's colour scheme turns dark (the portal's `org.freedesktop.appearance` `color-scheme`), and the light style's look when it turns back. Not in the Flatpak. Linux only |
 | `app.language` | `system`, or a language by its catalog's name: `en`, `da`, `de`, `es`, `fr`, `it`, `ja`, `nl`, `pt`, `zh_CN` | `system` | The language of Verso's texts on Linux: the window's, the top bar icon's menu's and the notifications', and the dates' words and order; `system` follows the desktop's (`LANGUAGE`, then `LC_ALL`, `LC_MESSAGES`, `LANG`). "Language" in Preferences, General, the page's first row: System, naming the system's language in its own name ("System (English)"), then English and each language offered (nine in ten of its texts translated; `verso-languages` beside the catalogs) and the language chosen, each by its own name, never translated. The row shows when it offers a choice: a language offered besides English, a system language of Verso's other than English, or a language already chosen. A choice asks to restart Verso: Restart restarts the service and opens the window again on the page it showed, and Later leaves both until their next start; the Flatpak asks to close and open Verso again. Each program puts the language first in `LANGUAGE` as it starts, and a program it starts begins from the system's again (`VERSO_SYSTEM_LANGUAGE` keeps it). Verso's menu in Files follows Files' language, and the command line stays English. A system in the C locale stays in English. Linux only: the Mac keeps its choice as the system's own language for each app ("The Mac's language", below), the iPhone and the iPad take theirs from the system's Settings app, and the Apple TV keeps it as the Mac does ("The Apple TV's language", below) |
 | `smart_albums.enabled` | bool | `false` | Smart albums in Verso's window ("Smart albums"): "Smart Albums" under Albums in Preferences, General. Off, the window shows none and offers none, and those kept stay. Linux only: the Mac, the iPhone and the iPad keep their own switch |
+| `drag.shift_jpeg` | bool | `true` | Shift-Drag as JPEG (Preferences, General, under Photos): photos dragged out of Verso's window with Shift held as the drag starts go as JPEG files, the HEIC, HEIF and AVIF among them made so, with their Exif (Verso's window on Linux, "Dragging photos out"). Where the computer cannot decode HEIC, the switch shows off and cannot be turned, with the command that adds the decoder: on Fedora RPM Fusion's `libheif-freeworld`, on Debian and Ubuntu `libheif-plugin-libde265`. Linux only: on the Mac, Option held as the drag starts does it, with no switch |
 | `crosslink.enabled` | bool | `true` | Immich Crosslink: show what another app links to, and offer Show in *app* (Links from other apps). Off, a link from another app to Verso Drive only gets a notification saying so. Labelled "Immich Crosslink", in English in every language, with a link to the protocol |
 | `crosslink.gallery` | bool | `true` | Take part as Verso Gallery, so other apps show items in Verso's window |
 | `crosslink.drive` | bool | `true` | Take part as Verso Drive while the drive is on, so other apps show items in Files |
@@ -852,7 +853,7 @@ systemd scope of its own, so a window it opened outlives the service.
 | Upload staging | `~/.cache/verso/<account>/staging/` |
 | The folders copied into Upload, followed for their albums | `~/.cache/verso/<account>/folder-copies.json` |
 | Server thumbnails | `~/.cache/verso/<account>/server-thumbnails/` (Immich's own, by Asset id) |
-| The window's pictures | `~/.cache/verso/gallery/<key>/`, one folder per server and account: thumbnails, previews and opened originals |
+| The window's pictures | `~/.cache/verso/gallery/<key>/`, one folder per server and account: thumbnails, previews and opened originals, the JPEG files of a Shift-drag (`drag/`, each drag's kept an hour) and pictures pasted to import (`pasted/`, kept a day) |
 | Files not uploaded | `~/.local/share/verso/not-uploaded/`; `logout` keeps them |
 | Seeded thumbnails | `$HOME/.cache/thumbnails/{x-large,xx-large}/`, each URI recorded in `~/.cache/verso/<account>/seeded-thumbnails`; where home is reached through a symlink, under both the resolved and the configured path |
 | How it was installed | `/usr/share/verso/channel`, reading `package`, in the release's rpm and deb alone, which makes `updates.check` on by default; read by both programs as they start, beside a Flatpak's sandbox (`FLATPAK_ID`) and an AppImage's mount (`APPIMAGE`, `APPDIR`). `VERSO_INSTALLED` (`tarball`, `package`, `appimage`, `flatpak`) says it outright, for checks (ARCHITECTURE.md, "One build for Fedora's files") |
@@ -956,15 +957,29 @@ first.
   Download alone. Favorite is one switch for the selection: on while every photo selected is a favorite; pressed, they
   all become favorites, or none does when they all are. Info (Ctrl+I, remembered) shows the selected photo's details
   beside the grid, editable there as in the viewer.
-- **The photo menu** (a right click): Open, Info, Show in All Photos (not in the Library); Open in Immich, Copy Immich
-  Link and Show in *app* ("Show in other apps"); Add to Album…, New Album with Selection…, and on an album's page Remove
-  from Album and Use as Album Cover, on a link's page Remove from Link; Favorite, Share (Create Public Link…, Add to
-  Public Link…), Stack Together, and, for a stack's photo selected alone, Open Stack and Unstack; Adjust Date and Time…,
-  Set the Place…, Rotate Left, Rotate Right and Crop… (for one's own still photos); Tags (Add Tag…, Remove Tag…) and
-  Move to the Locked Folder…; Export (Download Originals…, Download as ZIP…); Archive (Unarchive in the Archive) and
-  Move to Trash…. Recently Deleted's menu has Open, Info and Show in All Photos, then Restore and Delete Forever…; a
-  partner's has Open, Info, the links to Immich and the downloads; the Locked Folder's leaves albums, Share and Tags
-  out, and ends with Move Out of the Locked Folder and Move to Trash….
+- **The photo menu** (a right click, opening beside the pointer): Open, and Show in All Photos (not in the Library, the
+  Archive or the Locked Folder); Show In (Immich and Show in *app*, "Show in other apps") and Copy Immich Link;
+  Favorite, Add to Album…, on an album's page Remove from Album and Use as Album Cover, on a link's page Remove from
+  Link, on a folder's page Use as Folder Cover, Share (Create Public Link…, Add to Public Link…), Stack Together (two
+  photos or more), and, for a stack's photo selected alone, Open Stack and Unstack; Edit (Adjust Date and Time…, Set the
+  Place…, Rotate Left, Rotate Right and Crop…, the last three for one's own still photos), Tags (Add Tag…, Remove
+  Tag…) and Export (Download Originals…, Download as JPEG…, Download as ZIP…); Archive (Unarchive in the Archive), Move
+  to the Locked Folder… and Move to Trash…, which a link's page leaves out. Recently Deleted's menu has Open and Show in
+  All Photos, then Restore and Delete Forever…; a partner's has Open, the links to Immich and the three downloads; the
+  Locked Folder's leaves albums, Share and Tags out, and ends with Move Out of the Locked Folder and Move to Trash….
+  Download as JPEG… downloads HEIC, HEIF and AVIF photos as JPEG files, the rest as their originals, and shows dimmed
+  where this computer cannot decode HEIC ("Dragging photos out").
+- **Dragging photos out** of a grid, or of the open photo while it fits the window, into Files, a message or another
+  app copies their originals there (a Live Photo its still). With Shift held as the drag starts, HEIC, HEIF and AVIF
+  photos go as JPEG files instead, keeping their date, place and camera, and the rest as their originals; Shift
+  pressed once the drag runs changes nothing. Shift-Drag as JPEG (`drag.shift_jpeg`, Preferences, General) turns it
+  off; where this computer cannot decode HEIC it shows off and cannot be turned, and says what to install, and a
+  Shift-drag gives the originals with a toast that says why.
+- **Paste** (Ctrl+V outside a field being typed in, or Paste in the main menu, dimmed while there is nothing to paste)
+  imports what the clipboard holds as dropping it on the window would: files copied in Files, or a picture with no
+  file (a screenshot, an image copied in a browser), named "Pasted Image" with the date and time of the paste, which is
+  also its date in the library. What Verso copied itself (Copy Image, Copy as File) is in Immich already, and is not
+  pasted.
 - **View Options** (every page of photos): on the Library, Favorites, Videos, Archive, Large Files, the Locked Folder,
   a person's and a tag's photos, remembered for each, All Items or Favorites, Photos and Videos or one of them, Date
   Taken or Date Added, and Newest or Oldest First, each page offering only what it can (Large Files is always largest
@@ -1000,8 +1015,8 @@ first.
   selection favorites, or takes them out of Favorites when every photo in it is one, where the selection offers
   Favorite. Keyboard Shortcuts
   lists these and the app's own: New Window (Ctrl+N), Search (Ctrl+F), Refresh (Ctrl+R or F5), Import (Ctrl+Shift+I),
-  Info (Ctrl+I), bigger and smaller thumbnails (Ctrl+plus, Ctrl+minus), New Album (Ctrl+Alt+N), Preferences
-  (Ctrl+comma), Keyboard Shortcuts (Ctrl+?) and Quit (Ctrl+Q).
+  Paste Into Immich (Ctrl+V), Info (Ctrl+I), bigger and smaller thumbnails (Ctrl+plus, Ctrl+minus), New Album
+  (Ctrl+Alt+N), Preferences (Ctrl+comma), Keyboard Shortcuts (Ctrl+?) and Quit (Ctrl+Q).
 - **The viewer:** the photo beside the sidebar, over the page it came from, with Previous and Next at its sides, Live
   (plays a Live Photo) and a stack's count (opens the stack) at its top. It zooms with Ctrl and the wheel, a pinch,
   plus, minus and 0, or a double click. Its header: Favorite, Move to Trash (Restore in Recently Deleted), Face Names
@@ -1010,8 +1025,10 @@ first.
   Screen (F11), Rotate View Temporarily Left and Right (until the next photo), Show in All Photos, Manage Faces… (a face
   given to a person or a new one, used as their face photo, or removed, after asking) and Loop Video (remembered); then
   Rotate Left, Rotate Right, Crop…, Add to Album…, on an album's page Use as Album Cover and Comments and Likes…,
-  Archive, Move to the Locked Folder…, which give way to Delete Forever… in Recently Deleted and to Move Out of the
-  Locked Folder in the Locked Folder, and are left out for a partner's photo. Below the photo, a scroll away (Down, or
+  Archive, Move to the Locked Folder… and Move to Trash… (not on a link's page), which give way to Delete Forever… in
+  Recently Deleted and to Move Out of the Locked Folder and Move to Trash… in the Locked Folder, and are left out for a
+  partner's photo. A right click on the photo opens Copy Image, Copy as File (not in the Locked Folder) and Open With…,
+  then the photo menu for it, without Open and the stacks' items. Below the photo, a scroll away (Down, or
   Ctrl+I), are its details: the people in it, a map of where it was taken, when (changed with its button), the file, the
   camera, the place (set with its button), the description and rating (edited in place), its albums and tags. Down goes
   on through the details and Up back to the photo; the period makes it a favorite or not; Delete moves it to the trash

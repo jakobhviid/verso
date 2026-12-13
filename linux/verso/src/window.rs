@@ -302,6 +302,9 @@ impl Window {
         let window: Window = glib::Object::builder().property("application", application).build();
         window.install_actions();
         window.install_drop_target();
+        window.follow_clipboard();
+        // Whether this computer decodes HEIC, for Shift-drags and Download as JPEG… (`jpeg`).
+        crate::jpeg::probe();
         window.follow_viewer();
         window.restore_size();
         // Every page shown gets the banner that says when the server cannot be reached.
@@ -583,6 +586,7 @@ impl Window {
             }
         }
         action("import", |window| window.choose_imports(false));
+        action("paste", |window| window.paste_import());
         action("import-folders", |window| window.choose_imports(true));
         action("edit-sidebar", |window| window.edit_sidebar(true));
         action("account-settings", |window| window.show_preferences(Some("account")));
@@ -659,16 +663,89 @@ impl Window {
     /// An album's sidebar row, card and list row take drops of their own (`take_imports_into`).
     fn install_drop_target(&self) {
         let weak = self.downgrade();
-        self.add_controller(import_drop_target(move |_, paths| {
-            let Some(window) = weak.upgrade().filter(|window| window.session().is_some()) else { return false };
-            match window.current_album() {
-                Some(album) => window.import_into(paths, &album),
-                None => {
-                    window.import(paths, None);
-                    true
-                }
+        self.add_controller(import_drop_target(move |_, paths| weak.upgrade().is_some_and(|window| window.import_here(paths))));
+    }
+
+    /// Import `paths` where a drop on the window brings them: into the album whose page shows, else the library.
+    fn import_here(&self, paths: Vec<PathBuf>) -> bool {
+        if self.session().is_none() {
+            return false;
+        }
+        match self.current_album() {
+            Some(album) => self.import_into(paths, &album),
+            None => {
+                self.import(paths, None);
+                true
             }
-        }));
+        }
+    }
+
+    /// Paste (Ctrl+V, and the main menu's Paste) is there while the clipboard holds what Paste imports
+    /// (`paste_import`); Ctrl+V reaches it outside the fields being typed in, which keep their own.
+    fn follow_clipboard(&self) {
+        let weak = self.downgrade();
+        let update = move |clipboard: &gdk::Clipboard| {
+            if let Some(action) = weak.upgrade().and_then(|window| window.lookup_action("paste")).and_downcast::<gio::SimpleAction>() {
+                action.set_enabled(!clipboard.is_local() && pasted_kind(&clipboard.formats()).is_some());
+            }
+        };
+        update(&self.clipboard());
+        self.clipboard().connect_changed(update);
+        // In the bubble phase: a field being typed in takes Ctrl+V first, and it never comes here.
+        let keys = gtk::EventControllerKey::new();
+        keys.set_propagation_phase(gtk::PropagationPhase::Bubble);
+        let weak = self.downgrade();
+        keys.connect_key_pressed(move |_, key, _, modifiers| {
+            let pasting = matches!(key, gdk::Key::v | gdk::Key::V) && modifiers & (gdk::ModifierType::CONTROL_MASK | gdk::ModifierType::SHIFT_MASK | gdk::ModifierType::ALT_MASK) == gdk::ModifierType::CONTROL_MASK;
+            match weak.upgrade() {
+                Some(window) if pasting => {
+                    let _ = WidgetExt::activate_action(&window, "win.paste", None);
+                    glib::Propagation::Stop
+                }
+                _ => glib::Propagation::Proceed,
+            }
+        });
+        self.add_controller(keys);
+    }
+
+    /// Paste: what the clipboard holds imported as a drop of it would be (`import_here`): files copied in Files as
+    /// they are; a picture without a file (a screenshot, Copy Image in a browser) saved as a file first, in the format it
+    /// came in, named for the moment it was pasted, as it has no date taken of its own. Verso's own copies (Copy Image,
+    /// Copy as File) are in Immich already, and are not pasted back.
+    fn paste_import(&self) {
+        let clipboard = self.clipboard();
+        if self.session().is_none() || clipboard.is_local() {
+            return;
+        }
+        let Some(kind) = pasted_kind(&clipboard.formats()) else { return };
+        let window = self.clone();
+        glib::spawn_future_local(async move {
+            let files: Vec<PathBuf> = match kind {
+                Pasted::Files => clipboard
+                    .read_value_future(gdk::FileList::static_type(), glib::Priority::DEFAULT)
+                    .await
+                    .ok()
+                    .and_then(|value| value.get::<gdk::FileList>().ok())
+                    .map(|files| files.files().iter().filter_map(|file| file.path()).collect())
+                    .unwrap_or_default(),
+                Pasted::Picture => Vec::new(),
+            };
+            // A browser's Copy Image may offer the picture's web address as a file too, which is no file here: then the
+            // picture.
+            let pictured = PASTED_PICTURES.iter().any(|(mime_type, _)| clipboard.formats().contain_mime_type(mime_type)) || clipboard.formats().union_deserialize_types().contains_type(gdk::Texture::static_type());
+            let outcome: Result<Vec<PathBuf>, String> = if !files.is_empty() || !pictured {
+                Ok(files)
+            } else {
+                pasted_picture(&clipboard, &window).await.map(|path| vec![path])
+            };
+            match outcome {
+                Ok(paths) if !paths.is_empty() => {
+                    window.import_here(paths);
+                }
+                Ok(_) => {}
+                Err(message) => window.toast(&message),
+            }
+        });
     }
 
     /// Files dropped on `widget` (an album's sidebar row or card) are imported into album `id`.
@@ -2171,13 +2248,27 @@ impl Window {
 
     /// Download the originals of `ids`, unchanged, into a folder the user picks.
     pub fn download(&self, ids: Vec<String>) {
+        self.download_into_folder(ids, false);
+    }
+
+    /// Download as JPEG…: as Download Originals…, with HEIC, HEIF and AVIF photos made JPEG files (`jpeg`).
+    pub fn download_as_jpeg(&self, ids: Vec<String>) {
+        self.download_into_folder(ids, true);
+    }
+
+    fn download_into_folder(&self, ids: Vec<String>, as_jpeg: bool) {
         let Some(session) = self.session() else { return };
-        let dialog = gtk::FileDialog::builder()
+        let title = if as_jpeg {
+            // Translators: The title of the file chooser that asks which folder to download photos to, after Download
+            // as JPEG… (HEIC photos made JPEG files, the rest as their originals).
+            tr("Download as JPEG To")
+        } else {
             // Translators: The title of the file chooser that asks which folder to download photos' originals to.
-            .title(tr("Download Originals To"))
-            .accept_label(tr("Download"))
-            .build();
+            tr("Download Originals To")
+        };
+        let dialog = gtk::FileDialog::builder().title(title).accept_label(tr("Download")).build();
         let window = self.clone();
+        let with_profile = crate::jpeg::keeps_profile();
         dialog.select_folder(Some(self), gio::Cancellable::NONE, move |chosen| {
             let Some(folder) = chosen.ok().and_then(|folder| folder.path()) else { return };
             let client = session.connection.client.clone();
@@ -2200,8 +2291,22 @@ impl Window {
                                 let _ = tokio::fs::remove_file(&partial).await;
                                 return Err(verso_desktop::errors::said(&error).to_string());
                             }
+                            let mut name = details.original_file_name.clone();
+                            if as_jpeg && verso_desktop::jpeg::converts(&name) {
+                                // The JPEG is made beside the original's download, which then goes.
+                                let (original, made) = (partial.clone(), verso_desktop::images::partial_path(&folder.join(format!("{id}.jpg"))));
+                                let converted = made.clone();
+                                let outcome = tokio::task::spawn_blocking(move || crate::jpeg::convert(&original, &converted, with_profile)).await.map_err(|error| error.to_string()).and_then(|made| made);
+                                let _ = tokio::fs::remove_file(&partial).await;
+                                if let Err(error) = outcome {
+                                    let _ = tokio::fs::remove_file(&made).await;
+                                    return Err(error);
+                                }
+                                let _ = tokio::fs::rename(&made, &partial).await;
+                                name = verso_desktop::jpeg::jpeg_name(&name);
+                            }
                             for _ in 0..100 {
-                                let target = free_name(&folder, &details.original_file_name);
+                                let target = free_name(&folder, &name);
                                 match verso_desktop::images::place(&partial, &target) {
                                     Ok(true) => return Ok(()),
                                     Ok(false) => continue,
@@ -2654,6 +2759,68 @@ fn import_drop_target(take: impl Fn(&gtk::DropTarget, Vec<PathBuf>) -> bool + 's
         !paths.is_empty() && take(target, paths)
     });
     target
+}
+
+/// What Paste takes from the clipboard.
+#[derive(Clone, Copy)]
+enum Pasted {
+    Files,
+    Picture,
+}
+
+/// The pictures Paste takes as they came, by their type, with the extension each is saved under.
+const PASTED_PICTURES: [(&str, &str); 6] = [("image/png", "png"), ("image/jpeg", "jpg"), ("image/gif", "gif"), ("image/webp", "webp"), ("image/heic", "heic"), ("image/avif", "avif")];
+
+/// What the clipboard's `formats` hold that Paste imports: files, else a picture; nothing else.
+fn pasted_kind(formats: &gdk::ContentFormats) -> Option<Pasted> {
+    let types = formats.clone().union_deserialize_types();
+    if types.contains_type(gdk::FileList::static_type()) {
+        Some(Pasted::Files)
+    } else if PASTED_PICTURES.iter().any(|(mime_type, _)| formats.contain_mime_type(mime_type)) || types.contains_type(gdk::Texture::static_type()) {
+        Some(Pasted::Picture)
+    } else {
+        None
+    }
+}
+
+/// The picture on the clipboard, saved in the cache's `pasted` folder for the import: as it came where its type is one
+/// Immich takes (PNG, JPEG, GIF, WebP, HEIC, AVIF), else as PNG. Pasted pictures a day old go as the next is saved.
+async fn pasted_picture(clipboard: &gdk::Clipboard, window: &Window) -> Result<PathBuf, String> {
+    let session = window.session().ok_or_else(String::new)?;
+    let folder = session.connection.cache_directory().join("pasted");
+    if let Ok(entries) = std::fs::read_dir(&folder) {
+        for entry in entries.flatten() {
+            let old = entry.metadata().and_then(|metadata| metadata.modified()).ok().and_then(|modified| modified.elapsed().ok()).is_some_and(|age| age.as_secs() > 86_400);
+            if old {
+                let _ = std::fs::remove_file(entry.path());
+            }
+        }
+    }
+    std::fs::create_dir_all(&folder).map_err(|error| error.to_string())?;
+    let offered: Vec<&str> = PASTED_PICTURES.iter().map(|(mime_type, _)| *mime_type).filter(|mime_type| clipboard.formats().contain_mime_type(mime_type)).collect();
+    let (bytes, extension) = if offered.is_empty() {
+        let texture = clipboard.read_texture_future().await.map_err(|error| error.to_string())?.ok_or_else(String::new)?;
+        (texture.save_to_png_bytes().to_vec(), "png")
+    } else {
+        let (stream, mime_type) = clipboard.read_future(&offered, glib::Priority::DEFAULT).await.map_err(|error| error.to_string())?;
+        let mut bytes = Vec::new();
+        loop {
+            let part = stream.read_bytes_future(1 << 16, glib::Priority::DEFAULT).await.map_err(|error| error.to_string())?;
+            if part.is_empty() {
+                break;
+            }
+            bytes.extend_from_slice(&part);
+        }
+        let extension = PASTED_PICTURES.iter().find(|(offered, _)| *offered == mime_type.as_str()).map_or("png", |(_, extension)| *extension);
+        (bytes, extension)
+    };
+    let now = chrono::Local::now();
+    // Translators: The name of the file made of a picture pasted into Verso (Ctrl+V) to import it, before its
+    // extension: {date} is the day as 2026-12-13, {time} the time as 15-04-22. A file name: no / or : in it.
+    let name = tr("Pasted Image {date} {time}").replace("{date}", &now.format("%Y-%m-%d").to_string()).replace("{time}", &now.format("%H-%M-%S").to_string());
+    let path = free_name(&folder, &format!("{}.{extension}", name.replace(['/', ':'], "-")));
+    std::fs::write(&path, bytes).map_err(|error| error.to_string())?;
+    Ok(path)
 }
 
 /// A name for a downloaded file that takes nothing already in the folder: "IMG_1.jpg", then "IMG_1 (2).jpg".

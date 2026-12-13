@@ -329,6 +329,15 @@ menu primary_menu {
     }
 
     item {
+      /* Translators: An item in the window's main menu that imports to Immich what the clipboard holds: files copied in
+       * Files, or a picture (a screenshot, an image copied in a browser). Dimmed while it holds neither. The
+       * underscore marks the access key. */
+      label: _("Pa_ste");
+      action: "win.paste";
+      accel: "<Control>v";
+    }
+
+    item {
       /* Translators: An item in the window's main menu that turns on editing the sidebar: which pages and sections
        * show, and in which order. The underscore marks the access key. */
       label: _("_Edit Sidebar");

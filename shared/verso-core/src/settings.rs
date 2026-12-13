@@ -221,6 +221,10 @@ pub const SETTINGS: &[Setting] = &[
     // Translators: A setting's description in the list of settings, also its title where a window has none: Verso's
     // smart albums, searches saved under a name and kept on this computer, shown among the albums.
     Setting { key: "smart_albums.enabled", kind: Kind::Bool, description: "Verso: smart albums, searches saved under a name and kept on this computer, among the albums", default: "false" },
+    // Translators: A setting's description in the list of settings, also its title where a window has none: in Verso's
+    // window on Linux, photos dragged out with the Shift key held go as JPEG files, the HEIC, HEIF and AVIF photos among
+    // them made so. JPEG, HEIC, HEIF and AVIF are names of picture formats.
+    Setting { key: "drag.shift_jpeg", kind: Kind::Bool, description: "Verso's window: photos dragged out with Shift held go as JPEG files, the HEIC, HEIF and AVIF made so", default: "true" },
     // Translators: A setting's description in the list of settings, also its title where a window has none. Immich
     // Crosslink is the name of a way for apps to show each other's photos, albums, people and places: keep it in
     // English.
@@ -316,6 +320,8 @@ pub const PANES: &[(&str, Pane)] = &[
     // Verso's, on its General page, on Linux; the Apple systems choose a language per app themselves.
     ("app.language", Pane::CommandLine),
     ("smart_albums.enabled", Pane::CommandLine),
+    // Verso's, on its General page, on Linux; the Mac takes Option as the drag starts, and has no switch.
+    ("drag.shift_jpeg", Pane::CommandLine),
     ("crosslink.enabled", Pane::OtherApps),
     // Verso's own Crosslink page.
     ("crosslink.gallery", Pane::CommandLine),

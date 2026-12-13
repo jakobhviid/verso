@@ -1,5 +1,6 @@
 //! The photo menu's actions beyond the selection bar's, as the Mac gallery's context menu has them: Show in All
-//! Photos, Copy Immich Link, New Album with Selection, a public link, the date, turning and cropping, tags, and a ZIP.
+//! Photos, Copy Immich Link, a public link, the date, turning and cropping, tags, and a ZIP;
+//! the viewer runs the tags and the ZIP on the photo it shows.
 
 use std::rc::Rc;
 
@@ -22,7 +23,6 @@ pub fn act(window: &Window, grid: &Grid, kind: &Kind, action: &str, ids: &[Strin
             }
         }
         "copy-link" => window.copy_link(&ids[0], kind.within()),
-        "new-album" => new_album(window, ids.to_vec()),
         "share-link" => crate::links_page::link_editor(window, crate::links_page::LinkTarget::Assets(ids.to_vec()), None),
         "add-to-link" => crate::links_page::add_to_link(window, ids.to_vec()),
         "date" => adjust_dates(window, grid, ids.to_vec()),
@@ -45,25 +45,6 @@ fn forget_pictures(window: &Window, ids: &[String]) {
         }
         session.textures.cache().forget_pictures(ids);
     }
-}
-
-fn new_album(window: &Window, ids: Vec<String>) {
-    let weak = window.downgrade();
-    // Translators: The heading of the dialog that asks for the name of a new album made of the photos selected.
-    let heading = tr("New Album with Selection");
-    crate::dialogs::ask_text(window, heading, tr("Name"), "", tr("Create"), move |name| {
-        let Some(window) = weak.upgrade() else { return };
-        let Some(session) = window.session() else { return };
-        let (client, ids, shown) = (session.connection.client.clone(), ids.clone(), window.clone());
-        crate::tasks::run(async move { actions::create_album(&client, name, ids).await }, move |outcome| match outcome {
-            Ok(album) => {
-                // Translators: A toast after a new album was made of the photos selected. {name} is the album's name.
-                shown.toast(tr("Made the album “{name}”").replace("{name}", &album.name));
-                shown.refresh_albums();
-            }
-            Err(message) => shown.toast(&message),
-        });
-    });
 }
 
 /// Shift or set when the photos selected were taken, then read the grid again.
@@ -124,7 +105,7 @@ fn crop(window: &Window, id: &str) {
 }
 
 /// Add a tag to the photos, or take one away, chosen from the account's tags.
-fn tag(window: &Window, ids: Vec<String>, adding: bool) {
+pub(crate) fn tag(window: &Window, ids: Vec<String>, adding: bool) {
     let Some(session) = window.session() else { return };
     let (client, shown) = (session.connection.client.clone(), window.clone());
     crate::tasks::run(async move { client.tags().await.map_err(|error| verso_desktop::errors::said(&error)) }, move |outcome| {
@@ -189,7 +170,7 @@ fn tag(window: &Window, ids: Vec<String>, adding: bool) {
 }
 
 /// Download the originals as one ZIP file, saved where the user picks.
-fn zip(window: &Window, ids: Vec<String>) {
+pub(crate) fn zip(window: &Window, ids: Vec<String>) {
     let Some(session) = window.session() else { return };
     let dialog = gtk::FileDialog::builder()
         // Translators: The title of the file dialog that chooses where to save the photos selected, as one ZIP file.

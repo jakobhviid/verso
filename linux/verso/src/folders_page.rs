@@ -541,6 +541,9 @@ fn card_menu(card: &gtk::Box, open: Rc<dyn Fn()>, contents: &Rc<FolderContents>,
     let popover = gtk::PopoverMenu::from_model(Some(&menu));
     popover.set_parent(card);
     popover.set_has_arrow(false);
+    // Beside the pointer, as the photo menu opens (`pages::popup_menu`).
+    popover.set_position(gtk::PositionType::Right);
+    popover.set_valign(gtk::Align::Start);
     let click = gtk::GestureClick::builder().button(gtk::gdk::BUTTON_SECONDARY).build();
     let (weak_popover, weak_contents) = (popover.downgrade(), Rc::downgrade(contents));
     click.connect_pressed(move |_, _, x, y| {

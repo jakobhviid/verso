@@ -26,7 +26,7 @@ pub struct Context {
 
 impl Context {
     /// Keep a change, or tell why it was refused.
-    fn outcome(&self, outcome: Result<bool, String>) {
+    pub fn outcome(&self, outcome: Result<bool, String>) {
         match outcome {
             Ok(restart) => self.changed.set(self.changed.get() || restart),
             Err(message) => (self.report)(&message),
@@ -81,6 +81,9 @@ fn widget(row: &'static Row, context: &Context, window: &gtk::Window) -> gtk::Wi
     }
     if row.key == "app.language" {
         return crate::language::row(context.report.clone()).upcast();
+    }
+    if row.key == "drag.shift_jpeg" {
+        return crate::jpeg::preferences_row(title(shown), row.subtitle.map(tr).unwrap_or_default().to_owned(), switch_on(row.key, &current), context.clone()).upcast();
     }
     match shown.kind {
         Kind::Bool if link(shown).is_some() => link_switch_row(row, &current, context),

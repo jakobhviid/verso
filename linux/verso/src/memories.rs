@@ -292,6 +292,9 @@ fn memory_menu(card: &gtk::Box, id: &str) {
         let popover = gtk::PopoverMenu::from_model(Some(&menu));
         popover.set_parent(&card);
         popover.set_has_arrow(false);
+        // Beside the pointer, as the photo menu opens (`pages::popup_menu`).
+        popover.set_position(gtk::PositionType::Right);
+        popover.set_valign(gtk::Align::Start);
         popover.set_pointing_to(Some(&gdk::Rectangle::new(x as i32, y as i32, 1, 1)));
         // The popover goes once closed; after its action has run.
         popover.connect_closed(|popover| {

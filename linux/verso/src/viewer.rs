@@ -217,7 +217,10 @@ pub fn viewer_page(window: &Window, tiles: Vec<Tile>, index: usize, kind: Kind, 
     let organise = gio::Menu::new();
     match kind {
         Kind::Trash => organise.append(Some(tr("Delete Forever…")), Some("viewer.delete-forever")),
-        Kind::Locked => organise.append(Some(tr("Move Out of the Locked Folder")), Some("viewer.unlock")),
+        Kind::Locked => {
+            organise.append(Some(tr("Move Out of the Locked Folder")), Some("viewer.unlock"));
+            organise.append(Some(tr("Move to Trash…")), Some("viewer.trash"));
+        }
         // A partner's photos are theirs to change.
         Kind::Partner => {}
         _ => {
@@ -243,6 +246,10 @@ pub fn viewer_page(window: &Window, tiles: Vec<Tile>, index: usize, kind: Kind, 
             };
             organise.append(Some(archiving), Some("viewer.archive"));
             organise.append(Some(tr("Move to the Locked Folder…")), Some("viewer.lock"));
+            // A link's photos are the library's: taken out of the link, never trashed from it.
+            if !matches!(kind, Kind::Link { .. }) {
+                organise.append(Some(tr("Move to Trash…")), Some("viewer.trash"));
+            }
         }
     }
     let viewing = gio::Menu::new();
@@ -1181,6 +1188,14 @@ impl State {
         });
     }
 
+    /// The right-click menu at `x`, `y` on the stage (`photo_menu`), its Favorite ticked as the header's heart is. It
+    /// hangs from the stage, an overlay, which lays its popovers out: from the photo's scrolled window, which does not,
+    /// GTK kept it shorter than its items and scrolled them.
+    fn show_menu(self: &Rc<Self>, x: f64, y: f64) {
+        let Some(tile) = self.tile() else { return };
+        crate::pages::popup_menu(&self.stage, photo_menu(&self.kind, tile.is_video).upcast_ref(), x, y);
+    }
+
     /// Read the details again after a change, and show them.
     fn reload_details(self: &Rc<Self>) {
         self.details.replace(None);
@@ -1305,12 +1320,25 @@ fn leave(state: &Rc<State>, window: &Window, id: String, name: &'static str) {
     let client = session.connection.client.clone();
     let weak = Rc::downgrade(state);
     let archived = state.kind == Kind::Archive;
+    let (album, link) = (state.kind.album_id().map(str::to_owned), state.kind.link_id().map(str::to_owned));
     let run = move || {
-        let (client, id, weak) = (client.clone(), id.clone(), weak.clone());
+        let (client, id, weak, album, link) = (client.clone(), id.clone(), weak.clone(), album.clone(), link.clone());
         let acted_on = id.clone();
         crate::tasks::run(
             async move {
                 match name {
+                    "remove-from-album" => match album {
+                        // Translators: A toast in the photo viewer after the photo shown was taken out of the album it
+                        // was opened from (it stays in the library).
+                        Some(album) => actions::remove_from_album(&client, album, vec![id]).await.map(|()| tr("Removed from the album").to_owned()),
+                        None => Ok(String::new()),
+                    },
+                    "remove-from-link" => match link {
+                        // Translators: A toast in the photo viewer after the photo shown was taken out of the public
+                        // link it was opened from (it stays in the library).
+                        Some(link) => client.remove_assets_from_shared_link(&link, &[id]).await.map(|_| tr("Removed from the link").to_owned()).map_err(|error| verso_desktop::errors::said(&error)),
+                        None => Ok(String::new()),
+                    },
                     // Translators: A toast in the photo viewer after the photo shown was moved to Recently Deleted.
                     "trash" => actions::trash(&client, vec![id]).await.map(|()| tr("Moved to the trash").to_owned()),
                     // Translators: A toast in the photo viewer after a photo in Recently Deleted was restored to the
@@ -1482,6 +1510,53 @@ fn install_gestures(state: &Rc<State>) {
         }
     });
     state.scrolled.add_controller(drag);
+    // A right click on the photo or video: copying it and opening it elsewhere, then the grid's photo menu for it, as on
+    // the Mac.
+    let menu_click = gtk::GestureClick::builder().button(gdk::BUTTON_SECONDARY).build();
+    let weak = Rc::downgrade(state);
+    menu_click.connect_pressed(move |gesture, _, x, y| {
+        let Some(state) = weak.upgrade() else { return };
+        gesture.set_state(gtk::EventSequenceState::Claimed);
+        state.show_menu(x, y);
+    });
+    state.stage.add_controller(menu_click);
+    // Dragging the photo out, as from the grid (`drag`), while it fits the stage; zoomed in, a drag pans it.
+    let drag_out = gtk::DragSource::builder().actions(gdk::DragAction::COPY).build();
+    let weak = Rc::downgrade(state);
+    drag_out.connect_prepare(move |source, _, _| {
+        let state = weak.upgrade()?;
+        if state.zoom.get() > 0.0 {
+            return None;
+        }
+        let (window, tile) = (state.window.upgrade()?, state.tile()?);
+        let resolver = window.resolver(state.kind.within())?;
+        if let Some(icon) = window.session().and_then(|session| session.textures.cached(ImageKind::Thumbnail, &tile.id, tile.thumbhash.as_deref())) {
+            source.set_icon(Some(&icon), 32, 32);
+        }
+        let shift = source.current_event_state().contains(gdk::ModifierType::SHIFT_MASK);
+        Some(crate::drag::PhotoFiles::new(vec![tile.id], resolver, shift, &window).upcast())
+    });
+    state.scrolled.add_controller(drag_out);
+}
+
+/// The viewer's right-click menu: Copy Image (a still), Copy as File (not in the Locked Folder, whose originals stay
+/// off the disk) and Open With…, then the grid's photo menu for the photo shown (`pages::photo_menu`).
+fn photo_menu(kind: &Kind, is_video: bool) -> gio::Menu {
+    let menu = gio::Menu::new();
+    let copying = gio::Menu::new();
+    if !is_video {
+        copying.append(Some(tr("Copy Image")), Some("viewer.copy"));
+    }
+    if *kind != Kind::Locked {
+        copying.append(Some(tr("Copy as File")), Some("viewer.copy-file"));
+    }
+    copying.append(Some(tr("Open With…")), Some("viewer.open-with"));
+    menu.append_section(None, &copying);
+    let shared = crate::pages::photo_menu(kind, "viewer", true);
+    for index in 0..shared.n_items() {
+        menu.append_item(&gio::MenuItem::from_model(&shared, index));
+    }
+    menu
 }
 
 fn install_actions(page: &adw::NavigationPage, state: &Rc<State>) {
@@ -1590,7 +1665,7 @@ fn install_actions(page: &adw::NavigationPage, state: &Rc<State>) {
         });
     });
     group.add_action(&crop);
-    for name in ["trash", "restore", "delete-forever", "archive", "lock", "unlock"] {
+    for name in ["trash", "restore", "delete-forever", "archive", "unarchive", "lock", "unlock", "remove-from-album", "remove-from-link"] {
         let action = gio::SimpleAction::new(name, None);
         let weak = Rc::downgrade(state);
         action.connect_activate(move |_, _| {
@@ -1599,9 +1674,54 @@ fn install_actions(page: &adw::NavigationPage, state: &Rc<State>) {
             if matches!(name, "lock" | "unlock") && window.session().is_some_and(|session| session.connection.with_api_key) {
                 return window.toast(tr("The Locked Folder needs a sign-in with a password or single sign-on."));
             }
-            leave(&state, &window, tile.id, name);
+            // The viewer's Archive takes a photo out of the Archive when it opened from there (`leave`).
+            leave(&state, &window, tile.id, if name == "unarchive" { "archive" } else { name });
         });
         group.add_action(&action);
     }
+    // The photo menu's items (`photo_menu`) that act on the photo shown as the grid's act on the selection.
+    add("share-link", |_, window, tile| crate::links_page::link_editor(window, crate::links_page::LinkTarget::Assets(vec![tile.id]), None));
+    add("add-to-link", |_, window, tile| crate::links_page::add_to_link(window, vec![tile.id]));
+    add("add-tag", |_, window, tile| crate::menu_actions::tag(window, vec![tile.id], true));
+    add("remove-tag", |_, window, tile| crate::menu_actions::tag(window, vec![tile.id], false));
+    add("zip", |_, window, tile| crate::menu_actions::zip(window, vec![tile.id]));
+    add("download-jpeg", |_, window, tile| window.download_as_jpeg(vec![tile.id]));
+    add("date", |state, window, tile| {
+        let weak = Rc::downgrade(state);
+        crate::edit::adjust_dates(window, vec![tile.id], Some(tile.taken), move || {
+            if let Some(state) = weak.upgrade() {
+                state.reload_details();
+            }
+        });
+    });
+    add("place", |state, window, tile| {
+        let weak = Rc::downgrade(state);
+        crate::edit::edit_place(window, vec![tile.id], None, move || {
+            if let Some(state) = weak.upgrade() {
+                state.reload_details();
+            }
+        });
+    });
+    // Favorite as the menu's tick: the header's heart, which it follows and presses.
+    let favorited = gio::SimpleAction::new_stateful("favorited", None, &state.favorite.is_active().to_variant());
+    let weak = Rc::downgrade(state);
+    favorited.connect_activate(move |_, _| {
+        if let Some(state) = weak.upgrade() {
+            state.favorite.set_active(!state.favorite.is_active());
+        }
+    });
+    let followed = favorited.downgrade();
+    state.favorite.connect_active_notify(move |button| {
+        if let Some(action) = followed.upgrade() {
+            action.set_state(&button.is_active().to_variant());
+        }
+    });
+    group.add_action(&favorited);
+    let jpeg = group.lookup_action("download-jpeg").and_downcast::<gio::SimpleAction>();
+    crate::jpeg::when_known(move |decoder| {
+        if let Some(action) = jpeg {
+            action.set_enabled(matches!(decoder, crate::jpeg::Decoder::Present { .. }));
+        }
+    });
     page.insert_action_group("viewer", Some(&group));
 }

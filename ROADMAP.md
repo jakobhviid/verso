@@ -99,8 +99,8 @@ the import panel, Change Password and the profile picture.
 
 1. **On a real GNOME desktop** (`lab/gnome-vm/`), still to see: Open With's chooser (the lab session starts no
    `xdg-desktop-portal` by itself; the `lab-desktop-vm` skill starts it by hand), a sign-in by single sign-on (the
-   `app.immich` redirect, which Verso and Immich Mount's app both claim), drag and drop to and from Files, and how the
-   grid scrolls through a large library.
+   `app.immich` redirect, which Verso and Immich Mount's app both claim), drops from Files, and how the grid scrolls
+   through a large library.
 2. **Check `edited=true` on thumbnails against Immich v3.2.0,** the floor, on the lab's v3.2.0 server: the spec check
    (`tests/contract_spec.rs`) holds the endpoints and their permissions, not their parameters. What Linux lacks of
    the Mac's is in "Linux, to match the Mac".

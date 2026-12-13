@@ -25,6 +25,7 @@ mod folders_page;
 mod grid;
 mod imports;
 mod info;
+mod jpeg;
 mod links_page;
 mod map;
 mod map_style;
@@ -215,6 +216,9 @@ const VIEW_KEYS: &[(&str, &str)] = &[
     (to_translate("Open the Ringed Photo, or Add It to the Selection While Selecting"), "space"),
     (to_translate("Favorite"), "period"),
     (to_translate("Info"), "<Control>i"),
+    // Translators: An action in the Keyboard Shortcuts dialog, beside its keys: Ctrl+V imports what the clipboard holds
+    // (files copied in Files, or a picture), as the main menu's Paste does.
+    (to_translate("Paste Into Immich"), "<Control>v"),
     // Translators: An action in the Keyboard Shortcuts dialog, beside its keys: the left and right arrows go to the photo before or after
     // while one photo fills the window.
     (to_translate("Previous or Next Photo in the Viewer"), "Left Right"),

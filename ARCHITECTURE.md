@@ -1780,6 +1780,32 @@ ROADMAP, M8, has its status and what is still to come; DESIGN.md, "The apps' int
   and nothing is downloaded first; without the drive, the originals are downloaded to the cache. A drag asks only when
   the drop wants the files (a `GdkContentProvider` that writes `text/uri-list` on request), so starting a drag costs
   nothing.
+- **Dragging photos out** works from the grid and from the open photo while it fits the stage (zoomed in, a drag
+  pans it), and only ever copies: the drag offers no move, so Files never deletes what it was given, the drive's file
+  (which Verso Drive refuses to delete) or the cache's. Files asks for the files as the pointer enters its window, not
+  at the drop, and on GNOME 50 a program hears nothing of the keys while its drag runs: a key pressed mid-drag reaches it
+  after the drop, and Shift then makes GNOME choose a move, which Verso does not offer. So **Shift held as the drag
+  starts** makes HEIC, HEIF and AVIF photos go as JPEG files (`jpeg`); pressed later, it changes nothing. In the grid,
+  Shift on the press selects nothing: a click selects as it is let go, and a drag is no click.
+- **JPEG files of HEIC, HEIF and AVIF photos** (Shift-drag, Download as JPEG…) are made on this computer: the system's
+  own decoder, GTK's loader (glycin's on GNOME 49 and later), decodes the original, and `verso_desktop::jpeg` writes it
+  at quality 92 with the original's Exif, read from the HEIF file's `Exif` item, its Orientation set upright as the
+  decoder turns the pixels. Every other format goes as it is. Immich cannot make them for Verso: its full-size image of
+  a HEIC photo is the 1440-pixel preview unless the server is set to make full-size images. Fedora's libheif decodes
+  AVIF but not HEVC, whose decoder is RPM Fusion's `libheif-freeworld`; Debian's and Ubuntu's is
+  `libheif-plugin-libde265`, which Debian 14's libheif depends on and Ubuntu 26.04's only suggests. Verso carries no
+  HEVC decoder of its own, as Fedora carries none.
+  - **A HEIC of Verso's** (`linux/verso/probe/probe.heic`, made by `make-probe.py` there), decoded at start, says
+    whether this computer decodes HEIC, and whether its decoder turns colours into sRGB: it is red in a colour profile
+    whose red and blue are swapped, so a decoder that applies profiles (glycin) hands back blue, and the JPEG is sRGB
+    without a profile, while one that ignores them hands back red, and the JPEG carries the original's profile.
+  - **Where nothing decodes HEIC,** Shift-Drag as JPEG in Preferences (`drag.shift_jpeg`) shows off and cannot be
+    turned, with what to install for the distribution and a button that copies the command, and Download as JPEG…
+    shows dimmed: the maintainer's choice, so the option is seen. A Shift-drag there gives the originals and a toast
+    that says why.
+  - **A drag's JPEG files** are made in a folder of the drag's own in the cache (`drag/`), each photo's in a folder of
+    its own so two of one name never meet; a later drag takes away those an hour old.
+  - **Flatpak impact:** none asked of the sandbox; the decoder is the runtime's, and the probe says whether it has one.
 - **The sidebar** keeps its fixed pages at the top and the albums last, as the Mac gallery does, in two sections, My
   Albums and Shared Albums, each as many and in the order chosen in its heading's menu. **Edit Sidebar** arranges it
   as the Mac's does, through the core (`verso_core::sidebar`; "What the gallery arranges comes from the core"), kept in
@@ -1912,8 +1938,17 @@ ROADMAP, M8, has its status and what is still to come; DESIGN.md, "The apps' int
   `verso_core::shared_links`, as on the Mac and the iPhone. **A link to chosen photos has a page of its own**, as an
   album has (`link_page`, `Kind::Link`), where its photos are taken out of the link, never moved to the trash, as they
   are the library's.
-- **The photo menu** (right click), after the Mac gallery's (`menu_actions`), offers only what applies: the trash's
-  photos only come back or go for good, and the Locked Folder's offer moving out.
+- **The photo menu** (right click, `pages::photo_menu`), after the Mac gallery's (`menu_actions`), offers only what
+  applies: the trash's photos only come back or go for good, and the Locked Folder's offer moving out. It is the same
+  in the grid and on the open photo, whose menu starts with Copy Image, Copy as File and Open With…, as on the Mac. It
+  keeps to GNOME's guidelines (twelve items at most, submenus of three to six, none inside another): the edits are one
+  submenu (Edit), a new album is the album chooser's New Album…, Stack Together shows for two photos or more, and
+  Archive, Move to the Locked Folder… and Move to Trash… close it, Move to Trash… last. Twelve on the Library; another
+  page adds Show in All Photos, and an album's page its own two items besides, fifteen in all.
+- **Every right-click menu opens beside the pointer,** its top at the pointer (`pages::popup_menu`:
+  `PositionType::Right`, aligned at the start), as menus open on the Mac. GTK 4.22 only flips a popover placed under a
+  point to above it, or shrinks it to scroll, while one placed beside a point slides up or down to show whole: under the
+  pointer, the photo menu clicked in the middle of a 1080-pixel screen hid its last items, Move to Trash among them.
 - **Adjust Date and Time** works on every photo selected (`dates`), which Immich's web app does not: **Shift** moves
   each by an amount (a camera with its clock wrong), and **Set To** gives them all one date. Each photo is moved on its
   own clock: its local time at its own UTC offset, written back at that offset. Months go by the calendar first
@@ -1964,6 +1999,13 @@ ROADMAP, M8, has its status and what is still to come; DESIGN.md, "The apps' int
     photo already in the library still joins the album. Import… on an album's page imports into that album, which the
     chooser's title names. GTK's file chooser picks files or folders, never both, so there are Import… and Import
     Folders….
+  - **Paste** imports what the clipboard holds as a drop of it would be, on Linux as on the Mac: files copied in Files
+    or Finder, or a picture with no file (a screenshot, an image copied in a browser), saved first as a file in the
+    format it came in, named for the moment of the paste, as it has no date taken, and kept a day. Verso's own copies
+    are in Immich already, and are not pasted back. On Linux, Ctrl+V is heard in the window's bubble phase, so a field
+    being typed in keeps its own paste (an application accelerator would take it from the fields), and Paste in the main
+    menu is dimmed while the clipboard holds nothing to import; in the Flatpak, files come through the document portal,
+    as dropped ones do.
   - **An album the account may only view** refuses a drop rather than let it fall to the library, where it would
     surprise: on Linux the import at the sidebar's foot says why, on the Mac the pointer shows the no-entry sign.
     Import… on its page imports to the library, as the chooser's title shows. An album not listed yet is left to the

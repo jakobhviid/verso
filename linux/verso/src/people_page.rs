@@ -217,6 +217,9 @@ fn attach_menu(card: &gtk::Box, person: &Person) {
     let popover = gtk::PopoverMenu::from_model(Some(&menu));
     popover.set_parent(card);
     popover.set_has_arrow(false);
+    // Beside the pointer, as the photo menu opens (`pages::popup_menu`).
+    popover.set_position(gtk::PositionType::Right);
+    popover.set_valign(gtk::Align::Start);
     let click = gtk::GestureClick::builder().button(gtk::gdk::BUTTON_SECONDARY).build();
     let weak = popover.downgrade();
     click.connect_pressed(move |_, _, x, y| {

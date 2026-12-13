@@ -62,7 +62,8 @@ type OpenHandler = Rc<dyn Fn(Vec<Tile>, usize)>;
 type ContextHandler = Rc<dyn Fn(&gtk::Widget, f64, f64)>;
 type MessageHandler = Rc<dyn Fn(&verso_desktop::errors::Failure)>;
 type WidthHandler = Box<dyn Fn(i32)>;
-type DragHandler = Rc<dyn Fn(Vec<String>) -> Option<gdk::ContentProvider>>;
+/// The photos dragged out, and whether Shift was held as the drag started.
+type DragHandler = Rc<dyn Fn(Vec<String>, bool) -> Option<gdk::ContentProvider>>;
 
 /// Where the keyboard moves the focus ring.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -489,7 +490,7 @@ impl Grid {
     }
 
     /// What a drag of photos carries: given their ids, the content a drop gets.
-    pub fn on_drag(&self, handler: impl Fn(Vec<String>) -> Option<gdk::ContentProvider> + 'static) {
+    pub fn on_drag(&self, handler: impl Fn(Vec<String>, bool) -> Option<gdk::ContentProvider> + 'static) {
         self.state.handlers.borrow_mut().drag = Some(Rc::new(handler));
     }
 
@@ -1917,8 +1918,11 @@ impl GridRow {
             if let Some(texture) = state.textures.cached(Kind::Thumbnail, &tile.id, tile.thumbhash.as_deref()) {
                 source.set_icon(Some(&texture), 32, 32);
             }
+            // GNOME tells the program nothing of the keys while a drag runs, and Files asks for the files as soon as the
+            // pointer enters it: Shift counts only when held as the drag starts.
+            let shift = source.current_event_state().contains(gdk::ModifierType::SHIFT_MASK);
             let handler = state.handlers.borrow().drag.clone()?;
-            handler(ids)
+            handler(ids, shift)
         });
         row.add_controller(drag);
         row

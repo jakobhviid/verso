@@ -49,6 +49,9 @@ const GENERAL: Page = Page {
                 // Translators: The line under Show Tags on Photos on Verso's General page of Preferences: a small tag
                 // mark on each photo in the grids that has tags.
                 Row { key: "grid.tags", title: "Show Tags on Photos", subtitle: Some(to_translate("A tag on each photo that has one or more tags.")), inner: None },
+                // Translators: The line under Shift-Drag as JPEG on Verso's General page of Preferences: photos dragged
+                // out of Verso (into Files, a message) with the Shift key held from the start go as JPEG files.
+                Row { key: "drag.shift_jpeg", title: "Shift-Drag as JPEG", subtitle: Some(to_translate("Hold Shift, then drag photos out: HEIC and AVIF photos go as JPEG files, the rest as they are.")), inner: None },
             ],
             apps: false,
         },

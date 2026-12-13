@@ -334,8 +334,9 @@ verso-service configure unset thumbnails.sharp      # back to the default
 
 Verso's Preferences (Ctrl+, in Verso, or **Preferences…** in the top bar menu) edit the same settings, on the pages in
 its sidebar: **Account** (with **Devices**, a row that opens the devices signed in on a level of their own),
-**General** (Language, when there is one to choose; Show Tags on Photos, a tag on the photos in the grids that have tags; Smart Albums, searches kept under a
-name among the albums; in the rpm and the deb, Check for Updates), **Appearance** (the app icon in the light style and
+**General** (Language, when there is one to choose; Show Tags on Photos, a tag on the photos in the grids that have tags;
+Shift-Drag as JPEG, below; Smart Albums, searches kept under a name among the albums; in the rpm and the deb, Check for
+Updates), **Appearance** (the app icon in the light style and
 in the dark style, each a picture, Day or Night paper and a lens in colour or graphite; the top bar icon's double click
 and colour), **Immich Features** (your account's Immich preferences), **Other Apps** (Immich Crosslink; Open in Immich
 and Copy Immich Link), **AI** (Let AI Agents Use Verso, below), then under **Verso Drive**: **Status** (the switch,
@@ -410,6 +411,13 @@ the drive keep their English names, and the command line is in English.
   arrived whole. MTS and M2TS videos cannot tell, so a cut-short one does upload; delete it in Immich. Empty files
   and macOS's `._` companion files are never uploaded.
 
+**Photos out of Verso.** Drag photos from a grid, or the photo that is open, into Files or another app to copy their
+originals there. Hold **Shift** before you start dragging to have HEIC, HEIF and AVIF photos go as JPEG files instead,
+with their date, place and camera; **Download as JPEG…** in the photo menu's Export does the same into a folder.
+**Paste** (Ctrl+V, or in the main menu) goes the other way: files copied in Files, or a picture on the clipboard (a
+screenshot, an image copied in a browser), are imported as dropping them on the window would; a picture is named for
+the moment it was pasted, which is its date in the library.
+
 ## 8. Troubleshooting
 
 | Symptom | What to do |
@@ -427,6 +435,7 @@ the drive keep their English names, and the command line is in English.
 | "Transport endpoint is not connected" | The service died. `verso-service doctor` confirms it; `systemctl --user restart verso` cleans up and remounts |
 | A large upload fails with "This computer lets a file operation take at most N seconds" | The system sets `fs.fuse.default_request_timeout`; the drive stops each upload just before that limit so as not to be aborted. Set it to 0 (`sudo sysctl fs.fuse.default_request_timeout=0`) for longer uploads |
 | Opening a folder on Bazzite downloads a little of each file (about 80 KB), once | Bazzite's file managers load rom-properties, which reads the start and end of every file they show. The drive fetches each file's start and end ahead of it, a few at a time, and keeps them in the content cache, so the folder costs nothing the next time. Files has no setting to stop it, and rom-properties after 2.9 skips the drive by itself |
+| Shift-Drag as JPEG is off and cannot be turned on, and Download as JPEG… is dimmed | This computer cannot decode HEIC photos: Fedora leaves out the HEVC decoder. Preferences, General shows the command for the system, then restart Verso. On Fedora, enable RPM Fusion and install `libheif-freeworld` (`sudo dnf install https://mirrors.rpmfusion.org/free/fedora/rpmfusion-free-release-$(rpm -E %fedora).noarch.rpm`, then `sudo dnf install libheif-freeworld`); on an atomic Fedora (Silverblue) with RPM Fusion, `sudo rpm-ostree install libheif-freeworld` and restart the computer; on Debian and Ubuntu, `sudo apt install libheif-plugin-libde265` |
 | A backup tool wants to copy `~/Verso` | Exclude it: Déjà Dup "Folders to ignore"; restic and borg `--exclude ~/Verso`, or `--one-file-system` |
 
 Logs: `journalctl --user -u verso`. A folder that took longer than a second to open is logged with what took the time

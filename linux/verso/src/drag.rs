@@ -1,6 +1,9 @@
 //! Dragging photos out to Files, an email or an editor: the drop gets the originals as files. The paths are found
 //! only when the drop asks for them: in the drive, where it is mounted, so the program reads the original as it
-//! reads any file and nothing is downloaded first; else the originals are downloaded to the cache.
+//! reads any file and nothing is downloaded first; else the originals are downloaded to the cache. With Shift held as
+//! the drag starts, HEIC, HEIF and AVIF photos go as JPEG files (`jpeg`), made into a folder of the drag's own in the
+//! cache. Files asks for the files as the pointer enters its window, before the drop, and GNOME tells the program
+//! nothing of the keys during a drag: Shift counts only when held as the drag starts.
 
 use std::cell::RefCell;
 use std::future::Future;
@@ -26,6 +29,34 @@ pub struct Resolver {
 }
 
 impl Resolver {
+    /// One photo as a local file for a drag: its original (`file`), or, for `as_jpeg` (a folder of the drag's own,
+    /// and whether the JPEG keeps the colour profile), a JPEG made of a HEIC, HEIF or AVIF original. A photo of
+    /// another format goes as its original.
+    pub async fn file_as(&self, id: &str, as_jpeg: Option<(PathBuf, bool)>) -> Result<PathBuf, verso_desktop::errors::Failure> {
+        let original = self.file(id).await?;
+        let Some((folder, with_profile)) = as_jpeg else { return Ok(original) };
+        let name = original.file_name().map(|name| name.to_string_lossy().into_owned()).unwrap_or_default();
+        if !verso_desktop::jpeg::converts(&name) {
+            return Ok(original);
+        }
+        // A folder for each photo, so two photos of one name never meet.
+        let target = folder.join(id).join(verso_desktop::jpeg::jpeg_name(&name));
+        if target.exists() {
+            return Ok(target);
+        }
+        let made = target.clone();
+        tokio::task::spawn_blocking(move || {
+            std::fs::create_dir_all(made.parent().unwrap_or(&made)).map_err(|error| error.to_string())?;
+            let partial = verso_desktop::images::partial_path(&made);
+            crate::jpeg::convert(&original, &partial, with_profile).and_then(|()| std::fs::rename(&partial, &made).map_err(|error| error.to_string())).inspect_err(|_| {
+                let _ = std::fs::remove_file(&partial);
+            })
+        })
+        .await
+        .map_err(|error| error.to_string())??;
+        Ok(target)
+    }
+
     /// The original of one photo as a local file: the drive's path, else a download into the cache.
     pub async fn file(&self, id: &str) -> Result<PathBuf, verso_desktop::errors::Failure> {
         let link = links::crosslink(&self.server, self.user_id.as_deref(), &links::asset(id, self.within.clone()));
@@ -58,6 +89,13 @@ mod imp {
     pub struct PhotoFiles {
         pub ids: RefCell<Vec<String>>,
         pub resolver: RefCell<Option<Resolver>>,
+        /// Shift was held as the drag started.
+        pub shift: std::cell::Cell<bool>,
+        /// The drag's own folder for its JPEG files, made at its first request.
+        pub folder: RefCell<Option<PathBuf>>,
+        /// Told already that this computer cannot make JPEG files: a drop may ask for the files more than once.
+        pub told: std::cell::Cell<bool>,
+        pub window: glib::WeakRef<crate::window::Window>,
     }
 
     #[glib::object_subclass]
@@ -82,6 +120,18 @@ mod imp {
         ) -> Pin<Box<dyn Future<Output = Result<(), glib::Error>> + 'static>> {
             let wanted = mime_type == "text/uri-list";
             let (ids, resolver, stream) = (self.ids.borrow().clone(), self.resolver.borrow().clone(), stream.clone());
+            let as_jpeg = self.shift.get() && crate::jpeg::shift_drag();
+            // Shift held where this computer cannot make JPEG files: the originals go, and the window says why.
+            if self.shift.get() && crate::jpeg::decoder() == crate::jpeg::Decoder::Missing && !self.told.replace(true) {
+                if let Some(window) = self.window.upgrade() {
+                    // Translators: A toast after photos were dragged out of Verso with Shift held, which makes HEIC
+                    // photos JPEG files, on a computer that cannot read HEIC: they went as they are. Preferences says
+                    // what to install.
+                    window.toast(verso_linux::i18n::tr("This computer cannot read HEIC photos, so they went as they are. Preferences says how to add it."));
+                }
+            }
+            let folder = as_jpeg.then(|| self.folder.borrow_mut().get_or_insert_with(|| resolver.as_ref().map(|resolver| drag_folder(&resolver.cache)).unwrap_or_default()).clone());
+            let with_profile = crate::jpeg::keeps_profile();
             Box::pin(async move {
                 let (true, Some(resolver)) = (wanted, resolver) else {
                     return Err(glib::Error::new(gio::IOErrorEnum::NotSupported, "only file addresses can be given"));
@@ -89,7 +139,7 @@ mod imp {
                 let found = crate::tasks::runtime().spawn(async move {
                     let mut files = Vec::new();
                     for id in ids {
-                        if let Ok(path) = resolver.file(&id).await {
+                        if let Ok(path) = resolver.file_as(&id, folder.clone().map(|folder| (folder, with_profile))).await {
                             files.push(path);
                         }
                     }
@@ -113,10 +163,29 @@ glib::wrapper! {
 }
 
 impl PhotoFiles {
-    pub fn new(ids: Vec<String>, resolver: Resolver) -> PhotoFiles {
+    /// The photos `ids`, found with `resolver`; `shift` when Shift was held as the drag started.
+    pub fn new(ids: Vec<String>, resolver: Resolver, shift: bool, window: &crate::window::Window) -> PhotoFiles {
         let provider: PhotoFiles = glib::Object::new();
         provider.imp().ids.replace(ids);
         provider.imp().resolver.replace(Some(resolver));
+        provider.imp().shift.set(shift);
+        provider.imp().window.set(Some(window));
         provider
     }
+}
+
+/// A new folder for one drag's JPEG files, in the cache's `drag` folder, whose folders from an hour ago and more go
+/// first: a drop has long been copied by then.
+fn drag_folder(cache: &std::path::Path) -> PathBuf {
+    let drags = cache.join("drag");
+    if let Ok(entries) = std::fs::read_dir(&drags) {
+        for entry in entries.flatten() {
+            let old = entry.metadata().and_then(|metadata| metadata.modified()).ok().and_then(|modified| modified.elapsed().ok()).is_some_and(|age| age.as_secs() > 3600);
+            if old {
+                let _ = std::fs::remove_dir_all(entry.path());
+            }
+        }
+    }
+    let stamp = std::time::SystemTime::now().duration_since(std::time::UNIX_EPOCH).map(|since| since.as_millis()).unwrap_or_default();
+    drags.join(format!("{stamp}-{}", std::process::id()))
 }

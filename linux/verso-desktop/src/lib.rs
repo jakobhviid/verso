@@ -15,6 +15,7 @@ pub mod folders; // the Folders pages' order and the covers chosen for folders, 
 pub mod images; // thumbnails and previews: fetched, cached, decoded
 pub mod layout; // justified rows and squares
 pub mod library; // sections of tiles: timelines, searches, lists
+pub mod jpeg; // HEIC, HEIF and AVIF photos made JPEG files, keeping their Exif and colour profile
 pub mod instance; // Verso's service in a Flatpak or an AppImage: an instance of its own, started and stopped by the window
 pub mod links; // Open in Immich and immich-crosslink
 pub mod map; // the web map's arithmetic: what a view spans, the place at a point, fitting the photos
