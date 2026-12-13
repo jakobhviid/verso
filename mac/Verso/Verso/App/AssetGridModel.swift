@@ -228,6 +228,9 @@ final class AssetGridModel {
     @ObservationIgnored private var anchorID: String?
     @ObservationIgnored private var index: [String: (section: Int, item: Int)] = [:]
     @ObservationIgnored private var sectionTasks: [String: Task<Void, Never>] = [:]
+    /// The months whose read failed since the grid was last read: a tile drawn again asks for none of them, which would
+    /// read them over and over while the server fails; a tile coming into view does (`tileRedrawnEmpty`).
+    @ObservationIgnored private var failedSections: Set<String> = []
     @ObservationIgnored private var isStale = false
     @ObservationIgnored private var loadGeneration = UUID()
     // Paged sources (search, videos)
@@ -365,6 +368,7 @@ final class AssetGridModel {
         checkingLocations = false // an interrupted check is incomplete, not done
         sectionTasks.values.forEach { $0.cancel() }
         sectionTasks = [:]
+        failedSections = []
     }
 
     /// Read the grid again. With `keepingUnchanged`, a month read already whose count is the same keeps its photos:
@@ -392,6 +396,7 @@ final class AssetGridModel {
         pageFailed = false
         sectionTasks.values.forEach { $0.cancel() }
         sectionTasks = [:]
+        failedSections = []
         pageTask?.cancel()
         pageTask = nil
         loadAllTask?.cancel()
@@ -448,6 +453,13 @@ final class AssetGridModel {
         }
     }
 
+    /// A tile in view that a reload left without its photo, drawn again (`PhotoGridCollection.refreshTiles`): its month
+    /// loads as for a tile coming into view, unless its read failed since the grid was last read.
+    func tileRedrawnEmpty(section: Int, item: Int) {
+        guard sections.indices.contains(section), !failedSections.contains(sections[section].id) else { return }
+        cellAppeared(section: section, item: item)
+    }
+
     /// Called as cells scroll into view.
     func cellAppeared(section: Int, item: Int) {
         // The cell's section offset can outlive a month removed or reloaded since it was laid out.
@@ -480,7 +492,10 @@ final class AssetGridModel {
             } catch {
                 guard generation == loadGeneration else { return }
                 sectionTasks[id] = nil // allow retry on next appearance or location check
-                if !error.isCancellation { session?.handle(error) }
+                if !error.isCancellation {
+                    failedSections.insert(id)
+                    session?.handle(error)
+                }
             }
         }
         sectionTasks[id] = task

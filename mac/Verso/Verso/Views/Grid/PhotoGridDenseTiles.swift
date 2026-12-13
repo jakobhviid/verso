@@ -17,8 +17,9 @@ import QuartzCore
         let selection: Set<String>
         let pipeline: ImagePipeline
         let asset: (PhotoGridGeometry.Place) -> AssetItem?
-        /// A tile came into view, so its month loads (the grid's own tiles; not the picture's).
-        var appeared: ((PhotoGridGeometry.Place) -> Void)?
+        /// A tile came into view, so its month loads (the grid's own tiles; not the picture's), or one in view that a
+        /// reload left without its photo was drawn again (`redrawn`).
+        var appeared: ((PhotoGridGeometry.Place, _ redrawn: Bool) -> Void)?
     }
 
     @MainActor private final class Tile {
@@ -70,7 +71,11 @@ import QuartzCore
         }
         for place in places {
             if let tile = shown[place] {
-                if refresh { configure(tile, at: place, with: content) }
+                if refresh {
+                    configure(tile, at: place, with: content)
+                    // A reload left it without a photo: its month loads again, as for a tile just shown.
+                    if content.asset(place) == nil { content.appeared?(place, true) }
+                }
                 continue
             }
             let tile = spare.popLast() ?? makeTile()
@@ -79,7 +84,7 @@ import QuartzCore
             tile.layer.frame = content.geometry.tileFrame(place)
             configure(tile, at: place, with: content)
             shown[place] = tile
-            content.appeared?(place)
+            content.appeared?(place, false)
         }
     }
 

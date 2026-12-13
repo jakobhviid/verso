@@ -3137,6 +3137,12 @@ to any photo lands on it in a library of any size.
   the densest level shows thousands at once in a wide window (151 a row in a window 2385 points wide), and the
   collection view takes time for every item it holds as each comes and goes, which held the grid for seconds, where a
   layer comes and goes at once. The other levels' tiles are placed by the layout alone, outside Auto Layout.
+- **A month's photos are read as its tiles come into view** (`cellAppeared`), and as tiles already in view that a reload
+  left without a photo are drawn again (`tileRedrawnEmpty`), at every level: a whole reload (once an import ends, after
+  a tag, `invalidateGrids`) drops every month's photos, and where its months and counts are those shown, AppKit makes no
+  new tiles, so the tiles in view ask themselves, or they would stay empty until the page is left. A month whose read
+  failed since the last reload is not asked for again by a tile drawn again, which would read it over and over while the
+  server fails; a tile coming into view asks again.
 - **Month Headings** (`grid.monthHeadings`, View Options and the View menu; off by default): off, the months run on in
   the same rows with no break, as the iPhone's do and Photos' library does, a photo placed by how many come before it,
   and the days of the photos in view stand at the grid's top left in the glass capsule a month's heading has, as

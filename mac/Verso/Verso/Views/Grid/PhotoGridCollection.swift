@@ -488,6 +488,8 @@ final class PhotoGridScrollView: NSScrollView {
             } else {
                 item.tile.show(asset, look: look, selected: selected, pipeline: parent.pipeline, animated: animated)
             }
+            // A whole reload drops every month's photos: a tile in view left without one asks for its month again.
+            if asset == nil { tileInView(section: indexPath.section, item: indexPath.item, redrawn: true) }
         }
     }
 
@@ -566,12 +568,23 @@ final class PhotoGridScrollView: NSScrollView {
         let selected = !hidesSelection && asset.map { parent.model.selection.contains($0.id) } ?? false
         item.tile.show(asset, look: tileLook(for: collectionView), selected: selected, pipeline: parent.pipeline)
         // A month's photos load as its tiles come into view.
-        if collectionView === self.collectionView, shownSections.indices.contains(indexPath.section),
-           parent.model.sections.indices.contains(indexPath.section),
-           parent.model.sections[indexPath.section].id == shownSections[indexPath.section] {
-            parent.model.cellAppeared(section: indexPath.section, item: indexPath.item)
+        if collectionView === self.collectionView {
+            tileInView(section: indexPath.section, item: indexPath.item)
         }
         return item
+    }
+
+    /// A tile of the month shown at `section` is in view: its photos load, where the month is still the one laid out.
+    /// New tiles say so as AppKit makes them; tiles already in view that a reload left without a photo as they are drawn
+    /// again (`redrawn`, `refreshTiles`), as a reload whose months and counts are unchanged makes no new tiles.
+    private func tileInView(section: Int, item: Int, redrawn: Bool = false) {
+        guard let model, shownSections.indices.contains(section), model.sections.indices.contains(section),
+              model.sections[section].id == shownSections[section] else { return }
+        if redrawn {
+            model.tileRedrawnEmpty(section: section, item: item)
+        } else {
+            model.cellAppeared(section: section, item: item)
+        }
     }
 
     func collectionView(_ collectionView: NSCollectionView, viewForSupplementaryElementOfKind kind: NSCollectionView.SupplementaryElementKind,
@@ -627,12 +640,7 @@ final class PhotoGridScrollView: NSScrollView {
             selection: hidesSelection ? [] : parent.model.selection, pipeline: parent.pipeline,
             asset: { [weak self] place in self?.asset(at: place) })
         if collectionView === self.collectionView {
-            content.appeared = { [weak self] place in
-                guard let self, let model, shownSections.indices.contains(place.section),
-                      model.sections.indices.contains(place.section),
-                      model.sections[place.section].id == shownSections[place.section] else { return }
-                model.cellAppeared(section: place.section, item: place.item)
-            }
+            content.appeared = { [weak self] place, redrawn in self?.tileInView(section: place.section, item: place.item, redrawn: redrawn) }
         }
         return content
     }
