@@ -60,8 +60,10 @@ fi
 if [ -n "$(state "$P" "$NAME")" ]; then
   step "deleting $NAME to build it again"
   inc delete --project "$P" -f "$NAME" </dev/null
-  rm -f "$ENV_FILE" "$ASSETS_FILE"
 fi
+# A server built anew has credentials of its own: those of the one before go, also where that one is gone already (an
+# expired one the sweep deleted), so seed.sh runs and nothing signs in with a key the new server never made.
+rm -f "$ENV_FILE" "$ASSETS_FILE"
 
 step "launch $NAME ($IMAGE, ${PROFILES[*]:-NAT}, Immich $IMMICH_VERSION)"
 # Not --ephemeral: Erebus reboots itself for OS updates, and an ephemeral instance
