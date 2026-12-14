@@ -1,5 +1,5 @@
 //! The photo menu's actions beyond the selection bar's, as the Mac gallery's context menu has them: Show in All
-//! Photos, Copy Immich Link, a public link, the date, turning and cropping, tags, and a ZIP;
+//! Photos and Show in Archive, Copy Immich Link, a public link, the date, turning and cropping, tags, and a ZIP;
 //! the viewer runs the tags and the ZIP on the photo it shows.
 
 use std::rc::Rc;
@@ -20,6 +20,11 @@ pub fn act(window: &Window, grid: &Grid, kind: &Kind, action: &str, ids: &[Strin
         "show-in-library" => {
             if let Some(tile) = grid.selected_tiles().into_iter().next() {
                 window.show_in_library(&tile);
+            }
+        }
+        "show-in-archive" => {
+            if let Some(tile) = grid.selected_tiles().into_iter().next() {
+                window.show_in_archive(&tile);
             }
         }
         "copy-link" => window.copy_link(&ids[0], kind.within()),

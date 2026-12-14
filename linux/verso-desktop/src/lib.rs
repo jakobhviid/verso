@@ -22,6 +22,7 @@ pub mod map; // the web map's arithmetic: what a view spans, the place at a poin
 pub mod map_style; // the map's look: the Immich server's map style, made drawable by libshumate, and its credits
 pub mod notifications; // Verso's own notifications, kept on this computer
 pub mod preferences; // the settings windows' layout, from the shared settings table
+pub mod photo_menu; // what the photo menu offers for the photos selected, where they are
 pub mod presentation; // the slideshow, face boxes, turning the view
 pub mod search; // a search's words, filters, order and history
 pub mod session; // signing in and out, the credential, the service and the drive's switch

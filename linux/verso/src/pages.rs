@@ -13,6 +13,7 @@ use adw::prelude::*;
 use gtk::{gio, glib};
 use verso_desktop::actions;
 use verso_desktop::library::{Source, Tile};
+use verso_desktop::photo_menu::Offers;
 use verso_core::links::ImmichItem;
 use verso_linux::i18n::{to_translate, tr, tr_in, tr_n};
 use verso_linux::to_translate_in;
@@ -216,12 +217,14 @@ fn selection_actions(kind: &Kind) -> Vec<(&'static str, &'static str, &'static s
 }
 
 /// The photo menu: a right click on photos in a grid (`prefix` "selection", the selection's actions), or on the photo
-/// open in the viewer ("viewer", `in_viewer`, which leaves out Open and the stacks' items). The Mac gallery's items in
-/// its order, short enough for GNOME's guidelines (twelve items on the Library, the edits in one submenu): open and
-/// look; the links; what keeps photos (favorite, albums, sharing, stacks); edits, tags and export; then what takes
-/// them out of view, Move to Trash… last. The trash's photos only come back or go; a partner's are looked at and
-/// downloaded. It opens beside the pointer (`popup_menu`), so it shows whole.
-pub fn photo_menu(kind: &Kind, prefix: &str, in_viewer: bool) -> gio::Menu {
+/// open in the viewer ("viewer", `in_viewer`, which leaves out Open and the stacks' items), built as it opens with what
+/// `offers` says applies to those photos there (`verso_desktop::photo_menu`): the account's own photos are changed,
+/// a partner's or another album member's are looked at, Archive or Unarchive go by the photos, Show in All Photos or
+/// Show in Archive by where the one photo lives, and an album's items by the account's part in it. The Mac gallery's
+/// items in its order, short enough for GNOME's guidelines (twelve items on the Library, the edits in one submenu):
+/// open and look; the links; what keeps photos (favorite, albums, sharing, stacks); edits, tags and export; then what
+/// takes them out of view, Move to Trash… last. It opens beside the pointer (`popup_menu`), so it shows whole.
+pub fn photo_menu(kind: &Kind, prefix: &str, in_viewer: bool, offers: &Offers) -> gio::Menu {
     let menu = gio::Menu::new();
     let part_of = |items: &[(&str, &str)]| {
         let part = gio::Menu::new();
@@ -230,9 +233,13 @@ pub fn photo_menu(kind: &Kind, prefix: &str, in_viewer: bool) -> gio::Menu {
         }
         part
     };
-    let section = |items: &[(&str, &str)]| menu.append_section(None, &part_of(items));
+    let section = |items: &[(&str, &str)]| {
+        if !items.is_empty() {
+            menu.append_section(None, &part_of(items));
+        }
+    };
     let submenu = |label: &str, items: &[(&str, &str)]| gio::MenuItem::new_submenu(Some(label), &part_of(items));
-    // Shown only while their action is enabled: a stack's items, and Stack Together for two photos or more.
+    // A stack's items, shown only while their action is enabled: a stack's cover alone selected.
     let shown_when_enabled = |part: &gio::Menu, label: &str, action: &str| {
         let item = gio::MenuItem::new(Some(label), Some(&format!("{prefix}.{action}")));
         item.set_attribute_value("hidden-when", Some(&"action-disabled".to_variant()));
@@ -243,16 +250,18 @@ pub fn photo_menu(kind: &Kind, prefix: &str, in_viewer: bool) -> gio::Menu {
     if !in_viewer {
         looking.push((tr("Open"), "open"));
     }
-    // Neither the Archive's photos nor the Locked Folder's are among All Photos, as the Mac leaves it out there too.
-    if !matches!(kind, Kind::Library | Kind::Partner | Kind::Archive | Kind::Locked) {
+    if offers.show_in_library {
         // Translators: An item in the right-click menu of a photo on a page other than the Library (an album, a
         // search), and in the viewer's menu and the slideshow's buttons, that shows the photo where it is among all
         // the library's photos (the All Photos view).
         looking.push((tr("Show in All Photos"), "show-in-library"));
     }
-    if !looking.is_empty() {
-        section(&looking);
+    if offers.show_in_archive {
+        // Translators: An item in the right-click menu of an archived photo on a page other than the Archive (an
+        // album, a search), and in the viewer's menu, that shows the photo where it is in the Archive.
+        looking.push((tr("Show in Archive"), "show-in-archive"));
     }
+    section(&looking);
     let download_items = [
         // Translators: An item in the right-click menu of photos (and of the Export submenu in it) that downloads their
         // original files to a folder the user picks.
@@ -265,48 +274,54 @@ pub fn photo_menu(kind: &Kind, prefix: &str, in_viewer: bool) -> gio::Menu {
         // as one ZIP archive.
         (tr("Download as ZIP…"), "zip"),
     ];
-    if *kind == Kind::Partner {
-        let links = gio::Menu::new();
-        links.append_item(&submenu(tr("Show In"), &[(tr("Immich"), "open-in-immich")]));
-        links.append(Some(tr("Copy Immich Link")), Some(&format!("{prefix}.copy-link")));
-        menu.append_section(None, &links);
-        section(&download_items);
-        return menu;
-    }
     if *kind == Kind::Trash {
-        section(&[
-            (tr("Restore"), "restore"),
+        let mut leaving = Vec::new();
+        if offers.restore {
+            leaving.push((tr("Restore"), "restore"));
+        }
+        if offers.delete_forever {
             // Translators: An item in the right-click menu of photos in Recently Deleted, and in the viewer's menu
             // there, that asks before deleting them from Immich for good.
-            (tr("Delete Forever…"), "delete-forever"),
-        ]);
+            leaving.push((tr("Delete Forever…"), "delete-forever"));
+        }
+        section(&leaving);
         return menu;
     }
     let links = gio::Menu::new();
-    crate::crosslink::append(&links, "asset", prefix);
+    if offers.one_photo_links {
+        if *kind == Kind::Partner {
+            links.append_item(&submenu(tr("Show In"), &[(tr("Immich"), "open-in-immich")]));
+            links.append(Some(tr("Copy Immich Link")), Some(&format!("{prefix}.copy-link")));
+        } else {
+            crate::crosslink::append(&links, "asset", prefix);
+        }
+    }
     if links.n_items() > 0 {
         menu.append_section(None, &links);
     }
-    let locked = *kind == Kind::Locked;
     let keeping = gio::Menu::new();
-    // One item, ticked when every photo selected is a favorite, as the bar's heart (`favorited`).
-    keeping.append(Some(tr("Favorite")), Some(&format!("{prefix}.favorited")));
-    if !locked {
+    if offers.favorite {
+        // One item, ticked when every photo selected is a favorite, as the bar's heart (`favorited`).
+        keeping.append(Some(tr("Favorite")), Some(&format!("{prefix}.favorited")));
+    }
+    if offers.add_to_album {
         // Translators: An item in the right-click menu of photos, and in the viewer's menu, that asks for an album and
         // adds the photos to it.
         keeping.append(Some(tr("Add to Album…")), Some(&format!("{prefix}.add-to-album")));
     }
     let mut own = Vec::new();
-    if matches!(kind, Kind::Album { .. }) {
+    if offers.remove_from_album {
         own.push((tr("Remove from Album"), "remove-from-album"));
+    }
+    if offers.album_cover {
         // Translators: An item in the right-click menu of a photo on an album's page that makes it the photo on the
         // album's card.
         own.push((tr("Use as Album Cover"), "cover"));
     }
-    if matches!(kind, Kind::Link { .. }) {
+    if offers.remove_from_link {
         own.push((tr("Remove from Link"), "remove-from-link"));
     }
-    if matches!(kind, Kind::Folder { .. }) {
+    if offers.folder_cover {
         // Translators: An item in the right-click menu of a photo on a folder's page that makes it the photo on the
         // folder's card.
         own.push((tr("Use as Folder Cover"), "folder-cover"));
@@ -314,7 +329,7 @@ pub fn photo_menu(kind: &Kind, prefix: &str, in_viewer: bool) -> gio::Menu {
     for (label, action) in own {
         keeping.append(Some(label), Some(&format!("{prefix}.{action}")));
     }
-    if !locked {
+    if offers.share_link {
         let share_items = [
             // Translators: An item in the Share submenu of photos' right-click menu that makes a new public link to
             // the photos, which anyone with the link can open.
@@ -330,10 +345,12 @@ pub fn photo_menu(kind: &Kind, prefix: &str, in_viewer: bool) -> gio::Menu {
             &share_items,
         ));
     }
-    if !in_viewer {
+    if offers.stack && !in_viewer {
         // Translators: An item in the right-click menu of two or more photos that stacks them: they show as one photo,
         // the first on top, as in Immich.
-        shown_when_enabled(&keeping, tr("Stack Together"), "stack");
+        keeping.append(Some(tr("Stack Together")), Some(&format!("{prefix}.stack")));
+    }
+    if !in_viewer && offers.favorite {
         // A stack's cover, alone selected: its photos, or each photo on its own again, as the Mac's Browse Stack.
         // Translators: An item in the right-click menu of a stack's photo (the one that shows for the stack) that
         // shows every photo in the stack.
@@ -342,38 +359,44 @@ pub fn photo_menu(kind: &Kind, prefix: &str, in_viewer: bool) -> gio::Menu {
         // stack, so each of its photos shows on its own again.
         shown_when_enabled(&keeping, tr("Unstack"), "unstack");
     }
-    menu.append_section(None, &keeping);
+    if keeping.n_items() > 0 {
+        menu.append_section(None, &keeping);
+    }
     let changing = gio::Menu::new();
-    let edits = gio::Menu::new();
-    edits.append_section(
-        None,
-        &part_of(&[
-            // Translators: An item in the Edit submenu of photos' right-click menu that opens a dialog to change or
-            // shift when they were taken.
-            (tr("Adjust Date and Time…"), "date"),
-            // Translators: An item in the Edit submenu of photos' right-click menu that opens a map to set where they
-            // were taken.
-            (tr("Set the Place…"), "place"),
-        ]),
-    );
-    edits.append_section(
-        None,
-        &part_of(&[
-            // Translators: An item in the Edit submenu of photos' right-click menu, and in the viewer's menu, that
-            // turns them a quarter turn to the left (counterclockwise).
-            (tr("Rotate Left"), "rotate-left"),
-            // Translators: An item in the Edit submenu of photos' right-click menu, and in the viewer's menu, that
-            // turns them a quarter turn to the right (clockwise).
-            (tr("Rotate Right"), "rotate-right"),
-            // Translators: An item in the Edit submenu of a photo's right-click menu, and in the viewer's menu, that
-            // opens the photo to cut it to a smaller frame.
-            (tr("Crop…"), "crop"),
-        ]),
-    );
-    // Translators: A submenu in the right-click menu of photos, holding what changes them: their date and place,
-    // turning and cropping. A verb, as a button that starts editing.
-    changing.append_submenu(Some(tr("Edit")), &edits);
-    if !locked {
+    if offers.date_and_place {
+        let edits = gio::Menu::new();
+        edits.append_section(
+            None,
+            &part_of(&[
+                // Translators: An item in the Edit submenu of photos' right-click menu that opens a dialog to change or
+                // shift when they were taken.
+                (tr("Adjust Date and Time…"), "date"),
+                // Translators: An item in the Edit submenu of photos' right-click menu that opens a map to set where
+                // they were taken.
+                (tr("Set the Place…"), "place"),
+            ]),
+        );
+        if offers.rotate_and_crop {
+            edits.append_section(
+                None,
+                &part_of(&[
+                    // Translators: An item in the Edit submenu of photos' right-click menu, and in the viewer's menu,
+                    // that turns them a quarter turn to the left (counterclockwise).
+                    (tr("Rotate Left"), "rotate-left"),
+                    // Translators: An item in the Edit submenu of photos' right-click menu, and in the viewer's menu,
+                    // that turns them a quarter turn to the right (clockwise).
+                    (tr("Rotate Right"), "rotate-right"),
+                    // Translators: An item in the Edit submenu of a photo's right-click menu, and in the viewer's menu,
+                    // that opens the photo to cut it to a smaller frame.
+                    (tr("Crop…"), "crop"),
+                ]),
+            );
+        }
+        // Translators: A submenu in the right-click menu of photos, holding what changes them: their date and place,
+        // turning and cropping. A verb, as a button that starts editing.
+        changing.append_submenu(Some(tr("Edit")), &edits);
+    }
+    if offers.tags {
         let tag_items = [
             // Translators: An item in the Tags submenu of photos' right-click menu that asks for a tag and puts it on
             // the photos.
@@ -387,40 +410,121 @@ pub fn photo_menu(kind: &Kind, prefix: &str, in_viewer: bool) -> gio::Menu {
     // Translators: A submenu in the right-click menu of photos, holding the ways to download them. A verb.
     changing.append_item(&submenu(tr("Export"), &download_items));
     menu.append_section(None, &changing);
-    // Translators: The last item in the right-click menu of photos, which asks before
-    // moving them to Recently Deleted.
-    let trash = tr("Move to Trash…");
-    // Translators: An item in the right-click menu of photos that asks before moving them to the Locked Folder,
-    // which hides them behind a PIN code.
-    let lock = tr("Move to the Locked Folder…");
-    let leaving = match kind {
-        Kind::Locked => vec![(tr("Move Out of the Locked Folder"), "unlock"), (trash, "trash")],
-        Kind::Archive => vec![(tr("Unarchive"), "unarchive"), (lock, "lock"), (trash, "trash")],
-        // A link's photos are the library's: taken out of the link, never trashed from it.
+    let mut leaving = Vec::new();
+    if offers.unlock {
+        leaving.push((tr("Move Out of the Locked Folder"), "unlock"));
+    }
+    if offers.archive {
         // Translators: An item in the right-click menu of photos: it moves them to Immich's Archive. A verb.
-        Kind::Link { .. } => vec![(tr_in("verb", "Archive"), "archive"), (lock, "lock")],
-        _ => vec![(tr_in("verb", "Archive"), "archive"), (lock, "lock"), (trash, "trash")],
-    };
+        leaving.push((tr_in("verb", "Archive"), "archive"));
+    }
+    if offers.unarchive {
+        leaving.push((tr("Unarchive"), "unarchive"));
+    }
+    if offers.lock {
+        // Translators: An item in the right-click menu of photos that asks before moving them to the Locked Folder,
+        // which hides them behind a PIN code.
+        leaving.push((tr("Move to the Locked Folder…"), "lock"));
+    }
+    if offers.trash {
+        // Translators: The last item in the right-click menu of photos, which asks before
+        // moving them to Recently Deleted.
+        leaving.push((tr("Move to Trash…"), "trash"));
+    }
     section(&leaving);
     menu
+}
+
+/// Whether photos archived or unarchived on a page of `kind` leave it: the Library, the Archive and a person's page
+/// show one visibility; an album, Favorites and searches show both.
+pub fn archived_leave(kind: &Kind) -> bool {
+    matches!(kind, Kind::Library | Kind::Archive | Kind::Person { .. })
+}
+
+/// What the photo menu offers for the grid's selection on its page (`verso_desktop::photo_menu`).
+fn offered(window: &Window, grid: &Grid, kind: &Kind) -> Offers {
+    verso_desktop::photo_menu::offers(&grid.selected_tiles(), &window.menu_context(kind))
+}
+
+/// The selection's actions enabled where the rule offers them, so the bar's buttons dim and the keys act alike. A
+/// stack's items take a stack's cover alone selected (`stack_cover`).
+fn enable_offered(actions: &gio::SimpleActionGroup, offers: &Offers, stack_cover: bool) {
+    let rule = [
+        ("favorite", offers.favorite),
+        ("unfavorite", offers.favorite),
+        ("favorited", offers.favorite),
+        ("add-to-album", offers.add_to_album),
+        ("share-link", offers.share_link),
+        ("add-to-link", offers.share_link),
+        ("stack", offers.stack),
+        ("open-stack", stack_cover),
+        ("unstack", stack_cover && offers.favorite),
+        ("date", offers.date_and_place),
+        ("place", offers.date_and_place),
+        ("rotate-left", offers.rotate_and_crop),
+        ("rotate-right", offers.rotate_and_crop),
+        ("crop", offers.rotate_and_crop),
+        ("add-tag", offers.tags),
+        ("remove-tag", offers.tags),
+        ("archive", offers.archive),
+        ("unarchive", offers.unarchive),
+        ("lock", offers.lock),
+        ("unlock", offers.unlock),
+        ("trash", offers.trash),
+        ("restore", offers.restore),
+        ("delete-forever", offers.delete_forever),
+        ("show-in-library", offers.show_in_library),
+        ("show-in-archive", offers.show_in_archive),
+        ("cover", offers.album_cover),
+        ("remove-from-album", offers.remove_from_album),
+        ("folder-cover", offers.folder_cover),
+        ("remove-from-link", offers.remove_from_link),
+        ("copy-link", offers.one_photo_links),
+        ("open-in-immich", offers.one_photo_links),
+        ("show-in", offers.one_photo_links),
+    ];
+    for (name, enabled) in rule {
+        if let Some(action) = actions.lookup_action(name).and_downcast::<gio::SimpleAction>() {
+            action.set_enabled(enabled);
+        }
+    }
 }
 
 /// Open `menu` at a right click at `x`, `y` in `widget`: beside the pointer, its top at the pointer, as menus open on
 /// the Mac. Placed so, GTK slides it up or down to show it whole where it would not fit below the pointer; placed
 /// under it, GTK only flips it above or shrinks it to scroll, and a long menu hid its last items, Move to Trash among
-/// them.
+/// them. It hangs from the page, which holds the menu's actions and lays its popovers out: hung from a grid's row, a
+/// widget of Verso's own that does not, GTK kept it shorter than its items and scrolled them, by as much as a third.
 pub fn popup_menu(widget: &impl IsA<gtk::Widget>, menu: &gio::MenuModel, x: f64, y: f64) {
+    let widget = widget.as_ref();
+    let page = widget.ancestor(adw::NavigationPage::static_type());
+    let point = page.as_ref().and_then(|page| widget.compute_point(page, &gtk::graphene::Point::new(x as f32, y as f32)));
+    let (host, x, y): (gtk::Widget, f64, f64) = match (page, point) {
+        (Some(page), Some(point)) => (page, f64::from(point.x()), f64::from(point.y())),
+        _ => (widget.clone(), x, y),
+    };
     let popover = gtk::PopoverMenu::from_model(Some(menu));
-    popover.set_parent(widget);
+    popover.set_parent(&host);
     popover.set_has_arrow(false);
     popover.set_position(gtk::PositionType::Right);
     popover.set_valign(gtk::Align::Start);
     popover.set_pointing_to(Some(&gtk::gdk::Rectangle::new(x as i32, y as i32, 1, 1)));
+    unparent_when_closed(&popover);
+    popover.popup();
+}
+
+/// Let `popover` go once closed: after its item's action has run, which needs it in place to find its action, and with
+/// the widget it hangs from kept until then. An item that leaves the page (Show in Archive, in the viewer) frees the
+/// page before that, and unparenting from a freed widget crashed Verso.
+pub fn unparent_when_closed(popover: &gtk::PopoverMenu) {
     popover.connect_closed(|popover| {
         let popover = popover.clone();
-        glib::idle_add_local_once(move || popover.unparent());
+        let host = popover.parent();
+        glib::idle_add_local_once(move || {
+            popover.unparent();
+            drop(host);
+        });
     });
-    popover.popup();
 }
 
 /// Whether the page opens at its newest photos, at the end `grid.newestEnd` chooses, as Photos' library: the Library,
@@ -863,7 +967,7 @@ pub fn grid_page(window: &Window, spec: Spec) -> (adw::NavigationPage, Option<Gr
         "favorite", "unfavorite", "add-to-album", "archive", "unarchive", "download", "trash", "restore", "delete-forever", "remove-from-album", "remove-from-link", "lock",
         "unlock", "cover", "open-in-immich", "place", "stack", "open", "info", "show-in-library", "copy-link",
         "share-link", "add-to-link", "date", "rotate-left", "rotate-right", "crop", "add-tag", "remove-tag", "zip", "open-stack",
-        "unstack", "folder-cover", "download-jpeg",
+        "unstack", "folder-cover", "download-jpeg", "show-in-archive",
     ];
     let kind = Rc::new(spec.kind.clone());
     for name in names {
@@ -922,22 +1026,16 @@ pub fn grid_page(window: &Window, spec: Spec) -> (adw::NavigationPage, Option<Gr
     let (weak_grid, weak_bar, weak_label, weak_button, weak_title) = (grid.downgrade(), bar.downgrade(), count_label.downgrade(), select_button.downgrade(), title.downgrade());
     let (selected_info, weak_split, weak_actions) = (info.clone(), split.downgrade(), selection_group.downgrade());
     let total_title = spec.title.clone();
+    let (weak_page_window, page_kind) = (window.downgrade(), spec.kind.clone());
     grid.on_selection_changed(move || {
         let Some(shown) = weak_grid.upgrade() else { return };
         let count = shown.selected_ids().len();
-        if let Some(actions) = weak_actions.upgrade() {
+        if let (Some(actions), Some(window)) = (weak_actions.upgrade(), weak_page_window.upgrade()) {
             let selected = shown.selected_tiles();
+            let offers = verso_desktop::photo_menu::offers(&selected, &window.menu_context(&page_kind));
             let stack_cover = count == 1 && selected.first().is_some_and(|tile| tile.stack.is_some());
-            for name in ["open-stack", "unstack"] {
-                if let Some(action) = actions.lookup_action(name).and_downcast::<gio::SimpleAction>() {
-                    action.set_enabled(stack_cover);
-                }
-            }
-            if let Some(action) = actions.lookup_action("stack").and_downcast::<gio::SimpleAction>() {
-                action.set_enabled(count >= 2);
-            }
+            enable_offered(&actions, &offers, stack_cover);
             if let Some(action) = actions.lookup_action("favorited").and_downcast::<gio::SimpleAction>() {
-                action.set_enabled(!selected.is_empty());
                 action.set_state(&(!selected.is_empty() && selected.iter().all(|tile| tile.is_favorite)).to_variant());
             }
         }
@@ -1017,8 +1115,13 @@ pub fn grid_page(window: &Window, spec: Spec) -> (adw::NavigationPage, Option<Gr
         let resolver = window.resolver(within.clone())?;
         Some(crate::drag::PhotoFiles::new(ids, resolver, shift, &window).upcast())
     });
-    let menu = photo_menu(&spec.kind, "selection", false);
-    grid.on_context_menu(move |widget, x, y| popup_menu(widget, menu.upcast_ref(), x, y));
+    // Built as it opens, for the photos selected (a right click selects the photo first, `grid.context`).
+    let (weak_window, weak_grid, kind) = (window.downgrade(), grid.downgrade(), spec.kind.clone());
+    grid.on_context_menu(move |widget, x, y| {
+        let (Some(window), Some(grid)) = (weak_window.upgrade(), weak_grid.upgrade()) else { return };
+        let offers = verso_desktop::photo_menu::offers(&grid.selected_tiles(), &window.menu_context(&kind));
+        popup_menu(widget, photo_menu(&kind, "selection", false, &offers).upcast_ref(), x, y);
+    });
 
     // Keys while the grid has the focus: Delete, Ctrl+A, Escape, and the period for favorites, as in the viewer.
     let keys = gtk::EventControllerKey::new();
@@ -1054,12 +1157,13 @@ pub fn grid_page(window: &Window, spec: Spec) -> (adw::NavigationPage, Option<Gr
             gtk::gdk::Key::space if shown.toggle_cursor() || shown.open_cursor() => {}
             gtk::gdk::Key::a if control => shown.select_all(),
             gtk::gdk::Key::Escape if shown.selecting() || !shown.selected_ids().is_empty() => shown.set_selecting(false),
-            gtk::gdk::Key::Delete | gtk::gdk::Key::KP_Delete if !shown.selected_ids().is_empty() && kind != Kind::Partner => {
-                act(&window, &shown, &kind, if kind == Kind::Trash { "delete-forever" } else { "trash" })
+            gtk::gdk::Key::Delete | gtk::gdk::Key::KP_Delete if kind == Kind::Trash && offered(&window, &shown, &kind).delete_forever => {
+                act(&window, &shown, &kind, "delete-forever")
             }
+            gtk::gdk::Key::Delete | gtk::gdk::Key::KP_Delete if offered(&window, &shown, &kind).trash => act(&window, &shown, &kind, "trash"),
             // The selection becomes favorites, or stops being ones when every photo in it is one, as the viewer's key
-            // does for its photo, on the pages whose selection offers Favorite.
-            gtk::gdk::Key::period if offers_favorite && !shown.selected_ids().is_empty() => {
+            // does for its photo, where the selection may be made favorites (the account's own photos).
+            gtk::gdk::Key::period if offers_favorite && offered(&window, &shown, &kind).favorite => {
                 let all_favorites = shown.selected_tiles().iter().all(|tile| tile.is_favorite);
                 act(&window, &shown, &kind, if all_favorites { "unfavorite" } else { "favorite" })
             }
@@ -1142,8 +1246,17 @@ pub fn act(window: &Window, grid: &Grid, kind: &Kind, action: &str) {
                 tr_n("Unarchived {count} item", "Unarchived {count} items", count as u64)
             }
             .replace("{count}", &count.to_string());
-            let removed = ids.clone();
-            crate::tasks::run(async move { actions::set_archived(&client, ids, archived).await.map(|()| message) }, move |outcome| done(outcome, removed));
+            // The Library, the Archive and a person's page show one visibility, which the photos leave; an album,
+            // Favorites or a search show both, and keep them, marked so (the photo menu then offers the other).
+            let leaves = archived_leave(kind);
+            let removed = if leaves { ids.clone() } else { Vec::new() };
+            let (marked, kept) = (ids.clone(), grid.clone());
+            crate::tasks::run(async move { actions::set_archived(&client, ids, archived).await.map(|()| message) }, move |outcome| {
+                if outcome.is_ok() && !leaves {
+                    kept.update(&marked, |tile| tile.is_archived = archived);
+                }
+                done(outcome, removed)
+            });
         }
         "lock" | "unlock" => {
             let locked = action == "lock";

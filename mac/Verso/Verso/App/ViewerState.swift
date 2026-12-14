@@ -52,8 +52,8 @@ final class ViewerState: NSObject, NSWindowDelegate {
     }
 
     var currentID: String? { model.viewerID ?? (model.selection.count == 1 ? model.selection.first : nil) }
-    /// The photo shown is archived, so All Photos does not have it.
-    var showsArchived: Bool { currentID.flatMap(model.item)?.archived(on: model.source) ?? false }
+    /// Where Show in All Photos or Show in Archive takes the photo shown (`AssetGridModel.homeToShow`).
+    var home: PhotoHome? { currentID.flatMap { model.homeToShow([$0]) } }
 
     func present(slideshow: Bool) {
         guard !preparing else { return }
@@ -206,10 +206,10 @@ final class ViewerState: NSObject, NSWindowDelegate {
         }
     }
 
-    func showInLibrary() {
-        guard model.source != .locked, !showsArchived else { return }
-        guard let id = currentID else { return }
-        Self.showInLibrary(id: id, model: model, session: session, close: { self.close() })
+    /// Show in All Photos or Show in Archive, for the photo shown: the viewer closes on its page there.
+    func showAtHome() {
+        guard let id = currentID, let home else { return }
+        Self.show(id: id, in: home, model: model, session: session, close: { self.close() })
     }
 
     static func pruneClipboard() {
@@ -217,26 +217,32 @@ final class ViewerState: NSObject, NSWindowDelegate {
         try? FileManager.default.removeItem(at: directory)
     }
 
-    static func showInLibrary(id: String, model: AssetGridModel, session: LibrarySession, close: @escaping () -> Void = {}) {
+    /// Show in All Photos (`home` the library) or Show in Archive (the Archive): the page there, scrolled to the photo
+    /// and with it selected, as Photos' Show in All Photos.
+    static func show(id: String, in home: PhotoHome, model: AssetGridModel, session: LibrarySession, close: @escaping () -> Void = {}) {
         guard model.source != .locked, session.lockedFolder == nil else { return }
         Task {
             do {
                 let asset = try await session.client.asset(id)
-                let library = session.gridModel(for: .library)
-                await library.loadIfNeeded()
-                try await library.loadForReveal(asset)
-                guard library.item(id) != nil else {
-                    model.lastError = library.arrangement?.isFiltered == true
-                        ? tr("This item isn't shown in All Photos with its current view options. Choose All Items in View Options to find it.", comment: "When Show in All Photos cannot find the photo, because View Options hide it. All Items and View Options are names in the menu.")
-                        : tr("This item isn't in All Photos. It may be archived, hidden, trashed, or part of a stack.", comment: "When Show in All Photos cannot find the photo in the library's grid.")
+                let target = session.gridModel(for: home == .archive ? .archive : .library)
+                await target.loadIfNeeded()
+                try await target.loadForReveal(asset)
+                guard target.item(id) != nil else {
+                    if home == .archive {
+                        model.lastError = tr("This item isn't in the Archive. It may be in the library again, hidden, trashed, or part of a stack.", comment: "An error shown when Show in Archive cannot find the photo in Immich's archive.")
+                    } else {
+                        model.lastError = target.arrangement?.isFiltered == true
+                            ? tr("This item isn't shown in All Photos with its current view options. Choose All Items in View Options to find it.", comment: "When Show in All Photos cannot find the photo, because View Options hide it. All Items and View Options are names in the menu.")
+                            : tr("This item isn't in All Photos. It may be archived, hidden, trashed, or part of a stack.", comment: "When Show in All Photos cannot find the photo in the library's grid.")
+                    }
                     return
                 }
                 close()
                 model.viewerID = nil
-                library.viewerID = nil
-                if model !== library || !library.selection.contains(id) { library.selection = [id] }
-                library.viewerScrollTarget = id
-                NotificationCenter.default.post(name: .viewerShowLibrary, object: session)
+                target.viewerID = nil
+                if model !== target || !target.selection.contains(id) { target.selection = [id] }
+                target.viewerScrollTarget = id
+                NotificationCenter.default.post(name: home == .archive ? .viewerShowArchive : .viewerShowLibrary, object: session)
             } catch { model.lastError = error.localizedDescription; session.handle(error) }
         }
     }
@@ -244,4 +250,6 @@ final class ViewerState: NSObject, NSWindowDelegate {
 
 extension Notification.Name {
     static let viewerShowLibrary = Notification.Name("viewerShowLibrary")
+    /// Show in Archive: the window shows the Archive page.
+    static let viewerShowArchive = Notification.Name("viewerShowArchive")
 }

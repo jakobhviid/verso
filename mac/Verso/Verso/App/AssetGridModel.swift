@@ -325,6 +325,44 @@ final class AssetGridModel {
         return ids.allSatisfy { item($0)?.ownerId == userID }
     }
 
+    // MARK: What the photo menu offers
+    // The iPhone's rules (ios/Verso/Grid/GridActions.swift, `context(for:place:ratingsEnabled:)`), for the photos chosen:
+    // changes only for the account's own; Add to Album for its own and its partners'; the rest for anyone's.
+
+    /// Where Show in All Photos or Show in Archive takes one photo: All Photos for one of the account's own that is
+    /// not archived, the Archive for one that is, from any page but that one's own, Recently Deleted and the Locked
+    /// Folder. Nil for several photos, someone else's, or a trashed one.
+    func homeToShow(_ ids: [String]) -> PhotoHome? {
+        guard ids.count == 1, let id = ids.first, let item = item(id), !item.isTrashed, canMutate(ids),
+              source != .trash, source != .locked, session?.lockedFolder == nil else { return nil }
+        if item.archived(on: source) { return source == .archive ? nil : .archive }
+        return source == .library ? nil : .library
+    }
+
+    /// How many of the photos are archived, so Archive and Unarchive follow the photos rather than the page.
+    func archivedCount(_ ids: [String]) -> Int {
+        ids.compactMap(item).filter { $0.archived(on: source) }.count
+    }
+
+    /// Add to Album: Immich lets the account add its own photos and its partners' to albums.
+    func canAddToAlbum(_ ids: [String]) -> Bool {
+        guard !ids.isEmpty, source != .trash, source != .locked, let session, session.lockedFolder == nil,
+              let userID = session.user?.id else { return false }
+        if source.isPartner { return true }
+        let partners = Set(session.sharing.receivedPartners.map(\.id))
+        return ids.allSatisfy { id in
+            guard let owner = item(id)?.ownerId else { return false }
+            return owner == userID || partners.contains(owner)
+        }
+    }
+
+    /// Move to Locked Folder: the account's own photos, where the server's Locked Folder takes them and the sign-in
+    /// may open it (a session token; an API key may not).
+    func canMoveToLockedFolder(_ ids: [String]) -> Bool {
+        guard canMutate(ids), source != .locked, let session, session.lockedFolder == nil else { return false }
+        return session.client.exploreSupportsLockedFolder
+    }
+
     var selectedItems: [AssetItem] { selection.compactMap(item) }
 
     // MARK: Loading
@@ -978,6 +1016,8 @@ final class AssetGridModel {
     }
 
     func toggleFavorite(_ ids: [String]) async {
+        // The period key reaches here too: only the account's own photos are its to mark.
+        guard canMutate(ids) else { return }
         let items = ids.compactMap(item)
         await setFavorite(ids, !items.allSatisfy(\.isFavorite))
     }

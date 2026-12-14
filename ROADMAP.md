@@ -105,14 +105,10 @@ the import panel, Change Password and the profile picture.
    (`tests/contract_spec.rs`) holds the endpoints and their permissions, not their parameters. What Linux lacks of
    the Mac's is in "Linux, to match the Mac".
 3. **A native KDE frontend,** parked (below).
-4. **Partners' photos** show in the Library (`withPartners` on the gallery's own scope, so the drive's stays as it
-   is); a partner's photo there is theirs, and changing it is refused by Immich. Crop and turn are offered on the
-   owner's photos alone (`actions::can_edit_picture`); Favorite, Delete and the menu's other changes are still
-   offered on a partner's.
-5. **AppStream's data** (the metainfo file the rpm, the deb and the Flatpak would carry, for software centres) is not
+4. **AppStream's data** (the metainfo file the rpm, the deb and the Flatpak would carry, for software centres) is not
    written. The packages themselves are built: the tarball, the AppImage, the rpm, the deb and the test Flatpak, each
    by `ci/release.sh build` (ARCHITECTURE, "The rpm and the deb", "Verso as a Flatpak").
-6. **`verso-releases`,** the private, archived repository that carried the evaluation builds before the launch, is to
+5. **`verso-releases`,** the private, archived repository that carried the evaluation builds before the launch, is to
    be deleted after 25 May 2027. Verso went public on 2026-11-24, MIT and free on every platform (README, "License";
    the earlier history in git bundles in `~/developer/Backups/verso/` and the private `jakobhviid/verso-history`).
 

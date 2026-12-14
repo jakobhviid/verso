@@ -28,6 +28,10 @@ pub struct Tile {
     pub located: Option<bool>,
     /// The city it was taken in, where known.
     pub city: Option<String>,
+    /// Whose it is, where the server says: the account's own, a partner's, or another member's of a shared album.
+    pub owner_id: Option<String>,
+    /// Archived: off the timeline, in the Archive, and still in albums and searches.
+    pub is_archived: bool,
 }
 
 impl From<&BucketAsset> for Tile {
@@ -45,6 +49,8 @@ impl From<&BucketAsset> for Tile {
             taken: asset.local_date_time(),
             located: Some(asset.coordinates.is_some()),
             city: asset.city.clone(),
+            owner_id: asset.owner_id.clone(),
+            is_archived: asset.visibility == immich_api::Visibility::Archive,
         }
     }
 }
@@ -85,6 +91,8 @@ impl From<&AssetDetails> for Tile {
             taken: details.local_date_time.unwrap_or_else(|| details.file_created_at.naive_utc()),
             located: details.exif.as_ref().map(|exif| exif.latitude.is_some() && exif.longitude.is_some()),
             city: details.exif.as_ref().and_then(|exif| exif.city.clone()).filter(|city| !city.is_empty()),
+            owner_id: Some(details.owner_id.clone()),
+            is_archived: details.is_archived || details.visibility == immich_api::Visibility::Archive,
         }
     }
 }
@@ -326,6 +334,8 @@ mod tests {
             taken: NaiveDateTime::parse_from_str(taken, "%Y-%m-%d %H:%M").unwrap(),
             located: None,
             city: None,
+            owner_id: None,
+            is_archived: false,
         }
     }
 

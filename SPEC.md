@@ -954,21 +954,36 @@ first.
   Favorite, Add to Album, Archive (Unarchive in the Archive), Download and Move to Trash; an album's page has Remove
   from Album in Archive's place, a link's page Remove from Link and no Move to Trash, Recently Deleted Restore and
   Delete Forever, the Locked Folder Move Out of the Locked Folder, Download and Move to Trash, and a partner's page
-  Download alone. Favorite is one switch for the selection: on while every photo selected is a favorite; pressed, they
-  all become favorites, or none does when they all are. Info (Ctrl+I, remembered) shows the selected photo's details
-  beside the grid, editable there as in the viewer.
-- **The photo menu** (a right click, opening beside the pointer): Open, and Show in All Photos (not in the Library, the
-  Archive or the Locked Folder); Show In (Immich and Show in *app*, "Show in other apps") and Copy Immich Link;
-  Favorite, Add to Album…, on an album's page Remove from Album and Use as Album Cover, on a link's page Remove from
-  Link, on a folder's page Use as Folder Cover, Share (Create Public Link…, Add to Public Link…), Stack Together (two
-  photos or more), and, for a stack's photo selected alone, Open Stack and Unstack; Edit (Adjust Date and Time…, Set the
-  Place…, Rotate Left, Rotate Right and Crop…, the last three for one's own still photos), Tags (Add Tag…, Remove
-  Tag…) and Export (Download Originals…, Download as JPEG…, Download as ZIP…); Archive (Unarchive in the Archive), Move
-  to the Locked Folder… and Move to Trash…, which a link's page leaves out. Recently Deleted's menu has Open and Show in
-  All Photos, then Restore and Delete Forever…; a partner's has Open, the links to Immich and the three downloads; the
-  Locked Folder's leaves albums, Share and Tags out, and ends with Move Out of the Locked Folder and Move to Trash….
-  Download as JPEG… downloads HEIC, HEIF and AVIF photos as JPEG files, the rest as their originals, and shows dimmed
-  where this computer cannot decode HEIC ("Dragging photos out").
+  Download alone. Each is dimmed where it does not apply to every photo selected, by the photo menu's rule (below).
+  Favorite is one switch for the selection: on while every photo selected is a favorite; pressed, they all become
+  favorites, or none does when they all are. Info (Ctrl+I, remembered) shows the selected photo's details beside the
+  grid, editable there as in the viewer.
+- **The photo menu** (a right click, opening beside the pointer) holds what applies to every photo selected there, by
+  one rule, the iPhone's, which the Mac keeps too:
+  - **Whose photos:** the account's own are changed; a partner's, or another member's of a shared album, are looked at,
+    copied, downloaded and linked to, and a partner's may join the account's albums. A selection of some of each takes
+    no change.
+  - **Archived or not, by the photos:** Archive for those that are not, Unarchive for those that are, both for some of
+    each, on any page. Archived or unarchived on a page that shows both (an album, Favorites, a search), a photo stays,
+    marked so; on the Library, the Archive or a person's page, it leaves.
+  - **Show in All Photos** for one of the account's photos that is not archived, on any page but the Library, Recently
+    Deleted and the Locked Folder; **Show in Archive** for one archived, on any page but the Archive and those two. Each
+    opens that page at the photo.
+  - **One photo:** Show In, Copy Immich Link, Show in All Photos or Show in Archive, the covers, and Rotate Left, Rotate
+    Right and Crop… (for a still, not a video or a Live Photo); two or more: Stack Together.
+  - **The album:** Remove from Album for its owner or an editor, Use as Album Cover for its owner.
+  - **The sign-in:** Move to the Locked Folder… with a password or single sign-on, not an API key.
+
+  In order: Open, Show in All Photos or Show in Archive; Show In (Immich and Show in *app*, "Show in other apps") and
+  Copy Immich Link; Favorite, Add to Album…, on an album's page Remove from Album and Use as Album Cover, on a link's
+  page Remove from Link, on a folder's page Use as Folder Cover, Share (Create Public Link…, Add to Public Link…), Stack
+  Together, and, for a stack's photo selected alone, Open Stack and Unstack; Edit (Adjust Date and Time…, Set the
+  Place…, Rotate Left, Rotate Right and Crop…), Tags (Add Tag…, Remove Tag…) and Export (Download Originals…,
+  Download as JPEG…, Download as ZIP…); Move Out of the Locked Folder, Archive, Unarchive, Move to the Locked Folder…
+  and Move to Trash…, which a link's page leaves out. Recently Deleted's menu has Open, then Restore and Delete
+  Forever…. Download as JPEG… downloads HEIC, HEIF and AVIF photos as JPEG files, the rest as their originals, and shows
+  dimmed where this computer cannot decode HEIC ("Dragging photos out"). Delete and the period act on the selection
+  where the menu offers Move to Trash… (Delete Forever… in Recently Deleted) and Favorite.
 - **Dragging photos out** of a grid, or of the open photo while it fits the window, into Files, a message or another
   app copies their originals there (a Live Photo its still). With Shift held as the drag starts, HEIC, HEIF and AVIF
   photos go as JPEG files instead, keeping their date, place and camera, and the rest as their originals; Shift
@@ -1011,7 +1026,8 @@ first.
   here; Shift with an arrow extends the selection. Outside selection mode the ringed photo is the selection, as in
   Files, so a key acts on it; in selection mode Space adds it or takes it out. Return opens it; Ctrl+A selects every
   photo read so far; Escape leaves selection mode; Delete moves the selection to the trash after asking, naming a lone
-  photo by when it was taken, and in Recently Deleted's grid deletes them for good, after asking; the period makes the
+  photo by when it was taken, and in Recently Deleted's grid deletes them for good, after asking, where the photo menu
+  offers it (the account's own photos); the period makes the
   selection favorites, or takes them out of Favorites when every photo in it is one, where the selection offers
   Favorite. Keyboard Shortcuts
   lists these and the app's own: New Window (Ctrl+N), Search (Ctrl+F), Refresh (Ctrl+R or F5), Import (Ctrl+Shift+I),
@@ -1022,19 +1038,22 @@ first.
   plus, minus and 0, or a double click. Its header: Favorite, Move to Trash (Restore in Recently Deleted), Face Names
   (Immich's boxes and names on the photo; remembered), Info, and More: Copy Image (Ctrl+C), Copy Original Image and Copy
   as File (not in the Locked Folder); Download Original… and Open With…; the links to Immich; Start Slideshow (F5), Full
-  Screen (F11), Rotate View Temporarily Left and Right (until the next photo), Show in All Photos, Manage Faces… (a face
-  given to a person or a new one, used as their face photo, or removed, after asking) and Loop Video (remembered); then
-  Rotate Left, Rotate Right, Crop…, Add to Album…, on an album's page Use as Album Cover and Comments and Likes…,
-  Archive, Move to the Locked Folder… and Move to Trash… (not on a link's page), which give way to Delete Forever… in
-  Recently Deleted and to Move Out of the Locked Folder and Move to Trash… in the Locked Folder, and are left out for a
-  partner's photo. A right click on the photo opens Copy Image, Copy as File (not in the Locked Folder) and Open With…,
-  then the photo menu for it, without Open and the stacks' items. Below the photo, a scroll away (Down, or
+  Screen (F11), Rotate View Temporarily Left and Right (until the next photo), Show in All Photos or Show in Archive,
+  Manage Faces… (a face given to a person or a new one, used as their face photo, or removed, after asking; the
+  account's own photos) and Loop Video (remembered); then Rotate Left, Rotate Right, Crop…, Add to Album…, on an
+  album's page Use as Album Cover and Comments and Likes…, Move Out of the Locked Folder, Archive or Unarchive, Move to
+  the Locked Folder…, Move to Trash… and, in Recently Deleted, Delete Forever…, each where the photo menu's rule offers
+  it for the photo shown; the heart and the trash are dimmed where it does not. A right click on the photo opens Copy
+  Image, Copy as File (not in the Locked Folder) and Open With…, then the photo menu for it, without Open and the stacks'
+  items. Below the photo, a scroll away (Down, or
   Ctrl+I), are its details: the people in it, a map of where it was taken, when (changed with its button), the file, the
   camera, the place (set with its button), the description and rating (edited in place), its albums and tags. Down goes
-  on through the details and Up back to the photo; the period makes it a favorite or not; Delete moves it to the trash
-  after asking, but not in Recently Deleted; Space goes back to the grid, or plays and pauses a video; Escape goes back.
+  on through the details and Up back to the photo; the period makes it a favorite or not, and Delete moves it to the
+  trash after asking, where the menu offers each (not in Recently Deleted); Space goes back to the grid, or plays and
+  pauses a video; Escape goes back.
 - **Full Screen and the slideshow:** the photo on black, with controls that hide after 2.5 seconds without the pointer
-  moving: Exit Full Screen, Previous, Play or Pause, Next, Show in All Photos and the slideshow's settings (Interval,
+  moving: Exit Full Screen, Previous, Play or Pause, Next, Show in All Photos or Show in Archive (where the photo menu's
+  rule offers one for the photo shown) and the slideshow's settings (Interval,
   Shuffle, Fade Transition, Limit Videos to Slide Interval; remembered). The slideshow goes on from the photo shown,
   Space pauses it, and it stops at the last. The sidebar folds away while they run.
 - **The Library's Years, Months and All Photos** (a switch in its header): Years shows a card for each year, Months each

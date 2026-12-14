@@ -1186,8 +1186,11 @@ struct ThumbnailCell: View {
 
 /// Shared by the grid and the opened photo; callers choose the target IDs. Three groups, as Apple's guidelines keep a
 /// context menu, and the same items in the same order as Linux's photo menu: where the photo is seen (Open, which the
-/// grid adds above, Show in All Photos, Show In, Copy Immich Link); what is kept, shared and done with it; then where
-/// it goes out of the library's view, Delete… last. Edits are in Image, as in the menu bar.
+/// grid adds above, Show in All Photos or Show in Archive, Show In, Copy Immich Link); what is kept, shared and done
+/// with it; then where it goes out of the library's view, Delete… last. Edits are in Image, as in the menu bar. What it
+/// offers follows the photos chosen, as the iPhone's does (`AssetGridModel`'s rules): changes for the account's own
+/// alone, Add to Album also for its partners', Archive or Unarchive by the photos rather than the page, and nothing
+/// that does not apply.
 struct AssetActionsMenu: View {
     @Environment(LibrarySession.self) private var session
     let model: AssetGridModel
@@ -1198,43 +1201,52 @@ struct AssetActionsMenu: View {
 
     var body: some View {
         if model.source != .locked {
-            ViewerContextMenu(model: model, asset: asset)
+            ViewerContextMenu(model: model, asset: asset, ids: ids)
             if model.source != .trash { // Crosslink and the widget, in Show In
                 CrosslinkMenuItems(item: ids.count <= 1 ? .asset(asset.id, model.source.crosslinkContext) : nil, widgetIDs: ids)
             }
         }
         Divider()
         if model.source == .locked {
-            // Like Immich: no albums, sharing, tags or archive for locked items.
+            // Like Immich: no albums, sharing, tags, stacks or archive for locked items.
             favorite
-            AssetsContextMenu(model: model, ids: [asset.id] + ids.filter { $0 != asset.id })
             image
             AssetsExportMenu(ids: ids)
             Divider()
             Button(tr("Remove from Locked Folder", comment: "A menu item that moves photos out of Immich's Locked Folder, back into the library.")) { Task { await model.removeFromLockedFolder(ids) } }
             Button(tr("Delete Permanently…", comment: "A menu item that deletes photos for good, after asking."), role: .destructive) { onDelete(ids) }
-        } else if !model.canMutate(ids), model.source != .trash {
+        } else if model.source == .trash {
+            if model.canDelete(ids) {
+                Button(tr("Restore", comment: "A button or menu item that brings photos back from Recently Deleted.")) { Task { await model.restore(ids) } }
+                Button(tr("Delete Permanently…", comment: "A menu item that deletes photos for good, after asking."), role: .destructive) { onDelete(ids) }
+            }
+        } else if !model.canMutate(ids) {
+            // Someone else's photos, or some of each: Add to Album for the account's partners', an album's own items
+            // for its owner or an editor, Share… without public links, and Export.
+            AlbumSelectionMenu(session: session, model: model, ids: ids, offersNewAlbum: false, hidesUnavailable: true)
             SharingMenuItems(assetIDs: ids, allowPublicLinks: false)
             AssetsExportMenu(ids: ids)
-        } else if model.source == .trash {
-            Button(tr("Restore", comment: "A button or menu item that brings photos back from Recently Deleted.")) { Task { await model.restore(ids) } }.disabled(!model.canDelete(ids))
-            Button(tr("Delete Permanently…", comment: "A menu item that deletes photos for good, after asking."), role: .destructive) { onDelete(ids) }.disabled(!model.canDelete(ids))
         } else {
             favorite
             // New Album with Selection… stays in the menu bar's Image menu and the album chooser.
-            AlbumSelectionMenu(session: session, model: model, ids: ids, offersNewAlbum: false) // Albums
+            AlbumSelectionMenu(session: session, model: model, ids: ids, offersNewAlbum: false, hidesUnavailable: true) // Albums
             SharingMenu(assetIDs: ids) // Sharing
             AssetsContextMenu(model: model, ids: [asset.id] + ids.filter { $0 != asset.id })
             image
-            ExploreAssetActions(ids: ids, onTags: { onTags(ids, $0) }) // Tags
+            if session.exploreTagsEnabled { ExploreAssetActions(ids: ids, onTags: { onTags(ids, $0) }) } // Tags
             AssetsExportMenu(ids: ids)
             Divider()
-            if model.source == .archive {
-                Button(tr("Unarchive", comment: "A menu item that takes photos out of Immich's Archive, back into the library.")) { Task { await model.setArchived(ids, false) } }
-            } else {
+            // By the photos: an archived photo in an album or a search comes out of the Archive; some of each, both.
+            let archived = model.archivedCount(ids)
+            if archived < ids.count {
                 Button(tr("Archive Selected Photos", comment: "A menu item that moves the selected photos into Immich's Archive, hidden from the library.")) { Task { await model.setArchived(ids, true) } }
             }
-            Button(tr("Move to Locked Folder", comment: "A menu item that moves the photo into Immich's Locked Folder, which only a PIN code opens.")) { Task { await model.moveToLockedFolder(ids) } }
+            if archived > 0 {
+                Button(tr("Unarchive", comment: "A menu item that takes photos out of Immich's Archive, back into the library.")) { Task { await model.setArchived(ids, false) } }
+            }
+            if model.canMoveToLockedFolder(ids) {
+                Button(tr("Move to Locked Folder", comment: "A menu item that moves the photo into Immich's Locked Folder, which only a PIN code opens.")) { Task { await model.moveToLockedFolder(ids) } }
+            }
             // A shared link's photos are the library's: its page takes them out of the link, never to the trash.
             if model.source.linkID == nil {
                 Button(tr("Delete…", comment: "A menu item that deletes the chosen photos, after asking."), role: .destructive) { onDelete(ids) }

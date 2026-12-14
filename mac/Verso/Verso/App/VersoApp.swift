@@ -417,19 +417,26 @@ struct AppCommands: Commands {
                 if let session = session { AlbumSelectionMenu(session: session, model: grid, ids: ids, menuBarShortcuts: true) } // Albums
                 if session != nil, grid?.source != .trash { WidgetChosenMenuItem(ids: ids) } // Widget
                 Button(tr("Move to Locked Folder", comment: "A menu item that moves the photo into Immich's Locked Folder, which only a PIN code opens.")) { if let grid { Task { await grid.moveToLockedFolder(ids) } } }
-                    .disabled(ids.isEmpty || grid?.canMutate(ids) != true) // Explore
+                    .disabled(grid?.canMoveToLockedFolder(ids) != true) // Explore
             }
             // "." and ⌘⌫ are handled by the grid/viewer so they don't steal keys from text fields.
             Button(tr("Favorite (.)", comment: "An Image menu item that marks the selected photos as favorites, or unmarks them. Keep (.), the key that does it.")) { if let grid { Task { await grid.toggleFavorite(ids) } } }
                 .disabled(grid?.canMutate(ids) != true)
-            if grid?.source == .archive {
-                Button(tr("Unarchive", comment: "A menu item that takes photos out of Immich's Archive, back into the library.")) { if let grid { Task { await grid.setArchived(ids, false) } } }
-                    .keyboardShortcut("l", modifiers: .command)
-                    .disabled(grid?.canMutate(ids) != true)
-            } else if grid?.source != .locked {
-                Button(tr("Archive Selected Photos", comment: "A menu item that moves the selected photos into Immich's Archive, hidden from the library.")) { if let grid { Task { await grid.setArchived(ids, true) } } }
-                    .keyboardShortcut("l", modifiers: .command) // Photos' Hide
-                    .disabled(ids.isEmpty || grid?.canMutate(ids) != true)
+            if grid?.source != .locked {
+                // By the photos chosen, as in the right-click: an archived photo in an album or a search comes out of the
+                // Archive, and some of each have both, ⌘L archiving the rest. With none chosen, by the page.
+                let archived = grid?.archivedCount(ids) ?? 0
+                let allArchived = ids.isEmpty ? grid?.source == .archive : archived == ids.count
+                if !allArchived {
+                    Button(tr("Archive Selected Photos", comment: "A menu item that moves the selected photos into Immich's Archive, hidden from the library.")) { if let grid { Task { await grid.setArchived(ids, true) } } }
+                        .keyboardShortcut("l", modifiers: .command) // Photos' Hide
+                        .disabled(ids.isEmpty || grid?.canMutate(ids) != true)
+                }
+                if allArchived || archived > 0 {
+                    let unarchive = Button(tr("Unarchive", comment: "A menu item that takes photos out of Immich's Archive, back into the library.")) { if let grid { Task { await grid.setArchived(ids, false) } } }
+                        .disabled(ids.isEmpty || grid?.canMutate(ids) != true)
+                    if allArchived { unarchive.keyboardShortcut("l", modifiers: .command) } else { unarchive }
+                }
             }
         }
     }

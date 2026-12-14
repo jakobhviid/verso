@@ -13,7 +13,6 @@ use verso_desktop::presentation::{self, Slideshow, INTERVALS, VIDEO_PATIENCE};
 use verso_desktop::settings;
 use verso_linux::i18n::{tr, tr_n};
 
-use crate::pages::Kind;
 use crate::viewer::State;
 
 /// How long the controls stay without the pointer moving.
@@ -30,6 +29,8 @@ pub struct Presentation {
     position: Cell<usize>,
     controls: gtk::Box,
     play: gtk::Button,
+    /// Show in All Photos, or Show in Archive, where it applies to the photo shown (`offer_show_in`).
+    library: gtk::Button,
     last_motion: Cell<Instant>,
     /// Where the pointer was: GTK reports motion when the photo under a still pointer changes, which is not a move.
     pointer: Cell<(f64, f64)>,
@@ -38,6 +39,18 @@ pub struct Presentation {
     timer: RefCell<Option<glib::SourceId>>,
     motion: gtk::EventControllerMotion,
     fullscreen_handler: RefCell<Option<glib::SignalHandlerId>>,
+}
+
+/// The presentation's Show in All Photos, or Show in Archive for an archived photo met elsewhere, where it applies to
+/// the photo shown (`offers`, the photo menu's rule): none on the Library, in Recently Deleted or the Locked Folder, nor
+/// for a photo that is not the account's.
+pub fn offer_show_in(state: &State, offers: &verso_desktop::photo_menu::Offers) {
+    let Some(shown) = state.presentation.borrow().clone() else { return };
+    shown.library.set_visible(offers.show_in_library || offers.show_in_archive);
+    // The Archive's own icon, as in the sidebar, where the photo is archived.
+    let (icon, tooltip) = if offers.show_in_archive { ("package-x-generic-symbolic", tr("Show in Archive")) } else { ("view-grid-symbolic", tr("Show in All Photos")) };
+    shown.library.set_icon_name(icon);
+    shown.library.set_tooltip_text(Some(tooltip));
 }
 
 pub fn is_on(state: &State) -> bool {
@@ -71,9 +84,7 @@ pub fn start(state: &Rc<State>, slideshow: bool) {
         controls.append(&play);
     }
     controls.append(&next);
-    if !matches!(state.kind, Kind::Library | Kind::Locked | Kind::Partner) {
-        controls.append(&library);
-    }
+    controls.append(&library);
     // Translators: The tooltip of the button in the slideshow's controls that opens its settings.
     let settings_button = gtk::MenuButton::builder().icon_name("emblem-system-symbolic").tooltip_text(tr("Slideshow Settings")).css_classes(["circular"]).build();
     if slideshow {
@@ -88,6 +99,7 @@ pub fn start(state: &Rc<State>, slideshow: bool) {
         position: Cell::new(0),
         controls: controls.clone(),
         play: play.clone(),
+        library: library.clone(),
         last_motion: Cell::new(Instant::now()),
         pointer: Cell::new((f64::NAN, f64::NAN)),
         over_controls: Cell::new(false),
@@ -112,9 +124,14 @@ pub fn start(state: &Rc<State>, slideshow: bool) {
     on(&play, toggle_pause);
     on(&library, |state| {
         let (Some(window), Some(tile)) = (state.window.upgrade(), state.tile()) else { return };
+        let offers = verso_desktop::photo_menu::offers(std::slice::from_ref(&tile), &window.menu_context(&state.kind));
         stop(state);
         window.close_viewer();
-        window.show_in_library(&tile);
+        if offers.show_in_archive {
+            window.show_in_archive(&tile);
+        } else {
+            window.show_in_library(&tile);
+        }
     });
     let hover = gtk::EventControllerMotion::new();
     let (entered, left) = (Rc::downgrade(&shown), Rc::downgrade(&shown));
@@ -163,6 +180,7 @@ pub fn start(state: &Rc<State>, slideshow: bool) {
     let timer = glib::timeout_add_local(Duration::from_millis((TICK * 1000.0) as u64), move || tick(&weak));
     shown.timer.replace(Some(timer));
     state.presentation.replace(Some(shown));
+    state.refresh_offers();
     state.scrolled.grab_focus();
     // Videos play once in a slideshow, so it can move on.
     if let Some(stream) = state.video.media_stream() {

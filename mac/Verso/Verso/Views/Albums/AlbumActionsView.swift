@@ -8,38 +8,67 @@ struct AlbumSelectionMenu: View {
     var menuBarShortcuts = false
     /// New Album with Selection…, which the photo menu leaves to the menu bar and the album chooser.
     var offersNewAlbum = true
+    /// A right-click menu leaves out what does not apply to the photos chosen, as Apple's guidelines keep a context menu;
+    /// the menu bar's dims it.
+    var hidesUnavailable = false
+
+    /// Add to Album: the account's own photos and its partners' (`AssetGridModel.canAddToAlbum`).
+    private var addsToAlbum: Bool { model?.canAddToAlbum(ids) ?? !ids.isEmpty }
+
+    /// Photos come out of an album its owner or an editor may change, as in Immich; the album's details where read,
+    /// else the albums listed.
+    private func canRemove(from albumID: String) -> Bool {
+        let userID = session.user?.id
+        if let details = session.albumActions.details[albumID] { return details.canEdit(userID) }
+        return session.albums.first { $0.id == albumID }?.canEdit(userID) == true
+    }
+
+    /// The album's owner alone may change its cover, as in Immich.
+    private func canChangeCover(of albumID: String) -> Bool {
+        let userID = session.user?.id
+        if let details = session.albumActions.details[albumID] { return details.isOwner(userID) }
+        return userID != nil && session.albums.first { $0.id == albumID }?.albumOwner?.id == userID
+    }
 
     var body: some View {
         // A chooser with a search field rather than a submenu of every album, which grows too long to use.
-        Button(tr("Add to Album…", comment: "The menu item that opens a chooser with a search field to add the selected photos to one of the albums on the server.")) { session.albumActions.chooseAlbum(ids: ids, model: model) }
-            .disabled(ids.isEmpty || model?.source == .trash)
-        if offersNewAlbum {
-            Button(tr("New Album with Selection…", comment: "A menu item or button that opens a sheet to name a new album that will hold the selected photos.")) { session.albumActions.newAlbum(ids: ids, model: model) }
-                .disabled(ids.isEmpty || model?.source == .trash)
+        if !hidesUnavailable || addsToAlbum {
+            Button(tr("Add to Album…", comment: "The menu item that opens a chooser with a search field to add the selected photos to one of the albums on the server.")) { session.albumActions.chooseAlbum(ids: ids, model: model) }
+                .disabled(!addsToAlbum)
         }
-        if model?.source.linkID != nil {
+        if offersNewAlbum, !hidesUnavailable || addsToAlbum {
+            Button(tr("New Album with Selection…", comment: "A menu item or button that opens a sheet to name a new album that will hold the selected photos.")) { session.albumActions.newAlbum(ids: ids, model: model) }
+                .disabled(!addsToAlbum)
+        }
+        if model?.source.linkID != nil, !ids.isEmpty || !hidesUnavailable {
             Button(tr("Remove from Link", comment: "The menu item that takes the selected photos out of the shared link whose page is shown (Immich's Shared Links), without deleting them.")) { Task { await model?.removeFromLink(ids) } }
                 .disabled(ids.isEmpty)
         }
-        if model?.source.memoryID != nil {
+        if model?.source.memoryID != nil, !ids.isEmpty || !hidesUnavailable {
             Button(tr("Remove from Memory", comment: "The menu item that takes the selected photos out of the memory whose page is shown (Immich's Memories), without deleting them.")) { Task { await model?.removeFromMemory(ids) } }
                 .disabled(ids.isEmpty)
         }
         if let id = model?.source.albumID {
-            Button(tr("Remove from Album", comment: "The menu item that takes the selected photos out of the album whose page is shown, without deleting them.")) {
-                session.albumActions.perform(session: session, albumID: id) { try await model?.removeFromAlbum(ids) }
-            }
-            .disabled(ids.isEmpty || session.albumActions.details[id]?.canEdit(session.user?.id) != true)
-            let cover = Button(tr("Use as Album Cover", comment: "The menu item that makes the one selected photo the album's cover, the picture its card shows.")) {
-                guard let assetID = ids.first else { return }
-                session.albumActions.perform(session: session, albumID: id, reloadTimeline: false) {
-                    _ = try await session.client.updateAlbum(id, AlbumUpdate(albumThumbnailAssetId: assetID))
+            let removes = !ids.isEmpty && canRemove(from: id)
+            if !hidesUnavailable || removes {
+                Button(tr("Remove from Album", comment: "The menu item that takes the selected photos out of the album whose page is shown, without deleting them.")) {
+                    session.albumActions.perform(session: session, albumID: id) { try await model?.removeFromAlbum(ids) }
                 }
+                .disabled(!removes)
             }
-            .disabled(ids.count != 1 || session.albumActions.details[id]?.isOwner(session.user?.id) != true)
-            if menuBarShortcuts { cover.keyboardShortcut("k", modifiers: [.command, .shift]) } else { cover } // Photos' Make Key Photo
+            let covers = ids.count == 1 && canChangeCover(of: id)
+            if !hidesUnavailable || covers {
+                let cover = Button(tr("Use as Album Cover", comment: "The menu item that makes the one selected photo the album's cover, the picture its card shows.")) {
+                    guard let assetID = ids.first else { return }
+                    session.albumActions.perform(session: session, albumID: id, reloadTimeline: false) {
+                        _ = try await session.client.updateAlbum(id, AlbumUpdate(albumThumbnailAssetId: assetID))
+                    }
+                }
+                .disabled(!covers)
+                if menuBarShortcuts { cover.keyboardShortcut("k", modifiers: [.command, .shift]) } else { cover } // Photos' Make Key Photo
+            }
         }
-        if let path = model?.source.folderPath {
+        if let path = model?.source.folderPath, ids.count == 1 || !hidesUnavailable {
             // A folder's page holds the photos directly in it: one of them becomes its cards' first photo, kept on the
             // person's devices (FolderCovers).
             Button(tr("Use as Folder Cover", comment: "The menu item that makes the one selected photo the cover of the folder whose page is shown, the picture its card shows.")) {

@@ -18,6 +18,7 @@ use verso_desktop::{presentation, settings, text};
 use verso_linux::i18n::{tr, tr_in};
 
 use crate::grid::Grid;
+use verso_desktop::photo_menu::Offers;
 use crate::pages::Kind;
 use crate::window::Window;
 
@@ -104,6 +105,10 @@ pub(crate) struct State {
     pub(crate) slide: crate::motion::SlideLayer,
     /// A touchpad's sideways swipe, while the fingers are down.
     swipe: RefCell<Option<Swipe>>,
+    /// The More menu's button, given a menu for each photo shown (`refresh_offers`).
+    more: gtk::MenuButton,
+    /// The viewer's actions, enabled by what applies to the photo shown.
+    actions: RefCell<Option<gio::SimpleActionGroup>>,
 }
 
 /// A sideways swipe on the stage: how far the photo has moved with the fingers, how fast they left it, the photo and
@@ -189,93 +194,8 @@ pub fn viewer_page(window: &Window, tiles: Vec<Tile>, index: usize, kind: Kind, 
     // Translators: The tooltip of a toggle button in the photo viewer's header bar that shows or hides the names of
     // the people over their faces in the photo.
     let faces_button = gtk::ToggleButton::builder().icon_name("avatar-default-symbolic").tooltip_text(tr("Face Names")).active(settings::shared().get("viewer.showFaces").as_deref() == Some("true")).build();
-    let menu = gio::Menu::new();
-    let copying = gio::Menu::new();
-    // Translators: An item in the photo viewer's menu that copies the picture shown to the clipboard, as a picture.
-    copying.append(Some(tr("Copy Image")), Some("viewer.copy"));
-    // The Locked Folder's originals stay off the disk.
-    if kind != Kind::Locked {
-        // Translators: An item in the photo viewer's menu that downloads the photo's original, at full size, and
-        // copies it to the clipboard as a picture.
-        copying.append(Some(tr("Copy Original Image")), Some("viewer.copy-original"));
-        // Translators: An item in the photo viewer's menu that downloads the original and copies it to the clipboard
-        // as a file, to paste in a file manager or attach to a message.
-        copying.append(Some(tr("Copy as File")), Some("viewer.copy-file"));
-    }
-    menu.append_section(None, &copying);
-    let files = gio::Menu::new();
-    // Translators: An item in the photo viewer's menu that saves the photo's original file where the user chooses.
-    files.append(Some(tr("Download Original…")), Some("viewer.download"));
-    // Translators: An item in the photo viewer's menu that opens the photo in another app, chosen from a list.
-    files.append(Some(tr("Open With…")), Some("viewer.open-with"));
-    menu.append_section(None, &files);
-    let immich = gio::Menu::new();
-    crate::crosslink::append(&immich, "asset", "viewer");
-    menu.append_section(None, &immich);
-    // What a photo offers depends on where it is: the trash's can only come back or go for good, and the Locked
-    // Folder's only leave it (or go to the trash).
-    let organise = gio::Menu::new();
-    match kind {
-        Kind::Trash => organise.append(Some(tr("Delete Forever…")), Some("viewer.delete-forever")),
-        Kind::Locked => {
-            organise.append(Some(tr("Move Out of the Locked Folder")), Some("viewer.unlock"));
-            organise.append(Some(tr("Move to Trash…")), Some("viewer.trash"));
-        }
-        // A partner's photos are theirs to change.
-        Kind::Partner => {}
-        _ => {
-            organise.append(Some(tr("Rotate Left")), Some("viewer.rotate-left"));
-            organise.append(Some(tr("Rotate Right")), Some("viewer.rotate-right"));
-            organise.append(Some(tr("Crop…")), Some("viewer.crop"));
-            organise.append(Some(tr("Add to Album…")), Some("viewer.add-to-album"));
-            if kind.album_id().is_some() {
-                organise.append(Some(tr("Use as Album Cover")), Some("viewer.cover"));
-                // Translators: An item in the photo viewer's menu, for a photo opened from a shared album, that opens
-                // the comments and likes on the photo.
-                organise.append(Some(tr("Comments and Likes…")), Some("viewer.activity"));
-            }
-            if kind.folder_path().is_some() {
-                organise.append(Some(tr("Use as Folder Cover")), Some("viewer.folder-cover"));
-            }
-            let archiving = if kind == Kind::Archive {
-                tr("Unarchive")
-            } else {
-                // Translators: An item in the photo viewer's menu that moves the photo to the Archive (out of the
-                // library's timeline); the verb, not the Archive page.
-                tr_in("verb", "Archive")
-            };
-            organise.append(Some(archiving), Some("viewer.archive"));
-            organise.append(Some(tr("Move to the Locked Folder…")), Some("viewer.lock"));
-            // A link's photos are the library's: taken out of the link, never trashed from it.
-            if !matches!(kind, Kind::Link { .. }) {
-                organise.append(Some(tr("Move to Trash…")), Some("viewer.trash"));
-            }
-        }
-    }
-    let viewing = gio::Menu::new();
-    // Translators: An item in the photo viewer's menu that starts a slideshow from the photo shown.
-    viewing.append(Some(tr("Start Slideshow")), Some("viewer.slideshow"));
-    // Translators: An item in the photo viewer's menu that shows the photo on the whole screen.
-    viewing.append(Some(tr("Full Screen")), Some("viewer.full-screen"));
-    // Translators: An item in the photo viewer's menu that turns the photo a quarter to the left on the screen only,
-    // until another photo shows; the photo itself is not changed.
-    viewing.append(Some(tr("Rotate View Temporarily Left")), Some("viewer.view-left"));
-    // Translators: An item in the photo viewer's menu that turns the photo a quarter to the right on the screen only,
-    // until another photo shows; the photo itself is not changed.
-    viewing.append(Some(tr("Rotate View Temporarily Right")), Some("viewer.view-right"));
-    if !matches!(kind, Kind::Library | Kind::Locked | Kind::Partner) {
-        viewing.append(Some(tr("Show in All Photos")), Some("viewer.show-in-library"));
-    }
-    if kind != Kind::Partner {
-        // Translators: An item in the photo viewer's menu that opens a dialog to name, change or remove the faces found
-        // in the photo.
-        viewing.append(Some(tr("Manage Faces…")), Some("viewer.faces"));
-    }
-    // Translators: An on/off item in the photo viewer's menu: when on, a video plays again from the start when it ends.
-    viewing.append(Some(tr("Loop Video")), Some("viewer.loop"));
-    menu.append_section(None, &viewing);
-    menu.append_section(None, &organise);
-    let menu_button = gtk::MenuButton::builder().icon_name("view-more-symbolic").tooltip_text(tr("More")).menu_model(&menu).build();
+    // The More menu, made again for each photo shown by what applies to it (`refresh_offers`, `more_menu`).
+    let menu_button = gtk::MenuButton::builder().icon_name("view-more-symbolic").tooltip_text(tr("More")).build();
     header.pack_end(&menu_button);
     header.pack_end(&info_button);
     header.pack_end(&faces_button);
@@ -328,6 +248,8 @@ pub fn viewer_page(window: &Window, tiles: Vec<Tile>, index: usize, kind: Kind, 
         presentation: RefCell::default(),
         slide,
         swipe: RefCell::default(),
+        more: menu_button.clone(),
+        actions: RefCell::default(),
     });
     SHOWN.with(|shown| {
         let mut shown = shown.borrow_mut();
@@ -456,7 +378,7 @@ pub fn viewer_page(window: &Window, tiles: Vec<Tile>, index: usize, kind: Kind, 
             gdk::Key::plus | gdk::Key::equal | gdk::Key::KP_Add => state.zoom_by(1.5),
             gdk::Key::minus | gdk::Key::KP_Subtract => state.zoom_by(1.0 / 1.5),
             gdk::Key::_0 | gdk::Key::KP_0 => state.set_zoom(0.0),
-            gdk::Key::period if state.kind != Kind::Partner => state.favorite.set_active(!state.favorite.is_active()),
+            gdk::Key::period if state.favorite.is_sensitive() && state.favorite.is_visible() => state.favorite.set_active(!state.favorite.is_active()),
             gdk::Key::i if control && !crate::slideshow::is_on(&state) => state.toggle_details(),
             gdk::Key::c if control => state.copy_image(),
             gdk::Key::F5 => crate::slideshow::start(&state, true),
@@ -723,6 +645,7 @@ impl State {
         self.favorite.set_active(tile.is_favorite);
         self.favorite.set_icon_name(if tile.is_favorite { "verso-heart-symbolic" } else { "verso-heart-outline-symbolic" });
         self.updating_favorite.set(false);
+        self.refresh_offers();
         if let Some(stream) = self.video.media_stream() {
             stream.set_playing(false);
         }
@@ -1039,6 +962,18 @@ impl State {
     /// The photo left this view (deleted, archived, restored): show the next, or go back when none is left.
     /// A photo left this view (deleted, archived, restored): take out that one, by id, whichever is shown by the
     /// time Immich answers; show the next when it was the one shown, or go back when none is left.
+    /// The photo `id` archived or unarchived where it stays shown: marked so here and in the grid, and the menus made
+    /// again for it (`refresh_offers`).
+    fn mark_archived(self: &Rc<Self>, id: &str, archived: bool) {
+        if let Some(grid) = &self.grid {
+            grid.update(&[id.to_owned()], |tile| tile.is_archived = archived);
+        }
+        if let Some(tile) = self.tiles.borrow_mut().iter_mut().find(|tile| tile.id == id) {
+            tile.is_archived = archived;
+        }
+        self.refresh_offers();
+    }
+
     fn drop_photo(self: &Rc<Self>, id: &str) {
         if let Some(grid) = &self.grid {
             grid.remove(&[id.to_owned()]);
@@ -1188,12 +1123,58 @@ impl State {
         });
     }
 
+    /// What applies to the photo shown, by the photo menu's rule (`verso_desktop::photo_menu`): the More menu made for
+    /// it, the viewer's actions enabled by it, and with them the keys and the header's trash, the heart, and the
+    /// presentation's Show in All Photos or Show in Archive.
+    pub(crate) fn refresh_offers(self: &Rc<Self>) {
+        let (Some(window), Some(tile)) = (self.window.upgrade(), self.tile()) else { return };
+        let offers = verso_desktop::photo_menu::offers(std::slice::from_ref(&tile), &window.menu_context(&self.kind));
+        self.more.set_menu_model(Some(&more_menu(&self.kind, &offers)));
+        self.favorite.set_sensitive(offers.favorite);
+        if let Some(actions) = self.actions.borrow().as_ref() {
+            let rule = [
+                ("favorited", offers.favorite),
+                ("add-to-album", offers.add_to_album),
+                ("share-link", offers.share_link),
+                ("add-to-link", offers.share_link),
+                ("date", offers.date_and_place),
+                ("place", offers.date_and_place),
+                ("faces", offers.date_and_place),
+                ("rotate-left", offers.rotate_and_crop),
+                ("rotate-right", offers.rotate_and_crop),
+                ("crop", offers.rotate_and_crop),
+                ("add-tag", offers.tags),
+                ("remove-tag", offers.tags),
+                ("archive", offers.archive),
+                ("unarchive", offers.unarchive),
+                ("lock", offers.lock),
+                ("unlock", offers.unlock),
+                ("trash", offers.trash),
+                ("restore", offers.restore),
+                ("delete-forever", offers.delete_forever),
+                ("show-in-library", offers.show_in_library),
+                ("show-in-archive", offers.show_in_archive),
+                ("cover", offers.album_cover),
+                ("folder-cover", offers.folder_cover),
+                ("remove-from-album", offers.remove_from_album),
+                ("remove-from-link", offers.remove_from_link),
+            ];
+            for (name, enabled) in rule {
+                if let Some(action) = actions.lookup_action(name).and_downcast::<gio::SimpleAction>() {
+                    action.set_enabled(enabled);
+                }
+            }
+        }
+        crate::slideshow::offer_show_in(self, &offers);
+    }
+
     /// The right-click menu at `x`, `y` on the stage (`photo_menu`), its Favorite ticked as the header's heart is. It
     /// hangs from the stage, an overlay, which lays its popovers out: from the photo's scrolled window, which does not,
     /// GTK kept it shorter than its items and scrolled them.
     fn show_menu(self: &Rc<Self>, x: f64, y: f64) {
-        let Some(tile) = self.tile() else { return };
-        crate::pages::popup_menu(&self.stage, photo_menu(&self.kind, tile.is_video).upcast_ref(), x, y);
+        let (Some(window), Some(tile)) = (self.window.upgrade(), self.tile()) else { return };
+        let offers = verso_desktop::photo_menu::offers(std::slice::from_ref(&tile), &window.menu_context(&self.kind));
+        crate::pages::popup_menu(&self.stage, photo_menu(&self.kind, tile.is_video, &offers).upcast_ref(), x, y);
     }
 
     /// Read the details again after a change, and show them.
@@ -1319,7 +1300,8 @@ fn leave(state: &Rc<State>, window: &Window, id: String, name: &'static str) {
     let Some(session) = window.session() else { return };
     let client = session.connection.client.clone();
     let weak = Rc::downgrade(state);
-    let archived = state.kind == Kind::Archive;
+    // A photo archived or unarchived stays on a page that shows both (an album, Favorites, a search), marked so.
+    let stays = matches!(name, "archive" | "unarchive") && !crate::pages::archived_leave(&state.kind);
     let (album, link) = (state.kind.album_id().map(str::to_owned), state.kind.link_id().map(str::to_owned));
     let run = move || {
         let (client, id, weak, album, link) = (client.clone(), id.clone(), weak.clone(), album.clone(), link.clone());
@@ -1346,16 +1328,10 @@ fn leave(state: &Rc<State>, window: &Window, id: String, name: &'static str) {
                     "restore" => actions::restore(&client, vec![id]).await.map(|_| tr("Restored").to_owned()),
                     // Translators: A toast in the photo viewer after a photo in Recently Deleted was deleted for good.
                     "delete-forever" => actions::delete_forever(&client, vec![id]).await.map(|()| tr("Deleted for good").to_owned()),
-                    "archive" => actions::set_archived(&client, vec![id], !archived).await.map(|()| {
-                        if archived {
-                            // Translators: A toast in the photo viewer after a photo was moved out of the Archive,
-                            // back into the library's timeline.
-                            tr("Unarchived")
-                        } else {
-                            tr("Archived")
-                        }
-                        .to_owned()
-                    }),
+                    "archive" => actions::set_archived(&client, vec![id], true).await.map(|()| tr("Archived").to_owned()),
+                    // Translators: A toast in the photo viewer after a photo was moved out of the Archive, back into
+                    // the library's timeline.
+                    "unarchive" => actions::set_archived(&client, vec![id], false).await.map(|()| tr("Unarchived").to_owned()),
                     // Translators: A toast in the photo viewer after a photo was moved out of the Locked Folder, back
                     // into the library.
                     "unlock" => actions::set_locked(&client, vec![id], false).await.map(|()| tr("Moved out of the Locked Folder").to_owned()),
@@ -1370,7 +1346,11 @@ fn leave(state: &Rc<State>, window: &Window, id: String, name: &'static str) {
                 match outcome {
                     Ok(message) => {
                         window.toast(&message);
-                        state.drop_photo(&acted_on);
+                        if stays {
+                            state.mark_archived(&acted_on, name == "archive");
+                        } else {
+                            state.drop_photo(&acted_on);
+                        }
                     }
                     Err(message) => window.toast(&message),
                 }
@@ -1540,8 +1520,9 @@ fn install_gestures(state: &Rc<State>) {
 }
 
 /// The viewer's right-click menu: Copy Image (a still), Copy as File (not in the Locked Folder, whose originals stay
-/// off the disk) and Open With…, then the grid's photo menu for the photo shown (`pages::photo_menu`).
-fn photo_menu(kind: &Kind, is_video: bool) -> gio::Menu {
+/// off the disk) and Open With…, then the grid's photo menu for the photo shown (`pages::photo_menu`), by what applies
+/// to it (`offers`).
+fn photo_menu(kind: &Kind, is_video: bool, offers: &Offers) -> gio::Menu {
     let menu = gio::Menu::new();
     let copying = gio::Menu::new();
     if !is_video {
@@ -1552,9 +1533,94 @@ fn photo_menu(kind: &Kind, is_video: bool) -> gio::Menu {
     }
     copying.append(Some(tr("Open With…")), Some("viewer.open-with"));
     menu.append_section(None, &copying);
-    let shared = crate::pages::photo_menu(kind, "viewer", true);
+    let shared = crate::pages::photo_menu(kind, "viewer", true, offers);
     for index in 0..shared.n_items() {
         menu.append_item(&gio::MenuItem::from_model(&shared, index));
+    }
+    menu
+}
+
+/// The viewer's More menu for the photo shown: copying it, downloading it and opening it elsewhere, the links, what
+/// shows it (a slideshow, full screen, turning the view, Show in All Photos or Show in Archive, faces, looping), then
+/// what changes it, each where it applies to the photo (`offers`, the photo menu's rule): the trash's photos only go
+/// for good, the Locked Folder's leave it, and a partner's or another album member's are looked at.
+fn more_menu(kind: &Kind, offers: &Offers) -> gio::Menu {
+    let menu = gio::Menu::new();
+    let copying = gio::Menu::new();
+    // Translators: An item in the photo viewer's menu that copies the picture shown to the clipboard, as a picture.
+    copying.append(Some(tr("Copy Image")), Some("viewer.copy"));
+    // The Locked Folder's originals stay off the disk.
+    if *kind != Kind::Locked {
+        // Translators: An item in the photo viewer's menu that downloads the photo's original, at full size, and
+        // copies it to the clipboard as a picture.
+        copying.append(Some(tr("Copy Original Image")), Some("viewer.copy-original"));
+        // Translators: An item in the photo viewer's menu that downloads the original and copies it to the clipboard
+        // as a file, to paste in a file manager or attach to a message.
+        copying.append(Some(tr("Copy as File")), Some("viewer.copy-file"));
+    }
+    menu.append_section(None, &copying);
+    let files = gio::Menu::new();
+    // Translators: An item in the photo viewer's menu that saves the photo's original file where the user chooses.
+    files.append(Some(tr("Download Original…")), Some("viewer.download"));
+    // Translators: An item in the photo viewer's menu that opens the photo in another app, chosen from a list.
+    files.append(Some(tr("Open With…")), Some("viewer.open-with"));
+    menu.append_section(None, &files);
+    let immich = gio::Menu::new();
+    crate::crosslink::append(&immich, "asset", "viewer");
+    menu.append_section(None, &immich);
+    let viewing = gio::Menu::new();
+    // Translators: An item in the photo viewer's menu that starts a slideshow from the photo shown.
+    viewing.append(Some(tr("Start Slideshow")), Some("viewer.slideshow"));
+    // Translators: An item in the photo viewer's menu that shows the photo on the whole screen.
+    viewing.append(Some(tr("Full Screen")), Some("viewer.full-screen"));
+    // Translators: An item in the photo viewer's menu that turns the photo a quarter to the left on the screen only,
+    // until another photo shows; the photo itself is not changed.
+    viewing.append(Some(tr("Rotate View Temporarily Left")), Some("viewer.view-left"));
+    // Translators: An item in the photo viewer's menu that turns the photo a quarter to the right on the screen only,
+    // until another photo shows; the photo itself is not changed.
+    viewing.append(Some(tr("Rotate View Temporarily Right")), Some("viewer.view-right"));
+    if offers.show_in_library {
+        viewing.append(Some(tr("Show in All Photos")), Some("viewer.show-in-library"));
+    }
+    if offers.show_in_archive {
+        viewing.append(Some(tr("Show in Archive")), Some("viewer.show-in-archive"));
+    }
+    // Faces are named on the account's own photos.
+    if offers.date_and_place {
+        // Translators: An item in the photo viewer's menu that opens a dialog to name, change or remove the faces found
+        // in the photo.
+        viewing.append(Some(tr("Manage Faces…")), Some("viewer.faces"));
+    }
+    // Translators: An on/off item in the photo viewer's menu: when on, a video plays again from the start when it ends.
+    viewing.append(Some(tr("Loop Video")), Some("viewer.loop"));
+    menu.append_section(None, &viewing);
+    let organise = gio::Menu::new();
+    let item = |offered: bool, label: &str, action: &str| {
+        if offered {
+            organise.append(Some(label), Some(&format!("viewer.{action}")));
+        }
+    };
+    item(offers.rotate_and_crop, tr("Rotate Left"), "rotate-left");
+    item(offers.rotate_and_crop, tr("Rotate Right"), "rotate-right");
+    item(offers.rotate_and_crop, tr("Crop…"), "crop");
+    item(offers.add_to_album, tr("Add to Album…"), "add-to-album");
+    item(offers.album_cover, tr("Use as Album Cover"), "cover");
+    if kind.album_id().is_some() {
+        // Translators: An item in the photo viewer's menu, for a photo opened from a shared album, that opens the
+        // comments and likes on the photo.
+        item(true, tr("Comments and Likes…"), "activity");
+    }
+    item(offers.folder_cover, tr("Use as Folder Cover"), "folder-cover");
+    item(offers.unlock, tr("Move Out of the Locked Folder"), "unlock");
+    // Translators: An item in the photo viewer's menu that moves the photo to the Archive (out of the library's
+    // timeline); the verb, not the Archive page.
+    item(offers.archive, tr_in("verb", "Archive"), "archive");
+    item(offers.unarchive, tr("Unarchive"), "unarchive");
+    item(offers.lock, tr("Move to the Locked Folder…"), "lock");
+    item(offers.trash, tr("Move to Trash…"), "trash");
+    item(offers.delete_forever, tr("Delete Forever…"), "delete-forever");
+    if organise.n_items() > 0 {
+        menu.append_section(None, &organise);
     }
     menu
 }
@@ -1583,6 +1649,11 @@ fn install_actions(page: &adw::NavigationPage, state: &Rc<State>) {
         crate::slideshow::stop(state);
         window.close_viewer();
         window.show_in_library(&tile);
+    });
+    add("show-in-archive", |state, window, tile| {
+        crate::slideshow::stop(state);
+        window.close_viewer();
+        window.show_in_archive(&tile);
     });
     add("faces", |state, window, tile| {
         let weak = Rc::downgrade(state);
@@ -1674,8 +1745,7 @@ fn install_actions(page: &adw::NavigationPage, state: &Rc<State>) {
             if matches!(name, "lock" | "unlock") && window.session().is_some_and(|session| session.connection.with_api_key) {
                 return window.toast(tr("The Locked Folder needs a sign-in with a password or single sign-on."));
             }
-            // The viewer's Archive takes a photo out of the Archive when it opened from there (`leave`).
-            leave(&state, &window, tile.id, if name == "unarchive" { "archive" } else { name });
+            leave(&state, &window, tile.id, name);
         });
         group.add_action(&action);
     }
@@ -1723,5 +1793,7 @@ fn install_actions(page: &adw::NavigationPage, state: &Rc<State>) {
             action.set_enabled(matches!(decoder, crate::jpeg::Decoder::Present { .. }));
         }
     });
+    state.actions.replace(Some(group.clone()));
     page.insert_action_group("viewer", Some(&group));
+    state.refresh_offers();
 }

@@ -1939,16 +1939,27 @@ ROADMAP, M8, has its status and what is still to come; DESIGN.md, "The apps' int
   album has (`link_page`, `Kind::Link`), where its photos are taken out of the link, never moved to the trash, as they
   are the library's.
 - **The photo menu** (right click, `pages::photo_menu`), after the Mac gallery's (`menu_actions`), offers only what
-  applies: the trash's photos only come back or go for good, and the Locked Folder's offer moving out. It is the same
-  in the grid and on the open photo, whose menu starts with Copy Image, Copy as File and Open With…, as on the Mac. It
-  keeps to GNOME's guidelines (twelve items at most, submenus of three to six, none inside another): the edits are one
-  submenu (Edit), a new album is the album chooser's New Album…, Stack Together shows for two photos or more, and
-  Archive, Move to the Locked Folder… and Move to Trash… close it, Move to Trash… last. Twelve on the Library; another
-  page adds Show in All Photos, and an album's page its own two items besides, fifteen in all.
+  applies to the photos selected where they are, by the iPhone's rule (`GridActions.context`), which the Mac keeps too
+  and Linux has in `verso_desktop::photo_menu` (SPEC.md, "The photo menu"): what a photo is (whose, archived, a video)
+  is a fact of the photo, not of the page, as an album or a search mixes the account's photos with a partner's or
+  another member's, and archived photos with the rest. Partners' photos show in the Library (`withPartners` on the
+  gallery's own scope, so the drive's stays as it is), and Immich refuses a change to them. So the tiles carry their
+  owner and whether they are archived, read with the timeline and the searches, and the window keeps the account's
+  album roles and, read with the albums, the partners who share with it. The menu is made as it opens; the selection's
+  actions are enabled by the same rule, so the bar's buttons dim and the keys act alike, and the open photo's menus,
+  header and presentation follow it for the photo shown. It is the same in the grid and on the open photo, whose menu
+  starts with Copy Image, Copy as File and Open With…, as on the Mac. It keeps to GNOME's guidelines (twelve items at
+  most, submenus of three to six, none inside another): the edits are one submenu (Edit), a new album is the album
+  chooser's New Album…, Stack Together shows for two photos or more, and Archive, Move to the Locked Folder… and Move
+  to Trash… close it, Move to Trash… last. Twelve on the Library for a photo of one's own; another page adds Show in
+  All Photos or Show in Archive, and an album's page its own two items besides, fifteen in all.
 - **Every right-click menu opens beside the pointer,** its top at the pointer (`pages::popup_menu`:
   `PositionType::Right`, aligned at the start), as menus open on the Mac. GTK 4.22 only flips a popover placed under a
   point to above it, or shrinks it to scroll, while one placed beside a point slides up or down to show whole: under the
   pointer, the photo menu clicked in the middle of a 1080-pixel screen hid its last items, Move to Trash among them.
+  The menu hangs from the page, which holds its actions: hung from a grid's row, GTK kept it shorter than its items
+  and scrolled them. It is let go once closed, after its item has run, and the page is kept until then, as an item
+  that leaves the page (Show in Archive) frees it first.
 - **Adjust Date and Time** works on every photo selected (`dates`), which Immich's web app does not: **Shift** moves
   each by an amount (a camera with its clock wrong), and **Set To** gives them all one date. Each photo is moved on its
   own clock: its local time at its own UTC offset, written back at that offset. Months go by the calendar first
@@ -2733,13 +2744,25 @@ to come.
   original as it is, a name already in the folder numbered (`Exporter`).
 - **The photo menu** (a right click on a photo, or on the open photo under its copy items) holds the same items in the
   same order as Linux's photo menu ("Verso's window on Linux"), in three groups, as Apple's guidelines keep a context
-  menu: Open, Show in All Photos, Show In and Copy Immich Link; Favorite, Add to Album…, the page's own (Remove from
-  Album, Use as Album Cover, Remove from Link, Remove from Memory, Use as Folder Cover), Share…, Stack Selection (two
-  photos or more), **Image** (Adjust Date and Time…, Assign Location…, and for one still photo Rotate Left, Rotate Right
-  and Crop…, named after the menu bar's Image menu, which holds them too), Tags and Export; then Archive Selected
-  Photos (Unarchive in the Archive), Move to Locked Folder and Delete…. New Album with Selection… is in the menu bar's
+  menu: Open, Show in All Photos or Show in Archive, Show In and Copy Immich Link; Favorite, Add to Album…, the page's
+  own (Remove from Album, Use as Album Cover, Remove from Link, Remove from Memory, Use as Folder Cover), Share…, Stack
+  Selection (two photos or more), **Image** (Adjust Date and Time…, Assign Location…, and for one still photo Rotate
+  Left, Rotate Right and Crop…, named after the menu bar's Image menu, which holds them too), Tags and Export; then
+  Archive Selected Photos, Unarchive, Move to Locked Folder and Delete…. New Album with Selection… is in the menu bar's
   Image menu and the album chooser. A shared link's page has no Delete…, as its photos are the library's. The Locked
-  Folder's, Recently Deleted's and a view-only photo's menus keep their own items, in the same order.
+  Folder's and Recently Deleted's menus keep their own items, in the same order.
+- **The photos chosen decide the menu, not the page** (`AssetGridModel`: `canMutate`, `homeToShow`, `archivedCount`,
+  `canAddToAlbum`, `canMoveToLockedFolder`), by the iPhone's rules ("Verso on the iPhone"), as an archived photo or a
+  partner's shows on many pages: what changes a photo (Favorite, the page's own items, Image, Tags, archiving, Move to
+  Locked Folder, Delete…) only for the account's own photos; Add to Album… for its own and its partners'; Show In, Copy
+  Immich Link, Share… and Export for anyone's. Show in All Photos is for one own photo that is not archived, Show in
+  Archive (the Archive opened at the photo, selected) for one that is, everywhere but the page it names, Recently
+  Deleted and the Locked Folder; the View menu's item and the full-screen viewer's button follow it. Archive Selected
+  Photos shows while a photo chosen is not archived and Unarchive while one is, so a selection of both offers both.
+  Remove from Album is for an album's owner and its editors, Use as Album Cover for its owner; Tags shows while the
+  account has tags on; Move to Locked Folder only where the sign-in can open the Locked Folder (a password, not an API
+  key). A right click leaves out what does not apply, as Apple's guidelines keep a context menu, and the menu bar's
+  Image menu dims it. The toolbar's buttons and the keys ("." for a favorite, ⌫, ⌘L) follow the same rules.
 - **Share opens the system's share picker at once** (`NSSharingServicePicker`, `Views/Sharing/SharingActions.swift`;
   SPEC.md, "Sharing from the Mac"), as Finder's Share… opens it and the iPhone's Share its sheet. Each photo is a
   promise of its original (an `NSItemProvider` that downloads only when the chosen service loads it), answered with
@@ -3309,7 +3332,7 @@ components without our code, which is the main reason to build on them. Nothing 
      has no archive: the Archive opened at the photo, on its tab or as Collections' page) and Move To the Library;
      the others Show in All Photos and Move To the Archive, as Photos' Move To offers the other library. A selection
      of both is offered both, each photo moving only where it is not already; out of the Locked Folder, both. The
-     Mac's viewer follows the same rule for Show in All Photos; the Mac has no reveal in the Archive.
+     Mac follows the same rules ("Verso on the Mac", the photo menu).
    - **Share is Photos'** (SPEC.md, "Sharing from the iPhone"): the system's share sheet opens at once, each original
      downloaded only when the chosen app asks, under its own name, and beside the apps Create Link… and Add to Link…,
      which download nothing.

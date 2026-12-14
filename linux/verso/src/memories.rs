@@ -296,11 +296,7 @@ fn memory_menu(card: &gtk::Box, id: &str) {
         popover.set_position(gtk::PositionType::Right);
         popover.set_valign(gtk::Align::Start);
         popover.set_pointing_to(Some(&gdk::Rectangle::new(x as i32, y as i32, 1, 1)));
-        // The popover goes once closed; after its action has run.
-        popover.connect_closed(|popover| {
-            let popover = popover.clone();
-            glib::idle_add_local_once(move || popover.unparent());
-        });
+        crate::pages::unparent_when_closed(&popover);
         popover.popup();
     });
     card.add_controller(click);

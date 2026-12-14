@@ -92,9 +92,14 @@ struct AssetViewer: View {
                 Divider()
             }
             if isPresentation {
-                if model.source != .locked, !item.archived(on: model.source) { Button(tr("Show in All Photos", comment: "A menu item or button that shows the photo in the library's grid of all photos.")) { viewer?.showInLibrary() } }
+                // The full-screen menu: the photo's home (`AssetGridModel.homeToShow`), Export, and the Locked Folder.
+                switch model.homeToShow([item.id]) {
+                case .library: Button(tr("Show in All Photos", comment: "A menu item or button that shows the photo in the library's grid of all photos.")) { viewer?.showAtHome() }
+                case .archive: Button(tr("Show in Archive", comment: "A menu item that opens Immich's Archive at the chosen photo, which is archived.")) { viewer?.showAtHome() }
+                case nil: EmptyView()
+                }
                 AssetsExportMenu(ids: [item.id])
-                if model.canMutate([item.id]), model.source != .locked {
+                if model.canMoveToLockedFolder([item.id]) {
                     Button(tr("Move to Locked Folder", comment: "A menu item that moves the photo into Immich's Locked Folder, which only a PIN code opens.")) { Task { await model.moveToLockedFolder([item.id]) } }
                 }
             } else {

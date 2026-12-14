@@ -81,22 +81,26 @@ struct ViewerCommands: Commands {
             Button(tr("Open Full-Screen Viewer", comment: "A menu item that opens the photo in the full-screen viewer.")) { state?.present(slideshow: false) }.disabled(state?.currentID == nil)
             Button(tr("Rotate View Temporarily Left", comment: "A menu item that turns the photo on screen a quarter to the left, without changing it.")) { state?.rotation -= 90 }.disabled(!canRotate)
             Button(tr("Rotate View Temporarily Right", comment: "A menu item that turns the photo on screen a quarter to the right, without changing it.")) { state?.rotation += 90 }.disabled(!canRotate)
-            Button(tr("Show in All Photos", comment: "A menu item or button that shows the photo in the library's grid of all photos.")) { state?.showInLibrary() }
-                .disabled(state?.currentID == nil || state?.model.source == .locked || state?.showsArchived == true)
+            // Show in Archive for an archived photo, else Show in All Photos, dimmed where neither applies.
+            Button(state?.home == .archive ? tr("Show in Archive", comment: "A menu item that opens Immich's Archive at the chosen photo, which is archived.") : tr("Show in All Photos", comment: "A menu item or button that shows the photo in the library's grid of all photos.")) { state?.showAtHome() }
+                .disabled(state?.home == nil)
         }
     }
 }
 
+/// Show in All Photos, or Show in Archive for an archived photo, where the photo chosen has that home and the page is
+/// not it (`AssetGridModel.homeToShow`): one of the account's own photos, never on the Library's own page, the
+/// Archive's for Show in Archive, Recently Deleted or the Locked Folder.
 struct ViewerContextMenu: View {
     @Environment(LibrarySession.self) private var session
     let model: AssetGridModel
     let asset: AssetItem
+    let ids: [String]
     var body: some View {
-        // An archived photo is not in All Photos, wherever it shows.
-        if !asset.archived(on: model.source) {
-            Button(tr("Show in All Photos", comment: "A menu item or button that shows the photo in the library's grid of all photos.")) {
+        if let home = model.homeToShow(ids) {
+            Button(home == .archive ? tr("Show in Archive", comment: "A menu item that opens Immich's Archive at the chosen photo, which is archived.") : tr("Show in All Photos", comment: "A menu item or button that shows the photo in the library's grid of all photos.")) {
                 if !model.selection.contains(asset.id) { model.selection = [asset.id] }
-                ViewerState.showInLibrary(id: asset.id, model: model, session: session)
+                ViewerState.show(id: asset.id, in: home, model: model, session: session)
             }
         }
     }
@@ -124,8 +128,14 @@ struct ViewerPresentation: View {
                         Button { state.paused.toggle() } label: { Label(state.paused ? tr("Play", comment: "In the slideshow: the button that goes on playing it.") : tr("Pause", comment: "In the slideshow: the button that stops it on the photo shown."), systemImage: state.paused ? "play.fill" : "pause.fill") }
                     }
                     Button { state.step(1) } label: { Label(tr("Next", comment: "In the full-screen viewer and slideshow: the button that shows the next photo."), systemImage: "forward.end.fill") }
-                    if state.model.source != .locked, !state.showsArchived {
-                        Button { state.showInLibrary() } label: { Label(tr("Show in All Photos", comment: "A menu item or button that shows the photo in the library's grid of all photos."), systemImage: "square.grid.2x2") }
+                    if let home = state.home {
+                        Button { state.showAtHome() } label: {
+                            if home == .archive {
+                                Label(tr("Show in Archive", comment: "A menu item that opens Immich's Archive at the chosen photo, which is archived."), systemImage: "archivebox")
+                            } else {
+                                Label(tr("Show in All Photos", comment: "A menu item or button that shows the photo in the library's grid of all photos."), systemImage: "square.grid.2x2")
+                            }
+                        }
                     }
                     Button { state.settingsPresented.toggle() } label: { Label(tr("Slideshow Settings", comment: "The button that opens the slideshow's settings; also their heading."), systemImage: "gearshape") }
                         .popover(isPresented: $state.settingsPresented) { ViewerSlideshowSettings(state: state) }

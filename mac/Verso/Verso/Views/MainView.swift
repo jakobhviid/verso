@@ -86,6 +86,7 @@ struct MainView: View {
             find: { selection = .search; search.focus() },
             filters: { selection = .search; showSearchFilters = true }))
         .onReceive(NotificationCenter.default.publisher(for: .viewerShowLibrary, object: session)) { _ in selection = .library }
+        .onReceive(NotificationCenter.default.publisher(for: .viewerShowArchive, object: session)) { _ in selection = .archive }
         .onReceive(NotificationCenter.default.publisher(for: .crosslinkShow, object: session)) { note in // Crosslink
             // A face below a photo selects the photo in the person's grid ("opensAsset": false).
             if let item = note.userInfo?["item"] as? Crosslink.Item {

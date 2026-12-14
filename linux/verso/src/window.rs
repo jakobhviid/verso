@@ -197,6 +197,8 @@ mod imp {
         pub grids: RefCell<Vec<(glib::WeakRef<adw::NavigationPage>, Grid)>>,
         /// The account's albums, most recently changed first.
         pub albums: RefCell<Vec<Album>>,
+        /// The partners who share their photos with the account, by id: theirs may join its albums (`menu_context`).
+        pub partners: RefCell<Vec<String>>,
         /// Links that arrived before the library was ready.
         pub pending: RefCell<Vec<String>>,
         /// The sidebar page shown, by id.
@@ -1922,7 +1924,17 @@ impl Window {
 
     /// Show a photo in the Library, selected, at its month (Show in All Photos).
     pub fn show_in_library(&self, tile: &Tile) {
-        self.select_section("library");
+        self.show_on_page("library", tile);
+    }
+
+    /// Show in Archive: an archived photo met elsewhere (an album, a search), in its place in the Archive.
+    pub fn show_in_archive(&self, tile: &Tile) {
+        self.show_on_page("archive", tile);
+    }
+
+    /// The sidebar's page `section`, at the photo `tile` in its month.
+    fn show_on_page(&self, section: &str, tile: &Tile) {
+        self.select_section(section);
         let Some(month) = immich_api::YearMonth::new(chrono::Datelike::year(&tile.taken), chrono::Datelike::month(&tile.taken)) else { return };
         if let Some(grid) = self.current_grid() {
             grid.reveal(month, &tile.id);
@@ -2040,13 +2052,59 @@ impl Window {
         let Some(session) = self.session() else { return };
         let client = session.connection.client.clone();
         let window = self.clone();
-        crate::tasks::run(async move { client.albums().await.map_err(|error| verso_desktop::errors::said(&error)) }, move |outcome| {
-            if let Ok(mut albums) = outcome {
-                albums.sort_by_key(|album| std::cmp::Reverse(album.updated_at));
-                window.imp().albums.replace(albums);
-                window.fill_sidebar();
+        crate::tasks::run(
+            async move {
+                // The partners with them: the photo menu offers a partner's photos to the account's albums.
+                let partners = client.partners(&immich_api::PartnerDirection::SharedWith).await.unwrap_or_default();
+                (client.albums().await.map_err(|error| verso_desktop::errors::said(&error)), partners)
+            },
+            move |(outcome, partners)| {
+                window.imp().partners.replace(partners.into_iter().map(|partner| partner.id).collect());
+                if let Ok(mut albums) = outcome {
+                    albums.sort_by_key(|album| std::cmp::Reverse(album.updated_at));
+                    window.imp().albums.replace(albums);
+                    window.fill_sidebar();
+                }
+            },
+        );
+    }
+
+    /// Where photos on a page of `kind` are, and who is looking, for what the photo menu offers
+    /// (`verso_desktop::photo_menu`): the account's part in an album, its partners, and whether this sign-in may open
+    /// the Locked Folder (not an API key).
+    pub fn menu_context(&self, kind: &crate::pages::Kind) -> verso_desktop::photo_menu::Context {
+        use crate::pages::Kind;
+        use verso_desktop::photo_menu::{AlbumRole as Role, Context, Page};
+        let session = self.session();
+        let user_id = session.as_ref().and_then(|session| session.connection.user_id().map(str::to_owned));
+        let page = match kind {
+            Kind::Library => Page::Library,
+            Kind::Album { .. } => Page::Album,
+            Kind::Archive => Page::Archive,
+            Kind::Trash => Page::Trash,
+            Kind::Locked => Page::Locked,
+            Kind::Partner => Page::Partner,
+            Kind::Link { .. } => Page::Link,
+            Kind::Folder { .. } => Page::Folder,
+            Kind::Favorites | Kind::Person { .. } | Kind::Plain => Page::Other,
+        };
+        let album_role = kind.album_id().and_then(|id| {
+            let albums = self.imp().albums.borrow();
+            let album = albums.iter().find(|album| album.id == id)?;
+            let user = user_id.as_deref()?;
+            if album.owner().is_none_or(|owner| owner.id == user) {
+                return Some(Role::Owner);
             }
+            let member = album.members.iter().find(|member| member.user.id == user)?;
+            Some(if member.role == immich_api::AlbumRole::Editor { Role::Editor } else { Role::Viewer })
         });
+        Context {
+            page,
+            album_role,
+            user_id,
+            partners: self.imp().partners.borrow().clone(),
+            locked_folder: session.is_some_and(|session| !session.connection.with_api_key),
+        }
     }
 
     pub fn albums(&self) -> Vec<Album> {

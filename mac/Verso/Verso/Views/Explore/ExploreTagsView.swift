@@ -73,18 +73,14 @@ struct ExploreTagsView: View {
 }
 
 struct ExploreAssetActions: View {
-    @Environment(LibrarySession.self) private var session
     let ids: [String]
     let onTags: (Bool) -> Void
 
     var body: some View {
+        // Shown only while the account has tags on (`AssetActionsMenu`), as the iPhone's Add To offers tags.
         Menu(tr("Tags", context: "menu", comment: "The submenu of the selected photos' menu with Add Tag and Remove Tag.")) {
-            if !session.exploreTagsEnabled {
-                Text(tr("Enable Tags in Immich Account Settings", comment: "In the Tags submenu while the account has tags turned off in Immich. Account Settings is the name of a page in Immich's web app."))
-            } else {
-                Button(tr("Add Tag…", comment: "On the Tags page or in the tag menu of selected photos: a menu item that puts a tag on the selected photos.")) { onTags(false) }
-                Button(tr("Remove Tag…", comment: "On the Tags page or in the tag menu of selected photos: a menu item that takes a tag off the selected photos.")) { onTags(true) }
-            }
+            Button(tr("Add Tag…", comment: "On the Tags page or in the tag menu of selected photos: a menu item that puts a tag on the selected photos.")) { onTags(false) }
+            Button(tr("Remove Tag…", comment: "On the Tags page or in the tag menu of selected photos: a menu item that takes a tag off the selected photos.")) { onTags(true) }
         }
     }
 }
