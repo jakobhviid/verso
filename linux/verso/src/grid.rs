@@ -136,7 +136,7 @@ pub struct State {
     pending_move: Cell<Option<(Move, bool)>>,
     /// A photo to bring into view once its month is here (one chosen in Months).
     pending_reveal: RefCell<Option<String>>,
-    /// A photo to show once the months are known (Show in All Photos, before the Library has read them).
+    /// A photo to show once the months are known and the grid has its width (Show in All Photos, on a page just made).
     reveal_when_read: RefCell<Option<(immich_api::YearMonth, String)>>,
     /// The scrubber's jump into a month not read yet, by the section and the photo it reckons is at the top: once the
     /// month is read and laid out as it is, the jump lands on that photo's row again.
@@ -315,7 +315,12 @@ impl Grid {
                 return;
             }
             if previous == 0 {
-                return state.rebuild();
+                state.rebuild();
+                // A photo to show that came before the grid had rows to show it in (`reveal`).
+                if let Some((month, id)) = state.reveal_when_read.take() {
+                    state.reveal(month, &id);
+                }
+                return;
             }
             // A width that changes frame after frame (the Info panel sliding in, a window being resized) lays the rows
             // out once, when it settles: laying out every row of a big library on each frame made the panel lag.
@@ -1408,7 +1413,9 @@ impl State {
     /// Show a photo of a month, ringed (see [`Grid::reveal`]).
     fn reveal(self: &Rc<Self>, month: immich_api::YearMonth, id: &str) {
         let state = self;
-        if state.sections.borrow().is_empty() {
+        // It waits for the months, and for the grid's width, which lays its rows out: a page made for it (Show in All
+        // Photos) often has its months before it is shown, and a jump with no rows to go to was lost.
+        if state.sections.borrow().is_empty() || state.width.get() == 0 {
             state.reveal_when_read.replace(Some((month, id.to_owned())));
             return;
         }
