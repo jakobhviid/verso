@@ -216,6 +216,11 @@ Verso Drive off) with a session. Give it Verso's program, `target/release/verso-
 ## Traps
 
 - Source `$EREBUS_DIR/lib/erebus.sh` from bash, never zsh (it needs `BASH_SOURCE`).
+- **Start an expired server alone:** every `up.sh` (the VMs' too) first deletes the project's expired instances, so
+  a VM's `up.sh` run beside the server's, while the server's `user.expires` has passed, deletes it as it is restored:
+  Incus refuses to delete the instance mid-restore, but its seeded snapshot and `.env.local` can go, and only
+  `up.sh --fresh` and `seed.sh` bring them back. Run the server's `up.sh` first, which renews its expiry, then the
+  others.
 - Docker runs in the unprivileged container with `security.nesting=true` alone. Immich supports Docker Compose
   only, not Podman.
 - The server's own OpenAPI spec is at `$IMMICH_URL/api/spec.json`; check a field there before guessing.

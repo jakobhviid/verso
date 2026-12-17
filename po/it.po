@@ -58,8 +58,8 @@ msgstr "Immagine"
 #: linux/verso/src/search_page.rs:541
 #: linux/verso/src/utility_pages.rs:150
 #: linux/verso/src/utility_pages.rs:263
-#: linux/verso/src/window.rs:1433
-#: linux/verso/src/window.rs:2130
+#: linux/verso/src/window.rs:1474
+#: linux/verso/src/window.rs:2171
 #: mac/Verso/Verso/App/PlacesOptions.swift:24
 #: mac/Verso/Verso/Views/Account/AccountSecurityView.swift:256
 #: mac/Verso/Verso/Views/Account/AccountSettingsView.swift:23
@@ -113,7 +113,7 @@ msgstr "{used} di {quota}"
 #. In the account menu at the foot of the sidebar: the account's storage, with no quota. {used} is a size, as 2 GB.
 #. Beside Storage in the account's sheet, where the server sets no limit. {used} is the room the account's photos take, as 12.3 GB.
 #: linux/verso/src/account_settings.rs:64
-#: linux/verso/src/window.rs:1517
+#: linux/verso/src/window.rs:1558
 #: mac/Verso/Verso/Views/Account/AccountSidebarFooter.swift:66
 #: ios/Verso/Account/AccountSheet.swift:184
 msgid "{used} used"
@@ -562,7 +562,7 @@ msgstr "{used} di {size} utilizzati ({percent}%)"
 #. A Move To menu item that moves the chosen photos out of the Archive, back into the library's timeline.
 #: linux/verso/src/admin.rs:123
 #: linux/verso/src/window.rs:55
-#: linux/verso/src/window.rs:1741
+#: linux/verso/src/window.rs:1782
 #: linux/verso/src/window.blp:284
 #: mac/Verso/Verso/Views/MainView.swift:152
 #: mac/Verso/Verso/Views/SidebarNavigationRow.swift:28
@@ -804,7 +804,7 @@ msgstr "Aggiungi foto all’album"
 #: linux/verso/src/album_page.rs:130
 #: linux/verso/src/links_page.rs:539
 #: linux/verso/src/sharing.rs:295
-#: linux/verso/src/window.rs:1420
+#: linux/verso/src/window.rs:1461
 #: mac/Verso/Verso/Views/Albums/AlbumChooser.swift:68
 #: mac/Verso/Verso/Views/Albums/AlbumSharingSheet.swift:136
 #: mac/Verso/Verso/Views/Albums/PhotoPicker.swift:54
@@ -954,7 +954,7 @@ msgstr "Scarica album come ZIP"
 #: linux/verso/src/pages.rs:195
 #: linux/verso/src/pages.rs:205
 #: linux/verso/src/pages.rs:213
-#: linux/verso/src/window.rs:2327
+#: linux/verso/src/window.rs:2368
 #: mac/Verso/Verso/Views/Grid/AssetGridView.swift:719
 msgid "Download"
 msgstr "Scarica"
@@ -1033,7 +1033,7 @@ msgstr "Hai lasciato l’album"
 #: linux/verso/src/albums_page.rs:66
 #: linux/verso/src/dialogs.rs:98
 #: linux/verso/src/main.rs:193
-#: linux/verso/src/window.rs:2130
+#: linux/verso/src/window.rs:2171
 #: mac/Verso/Verso/Views/Albums/AlbumActionsView.swift:91
 #: mac/Verso/Verso/Views/Albums/AlbumsView.swift:112
 #: ios/Verso/Albums/AlbumsView.swift:86
@@ -1075,7 +1075,7 @@ msgstr "Nuovo album smart…"
 #. On the Albums page: the choice of every album, the account's and those shared with it.
 #. In a sidebar section's menu: show every album in the section.
 #: linux/verso/src/albums_page.rs:70
-#: linux/verso/src/window.rs:2646
+#: linux/verso/src/window.rs:2687
 #: mac/Verso/Verso/App/AlbumsOptions.swift:20
 #: mac/Verso/Verso/Views/SidebarView.swift:224
 msgid "All Albums"
@@ -1089,7 +1089,7 @@ msgstr "Tutti gli album"
 #. A section of the Mac's sidebar and the Albums page: the account's own albums.
 #: linux/verso/src/albums_page.rs:70
 #: linux/verso/src/albums_page.rs:347
-#: linux/verso/src/window.rs:2776
+#: linux/verso/src/window.rs:2817
 #: mac/Verso/Verso/App/AlbumsOptions.swift:21
 #: mac/Verso/Verso/Views/Albums/AlbumsView.swift:399
 #: mac/Verso/Verso/Views/SidebarNavigationRow.swift:11
@@ -1106,7 +1106,7 @@ msgstr "I miei album"
 #. The heading of a section of the sidebar: the albums others share with the account.
 #. A section of the Mac's sidebar and the Albums page: albums others share with the account.
 #: linux/verso/src/albums_page.rs:70
-#: linux/verso/src/window.rs:2779
+#: linux/verso/src/window.rs:2820
 #: mac/Verso/Verso/App/AlbumsOptions.swift:22
 #: mac/Verso/Verso/Views/SidebarNavigationRow.swift:12
 #: ios/Verso/Collections/CollectionsLinks.swift:33
@@ -1236,7 +1236,7 @@ msgstr "Anno sconosciuto"
 #. A column of the Albums page's list: each album's name.
 #. A text field for a new album's name.
 #: linux/verso/src/albums_page.rs:396
-#: linux/verso/src/window.rs:2681
+#: linux/verso/src/window.rs:2722
 #: mac/Verso/Verso/App/AlbumsOptions.swift:47
 #: mac/Verso/Verso/Views/Albums/AlbumsView.swift:223
 #: ios/Verso/Albums/AlbumPage.swift:94
@@ -1258,7 +1258,7 @@ msgstr "Elementi"
 #. On the Albums page, in View Options, and the sidebar's album sections: sort albums by when they last changed.
 #. A column of the Albums page's list: when each album was last changed.
 #: linux/verso/src/albums_page.rs:400
-#: linux/verso/src/window.rs:2687
+#: linux/verso/src/window.rs:2728
 #: mac/Verso/Verso/App/AlbumsOptions.swift:49
 #: mac/Verso/Verso/Views/Albums/AlbumsView.swift:239
 msgid "Date Modified"
@@ -1268,7 +1268,7 @@ msgstr "Data di modifica"
 #. On the Albums page, in View Options, and the sidebar's album sections: sort albums by when they were made.
 #. A column of the Albums page's list: when each album was made.
 #: linux/verso/src/albums_page.rs:401
-#: linux/verso/src/window.rs:2690
+#: linux/verso/src/window.rs:2731
 #: mac/Verso/Verso/App/AlbumsOptions.swift:50
 #: mac/Verso/Verso/Views/Albums/AlbumsView.swift:242
 msgid "Date Created"
@@ -1278,7 +1278,7 @@ msgstr "Data di creazione"
 #. On the Albums page, in View Options, and the sidebar's album sections: sort albums by their newest photo.
 #. A column of the Albums page's list: the date of each album's newest photo.
 #: linux/verso/src/albums_page.rs:402
-#: linux/verso/src/window.rs:2693
+#: linux/verso/src/window.rs:2734
 #: mac/Verso/Verso/App/AlbumsOptions.swift:51
 #: mac/Verso/Verso/Views/Albums/AlbumsView.swift:245
 msgid "Most Recent Photo"
@@ -1288,7 +1288,7 @@ msgstr "Foto più recente"
 #. On the Albums page, in View Options, and the sidebar's album sections: sort albums by their oldest photo.
 #. A column of the Albums page's list: the date of each album's oldest photo.
 #: linux/verso/src/albums_page.rs:403
-#: linux/verso/src/window.rs:2696
+#: linux/verso/src/window.rs:2737
 #: mac/Verso/Verso/App/AlbumsOptions.swift:52
 #: mac/Verso/Verso/Views/Albums/AlbumsView.swift:248
 msgid "Oldest Photo"
@@ -1313,8 +1313,8 @@ msgstr[1] "{reach} tramite {count} link. Fai clic per copiare il primo."
 #: linux/verso/src/links_page.rs:200
 #: linux/verso/src/links_page.rs:575
 #: linux/verso/src/sharing.rs:363
-#: linux/verso/src/window.rs:2483
-#: linux/verso/src/window.rs:2490
+#: linux/verso/src/window.rs:2524
+#: linux/verso/src/window.rs:2531
 msgid "Link copied"
 msgstr "Link copiato"
 
@@ -1521,7 +1521,7 @@ msgstr "Comprimi tutti i gruppi"
 #: linux/verso/src/albums_page.rs:933
 #: linux/verso/src/pages.rs:594
 #: linux/verso/src/utility_pages.rs:534
-#: linux/verso/src/window.rs:2659
+#: linux/verso/src/window.rs:2700
 #: mac/Verso/Verso/Views/Albums/AlbumsView.swift:365
 #: mac/Verso/Verso/Views/Assets/AssetsDuplicatesView.swift:57
 #: mac/Verso/Verso/Views/Explore/ExploreFoldersView.swift:52
@@ -1829,7 +1829,7 @@ msgstr "Cerca album"
 #: linux/verso/src/dialogs.rs:98
 #: linux/verso/src/preferences.rs:988
 #: linux/verso/src/utility_pages.rs:150
-#: linux/verso/src/window.rs:2130
+#: linux/verso/src/window.rs:2171
 #: mac/Verso/Verso/Views/Account/AccountSecurityView.swift:274
 #: ios/Verso/Account/AccountSecurityPage.swift:370
 #: ios/Verso/Albums/SharedLinkForm.swift:83
@@ -1904,7 +1904,7 @@ msgid "Set PIN and Unlock"
 msgstr "Imposta PIN e sblocca"
 
 #. A toast after photos were dragged out of Verso with Shift held, which makes HEIC photos JPEG files, on a computer that cannot read HEIC: they went as they are. Preferences says what to install.
-#: linux/verso/src/drag.rs:130
+#: linux/verso/src/drag.rs:132
 msgid "This computer cannot read HEIC photos, so they went as they are. Preferences says how to add it."
 msgstr "Questo computer non può leggere le foto HEIC, quindi sono state trascinate così come sono. In Impostazioni trovi come aggiungere il supporto."
 
@@ -2639,7 +2639,7 @@ msgstr "Senza GPS"
 #. The button of Import's file chooser, which uploads the files chosen to Immich; also the heading of the import's progress at the foot of the window's sidebar. A verb.
 #: linux/verso/src/imports.rs:78
 #: linux/verso/src/main.rs:186
-#: linux/verso/src/window.rs:2514
+#: linux/verso/src/window.rs:2555
 msgid "Import"
 msgstr "Importa"
 
@@ -3109,7 +3109,7 @@ msgstr "Condivisioni singole"
 #. A button that shows the pictures of the hidden photos in Free Up Space's review, after Face ID or the passcode.
 #: linux/verso/src/links_page.rs:81
 #: linux/verso/src/pages.rs:561
-#: linux/verso/src/window.rs:2658
+#: linux/verso/src/window.rs:2699
 #: mac/Verso/Shared/WidgetIntents.swift:71
 #: ios/Verso/Albums/AlbumsView.swift:200
 #: ios/Verso/Albums/SharedLinksView.swift:152
@@ -4555,7 +4555,7 @@ msgstr "Foto"
 #: linux/verso/src/search_page.rs:411
 #: linux/verso/src/search_page.rs:811
 #: linux/verso/src/window.rs:58
-#: linux/verso/src/window.rs:1753
+#: linux/verso/src/window.rs:1794
 #: linux/verso-desktop/src/search.rs:102
 #: mac/Verso/Verso/Views/MainView.swift:156
 #: mac/Verso/Verso/Views/SidebarNavigationRow.swift:30
@@ -4743,7 +4743,7 @@ msgstr "Escono da libreria, album e ricerche e compaiono solo nella Cartella pri
 #. The button of the dialog that asks before photos are moved to the Locked Folder, and the tooltip of the menu button on a row of the sidebar while it is edited, which moves the row. A verb.
 #: linux/verso/src/pages.rs:1299
 #: linux/verso/src/viewer.rs:1387
-#: linux/verso/src/window.rs:2740
+#: linux/verso/src/window.rs:2781
 msgid "Move"
 msgstr "Sposta"
 
@@ -4802,7 +4802,7 @@ msgstr "Vengono eliminati da Immich per sempre. L’azione è irreversibile."
 
 #. A toast after photos were brought back out of the trash, one by one or all at once (Restore All). {count} is how many.
 #: linux/verso/src/pages.rs:1366
-#: linux/verso/src/window.rs:1820
+#: linux/verso/src/window.rs:1861
 msgid "Restored {count} item"
 msgid_plural "Restored {count} items"
 msgstr[0] "{count} elemento ripristinato"
@@ -4853,12 +4853,12 @@ msgid "Unstacked: each photo shows on its own again"
 msgstr "Gruppo separato: ogni foto si vede di nuovo da sola"
 
 #. A toast after Add to Album, when every photo chosen was in the album already. {album} is the album's name. Keep the quotation marks your language uses.
-#: linux/verso/src/pages.rs:1498
+#: linux/verso/src/pages.rs:1514
 msgid "Already in “{album}”"
 msgstr "Già in “{album}”"
 
 #. A toast after photos were added to an album. {count} is how many, {album} the album's name. Keep the quotation marks your language uses.
-#: linux/verso/src/pages.rs:1502
+#: linux/verso/src/pages.rs:1518
 msgid "Added {count} item to “{album}”"
 msgid_plural "Added {count} items to “{album}”"
 msgstr[0] "{count} elemento aggiunto a “{album}”"
@@ -4973,7 +4973,7 @@ msgstr "Nascosta"
 #. A menu item that gives the API key it is on a new name.
 #. A menu item on a person that asks for a new name.
 #: linux/verso/src/people_page.rs:189
-#: linux/verso/src/window.rs:1285
+#: linux/verso/src/window.rs:1326
 #: mac/Verso/Verso/Views/People/PeopleView.swift:51
 #: ios/Verso/Account/AccountSecurityPage.swift:138
 #: ios/Verso/People/PeopleView.swift:174
@@ -5009,7 +5009,7 @@ msgstr "Unisci con un’altra persona…"
 #. A button or menu item that gives the item it is on a new name.
 #: linux/verso/src/people_page.rs:247
 #: linux/verso/src/people_page.rs:247
-#: linux/verso/src/window.rs:1429
+#: linux/verso/src/window.rs:1470
 #: mac/Verso/Verso/Views/Account/AccountSecurityView.swift:104
 #: ios/Verso/Albums/AlbumPage.swift:169
 #: ios/Verso/Albums/AlbumsView.swift:365
@@ -5088,7 +5088,7 @@ msgstr "Aggiungi compleanno"
 
 #. The heading the Library shows when the account has no photos or videos at all.
 #: linux/verso/src/photo_picker.rs:18
-#: linux/verso/src/window.rs:1744
+#: linux/verso/src/window.rs:1785
 msgid "No Photos Yet"
 msgstr "Ancora nessuna foto"
 
@@ -5185,7 +5185,7 @@ msgstr "Mostra in offre le app che partecipano. Questa versione di Verso non par
 #. The title of the account's sheet, with its notifications, profile, settings and Sign Out.
 #: linux/verso/src/preferences.rs:204
 #: linux/verso/src/preferences.rs:746
-#: linux/verso/src/window.rs:1552
+#: linux/verso/src/window.rs:1593
 #: ios/TV/TVSettings.swift:84
 #: ios/Verso/Account/AccountButton.swift:65
 #: ios/Verso/Account/AccountSheet.swift:153
@@ -5474,7 +5474,7 @@ msgstr "Uscendo, Verso Drive viene tolto anche da File."
 #. A menu item that signs out of the Immich server, after asking.
 #. A menu item on a device on the Devices page that signs it out of the account, after asking.
 #: linux/verso/src/preferences.rs:783
-#: linux/verso/src/window.rs:1550
+#: linux/verso/src/window.rs:1591
 #: linux/verso-linux/src/tray.rs:231
 #: mac/Verso/Verso/App/VersoApp.swift:309
 #: mac/Verso/Verso/Views/Account/AccountSidebarFooter.swift:45
@@ -5641,7 +5641,7 @@ msgstr "Copiala ora: Immich la mostra una sola volta."
 #. A button that closes a sheet or ends editing, keeping what was done.
 #: linux/verso/src/preferences.rs:1062
 #: linux/verso/src/welcome.rs:232
-#: linux/verso/src/window.rs:1613
+#: linux/verso/src/window.rs:1654
 #: mac/Verso/Verso/App/VersoApp.swift:167
 #: mac/Verso/Verso/Views/Account/AccountSecurityView.swift:216
 #: mac/Verso/Verso/Views/Account/AccountSecurityView.swift:254
@@ -7330,7 +7330,7 @@ msgstr "Scaricati"
 #. The name of the page of the photos marked as favorites, in the sidebar and as the window's title.
 #. Favorites the page: the photos marked as favorites, as a tab or title.
 #: linux/verso/src/window.rs:57
-#: linux/verso/src/window.rs:1747
+#: linux/verso/src/window.rs:1788
 #: mac/Verso/Verso/Views/MainView.swift:154
 #: mac/Verso/Verso/Views/SidebarNavigationRow.swift:29
 #: ios/Messages/PickerModel.swift:50
@@ -7392,7 +7392,7 @@ msgstr "Utilità"
 #. The Archive page: the photos moved out of the timeline into Immich's archive, as a tab, title or list item.
 #. A Move To menu item that moves the chosen photos into Immich's Archive, out of the timeline.
 #: linux/verso/src/window.rs:116
-#: linux/verso/src/window.rs:1759
+#: linux/verso/src/window.rs:1800
 #: mac/Verso/Verso/Views/MainView.swift:158
 #: mac/Verso/Verso/Views/SidebarNavigationRow.swift:43
 #: ios/TV/TVViews.swift:42
@@ -7411,7 +7411,7 @@ msgstr "Archivio"
 #. The name of the page of the photos in Immich's Trash, in the sidebar and as the window's title.
 #. A page or row with the deleted photos, which the server keeps for a while before they are gone.
 #: linux/verso/src/window.rs:119
-#: linux/verso/src/window.rs:1801
+#: linux/verso/src/window.rs:1842
 #: mac/Verso/Verso/Views/MainView.swift:160
 #: mac/Verso/Verso/Views/SidebarNavigationRow.swift:44
 #: ios/Verso/Collections/CollectionsLinks.swift:94
@@ -7425,53 +7425,53 @@ msgstr "Immich Mount ha eseguito l’accesso a {server} su questo computer. Vers
 
 #. A toast when signing in worked but the sign-in Verso just kept could not be read back to open the library.
 #: linux/verso/src/window.rs:474
-#: linux/verso/src/window.rs:1068
+#: linux/verso/src/window.rs:1109
 msgid "Signed in, but the sign-in could not be read back"
 msgstr "Accesso eseguito, ma impossibile rileggere l’accesso"
 
 #. Said at the import in the sidebar's foot, or in a toast, when photos are dropped on an album shared with this account only to view. {album} is the album's name. Keep the quotation marks your language uses.
-#: linux/verso/src/window.rs:784
+#: linux/verso/src/window.rs:826
 msgid "You can view “{album}” but not add to it"
 msgstr "Puoi vedere “{album}” ma non aggiungervi foto"
 
 #. A toast when Try the Demo on the sign-in page found that Immich's public demo server takes no sign-ins at the moment (Immich has switched its password sign-in off).
-#: linux/verso/src/window.rs:847
+#: linux/verso/src/window.rs:888
 msgid "Immich's demo is not taking sign-ins at the moment. Try again later"
 msgstr "La demo di Immich al momento non accetta accessi. Riprova più tardi"
 
 #. A toast when Try the Demo on the sign-in page found that Immich's public demo server's certificate could not be trusted.
-#: linux/verso/src/window.rs:860
+#: linux/verso/src/window.rs:901
 msgid "Immich's demo could not be reached securely"
 msgstr "Impossibile raggiungere la demo di Immich in modo sicuro"
 
 #. A toast after the sign-in page opened the server's sign-in in the web browser.
-#: linux/verso/src/window.rs:979
+#: linux/verso/src/window.rs:1020
 msgid "Continue in your browser"
 msgstr "Continua nel browser"
 
 #. A toast when the web browser comes back with a sign-in that is not the one Verso is waiting for (one started before the latest).
-#: linux/verso/src/window.rs:997
+#: linux/verso/src/window.rs:1038
 #: linux/verso-desktop/src/errors.rs:204
 msgid "This sign-in belongs to an earlier attempt. Finish the latest one, or sign in again."
 msgstr "Questo accesso appartiene a un tentativo precedente. Completa l’ultimo o accedi di nuovo."
 
 #. A toast when Sign In on the sign-in page is pressed with the email or password left empty.
-#: linux/verso/src/window.rs:1011
+#: linux/verso/src/window.rs:1052
 msgid "Enter your email and password"
 msgstr "Inserisci email e password"
 
 #. A toast when Sign In With Key on the sign-in page is pressed with the API key left empty.
-#: linux/verso/src/window.rs:1024
+#: linux/verso/src/window.rs:1065
 msgid "Enter an API key"
 msgstr "Inserisci una chiave API"
 
 #. The heading of the dialog that asks before signing out (from the account menu, Preferences or the top bar's menu).
-#: linux/verso/src/window.rs:1157
+#: linux/verso/src/window.rs:1198
 msgid "Sign Out?"
 msgstr "Uscire?"
 
 #. The text of the dialog that asks before signing out. Verso's drive is Verso Drive, its folder in Files.
-#: linux/verso/src/window.rs:1160
+#: linux/verso/src/window.rs:1201
 msgid "Verso and its drive sign out together, and what Verso keeps on this computer (thumbnails, and the photos and videos it downloaded) is removed. Files you downloaded to a folder of your own stay. Your library on the server stays as it is."
 msgstr "Verso e la sua unità escono insieme, e ciò che Verso conserva su questo computer (miniature, foto e video scaricati) viene rimosso. I file che hai scaricato in una tua cartella restano. La tua libreria sul server resta com’è."
 
@@ -7480,7 +7480,7 @@ msgstr "Verso e la sua unità escono insieme, e ciò che Verso conserva su quest
 #. A button or menu item that signs out of the Immich server in Verso on this device.
 #. A button or menu item that signs out of the Immich server on this device.
 #. A swipe action, and the button of the question it asks, that signs a device or app out of the account.
-#: linux/verso/src/window.rs:1162
+#: linux/verso/src/window.rs:1203
 #: mac/Verso/Verso/Views/Account/AccountSecurityView.swift:195
 #: mac/Verso/Verso/Views/Account/AccountSidebarFooter.swift:117
 #: ios/TV/TVSettings.swift:82
@@ -7493,14 +7493,14 @@ msgid "Sign Out"
 msgstr "Esci"
 
 #. A toast after Verso signed out.
-#: linux/verso/src/window.rs:1177
+#: linux/verso/src/window.rs:1218
 #: mac/Verso/Verso/App/VersoMenuBar.swift:87
 msgid "Signed out"
 msgstr "Uscita eseguita"
 
 #. The last row of an album section in the window's sidebar (My Albums, Shared Albums), when it lists only some of them, which opens the Albums page with them all.
 #. A button or link that shows every item of a section that shows only a few.
-#: linux/verso/src/window.rs:1269
+#: linux/verso/src/window.rs:1310
 #: mac/Verso/Verso/Views/Search/SearchFiltersView.swift:77
 #: mac/Verso/Verso/Views/SidebarView.swift:130
 msgid "Show All"
@@ -7508,16 +7508,16 @@ msgstr "Mostra tutti"
 
 #. An item in the menu of a row while the window's sidebar is edited, which moves the page or section one place up.
 #. An accessibility action on a sidebar item: moves it one place up.
-#: linux/verso/src/window.rs:1290
-#: linux/verso/src/window.rs:1318
+#: linux/verso/src/window.rs:1331
+#: linux/verso/src/window.rs:1359
 #: mac/Verso/Verso/Views/SidebarView.swift:101
 msgid "Move Up"
 msgstr "Sposta su"
 
 #. An item in the menu of a row while the window's sidebar is edited, which moves the page or section one place down.
 #. An accessibility action on a sidebar item: moves it one place down.
-#: linux/verso/src/window.rs:1293
-#: linux/verso/src/window.rs:1319
+#: linux/verso/src/window.rs:1334
+#: linux/verso/src/window.rs:1360
 #: mac/Verso/Verso/Views/SidebarView.swift:102
 msgid "Move Down"
 msgstr "Sposta giù"
@@ -7525,7 +7525,7 @@ msgstr "Sposta giù"
 #. An item in the menu of a section the user made, while the window's sidebar is edited, that deletes the section (its pages move to another).
 #. The button that deletes a section the person made in the sidebar, in the question before.
 #. A button on the page of a section of one's own in Customize that deletes the section; it asks first.
-#: linux/verso/src/window.rs:1299
+#: linux/verso/src/window.rs:1340
 #: mac/Verso/Verso/Views/SidebarView.swift:58
 #: ios/Verso/Collections/CollectionsCustomizeSheet.swift:240
 #: ios/Verso/Collections/CollectionsCustomizeSheet.swift:264
@@ -7534,7 +7534,7 @@ msgstr "Elimina sezione"
 
 #. A submenu in the menu of a page's row while the window's sidebar is edited, listing the sections the page can be moved to.
 #. A submenu that moves the chosen photos into the library's timeline or into the Archive.
-#: linux/verso/src/window.rs:1329
+#: linux/verso/src/window.rs:1370
 #: ios/Verso/Grid/PhotoActionsMenu.swift:270
 msgid "Move To"
 msgstr "Sposta in"
@@ -7543,7 +7543,7 @@ msgstr "Sposta in"
 #. The name a new section of the sidebar gets until the person renames it; also the button that makes one.
 #. A button in Customize that adds a section of one's own to Collections; it asks for its name.
 #. The title of the question that asks for the name of a new section of Collections.
-#: linux/verso/src/window.rs:1417
+#: linux/verso/src/window.rs:1458
 #: mac/Verso/Verso/Views/SidebarEditing.swift:82
 #: mac/Verso/Verso/Views/SidebarView.swift:197
 #: ios/Verso/Collections/CollectionsCustomizeSheet.swift:58
@@ -7555,7 +7555,7 @@ msgstr "Nuova sezione"
 #. A menu item that renames a section the person made in the sidebar.
 #. A button on the page of a section of one's own in Customize that gives it a new name.
 #. The title of the question that asks for a new name for a section of Collections.
-#: linux/verso/src/window.rs:1426
+#: linux/verso/src/window.rs:1467
 #: mac/Verso/Verso/Views/SidebarView.swift:148
 #: ios/Verso/Collections/CollectionsCustomizeSheet.swift:234
 #: ios/Verso/Collections/CollectionsCustomizeSheet.swift:250
@@ -7564,40 +7564,40 @@ msgstr "Rinomina sezione"
 
 #. The storage the account uses on the server, under its name at the foot of the window's sidebar and in the account's menu. {used} and {quota} are sizes, as "12.3 GB" and "100 GB".
 #. In the account menu at the foot of the sidebar: the account's storage. {used} and {quota} are sizes, as 2 GB and 10 GB.
-#: linux/verso/src/window.rs:1516
+#: linux/verso/src/window.rs:1557
 #: mac/Verso/Verso/Views/Account/AccountSidebarFooter.swift:64
 msgid "{used} of {quota} used"
 msgstr "{used} di {quota} usati"
 
 #. An item in the account's menu at the foot of the window's sidebar that opens the account's settings on the server (name, password, its features).
 #. In the account menu at the foot of the sidebar: opens Settings at the Account tab.
-#: linux/verso/src/window.rs:1541
+#: linux/verso/src/window.rs:1582
 #: mac/Verso/Verso/Views/Account/AccountSidebarFooter.swift:38
 msgid "Account Settings…"
 msgstr "Impostazioni account…"
 
 #. A menu item that opens the Preferences window: in the top bar icon's menu, and in the main window's menu.
-#: linux/verso/src/window.rs:1542
+#: linux/verso/src/window.rs:1583
 #: linux/verso-linux/src/tray.rs:213
 msgid "Preferences…"
 msgstr "Impostazioni…"
 
 #. An item in the account's menu at the foot of the window's sidebar, for the server's administrators, that opens the server's administration.
 #. A menu item that opens the window that administers the Immich server, for an administrator.
-#: linux/verso/src/window.rs:1546
+#: linux/verso/src/window.rs:1587
 #: mac/Verso/Verso/Views/Account/AccountSidebarFooter.swift:42
 #: mac/Verso/Verso/Views/Admin/AdminWindow.swift:20
 msgid "Administration…"
 msgstr "Amministrazione…"
 
 #. A line in the account's menu at the foot of the window's sidebar: the version of Immich the server runs. {version} is the version, as "v2.3.1".
-#: linux/verso/src/window.rs:1565
+#: linux/verso/src/window.rs:1606
 msgid "Immich {version}"
 msgstr "Immich {version}"
 
 #. The tooltip of the pencil button at the foot of the window's sidebar, which turns editing the sidebar on or off: which pages and sections show, and in which order.
 #. A button or menu item that starts editing the sidebar: which items and sections show, and their order.
-#: linux/verso/src/window.rs:1579
+#: linux/verso/src/window.rs:1620
 #: mac/Verso/Verso/App/VersoApp.swift:350
 #: mac/Verso/Verso/Views/SidebarEditing.swift:81
 #: mac/Verso/Verso/Views/SidebarEditing.swift:98
@@ -7609,30 +7609,30 @@ msgstr "Modifica barra laterale"
 
 #. A button at the foot of the window's sidebar while it is edited, which asks before putting the sidebar back as it first was.
 #. A menu item that puts the sidebar back as it was at first, after asking.
-#: linux/verso/src/window.rs:1612
+#: linux/verso/src/window.rs:1653
 #: mac/Verso/Verso/Views/SidebarEditing.swift:93
 msgid "Reset Sidebar…"
 msgstr "Ripristina barra laterale…"
 
 #. The tooltip of the plus button at the foot of the window's sidebar while it is edited, which asks for the name of a new section.
-#: linux/verso/src/window.rs:1618
+#: linux/verso/src/window.rs:1659
 msgid "New Section…"
 msgstr "Nuova sezione…"
 
 #. The heading of the dialog that asks before the window's sidebar is put back as it first was.
-#: linux/verso/src/window.rs:1641
+#: linux/verso/src/window.rs:1682
 msgid "Reset the Sidebar?"
 msgstr "Ripristinare la barra laterale?"
 
 #. The text of the dialog that asks before the window's sidebar is put back as it first was. "Your own sections" are those the user made.
-#: linux/verso/src/window.rs:1644
+#: linux/verso/src/window.rs:1685
 msgid "Every page and section shows again, where it first was, and your own sections go."
 msgstr "Ogni pagina e sezione torna visibile, dov’era all’inizio, e le tue sezioni vengono rimosse."
 
 #. The button of the dialog that asks before the window's sidebar is put back as it first was. A verb.
 #. In the sheet of search filters (also the sheet that makes or edits a smart album): a button that clears every filter.
 #. A button on the sheet that edits a photo that takes away its crop and turns, back to the whole photo.
-#: linux/verso/src/window.rs:1647
+#: linux/verso/src/window.rs:1688
 #: mac/Verso/Verso/Views/Search/SearchFiltersView.swift:41
 #: ios/Verso/Viewer/ViewerPictureEditor.swift:85
 msgid "Reset"
@@ -7642,7 +7642,7 @@ msgstr "Ripristina"
 #. Shown in a photo grid with no photos: the Favorites page.
 #. Shown in Verso's Messages app in place of photos when the library has no favorites.
 #. Shown on the Favorites page when no photo is marked as a favorite.
-#: linux/verso/src/window.rs:1750
+#: linux/verso/src/window.rs:1791
 #: mac/Verso/Verso/Views/Grid/AssetGridView.swift:893
 #: ios/Messages/MessagesPicker.swift:139
 #: ios/Verso/Grid/TimelineGrid.swift:156
@@ -7652,140 +7652,140 @@ msgstr "Nessun preferito"
 #. The heading the Videos page shows when the library has no videos.
 #. Shown in a photo grid with no photos: the Videos page.
 #. Shown on the Videos page when the library has no videos.
-#: linux/verso/src/window.rs:1756
+#: linux/verso/src/window.rs:1797
 #: mac/Verso/Verso/Views/Grid/AssetGridView.swift:894
 #: ios/Verso/Grid/TimelineGrid.swift:158
 msgid "No Videos"
 msgstr "Nessun video"
 
 #. The heading the Archive page shows when no photo is archived.
-#: linux/verso/src/window.rs:1762
+#: linux/verso/src/window.rs:1803
 msgid "Nothing Archived"
 msgstr "Niente in archivio"
 
 #. The heading of a page the window cannot show yet (a page a newer Verso added to the sidebar).
-#: linux/verso/src/window.rs:1795
+#: linux/verso/src/window.rs:1836
 msgid "Not Here Yet"
 msgstr "Non ancora disponibile"
 
 #. The heading Recently Deleted shows when nothing is in the trash.
-#: linux/verso/src/window.rs:1803
+#: linux/verso/src/window.rs:1844
 msgid "The Trash Is Empty"
 msgstr "Il Cestino è vuoto"
 
 #. An item in the More menu of Recently Deleted that brings everything in the trash back.
 #. In the Utilities menu of the Recently Deleted page: the button that restores every photo, in the question before.
-#: linux/verso/src/window.rs:1806
+#: linux/verso/src/window.rs:1847
 #: mac/Verso/Verso/Views/Assets/AssetsUtilities.swift:88
 msgid "Restore All"
 msgstr "Ripristina tutto"
 
 #. An item in the More menu of Recently Deleted that asks before deleting everything in the trash for good.
 #. In the Utilities menu of the Recently Deleted page: deletes every photo in Recently Deleted for good, after asking.
-#: linux/verso/src/window.rs:1809
+#: linux/verso/src/window.rs:1850
 #: mac/Verso/Verso/Views/Assets/AssetsUtilities.swift:53
 msgid "Empty Trash…"
 msgstr "Svuota Cestino…"
 
 #. The heading of the dialog that asks before everything in Recently Deleted is deleted for good.
-#: linux/verso/src/window.rs:1835
+#: linux/verso/src/window.rs:1876
 msgid "Empty the Trash?"
 msgstr "Svuotare il Cestino?"
 
 #. The text of the dialog that asks before everything in Recently Deleted is deleted for good.
-#: linux/verso/src/window.rs:1838
+#: linux/verso/src/window.rs:1879
 msgid "Everything in Recently Deleted is deleted from Immich for good. This cannot be undone."
 msgstr "Tutto ciò che è in Eliminati di recente viene eliminato da Immich per sempre. L’azione è irreversibile."
 
 #. The button of the dialog that asks before everything in Recently Deleted is deleted for good. A verb.
 #. In the Utilities menu of the Recently Deleted page: the button that empties it, in the question before.
-#: linux/verso/src/window.rs:1841
+#: linux/verso/src/window.rs:1882
 #: mac/Verso/Verso/Views/Assets/AssetsUtilities.swift:88
 msgid "Empty Trash"
 msgstr "Svuota Cestino"
 
 #. A toast after the trash was emptied. {count} is how many photos and videos were deleted for good.
-#: linux/verso/src/window.rs:1852
+#: linux/verso/src/window.rs:1893
 msgid "Deleted {count} item for good"
 msgid_plural "Deleted {count} items for good"
 msgstr[0] "{count} elemento eliminato per sempre"
 msgstr[1] "{count} elementi eliminati per sempre"
 
 #. The title of the file chooser that asks which folder to download photos to, after Download as JPEG… (HEIC photos made JPEG files, the rest as their originals).
-#: linux/verso/src/window.rs:2322
+#: linux/verso/src/window.rs:2363
 msgid "Download as JPEG To"
 msgstr "Scarica come JPEG in"
 
 #. The title of the file chooser that asks which folder to download photos' originals to.
-#: linux/verso/src/window.rs:2325
+#: linux/verso/src/window.rs:2366
 msgid "Download Originals To"
 msgstr "Scarica originali in"
 
 #. A toast while photos are downloaded to a folder. {count} is how many.
-#: linux/verso/src/window.rs:2335
+#: linux/verso/src/window.rs:2376
 msgid "Downloading {count} item…"
 msgid_plural "Downloading {count} items…"
 msgstr[0] "Download di {count} elemento…"
 msgstr[1] "Download di {count} elementi…"
 
 #. Why a photo could not be downloaded, after "{count} failed:" in the toast after a download: every name tried for its file was taken. Lower case, no full stop.
-#: linux/verso/src/window.rs:2380
+#: linux/verso/src/window.rs:2421
 msgid "no free name for it in the folder"
 msgstr "nessun nome libero nella cartella"
 
 #. A toast after photos were downloaded. {count} is how many, {folder} the folder they went to, as "/home/anna/Pictures".
-#: linux/verso/src/window.rs:2394
+#: linux/verso/src/window.rs:2435
 msgid "Downloaded {count} item to {folder}"
 msgid_plural "Downloaded {count} items to {folder}"
 msgstr[0] "{count} elemento scaricato in {folder}"
 msgstr[1] "{count} elementi scaricati in {folder}"
 
 #. A toast after photos were downloaded and some could not be. {count} is how many were downloaded, {folder} the folder they went to, {failed} how many failed, {error} why the first failed. Phrase "{failed} failed" so it reads for any number.
-#: linux/verso/src/window.rs:2398
+#: linux/verso/src/window.rs:2439
 msgid "Downloaded {count} item to {folder}. {failed} failed: {error}"
 msgid_plural "Downloaded {count} items to {folder}. {failed} failed: {error}"
 msgstr[0] "{count} elemento scaricato in {folder}. Non riusciti: {failed}: {error}"
 msgstr[1] "{count} elementi scaricati in {folder}. Non riusciti: {failed}: {error}"
 
 #. A toast when Open With could not show the list of apps to open a photo with. {error} is why, as the system says it.
-#: linux/verso/src/window.rs:2449
+#: linux/verso/src/window.rs:2490
 msgid "No app could be offered to open it: {error}"
 msgstr "Impossibile proporre un’app per aprirlo: {error}"
 
 #. The title of the file chooser of Import, on an album's page, whose files go into the album. {album} is the album's name. Keep the quotation marks your language uses.
-#: linux/verso/src/window.rs:2506
+#: linux/verso/src/window.rs:2547
 msgid "Import into “{album}”"
 msgstr "Importa in “{album}”"
 
 #. The title of the file chooser of Import, which uploads files from this computer to Immich.
-#: linux/verso/src/window.rs:2508
+#: linux/verso/src/window.rs:2549
 msgid "Import Photos and Videos"
 msgstr "Importa foto e video"
 
 #. A toast when another app (Files, say) asked Verso to show a photo on another server. {server} is that server's name, as "photos.example.org".
-#: linux/verso/src/window.rs:2556
+#: linux/verso/src/window.rs:2597
 msgid "A link from another app is for {server}, and Verso is signed in to another server."
 msgstr "Un link da un’altra app è per {server}, e Verso ha eseguito l’accesso a un altro server."
 
 #. A toast when another app (Files, say) asked Verso to show a photo of another account.
-#: linux/verso/src/window.rs:2559
+#: linux/verso/src/window.rs:2600
 msgid "A link from another app is for another account on this server."
 msgstr "Un link da un’altra app è per un altro account su questo server."
 
 #. A toast when another app (Files, say) asked Verso to show something it has no page for.
-#: linux/verso/src/window.rs:2561
+#: linux/verso/src/window.rs:2602
 msgid "A link from another app names something Verso cannot show."
 msgstr "Un link da un’altra app indica qualcosa che Verso non può mostrare."
 
 #. A toast when another app asked Verso to show something with a link Verso cannot read.
-#: linux/verso/src/window.rs:2563
+#: linux/verso/src/window.rs:2604
 msgid "A link from another app could not be read."
 msgstr "Impossibile leggere un link da un’altra app."
 
 #. An item under Show in the menu of an album section's heading in the window's sidebar: list this many albums at most. {count} is the number (5, 10, 20). Title case, as a menu item.
 #. In a sidebar section's menu: show this many albums in the section.
 #. One of what Always Keep keeps, beside its row: the albums chosen on the device.
-#: linux/verso/src/window.rs:2649
+#: linux/verso/src/window.rs:2690
 #: mac/Verso/Verso/Views/SidebarView.swift:227
 #: ios/Verso/Backup/FreeUpSpacePage.swift:757
 msgid "{count} Album"
@@ -7794,14 +7794,14 @@ msgstr[0] "{count} album"
 msgstr[1] "{count} album"
 
 #. The tooltip of the button beside an album section's heading in the window's sidebar, which opens a menu of how many albums it lists and in which order.
-#: linux/verso/src/window.rs:2666
+#: linux/verso/src/window.rs:2707
 msgid "Show and Sort"
 msgstr "Mostra e ordina"
 
 #. An order of albums under Sort By, in the Albums page's View Options and an album section's menu in the sidebar: by how many photos and videos each holds.
 #. On the Albums page, in View Options, and the sidebar's album sections: sort albums by how many photos they hold.
 #. A column of the Albums page's list: how many photos and videos each album holds.
-#: linux/verso/src/window.rs:2684
+#: linux/verso/src/window.rs:2725
 #: mac/Verso/Verso/App/AlbumsOptions.swift:48
 #: mac/Verso/Verso/Views/Albums/AlbumsView.swift:235
 msgid "Item Count"
@@ -7809,7 +7809,7 @@ msgstr "Numero di elementi"
 
 #. The tooltip of the switch on each row while the window's sidebar is edited, which shows or hides that page or section in the sidebar.
 #. A submenu while editing the sidebar that lists the hidden items and sections, to show one again; also a checkbox's accessibility label, before the item's name.
-#: linux/verso/src/window.rs:2724
+#: linux/verso/src/window.rs:2765
 #: mac/Verso/Verso/Views/SidebarEditing.swift:20
 #: mac/Verso/Verso/Views/SidebarEditing.swift:84
 msgid "Show in Sidebar"
@@ -7817,14 +7817,14 @@ msgstr "Mostra nella barra laterale"
 
 #. A heading in the window's sidebar, over the Library, Favorites and Videos pages: the library's photos.
 #. The heading of a section of the sidebar: the library's photos, favorites, videos and the like.
-#: linux/verso/src/window.rs:2782
+#: linux/verso/src/window.rs:2823
 #: mac/Verso/Verso/Views/SidebarNavigationRow.swift:6
 msgctxt "sidebar"
 msgid "Photos"
 msgstr "Foto"
 
 #. The name of the file made of a picture pasted into Verso (Ctrl+V) to import it, before its extension: {date} is the day as 2026-12-13, {time} the time as 15-04-22. A file name: no / or : in it.
-#: linux/verso/src/window.rs:2878
+#: linux/verso/src/window.rs:2942
 msgid "Pasted Image {date} {time}"
 msgstr "Immagine incollata {date} {time}"
 

@@ -662,7 +662,8 @@ impl Window {
     }
 
     /// Files dropped anywhere on the window are imported: into the library, or into the album on an album's page.
-    /// An album's sidebar row, card and list row take drops of their own (`take_imports_into`).
+    /// An album's sidebar row, card and list row take drops of their own (`take_imports_into`), of photos dragged in
+    /// the window too.
     fn install_drop_target(&self) {
         let weak = self.downgrade();
         self.add_controller(import_drop_target(move |_, paths| weak.upgrade().is_some_and(|window| window.import_here(paths))));
@@ -750,39 +751,80 @@ impl Window {
         });
     }
 
-    /// Files dropped on `widget` (an album's sidebar row or card) are imported into album `id`.
+    /// Files dropped on `widget` (an album's sidebar row or card) are imported into album `id`, and photos dragged
+    /// from the grid or the viewer join it.
     pub fn take_imports_into(&self, widget: &impl IsA<gtk::Widget>, id: &str) {
-        let (weak, id) = (self.downgrade(), id.to_owned());
-        widget.add_controller(import_drop_target(move |_, paths| weak.upgrade().is_some_and(|window| window.import_into(paths, &id))));
+        let (weak, album) = (self.downgrade(), id.to_owned());
+        widget.add_controller(import_drop_target(move |_, paths| weak.upgrade().is_some_and(|window| window.import_into(paths, &album))));
+        let (weak, album) = (self.downgrade(), id.to_owned());
+        widget.add_controller(photos_drop_target(move |_, ids| weak.upgrade().is_some_and(|window| window.add_into(ids, &album))));
     }
 
-    /// Files dropped on `widget` are imported into the album its name holds when they are dropped: a list's cell,
-    /// bound to one album after another.
+    /// Files dropped on `widget` are imported into the album its name holds when they are dropped, and photos dragged
+    /// from the grid or the viewer join it: a list's cell, bound to one album after another.
     pub fn take_imports_into_named(&self, widget: &impl IsA<gtk::Widget>) {
         let weak = self.downgrade();
-        widget.add_controller(import_drop_target(move |target, paths| {
-            let id = target.widget().map(|widget| widget.widget_name().to_string()).filter(|id| !id.is_empty());
-            match (weak.upgrade(), id) {
-                (Some(window), Some(id)) => window.import_into(paths, &id),
-                _ => false,
-            }
+        widget.add_controller(import_drop_target(move |target, paths| match (weak.upgrade(), named_album(target)) {
+            (Some(window), Some(id)) => window.import_into(paths, &id),
+            _ => false,
+        }));
+        let weak = self.downgrade();
+        widget.add_controller(photos_drop_target(move |target, ids| match (weak.upgrade(), named_album(target)) {
+            (Some(window), Some(id)) => window.add_into(ids, &id),
+            _ => false,
         }));
     }
 
-    /// Import `paths` into album `id`, unless the account may only view it, which the import at the sidebar's foot
-    /// says, importing nothing; a toast says it too while that cannot be seen (another import runs, or the sidebar is
-    /// folded away).
+    /// Import `paths` into album `id`, unless the account may only view it (`may_drop_into`, as an import).
     fn import_into(&self, paths: Vec<PathBuf>, id: &str) -> bool {
-        if self.session().is_none() {
+        if self.session().is_none() || !self.may_drop_into(id, true) {
             return false;
         }
+        self.import(paths, Some(id.to_owned()));
+        true
+    }
+
+    /// Add photos dragged from the grid or the viewer to album `id`, unless the account may only view it
+    /// (`may_drop_into`), as Add to Album adds them; the selection stays, so it can go to another album too.
+    fn add_into(&self, ids: Vec<String>, id: &str) -> bool {
+        let Some(session) = self.session() else { return false };
+        if !self.may_drop_into(id, false) {
+            return false;
+        }
+        let name = self.imp().albums.borrow().iter().find(|album| album.id == id).map(|album| album.name.clone()).unwrap_or_default();
+        let (client, weak, id) = (session.connection.client.clone(), self.downgrade(), id.to_owned());
+        let album = id.clone();
+        crate::tasks::run(async move { verso_desktop::actions::add_to_album(&client, album, ids).await }, move |outcome| {
+            let Some(window) = weak.upgrade() else { return };
+            match outcome {
+                Ok(added) => {
+                    window.toast(pages::added_to_album(&name, added));
+                    // Where the album shows, the page reads again: the Albums page for its cards' counts, the album's
+                    // own page for its photos. Elsewhere only the sidebar changes.
+                    let on_albums = window.current_grid().is_none() && window.imp().shown.borrow().as_str() == "albums";
+                    if added > 0 && (on_albums || window.current_album().as_deref() == Some(id.as_str())) {
+                        window.refresh();
+                    } else {
+                        window.refresh_albums();
+                    }
+                }
+                Err(failure) => window.toast(failure),
+            }
+        });
+        true
+    }
+
+    /// Whether what is dropped on album `id` may go into it: not while the account may only view it, which a toast
+    /// then says; for files (`importing`), the import at the sidebar's foot says it, with a toast only while that
+    /// cannot be seen (another import runs, or the sidebar is folded away).
+    fn may_drop_into(&self, id: &str, importing: bool) -> bool {
         if !self.may_add_to(id) {
             let name = self.imp().albums.borrow().iter().find(|album| album.id == id).map(|album| album.name.clone()).unwrap_or_default();
             // Translators: Said at the import in the sidebar's foot, or in a toast, when photos are dropped on an album
             // shared with this account only to view. {album} is the album's name. Keep the quotation marks your
             // language uses.
             let message = tr("You can view “{album}” but not add to it").replace("{album}", &name);
-            let imports = self.imp().imports.borrow().clone();
+            let imports = self.imp().imports.borrow().clone().filter(|_| importing);
             let said = imports.is_some_and(|imports| imports.stopped(&message));
             let split_view = &self.imp().split_view;
             if !said || (split_view.is_collapsed() && split_view.shows_content()) {
@@ -790,7 +832,6 @@ impl Window {
             }
             return false;
         }
-        self.import(paths, Some(id.to_owned()));
         true
     }
 
@@ -2817,6 +2858,29 @@ fn import_drop_target(take: impl Fn(&gtk::DropTarget, Vec<PathBuf>) -> bool + 's
         !paths.is_empty() && take(target, paths)
     });
     target
+}
+
+/// Takes photos dragged from Verso's own grid or viewer (`drag::dragged_photos`): `take` gets the target and their
+/// IDs, and says whether it took them. Their files are never asked for, so nothing is downloaded; files from other
+/// apps go to `import_drop_target`.
+fn photos_drop_target(take: impl Fn(&gtk::DropTargetAsync, Vec<String>) -> bool + 'static) -> gtk::DropTargetAsync {
+    let target = gtk::DropTargetAsync::new(None, gdk::DragAction::COPY);
+    target.connect_accept(|_, drop| crate::drag::dragged_photos(drop).is_some());
+    target.connect_drag_enter(|_, _, _, _| gdk::DragAction::COPY);
+    target.connect_drag_motion(|_, _, _, _| gdk::DragAction::COPY);
+    target.connect_drop(move |target, drop, _, _| {
+        let took = crate::drag::dragged_photos(drop).is_some_and(|ids| take(target, ids));
+        if took {
+            drop.finish(gdk::DragAction::COPY);
+        }
+        took
+    });
+    target
+}
+
+/// The album a list's cell shows, by the name it was given as it was bound.
+fn named_album(target: &impl IsA<gtk::EventController>) -> Option<String> {
+    target.widget().map(|widget| widget.widget_name().to_string()).filter(|id| !id.is_empty())
 }
 
 /// What Paste takes from the clipboard.

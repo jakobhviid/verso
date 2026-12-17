@@ -3,7 +3,9 @@
 //! reads any file and nothing is downloaded first; else the originals are downloaded to the cache. With Shift held as
 //! the drag starts, HEIC, HEIF and AVIF photos go as JPEG files (`jpeg`), made into a folder of the drag's own in the
 //! cache. Files asks for the files as the pointer enters its window, before the drop, and GNOME tells the program
-//! nothing of the keys during a drag: Shift counts only when held as the drag starts.
+//! nothing of the keys during a drag: Shift counts only when held as the drag starts. Let go over an album in Verso's
+//! own window, the photos join the album by their IDs, read from the drag itself (`dragged_photos`), and no file is
+//! asked for.
 
 use std::cell::RefCell;
 use std::future::Future;
@@ -172,6 +174,14 @@ impl PhotoFiles {
         provider.imp().window.set(Some(window));
         provider
     }
+}
+
+/// The photos a drag from Verso's own grid or viewer brings, read from the drag in this program, so no file is made
+/// for them and other apps never see them; `None` for a drag from elsewhere.
+pub fn dragged_photos(drop: &gdk::Drop) -> Option<Vec<String>> {
+    let provider = drop.drag()?.content().downcast::<PhotoFiles>().ok()?;
+    let ids = provider.imp().ids.borrow().clone();
+    (!ids.is_empty()).then_some(ids)
 }
 
 /// A new folder for one drag's JPEG files, in the cache's `drag` folder, whose folders from an hour ago and more go

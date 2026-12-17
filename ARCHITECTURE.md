@@ -1787,6 +1787,11 @@ ROADMAP, M8, has its status and what is still to come; DESIGN.md, "The apps' int
   after the drop, and Shift then makes GNOME choose a move, which Verso does not offer. So **Shift held as the drag
   starts** makes HEIC, HEIF and AVIF photos go as JPEG files (`jpeg`); pressed later, it changes nothing. In the grid,
   Shift on the press selects nothing: a click selects as it is let go, and a drag is no click.
+  - **The same drag adds to an album** when let go over an album's sidebar row, card or list row, as the Mac's does.
+    The album reads the photos' IDs from the drag itself (`drag::dragged_photos`, the drag's own `PhotoFiles` in this
+    program) through a `GtkDropTargetAsync` that never asks for the data, so no file is made and nothing is
+    downloaded for it, and other apps never see the IDs. The import's targets (`import_drop_target`), the window's
+    among them, turn away every drag that starts in Verso, so photos let go over the grid are never imported again.
 - **JPEG files of HEIC, HEIF and AVIF photos** (Shift-drag, Download as JPEG…) are made on this computer: the system's
   own decoder, GTK's loader (glycin's on GNOME 49 and later), decodes the original, and `verso_desktop::jpeg` writes it
   at quality 92 with the original's Exif, read from the HEIF file's `Exif` item, its Orientation set upright as the

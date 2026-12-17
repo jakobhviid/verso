@@ -1492,17 +1492,7 @@ pub fn add_to_album(window: &Window, ids: Vec<String>, grid: Option<Grid>) {
                 let Some(window) = weak_window.upgrade() else { return };
                 match outcome {
                     Ok((name, added)) => {
-                        let message = if added == 0 {
-                            // Translators: A toast after Add to Album, when every photo chosen was in the album
-                            // already. {album} is the album's name. Keep the quotation marks your language uses.
-                            tr("Already in “{album}”").replace("{album}", &name)
-                        } else {
-                            // Translators: A toast after photos were added to an album. {count} is how many,
-                            // {album} the album's name. Keep the quotation marks your language uses.
-                            tr_n("Added {count} item to “{album}”", "Added {count} items to “{album}”", added as u64)
-                                .replace("{count}", &added.to_string())
-                                .replace("{album}", &name)
-                        };
+                        let message = added_to_album(&name, added);
                         window.toast(&message);
                         window.refresh_albums();
                         if let Some(grid) = grid {
@@ -1514,6 +1504,19 @@ pub fn add_to_album(window: &Window, ids: Vec<String>, grid: Option<Grid>) {
             },
         );
     });
+}
+
+/// What a toast says after photos were added to album `name`, `added` of them new to it.
+pub fn added_to_album(name: &str, added: usize) -> String {
+    if added == 0 {
+        // Translators: A toast after Add to Album, when every photo chosen was in the album already. {album} is the
+        // album's name. Keep the quotation marks your language uses.
+        tr("Already in “{album}”").replace("{album}", name)
+    } else {
+        // Translators: A toast after photos were added to an album. {count} is how many, {album} the album's name.
+        // Keep the quotation marks your language uses.
+        tr_n("Added {count} item to “{album}”", "Added {count} items to “{album}”", added as u64).replace("{count}", &added.to_string()).replace("{album}", name)
+    }
 }
 
 /// A page that only says something: a section still to come, or one this account cannot open.

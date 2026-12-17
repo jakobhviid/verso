@@ -990,6 +990,10 @@ first.
   pressed once the drag runs changes nothing. Shift-Drag as JPEG (`drag.shift_jpeg`, Preferences, General) turns it
   off; where this computer cannot decode HEIC it shows off and cannot be turned, and says what to install, and a
   Shift-drag gives the originals with a toast that says why.
+- **Dragging photos onto an album:** photos dragged from a grid or the open photo and let go over an album's row in the
+  sidebar, its card or its row on the Albums page join that album, as Add to Album adds them, with the same toast;
+  the selection stays. An album the account may only view takes nothing, and a toast says why. Let go anywhere else
+  in the window, they do nothing.
 - **Paste** (Ctrl+V outside a field being typed in, or Paste in the main menu, dimmed while there is nothing to paste)
   imports what the clipboard holds as dropping it on the window would: files copied in Files, or a picture with no
   file (a screenshot, an image copied in a browser), named "Pasted Image" with the date and time of the paste, which is
@@ -1100,7 +1104,8 @@ first.
   owner first when it is another's, never oneself; four, then +N), and in its corner how far its working links reach
   (the globe, or the globe with a padlock when each has a password), the address on hover, copied with a click. A right
   click offers Open, Share…, and Copy Link and Open Link when it has a link. The list is a table whose headings sort.
-  Files dropped on a card are imported into its album. With smart albums on, they come first ("Smart albums").
+  Files dropped on a card are imported into its album, and photos dragged onto it join it ("Dragging photos onto an
+  album"). With smart albums on, they come first ("Smart albums").
 - **An album's page:** a header with, on the left, its name and description, which its owner edits in place (Enter or
   leaving the field saves, Escape cancels; "Add a description" while it has none), how many photos and the days they
   span; on the right, whom it is shared with, its owner first, each with their picture and their role on hover, and +
