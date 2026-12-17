@@ -2730,6 +2730,11 @@ to come.
   (`OriginalFilePromise`, an `NSFilePromiseProvider`), its original in its own format under Immich's name, then the
   in-app marker (`dev.hviid.Verso.original-drag`, declared in the app's Info.plist) and its ID for album drops. An open
   photo drags its own original (`OriginalTransfer`; on macOS 15 `legacyAssetDrag`).
+  - **Let go over an album's sidebar row, the photos join the album,** as Add to Album adds them; files from other
+    apps are uploaded into it there. The row has one drop target for both (`AlbumRowUploadDrop`), which reads the
+    photos' IDs from the drag pasteboard itself: AppKit lowercases the IDs' type there (`dev.hviid.verso.asset-ids`),
+    so SwiftUI's `dropDestination` for it never matches the grid's drag, and only a view's innermost drop target gets
+    a drop, so a second target around the upload's is never asked (both seen on macOS 15 and 27).
   - The timeline has no names, so a drag reads its photos' details as it starts (`OriginalDrag`: 16 at a time, waited
     for at most a second), and one whose details have not arrived is named after its asset. A name an earlier photo
     in the drag already has, whatever its case, gets a number before its extension, as Finder numbers a copy

@@ -1,4 +1,5 @@
 import CoreTransferable
+import OSLog
 import SwiftUI
 import UniformTypeIdentifiers
 
@@ -70,11 +71,10 @@ extension View {
     }
 }
 
-/// Album sidebar rows accept file drops (upload into the album) and asset drops (add to the
-/// album). macOS 26 keeps the two original drop modifiers. On macOS 15 only the innermost drop
-/// target of a view receives drops, and SwiftUI misses the asset-ID type because AppKit
-/// lowercases it on the drag pasteboard; so one handler there reads the IDs from the
-/// pasteboard itself and otherwise falls back to the file upload.
+/// Album sidebar rows accept file drops (upload into the album) and photos dragged from the grid or the viewer (added
+/// to the album), in one drop target on every macOS: only the innermost drop target of a view receives a drop, and
+/// SwiftUI matches no drop type to the grid's AppKit drag, whose asset-ID type AppKit lowercases on the drag pasteboard
+/// (seen on macOS 15 and 27), so the IDs are read from the pasteboard itself; otherwise its files are uploaded.
 struct AlbumRowUploadDrop: ViewModifier {
     let queue: UploadQueue
     let albumID: String
@@ -84,45 +84,59 @@ struct AlbumRowUploadDrop: ViewModifier {
     @State private var targeted = false
 
     func body(content: Content) -> some View {
-        if #available(macOS 26, *) {
-            content.modifier(UploadDropModifier(queue: queue, albumID: albumID, viewOnly: viewOnly))
-        } else {
-            content
-                .onDrop(of: [.data], isTargeted: $targeted) { providers in
-                    let ids = Self.draggedAssetIDs()
-                    if !ids.isEmpty { return addAssets(ids) }
-                    let files = providers.filter { $0.hasItemConformingToTypeIdentifier(UTType.fileURL.identifier) }
-                    guard !files.isEmpty else { return false }
-                    return UploadDropModifier.enqueue(files, queue: queue, albumID: albumID, viewOnly: viewOnly)
-                }
-                .overlay { if targeted { RoundedRectangle(cornerRadius: 8).stroke(Color.accentColor, lineWidth: 3).allowsHitTesting(false) } }
-        }
+        content
+            .onDrop(of: [.fileURL, .item], delegate: AlbumRowDrop(queue: queue, albumID: albumID, viewOnly: viewOnly,
+                                                                addAssets: addAssets, targeted: $targeted))
+            .overlay { if targeted { RoundedRectangle(cornerRadius: 8).stroke(Color.accentColor, lineWidth: 3).allowsHitTesting(false) } }
+            .animation(.easeOut(duration: 0.15), value: targeted)
     }
 
-    /// Asset IDs from an in-app grid drag, matched case-insensitively (see above).
-    private static func draggedAssetIDs() -> [String] {
+    /// Asset IDs from an in-app drag, matched case-insensitively (see above).
+    static func draggedAssetIDs() -> [String] {
         let identifier = UTType.albumAssetIDs.identifier.lowercased()
+        var seen = Set<String>()
         return (NSPasteboard(name: .drag).pasteboardItems ?? []).flatMap { item -> [String] in
             guard let type = item.types.first(where: { $0.rawValue.lowercased() == identifier }),
                   let data = item.data(forType: type),
                   let transfer = try? JSONDecoder().decode(AlbumAssetTransfer.self, from: data) else { return [] }
             return transfer.ids
-        }
+        }.filter { seen.insert($0).inserted }
     }
 }
 
-/// The original asset drop target, macOS 26+ only (handled by `AlbumRowUploadDrop` earlier).
-struct AlbumRowAssetDrop: ViewModifier {
+/// The album row's drop: photos dragged in Verso join the album, files from other apps are uploaded into it. An album
+/// the account may only view takes neither, and the pointer says so, as Finder's over a folder it cannot write.
+private struct AlbumRowDrop: DropDelegate {
+    let queue: UploadQueue
+    let albumID: String
+    let viewOnly: String?
     let addAssets: ([String]) -> Bool
+    @Binding var targeted: Bool
 
-    func body(content: Content) -> some View {
-        if #available(macOS 26, *) {
-            content.dropDestination(for: AlbumAssetTransfer.self) { (values: [AlbumAssetTransfer], _: CGPoint) -> Bool in
-                return addAssets(AlbumAssetTransfer.mergedIDs(values))
-            }
-        } else {
-            content
+    private func files(_ info: DropInfo) -> [NSItemProvider] {
+        guard info.hasItemsConforming(to: [.fileURL]) else { return [] }
+        let providers = info.itemProviders(for: [.fileURL])
+        return UploadDropPolicy.isInternal(providers) ? [] : providers
+    }
+
+    func validateDrop(info: DropInfo) -> Bool {
+        !AlbumRowUploadDrop.draggedAssetIDs().isEmpty || !files(info).isEmpty
+    }
+
+    func dropEntered(info: DropInfo) { targeted = viewOnly == nil && validateDrop(info: info) }
+    func dropUpdated(info: DropInfo) -> DropProposal? { DropProposal(operation: viewOnly == nil ? .copy : .forbidden) }
+    func dropExited(info: DropInfo) { targeted = false }
+
+    func performDrop(info: DropInfo) -> Bool {
+        targeted = false
+        let ids = AlbumRowUploadDrop.draggedAssetIDs()
+        if !ids.isEmpty {
+            Logger(subsystem: "dev.hviid.Verso", category: "app").info("\(ids.count, privacy: .public) photos dropped on an album")
+            return viewOnly == nil && addAssets(ids)
         }
+        let providers = files(info)
+        guard !providers.isEmpty else { return false }
+        return UploadDropModifier.enqueue(providers, queue: queue, albumID: albumID, viewOnly: viewOnly)
     }
 }
 

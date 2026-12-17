@@ -163,12 +163,11 @@ struct AlbumSidebarRows: View {
             }
                 .tag(SidebarItem.album(album.id))
                 .modifier(AlbumRowUploadDrop(queue: session.upload, albumID: album.id, viewOnly: album.canEdit(session.user?.id) ? nil : album.albumName,
-                                              addAssets: { add($0, to: album) })) // Upload
+                                              addAssets: { add($0, to: album) })) // Upload, and photos dragged in Verso
                 .contextMenu {
                     MacAlbumWindowMenu(albumID: album.id)
                     CrosslinkMenuItems(item: .album(album.id)) // Crosslink
                 }
-                .modifier(AlbumRowAssetDrop { add($0, to: album) })
         }
     }
 
