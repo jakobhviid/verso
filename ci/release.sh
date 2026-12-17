@@ -26,7 +26,9 @@
 #                                  the release: the last published beta's commit (or develop's head, where only what
 #                                  does not ship changed since it), checked, laid out, made main's, tagged, built with
 #                                  the Mac's disk image, the matrix and the smoke test, published to every channel,
-#                                  and the App Store versions filled in and sent to review with their TestFlight builds
+#                                  and the App Store versions filled in and sent to review with their TestFlight builds,
+#                                  for the iPhone and iPad and the Apple TV where their program changed since the last
+#                                  stable release (an unchanged one keeps its App Store version)
 #
 # The steps:
 #   ci/release.sh                  the version the next release would take (ci/version.sh) and its notes
@@ -937,9 +939,24 @@ platforms_of() {
   esac
 }
 
-# The platforms the changes from BASE to HEAD reach, one a line.
+# The sources of the texts whose English or translation changed from BASE to END (po/i18n.py touched, which reads the
+# checkout's catalogs): for another commit than HEAD, in a worktree of it, taken away after.
+touched_texts() {
+  local base=$1 end=$2 folder
+  if [ "$(git rev-parse "$end^{commit}")" = "$(git rev-parse HEAD)" ]; then
+    python3 -I po/i18n.py touched "$base"
+    return
+  fi
+  folder=$TMPDIR/touched-$(git rev-parse --short "$end")
+  git worktree remove --force "$folder" 2>/dev/null || true
+  git worktree add --quiet --detach "$folder" "$end"
+  (cd "$folder" && python3 -I po/i18n.py touched "$base")
+  git worktree remove --force "$folder"
+}
+
+# The platforms the changes from BASE to END (HEAD when not given) reach, one a line.
 reached_since() {
-  local base=$1 file
+  local base=$1 end=${2:-HEAD} file
   {
     while read -r file; do
       [ -n "$file" ] || continue
@@ -947,9 +964,9 @@ reached_since() {
         po/*.po | po/verso.pot) ;;
         *) platforms_of "$file" ;;
       esac
-    done < <(git diff --name-only "$base" HEAD)
-    if grep -q -E '\.pot?$' <<<"$(git diff --name-only "$base" HEAD -- po)"; then
-      while read -r file; do platforms_of "$file"; done < <(python3 -I po/i18n.py touched "$base")
+    done < <(git diff --name-only "$base" "$end")
+    if grep -q -E '\.pot?$' <<<"$(git diff --name-only "$base" "$end" -- po)"; then
+      while read -r file; do platforms_of "$file"; done < <(touched_texts "$base" "$end")
     fi
   } | tr ' ' '\n' | sed '/^$/d' | sort -u
 }
@@ -1201,6 +1218,8 @@ beta() {
     carry=""
     apple_args+=(--dmg)
   fi
+  # An App Store platform whose program has not changed since the last stable release keeps its App Store version:
+  # nothing is built for it in this version, and the release sends it to no review (`store_platforms`). Otherwise
   # TestFlight's build of the last beta of this version, or of the last internal build, serves where the iPhone's or
   # the Apple TV's program has not changed since: App Store Connect takes the version, not the tag. Its external groups
   # have the last beta's build where nothing reached the platform since that beta.
@@ -1209,6 +1228,10 @@ beta() {
   done)
   for platform in ios tvos; do
     base=$(internal_base "$platform")
+    if [ -n "$previous" ] && ! grep -qx "$platform" <<<"$(reached_since "$previous")"; then
+      echo "  $platform: unchanged since $previous, whose App Store version it keeps: nothing built or given to testers"
+      continue
+    fi
     if [ -n "$last_beta" ] && ! grep -qx "$platform" <<<"$(reached_since "$last_beta")"; then
       echo "  $platform: TestFlight's build of $last_beta serves, unchanged since"
     elif [ -f "$state_dir/internal-$platform" ] && ! grep -qx "$platform" <<<"$(reached_since "$base")"; then
@@ -1258,8 +1281,26 @@ beta() {
   summarize "the beta $tag"
 }
 
+# The App Store platforms the release at COMMIT sends to review, in `store`: those whose program changed since the last
+# stable release (`last_stable`), or every one where there is none. One that did not change keeps its App Store
+# version, as re-sending the same program gives every device an update of nothing and puts it through another review,
+# a fresh judgement that may turn it down; Linux and the Mac, with no review, ship every release.
+store_platforms() {
+  local commit=$1 platform reached
+  store=()
+  last_stable=$(previous_tag "$commit")
+  reached=$([ -z "$last_stable" ] || reached_since "$last_stable" "$commit")
+  for platform in ios tvos; do
+    if [ -z "$last_stable" ] || grep -qx "$platform" <<<"$reached"; then
+      store+=("$platform")
+    else
+      echo "  $platform: unchanged since $last_stable, whose App Store version it keeps"
+    fi
+  done
+}
+
 stable() {
-  local publish=yes beta="" candidate version target
+  local publish=yes beta="" candidate version target store=() last_stable=""
   for argument in "$@"; do
     case $argument in
       --no-publish) publish=no ;;
@@ -1284,6 +1325,7 @@ stable() {
   git merge-base --is-ancestor origin/main "$target" ||
     refuse "main has commits $(git log -1 --format=%h "$target") lacks: it moves only forward to develop's"
   echo "The release: v$version, from $(git log -1 --format='%h %s' "$target"), which $beta tested"
+  store_platforms "$target"
   begin_steps "stable-v$version"
   # The beta checked its commit and laid its packages out; a later one differs only in what does not ship, so its
   # packaging lays out the same, and it is checked again only for the record `tag` asks for.
@@ -1304,8 +1346,13 @@ stable() {
   build_and_test "v$version" "" --dmg
   if [ "$publish" = yes ]; then
     step publish "$0" publish "v$version"
-    step app-store-listing appstore_on_mac push --version "$version"
-    step app-review appstore_on_mac submit --version "$version"
+    if [ ${#store[@]} -eq 0 ]; then
+      echo "  the App Store: no platform changed since ${last_stable:-the last release}, so none is sent to review"
+    fi
+    for platform in ${store[@]+"${store[@]}"}; do
+      step "app-store-listing-$platform" appstore_on_mac push --version "$version" --platform "$platform"
+      step "app-review-$platform" appstore_on_mac submit --version "$version" --platform "$platform"
+    done
   else
     echo "  not published (--no-publish): ci/release.sh publish v$version, then ios/appstore.py push and submit"
   fi

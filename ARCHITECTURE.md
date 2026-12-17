@@ -4678,7 +4678,8 @@ the disk image.
   Latest; the Mac from the newest release that carries a disk image, which a download page and Sparkle's feed are to
   be made from; iOS from the App Store and TestFlight, never from GitHub.
 - **iOS shares the line:** the App Store asks only that each version be higher than the one before, which each tag's
-  is, as `ci/release.sh tag` takes only a number after the last. The Mac and iOS apps share their Swift code and live
+  is, as `ci/release.sh tag` takes only a number after the last. A platform may skip numbers: one whose program did
+  not change keeps its App Store version (below), and its next is whatever version next changes it. The Mac and iOS apps share their Swift code and live
   together.
 - **The Mac's and iOS's build number is the build's UTC time** to the minute (`CURRENT_PROJECT_VERSION =
   20261122.1435`, written by `mac/build-rust.sh`): TestFlight and Sparkle need it to rise with every build, also
@@ -4726,13 +4727,22 @@ the disk image.
 - **A beta builds only the platforms whose program changed,** and every beta still carries every platform. An
   unchanged iPhone or Apple TV keeps TestFlight's build of the version's last beta, or of the last internal build, as
   App Store Connect takes the version, not the tag; its external groups have the last beta's build already, and are
-  given nothing again. An unchanged Mac carries the disk image of the version's last published beta
+  given nothing again. One unchanged since the last stable release builds nothing in the version at all. An unchanged Mac carries the disk image of the version's last published beta
   (`carry_disk_image`): the same bytes under the new tag's name, its notarization stapled to them, signed for Sparkle
   with the same build number, so a Mac on that beta is offered nothing and one on an earlier version gets what it
   tested; it was smoke-tested as it came out, and is not again. Only a beta of the same version lends its image: the
   app carries its version and its update channel (`VERSO_CHANNEL`, from `mac/build-rust.sh`). So a stable release
   builds its own disk image, whose app follows the stable channel, while its iPhone and Apple TV builds are the
-  beta's TestFlight builds. Linux always builds: its version, which names its packages, orders them in rpm and dpkg
+  beta's TestFlight builds.
+- **A stable release ships every platform but an unchanged App Store one** (the maintainer's choice): Linux and the
+  Mac go out with every release, with no review to pass, and the iPhone and iPad and the Apple TV only where their
+  program changed since the last stable release (`store_platforms`). Every App Store version is a fresh review, a
+  judgement against the guidelines of the day that may turn down what an earlier reviewer took, made through Immich's
+  demo server, which may be down that day, and taking days; and it gives every device an update of nothing. So an
+  unchanged platform keeps its App Store version (the Apple TV at 1.2.0 while the iPhone takes 1.4.0), and the first
+  beta of a version builds nothing for it either, so no App Store version is ever without its TestFlight build. Each
+  platform's version is in its About window and asked for in a bug report, platform by platform. Not chosen: every
+  platform at every version for one number everywhere, which bought nothing but the number. Linux always builds: its version, which names its packages, orders them in rpm and dpkg
   (`1.3.0~beta.3`) and chooses its update channel, is compiled into its programs, so every version is a changed
   program there. A platform that changed needs its machine: where the Mac has work and cannot be reached, `beta`
   stops before its tag, so no beta comes out without a platform. Not chosen: Apple's bare version on Linux too, so its

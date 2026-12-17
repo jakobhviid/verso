@@ -52,7 +52,9 @@ after its tag goes on from it), then builds as the beta does with the disk image
 TestFlight builds the beta had), the Mac's copy checked out at the tag for the build, as develop may have moved past
 it, and synced back after for the App Store's steps, which take develop's `ios/appstore.py` and texts, the matrix and the
 smoke test, `publish` (both casks, GitHub's Latest, the page) and on the Mac `ios/appstore.py push --version` and
-`submit --version`, which sends the App Store versions to review. A version goes live once approved, unless pushed with
+`submit --version`, which sends the App Store versions to review, a platform at a time, for the iPhone and iPad and the
+Apple TV where their program changed since the last stable release; the run names an unchanged one, which keeps its App
+Store version (as the first beta of a version builds nothing for it). A version goes live once approved, unless pushed with
 `--manual-release`, which waits for the maintainer in App Store Connect (a platform's version that must not reach
 people before another's). A platform's first version takes no What's New. After a rejection, `submit` sends the
 version again through the submission Apple turned down. The reviewers sign in to Immich's demo

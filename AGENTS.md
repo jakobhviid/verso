@@ -123,7 +123,9 @@ stable release, from `main`. Before them, development: any commit, on any branch
    to.
 3. **Release** (`ci/release.sh stable`): `main` moved forward to the last published beta's commit, or one after it
    that changes nothing that ships, tagged (`v1.2.0`), published to every channel, and the App Store versions sent to
-   review with the TestFlight builds the beta had.
+   review with the TestFlight builds the beta had, for the iPhone and iPad and the Apple TV where their program changed
+   since the last release; an unchanged one keeps its App Store version (ARCHITECTURE.md, "A stable release ships
+   every platform but an unchanged App Store one").
 
 The rules of the stages (the `release` skill has the procedure, what each command does and the traps):
 - **What passes before each.** Into internal: the checks of the platforms it builds, which it runs (the translations;
