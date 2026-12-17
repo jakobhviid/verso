@@ -309,6 +309,16 @@ pub fn photo_menu(kind: &Kind, prefix: &str, in_viewer: bool, offers: &Offers) -
         // adds the photos to it.
         keeping.append(Some(tr("Add to Album…")), Some(&format!("{prefix}.add-to-album")));
     }
+    // The Locked Folder beside the albums, as a place photos are put (Immich's own Add to offers both), and away from
+    // Archive and Move to Trash, which take photos out of sight.
+    if offers.lock {
+        // Translators: An item in the right-click menu of photos that asks before moving them to the Locked Folder,
+        // which hides them behind a PIN code.
+        keeping.append(Some(tr("Move to the Locked Folder…")), Some(&format!("{prefix}.lock")));
+    }
+    if offers.unlock {
+        keeping.append(Some(tr("Move Out of the Locked Folder")), Some(&format!("{prefix}.unlock")));
+    }
     let mut own = Vec::new();
     if offers.remove_from_album {
         own.push((tr("Remove from Album"), "remove-from-album"));
@@ -411,20 +421,12 @@ pub fn photo_menu(kind: &Kind, prefix: &str, in_viewer: bool, offers: &Offers) -
     changing.append_item(&submenu(tr("Export"), &download_items));
     menu.append_section(None, &changing);
     let mut leaving = Vec::new();
-    if offers.unlock {
-        leaving.push((tr("Move Out of the Locked Folder"), "unlock"));
-    }
     if offers.archive {
         // Translators: An item in the right-click menu of photos: it moves them to Immich's Archive. A verb.
         leaving.push((tr_in("verb", "Archive"), "archive"));
     }
     if offers.unarchive {
         leaving.push((tr("Unarchive"), "unarchive"));
-    }
-    if offers.lock {
-        // Translators: An item in the right-click menu of photos that asks before moving them to the Locked Folder,
-        // which hides them behind a PIN code.
-        leaving.push((tr("Move to the Locked Folder…"), "lock"));
     }
     if offers.trash {
         // Translators: The last item in the right-click menu of photos, which asks before

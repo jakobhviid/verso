@@ -1594,33 +1594,39 @@ fn more_menu(kind: &Kind, offers: &Offers) -> gio::Menu {
     // Translators: An on/off item in the photo viewer's menu: when on, a video plays again from the start when it ends.
     viewing.append(Some(tr("Loop Video")), Some("viewer.loop"));
     menu.append_section(None, &viewing);
-    let organise = gio::Menu::new();
-    let item = |offered: bool, label: &str, action: &str| {
+    // Three sections, as the photo menu's (`pages::photo_menu`): what changes the photo, where it is put (the albums
+    // and the Locked Folder), and what takes it out of sight, apart from the rest.
+    let editing = gio::Menu::new();
+    let placing = gio::Menu::new();
+    let leaving = gio::Menu::new();
+    let item = |section: &gio::Menu, offered: bool, label: &str, action: &str| {
         if offered {
-            organise.append(Some(label), Some(&format!("viewer.{action}")));
+            section.append(Some(label), Some(&format!("viewer.{action}")));
         }
     };
-    item(offers.rotate_and_crop, tr("Rotate Left"), "rotate-left");
-    item(offers.rotate_and_crop, tr("Rotate Right"), "rotate-right");
-    item(offers.rotate_and_crop, tr("Crop…"), "crop");
-    item(offers.add_to_album, tr("Add to Album…"), "add-to-album");
-    item(offers.album_cover, tr("Use as Album Cover"), "cover");
+    item(&editing, offers.rotate_and_crop, tr("Rotate Left"), "rotate-left");
+    item(&editing, offers.rotate_and_crop, tr("Rotate Right"), "rotate-right");
+    item(&editing, offers.rotate_and_crop, tr("Crop…"), "crop");
+    item(&placing, offers.add_to_album, tr("Add to Album…"), "add-to-album");
+    item(&placing, offers.lock, tr("Move to the Locked Folder…"), "lock");
+    item(&placing, offers.unlock, tr("Move Out of the Locked Folder"), "unlock");
+    item(&placing, offers.album_cover, tr("Use as Album Cover"), "cover");
     if kind.album_id().is_some() {
         // Translators: An item in the photo viewer's menu, for a photo opened from a shared album, that opens the
         // comments and likes on the photo.
-        item(true, tr("Comments and Likes…"), "activity");
+        item(&placing, true, tr("Comments and Likes…"), "activity");
     }
-    item(offers.folder_cover, tr("Use as Folder Cover"), "folder-cover");
-    item(offers.unlock, tr("Move Out of the Locked Folder"), "unlock");
+    item(&placing, offers.folder_cover, tr("Use as Folder Cover"), "folder-cover");
     // Translators: An item in the photo viewer's menu that moves the photo to the Archive (out of the library's
     // timeline); the verb, not the Archive page.
-    item(offers.archive, tr_in("verb", "Archive"), "archive");
-    item(offers.unarchive, tr("Unarchive"), "unarchive");
-    item(offers.lock, tr("Move to the Locked Folder…"), "lock");
-    item(offers.trash, tr("Move to Trash…"), "trash");
-    item(offers.delete_forever, tr("Delete Forever…"), "delete-forever");
-    if organise.n_items() > 0 {
-        menu.append_section(None, &organise);
+    item(&leaving, offers.archive, tr_in("verb", "Archive"), "archive");
+    item(&leaving, offers.unarchive, tr("Unarchive"), "unarchive");
+    item(&leaving, offers.trash, tr("Move to Trash…"), "trash");
+    item(&leaving, offers.delete_forever, tr("Delete Forever…"), "delete-forever");
+    for section in [editing, placing, leaving] {
+        if section.n_items() > 0 {
+            menu.append_section(None, &section);
+        }
     }
     menu
 }

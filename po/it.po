@@ -733,7 +733,7 @@ msgstr "Scarica album come ZIP…"
 #. A choice of an order of photos: the oldest photo first.
 #. A choice in an album's Sort menu: its oldest photos first.
 #: linux/verso/src/album_page.rs:47
-#: linux/verso/src/pages.rs:616
+#: linux/verso/src/pages.rs:618
 #: linux/verso/src/search_page.rs:50
 #: linux/verso/src/search_page.rs:183
 #: linux/verso-desktop/src/account_preferences.rs:102
@@ -754,7 +754,7 @@ msgstr "Prima i meno recenti"
 #. A choice of an order of photos: the newest photo first.
 #. A choice in an album's Sort menu: its newest photos first.
 #: linux/verso/src/album_page.rs:48
-#: linux/verso/src/pages.rs:613
+#: linux/verso/src/pages.rs:615
 #: linux/verso/src/search_page.rs:49
 #: linux/verso/src/search_page.rs:183
 #: linux/verso-desktop/src/account_preferences.rs:100
@@ -1123,7 +1123,7 @@ msgstr "Album condivisi"
 #: linux/verso/src/albums_page.rs:74
 #: linux/verso/src/folders_page.rs:325
 #: linux/verso/src/links_page.rs:86
-#: linux/verso/src/pages.rs:715
+#: linux/verso/src/pages.rs:717
 #: linux/verso/src/people_page.rs:59
 #: linux/verso/src/utility_pages.rs:535
 #: mac/Verso/Verso/Views/Albums/AlbumsView.swift:382
@@ -1519,7 +1519,7 @@ msgstr "Comprimi tutti i gruppi"
 #. The heading of the choices in a View Options or Sort menu that set the order cards or photos are shown in.
 #. The heading of the choice of order in a page's View Options menu.
 #: linux/verso/src/albums_page.rs:933
-#: linux/verso/src/pages.rs:594
+#: linux/verso/src/pages.rs:596
 #: linux/verso/src/utility_pages.rs:534
 #: linux/verso/src/window.rs:2700
 #: mac/Verso/Verso/Views/Albums/AlbumsView.swift:365
@@ -2048,7 +2048,7 @@ msgstr "Direzione"
 #. In the Library's toolbar: the choice that shows the library by year.
 #. A choice of the Library's view: a card for each year.
 #: linux/verso/src/edit.rs:56
-#: linux/verso/src/pages.rs:820
+#: linux/verso/src/pages.rs:822
 #: mac/Verso/Verso/App/LibraryMode.swift:10
 #: ios/TV/TVLibrary.swift:126
 #: ios/Verso/Library/LibraryTabView.swift:179
@@ -2059,7 +2059,7 @@ msgstr "Anni"
 #. In the Library's toolbar: the choice that shows the library by month.
 #. A choice of the Library's view: a few photos of each month.
 #: linux/verso/src/edit.rs:57
-#: linux/verso/src/pages.rs:823
+#: linux/verso/src/pages.rs:825
 #: mac/Verso/Verso/App/LibraryMode.swift:11
 #: ios/TV/TVLibrary.swift:127
 #: ios/Verso/Library/LibraryTabView.swift:180
@@ -2315,7 +2315,7 @@ msgstr "Senza posizione"
 #. A filter in a photo page's View Options that shows every photo and video, none left out.
 #. An item of the Library's View Options menu, under Filter, that shows every photo and video; ticked while no filter is on.
 #: linux/verso/src/explore.rs:264
-#: linux/verso/src/pages.rs:566
+#: linux/verso/src/pages.rs:568
 #: mac/Verso/Verso/App/GridArrangement.swift:71
 #: mac/Verso/Verso/App/GridArrangement.swift:109
 #: ios/Verso/Grid/GridOptionsMenu.swift:94
@@ -2506,7 +2506,7 @@ msgstr "Nome dalla Z alla A"
 #. A picker in a photo page's View Options: the order its photos are shown in, newest or oldest first.
 #. A group's title and a picker's name on the smart album sheet: the order its photos are shown in.
 #: linux/verso/src/folders_page.rs:319
-#: linux/verso/src/pages.rs:608
+#: linux/verso/src/pages.rs:610
 #: linux/verso/src/search_page.rs:114
 #: linux/verso/src/search_page.rs:186
 #: mac/Verso/Verso/Views/Grid/GridViewOptions.swift:62
@@ -2901,7 +2901,7 @@ msgstr "Album"
 #. Tags the page or group: the tags put on photos, as a page's title, a settings row or a heading of search suggestions.
 #. The heading of the group in a photo's details listing its tags, Immich's labels for photos.
 #: linux/verso/src/info.rs:254
-#: linux/verso/src/pages.rs:408
+#: linux/verso/src/pages.rs:418
 #: linux/verso/src/utility_pages.rs:107
 #: linux/verso/src/welcome.rs:506
 #: linux/verso/src/window.rs:74
@@ -2929,7 +2929,7 @@ msgstr "Nessuna selezione"
 
 #. How many photos are selected, at the start of the bar at the foot of a photo grid in selection mode and as the page's title. {count} is the number (3).
 #: linux/verso/src/info.rs:324
-#: linux/verso/src/pages.rs:1187
+#: linux/verso/src/pages.rs:1189
 #: linux/verso/src/photo_picker.rs:43
 msgid "{count} Selected"
 msgid_plural "{count} Selected"
@@ -3108,7 +3108,7 @@ msgstr "Condivisioni singole"
 #. The name of the choice of which items a page shows, as all albums or only those shared with me.
 #. A button that shows the pictures of the hidden photos in Free Up Space's review, after Face ID or the passcode.
 #: linux/verso/src/links_page.rs:81
-#: linux/verso/src/pages.rs:561
+#: linux/verso/src/pages.rs:563
 #: linux/verso/src/window.rs:2699
 #: mac/Verso/Shared/WidgetIntents.swift:71
 #: ios/Verso/Albums/AlbumsView.swift:200
@@ -3132,7 +3132,7 @@ msgstr "Nascondi link scaduti"
 #. On the Shared Links page (links that share photos and albums on the web): a toolbar button that reads the links again from the server.
 #: linux/verso/src/links_page.rs:88
 #: linux/verso/src/main.rs:183
-#: linux/verso/src/pages.rs:688
+#: linux/verso/src/pages.rs:690
 #: mac/Verso/Verso/App/VersoApp.swift:385
 #: mac/Verso/Verso/Views/Admin/AdminWindow.swift:80
 #: mac/Verso/Verso/Views/Sharing/SharedLinksView.swift:88
@@ -3261,7 +3261,7 @@ msgstr[1] "{count} giorni"
 #. A button or menu item that starts editing the item it is on.
 #: linux/verso/src/links_page.rs:383
 #: linux/verso/src/links_page.rs:646
-#: linux/verso/src/pages.rs:397
+#: linux/verso/src/pages.rs:407
 #: mac/Verso/Verso/Views/Albums/AlbumDetailView.swift:201
 #: mac/Verso/Verso/Views/People/PersonDetailView.swift:139
 #: mac/Verso/Verso/Views/Sharing/SharedLinkCard.swift:37
@@ -3546,13 +3546,13 @@ msgstr "Mostra o nascondi informazioni"
 
 #. The tooltip of the plus button in a photo grid's header, which makes the thumbnails bigger.
 #: linux/verso/src/main.rs:189
-#: linux/verso/src/pages.rs:752
+#: linux/verso/src/pages.rs:754
 msgid "Bigger Thumbnails"
 msgstr "Miniature più grandi"
 
 #. The tooltip of the minus button in a photo grid's header, which makes the thumbnails smaller.
 #: linux/verso/src/main.rs:190
-#: linux/verso/src/pages.rs:746
+#: linux/verso/src/pages.rs:748
 msgid "Smaller Thumbnails"
 msgstr "Miniature più piccole"
 
@@ -3577,7 +3577,7 @@ msgstr "Esci"
 #. An item in the More menu of a photo grid's header that selects every photo on the page.
 #. A button or menu item that chooses every photo or item on the page.
 #: linux/verso/src/main.rs:203
-#: linux/verso/src/pages.rs:685
+#: linux/verso/src/pages.rs:687
 #: ios/Verso/Grid/AssetGridPage.swift:261
 msgid "Select All"
 msgstr "Seleziona tutto"
@@ -3627,7 +3627,7 @@ msgstr "Preferito"
 #. A button in the photo viewer's bar that shows or hides the photo's details: date, camera, place, people, albums.
 #. The title of the panel beside the photo on an iPad with the photo's details: date, camera, place, people, albums.
 #: linux/verso/src/main.rs:218
-#: linux/verso/src/pages.rs:792
+#: linux/verso/src/pages.rs:794
 #: linux/verso/src/viewer.rs:190
 #: mac/Verso/Verso/Views/Grid/AssetGridView.swift:684
 #: ios/Verso/Backup/PhoneViewer.swift:103
@@ -4184,7 +4184,7 @@ msgstr "Impossibile leggere"
 #: linux/verso/src/viewer.rs:192
 #: mac/Verso/Verso/Views/Grid/AssetGridView.swift:697
 #: mac/Verso/Verso/Views/Grid/AssetGridView.swift:699
-#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:1220
+#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:1221
 #: ios/Verso/Account/AccountAdministrationPage.swift:351
 #: ios/Verso/Grid/GridActions.swift:544
 #: ios/Verso/Grid/PhotoActionsMenu.swift:151
@@ -4194,7 +4194,7 @@ msgstr "Ripristina"
 
 #. The tooltip of a button in the bar at the foot of Recently Deleted while photos are selected, and the button of the dialog that asks before deleting photos from Immich for good.
 #: linux/verso/src/pages.rs:162
-#: linux/verso/src/pages.rs:1353
+#: linux/verso/src/pages.rs:1355
 #: linux/verso/src/viewer.rs:1377
 msgid "Delete Forever"
 msgstr "Elimina per sempre"
@@ -4202,8 +4202,8 @@ msgstr "Elimina per sempre"
 #. The tooltip of a button in the bar at the foot of the Locked Folder while photos are selected, and the item in their right-click menu, that puts them back in the library.
 #. A menu item on a photo in the Locked Folder that moves it back to the library.
 #: linux/verso/src/pages.rs:170
-#: linux/verso/src/pages.rs:415
-#: linux/verso/src/viewer.rs:1614
+#: linux/verso/src/pages.rs:320
+#: linux/verso/src/viewer.rs:1612
 #: ios/TV/TVPhotoActions.swift:109
 msgid "Move Out of the Locked Folder"
 msgstr "Sposta fuori dalla Cartella privata"
@@ -4213,7 +4213,7 @@ msgstr "Sposta fuori dalla Cartella privata"
 #: linux/verso/src/pages.rs:187
 #: linux/verso/src/pages.rs:196
 #: linux/verso/src/pages.rs:214
-#: linux/verso/src/pages.rs:1326
+#: linux/verso/src/pages.rs:1328
 #: linux/verso/src/stacks.rs:141
 #: linux/verso/src/viewer.rs:192
 #: linux/verso/src/viewer.rs:1367
@@ -4223,10 +4223,10 @@ msgstr "Sposta nel Cestino"
 #. The tooltip of a button in the bar at the foot of the Archive while photos are selected, and the item in their right-click menu, that bring them back from the Archive to the library. A verb.
 #. A menu item that takes photos out of Immich's Archive, back into the library.
 #: linux/verso/src/pages.rs:185
-#: linux/verso/src/pages.rs:422
-#: linux/verso/src/viewer.rs:1618
+#: linux/verso/src/pages.rs:429
+#: linux/verso/src/viewer.rs:1623
 #: mac/Verso/Verso/App/VersoApp.swift:436
-#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:1245
+#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:1251
 msgid "Unarchive"
 msgstr "Rimuovi dall’archivio"
 
@@ -4235,7 +4235,7 @@ msgstr "Rimuovi dall’archivio"
 #. The button in the question before taking photos out of an album; also a menu item.
 #. A menu item and button that takes the chosen photos out of the album the page shows, without deleting them.
 #: linux/verso/src/pages.rs:194
-#: linux/verso/src/pages.rs:314
+#: linux/verso/src/pages.rs:324
 #: mac/Verso/Verso/Views/Albums/AlbumActionsView.swift:54
 #: mac/Verso/Verso/Views/Grid/AssetGridView.swift:251
 #: ios/Verso/Grid/GridActions.swift:189
@@ -4247,7 +4247,7 @@ msgstr "Rimuovi dall’album"
 #. The button in the question before taking photos out of a shared link.
 #. A menu item and button that takes the chosen photos out of the shared link the page shows, without deleting them.
 #: linux/verso/src/pages.rs:204
-#: linux/verso/src/pages.rs:322
+#: linux/verso/src/pages.rs:332
 #: mac/Verso/Verso/Views/Albums/AlbumActionsView.swift:44
 #: mac/Verso/Verso/Views/Grid/AssetGridView.swift:251
 #: ios/Verso/Grid/GridActions.swift:193
@@ -4259,8 +4259,8 @@ msgstr "Rimuovi dal link"
 #. An item in the photo viewer's menu that moves the photo to the Archive (out of the library's timeline); the verb, not the Archive page.
 #. A menu item on a photo that moves it to Immich's Archive, out of the library's view.
 #: linux/verso/src/pages.rs:212
-#: linux/verso/src/pages.rs:419
-#: linux/verso/src/viewer.rs:1617
+#: linux/verso/src/pages.rs:426
+#: linux/verso/src/viewer.rs:1622
 #: ios/TV/TVPhotoActions.swift:121
 msgctxt "verb"
 msgid "Archive"
@@ -4313,7 +4313,7 @@ msgstr "Scarica come ZIP…"
 
 #. An item in the right-click menu of photos in Recently Deleted, and in the viewer's menu there, that asks before deleting them from Immich for good.
 #: linux/verso/src/pages.rs:285
-#: linux/verso/src/viewer.rs:1621
+#: linux/verso/src/viewer.rs:1625
 msgid "Delete Forever…"
 msgstr "Elimina per sempre…"
 
@@ -4321,17 +4321,23 @@ msgstr "Elimina per sempre…"
 #. The menu item that opens a chooser with a search field to add the selected photos to one of the albums on the server.
 #. A menu item on a photo that opens the list of albums to add it to.
 #: linux/verso/src/pages.rs:310
-#: linux/verso/src/viewer.rs:1606
+#: linux/verso/src/viewer.rs:1610
 #: mac/Verso/Verso/Views/Albums/AlbumActionsView.swift:36
 #: ios/TV/TVPhotoActions.swift:116
 msgid "Add to Album…"
 msgstr "Aggiungi ad album…"
 
+#. An item in the right-click menu of photos that asks before moving them to the Locked Folder, which hides them behind a PIN code.
+#: linux/verso/src/pages.rs:317
+#: linux/verso/src/viewer.rs:1611
+msgid "Move to the Locked Folder…"
+msgstr "Sposta nella Cartella privata…"
+
 #. An item in the right-click menu of a photo on an album's page that makes it the photo on the album's card.
 #. The menu item that makes the one selected photo the album's cover, the picture its card shows.
 #. A menu item that makes the chosen photo the picture of the album the page shows.
-#: linux/verso/src/pages.rs:319
-#: linux/verso/src/viewer.rs:1607
+#: linux/verso/src/pages.rs:329
+#: linux/verso/src/viewer.rs:1613
 #: mac/Verso/Verso/Views/Albums/AlbumActionsView.swift:61
 #: ios/Verso/Grid/PhotoActionsMenu.swift:196
 msgid "Use as Album Cover"
@@ -4340,27 +4346,27 @@ msgstr "Usa come copertina dell’album"
 #. An item in the right-click menu of a photo on a folder's page that makes it the photo on the folder's card.
 #. The menu item that makes the one selected photo the cover of the folder whose page is shown, the picture its card shows.
 #. A menu item that makes the chosen photo the picture on the card of the server folder the page shows.
-#: linux/verso/src/pages.rs:327
-#: linux/verso/src/viewer.rs:1613
+#: linux/verso/src/pages.rs:337
+#: linux/verso/src/viewer.rs:1619
 #: mac/Verso/Verso/Views/Albums/AlbumActionsView.swift:74
 #: ios/Verso/Grid/PhotoActionsMenu.swift:201
 msgid "Use as Folder Cover"
 msgstr "Usa come copertina della cartella"
 
 #. An item in the Share submenu of photos' right-click menu that makes a new public link to the photos, which anyone with the link can open.
-#: linux/verso/src/pages.rs:336
+#: linux/verso/src/pages.rs:346
 msgid "Create Public Link…"
 msgstr "Crea link pubblico…"
 
 #. An item in the Share submenu of photos' right-click menu that adds the photos to a public link made before, after asking which.
-#: linux/verso/src/pages.rs:339
+#: linux/verso/src/pages.rs:349
 msgid "Add to Public Link…"
 msgstr "Aggiungi a link pubblico…"
 
 #. A submenu in the right-click menu of photos, holding ways to share them by public link. A verb.
 #. A toolbar button that opens the system's sharing menu for the selected photos.
 #. A button or menu item that opens the system's share sheet for the chosen photos or item.
-#: linux/verso/src/pages.rs:344
+#: linux/verso/src/pages.rs:354
 #: mac/Verso/Verso/Views/Sharing/SharingActions.swift:28
 #: ios/Verso/Backup/PhoneViewer.swift:88
 #: ios/Verso/Grid/GridActions.swift:557
@@ -4371,19 +4377,19 @@ msgid "Share"
 msgstr "Condividi"
 
 #. An item in the right-click menu of two or more photos that stacks them: they show as one photo, the first on top, as in Immich.
-#: linux/verso/src/pages.rs:351
+#: linux/verso/src/pages.rs:361
 msgid "Stack Together"
 msgstr "Raggruppa"
 
 #. An item in the right-click menu of a stack's photo (the one that shows for the stack) that shows every photo in the stack.
-#: linux/verso/src/pages.rs:357
+#: linux/verso/src/pages.rs:367
 msgid "Open Stack"
 msgstr "Apri gruppo"
 
 #. An item in the right-click menu of a stack's photo, and in a stack's page's menu, that ends the stack, so each of its photos shows on its own again.
 #. In the sheet of a stack (Immich's stacks, photos kept together as one, with a cover on top): the button that breaks the stack up, in the question before.
 #. A menu item on a stack's sheet, or the button in the question it asks, that undoes the stack; its photos stay in the library.
-#: linux/verso/src/pages.rs:360
+#: linux/verso/src/pages.rs:370
 #: linux/verso/src/stacks.rs:36
 #: mac/Verso/Verso/Views/Assets/AssetsStackBrowser.swift:89
 #: ios/Verso/Viewer/ViewerStackSheet.swift:40
@@ -4393,21 +4399,21 @@ msgstr "Separa gruppo"
 
 #. An item in the Edit submenu of photos' right-click menu that opens a dialog to change or shift when they were taken.
 #. A menu item that opens the sheet to change the date and time of the selected photos.
-#: linux/verso/src/pages.rs:373
+#: linux/verso/src/pages.rs:383
 #: mac/Verso/Verso/Views/Metadata/MetadataControls.swift:11
 msgid "Adjust Date and Time…"
 msgstr "Regola data e ora…"
 
 #. An item in the Edit submenu of photos' right-click menu that opens a map to set where they were taken.
-#: linux/verso/src/pages.rs:376
+#: linux/verso/src/pages.rs:386
 msgid "Set the Place…"
 msgstr "Imposta il luogo…"
 
 #. An item in the Edit submenu of photos' right-click menu, and in the viewer's menu, that turns them a quarter turn to the left (counterclockwise).
 #. A menu item that turns the selected photos a quarter to the left, in Immich.
 #. A button on the sheet that edits a photo that turns it a quarter turn to the left; read by VoiceOver.
-#: linux/verso/src/pages.rs:385
-#: linux/verso/src/viewer.rs:1603
+#: linux/verso/src/pages.rs:395
+#: linux/verso/src/viewer.rs:1607
 #: mac/Verso/Verso/Views/Metadata/MetadataControls.swift:17
 #: ios/Verso/Viewer/ViewerPictureEditor.swift:79
 msgid "Rotate Left"
@@ -4416,8 +4422,8 @@ msgstr "Ruota a sinistra"
 #. An item in the Edit submenu of photos' right-click menu, and in the viewer's menu, that turns them a quarter turn to the right (clockwise).
 #. A menu item that turns the selected photos a quarter to the right, in Immich.
 #. A button on the sheet that edits a photo that turns it a quarter turn to the right; read by VoiceOver.
-#: linux/verso/src/pages.rs:388
-#: linux/verso/src/viewer.rs:1604
+#: linux/verso/src/pages.rs:398
+#: linux/verso/src/viewer.rs:1608
 #: mac/Verso/Verso/Views/Metadata/MetadataControls.swift:18
 #: ios/Verso/Viewer/ViewerPictureEditor.swift:90
 msgid "Rotate Right"
@@ -4425,22 +4431,22 @@ msgstr "Ruota a destra"
 
 #. An item in the Edit submenu of a photo's right-click menu, and in the viewer's menu, that opens the photo to cut it to a smaller frame.
 #. A menu item that opens the sheet to crop the photo.
-#: linux/verso/src/pages.rs:391
-#: linux/verso/src/viewer.rs:1605
+#: linux/verso/src/pages.rs:401
+#: linux/verso/src/viewer.rs:1609
 #: mac/Verso/Verso/Views/Metadata/MetadataControls.swift:19
 msgid "Crop…"
 msgstr "Ritaglia…"
 
 #. An item in the Tags submenu of photos' right-click menu that asks for a tag and puts it on the photos.
 #. On the Tags page or in the tag menu of selected photos: a menu item that puts a tag on the selected photos.
-#: linux/verso/src/pages.rs:403
+#: linux/verso/src/pages.rs:413
 #: mac/Verso/Verso/Views/Explore/ExploreTagsView.swift:82
 msgid "Add Tag…"
 msgstr "Aggiungi tag…"
 
 #. An item in the Tags submenu of photos' right-click menu that asks for a tag and takes it off the photos.
 #. On the Tags page or in the tag menu of selected photos: a menu item that takes a tag off the selected photos.
-#: linux/verso/src/pages.rs:406
+#: linux/verso/src/pages.rs:416
 #: mac/Verso/Verso/Views/Explore/ExploreTagsView.swift:83
 msgid "Remove Tag…"
 msgstr "Rimuovi tag…"
@@ -4448,21 +4454,15 @@ msgstr "Rimuovi tag…"
 #. A submenu in the right-click menu of photos, holding the ways to download them. A verb.
 #. The button of the folder chooser of Export as JPEG…, which saves the chosen photos in the folder chosen.
 #. A submenu of the selected photos' menu with Export Unmodified Original, Export as JPEG and Download as ZIP.
-#: linux/verso/src/pages.rs:411
+#: linux/verso/src/pages.rs:421
 #: mac/Verso/Verso/Support/Exporter.swift:22
 #: mac/Verso/Verso/Views/Assets/AssetsUtilities.swift:108
 msgid "Export"
 msgstr "Esporta"
 
-#. An item in the right-click menu of photos that asks before moving them to the Locked Folder, which hides them behind a PIN code.
-#: linux/verso/src/pages.rs:427
-#: linux/verso/src/viewer.rs:1619
-msgid "Move to the Locked Folder…"
-msgstr "Sposta nella Cartella privata…"
-
 #. The last item in the right-click menu of photos, which asks before moving them to Recently Deleted.
-#: linux/verso/src/pages.rs:432
-#: linux/verso/src/viewer.rs:1620
+#: linux/verso/src/pages.rs:434
+#: linux/verso/src/viewer.rs:1624
 msgid "Move to Trash…"
 msgstr "Sposta nel Cestino…"
 
@@ -4478,7 +4478,7 @@ msgstr "Sposta nel Cestino…"
 #. A quick filter on Search's start page that finds the photos marked as favorites.
 #. A filter that shows only the photos marked as favorites, as a switch or a search suggestion.
 #. An item of the Library's View Options menu, under Filter, that shows only the photos marked as favorites; ticked while it is on.
-#: linux/verso/src/pages.rs:569
+#: linux/verso/src/pages.rs:571
 #: linux/verso/src/people_page.rs:46
 #: linux/verso/src/search_page.rs:407
 #: linux/verso/src/search_page.rs:830
@@ -4500,7 +4500,7 @@ msgstr "Preferiti"
 #. A heading in a photo grid's View Options menu, and a search filter's title, over the choice of photos, videos or both.
 #. In a photo grid's View Options menu: the heading of the choice of photos, videos or both.
 #. A group's title and a picker's name on the search filters sheet: photos, videos or both.
-#: linux/verso/src/pages.rs:577
+#: linux/verso/src/pages.rs:579
 #: linux/verso/src/search_page.rs:808
 #: mac/Verso/Verso/Views/Grid/GridViewOptions.swift:40
 #: mac/Verso/Verso/Views/Search/SearchFiltersView.swift:103
@@ -4511,7 +4511,7 @@ msgstr "Tipo di contenuto"
 
 #. An item under Media Type in a photo grid's View Options menu: both kinds shown.
 #. In a photo grid's View Options menu: show photos and videos both.
-#: linux/verso/src/pages.rs:581
+#: linux/verso/src/pages.rs:583
 #: mac/Verso/Verso/App/GridArrangement.swift:84
 msgid "Photos and Videos"
 msgstr "Foto e video"
@@ -4527,7 +4527,7 @@ msgstr "Foto e video"
 #. A quick filter on Search's start page that finds the photos, without the videos.
 #. A filter that shows photos only, not videos, as a choice, a switch or a search suggestion.
 #. An item of the Library's View Options menu, under Filter, that shows only the photos, without the videos; ticked while it is on.
-#: linux/verso/src/pages.rs:583
+#: linux/verso/src/pages.rs:585
 #: linux/verso/src/search_page.rs:410
 #: linux/verso/src/search_page.rs:811
 #: linux/verso-desktop/src/search.rs:101
@@ -4551,7 +4551,7 @@ msgstr "Foto"
 #. A quick filter on Search's start page that finds the videos.
 #. A row on Administration's Server page, beside how many videos the server holds.
 #. A page, row or filter with the library's videos alone.
-#: linux/verso/src/pages.rs:586
+#: linux/verso/src/pages.rs:588
 #: linux/verso/src/search_page.rs:411
 #: linux/verso/src/search_page.rs:811
 #: linux/verso/src/window.rs:58
@@ -4571,7 +4571,7 @@ msgstr "Video"
 #. In a photo grid's View Options menu: sort by the day photos were taken.
 #. In the sheet of search filters (also the sheet that makes or edits a smart album): the heading of the filters by the day the photos were taken.
 #. A group's title on the search filters sheet: the days the photos were taken between.
-#: linux/verso/src/pages.rs:599
+#: linux/verso/src/pages.rs:601
 #: linux/verso/src/search_page.rs:794
 #: mac/Verso/Verso/App/GridArrangement.swift:120
 #: mac/Verso/Verso/Views/Search/SearchFiltersView.swift:97
@@ -4581,21 +4581,21 @@ msgstr "Data dello scatto"
 
 #. An item under Sort By in a photo grid's View Options menu: photos sorted by when they were added to Immich.
 #. In a photo grid's View Options menu: sort by the day photos were uploaded.
-#: linux/verso/src/pages.rs:602
+#: linux/verso/src/pages.rs:604
 #: mac/Verso/Verso/App/GridArrangement.swift:120
 msgid "Date Added"
 msgstr "Data di aggiunta"
 
 #. An item under Newest Photos in a photo grid's View Options menu: the grid opens at the bottom, with the newest photos last, as in Photos.
 #. In a photo grid's View Options menu: the newest photos at the end, as Apple's Photos has them.
-#: linux/verso/src/pages.rs:627
+#: linux/verso/src/pages.rs:629
 #: mac/Verso/Verso/App/GridNewestEnd.swift:17
 msgid "Newest at the Bottom"
 msgstr "Più recenti in fondo"
 
 #. An item under Newest Photos in a photo grid's View Options menu: the grid opens at the top, with the newest photos first.
 #. In a photo grid's View Options menu: the newest photos first, as Immich has them.
-#: linux/verso/src/pages.rs:633
+#: linux/verso/src/pages.rs:635
 #: mac/Verso/Verso/App/GridNewestEnd.swift:18
 msgid "Newest at the Top"
 msgstr "Più recenti in alto"
@@ -4603,7 +4603,7 @@ msgstr "Più recenti in alto"
 #. A heading in a photo grid's View Options menu, over where the newest photos are: at the top or at the bottom.
 #. In a photo grid's View Options menu: the heading of the choice of whether the newest photos are at the bottom or at the top.
 #. A choice in View Options of where a timeline's newest photos are: at the bottom or at the top.
-#: linux/verso/src/pages.rs:638
+#: linux/verso/src/pages.rs:640
 #: mac/Verso/Verso/Views/Grid/GridViewOptions.swift:57
 #: ios/Verso/Grid/GridNewestEndPicker.swift:35
 msgid "Newest Photos"
@@ -4612,7 +4612,7 @@ msgstr "Foto più recenti"
 #. A check item in a photo grid's View Options menu that shows a heading over each month's photos.
 #. In a photo grid's View Options menu: a switch that starts each month on a row of its own under its name.
 #. A switch in View Options that puts each month's name above its photos in a timeline.
-#: linux/verso/src/pages.rs:642
+#: linux/verso/src/pages.rs:644
 #: mac/Verso/Verso/Views/Grid/GridViewOptions.swift:68
 #: ios/Verso/Grid/GridOptionsMenu.swift:200
 msgid "Month Headings"
@@ -4620,15 +4620,15 @@ msgstr "Intestazioni dei mesi"
 
 #. The heading a photo grid shows in place of its photos when none match its View Options (only favorites, only videos).
 #. Shown in a photo grid with no photos, because its view options hide them all.
-#: linux/verso/src/pages.rs:664
-#: linux/verso/src/pages.rs:932
+#: linux/verso/src/pages.rs:666
+#: linux/verso/src/pages.rs:934
 #: mac/Verso/Verso/Views/Grid/AssetGridView.swift:860
 msgid "No Matching Photos"
 msgstr "Nessuna foto corrispondente"
 
 #. The tooltip of the button in a photo grid's header that starts (or ends) selecting photos. A verb.
 #. A button in a page's bar that starts choosing photos or items on the page.
-#: linux/verso/src/pages.rs:678
+#: linux/verso/src/pages.rs:680
 #: ios/Verso/Backup/BackupPage.swift:780
 #: ios/Verso/Grid/AssetGridPage.swift:285
 msgid "Select"
@@ -4636,7 +4636,7 @@ msgstr "Seleziona"
 
 #. An item in the More menu of a photo grid's header that finds photos that look alike (by Immich's machine learning) among the page's photos.
 #. A menu item that opens the Find Similar Photos sheet.
-#: linux/verso/src/pages.rs:699
+#: linux/verso/src/pages.rs:701
 #: mac/Verso/Verso/Views/Assets/SimilarPhotosView.swift:6
 msgid "Find Similar Photos…"
 msgstr "Trova foto simili…"
@@ -4644,7 +4644,7 @@ msgstr "Trova foto simili…"
 #. The tooltip of the three-dot button in a photo grid's header, and in the viewer's, that opens a menu of more actions.
 #. The name of the menu with more actions for the photo or item; read by VoiceOver.
 #. A menu button in the bar along the bottom while photos are chosen, holding the other photo actions.
-#: linux/verso/src/pages.rs:706
+#: linux/verso/src/pages.rs:708
 #: linux/verso/src/utility_pages.rs:77
 #: linux/verso/src/viewer.rs:198
 #: ios/Verso/Backup/PhoneViewer.swift:80
@@ -4657,7 +4657,7 @@ msgstr "Altro"
 #. The tooltip of a toggle button in a photo grid's header that shows or hides the date scroller, the strip of years along the grid's edge to drag through the photos by date.
 #. A switch that shows the strip of years beside a photo grid, to scroll by date; also its accessibility label.
 #. The handle at the side of a timeline that scrolls it by month, as a view option's switch and VoiceOver's label.
-#: linux/verso/src/pages.rs:729
+#: linux/verso/src/pages.rs:731
 #: mac/Verso/Verso/Views/Grid/AssetGridView.swift:665
 #: mac/Verso/Verso/Views/Grid/GridViewOptions.swift:69
 #: mac/Verso/Verso/Views/Grid/TimelineRail.swift:122
@@ -4667,19 +4667,19 @@ msgid "Date Scroller"
 msgstr "Barra delle date"
 
 #. The tooltip of a toggle button in a photo grid's header that shows the thumbnails cut to squares, rather than in their own shape.
-#: linux/verso/src/pages.rs:738
+#: linux/verso/src/pages.rs:740
 msgid "Square Photos"
 msgstr "Foto quadrate"
 
 #. A part of the switch in the middle of the Library's header: every photo in a grid, beside Years and Months. The switch has little room: a short word for it where the language has one (iOS's French "Tout"), even where sentences name the view in full.
-#: linux/verso/src/pages.rs:827
+#: linux/verso/src/pages.rs:829
 msgctxt "library switch"
 msgid "All Photos"
 msgstr "Tutte le foto"
 
 #. The label at the start of the bar at the foot of a photo grid in selection mode, while nothing is selected yet.
 #. A page's title while choosing photos, before the first is chosen.
-#: linux/verso/src/pages.rs:1053
+#: linux/verso/src/pages.rs:1055
 #: linux/verso/src/photo_picker.rs:20
 #: linux/verso/src/photo_picker.rs:42
 #: ios/Verso/Grid/GridActions.swift:652
@@ -4687,34 +4687,34 @@ msgid "Select Items"
 msgstr "Seleziona elementi"
 
 #. A toast after photos were moved to the Archive. {count} is how many.
-#: linux/verso/src/pages.rs:1243
+#: linux/verso/src/pages.rs:1245
 msgid "Archived {count} item"
 msgid_plural "Archived {count} items"
 msgstr[0] "{count} elemento archiviato"
 msgstr[1] "{count} elementi archiviati"
 
 #. A toast after photos were brought back from the Archive. {count} is how many.
-#: linux/verso/src/pages.rs:1246
+#: linux/verso/src/pages.rs:1248
 msgid "Unarchived {count} item"
 msgid_plural "Unarchived {count} items"
 msgstr[0] "{count} elemento rimosso dall’archivio"
 msgstr[1] "{count} elementi rimossi dall’archivio"
 
 #. A toast when photos are to be moved in or out of the Locked Folder while Verso is signed in with an API key, which Immich does not let open the Locked Folder.
-#: linux/verso/src/pages.rs:1266
-#: linux/verso/src/viewer.rs:1746
+#: linux/verso/src/pages.rs:1268
+#: linux/verso/src/viewer.rs:1752
 msgid "The Locked Folder needs a sign-in with a password or single sign-on."
 msgstr "La Cartella privata richiede un accesso con password o single sign-on."
 
 #. A toast after photos were moved to the Locked Folder. {count} is how many.
-#: linux/verso/src/pages.rs:1270
+#: linux/verso/src/pages.rs:1272
 msgid "Moved {count} item to the Locked Folder"
 msgid_plural "Moved {count} items to the Locked Folder"
 msgstr[0] "{count} elemento spostato nella Cartella privata"
 msgstr[1] "{count} elementi spostati nella Cartella privata"
 
 #. A toast after photos were moved out of the Locked Folder, back to the library. {count} is how many.
-#: linux/verso/src/pages.rs:1274
+#: linux/verso/src/pages.rs:1276
 msgid "Moved {count} item out of the Locked Folder"
 msgid_plural "Moved {count} items out of the Locked Folder"
 msgstr[0] "{count} elemento spostato fuori dalla Cartella privata"
@@ -4722,86 +4722,86 @@ msgstr[1] "{count} elementi spostati fuori dalla Cartella privata"
 
 #. The heading of the dialog that asks before one photo is moved to the Locked Folder (from a grid, or from the viewer).
 #. The question asked on the Apple TV before a photo is moved to the Locked Folder.
-#: linux/verso/src/pages.rs:1286
+#: linux/verso/src/pages.rs:1288
 #: linux/verso/src/viewer.rs:1383
 #: ios/TV/TVPhotoActions.swift:172
 msgid "Move to the Locked Folder?"
 msgstr "Spostare nella Cartella privata?"
 
 #. The heading of the dialog that asks before photos are moved to the Locked Folder. {count} is how many.
-#: linux/verso/src/pages.rs:1290
+#: linux/verso/src/pages.rs:1292
 msgid "Move {count} item to the Locked Folder?"
 msgid_plural "Move {count} items to the Locked Folder?"
 msgstr[0] "Spostare {count} elemento nella Cartella privata?"
 msgstr[1] "Spostare {count} elementi nella Cartella privata?"
 
 #. The text of the dialog that asks before photos are moved to the Locked Folder, under its heading.
-#: linux/verso/src/pages.rs:1295
+#: linux/verso/src/pages.rs:1297
 msgid "They leave the library, albums and searches, and show only in the Locked Folder, opened with your PIN code."
 msgstr "Escono da libreria, album e ricerche e compaiono solo nella Cartella privata, che si apre con il tuo codice PIN."
 
 #. The button of the dialog that asks before photos are moved to the Locked Folder, and the tooltip of the menu button on a row of the sidebar while it is edited, which moves the row. A verb.
-#: linux/verso/src/pages.rs:1299
+#: linux/verso/src/pages.rs:1301
 #: linux/verso/src/viewer.rs:1387
 #: linux/verso/src/window.rs:2781
 msgid "Move"
 msgstr "Sposta"
 
 #. The heading of the dialog that asks before one photo is moved to the trash (from a grid, or from the viewer).
-#: linux/verso/src/pages.rs:1311
+#: linux/verso/src/pages.rs:1313
 #: linux/verso/src/viewer.rs:1363
 msgid "Move to Trash?"
 msgstr "Spostare nel Cestino?"
 
 #. The text of the dialog that asks before one photo is moved to the trash. {date} is when it was taken, as "17 November 2018 13:04".
-#: linux/verso/src/pages.rs:1314
+#: linux/verso/src/pages.rs:1316
 msgid "The photo taken {date} goes to Recently Deleted, where it can be restored until the trash is emptied."
 msgstr "La foto scattata il {date} va in Eliminati di recente, dove puoi ripristinarla finché il Cestino non viene svuotato."
 
 #. The heading of the dialog that asks before photos are moved to the trash. {count} is how many.
-#: linux/verso/src/pages.rs:1321
+#: linux/verso/src/pages.rs:1323
 msgid "Move {count} item to Trash?"
 msgid_plural "Move {count} items to Trash?"
 msgstr[0] "Spostare {count} elemento nel Cestino?"
 msgstr[1] "Spostare {count} elementi nel Cestino?"
 
 #. The text of the dialog that asks before several photos are moved to the trash.
-#: linux/verso/src/pages.rs:1323
+#: linux/verso/src/pages.rs:1325
 msgid "They go to Recently Deleted, where they can be restored until the trash is emptied."
 msgstr "Vanno in Eliminati di recente, dove puoi ripristinarli finché il Cestino non viene svuotato."
 
 #. A toast after photos were moved to the trash (Recently Deleted). {count} is how many.
-#: linux/verso/src/pages.rs:1329
+#: linux/verso/src/pages.rs:1331
 msgid "Moved {count} item to the trash"
 msgid_plural "Moved {count} items to the trash"
 msgstr[0] "{count} elemento spostato nel Cestino"
 msgstr[1] "{count} elementi spostati nel Cestino"
 
 #. The heading of the dialog that asks before one photo in Recently Deleted is deleted from Immich for good (from a grid, or from the viewer).
-#: linux/verso/src/pages.rs:1339
+#: linux/verso/src/pages.rs:1341
 #: linux/verso/src/viewer.rs:1373
 msgid "Delete Forever?"
 msgstr "Eliminare per sempre?"
 
 #. The heading of the dialog that asks before photos in Recently Deleted are deleted from Immich for good. {count} is how many.
-#: linux/verso/src/pages.rs:1343
+#: linux/verso/src/pages.rs:1345
 msgid "Delete {count} item Forever?"
 msgid_plural "Delete {count} items Forever?"
 msgstr[0] "Eliminare per sempre {count} elemento?"
 msgstr[1] "Eliminare per sempre {count} elementi?"
 
 #. The text of the dialog that asks before one photo is deleted for good. {date} is when it was taken, as "17 November 2018 13:04".
-#: linux/verso/src/pages.rs:1348
+#: linux/verso/src/pages.rs:1350
 msgid "The photo taken {date} is deleted from Immich for good. This cannot be undone."
 msgstr "La foto scattata il {date} viene eliminata da Immich per sempre. L’azione è irreversibile."
 
 #. The text of the dialog that asks before several photos are deleted for good.
-#: linux/verso/src/pages.rs:1351
+#: linux/verso/src/pages.rs:1353
 msgid "This deletes them from Immich for good, and cannot be undone."
 msgstr "Vengono eliminati da Immich per sempre. L’azione è irreversibile."
 
 #. A toast after photos were brought back out of the trash, one by one or all at once (Restore All). {count} is how many.
-#: linux/verso/src/pages.rs:1366
+#: linux/verso/src/pages.rs:1368
 #: linux/verso/src/window.rs:1861
 msgid "Restored {count} item"
 msgid_plural "Restored {count} items"
@@ -4809,56 +4809,56 @@ msgstr[0] "{count} elemento ripristinato"
 msgstr[1] "{count} elementi ripristinati"
 
 #. A toast after photos were taken out of an album. {count} is how many.
-#: linux/verso/src/pages.rs:1376
+#: linux/verso/src/pages.rs:1378
 msgid "Removed {count} item from the album"
 msgid_plural "Removed {count} items from the album"
 msgstr[0] "{count} elemento rimosso dall’album"
 msgstr[1] "{count} elementi rimossi dall’album"
 
 #. A toast after photos were taken out of a public shared link. {count} is how many.
-#: linux/verso/src/pages.rs:1384
+#: linux/verso/src/pages.rs:1386
 msgid "Removed {count} item from the link"
 msgid_plural "Removed {count} items from the link"
 msgstr[0] "{count} elemento rimosso dal link"
 msgstr[1] "{count} elementi rimossi dal link"
 
 #. A toast after a photo was made the cover of its album (the photo on its card).
-#: linux/verso/src/pages.rs:1398
-#: linux/verso/src/viewer.rs:1706
+#: linux/verso/src/pages.rs:1400
+#: linux/verso/src/viewer.rs:1712
 msgid "Album cover changed"
 msgstr "Copertina dell’album modificata"
 
 #. A toast after a photo was made the cover of its folder (the photo on its card).
-#: linux/verso/src/pages.rs:1407
-#: linux/verso/src/viewer.rs:1714
+#: linux/verso/src/pages.rs:1409
+#: linux/verso/src/viewer.rs:1720
 msgid "Folder cover changed"
 msgstr "Copertina della cartella modificata"
 
 #. A toast when Stack Together is chosen with only one photo selected.
-#: linux/verso/src/pages.rs:1413
+#: linux/verso/src/pages.rs:1415
 msgid "Select two or more photos to stack them"
 msgstr "Seleziona due o più foto per raggrupparle"
 
 #. A toast after photos were stacked together. {count} is how many.
-#: linux/verso/src/pages.rs:1419
+#: linux/verso/src/pages.rs:1421
 msgid "Stacked {count} item"
 msgid_plural "Stacked {count} items"
 msgstr[0] "{count} elemento raggruppato"
 msgstr[1] "{count} elementi raggruppati"
 
 #. A toast after a stack was ended (Unstack).
-#: linux/verso/src/pages.rs:1444
+#: linux/verso/src/pages.rs:1446
 #: linux/verso/src/stacks.rs:176
 msgid "Unstacked: each photo shows on its own again"
 msgstr "Gruppo separato: ogni foto si vede di nuovo da sola"
 
 #. A toast after Add to Album, when every photo chosen was in the album already. {album} is the album's name. Keep the quotation marks your language uses.
-#: linux/verso/src/pages.rs:1514
+#: linux/verso/src/pages.rs:1516
 msgid "Already in “{album}”"
 msgstr "Già in “{album}”"
 
 #. A toast after photos were added to an album. {count} is how many, {album} the album's name. Keep the quotation marks your language uses.
-#: linux/verso/src/pages.rs:1518
+#: linux/verso/src/pages.rs:1520
 msgid "Added {count} item to “{album}”"
 msgid_plural "Added {count} items to “{album}”"
 msgstr[0] "{count} elemento aggiunto a “{album}”"
@@ -7173,7 +7173,7 @@ msgid "Loop Video"
 msgstr "Ripeti video"
 
 #. An item in the photo viewer's menu, for a photo opened from a shared album, that opens the comments and likes on the photo.
-#: linux/verso/src/viewer.rs:1611
+#: linux/verso/src/viewer.rs:1617
 msgid "Comments and Likes…"
 msgstr "Commenti e “Mi piace”…"
 
@@ -10689,20 +10689,20 @@ msgstr "Mostra informazioni"
 #. The name of a menu in the menu bar with what can be done to the selected photos, as Photos has an Image menu.
 #. A submenu of a photo's right-click menu with what changes the photos themselves: their date and place, and for one photo Rotate and Crop. Named as the menu bar's Image menu, which holds the same.
 #: mac/Verso/Verso/App/VersoApp.swift:403
-#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:1263
+#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:1266
 msgid "Image"
 msgstr "Immagine"
 
 #. A menu item that moves photos out of Immich's Locked Folder, back into the library.
 #: mac/Verso/Verso/App/VersoApp.swift:414
-#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:1216
+#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:1214
 msgid "Remove from Locked Folder"
 msgstr "Rimuovi dalla Cartella privata"
 
 #. A menu item that moves the photo into Immich's Locked Folder, which only a PIN code opens.
 #. A menu item, and the button that confirms it, that moves the photo into Immich's Locked Folder.
 #: mac/Verso/Verso/App/VersoApp.swift:419
-#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:1248
+#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:1237
 #: mac/Verso/Verso/Views/Viewer/AssetViewer.swift:103
 #: ios/TV/TVPhotoActions.swift:123
 #: ios/TV/TVPhotoActions.swift:176
@@ -10716,7 +10716,7 @@ msgstr "Preferito (.)"
 
 #. A menu item that moves the selected photos into Immich's Archive, hidden from the library.
 #: mac/Verso/Verso/App/VersoApp.swift:431
-#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:1242
+#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:1248
 msgid "Archive Selected Photos"
 msgstr "Archivia foto selezionate"
 
@@ -12594,7 +12594,7 @@ msgstr "Mostra informazioni (⌘I)"
 #. A button or menu item that marks the chosen photos as favorites.
 #: mac/Verso/Verso/Views/Grid/AssetGridView.swift:705
 #: mac/Verso/Verso/Views/Grid/AssetGridView.swift:708
-#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:1258
+#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:1261
 #: ios/TV/TVPhotoActions.swift:114
 #: ios/Verso/Backup/PhoneViewer.swift:97
 #: ios/Verso/Grid/GridActions.swift:574
@@ -12612,7 +12612,7 @@ msgstr "Preferito"
 #. A button, menu item or key command that takes the photo shown out of Favorites.
 #. A button or menu item that takes the chosen photos out of the favorites.
 #: mac/Verso/Verso/Views/Grid/AssetGridView.swift:708
-#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:1258
+#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:1261
 #: ios/TV/TVPhotoActions.swift:113
 #: ios/Verso/Backup/PhoneViewer.swift:96
 #: ios/Verso/Grid/GridActions.swift:573
@@ -12727,14 +12727,14 @@ msgid "No Photos to Explore"
 msgstr "Nessuna foto da esplorare"
 
 #. A menu item that deletes photos for good, after asking.
-#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:1217
-#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:1221
+#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:1218
+#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:1222
 msgid "Delete Permanently…"
 msgstr "Elimina definitivamente…"
 
 #. A menu item that deletes the chosen photos, after asking.
 #. A menu item that deletes the API key it is on, after asking.
-#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:1252
+#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:1255
 #: ios/Verso/Account/AccountSecurityPage.swift:139
 msgid "Delete…"
 msgstr "Elimina…"

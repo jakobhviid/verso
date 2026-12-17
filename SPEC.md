@@ -975,12 +975,12 @@ first.
   - **The sign-in:** Move to the Locked Folder… with a password or single sign-on, not an API key.
 
   In order: Open, Show in All Photos or Show in Archive; Show In (Immich and Show in *app*, "Show in other apps") and
-  Copy Immich Link; Favorite, Add to Album…, on an album's page Remove from Album and Use as Album Cover, on a link's
+  Copy Immich Link; Favorite, Add to Album…, Move to the Locked Folder… (in the Locked Folder, Move Out of the Locked
+  Folder), on an album's page Remove from Album and Use as Album Cover, on a link's
   page Remove from Link, on a folder's page Use as Folder Cover, Share (Create Public Link…, Add to Public Link…), Stack
   Together, and, for a stack's photo selected alone, Open Stack and Unstack; Edit (Adjust Date and Time…, Set the
   Place…, Rotate Left, Rotate Right and Crop…), Tags (Add Tag…, Remove Tag…) and Export (Download Originals…,
-  Download as JPEG…, Download as ZIP…); Move Out of the Locked Folder, Archive, Unarchive, Move to the Locked Folder…
-  and Move to Trash…, which a link's page leaves out. Recently Deleted's menu has Open, then Restore and Delete
+  Download as JPEG…, Download as ZIP…); Archive, Unarchive and Move to Trash…, which a link's page leaves out. Recently Deleted's menu has Open, then Restore and Delete
   Forever…. Download as JPEG… downloads HEIC, HEIF and AVIF photos as JPEG files, the rest as their originals, and shows
   dimmed where this computer cannot decode HEIC ("Dragging photos out"). Delete and the period act on the selection
   where the menu offers Move to Trash… (Delete Forever… in Recently Deleted) and Favorite.
@@ -1044,9 +1044,9 @@ first.
   as File (not in the Locked Folder); Download Original… and Open With…; the links to Immich; Start Slideshow (F5), Full
   Screen (F11), Rotate View Temporarily Left and Right (until the next photo), Show in All Photos or Show in Archive,
   Manage Faces… (a face given to a person or a new one, used as their face photo, or removed, after asking; the
-  account's own photos) and Loop Video (remembered); then Rotate Left, Rotate Right, Crop…, Add to Album…, on an
-  album's page Use as Album Cover and Comments and Likes…, Move Out of the Locked Folder, Archive or Unarchive, Move to
-  the Locked Folder…, Move to Trash… and, in Recently Deleted, Delete Forever…, each where the photo menu's rule offers
+  account's own photos) and Loop Video (remembered); then Rotate Left, Rotate Right, Crop…, Add to Album…, Move to the
+  Locked Folder… or Move Out of the Locked Folder, on an album's page Use as Album Cover and Comments and Likes…,
+  Archive or Unarchive, Move to Trash… and, in Recently Deleted, Delete Forever…, each where the photo menu's rule offers
   it for the photo shown; the heart and the trash are dimmed where it does not. A right click on the photo opens Copy
   Image, Copy as File (not in the Locked Folder) and Open With…, then the photo menu for it, without Open and the stacks'
   items. Below the photo, a scroll away (Down, or

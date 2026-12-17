@@ -2749,11 +2749,14 @@ to come.
   original as it is, a name already in the folder numbered (`Exporter`).
 - **The photo menu** (a right click on a photo, or on the open photo under its copy items) holds the same items in the
   same order as Linux's photo menu ("Verso's window on Linux"), in three groups, as Apple's guidelines keep a context
-  menu: Open, Show in All Photos or Show in Archive, Show In and Copy Immich Link; Favorite, Add to Album…, the page's
-  own (Remove from Album, Use as Album Cover, Remove from Link, Remove from Memory, Use as Folder Cover), Share…, Stack
-  Selection (two photos or more), **Image** (Adjust Date and Time…, Assign Location…, and for one still photo Rotate
-  Left, Rotate Right and Crop…, named after the menu bar's Image menu, which holds them too), Tags and Export; then
-  Archive Selected Photos, Unarchive, Move to Locked Folder and Delete…. New Album with Selection… is in the menu bar's
+  menu: Open, Show in All Photos or Show in Archive, Show In and Copy Immich Link; Favorite, Add to Album…, Move to
+  Locked Folder, the page's own (Remove from Album, Use as Album Cover, Remove from Link, Remove from Memory, Use as
+  Folder Cover), Share…, Stack Selection (two photos or more), **Image** (Adjust Date and Time…, Assign Location…, and
+  for one still photo Rotate Left, Rotate Right and Crop…, named after the menu bar's Image menu, which holds them
+  too), Tags and Export; then Archive Selected Photos, Unarchive and Delete…. The Locked Folder sits beside the albums
+  on both platforms, in the menu bar's Image menu too, as a place photos are put (Immich's own Add to offers an album,
+  the Locked Folder and the Archive): not with archiving and Delete…, which take photos out of sight, and not next to
+  Delete…, which a near miss would reach. In the Locked Folder, moving out takes the same place. New Album with Selection… is in the menu bar's
   Image menu and the album chooser. A shared link's page has no Delete…, as its photos are the library's. The Locked
   Folder's and Recently Deleted's menus keep their own items, in the same order.
 - **The photos chosen decide the menu, not the page** (`AssetGridModel`: `canMutate`, `homeToShow`, `archivedCount`,

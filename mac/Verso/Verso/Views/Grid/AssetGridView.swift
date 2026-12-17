@@ -1208,12 +1208,13 @@ struct AssetActionsMenu: View {
         }
         Divider()
         if model.source == .locked {
-            // Like Immich: no albums, sharing, tags, stacks or archive for locked items.
+            // Like Immich: no albums, sharing, tags, stacks or archive for locked items. Moving out stays where moving in
+            // is on other pages, away from Delete Permanently….
             favorite
+            Button(tr("Remove from Locked Folder", comment: "A menu item that moves photos out of Immich's Locked Folder, back into the library.")) { Task { await model.removeFromLockedFolder(ids) } }
             image
             AssetsExportMenu(ids: ids)
             Divider()
-            Button(tr("Remove from Locked Folder", comment: "A menu item that moves photos out of Immich's Locked Folder, back into the library.")) { Task { await model.removeFromLockedFolder(ids) } }
             Button(tr("Delete Permanently…", comment: "A menu item that deletes photos for good, after asking."), role: .destructive) { onDelete(ids) }
         } else if model.source == .trash {
             if model.canDelete(ids) {
@@ -1230,6 +1231,11 @@ struct AssetActionsMenu: View {
             favorite
             // New Album with Selection… stays in the menu bar's Image menu and the album chooser.
             AlbumSelectionMenu(session: session, model: model, ids: ids, offersNewAlbum: false, hidesUnavailable: true) // Albums
+            // The Locked Folder beside the albums, a place photos are put, as in the menu bar's Image menu and Immich's
+            // own Add to; away from archiving and Delete…, which take photos out of sight.
+            if model.canMoveToLockedFolder(ids) {
+                Button(tr("Move to Locked Folder", comment: "A menu item that moves the photo into Immich's Locked Folder, which only a PIN code opens.")) { Task { await model.moveToLockedFolder(ids) } }
+            }
             SharingMenu(assetIDs: ids) // Sharing
             AssetsContextMenu(model: model, ids: [asset.id] + ids.filter { $0 != asset.id })
             image
@@ -1243,9 +1249,6 @@ struct AssetActionsMenu: View {
             }
             if archived > 0 {
                 Button(tr("Unarchive", comment: "A menu item that takes photos out of Immich's Archive, back into the library.")) { Task { await model.setArchived(ids, false) } }
-            }
-            if model.canMoveToLockedFolder(ids) {
-                Button(tr("Move to Locked Folder", comment: "A menu item that moves the photo into Immich's Locked Folder, which only a PIN code opens.")) { Task { await model.moveToLockedFolder(ids) } }
             }
             // A shared link's photos are the library's: its page takes them out of the link, never to the trash.
             if model.source.linkID == nil {
