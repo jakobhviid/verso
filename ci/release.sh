@@ -13,13 +13,15 @@
 #                                  their last; Verso Dev built and installed on the Mac; Linux's tarball, and with --vm
 #                                  installed in the GNOME lab VM
 #   ci/release.sh beta [--no-publish]
-#                                  external testing: check, layout, push develop, tag the next beta, then at once
-#                                  Linux's files (build) and on the Mac the disk image and the iPhone's and the Apple
-#                                  TV's uploads (none where the last internal build's has the same program), then the
-#                                  packaging matrix and the disk image's smoke test on the test VM, then publish: the
-#                                  pre-release, the beta cask, the feeds, the page, and TestFlight's external groups,
-#                                  whose What to Test holds all since the last stable release.
-#                                  --no-publish stops before publishing
+#                                  external testing: check, layout, the Mac reached where it has work, push develop,
+#                                  tag the next beta, then at once Linux's files (build) and on the Mac the disk image
+#                                  and the iPhone's and the Apple TV's uploads, each only for a platform whose program
+#                                  changed: an unchanged Mac carries the disk image of the last beta of the version,
+#                                  an unchanged iPhone or Apple TV its last internal build; then the packaging matrix
+#                                  and a built disk image's smoke test on the test VM, then publish: the pre-release,
+#                                  the beta cask, the feeds, the page, and TestFlight's external groups for the
+#                                  platforms the last beta of the version did not give them, whose What to Test holds
+#                                  all since the last stable release. --no-publish stops before publishing
 #   ci/release.sh stable [--no-publish]
 #                                  the release: the last published beta's commit (or develop's head, where only what
 #                                  does not ship changed since it), checked, laid out, made main's, tagged, built with
@@ -1073,21 +1075,56 @@ internal() {
 # A run of mac/apple.sh for a tag: the disk image, and the uploads asked for; the disk image copied back into
 # target/dist/TAG, and its path and build number written to target/dist/TAG.dmg.
 apple_release() {
-  local tag=$1 run line path build status=0
+  local tag=$1 run line path build status=0 argument dmg=no
   shift
+  for argument in "$@"; do [ "$argument" != --dmg ] || dmg=yes; done
   run=release-${tag//./}
   ci/mac.sh sync
   # The copy is this checkout, which may have moved past the tag (develop's head, for a release made from its beta's
   # commit): the Mac builds and numbers what the tag holds, then takes this checkout back for the App Store's steps.
   ci/mac.sh sh "git checkout --quiet --force --detach $tag"
   ci/mac.sh run "$run" -- "$@" || status=$?
+  # The run's build number, which its disk image and its uploads share, for TestFlight's step.
+  [ "$status" -ne 0 ] || ci/mac.sh sh "sed -n 's/^CURRENT_PROJECT_VERSION = //p' mac/build/Version.xcconfig" \
+    > "$root/target/dist/$tag.build"
   ci/mac.sh sync
   [ "$status" -eq 0 ] || return "$status"
+  [ "$dmg" = yes ] || return 0
   line=$(ci/mac.sh sh "sed -n 's/^dmg //p' mac/build/runs/$run/run.log")
   [ -n "$line" ] || die "the run on the Mac names no disk image"
   read -r path build <<<"$line"
   ci/mac.sh get "$path" "$root/target/dist/$tag"
   echo "$root/target/dist/$tag/$(basename "$path") $build" > "$root/target/dist/$tag.dmg"
+}
+
+# The newest published beta of VERSION whose release carries its disk image and the image's Sparkle file; none where
+# there is none. A beta of another version cannot lend its image: the app carries its version (and its channel) inside.
+beta_with_disk_image() {
+  local version=$1 candidate assets
+  for candidate in $(git tag --list "v$version-beta.*" --sort=-v:refname); do
+    assets=$(gh release view "$candidate" --repo "$repository" --json isDraft,assets \
+      --jq 'select(.isDraft | not) | .assets[].name' 2>/dev/null) || continue
+    if grep -qx "verso-${candidate#v}.dmg" <<<"$assets" && grep -qx "verso-${candidate#v}.dmg.update" <<<"$assets"; then
+      echo "$candidate"
+      return
+    fi
+  done
+}
+
+# The disk image of FROM, a beta of the same version whose program for the Mac is this one's, carried to TAG: the same
+# bytes under TAG's name, with FROM's build number, which `mac` signs for Sparkle again (the same signature), so a Mac
+# on FROM is offered nothing and one on an earlier version gets what FROM tested, without the Mac.
+carry_disk_image() {
+  local from=$1 tag=$2 folder=$TMPDIR/carry-$2 build
+  rm -rf "$folder"
+  mkdir -p "$folder" "$root/target/dist/$tag"
+  gh release download "$from" --repo "$repository" --dir "$folder" \
+    --pattern "verso-${from#v}.dmg" --pattern "verso-${from#v}.dmg.update"
+  build=$(sed -n 's/^build=//p' "$folder/verso-${from#v}.dmg.update")
+  [ -n "$build" ] || die "$from's verso-${from#v}.dmg.update names no build"
+  mv "$folder/verso-${from#v}.dmg" "$root/target/dist/$tag/verso-${tag#v}.dmg"
+  echo "$root/target/dist/$tag/verso-${tag#v}.dmg $build" > "$root/target/dist/$tag.dmg"
+  echo "$from's disk image, build $build, carried as verso-${tag#v}.dmg"
 }
 
 # ios/appstore.py on the Mac, over SSH, with the key's IDs from its mac/.env.local; notes files are put there first.
@@ -1116,11 +1153,14 @@ testflight_external() {
 }
 
 # The Linux and Mac builds of a tag, at once, then the disk image attached, then the matrix and the smoke test at once.
+# CARRY, a beta of the same version, lends its disk image (`carry_disk_image`), which was smoke-tested as it came out;
+# the Mac is asked only for what is left in the arguments (mac/apple.sh's), and not at all where none are.
 build_and_test() {
-  local tag=$1 dmg build
-  shift
+  local tag=$1 carry=$2 dmg build
+  shift 2
   start_step linux "$0" build "$tag"
-  start_step apple apple_release "$tag" "$@"
+  [ -z "$carry" ] || start_step mac-carry carry_disk_image "$carry" "$tag"
+  [ $# -eq 0 ] || start_step apple apple_release "$tag" "$@"
   wait_steps
   if [ "$dry_run" = yes ]; then
     dmg="target/dist/$tag/verso-${tag#v}.dmg" build=BUILD
@@ -1129,12 +1169,12 @@ build_and_test() {
   fi
   step mac-attach "$0" mac "$tag" "${dmg:-none}" "${build:-none}"
   start_step matrix lab/packaging/matrix.sh --packages "target/dist/$tag"
-  start_step smoke lab/mac-vm/vm.sh smoke "${dmg:-none}"
+  [ -n "$carry" ] || start_step smoke lab/mac-vm/vm.sh smoke "${dmg:-none}"
   wait_steps
 }
 
 beta() {
-  local publish=yes version number tag previous platform base build apple_args=(--dmg) uploads=() external=()
+  local publish=yes version number tag previous platform base build apple_args=() uploads=() external=() carry="" last_beta
   for argument in "$@"; do
     case $argument in
       --no-publish) publish=no ;;
@@ -1152,17 +1192,36 @@ beta() {
   previous=$(previous_tag HEAD)
   apple_table=$(apple_sources)
   echo "External testing: $tag, from $(git log -1 --format='%h %s' HEAD); its notes and What to Test since ${previous:-the first commit}"
-  # TestFlight's build of the last internal build serves where the iPhone's or the Apple TV's program has not changed
-  # since: App Store Connect takes the version, not the tag.
+  # A platform is built only where its program changed. The Mac's disk image of the last beta of this version serves
+  # where nothing reached the Mac since: its app carries the version and the beta channel, as this one's would.
+  carry=$(beta_with_disk_image "$version")
+  if [ -n "$carry" ] && ! grep -qx mac <<<"$(reached_since "$carry")"; then
+    echo "  mac: $carry's disk image serves, unchanged since"
+  else
+    carry=""
+    apple_args+=(--dmg)
+  fi
+  # TestFlight's build of the last beta of this version, or of the last internal build, serves where the iPhone's or
+  # the Apple TV's program has not changed since: App Store Connect takes the version, not the tag. Its external groups
+  # have the last beta's build where nothing reached the platform since that beta.
+  last_beta=$(for candidate in $(git tag --list "v$version-beta.*" --sort=-v:refname); do
+    published "$candidate" && { echo "$candidate"; break; }
+  done)
   for platform in ios tvos; do
     base=$(internal_base "$platform")
-    if [ -f "$state_dir/internal-$platform" ] && ! grep -qx "$platform" <<<"$(reached_since "$base")"; then
+    if [ -n "$last_beta" ] && ! grep -qx "$platform" <<<"$(reached_since "$last_beta")"; then
+      echo "  $platform: TestFlight's build of $last_beta serves, unchanged since"
+    elif [ -f "$state_dir/internal-$platform" ] && ! grep -qx "$platform" <<<"$(reached_since "$base")"; then
       echo "  $platform: TestFlight's internal build of $(git log -1 --format=%h "$base") serves, unchanged since"
     else
       apple_args+=("--$platform")
       uploads+=("$platform")
     fi
-    external+=("$platform")
+    if [[ " ${uploads[*]-} " != *" $platform "* && -n $last_beta ]] && ! grep -qx "$platform" <<<"$(reached_since "$last_beta")"; then
+      echo "  $platform: TestFlight's external groups have $last_beta's build, unchanged since"
+    else
+      external+=("$platform")
+    fi
   done
   for platform in mac linux; do
     base=$(internal_base "$platform")
@@ -1177,14 +1236,22 @@ beta() {
   done
   step check "$0" check
   step layout "$0" layout
+  # A platform that changed needs its machine: where the Mac has work and cannot be reached, the beta stops before its
+  # tag rather than come out without a platform.
+  if [ ${#apple_args[@]} -gt 0 ] || { [ "$publish" = yes ] && [ ${#external[@]} -gt 0 ]; }; then
+    step mac-reachable ci/mac.sh sh true
+  fi
   step push change git push origin develop
   step tag "$0" tag "${tag#v}"
-  build_and_test "$tag" "${apple_args[@]}"
+  build_and_test "$tag" "$carry" ${apple_args[@]+"${apple_args[@]}"}
   if [ "$publish" = yes ]; then
     step publish "$0" publish "$tag"
-    build=""
-    [ ! -f "$root/target/dist/$tag.dmg" ] || read -r _ build < "$root/target/dist/$tag.dmg"
-    step testflight-external testflight_external "release-${tag//./}" "$build" "${uploads[*]-}" "${external[@]}"
+    if [ ${#external[@]} -gt 0 ]; then
+      # The build number of this run's uploads, where it made any.
+      build=""
+      [ ${#uploads[@]} -eq 0 ] || [ ! -f "$root/target/dist/$tag.build" ] || read -r build < "$root/target/dist/$tag.build"
+      step testflight-external testflight_external "release-${tag//./}" "$build" "${uploads[*]-}" "${external[@]}"
+    fi
   else
     echo "  not published (--no-publish): ci/release.sh publish $tag, then ios/appstore.py beta --external, publish it"
   fi
@@ -1233,7 +1300,8 @@ stable() {
   else
     step tag "$0" tag "$version" "$target"
   fi
-  build_and_test "v$version" --dmg
+  # A release builds its own disk image: the app carries its update channel, and a beta's follows the beta channel.
+  build_and_test "v$version" "" --dmg
   if [ "$publish" = yes ]; then
     step publish "$0" publish "v$version"
     step app-store-listing appstore_on_mac push --version "$version"

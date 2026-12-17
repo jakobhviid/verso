@@ -116,8 +116,11 @@ stable release, from `main`. Before them, development: any commit, on any branch
    catalogs, the platforms of the texts that changed; the docs, `ci/`, `lab/` and the checks none.
 2. **External testing** (`ci/release.sh beta`): a beta tag on `develop` (`v1.2.0-beta.7`, numbered by
    `ci/version.sh`), every platform, every check, published: the pre-release on GitHub, the `verso@beta` cask,
-   Sparkle's beta channel, the page and TestFlight's external groups. The tree after the tag numbers itself as the
-   release it leads to.
+   Sparkle's beta channel, the page and TestFlight's external groups. It builds only the platforms whose program
+   changed since the version's last beta: an unchanged Mac carries that beta's disk image, an unchanged iPhone or
+   Apple TV its TestFlight build; Linux always builds, as its version is in its programs (ARCHITECTURE.md, "A beta
+   builds only the platforms whose program changed"). The tree after the tag numbers itself as the release it leads
+   to.
 3. **Release** (`ci/release.sh stable`): `main` moved forward to the last published beta's commit, or one after it
    that changes nothing that ships, tagged (`v1.2.0`), published to every channel, and the App Store versions sent to
    review with the TestFlight builds the beta had.

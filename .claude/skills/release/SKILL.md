@@ -32,13 +32,16 @@ the translations' check, clippy and the tests where Rust changed, then at once:
 A platform's state is written only when the whole run passed.
 
 **`beta`** numbers the next beta from `ci/version.sh` (`v1.2.0-beta.7`) and runs: `check` (the gate, the portable
-crates, the contract tests on Erebus), `layout` (below), `git push origin develop`, `tag`; then at once `build` (Linux's
-files and the draft) and on the Mac the bridge once, the disk image, signed and notarized, and the iPhone's and the
-Apple TV's uploads, none for a platform whose last internal build has the same program (its TestFlight build serves);
-then the disk image attached to the draft (`mac`); then at once the packaging matrix on the packages
-(`lab/packaging/matrix.sh --packages`) and the smoke test of the disk image on the test VM (`vm.sh smoke`); then
-`publish` (the pre-release, the `verso@beta` cask, the page and Sparkle's feed) and TestFlight's external groups with
-What to Test since the last stable release, not the last beta, as a beta is a step towards its release (`ios/appstore.py
+crates, the contract tests on Erebus), `layout` (below), `ci/mac.sh sh true` where the Mac has work (so a beta stops
+before its tag when the Mac is away and needed), `git push origin develop`, `tag`; then at once `build` (Linux's files
+and the draft) and on the Mac the bridge once, the disk image, signed and notarized, and the iPhone's and the Apple
+TV's uploads, each only for a platform whose program changed: an unchanged Mac carries the disk image of the version's
+last published beta instead (`mac-carry`, from GitHub, without the Mac), an unchanged iPhone or Apple TV keeps the
+TestFlight build of that beta or of its last internal build; then the disk image attached to the draft (`mac`); then
+at once the packaging matrix on the packages (`lab/packaging/matrix.sh --packages`) and, for a disk image built in the
+run, the smoke test on the test VM (`vm.sh smoke`); then
+`publish` (the pre-release, the `verso@beta` cask, the page and Sparkle's feed) and TestFlight's external groups, for
+the platforms the version's last beta did not give them already, with What to Test since the last stable release, not the last beta, as a beta is a step towards its release (`ios/appstore.py
 beta --external`): whole lines within TestFlight's 4,000 characters, the last saying how many more did not fit, with a
 link to the pre-release. `--no-publish` stops before the last two. It names the platforms with no internal build
 since their last change.
@@ -132,3 +135,5 @@ is kept.
   `check` and `build` stop before a step that has no room.
 - **With the workstation or the Mac away,** the release workflow is the backup: `gh workflow run release.yml -f
   tag=TAG` builds Linux's files, the disk image and the uploads on GitHub's runners (the uploads only from Xcode 27).
+  A beta whose Apple programs did not change since the version's last beta needs no Mac at all: `beta --dry-run`
+  says which platforms it carries, and runs no `mac-reachable` step where none is needed.

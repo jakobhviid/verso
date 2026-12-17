@@ -4718,12 +4718,26 @@ the disk image.
 - **Three stages, the first untagged** (AGENTS.md, "Versioning"): internal builds go out many times a day, each for the
   platforms a change reaches since that platform's last one (`ci/release.sh internal`, which keeps each platform's
   last commit in `target/release-state/`), so a change to the iPhone's grid costs an iPhone build, not a Linux release
-  and a notarized disk image; a tag marks what the public gets, the external beta, which builds and checks every
+  and a notarized disk image; a tag marks what the public gets, the external beta, which carries and checks every
   platform. Which platforms a change reaches comes from the paths (`ios/project.yml` says which of the Mac's files the
   iPhone and the Apple TV compile) and, for the catalogs, from where each changed text is used (`po/i18n.py touched`),
-  so a catalog whose line numbers moved reaches none. A beta takes TestFlight's build of the last internal build where
-  the iPhone's or the Apple TV's program has not changed since, as App Store Connect takes the version, not the tag.
-  Not chosen: a beta tag for internal testing, which spent a version number and every platform's build on each.
+  so a catalog whose line numbers moved reaches none. Not chosen: a beta tag for internal testing, which spent a
+  version number and every platform's build on each.
+- **A beta builds only the platforms whose program changed,** and every beta still carries every platform. An
+  unchanged iPhone or Apple TV keeps TestFlight's build of the version's last beta, or of the last internal build, as
+  App Store Connect takes the version, not the tag; its external groups have the last beta's build already, and are
+  given nothing again. An unchanged Mac carries the disk image of the version's last published beta
+  (`carry_disk_image`): the same bytes under the new tag's name, its notarization stapled to them, signed for Sparkle
+  with the same build number, so a Mac on that beta is offered nothing and one on an earlier version gets what it
+  tested; it was smoke-tested as it came out, and is not again. Only a beta of the same version lends its image: the
+  app carries its version and its update channel (`VERSO_CHANNEL`, from `mac/build-rust.sh`). So a stable release
+  builds its own disk image, whose app follows the stable channel, while its iPhone and Apple TV builds are the
+  beta's TestFlight builds. Linux always builds: its version, which names its packages, orders them in rpm and dpkg
+  (`1.3.0~beta.3`) and chooses its update channel, is compiled into its programs, so every version is a changed
+  program there. A platform that changed needs its machine: where the Mac has work and cannot be reached, `beta`
+  stops before its tag, so no beta comes out without a platform. Not chosen: Apple's bare version on Linux too, so its
+  builds could be carried as well, which would move its channel into a setting, its package order into a build number
+  and every installed beta's update path, to spare a Linux build of minutes on the machine that runs the release.
 - **The packaging laid out before a tag** (`ci/release.sh layout`): rpmbuild stops at a file the build installs and
   `%files` does not name, or the other way round, only at the end of a tagged build, which then needs another tag.
   The tarball's and the packages' layouts, with empty stand-ins for the programs, take seconds in the toolbox, and
