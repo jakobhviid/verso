@@ -391,6 +391,9 @@ impl Player {
         self.position.set_label(&format!("{} / {}", self.index.get() + 1, memory.assets.len()));
         self.title.set_subtitle(&asset.local_date_time.map(|taken| text::day(taken.date())).unwrap_or_else(|| memory.data.year.to_string()));
         // The last picture stays until the next has come, then the next fades in, as on the Mac.
+        if self.picture.is_mapped() {
+            session.textures.set_hdr(crate::hdr::shows_hdr(&self.picture));
+        }
         let weak = Rc::downgrade(self);
         session.textures.get(ImageKind::Preview, &asset.id, asset.thumbhash.as_deref(), move |texture| {
             let (Some(player), Some(texture)) = (weak.upgrade(), texture) else { return };

@@ -12,6 +12,7 @@ pub mod crosslink_apps;
 pub mod credentials;
 pub mod daemon;
 pub mod dbus;
+pub mod displays;
 pub mod drive;
 pub mod doctor;
 pub mod errors;

@@ -1067,7 +1067,9 @@ first.
   camera, the place (set with its button), the description and rating (edited in place), its albums and tags. Down goes
   on through the details and Up back to the photo; the period makes it a favorite or not, and Delete moves it to the
   trash after asking, where the menu offers each (not in Recently Deleted); Space goes back to the grid, or plays and
-  pauses a video; Escape goes back.
+  pauses a video; Escape goes back. An HDR photo (one whose preview Immich 4 made HDR) shows in HDR, in the viewer and
+  in a memory, while the window is on a screen GNOME runs in HDR (Settings, Displays) and was when Verso started; Copy
+  Image copies it as SDR. Elsewhere, and in the Flatpak, it shows in SDR.
 - **Full Screen and the slideshow:** the photo on black, with controls that hide after 2.5 seconds without the pointer
   moving: Exit Full Screen, Previous, Play or Pause, Next, Show in All Photos or Show in Archive (where the photo menu's
   rule offers one for the photo shown) and the slideshow's settings (Interval,

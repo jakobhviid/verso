@@ -41,6 +41,13 @@ pub fn decode_within(bytes: &[u8], width: u32, height: u32) -> Result<Picture, S
     Ok(Picture { width: rgba.width(), height: rgba.height(), rgba: rgba.into_raw() })
 }
 
+/// A picture decoded for a screen in HDR: HDR where it has a gain map, else as on any screen.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub enum Decoded {
+    Sdr(Picture),
+    Hdr(crate::gain_map::HdrPicture),
+}
+
 /// Which picture of an Asset.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Hash)]
 pub enum Kind {
@@ -133,6 +140,18 @@ impl Cache {
     pub async fn picture(&self, kind: Kind, id: &str, version: Option<&str>, max_side: Option<u32>) -> Result<Picture, String> {
         let bytes = self.bytes(kind, id, version).await?;
         tokio::task::spawn_blocking(move || decode(&bytes, max_side)).await.map_err(|error| error.to_string())?
+    }
+
+    /// The picture for a screen in HDR: the HDR one, where its JPEG has a gain map (an HDR photo's preview, from
+    /// Immich 4.0), else the picture as [`Cache::picture`] decodes it.
+    pub async fn hdr_picture(&self, kind: Kind, id: &str, version: Option<&str>) -> Result<Decoded, String> {
+        let bytes = self.bytes(kind, id, version).await?;
+        tokio::task::spawn_blocking(move || match crate::gain_map::decode(&bytes) {
+            Some(picture) => Ok(Decoded::Hdr(picture)),
+            None => decode(&bytes, None).map(Decoded::Sdr),
+        })
+        .await
+        .map_err(|error| error.to_string())?
     }
 
     /// Trim each kind to its budget, least recently used first, and the originals opened. Run now and then, off the

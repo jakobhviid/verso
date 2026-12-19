@@ -1840,6 +1840,23 @@ ROADMAP, M8, has its status and what is still to come; DESIGN.md, "The apps' int
   controls after 2.5 seconds without the pointer moving, keep their settings under the Mac gallery's keys, and fold
   the sidebar away while they run. Space, which opens the ringed photo from the grid, goes back again, as in the Mac's
   Photos.
+- **HDR photos on Linux** (`hdr`, `verso_desktop::gain_map`): where Immich 4 made a photo's preview HDR (a JPEG with an
+  ISO 21496-1 gain map, found through its MPF index) and the window is on a screen in HDR, the viewer and a memory show
+  it in HDR. The gain map is applied in Rust to the SDR picture already read, in full (the HDR rendition at the photo's
+  own headroom; GTK tells an app no screen's headroom, so the compositor fits it), into half floats in linear BT.2020
+  with 1.0 the SDR white (GTK's `rec2100-linear`). A screen in HDR is one GNOME's compositor runs in BT.2100
+  (Settings, Displays, HDR), which it says per monitor on its display interface (`verso_linux::displays`, Mutter's
+  `DisplayConfig`); the viewer asks again as its window moves onto another monitor. GTK draws HDR only with its colour
+  management on, which GTK 4.22 still leaves to the app (`GDK_DEBUG=color-mgmt`, read once as GTK starts), so the window
+  turns it on as it starts where a monitor is in HDR then, and puts `GDK_DEBUG` back once GTK has read it, so what it
+  starts does not inherit it; a screen turned to HDR later shows HDR from Verso's next start. An HDR preview takes
+  twice an SDR one's memory (eight bytes a pixel), so four are kept rather than eight. Copy Image copies the SDR
+  picture, which any app pastes as it looks. Turning the view keeps the half floats and the colour state.
+  - **Colour management stays off on an SDR screen:** GTK's colour-managed drawing blends the window's translucent
+    parts (a selected row, the buttons over a photo) in linear light, a shade darker than GTK's usual drawing, and GTK
+    calls it not ready to be on by default. On a screen in HDR, that is the price of HDR photos.
+  - **Not chosen:** the system's image loader (glycin), which reads a gain map JPEG as its SDR picture; libultrahdr,
+    a C library every package and the AppImage would carry, for a computation of a few lines.
 - **Through the drive:** Show in Files, Open With and dragging photos out ask the daemon for each photo's path
   (`ShowLink`, with the photo's crosslink), so another program reads the original from the drive as it reads any file,
   and nothing is downloaded first; without the drive, the originals are downloaded to the cache. A drag asks only when
@@ -2449,6 +2466,8 @@ core needs host components. So the Flatpak leaves the drive out rather than ask 
   (it takes part as Verso Gallery), and Open in Immich and Copy Immich Link work as in every other build.
 - **Taking over Immich Mount's account** on first start is not offered: the sandbox cannot read Immich Mount's
   settings or keyring. You sign in as usual.
+- **HDR photos** show in SDR: which screen is in HDR is told by GNOME's compositor on an interface a sandboxed app is
+  not given (`org.gnome.Mutter.DisplayConfig`, which also changes the screens' arrangement).
 
 Everything else is the same: the gallery, the viewer, editing, sharing, importing (files from the file chooser or
 dropped in), and the account's and server's settings.

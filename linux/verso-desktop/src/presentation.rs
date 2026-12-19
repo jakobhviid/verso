@@ -104,9 +104,14 @@ pub fn face_name(face: &Face) -> Option<&str> {
 /// RGBA pixels turned by quarter turns clockwise (negative: anticlockwise), for the view alone. Gives the pixels,
 /// tightly packed, and the new width and height.
 pub fn rotate_rgba(pixels: &[u8], width: usize, height: usize, stride: usize, quarter_turns: i32) -> (Vec<u8>, usize, usize) {
+    rotate_pixels(pixels, width, height, stride, 4, quarter_turns)
+}
+
+/// [`rotate_rgba`] for pixels of any size: eight bytes for an HDR picture's half floats.
+pub fn rotate_pixels(pixels: &[u8], width: usize, height: usize, stride: usize, pixel: usize, quarter_turns: i32) -> (Vec<u8>, usize, usize) {
     let turns = quarter_turns.rem_euclid(4);
     let (new_width, new_height) = if turns % 2 == 1 { (height, width) } else { (width, height) };
-    let mut turned = vec![0; new_width * new_height * 4];
+    let mut turned = vec![0; new_width * new_height * pixel];
     for y in 0..height {
         for x in 0..width {
             let (to_x, to_y) = match turns {
@@ -115,9 +120,9 @@ pub fn rotate_rgba(pixels: &[u8], width: usize, height: usize, stride: usize, qu
                 3 => (y, width - 1 - x),
                 _ => (x, y),
             };
-            let from = y * stride + x * 4;
-            let to = (to_y * new_width + to_x) * 4;
-            turned[to..to + 4].copy_from_slice(&pixels[from..from + 4]);
+            let from = y * stride + x * pixel;
+            let to = (to_y * new_width + to_x) * pixel;
+            turned[to..to + pixel].copy_from_slice(&pixels[from..from + pixel]);
         }
     }
     (turned, new_width, new_height)

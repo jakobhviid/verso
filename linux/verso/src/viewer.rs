@@ -346,6 +346,13 @@ pub fn viewer_page(window: &Window, tiles: Vec<Tile>, index: usize, kind: Kind, 
     });
     install_actions(&page, &state);
     install_gestures(&state);
+    // An HDR photo in HDR while the window is on a screen in HDR, from when the viewer shows (`hdr`).
+    let weak = Rc::downgrade(&state);
+    crate::hdr::on_monitor_change(&state.picture, move || {
+        if let Some(state) = weak.upgrade() {
+            state.refresh_hdr();
+        }
+    });
 
     // Keys: arrows step, Escape goes back, + - 0 zoom, period favorites, Ctrl+I info, Delete trashes, Space plays a
     // video and otherwise goes back.
@@ -656,6 +663,9 @@ impl State {
         let quick = session.textures.cached(ImageKind::Thumbnail, &tile.id, tile.thumbhash.as_deref()).or_else(|| tile.thumbhash.as_deref().and_then(|hash| session.textures.placeholder(hash)));
         self.set_texture(quick);
         self.spinner.set_visible(true);
+        if self.picture.is_mapped() {
+            session.textures.set_hdr(crate::hdr::shows_hdr(&self.picture));
+        }
         let weak = Rc::downgrade(self);
         session.textures.get(ImageKind::Preview, &tile.id, tile.thumbhash.as_deref(), move |texture| {
             let Some(state) = weak.upgrade() else { return };
@@ -691,6 +701,26 @@ impl State {
         }
         self.faces_layer.queue_draw();
         crate::slideshow::shown(self);
+    }
+
+    /// The photo again, in HDR or not, when the window has moved onto a screen that draws the other.
+    fn refresh_hdr(self: &Rc<Self>) {
+        let (Some(tile), Some(session)) = (self.tile(), self.window.upgrade().and_then(|window| window.session())) else { return };
+        let hdr = crate::hdr::shows_hdr(&self.picture);
+        if session.textures.hdr() == hdr {
+            return;
+        }
+        session.textures.set_hdr(hdr);
+        if tile.is_video {
+            return;
+        }
+        let shown = self.shown.get();
+        let weak = Rc::downgrade(self);
+        session.textures.get(ImageKind::Preview, &tile.id, tile.thumbhash.as_deref(), move |texture| {
+            if let Some(state) = weak.upgrade().filter(|state| state.shown.get() == shown && texture.is_some()) {
+                state.set_texture(texture);
+            }
+        });
     }
 
     /// Previous and Next beside the photo, where there is one (the presentation has its own).
@@ -757,11 +787,25 @@ impl State {
         if tile.is_video {
             return;
         }
-        if let Some(texture) = self.texture.borrow().as_ref() {
-            window.clipboard().set_texture(texture);
+        let Some(texture) = self.texture.borrow().clone() else { return };
+        if !crate::textures::is_hdr(&texture) {
+            window.clipboard().set_texture(&texture);
             // Translators: A toast after Copy Image in the photo viewer put the picture on the clipboard.
             window.toast(tr("Image copied"));
+            return;
         }
+        // The SDR photo, which any app pastes as it looks, rather than the HDR one shown.
+        let Some(session) = window.session() else { return };
+        let cache = session.textures.cache().clone();
+        let turns = self.view_turns.get();
+        let weak = self.window.clone();
+        crate::tasks::run(async move { cache.picture(ImageKind::Preview, &tile.id, tile.thumbhash.as_deref(), None).await }, move |outcome| {
+            let (Some(window), Ok(picture)) = (weak.upgrade(), outcome) else { return };
+            let texture = crate::textures::texture(picture);
+            let texture = if turns != 0 { turned(&texture, turns) } else { texture };
+            window.clipboard().set_texture(&texture);
+            window.toast(tr("Image copied"));
+        });
     }
 
     /// Copy Original Image or Copy as File: the original, downloaded into the cache's clipboard folder (the last
@@ -1277,12 +1321,22 @@ impl State {
 
 /// The picture turned by quarter turns clockwise, for the view alone.
 fn turned(texture: &gdk::Texture, quarter_turns: i32) -> gdk::Texture {
+    // An HDR picture keeps its half floats and its colour state.
+    let (format, pixel) = if crate::textures::is_hdr(texture) { (gdk::MemoryFormat::R16g16b16a16Float, 8) } else { (gdk::MemoryFormat::R8g8b8a8, 4) };
     let mut downloader = gdk::TextureDownloader::new(texture);
-    downloader.set_format(gdk::MemoryFormat::R8g8b8a8);
+    downloader.set_format(format);
+    downloader.set_color_state(&texture.color_state());
     let (bytes, stride) = downloader.download_bytes();
     let (width, height) = (texture.width() as usize, texture.height() as usize);
-    let (pixels, new_width, new_height) = presentation::rotate_rgba(&bytes, width, height, stride, quarter_turns);
-    gdk::MemoryTexture::new(new_width as i32, new_height as i32, gdk::MemoryFormat::R8g8b8a8, &glib::Bytes::from_owned(pixels), new_width * 4).upcast()
+    let (pixels, new_width, new_height) = presentation::rotate_pixels(&bytes, width, height, stride, pixel, quarter_turns);
+    gdk::MemoryTextureBuilder::new()
+        .set_width(new_width as i32)
+        .set_height(new_height as i32)
+        .set_format(format)
+        .set_stride(new_width * pixel)
+        .set_color_state(&texture.color_state())
+        .set_bytes(Some(&glib::Bytes::from_owned(pixels)))
+        .build()
 }
 
 fn texture_is_none(state: &State) -> bool {

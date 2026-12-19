@@ -23,6 +23,7 @@ mod explore;
 mod faces;
 mod folders_page;
 mod grid;
+mod hdr;
 mod imports;
 mod info;
 mod jpeg;
@@ -89,8 +90,11 @@ fn main() -> glib::ExitCode {
     if std::env::args().nth(1).as_deref() == Some("--mcp") {
         return mcp::pump();
     }
+    // GTK's colour management, for HDR photos, when a monitor is in HDR (`hdr`).
+    hdr::prepare();
     let application = adw::Application::builder().application_id(APP_ID).flags(gio::ApplicationFlags::HANDLES_OPEN).build();
     application.connect_startup(|application| {
+        hdr::started();
         load_style();
         // Verso's MCP server, while Preferences, AI, has it on (`ai.mcp`).
         mcp::follow(application);
