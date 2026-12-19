@@ -153,8 +153,11 @@ never copied). From then on all of it is our own code.
   connection; one that may not, is not.
 - **Secrets stay out of logs:** API key values, session tokens, passwords, PIN codes and shared link keys are
   `Secret`s, whose `Debug` output is redacted, and a transport error's message has its URL's query cut.
-- **Deprecated endpoints** are used where v3.2 has nothing else (`POST /search/large-assets`, `GET /server/features`,
-  and others); the spec check lists them, and they move when the floor does.
+- **Deprecated endpoints** are used only where a supported version has nothing else: `GET /server/features` and `GET
+  /server/config` for what the server offers beyond sign-in (`GET /public/config` holds only sign-in's switches, and
+  the map's from v4), `PUT /jobs/{name}` to start a queue or clear its failed jobs (no other endpoint does either
+  through v4), and `POST /people/{id}/merge` where `POST /people/merge` is missing (v3.2.0 alone). The spec check
+  lists them, and they move when the floor does.
 - **New models** decode with a struct-level `serde(default)`, and `null` counts as missing, so a field absent on one
   version or `null` on another never breaks an answer. An enum keeps a value it does not know. A model's id may
   decode empty, so the client refuses an empty path segment before sending: `/albums/{id}` can never become
@@ -180,8 +183,8 @@ contract tests catch API drift.
 **Version policy:** the current and previous Immich minor release, with the floor moving forward deliberately.
 - Only the current search dialect is implemented (`filter`, `orderBy`, `cursor`); smart, random and counting
   searches take the same `filter`. Smart search has no paging there (`page` is deprecated and cannot sit beside
-  `filter`, and there is no cursor), so it returns its best matches, up to 1000. The one exception is the deprecated
-  `POST /search/large-assets`, whose few filters go in the query string.
+  `filter`, and there is no cursor), so it returns its best matches, up to 1000. The largest files are a metadata
+  search ordered by `fileSizeInBytes`, as `POST /search/large-assets` is deprecated.
 - Every search sets `filter.trashedAt: {eq: null}`, because that dialect includes trashed Assets by default.
 - `/server/version` is read once per connection, and version-specific behaviour lives in one place.
 - **v3.2 and v3.3** agree on the parts of the OpenAPI spec the client uses. v3.2 differs in what the code and tests
@@ -245,8 +248,8 @@ What the API does, all of which the client encodes:
 ### Signing in
 
 **Sign-in is a button that opens the user's own browser, like Immich's mobile app.**
-1. Verso reads `/server/features` (`oauth`, `oauthAutoLaunch`, `passwordLogin`) and `/server/config`
-   (`oauthButtonText`) to know what to offer. Neither needs authentication.
+1. Verso reads `/public/config` (`oauth`, with its `buttonText`, and `passwordLogin`) to know what to offer. It needs
+   no authentication.
 2. `POST /oauth/authorize` with `{redirectUri, state, codeChallenge}` (PKCE S256) returns the identity provider's
    URL, opened through the OpenURI portal.
 3. The user signs in there with passkeys, password managers, or whatever they normally use.

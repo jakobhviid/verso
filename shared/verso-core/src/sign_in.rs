@@ -132,14 +132,9 @@ pub async fn probe(anonymous: &Client, url: &str) -> Result<ServerOffer, SignInE
     if !version.is_supported() {
         return Err(SignInError::TooOld { version: version.to_string() });
     }
-    let features = anonymous.server_features().await.map_err(|error| SignInError::from_api(error, SignInError::Failed))?;
-    let browser_button = if features.oauth {
-        let config = anonymous.server_config().await.map_err(|error| SignInError::from_api(error, SignInError::Failed))?;
-        Some(config.oauth_button_text.trim().to_owned())
-    } else {
-        None
-    };
-    Ok(ServerOffer { url: url.to_owned(), version: version.to_string(), browser_button, password: features.password_login })
+    let options = anonymous.sign_in_options().await.map_err(|error| SignInError::from_api(error, SignInError::Failed))?;
+    let browser_button = options.oauth.then(|| options.oauth_button_text.trim().to_owned());
+    Ok(ServerOffer { url: url.to_owned(), version: version.to_string(), browser_button, password: options.password })
 }
 
 /// Start a browser sign-in: the identity provider's address to open.
@@ -170,8 +165,8 @@ pub async fn password_session(anonymous: &Client, email: &str, password: &str) -
         Ok(answer) => Ok(Session { token: answer.access_token, account: answer.user_email }),
         // Immich answers a server that takes no passwords (password login switched off) as it answers a wrong one:
         // its switches tell the two apart, so nobody is told a password is wrong that was never asked for.
-        Err(immich_api::ApiError::Unauthorized) => match anonymous.server_features().await {
-            Ok(features) if !features.password_login => Err(SignInError::NoPasswords),
+        Err(immich_api::ApiError::Unauthorized) => match anonymous.sign_in_options().await {
+            Ok(options) if !options.password => Err(SignInError::NoPasswords),
             _ => Err(SignInError::WrongPassword),
         },
         Err(other) => Err(SignInError::from_api(other, SignInError::Failed)),

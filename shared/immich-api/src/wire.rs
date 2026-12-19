@@ -167,7 +167,7 @@ impl From<&str> for Secret {
 /// One endpoint the crate calls, with the API-key permission Immich requires for it.
 ///
 /// The table ([`crate::endpoints`]) is what the spec-conformance contract test checks against the server's
-/// `/api/spec.json`: every entry must exist on every supported version, with this permission.
+/// `/api/spec.json`: every entry must exist, with this permission, on every supported version from its `since` on.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub struct Endpoint {
     /// `GET`, `POST`, `PUT`, `PATCH` or `DELETE`.
@@ -177,19 +177,25 @@ pub struct Endpoint {
     /// The `x-immich-permission` of the operation; `None` where the spec names none. Such an endpoint is public
     /// (`/server/ping`), or for an API key needs `all` (`/auth/status`).
     pub permission: Option<&'static str>,
+    /// The first Immich version that has it (`"v4.0.0"`), for an endpoint newer than the floor, which the crate
+    /// calls only where the server has it; `None` for one every supported version has.
+    pub since: Option<&'static str>,
 }
 
 /// Shorthand for the endpoint tables in each module.
 macro_rules! endpoints {
-    ($($method:ident $path:literal $permission:tt),* $(,)?) => {
+    ($($method:ident $path:literal $permission:tt $(since $since:literal)?),* $(,)?) => {
         &[$($crate::wire::Endpoint {
             method: stringify!($method),
             path: $path,
             permission: $crate::wire::endpoints!(@permission $permission),
+            since: $crate::wire::endpoints!(@since $($since)?),
         }),*]
     };
     (@permission -) => { None };
     (@permission $permission:literal) => { Some($permission) };
+    (@since) => { None };
+    (@since $since:literal) => { Some($since) };
 }
 pub(crate) use endpoints;
 

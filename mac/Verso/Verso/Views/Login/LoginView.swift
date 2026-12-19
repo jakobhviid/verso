@@ -5,7 +5,7 @@ struct LoginView: View {
     @Environment(AppModel.self) private var app
     @Environment(\.webAuthenticationSession) private var webAuthenticationSession
 
-    private enum Step { case server, credentials(ImmichClient, ServerFeatures, ServerVersion?) }
+    private enum Step { case server, credentials(ImmichClient, SignInOptions, ServerVersion?) }
     private enum Method: String, CaseIterable {
         case password = "Email & Password", apiKey = "API Key" // Untranslated: identifiers; the titles are below
         var title: String {
@@ -126,7 +126,7 @@ struct LoginView: View {
         .padding(.top, 10)
     }
 
-    private func credentialsForm(client: ImmichClient, features: ServerFeatures, version: ServerVersion?) -> some View {
+    private func credentialsForm(client: ImmichClient, features: SignInOptions, version: ServerVersion?) -> some View {
         VStack(spacing: 14) {
             if let oauthButton {
                 Button { signInWithBrowser(client) } label: {
@@ -207,13 +207,13 @@ struct LoginView: View {
     private func connect() {
         run {
             let client = try await ImmichClient.discover(serverText)
-            async let features = try? client.serverFeatures()
+            async let options = client.signInOptions()
             async let version = try? client.serverVersion()
-            let f = await features ?? ServerFeatures()
-            if f.oauth { oauthButton = await client.oauthButtonText() } else { oauthButton = nil }
-            method = f.passwordLogin ? .password : .apiKey
-            step = .credentials(client, f, await version)
-            focused = f.passwordLogin ? .email : .apiKey
+            let offered = await options
+            oauthButton = offered.oauthButton
+            method = offered.passwordLogin ? .password : .apiKey
+            step = .credentials(client, offered, await version)
+            focused = offered.passwordLogin ? .email : .apiKey
         }
     }
 

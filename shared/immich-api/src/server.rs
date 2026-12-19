@@ -1,7 +1,9 @@
 //! What the server is and what the credential may do: version, features, public config, API key permissions.
 //!
-//! `/server/version`, `/server/features` and `/server/config` answer without authentication on v3.3.5, so the
-//! sign-in screen can read them before there is a credential (ARCHITECTURE.md, "Signing in").
+//! `/server/version`, `/public/config`, `/server/features` and `/server/config` answer without authentication, so
+//! the sign-in screen can read them before there is a credential (ARCHITECTURE.md, "Signing in"). Sign-in reads
+//! `/public/config`, which v5 keeps: `/server/features` and `/server/config` are deprecated since v3.2 in its favour,
+//! though it holds only the sign-in settings, so the rest still comes from them.
 //! `/api-keys/me` needs no permission, which makes it the connection probe for API keys; a session gets 403
 //! there ("Not authenticated with an API Key").
 
@@ -35,6 +37,52 @@ pub struct ServerFeatures {
     pub ocr: bool,
     /// The map is on.
     pub map: bool,
+}
+
+/// How the server takes sign-ins, from `/public/config`. A switch the server does not send reads as off.
+#[derive(Debug, Clone, Default, PartialEq, Eq)]
+pub struct SignInOptions {
+    /// Email and password sign-in is allowed.
+    pub password: bool,
+    /// Browser sign-in (OIDC) is configured.
+    pub oauth: bool,
+    /// The server wants OIDC sign-in started without asking.
+    pub oauth_auto_launch: bool,
+    /// The label of the server's OIDC button ("Login with OAuth" by default).
+    pub oauth_button_text: String,
+    /// Passkeys are allowed (v3.4 and later; off on older servers).
+    pub passkey: bool,
+    /// The message the server's sign-in page shows; empty when there is none.
+    pub login_page_message: String,
+}
+
+#[derive(Deserialize, Default)]
+#[serde(default, rename_all = "camelCase")]
+struct PublicConfigWire {
+    oauth: PublicOAuthWire,
+    password_login: SwitchWire,
+    passkey: SwitchWire,
+    server: PublicServerWire,
+}
+
+#[derive(Deserialize, Default)]
+#[serde(default, rename_all = "camelCase")]
+struct PublicOAuthWire {
+    enabled: bool,
+    auto_launch: bool,
+    button_text: String,
+}
+
+#[derive(Deserialize, Default)]
+#[serde(default)]
+struct SwitchWire {
+    enabled: bool,
+}
+
+#[derive(Deserialize, Default)]
+#[serde(default, rename_all = "camelCase")]
+struct PublicServerWire {
+    login_page_message: String,
 }
 
 /// The public settings from `/server/config` that Verso uses.
@@ -87,6 +135,7 @@ struct MediaTypesWire {
 
 pub(crate) const ENDPOINTS: &[crate::wire::Endpoint] = crate::wire::endpoints![
     GET "/server/version" -,
+    GET "/public/config" -,
     GET "/server/features" -,
     GET "/server/config" -,
     GET "/server/media-types" -,
@@ -101,6 +150,19 @@ impl Client {
             major: wire.major,
             minor: wire.minor,
             patch: wire.patch,
+        })
+    }
+
+    /// How the server takes sign-ins (`GET /public/config`). Needs no credential.
+    pub async fn sign_in_options(&self) -> Result<SignInOptions, ApiError> {
+        let wire: PublicConfigWire = self.get_json(&["public", "config"], &[]).await?;
+        Ok(SignInOptions {
+            password: wire.password_login.enabled,
+            oauth: wire.oauth.enabled,
+            oauth_auto_launch: wire.oauth.auto_launch,
+            oauth_button_text: wire.oauth.button_text,
+            passkey: wire.passkey.enabled,
+            login_page_message: wire.server.login_page_message,
         })
     }
 
@@ -142,6 +204,29 @@ mod tests {
             serde_json::from_str(r#"{"image":[".JPG",".heic"],"video":[".mp4"],"sidecar":[".xmp"]}"#).unwrap();
         let extensions: Vec<String> = wire.image.into_iter().chain(wire.video).map(|extension| extension.to_ascii_lowercase()).collect();
         assert_eq!(extensions, [".jpg", ".heic", ".mp4"]);
+    }
+
+    #[tokio::test]
+    async fn sign_in_options_come_from_the_public_config() {
+        use crate::test_server::{CannedResponse, FakeServer};
+        let answer = r#"{"oauth":{"enabled":true,"autoLaunch":false,"buttonText":"Company login"},
+            "passwordLogin":{"enabled":false},"passkey":{"enabled":true},"server":{"loginPageMessage":"Hi"},
+            "map":{"enabled":true}}"#;
+        let server = FakeServer::start(vec![CannedResponse::json(200, answer)]).await;
+        let client = Client::new(&server.url, None, "test").unwrap();
+        let options = client.sign_in_options().await.unwrap();
+        assert_eq!(server.requests()[0].target, "/api/public/config");
+        assert_eq!(
+            options,
+            SignInOptions {
+                password: false,
+                oauth: true,
+                oauth_auto_launch: false,
+                oauth_button_text: "Company login".to_owned(),
+                passkey: true,
+                login_page_message: "Hi".to_owned(),
+            }
+        );
     }
 
     #[test]

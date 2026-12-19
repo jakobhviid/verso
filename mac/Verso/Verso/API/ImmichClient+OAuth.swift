@@ -81,13 +81,28 @@ enum OAuthError: LocalizedError {
     }
 }
 
+/// The ways a server lets people sign in, from its public configuration.
+struct SignInOptions: Sendable {
+    var passwordLogin = true
+    /// The single sign-on button's label, as Immich's web app shows it; nil when the server has no single sign-on.
+    var oauthButton: String?
+}
+
 extension ImmichClient {
-    /// The label of the server's single sign-on button, as Immich's web app shows it.
-    func oauthButtonText() async -> String {
-        struct Config: Decodable { var oauthButtonText: String? }
-        let config: Config? = try? await get("server/config")
-        let text = config?.oauthButtonText?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
-        return text.isEmpty ? tr("Sign in with SSO", comment: "The button in the sign-in window that signs in with the server's own sign-in page, when the server names it no other way. SSO is single sign-on.") : text
+    /// How the server lets people sign in: `GET /public/config`, which needs no account. It replaces the deprecated
+    /// `/server/features` and `/server/config` for this, on every supported version. A server that does not answer
+    /// gets the defaults: passwords, and no single sign-on.
+    func signInOptions() async -> SignInOptions {
+        struct Switch: Decodable { var enabled: Bool? }
+        struct OAuth: Decodable { var enabled: Bool?; var buttonText: String? }
+        struct Config: Decodable { var oauth: OAuth?; var passwordLogin: Switch? }
+        guard let config: Config = try? await get("public/config") else { return SignInOptions() }
+        var options = SignInOptions(passwordLogin: config.passwordLogin?.enabled ?? true)
+        if config.oauth?.enabled == true {
+            let text = config.oauth?.buttonText?.trimmingCharacters(in: .whitespacesAndNewlines) ?? ""
+            options.oauthButton = text.isEmpty ? tr("Sign in with SSO", comment: "The button in the sign-in window that signs in with the server's own sign-in page, when the server names it no other way. SSO is single sign-on.") : text
+        }
+        return options
     }
 
     /// Starts browser sign-in: the identity provider's address to open.

@@ -183,7 +183,7 @@ struct SignInView: View {
 private struct FoundServer: Identifiable, Hashable, Sendable {
     let id = UUID()
     let client: ImmichClient
-    let features: ServerFeatures
+    let features: SignInOptions
     let version: ServerVersion?
     /// The server's own single sign-on button text, when it offers single sign-on.
     let oauthButton: String?
@@ -198,11 +198,10 @@ private struct FoundServer: Identifiable, Hashable, Sendable {
     /// Finds the Immich server at an address and what it offers, as the Mac's LoginView does.
     static func discover(_ address: String) async throws -> FoundServer {
         let client = try await ImmichClient.discover(address)
-        async let features = try? client.serverFeatures()
+        async let options = client.signInOptions()
         async let version = try? client.serverVersion()
-        let offered = await features ?? ServerFeatures()
-        let oauthButton = offered.oauth ? await client.oauthButtonText() : nil
-        return FoundServer(client: client, features: offered, version: await version, oauthButton: oauthButton)
+        let offered = await options
+        return FoundServer(client: client, features: offered, version: await version, oauthButton: offered.oauthButton)
     }
 
     static func == (left: FoundServer, right: FoundServer) -> Bool { left.id == right.id }

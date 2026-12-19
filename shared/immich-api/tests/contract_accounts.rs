@@ -464,7 +464,7 @@ async fn a_read_only_key_is_refused_sharing_account_and_admin_calls() {
     assert_refused(client.server_statistics().await, "GET", "/server/statistics");
     assert_refused(client.server_storage().await, "GET", "/server/storage");
     assert_refused(client.start_job(&ManualJob::TagCleanup).await, "POST", "/jobs");
-    assert_refused(client.command_queue(&QueueName::Library, &QueueCommand::Pause, false).await, "PUT", "/jobs/{name}");
+    assert_refused(client.command_queue(&QueueName::Library, &QueueCommand::Start, false).await, "PUT", "/jobs/{name}");
     let unknown = common::UNKNOWN_ID;
     let unknown_ids = vec![unknown.to_owned()];
     assert_refused(client.update_shared_link(unknown, &SharedLinkChanges::default()).await, "PATCH", "/shared-links/{id}");

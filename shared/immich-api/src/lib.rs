@@ -101,7 +101,7 @@ pub use search_more::{
     DetailsPage, ExploreGroup, ExploreItem, FlatSearch, FlatSearchPage, PlaceMatch, SmartQuery, SuggestionKind, SuggestionQuery,
     TextField,
 };
-pub use server::{ServerConfig, ServerFeatures};
+pub use server::{ServerConfig, ServerFeatures, SignInOptions};
 pub use server_info::{ServerAbout, ServerStatistics, ServerStorage, UserUsage, VersionHistoryEntry};
 pub use session::{ApiKey, NewApiKey, NewSession, Session};
 pub use shared_link::{AssetIdResult, LinkAddress, NewSharedLink, SharedLink, SharedLinkChanges, SharedLinkKind};

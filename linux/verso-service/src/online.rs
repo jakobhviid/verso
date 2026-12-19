@@ -239,8 +239,8 @@ pub fn login(paths: &Paths, method: LoginMethod, server: Option<String>, trust_c
             (credential, None)
         }
         LoginMethod::Browser => {
-            let features = runtime.block_on(anonymous.server_features()).context("asking the server how it signs in")?;
-            if !features.oauth {
+            let options = runtime.block_on(anonymous.sign_in_options()).context("asking the server how it signs in")?;
+            if !options.oauth {
                 bail!("{server_url} has no OIDC sign-in; use --password or --api-key");
             }
             let attempt = BrowserSignIn::new().context("making the sign-in secrets")?;

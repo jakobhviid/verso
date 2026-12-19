@@ -11,9 +11,8 @@
 //!   with `filter`, and there is no cursor), so one call returns the `size` best matches, up to 1000
 //! - explore lists groups by field: `exifInfo.city` (one Asset for each city with enough Assets) and `createdAt`
 //!   (recent uploads); the groups of things recognised in pictures need machine learning
-//! - `POST /search/large-assets` is deprecated (in favour of metadata search) and takes its filters in the query
-//!   string, where the server refuses booleans and lists (`expected boolean, received string`), so only the
-//!   minimum size and the visibility are offered; the largest come first, and trashed Assets are left out
+//! - the largest Assets come from metadata search ordered by `fileSizeInBytes`, which every supported version has,
+//!   not from the deprecated `POST /search/large-assets`
 //! - `GET /search/places` searches GeoNames, the whole world's place names, by fuzzy name, not the user's Assets
 //! - `GET /search/cities` answers one Asset per city the user has Assets in
 
@@ -32,7 +31,6 @@ pub(crate) const ENDPOINTS: &[Endpoint] = endpoints![
     POST "/search/smart" "asset.read",
     POST "/search/random" "asset.read",
     POST "/search/statistics" "asset.statistics",
-    POST "/search/large-assets" "asset.read",
     GET "/search/explore" "asset.read",
     GET "/search/places" "asset.read",
     GET "/search/cities" "asset.read",
@@ -308,21 +306,37 @@ impl Client {
         Ok(answer.total)
     }
 
-    /// The largest Assets of at least `min_file_size` bytes, largest first, up to `size` (at most 1000)
-    /// (`POST /search/large-assets`, deprecated). Needs `asset.read`.
+    /// The largest Assets of at least `min_file_size` bytes, largest first, up to `size` (at most 1000), trashed
+    /// ones left out (`POST /search/metadata` ordered by `fileSizeInBytes`). Needs `asset.read`.
     pub async fn large_assets(
         &self,
         min_file_size: u64,
         visibility: Option<&Visibility>,
         size: u32,
     ) -> Result<Vec<AssetDetails>, ApiError> {
-        let min_file_size = min_file_size.to_string();
-        let size = size.clamp(1, MAX_PAGE_SIZE).to_string();
-        let mut query = vec![("minFileSize", min_file_size.as_str()), ("size", size.as_str())];
-        if let Some(visibility) = visibility {
-            query.push(("visibility", visibility.as_str()));
+        #[derive(Deserialize, Default)]
+        #[serde(default)]
+        struct Answer {
+            assets: Items,
         }
-        self.call(Method::POST, &["search", "large-assets"], &query).await
+        #[derive(Deserialize, Default)]
+        #[serde(default)]
+        struct Items {
+            items: Vec<AssetDetails>,
+        }
+        let query = AssetQuery { visibility: visibility.cloned(), ..AssetQuery::default() };
+        let mut filter = query.to_filter();
+        if min_file_size > 0 {
+            filter.insert("fileSizeInBytes".to_owned(), json!({ "gte": min_file_size }));
+        }
+        let body = json!({
+            "filter": filter,
+            "orderBy": { "field": "fileSizeInBytes", "direction": "desc" },
+            "size": size.clamp(1, MAX_PAGE_SIZE),
+            "withExif": true,
+        });
+        let answer: Answer = self.call_with(Method::POST, &["search", "metadata"], &[], &body).await?;
+        Ok(answer.assets.items)
     }
 
     /// The groups of the explore page (`GET /search/explore`). Needs `asset.read`.
@@ -423,13 +437,18 @@ mod tests {
     }
 
     #[tokio::test]
-    async fn large_assets_send_their_filters_in_the_query() {
-        let server = FakeServer::start(vec![CannedResponse::json(200, "[]")]).await;
+    async fn large_assets_are_a_metadata_search_by_size() {
+        let server = FakeServer::start(vec![CannedResponse::json(200, r#"{"assets":{"items":[],"nextCursor":null}}"#)]).await;
         let client = Client::new(&server.url, None, "test").unwrap();
         client.large_assets(1_000_000, Some(&Visibility::Timeline), 20).await.unwrap();
         let request = &server.requests()[0];
-        assert_eq!(request.method, "POST");
-        assert_eq!(request.target, "/api/search/large-assets?minFileSize=1000000&size=20&visibility=timeline");
+        assert_eq!((request.method.as_str(), request.target.as_str()), ("POST", "/api/search/metadata"));
+        let body: Value = serde_json::from_str(&request.body_text()).unwrap();
+        assert_eq!(body["orderBy"], json!({"field": "fileSizeInBytes", "direction": "desc"}));
+        assert_eq!(body["filter"]["fileSizeInBytes"], json!({"gte": 1_000_000}));
+        assert_eq!(body["filter"]["visibility"], json!({"eq": "timeline"}));
+        assert_eq!(body["filter"]["trashedAt"], json!({"eq": null}));
+        assert_eq!(body["size"], json!(20));
     }
 
     #[tokio::test]

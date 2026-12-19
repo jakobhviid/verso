@@ -120,16 +120,6 @@ final class PagingProtocol: URLProtocol, @unchecked Sendable {
             return
         }
         Self.requests.withLock { $0 += 1 }
-        if request.url!.path.hasSuffix("search/large-assets") {
-            let query = URLComponents(url: request.url!, resolvingAgainstBaseURL: false)!.queryItems!
-            assert(!query.contains { $0.name == "isFavorite" }, "Boolean strings fail the large-assets query DTO")
-            assert(query.contains { $0.name == "type" && $0.value == "IMAGE" })
-            let data = Data(#"[{"id":"large-favorite","ownerId":"owner","type":"IMAGE","originalFileName":"a.jpg","fileCreatedAt":"2025-01-01","localDateTime":"2025-01-01","isFavorite":true,"isTrashed":false},{"id":"large-other","ownerId":"owner","type":"IMAGE","originalFileName":"b.jpg","fileCreatedAt":"2025-01-01","localDateTime":"2025-01-01","isFavorite":false,"isTrashed":false}]"#.utf8)
-            client!.urlProtocol(self, didReceive: HTTPURLResponse(url: request.url!, statusCode: 200, httpVersion: nil, headerFields: nil)!, cacheStoragePolicy: .notAllowed)
-            client!.urlProtocol(self, didLoad: data)
-            client!.urlProtocolDidFinishLoading(self)
-            return
-        }
         if request.httpMethod == "PATCH", request.url!.path.hasSuffix("assets") {
             client!.urlProtocol(self, didReceive: HTTPURLResponse(url: request.url!, statusCode: 204, httpVersion: nil, headerFields: nil)!, cacheStoragePolicy: .notAllowed)
             client!.urlProtocolDidFinishLoading(self)
@@ -174,8 +164,20 @@ final class PagingProtocol: URLProtocol, @unchecked Sendable {
             let modern = body["filter"] != nil
             if modern {
                 let filter = body["filter"] as! [String: Any]
-                assert((filter["isFavorite"] as! [String: Bool])["eq"] == true)
                 assert((filter["type"] as! [String: String])["eq"] == "IMAGE")
+                assert((filter["visibility"] as! [String: String])["ne"] == "locked")
+                if filter["isFavorite"] == nil {
+                    // Every photo by size, favorite or not.
+                    let items: [[String: Any]] = ["large-favorite", "large-other"].map { id in
+                        ["id": id, "ownerId": "owner", "type": "IMAGE", "originalFileName": "\(id).jpg", "fileCreatedAt": "2025-01-01",
+                         "localDateTime": "2025-01-01", "isFavorite": id == "large-favorite", "isTrashed": false]
+                    }
+                    client!.urlProtocol(self, didReceive: HTTPURLResponse(url: request.url!, statusCode: 200, httpVersion: nil, headerFields: nil)!, cacheStoragePolicy: .notAllowed)
+                    client!.urlProtocol(self, didLoad: try! JSONSerialization.data(withJSONObject: ["assets": ["items": items]]))
+                    client!.urlProtocolDidFinishLoading(self)
+                    return
+                }
+                assert((filter["isFavorite"] as! [String: Bool])["eq"] == true)
                 assert((body["orderBy"] as! [String: String])["field"] == "fileSizeInBytes")
                 assert(body["type"] == nil && body["order"] == nil, "New and legacy shapes cannot be mixed")
             }
@@ -348,7 +350,7 @@ final class PagingProtocol: URLProtocol, @unchecked Sendable {
         PagingProtocol.filteredLibrary.withLock { $0 = false }
         UserDefaults.standard.set(savedMedia, forKey: mediaKey)
         try await checkAssignLocation(session)
-        // Favorites by size come from metadata search sorted by size (Immich 3.2 and newer).
+        // The largest photos, favorites or all, come from metadata search sorted by size (Immich 3.2 and newer).
         let largeFavorites = try await client.assetsLargeFiles(type: "IMAGE", isFavorite: true)
         assert(largeFavorites.map(\.id) == ["large-favorite"])
         let largeAll = try await client.assetsLargeFiles(type: "IMAGE")

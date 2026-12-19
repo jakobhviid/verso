@@ -322,13 +322,26 @@ impl Client {
     }
 
     /// Tell a queue to start its work for every Asset that lacks it (with `force`, for every Asset), or to pause,
-    /// resume, empty or clear its failed jobs (`PUT /jobs/{name}`), as the web app's job page does. Deprecated in
-    /// v3.3.6 with no replacement for starting yet; answers the queue's counts. Needs `job.create`.
+    /// resume, empty or clear its failed jobs, as the web app's job page does; answers the queue's counts. Pausing,
+    /// resuming and emptying go to the queue's own endpoints ([`Client::set_queue_paused`], [`Client::clear_queue`]);
+    /// starting and clearing the failed jobs have none through v4, and go to the deprecated `PUT /jobs/{name}`
+    /// (`job.create`).
     pub async fn command_queue(&self, name: &QueueName, command: &QueueCommand, force: bool) -> Result<QueueStatistics, ApiError> {
         #[derive(Deserialize, Default)]
         #[serde(default, rename_all = "camelCase")]
         struct Answer {
             job_counts: QueueStatistics,
+        }
+        match command {
+            QueueCommand::Pause | QueueCommand::Resume => {
+                let paused = matches!(command, QueueCommand::Pause);
+                return Ok(self.set_queue_paused(name, paused).await?.statistics);
+            }
+            QueueCommand::Empty => {
+                self.clear_queue(name, false).await?;
+                return Ok(self.queue(name).await?.statistics);
+            }
+            _ => {}
         }
         let body = serde_json::json!({ "command": command, "force": force });
         // Starting twice would queue the work twice: sent once.

@@ -541,7 +541,7 @@ part in Immich Crosslink, which shows it there: from Verso Drive's menu in Files
 
 | Method | Offered when | Verso's window | Command line | Stored |
 |---|---|---|---|---|
-| Browser (OIDC) | The server has OAuth (`/server/features` `oauth`) | A button with the server's own text ("Sign in with SSO" when it has none) opens the user's browser; the provider redirects to `app.immich:///oauth-callback` | `verso-service login` prints the URL; the final redirect URL is pasted back | Session token |
+| Browser (OIDC) | The server has OAuth (`/public/config` `oauth`) | A button with the server's own text ("Sign in with SSO" when it has none) opens the user's browser; the provider redirects to `app.immich:///oauth-callback` | `verso-service login` prints the URL; the final redirect URL is pasted back | Session token |
 | Email and password | The server allows password login (`passwordLogin`) | **Email and Password** | `verso-service login --password`: a terminal prompt, or stdin | Session token; the password is never stored |
 | API key | Always, as the advanced option | **Use an API Key Instead** | `verso-service login --api-key` (stdin or a file) | The key |
 

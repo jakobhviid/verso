@@ -50,28 +50,24 @@ extension ImmichClient {
         if results.contains(where: { !$0.success }) { throw ImmichError.http(409, tr("The duplicate group could not be resolved. Reload and try again.", comment: "An error shown when the Immich server did not keep and trash the photos of a group of duplicates as asked.")) }
     }
 
-    // Deprecated since v3.2.0 in favor of searchAssets; retained for the v3.3.5 web utility contract.
     /// `type` is Immich's AssetType ("IMAGE" or "VIDEO").
     func assetsLargeFiles(type: String? = nil, isFavorite: Bool? = nil) async throws -> [AssetResponse] {
-        if let isFavorite {
-            // The largest favorites (or not), through metadata search sorted by size (Immich 3.2's `filter`).
-            struct Filter: Encodable {
-                let type: [String: String]?
-                let isFavorite: [String: Bool]
-                let visibility = ["ne": "locked"]
-            }
-            struct Body: Encodable {
-                let filter: Filter
-                let orderBy = ["field": "fileSizeInBytes", "direction": "desc"]
-                let size = 250
-                let withExif = true
-            }
-            let response: SearchResponse = try await send("POST", "search/metadata", body: Body(
-                filter: Filter(type: type.map { ["eq": $0] }, isFavorite: ["eq": isFavorite])))
-            return response.assets.items
+        // The largest photos and videos (favorites, or not, when asked), through metadata search sorted by size (Immich
+        // 3.2's `filter`), as `/search/large-assets` is deprecated. Neither shows the Locked Folder or the trash.
+        struct Filter: Encodable {
+            let type: [String: String]?
+            let isFavorite: [String: Bool]?
+            let visibility = ["ne": "locked"]
         }
-        let data = try await apiData(for: request("search/large-assets", method: "POST", query: ["minFileSize": "0", "type": type]))
-        return try JSONDecoder().decode([AssetResponse].self, from: data)
+        struct Body: Encodable {
+            let filter: Filter
+            let orderBy = ["field": "fileSizeInBytes", "direction": "desc"]
+            let size = 250
+            let withExif = true
+        }
+        let response: SearchResponse = try await send("POST", "search/metadata", body: Body(
+            filter: Filter(type: type.map { ["eq": $0] }, isFavorite: isFavorite.map { ["eq": $0] })))
+        return response.assets.items
     }
 
     func assetsSetLocation(_ ids: [String], latitude: Double, longitude: Double) async throws {

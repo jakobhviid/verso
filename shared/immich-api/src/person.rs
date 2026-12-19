@@ -13,8 +13,9 @@
 //!   face is given to them ([`Client::create_face`] or a reassignment)
 //! - `PATCH /people/{id}` changes one person, `PUT /people` several; both on every supported version
 //! - merging answers one outcome per id **plus one for the person merged into**, first; an unknown id fails with
-//!   `no_permission`, and merging a person into themselves is a 400 for the whole call. `POST /people/{id}/merge` is
-//!   used because v3.2.0 has no `POST /people/merge`
+//!   `no_permission`, and merging a person into themselves is a 400 for the whole call. `POST /people/merge` (from
+//!   v3.2.1) takes the person merged into first; on v3.2.0 it is not there (404), and the deprecated
+//!   `POST /people/{id}/merge` is used instead
 //! - on v3.2.0 merging people made by hand answers `[]` and merges nothing: that version looks the merged people up
 //!   by their person group, which such people do not match (v3.3.6 merges them)
 //! - `PUT /people/{id}/reassign` moves the face of one person on one Asset (each `(person, Asset)` pair) to the
@@ -137,6 +138,7 @@ pub(crate) const ENDPOINTS: &[Endpoint] = endpoints![
     PUT "/people" "person.update",
     DELETE "/people/{id}" "person.delete",
     DELETE "/people" "person.delete",
+    POST "/people/merge" "person.merge" since "v3.2.1",
     POST "/people/{id}/merge" "person.merge",
     PUT "/people/{id}/reassign" "person.reassign",
     GET "/people/{id}/statistics" "person.statistics",
@@ -284,12 +286,17 @@ impl Client {
         self.call_unit_with(Method::DELETE, &["people"], &[], &BulkIds { ids }).await
     }
 
-    /// Merge people into the person `id`: their faces become theirs and they are deleted
-    /// (`POST /people/{id}/merge`). The answer has one outcome per id, after one for `id` itself. Needs
+    /// Merge people into the person `id`: their faces become theirs and they are deleted (`POST /people/merge`, or
+    /// on v3.2.0 `POST /people/{id}/merge`). The answer has one outcome per id, after one for `id` itself. Needs
     /// `person.merge`.
     pub async fn merge_people(&self, id: &str, merged_ids: &[String]) -> Result<Vec<BulkIdResult>, ApiError> {
-        self.call_with(Method::POST, &["people", id, "merge"], &[], &BulkIds { ids: merged_ids })
-            .await
+        let all: Vec<String> = std::iter::once(id.to_owned()).chain(merged_ids.iter().cloned()).collect();
+        match self.call_with(Method::POST, &["people", "merge"], &[], &BulkIds { ids: &all }).await {
+            Err(ApiError::NotFound) => {
+                self.call_with(Method::POST, &["people", id, "merge"], &[], &BulkIds { ids: merged_ids }).await
+            }
+            answer => answer,
+        }
     }
 
     /// Give faces to the person `id`, each named by its current person and its Asset

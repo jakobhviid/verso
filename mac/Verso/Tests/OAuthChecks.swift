@@ -21,7 +21,8 @@ final class OAuthProtocol: URLProtocol, @unchecked Sendable {
         let path = request.url!.path
         if !data.isEmpty { Self.bodies.withLock { $0[path] = try! JSONDecoder().decode([String: String].self, from: data) } }
         let answer: [String: Any] = switch path {
-        case "/api/server/config": ["oauthButtonText": "Login with Authentik", "loginPageMessage": ""]
+        case "/api/public/config": ["oauth": ["enabled": true, "autoLaunch": false, "buttonText": "Login with Authentik"],
+                                    "passwordLogin": ["enabled": false], "server": ["loginPageMessage": ""]]
         case "/api/oauth/authorize": ["url": "https://idp.example.com/authorize?client_id=immich"]
         case "/api/oauth/callback": ["accessToken": "session-token", "userId": "u1", "userEmail": "a@example.com", "name": "A",
                                      "isAdmin": false, "profileImagePath": "", "shouldChangePassword": false, "isOnboarded": true]
@@ -60,8 +61,8 @@ final class OAuthProtocol: URLProtocol, @unchecked Sendable {
         let client = ImmichClient(serverURL: URL(string: "https://photos.example.com")!, apiURL: URL(string: "https://photos.example.com/api")!,
                                   credential: nil, session: URLSession(configuration: config))
 
-        let buttonText = await client.oauthButtonText()
-        precondition(buttonText == "Login with Authentik")
+        let options = await client.signInOptions()
+        precondition(options.oauthButton == "Login with Authentik" && !options.passwordLogin)
         let provider = try await client.oauthAuthorize(attempt)
         precondition(provider.host() == "idp.example.com")
         precondition(OAuthProtocol.bodies.withLock { $0["/api/oauth/authorize"] } == [
