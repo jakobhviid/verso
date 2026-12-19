@@ -24,7 +24,8 @@ Done: thumbnail seeding with the search-crawl rule and the safety net; the block
 offline behaviour; browser and password sign-in, kept in the keyring; changes from the sync stream; and Dex beside the
 lab server for sign-in tests (`lab/immich-server/oidc.sh`) (SPEC, "Thumbnails", "Content" and "Signing in and
 credentials"; ARCHITECTURE, "Thumbnails" and "Freshness"). Left: Pocket ID (passkeys) beside Dex, for a sign-in
-checked by hand.
+checked by hand; and Sign In with a Passkey on Immich v4 (ARCHITECTURE, "A passkey signs in on the server's own page")
+checked end to end, on each platform, against an https lab server with a passkey of its own.
 
 ## M3. Uploads
 
