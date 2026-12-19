@@ -648,8 +648,9 @@ and on Verso's page (ARCHITECTURE, "Verso as an AppImage"; SPEC, "Files on disk"
   session's device), which the Rust client and the Swift models read as empty. It may also remove what Verso still
   uses that an earlier version deprecated, none with a replacement through v4 (ARCHITECTURE.md, "Deprecated
   endpoints"): `GET /server/features` and `GET /server/config` for what a server offers beyond sign-in, and `PUT
-  /jobs/{name}` to start a queue or clear its failed jobs. `POST /people/{id}/merge` goes with the v3 floor. The spec
-  check lists them, and the weekly CI run meets v5 the week it is released.
+  /jobs/{name}` to start a queue or clear its failed jobs. `POST /people/{id}/merge` goes with the v3 floor, and the
+  gallery search's flat fields (Mac, iPhone) give way to `filter` with a `cursor`, which pages smart search from v4.
+  The spec check lists them, and the weekly CI run meets v5 the week it is released.
 
 - **Blueprint and GTK 5 interface definitions.** The GNOME app's screens are written in Blueprint, which still
   calls itself experimental. Follow its releases, and GTK's GTK 5 planning on how interfaces are defined (an

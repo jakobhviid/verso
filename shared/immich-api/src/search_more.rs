@@ -8,7 +8,7 @@
 //! Quirks, as of v3.3.6:
 //! - smart search needs machine learning: without it the server answers 400 `Smart search is not enabled`
 //!   ([`ApiError::Protocol`]). In the v3.2 dialect it has no paging (`page` is deprecated and cannot be combined
-//!   with `filter`, and there is no cursor), so one call returns the `size` best matches, up to 1000
+//!   with `filter`; v4 adds a cursor), so one call returns the `size` best matches, up to 1000
 //! - explore lists groups by field: `exifInfo.city` (one Asset for each city with enough Assets) and `createdAt`
 //!   (recent uploads); the groups of things recognised in pictures need machine learning
 //! - the largest Assets come from metadata search ordered by `fileSizeInBytes`, which every supported version has,

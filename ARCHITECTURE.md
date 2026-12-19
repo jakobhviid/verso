@@ -181,10 +181,13 @@ whole API, WASM, OpenTelemetry, Socket.IO). What is copied is held to rustls onl
 contract tests catch API drift.
 
 **Version policy:** the current and previous Immich minor release, with the floor moving forward deliberately.
-- Only the current search dialect is implemented (`filter`, `orderBy`, `cursor`); smart, random and counting
-  searches take the same `filter`. Smart search has no paging there (`page` is deprecated and cannot sit beside
-  `filter`, and there is no cursor), so it returns its best matches, up to 1000. The largest files are a metadata
-  search ordered by `fileSizeInBytes`, as `POST /search/large-assets` is deprecated.
+- The client speaks the current search dialect (`filter`, `orderBy`, `cursor`); smart, random and counting searches
+  take the same `filter`. Smart search pages there by `cursor` from v4 alone (`page` is deprecated and cannot sit
+  beside `filter`), so Verso reads one page of its best matches, up to 1000. The gallery's search on the Mac and the
+  iPhone sends the flat fields Immich's web app sends instead (`FlatSearch`): deprecated since v3.3, they page smart
+  search by number on every supported version, v4 included. It moves to `filter` and `cursor` when the floor reaches
+  v4, rather than keeping two dialects for one search until then. The largest files are a metadata search ordered by
+  `fileSizeInBytes`, as `POST /search/large-assets` is deprecated.
 - Every search sets `filter.trashedAt: {eq: null}`, because that dialect includes trashed Assets by default.
 - `/server/version` is read once per connection, and version-specific behaviour lives in one place.
 - **v3.2 and v3.3** agree on the parts of the OpenAPI spec the client uses. v3.2 differs in what the code and tests
