@@ -229,7 +229,10 @@ What the API does, all of which the client encodes:
 - **Thumbnail sizes:** `thumbnail` is a 250 px WebP and `preview` a 1440 px JPEG. `fullsize` redirects to the
   original where a browser shows it (JPEG, PNG, WebP), to the full-size JPEG of a server set to make them, and else to
   the preview: by default, a HEIC or RAW photo's full-size image is its preview again (a video's too). Verso Drive
-  never uses it; the Apple TV takes it as large as the screen shows a photo ("Verso on the Apple TV").
+  never uses it; the Apple TV takes it as large as the screen shows a photo ("Verso on the Apple TV"). From v4 the
+  preview and the full-size image are HDR where the original is (with an HDR transfer function, an Ultra HDR JPEG, or
+  a RAW photo) and their format is JPEG (a gain map, ISO 21496-1) or JPEG XL; WebP, and an iPhone's HEIC with its gain
+  map, give SDR.
 - **Uploads:** they need `assetData`, `fileCreatedAt` and `fileModifiedAt`. The checksum is base64 SHA-1, and
   `bulk-upload-check` accepts hex or base64. A duplicate of a trashed Asset returns the trashed id, and the Asset
   stays trashed.
@@ -3663,6 +3666,13 @@ controls fade in where they stand, and it shrinks back into the tile of the phot
     background; switching it shows LIVE or LIVE OFF a moment, as the Camera does, so it is plain that it is not the one
     photo's. Where Reduce Motion or Auto-Play Video Previews says no, nothing moves while swiping and the badge reads
     OFF and does not switch.
+- **HDR comes from the preview** (`ImagePipeline.hdrPreview`): where Immich made it HDR and the screen shows HDR, the
+  preview's bytes, already read, are decoded again to HDR and shown so (`preferredImageDynamicRange = .high`); zoomed
+  in, the sharper SDR original comes. The Mac reads HDR from the original where ImageIO decodes it so (a HEIC's gain
+  map, which Immich's previews leave out), and from the server's full-size image for a RAW original, while the photo
+  is fitted (`HDRSource`), never downloading a RAW for it.
+  - **Not chosen:** the Mac's HDR originals on the iPhone: every photo opened would download its original, megabytes
+    each over a phone's data, for the brightness alone.
 - **Not chosen either:** SwiftUI's `navigationTransition(.zoom)`, which has no alignment rect, so the whole viewer
   zooms from the tile with a double image in the crossfade. The phone's own tiles (backing up) open their viewer
   (`PhoneViewer`) with it.

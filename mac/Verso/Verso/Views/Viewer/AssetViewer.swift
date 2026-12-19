@@ -298,8 +298,8 @@ struct AssetViewer: View {
         for delta in [1, -1] {
             guard let next = await neighbour(delta), !next.isVideo, session.pipeline.cachedHDR(next.id) == nil,
                   let asset = try? await session.client.asset(next.id), !Task.isCancelled,
-                  HDRPhotos.mayContainHDR(mimeType: asset.originalMimeType) else { continue }
-            _ = await session.pipeline.hdrOriginal(next.id, maxPixelSize: HDRPhotos.screenPixelSize, keeps: true)
+                  let source = HDRPhotos.source(mimeType: asset.originalMimeType) else { continue }
+            _ = await session.pipeline.hdrOriginal(next.id, maxPixelSize: HDRPhotos.screenPixelSize, keeps: true, from: source)
         }
     }
 
@@ -379,7 +379,7 @@ private struct ZoomableImage: View {
 
     @State private var image: CGImage?
     @State private var hdrImage: CGImage?
-    @State private var hdrCandidate: Bool?
+    @State private var hdrSource: HDRSource??
     @State private var hasOriginal = false
     @State private var scale: CGFloat = 1
     @State private var gestureScale: CGFloat = 1
@@ -521,16 +521,17 @@ private struct ZoomableImage: View {
     /// Caps a zoomed HDR bitmap (8 bytes per pixel) at about 230 MB.
     private static let zoomedHDRPixelSize = 6144
 
-    /// HDR original when the setting, display and photo allow it (re-decoded larger once zoomed),
-    /// otherwise the SDR original once zoomed. One task, restarted when either input changes,
-    /// so a zoom during the HDR load doesn't download the original twice.
+    /// HDR original when the setting, display and photo allow it (re-decoded larger once zoomed), or the server's HDR
+    /// image while fitted (a RAW original's: zoomed, its sharper SDR original shows instead), otherwise the SDR original
+    /// once zoomed. One task, restarted when either input changes, so a zoom during the HDR load doesn't download the
+    /// original twice.
     private func loadDetail() async {
         var hdr: CGImage?
         if showHDR, HDRPhotos.displaySupportsHDR, !hasOriginal, let cached = session.pipeline.cachedHDR(item.id) {
             hdr = cached
-        } else if showHDR, HDRPhotos.displaySupportsHDR, await isHDRCandidate() {
+        } else if showHDR, HDRPhotos.displaySupportsHDR, let source = await hdrSourceOfItem(), source == .original || !hasOriginal {
             let size = hasOriginal ? Self.zoomedHDRPixelSize : HDRPhotos.screenPixelSize
-            hdr = await session.pipeline.hdrOriginal(item.id, maxPixelSize: size, keeps: !hasOriginal)
+            hdr = await session.pipeline.hdrOriginal(item.id, maxPixelSize: size, keeps: !hasOriginal, from: source)
         }
         guard !Task.isCancelled else { return }
         hdrImage = hdr
@@ -541,11 +542,12 @@ private struct ZoomableImage: View {
     }
 
     /// Immich doesn't flag HDR photos; skip formats that can't be HDR before downloading.
-    private func isHDRCandidate() async -> Bool {
-        if let hdrCandidate { return hdrCandidate }
-        guard let asset = try? await session.client.asset(item.id), !Task.isCancelled else { return false }
-        hdrCandidate = HDRPhotos.mayContainHDR(mimeType: asset.originalMimeType)
-        return hdrCandidate ?? false
+    private func hdrSourceOfItem() async -> HDRSource? {
+        if let hdrSource { return hdrSource }
+        guard let asset = try? await session.client.asset(item.id), !Task.isCancelled else { return nil }
+        let source = HDRPhotos.source(mimeType: asset.originalMimeType)
+        hdrSource = .some(source)
+        return source
     }
 }
 

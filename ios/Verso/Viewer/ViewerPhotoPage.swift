@@ -1,7 +1,8 @@
 // A photo's page in the viewer on iOS, zooming and pinched closed as a video's page is (ViewerZoomPage). It shows the
 // best image already at hand (the preview, the grid's thumbnail, its ThumbHash) and then the preview from the shared
-// ImagePipeline, swapped in without a fade; zoomed in, the original comes, decoded to a size the phone can hold. Once
-// an edit has turned or cropped it, its new preview takes the old picture's place.
+// ImagePipeline, swapped in without a fade, in HDR where Immich made the preview so (v4) and the screen shows HDR;
+// zoomed in, the original comes, decoded to a size the phone can hold. Once an edit has turned or cropped it, its new
+// preview takes the old picture's place.
 //
 // A Live Photo moves as Photos' do (ARCHITECTURE.md, "Live Photos"): swiped toward, once it is 65% across, it plays the
 // 0.6 s of its motion up to the key photo, without sound, at the motion's own speed and for the last 0.17 s at 0.7 of
@@ -23,7 +24,7 @@ final class ViewerPhotoPage: ViewerZoomPage {
 
     /// What the shown image is, from nothing to the original.
     private enum Quality: Int, Comparable {
-        case none, placeholder, thumbnail, preview, original
+        case none, placeholder, thumbnail, preview, hdrPreview, original
         static func < (lhs: Quality, rhs: Quality) -> Bool { lhs.rawValue < rhs.rawValue }
     }
 
@@ -151,6 +152,7 @@ final class ViewerPhotoPage: ViewerZoomPage {
             guard let preview = await pipeline.thumbnail(id, size: .preview), let self else { return }
             shownQuality = .none
             show(preview, quality: .preview)
+            await loadHDRPreview()
         }
     }
 
@@ -159,7 +161,9 @@ final class ViewerPhotoPage: ViewerZoomPage {
     /// The best image the pipeline already holds, at once, so the page never starts empty when the grid showed it.
     private func showCached() {
         guard let pipeline = state?.session.pipeline else { return }
-        if let preview = pipeline.cachedThumbnail(item.id, size: .preview) {
+        if showsHDR, let hdr = pipeline.cachedHDRPreview(item.id) {
+            show(hdr, quality: .hdrPreview)
+        } else if let preview = pipeline.cachedThumbnail(item.id, size: .preview) {
             show(preview, quality: .preview)
         } else if let thumbnail = pipeline.cachedThumbnail(item.id, size: .thumbnail) {
             show(thumbnail, quality: .thumbnail)
@@ -175,13 +179,29 @@ final class ViewerPhotoPage: ViewerZoomPage {
         if shownQuality < .placeholder, let hash = item.thumbhash, let placeholder = await ThumbHash.placeholder(base64: hash) {
             show(placeholder, quality: .placeholder)
         }
-        guard shownQuality < .preview else { return }
-        if let preview = await pipeline.thumbnail(id, size: .preview) {
-            show(preview, quality: .preview)
-        } else if shownQuality < .thumbnail {
-            showFailure()
+        if shownQuality < .preview {
+            if let preview = await pipeline.thumbnail(id, size: .preview) {
+                show(preview, quality: .preview)
+            } else if shownQuality < .thumbnail {
+                showFailure()
+            }
+            updateSpinner()
         }
-        updateSpinner()
+        await loadHDRPreview()
+    }
+
+    /// The screen shows HDR (its headroom above 1; less in Low Power Mode, where iOS lowers it).
+    private var showsHDR: Bool {
+        // A page made ahead of the swipe is in no window yet: the app's screen, then.
+        let screen = view.window?.windowScene?.screen
+            ?? UIApplication.shared.connectedScenes.compactMap { ($0 as? UIWindowScene)?.screen }.first
+        return (screen?.potentialEDRHeadroom ?? 1) > 1
+    }
+
+    /// The preview in HDR, where Immich made it so: decoded again from the data already read, nothing downloaded.
+    private func loadHDRPreview() async {
+        guard shownQuality == .preview, showsHDR, let pipeline = state?.session.pipeline else { return }
+        if let hdr = await pipeline.hdrPreview(item.id), !Task.isCancelled { show(hdr, quality: .hdrPreview) }
     }
 
     /// The original, once zoomed in, decoded to about twice the screen's longer side in pixels.

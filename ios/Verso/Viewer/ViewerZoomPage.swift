@@ -46,6 +46,8 @@ class ViewerZoomPage: ViewerPage, UIScrollViewDelegate {
         view.addSubview(scrollView)
 
         pictureView.contentMode = .scaleAspectFit
+        // An HDR picture (`ViewerPhotoPage`'s HDR preview) shows as bright as it is, as Photos shows it.
+        pictureView.preferredImageDynamicRange = .high
         pictureView.clipsToBounds = true
         pictureView.isAccessibilityElement = true
         pictureView.accessibilityTraits = .image

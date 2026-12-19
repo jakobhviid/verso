@@ -6,11 +6,13 @@ import SwiftUI
 enum HDRPhotos {
     static let enabledKey = "viewer.showHDR"
 
-    /// Formats ImageIO can decode to HDR. RAW originals are skipped: they're large and
-    /// carry no gain map Immich could serve.
-    static func mayContainHDR(mimeType: String?) -> Bool {
-        guard let mimeType = mimeType?.lowercased() else { return false }
-        return ["image/heic", "image/heif", "image/jpeg", "image/jpg", "image/avif", "image/jxl", "image/png"].contains(mimeType)
+    /// Where to look for a photo's HDR picture by its original's type, or nil for one that has none (a GIF, a video).
+    /// A RAW original is never downloaded for it: it is large, and ImageIO does not develop it to HDR.
+    static func source(mimeType: String?) -> HDRSource? {
+        guard let mimeType = mimeType?.lowercased(), mimeType.hasPrefix("image/") else { return nil }
+        if ["image/heic", "image/heif", "image/jpeg", "image/jpg", "image/avif", "image/jxl", "image/png"].contains(mimeType) { return .original }
+        if ["image/gif", "image/webp", "image/bmp", "image/svg+xml"].contains(mimeType) { return nil }
+        return .server
     }
 
     /// Only Macs with an EDR-capable display (Liquid Retina XDR, Pro Display XDR, HDR

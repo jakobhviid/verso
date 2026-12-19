@@ -29,6 +29,7 @@ cases = {
     'map-annotation': api + [support('ImagePipeline'), 'Verso/Views/Albums/RemoteThumbnail.swift', 'Verso/Views/Explore/ExploreMapAnnotation.swift', 'Tests/MapAnnotationChecks.swift'],
     'explore': api + [support('ImagePipeline'), support('Formatters'), app('ExploreMapFit'), app('ExploreFolders'), 'Tests/ExploreChecks.swift'],
     'people-cache': api + [support('ImagePipeline'), 'Tests/people-network.swift'],
+    'hdr-previews': api + [support('ImagePipeline'), support('HDRImage'), 'Tests/HDRPreviewChecks.swift'],
     'search': api + ['Tests/check-search.swift'],
     'smart-albums': api + [app('SmartAlbums'), 'Tests/SmartAlbumsChecks.swift'],
     'folder-covers': api + [app('SmartAlbums'), app('FolderCovers'), 'Tests/FolderCoversChecks.swift'],

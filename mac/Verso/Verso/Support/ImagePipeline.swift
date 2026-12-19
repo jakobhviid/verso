@@ -16,6 +16,8 @@ final class ImagePipeline: Sendable {
     nonisolated(unsafe) private var revision = 0
     /// Originals already found to be SDR, so the viewer doesn't download them again.
     nonisolated(unsafe) private var sdrOriginals: Set<String> = []
+    /// Previews already found to be SDR, so the iPhone's viewer doesn't decode them again (`hdrPreview`).
+    nonisolated(unsafe) private var sdrPreviews: Set<String> = []
     /// Photos Immich answers full-size with their preview, having nothing larger (`screenPhoto`).
     nonisolated(unsafe) private var previewOnly: Set<String> = []
     /// The last few HDR photos decoded at screen size, the most recently used last: the open photo and its neighbours,
@@ -173,18 +175,41 @@ final class ImagePipeline: Sendable {
             && components.queryItems?.contains { $0.name == "size" && $0.value == ImmichClient.ThumbnailSize.preview.rawValue } == true
     }
 
+    /// The preview decoded to HDR, where Immich made it so (v4, from an HDR original, as a JPEG with a gain map or a JPEG
+    /// XL), or nil for an SDR one, which is remembered. Its data is the one `thumbnail` read, from the URL cache, so the
+    /// iPhone shows HDR without downloading anything more; kept with the HDR photos (`cachedHDRPreview`).
+    func hdrPreview(_ id: String) async -> CGImage? {
+        let key = "\(id)-hdr-preview"
+        if let cached = cachedHDR(key) { return cached }
+        let started = evictionLock.withLock { sdrPreviews.contains(id) ? nil : (revision, revisions[key, default: 0]) }
+        let request = client.thumbnailRequest(id, size: .preview)
+        guard let started, let data = try? await client.data(for: request), !Task.isCancelled else { return nil }
+        let image = Self.decode(data, maxPixelSize: nil, hdr: true)
+        return evictionLock.withLock {
+            guard started == (revision, revisions[key, default: 0]), !Task.isCancelled else { return nil }
+            guard let image, image.contentHeadroom > 1 else { sdrPreviews.insert(id); return nil }
+            keepHDR(image, for: key)
+            return image
+        }
+    }
+
+    /// `hdrPreview`'s picture, where it is in memory.
+    func cachedHDRPreview(_ id: String) -> CGImage? { cachedHDR("\(id)-hdr-preview") }
+
     /// Full-resolution original (HEIC, RAW, JPEG…), downsampled to `maxPixelSize`.
     func original(_ id: String, maxPixelSize: Int = 8192, edited: Bool = false) async -> CGImage? {
         await load(client.originalRequest(id, edited: edited), key: "\(id)-original-\(edited)", maxPixelSize: maxPixelSize)
     }
 
-    /// The original decoded to HDR, or nil when it has no gain map or HDR transfer function.
-    /// An HDR bitmap uses 8 bytes per pixel, so only the last few at screen size (`keeps`) stay in memory
-    /// (`cachedHDR`). The compressed original stays in the URL cache, so returning to the photo later only decodes it.
-    func hdrOriginal(_ id: String, maxPixelSize: Int, keeps: Bool = false) async -> CGImage? {
+    /// The original decoded to HDR, or nil when it has no gain map or HDR transfer function; from `.server`, the
+    /// server's full-size image instead (its preview where it makes no larger one, as `screenPhoto` finds), which
+    /// Immich 4 makes HDR (`HDRSource`). An HDR bitmap uses 8 bytes per pixel, so only the last few at screen
+    /// size (`keeps`) stay in memory (`cachedHDR`). The compressed image stays in the URL cache, so returning to the
+    /// photo later only decodes it.
+    func hdrOriginal(_ id: String, maxPixelSize: Int, keeps: Bool = false, from source: HDRSource = .original) async -> CGImage? {
         let key = "\(id)-hdr"
         let started = evictionLock.withLock { sdrOriginals.contains(id) ? nil : (revision, revisions[key, default: 0]) }
-        let request = client.originalRequest(id, edited: true)
+        let request = source == .server ? client.thumbnailRequest(id, size: .fullsize) : client.originalRequest(id, edited: true)
         guard let started, let data = try? await client.data(for: request) else { return nil }
         let image = Task.isCancelled ? nil : Self.decode(data, maxPixelSize: maxPixelSize, hdr: true)
         return evictionLock.withLock {
@@ -204,6 +229,7 @@ final class ImagePipeline: Sendable {
         evictionLock.withLock {
             revision += 1
             sdrOriginals.removeAll()
+            sdrPreviews.removeAll()
             previewOnly.removeAll()
             hdrPhotos.removeAll()
             cache.removeAllObjects()
@@ -216,8 +242,10 @@ final class ImagePipeline: Sendable {
             // Metadata adds edited/unedited variants, so evict both.
             for id in ids {
                 sdrOriginals.remove(id)
+                sdrPreviews.remove(id)
                 revisions["\(id)-hdr", default: 0] += 1
-                hdrPhotos.removeAll { $0.id == id }
+                revisions["\(id)-hdr-preview", default: 0] += 1
+                hdrPhotos.removeAll { $0.id == id || $0.id == "\(id)-hdr-preview" }
                 previewOnly.remove(id)
                 evict(key: "\(id)-screen", request: client.thumbnailRequest(id, size: .fullsize))
                 for edited in [true, false] {
@@ -320,4 +348,14 @@ actor ThumbnailLoadSlots {
         guard let index = waiters.firstIndex(where: { $0.0 == id }) else { return }
         waiters.remove(at: index).1.resume(returning: false)
     }
+}
+
+/// Where a photo's HDR picture may come from (`ImagePipeline.hdrOriginal`).
+enum HDRSource: Equatable {
+    /// The original, in a format ImageIO decodes to HDR (a gain map, or an HDR transfer function).
+    case original
+    /// The server's own full-size image or preview: Immich 4 makes it HDR, with a gain map, from an HDR original ImageIO
+    /// cannot read so (a RAW one) where the image's format is JPEG or JPEG XL. On an earlier server, or set to WebP, it
+    /// is SDR, and the photo shows as it is.
+    case server
 }
