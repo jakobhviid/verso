@@ -37,6 +37,13 @@ protocol BackupServer: Sendable {
     func setMetadata(_ ids: [String], takenAt: String?, latitude: Double?, longitude: Double?) async throws
     func setFavorite(_ ids: [String], _ favorite: Bool) async throws
     func uploadRequest(boundary: String, checksum: String, cellular: Bool) throws -> URLRequest
+    /// Whether the server takes a file in parts (Immich 4's resumable uploads, `/uploads`).
+    func takesParts() async -> Bool
+    /// Opens an upload in parts of `length` bytes, its fields in `X-Immich-Asset-Data` (BackupUploadBody.assetData); its
+    /// body is empty.
+    func openUploadRequest(assetData: String, checksum: String, length: Int64, cellular: Bool) throws -> URLRequest
+    /// A part of the upload `upload` (its id, from the opening's `Location`) from `offset`; `complete` for the last.
+    func partRequest(upload: String, offset: Int64, complete: Bool, cellular: Bool) throws -> URLRequest
     /// The `mobile-app` metadata Immich's own app keeps with an asset (BackupMobileApp), or nil where it has none.
     func mobileAppMetadata(_ id: String) async throws -> [String: String]?
     /// The asset's fingerprint as Immich keeps it, with its file's size.
@@ -195,6 +202,50 @@ struct ImmichBackupServer: BackupServer {
         request.timeoutInterval = 3600
         return request
     }
+
+    func takesParts() async -> Bool {
+        if let known = BackupPartsSupport.known(account) { return known }
+        guard let version = try? await client.serverVersion() else { return false }
+        return BackupPartsSupport.remember(account, version.major >= 4)
+    }
+
+    func openUploadRequest(assetData: String, checksum: String, length: Int64, cellular: Bool) throws -> URLRequest {
+        var request = try client.request("uploads", method: "POST")
+        request.setValue("sha=:\(checksum):", forHTTPHeaderField: "Repr-Digest")
+        request.setValue(assetData, forHTTPHeaderField: "X-Immich-Asset-Data")
+        request.setValue("?0", forHTTPHeaderField: "Upload-Complete")
+        request.setValue(String(length), forHTTPHeaderField: "Upload-Length")
+        request.setValue(ImmichClient.userAgent, forHTTPHeaderField: "User-Agent")
+        request.allowsCellularAccess = cellular
+        request.allowsConstrainedNetworkAccess = false
+        request.timeoutInterval = 120
+        return request
+    }
+
+    func partRequest(upload: String, offset: Int64, complete: Bool, cellular: Bool) throws -> URLRequest {
+        var request = try client.request("uploads/\(upload)", method: "PATCH")
+        request.setValue(String(offset), forHTTPHeaderField: "Upload-Offset")
+        request.setValue(complete ? "?1" : "?0", forHTTPHeaderField: "Upload-Complete")
+        request.setValue("application/partial-upload", forHTTPHeaderField: "Content-Type")
+        request.setValue(ImmichClient.userAgent, forHTTPHeaderField: "User-Agent")
+        request.allowsCellularAccess = cellular
+        request.allowsConstrainedNetworkAccess = false
+        request.timeoutInterval = 3600
+        return request
+    }
+}
+
+/// Which accounts' servers take uploads in parts, asked once a launch: the server's version, 4 and later.
+enum BackupPartsSupport {
+    private static let lock = NSLock()
+    nonisolated(unsafe) private static var answers: [String: Bool] = [:]
+
+    static func known(_ account: String) -> Bool? { lock.withLock { answers[account] } }
+
+    static func remember(_ account: String, _ takes: Bool) -> Bool {
+        lock.withLock { answers[account] = takes }
+        return takes
+    }
 }
 
 enum BackupServerDates {
@@ -270,6 +321,48 @@ enum BackupUploadBody {
             try await content(sink)
             try output.write(contentsOf: Data("\r\n--\(boundary)--\r\n".utf8))
             return sink.result
+        } catch {
+            try? FileManager.default.removeItem(at: file)
+            throw error
+        }
+    }
+
+    /// Writes the part's bytes alone to `file`, the source of an upload in parts; their fingerprint and size.
+    static func writeRaw(to file: URL, content: (BackupSink) async throws -> Void) async throws -> (checksum: String, size: Int64) {
+        guard FileManager.default.createFile(atPath: file.path, contents: nil, attributes: [.posixPermissions: 0o600]) else {
+            throw CocoaError(.fileWriteUnknown)
+        }
+        do {
+            let output = try FileHandle(forWritingTo: file)
+            defer { try? output.close() }
+            let sink = BackupSink(file: output, limit: nil)
+            try await content(sink)
+            return sink.result
+        } catch {
+            try? FileManager.default.removeItem(at: file)
+            throw error
+        }
+    }
+
+    /// Copies `length` bytes of `source` from `offset` to `file`: one part's body.
+    static func copy(_ source: URL, offset: Int64, length: Int64, to file: URL) throws {
+        guard FileManager.default.createFile(atPath: file.path, contents: nil, attributes: [.posixPermissions: 0o600]) else {
+            throw CocoaError(.fileWriteUnknown)
+        }
+        do {
+            let input = try FileHandle(forReadingFrom: source)
+            defer { try? input.close() }
+            let output = try FileHandle(forWritingTo: file)
+            defer { try? output.close() }
+            try input.seek(toOffset: UInt64(offset))
+            var left = length
+            while left > 0 {
+                guard let chunk = try input.read(upToCount: Int(min(left, 1 << 20))), !chunk.isEmpty else {
+                    throw CocoaError(.fileReadCorruptFile)
+                }
+                try output.write(contentsOf: chunk)
+                left -= Int64(chunk.count)
+            }
         } catch {
             try? FileManager.default.removeItem(at: file)
             throw error

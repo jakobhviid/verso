@@ -382,12 +382,6 @@ reported bug where the extension never runs while iCloud Photos is on. Verso's t
 the extension takes over once both are settled and it is shown to cover every case backing up handles (ARCHITECTURE,
 "Backing the iPhone up"): the Live Photo's order, stacks, the metadata set after an upload, and the checks.
 
-**Backing up in parts.** On v4, Verso Drive and the Mac's window send a file larger than 50 MiB in parts
-(ARCHITECTURE, "Uploads"); backing up sends every file in one request, so a video larger than a proxy's limit on one
-request (Cloudflare's 100 MB) is refused with the proxy's reason, as in Immich's own app. Parts in the background
-session would make each part a journal step of its own, sent and answered while Verso is suspended, with the
-offset asked again after a failure; or the system's own uploads, above, take it over.
-
 **To check:** an upload into the Locked Folder with a session token not unlocked (an API key's needs none).
 
 ### The walkthrough video

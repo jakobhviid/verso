@@ -21,13 +21,19 @@
 // - 5xx, or no answer: tried again later, with backoff; five in a row with no upload landing between pause backing up
 //   (BackupOutage);
 // - cancelled: nothing changes, the part goes in a later batch.
+// A file larger than a part goes in parts where the server takes them (Immich 4's `/uploads`), each request a step of
+// its own: the opening's 201 keeps the upload's id, each part's 204 (or a 409, the server's copy ending elsewhere) how
+// much the server has, and the engine's next pass sends the next part from there; the last part's answer is the
+// upload's, as above. A 404 for an opening is a server without them, and the file goes whole; for a part, an upload
+// gone (expired after three days, say), which starts again.
 
 import Foundation
 
 /// The transport the engine sends through.
 protocol BackupSending: AnyObject, Sendable {
-    /// Starts sending a body file; the task's identifier. `fast`: at once, while Verso is open, for a new photo.
-    func send(_ request: URLRequest, file: URL, step: Int64, fast: Bool) -> Int
+    /// Starts sending a body file; the task's identifier. `fast`: at once, while Verso is open, for a new photo. `span`:
+    /// a part's place in its file, so its progress is the file's.
+    func send(_ request: URLRequest, file: URL, step: Int64, fast: Bool, span: (offset: Int64, total: Int64)?) -> Int
     /// The identifiers of the background session's tasks still on their way.
     func tasksOnTheirWay() async -> Set<Int>
     func cancelAll() async
@@ -52,6 +58,8 @@ struct BackupAnswer: Sendable, Equatable {
         /// Tried again later, and the answer that makes an outage of it: backing up pauses (BackupOutage).
         case paused(String)
         case cancelled
+        /// An upload in parts went on (opened, a part taken, or to start again): its next request goes.
+        case wentOn
     }
     var step: Int64
     var account: String
@@ -66,6 +74,8 @@ final class BackupTransport: NSObject, BackupSending, URLSessionDataDelegate, @u
     /// Each answer's body as it comes, by its session and task.
     private var bodies: [String: Data] = [:]
     private var sent: [Int64: Double] = [:]
+    /// Each part's place in its file, by its journal step.
+    private var spans: [Int64: (offset: Int64, total: Int64)] = [:]
     private var session: URLSession!
     /// The app's own session, for new photos while Verso is open.
     private var fastSession: URLSession!
@@ -109,7 +119,8 @@ final class BackupTransport: NSObject, BackupSending, URLSessionDataDelegate, @u
         lock.unlock()
     }
 
-    func send(_ request: URLRequest, file: URL, step: Int64, fast: Bool) -> Int {
+    func send(_ request: URLRequest, file: URL, step: Int64, fast: Bool, span: (offset: Int64, total: Int64)?) -> Int {
+        if let span { lock.withLock { spans[step] = span } }
         let task = (fast ? fastSession : session).uploadTask(with: request, fromFile: file)
         task.taskDescription = String(step)
         if fast { task.priority = URLSessionTask.highPriority }
@@ -167,7 +178,13 @@ final class BackupTransport: NSObject, BackupSending, URLSessionDataDelegate, @u
     func urlSession(_ session: URLSession, task: URLSessionTask, didSendBodyData bytesSent: Int64, totalBytesSent: Int64,
                     totalBytesExpectedToSend: Int64) {
         guard let step = task.taskDescription.flatMap(Int64.init), totalBytesExpectedToSend > 0 else { return }
-        lock.withLock { sent[step] = min(1, Double(totalBytesSent) / Double(totalBytesExpectedToSend)) }
+        lock.withLock {
+            if let span = spans[step], span.total > 0 {
+                sent[step] = min(1, Double(span.offset + totalBytesSent) / Double(span.total))
+            } else {
+                sent[step] = min(1, Double(totalBytesSent) / Double(totalBytesExpectedToSend))
+            }
+        }
     }
 
     func urlSession(_ session: URLSession, task: URLSessionTask, didCompleteWithError error: Error?) {
@@ -175,11 +192,18 @@ final class BackupTransport: NSObject, BackupSending, URLSessionDataDelegate, @u
         let step = task.taskDescription.flatMap(Int64.init)
         lock.lock()
         let body = bodies.removeValue(forKey: key) ?? Data()
-        if let step { sent[step] = nil }
+        if let step {
+            sent[step] = nil
+            spans[step] = nil
+        }
         lock.unlock()
         guard let step else { return }
-        let status = (task.response as? HTTPURLResponse)?.statusCode
-        if let answer = BackupAnswers.record(store: store, step: step, status: status, body: body, error: error) {
+        let response = task.response as? HTTPURLResponse
+        let headers = BackupReply(location: response?.value(forHTTPHeaderField: "Location"),
+                                  offset: response?.value(forHTTPHeaderField: "Upload-Offset").flatMap { Int64($0) },
+                                  limits: response?.value(forHTTPHeaderField: "Upload-Limit"))
+        if let answer = BackupAnswers.record(store: store, step: step, status: response?.statusCode, body: body, error: error,
+                                             sent: BackupAnswers.sent(task.originalRequest), reply: headers) {
             onAnswer(answer)
         }
     }
@@ -197,18 +221,45 @@ final class BackupTransport: NSObject, BackupSending, URLSessionDataDelegate, @u
     }
 }
 
+/// What a request sent: a file whole (multipart), the opening of an upload in parts, or one of its parts.
+enum BackupSent: Equatable, Sendable {
+    case whole, opening, part
+}
+
+/// What an upload in parts reads of an answer's headers.
+struct BackupReply: Sendable, Equatable {
+    /// The opening's: the upload's address, `/api/uploads/<id>`.
+    var location: String?
+    /// How much of the file the server has.
+    var offset: Int64?
+    /// The server's `Upload-Limit`.
+    var limits: String?
+}
+
 /// Recording an upload's answer in the store: the facts first, then the step's result, then the body's removal.
 enum BackupAnswers {
+    /// What the request was, by its method and address.
+    static func sent(_ request: URLRequest?) -> BackupSent {
+        guard let request, let url = request.url else { return .whole }
+        if request.httpMethod == "PATCH" { return .part }
+        return url.path.hasSuffix("/uploads") ? .opening : .whole
+    }
+
     static func record(store: BackupStore, step id: Int64, status: Int?, body: Data, error: Error?,
-                       now: Date = Date()) -> BackupAnswer? {
+                       sent: BackupSent = .whole, reply: BackupReply = BackupReply(), now: Date = Date()) -> BackupAnswer? {
         guard let step = try? store.step(id) else { return nil }
         defer {
             if let file = step.file { try? FileManager.default.removeItem(atPath: file) }
+        }
+        if sent != .whole, error == nil, let role = step.role,
+           let went = wentOn(store: store, step: step, role: role, sent: sent, status: status, reply: reply, now: now) {
+            return went ? BackupAnswer(step: id, account: step.account, localID: step.localID, outcome: .wentOn) : nil
         }
         var outcome = outcome(status: status, body: body, error: error)
         do {
             switch outcome {
             case .uploaded(let assetID, let created):
+                if sent != .whole, let role = step.role { try endParts(store: store, step.localID, role) }
                 if let checksum = step.checksum {
                     try store.recordUploaded(account: step.account, checksum: checksum, assetID: assetID, trashed: false, now: now)
                 }
@@ -222,6 +273,8 @@ enum BackupAnswers {
                 try store.refreshState(account: step.account, step.localID, now: now)
             case .refused(let reason):
                 guard try store.finishStep(id, result: "refused", now: now) else { return nil }
+                // Refused for good: a try after the person's look starts a new upload.
+                if sent != .whole, let role = step.role { try store.setInParts(step.localID, role, upload: nil, offset: 0) }
                 try store.setUploadFailure(account: step.account, step.localID,
                                            tr("Immich did not take it: {reason}", ["reason": reason],
                                               comment: "Why a photo needs a look, on the Backup page: the Immich server refused its upload. {reason} is the server's own message, in English as it gives it, or Verso's words for it."))
@@ -259,11 +312,57 @@ enum BackupAnswers {
                 try store.setMeta("fullSaid.\(step.account)", "yes")
             case .cancelled:
                 guard try store.finishStep(id, result: "cancelled", now: now) else { return nil }
+            case .wentOn:
+                break
             }
         } catch {
             return nil
         }
         return BackupAnswer(step: id, account: step.account, localID: step.localID, outcome: outcome)
+    }
+
+    /// An upload in parts that went on rather than ended: true when recorded, false when its step had its result
+    /// already, nil for an answer that is the upload's own (its asset, a refusal, a failure to try again).
+    private static func wentOn(store: BackupStore, step: BackupStep, role: BackupPartRole, sent: BackupSent, status: Int?,
+                               reply: BackupReply, now: Date) -> Bool? {
+        do {
+            let result: String
+            switch (sent, status) {
+            case (.opening, 201):
+                guard let upload = reply.location?.split(separator: "/").last.map(String.init), !upload.isEmpty else { return nil }
+                try store.setInParts(step.localID, role, upload: upload, offset: 0)
+                if let limits = reply.limits { try store.setMeta("partLimits.\(step.account)", limits) }
+                result = "opened"
+            case (.opening, 404):
+                // A server without uploads in parts, whatever its version said: the file goes whole.
+                try store.setMeta("noParts.\(step.account)", "yes")
+                result = "no parts"
+            case (.part, 204), (.part, 409):
+                guard let offset = reply.offset else { return nil }
+                let upload = try store.inParts(step.localID, role).upload
+                try store.setInParts(step.localID, role, upload: upload, offset: offset)
+                result = status == 204 ? "part" : "offset \(offset)"
+            case (.part, 404), (.part, 410):
+                try store.setInParts(step.localID, role, upload: nil, offset: 0)
+                result = "upload gone"
+            default:
+                return nil
+            }
+            guard try store.finishStep(step.id, result: result, now: now) else { return false }
+            if status == 204 { try BackupOutage.landed(store: store, account: step.account) }
+            return true
+        } catch {
+            return false
+        }
+    }
+
+    /// An upload in parts ended with its asset: the upload forgotten, and its source, the original kept for it, removed.
+    private static func endParts(store: BackupStore, _ identifier: String, _ role: BackupPartRole) throws {
+        try store.setInParts(identifier, role, upload: nil, offset: 0)
+        if let staged = try store.parts(identifier).first(where: { $0.role == role })?.staged {
+            try? FileManager.default.removeItem(atPath: staged)
+            try store.setStaged(identifier, role, nil)
+        }
     }
 
     static func outcome(status: Int?, body: Data, error: Error?) -> BackupAnswer.Outcome {

@@ -3,7 +3,9 @@
 // answer was lost; a step's result is written once, but for a created answer after recovery closed its step; a full
 // server stops backing up and is said once, as does a sign-in Immich does not let upload; a refusal needs a look, also a
 // file too large for the server; anything else is tried again later, and five such in a row pause backing up until an
-// upload lands; an upload that arrived otherwise than it was sent needs a look.
+// upload lands; an upload that arrived otherwise than it was sent needs a look. An upload in parts (Immich 4) keeps the
+// upload's id and the server's offset from each answer and goes on, its last part's answer the upload's; a server without
+// them has the file whole, and an upload gone from the server starts again.
 
 import XCTest
 
@@ -221,5 +223,118 @@ final class BackupAnswersTests: XCTestCase {
         XCTAssertEqual(BackupAnswers.outcome(status: 503, body: Data(), error: nil), .retryLater("service unavailable"))
         XCTAssertEqual(BackupAnswers.outcome(status: nil, body: Data(), error: URLError(.cancelled)), .cancelled)
         XCTAssertEqual(BackupAnswers.outcome(status: 200, body: Data("{}".utf8), error: nil), .retryLater("an answer without an asset"))
+    }
+
+    // MARK: Uploads in parts
+
+    private func partsStep() throws -> (Int64, URL) {
+        let file = directory.appendingPathComponent("part-\(UUID().uuidString)")
+        try Data("part".utf8).write(to: file)
+        return (try step(file: file), file)
+    }
+
+    func testAnOpenedUploadKeepsItsIDAndGoesOn() throws {
+        let (id, file) = try partsStep()
+        let answer = BackupAnswers.record(store: store, step: id, status: 201, body: Data(), error: nil, sent: .opening,
+                                          reply: BackupReply(location: "/api/uploads/abc", limits: "max-age=259200, min-size=1"))
+        XCTAssertEqual(answer?.outcome, .wentOn)
+        XCTAssertEqual(try store.inParts("one", .original).upload, "abc")
+        XCTAssertEqual(try store.inParts("one", .original).offset, 0)
+        XCTAssertEqual(try store.meta("partLimits.\(account)"), "max-age=259200, min-size=1")
+        XCTAssertEqual(try store.state(account: account, "one"), .toUpload, "not in Immich until its last part")
+        XCTAssertFalse(FileManager.default.fileExists(atPath: file.path), "the empty body goes as any body does")
+        XCTAssertTrue(try store.uploadCandidates(account: account, limit: 10, screenshots: true).contains { $0.photo.localID == "one" },
+                      "its next request goes in the next pass")
+    }
+
+    func testEachPartTakenMovesTheUploadOn() throws {
+        try store.setInParts("one", .original, upload: "abc", offset: 0)
+        let (taken, _) = try partsStep()
+        XCTAssertEqual(BackupAnswers.record(store: store, step: taken, status: 204, body: Data(), error: nil, sent: .part,
+                                            reply: BackupReply(offset: 52_428_800))?.outcome, .wentOn)
+        XCTAssertEqual(try store.inParts("one", .original).offset, 52_428_800)
+        // Part of an earlier try arrived: the server says where its copy ends.
+        let (elsewhere, _) = try partsStep()
+        XCTAssertEqual(BackupAnswers.record(store: store, step: elsewhere, status: 409, body: Data(), error: nil, sent: .part,
+                                            reply: BackupReply(offset: 60_000_000))?.outcome, .wentOn)
+        XCTAssertEqual(try store.inParts("one", .original).upload, "abc")
+        XCTAssertEqual(try store.inParts("one", .original).offset, 60_000_000)
+    }
+
+    func testAFailedPartKeepsTheUploadToGoOnFromLater() throws {
+        try store.setInParts("one", .original, upload: "abc", offset: 52_428_800)
+        let (id, _) = try partsStep()
+        let answer = BackupAnswers.record(store: store, step: id, status: nil, body: Data(), error: URLError(.networkConnectionLost),
+                                          sent: .part)
+        guard case .retryLater = answer?.outcome else { return XCTFail("tried again later") }
+        XCTAssertEqual(try store.inParts("one", .original).upload, "abc")
+        XCTAssertEqual(try store.inParts("one", .original).offset, 52_428_800)
+    }
+
+    func testAnUploadGoneFromTheServerStartsAgain() throws {
+        try store.setInParts("one", .original, upload: "abc", offset: 52_428_800)
+        let (id, _) = try partsStep()
+        XCTAssertEqual(BackupAnswers.record(store: store, step: id, status: 404, body: Data(), error: nil, sent: .part)?.outcome, .wentOn)
+        XCTAssertNil(try store.inParts("one", .original).upload)
+        XCTAssertEqual(try store.inParts("one", .original).offset, 0)
+    }
+
+    func testAServerWithoutPartsHasTheFileWhole() throws {
+        let (id, _) = try partsStep()
+        XCTAssertEqual(BackupAnswers.record(store: store, step: id, status: 404, body: Data(), error: nil, sent: .opening)?.outcome, .wentOn)
+        XCTAssertEqual(try store.meta("noParts.\(account)"), "yes")
+    }
+
+    func testTheLastPartsAnswerIsTheUploadsAndRemovesTheKeptOriginal() throws {
+        let kept = directory.appendingPathComponent("kept-original")
+        try Data("original".utf8).write(to: kept)
+        try store.setStaged("one", .original, kept.path)
+        try store.setInParts("one", .original, upload: "abc", offset: 52_428_800)
+        let (id, _) = try partsStep()
+        let answer = BackupAnswers.record(store: store, step: id, status: 200, body: body(#"{"id":"asset","status":"created"}"#),
+                                          error: nil, sent: .part)
+        XCTAssertEqual(answer?.outcome, .uploaded(assetID: "asset", created: true))
+        XCTAssertEqual(try store.state(account: account, "one"), .backedUp)
+        XCTAssertNil(try store.inParts("one", .original).upload)
+        XCTAssertFalse(FileManager.default.fileExists(atPath: kept.path), "the original kept for the parts goes")
+        XCTAssertNil(try store.parts("one").first?.staged)
+    }
+
+    func testAnOpeningAnsweredAsADuplicateIsBackedUp() throws {
+        let (id, _) = try partsStep()
+        let answer = BackupAnswers.record(store: store, step: id, status: 200, body: body(#"{"id":"earlier","status":"duplicate"}"#),
+                                          error: nil, sent: .opening)
+        XCTAssertEqual(answer?.outcome, .uploaded(assetID: "earlier", created: false))
+        XCTAssertEqual(try store.state(account: account, "one"), .backedUp)
+    }
+
+    func testANewFingerprintForgetsTheUpload() throws {
+        try store.setInParts("one", .original, upload: "abc", offset: 52_428_800)
+        try store.setFingerprint("one", .original, checksum: "edited", size: 12)
+        XCTAssertNil(try store.inParts("one", .original).upload, "other bytes, another upload")
+    }
+
+    func testWhatARequestSent() throws {
+        let base = URL(string: "https://immich.example/api")!
+        var opening = URLRequest(url: base.appendingPathComponent("uploads"))
+        opening.httpMethod = "POST"
+        var part = URLRequest(url: base.appendingPathComponent("uploads/abc"))
+        part.httpMethod = "PATCH"
+        var whole = URLRequest(url: base.appendingPathComponent("assets"))
+        whole.httpMethod = "POST"
+        XCTAssertEqual(BackupAnswers.sent(opening), .opening)
+        XCTAssertEqual(BackupAnswers.sent(part), .part)
+        XCTAssertEqual(BackupAnswers.sent(whole), .whole)
+        XCTAssertEqual(BackupAnswers.sent(nil), .whole)
+    }
+
+    func testTheAssetDataCarriesTheUploadsFields() {
+        let fields: [(String, String)] = [("fileCreatedAt", "2026-12-19T10:00:00.000Z"), ("fileModifiedAt", "2026-12-19T10:00:00.000Z"),
+                                          ("filename", "Øresund.MOV"), ("isFavorite", "true"), ("visibility", "locked"),
+                                          ("livePhotoVideoId", "4b2c"), ("metadata", "[]")]
+        XCTAssertEqual(BackupAssetData.header(fields, iCloudID: "ABC:001"),
+                       #"file-created-at="2026-12-19T10:00:00.000Z", file-modified-at="2026-12-19T10:00:00.000Z", "#
+                       + #"original-file-name=%"%c3%98resund.MOV", is-favorite=?1, visibility="locked", "#
+                       + #"live-photo-video-id="4b2c", i-cloud-id="ABC:001""#)
     }
 }

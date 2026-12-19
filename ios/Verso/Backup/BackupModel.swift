@@ -412,6 +412,23 @@ enum FreeUpRules {
 /// that app knows them, and reads it to take an original only in iCloud's fingerprint from Immich rather than download
 /// it. Both for photos never edited only: that app reads an edit's time through a key of PhotoKit's that is not public,
 /// which Verso does not use, so only "no edit" is known to agree on both sides.
+/// An upload's fields (BackupUploadBody.fields) as Immich's `X-Immich-Asset-Data` takes them for an upload in parts: an
+/// RFC 9651 dictionary with the names in kebab case (`fileCreatedAt` as `file-created-at`), the name as
+/// `original-file-name`, booleans as `?1` and `?0`; the `metadata` Immich's own app keeps goes as its iCloud identifier,
+/// `i-cloud-id`, from which the server writes that metadata.
+enum BackupAssetData {
+    static func header(_ fields: [(String, String)], iCloudID: String?) -> String {
+        var members: [String] = []
+        for (name, value) in fields where name != "metadata" {
+            let key = name == "filename" ? "original-file-name" : name.replacing(/[A-Z]/) { "-" + $0.output.lowercased() }
+            let item = value == "true" ? "?1" : value == "false" ? "?0" : StructuredField.string(value)
+            members.append("\(key)=\(item)")
+        }
+        if let iCloudID { members.append("i-cloud-id=\(StructuredField.string(iCloudID))") }
+        return members.joined(separator: ", ")
+    }
+}
+
 enum BackupMobileApp {
     static let key = "mobile-app"
 

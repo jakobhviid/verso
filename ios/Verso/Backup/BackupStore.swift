@@ -186,7 +186,12 @@ final class BackupStore: @unchecked Sendable {
         if !partColumns.contains("wait_reason") {
             try database.execute("ALTER TABLE part ADD COLUMN wait_reason TEXT")
         }
-        try setMeta("schema", "2")
+        // Schema 3: an upload in parts on its way (`inParts`): its id on the server and how much of it the server has.
+        if !partColumns.contains("upload") {
+            try database.execute("ALTER TABLE part ADD COLUMN upload TEXT")
+            try database.execute("ALTER TABLE part ADD COLUMN upload_offset INTEGER NOT NULL DEFAULT 0")
+        }
+        try setMeta("schema", "3")
     }
 
     // MARK: Meta
@@ -429,7 +434,7 @@ final class BackupStore: @unchecked Sendable {
         try database.transaction {
             try database.run("""
             UPDATE part SET checksum = ?, size = ?, failure = NULL, failures = 0, first_failure = NULL, retry_after = NULL,
-                staged = ?, borrowed = ?, wait_reason = NULL WHERE local_id = ? AND role = ?
+                staged = ?, borrowed = ?, wait_reason = NULL, upload = NULL, upload_offset = 0 WHERE local_id = ? AND role = ?
             """, [checksum, size, staged.map(files.kept), borrowed, identifier, role.rawValue])
             try factsChanged(identifier)
         }
@@ -471,6 +476,20 @@ final class BackupStore: @unchecked Sendable {
 
     func setStaged(_ identifier: String, _ role: BackupPartRole, _ path: String?) throws {
         try database.run("UPDATE part SET staged = ? WHERE local_id = ? AND role = ?", [path.map(files.kept), identifier, role.rawValue])
+    }
+
+    /// The part's upload in parts on its way: its id on the server, nil before it is opened, and the bytes the server
+    /// has of it.
+    func inParts(_ identifier: String, _ role: BackupPartRole) throws -> (upload: String?, offset: Int64) {
+        try database.first("SELECT upload, upload_offset FROM part WHERE local_id = ? AND role = ?", [identifier, role.rawValue]) {
+            ($0.text(0), $0.int64(1))
+        } ?? (nil, 0)
+    }
+
+    /// Records the part's upload in parts: opened (`upload`), how far the server has it, or ended (nil).
+    func setInParts(_ identifier: String, _ role: BackupPartRole, upload: String?, offset: Int64) throws {
+        try database.run("UPDATE part SET upload = ?, upload_offset = ? WHERE local_id = ? AND role = ?",
+                         [upload, offset, identifier, role.rawValue])
     }
 
     /// Every downloaded original still waiting for its upload.

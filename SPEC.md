@@ -309,7 +309,8 @@ cameras. Clashes are detected case-insensitively, after Unicode NFC normalisatio
 - **Large files go in parts:** on Immich 4.0, a file larger than 50 MiB is sent in parts of at most 50 MiB (smaller
   where the server's upload limits ask), so a proxy's limit on one request (Cloudflare's 100 MB) does not stop it,
   and a dropped connection is resumed where the server's copy ends; on earlier versions, and for smaller files, a file
-  goes in one request. The same holds for files imported into the Mac's window.
+  goes in one request. The same holds for files imported into the Mac's window, and for the iPhone's and the iPad's
+  backup, whose parts go on while Verso is in the background.
 - Files are sent unchanged: no resizing, transcoding, metadata stripping or date rewriting. A file copied in alone
   joins no album; folders copied in make albums (below).
 - **Outcomes:**

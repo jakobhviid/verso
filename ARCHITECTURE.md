@@ -817,12 +817,12 @@ not the file. An upload that fails for good is cancelled (`DELETE /uploads/{id}`
 server's lifetime for it ends (three days, by default). The parts keep within the server's `Upload-Limit`. A server
 without `/uploads` answers 404 to the opening, and the file goes in one request; so does a file of 50 MiB or less on
 every version, the most uploads, on the endpoint that is not Alpha. Verso Drive, on Linux and the Mac, sends through
-the API layer; files dropped on the Mac's window through Swift's `UploadParts`, which does the same.
+the API layer; files dropped on the Mac's window through Swift's `UploadParts`, which does the same; the iPhone's
+backup through its background session, each request a journal step of its own ("Backing the iPhone up", "Sending").
 - **Not chosen:** every file through `/uploads` on v4: it is Alpha, and a photo gains nothing from parts. Opening the
   upload with the first part's bytes: a duplicate is answered while the body is still being sent, which a client may
   see as a failed request. The `104` interim answer that tells a client where to resume a single request: the parts
-  need no interim answer. Backing up from the iPhone in parts: each task of the background session is one request, so
-  parts would make a journal step of each (ROADMAP, "Backing up in parts").
+  need no interim answer.
 - **Flatpak impact:** none.
 
 **Details that need care:**
@@ -4192,6 +4192,15 @@ it is iOS's alone.
   on their way, six at a time, as Immich's own app sends them. A file larger than the budget goes alone once what is
   held has gone, or it could never go. An iCloud original downloaded first is the body's source, removed once the body
   is written, so it counts once. A Live Photo's video goes first, hidden, then the still with `livePhotoVideoId`.
+  A file larger than 50 MiB goes in parts where the server takes them (Immich 4, "Uploads"): its original is kept whole
+  in the downloads folder as their source (an iCloud download already is), and each request is a step of its own,
+  recorded by the delegate as any upload is: the opening (`POST /uploads`, its fields in `X-Immich-Asset-Data`, the
+  `metadata` Immich's own app keeps as `i-cloud-id`, from which the server writes it) keeps the upload's id on the
+  part, each part's 204, or a 409, how much the server has, and the engine's next pass, which a background wake-up runs
+  too, sends the next part from there. A part that fails is tried again later from the same offset, which the server
+  corrects with a 409 where more of it arrived; an upload gone from the server (404) starts again; the last part's
+  answer is the upload's, and the kept original goes with it. The ring counts the file's bytes across its parts. A
+  server that answers the opening with 404 has the file whole.
   Stacks: an edit's newest rendering on top, then the original, the second file and earlier renderings; RAW+JPEG's
   second file under the first; a burst under the picked frame once every frame is in Immich (`POST /stacks` takes in
   the stacks of the ids it is given). The date and place Photos has are set (`PATCH /assets`) only on assets Verso made,

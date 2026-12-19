@@ -915,6 +915,9 @@ actor BackupEngine {
         let photo = candidate.photo
         let part = candidate.part
         guard let expected = part.checksum else { return }
+        if let size = part.size, size > UploadParts.size, try store.meta("noParts.\(account)") == nil, await server.takesParts() {
+            return try await sendInParts(candidate, size: size, account: account, server: server, fast: fast)
+        }
         let video = photo.isVideo || part.role.isPairedVideo
         let boundary = "Verso-\(UUID().uuidString)"
         let file = files.uploads.appendingPathComponent(UUID().uuidString)
@@ -962,29 +965,104 @@ actor BackupEngine {
                 try store.setStaged(photo.localID, part.role, nil)
             }
             let request = try server.uploadRequest(boundary: boundary, checksum: expected, cellular: settings.cellular(video: video))
-            let task = transport.send(request, file: file, step: step, fast: fast)
+            let task = transport.send(request, file: file, step: step, fast: fast, span: nil)
             try store.setStepTask(step, task: task)
         } catch {
             try? FileManager.default.removeItem(at: file)
-            switch error {
-            case BackupError.gone:
-                try store.finishStep(step, result: "gone")
-                try store.markGone([photo.localID])
-            case BackupError.changed:
-                try store.finishStep(step, result: "changed")
-                try store.rereadParts(photo.localID)
-            case BackupError.inCloudOnly:
-                try store.finishStep(step, result: "waiting for the network")
-                try store.postpone(photo.localID, part.role, until: Date().addingTimeInterval(15 * 60), reason: notDownloadable)
-            case is CancellationError:
-                try store.finishStep(step, result: "cancelled")
-                throw error
-            default:
-                try store.finishStep(step, result: "unread: \(error.localizedDescription)")
-                try store.postpone(photo.localID, part.role, until: Date().addingTimeInterval(BackupBackoff.delay(attempt: 3)),
-                                   reason: tr("Couldn't be read for its upload ({error})", ["error": error.localizedDescription],
-                                      comment: "Why a photo waits to be backed up, in its details on the Backup page: reading it to upload failed and it is tried again. {error} is the system's error message, as it gives it."))
+            try sendFailed(error, photo: photo, part: part, step: step)
+        }
+    }
+
+    /// A file larger than a part, to a server that takes parts (Immich 4): its original kept whole on disk as their
+    /// source (an iCloud download already is), then each request a step of its own, as the transport records it: the
+    /// opening, then the part from where the server's copy ends, the next going once its answer is in.
+    private func sendInParts(_ candidate: BackupUploadCandidate, size: Int64, account: String, server: any BackupServer,
+                             fast: Bool) async throws {
+        let photo = candidate.photo
+        let part = candidate.part
+        guard let expected = part.checksum else { return }
+        let video = photo.isVideo || part.role.isPairedVideo
+        let cellular = settings.cellular(video: video)
+        let file = files.uploads.appendingPathComponent(UUID().uuidString)
+        let step = try store.beginStep(account: account, photo.localID, role: part.role, kind: .upload, checksum: expected,
+                                       file: file.path)
+        do {
+            var source = part.staged.map(URL.init(fileURLWithPath:))
+            if let staged = source, !FileManager.default.fileExists(atPath: staged.path) { source = nil }
+            if source == nil {
+                let kept = files.staged.appendingPathComponent(UUID().uuidString)
+                let downloads = downloadsAllowed(video: video)
+                let written = try await BackupUploadBody.writeRaw(to: kept) { sink in
+                    try await Self.readFromLibrary(photo.localID, part.role, networkAllowed: downloads, into: sink)
+                }
+                guard written.checksum == expected else {
+                    // Edited while it was read: its new fingerprint is checked with Immich before anything goes.
+                    try? FileManager.default.removeItem(at: kept)
+                    try store.finishStep(step, result: "changed")
+                    try store.setFingerprint(photo.localID, part.role, checksum: written.checksum, size: written.size)
+                    try store.rereadParts(photo.localID)
+                    return
+                }
+                try store.setStaged(photo.localID, part.role, kept.path)
+                source = kept
             }
+            guard let source else { return }
+            let upload = try store.inParts(photo.localID, part.role)
+            let request: URLRequest
+            var span: (offset: Int64, total: Int64)?
+            if let id = upload.upload {
+                let limits = try store.meta("partLimits.\(account)")
+                let length = min(UploadParts.partSize(UploadParts.size, limits: limits), size - upload.offset)
+                guard length > 0 else {
+                    // The server has it all, and its answer was lost: the next pass asks Immich by the fingerprint.
+                    try store.setInParts(photo.localID, part.role, upload: nil, offset: 0)
+                    try store.finishStep(step, result: "lost")
+                    return
+                }
+                try BackupUploadBody.copy(source, offset: upload.offset, length: length, to: file)
+                request = try server.partRequest(upload: id, offset: upload.offset, complete: upload.offset + length == size,
+                                                 cellular: cellular)
+                span = (upload.offset, size)
+            } else {
+                guard FileManager.default.createFile(atPath: file.path, contents: Data(), attributes: [.posixPermissions: 0o600]) else {
+                    throw CocoaError(.fileWriteUnknown)
+                }
+                let unedited = try store.parts(photo.localID).allSatisfy { $0.role == .original || $0.role == .originalPair }
+                let iCloudID = part.role == .original && unedited
+                    && BackupMobileApp.field(cloudID: photo.cloudID, created: photo.created, latitude: photo.latitude,
+                                             longitude: photo.longitude) != nil ? photo.cloudID : nil
+                let fields = BackupUploadBody.fields(photo: photo, part: part, pairedVideoAssetID: candidate.pairedVideoAssetID)
+                request = try server.openUploadRequest(assetData: BackupAssetData.header(fields, iCloudID: iCloudID),
+                                                       checksum: expected, length: size, cellular: cellular)
+            }
+            let task = transport.send(request, file: file, step: step, fast: fast, span: span)
+            try store.setStepTask(step, task: task)
+        } catch {
+            try? FileManager.default.removeItem(at: file)
+            try sendFailed(error, photo: photo, part: part, step: step)
+        }
+    }
+
+    /// A body that could not be written: the step's result, and the part put off or read again.
+    private func sendFailed(_ error: Error, photo: BackupPhotoRow, part: BackupPartRow, step: Int64) throws {
+        switch error {
+        case BackupError.gone:
+            try store.finishStep(step, result: "gone")
+            try store.markGone([photo.localID])
+        case BackupError.changed:
+            try store.finishStep(step, result: "changed")
+            try store.rereadParts(photo.localID)
+        case BackupError.inCloudOnly:
+            try store.finishStep(step, result: "waiting for the network")
+            try store.postpone(photo.localID, part.role, until: Date().addingTimeInterval(15 * 60), reason: notDownloadable)
+        case is CancellationError:
+            try store.finishStep(step, result: "cancelled")
+            throw error
+        default:
+            try store.finishStep(step, result: "unread: \(error.localizedDescription)")
+            try store.postpone(photo.localID, part.role, until: Date().addingTimeInterval(BackupBackoff.delay(attempt: 3)),
+                               reason: tr("Couldn't be read for its upload ({error})", ["error": error.localizedDescription],
+                                  comment: "Why a photo waits to be backed up, in its details on the Backup page: reading it to upload failed and it is tried again. {error} is the system's error message, as it gives it."))
         }
     }
 
@@ -1010,7 +1088,7 @@ actor BackupEngine {
                 personRun = nil
                 onEvent(.unreachable(until: try? BackupOutage.pausedUntil(store: store, account: answer.account), reason: reason))
             }
-        case .refused, .retryLater, .cancelled:
+        case .refused, .retryLater, .cancelled, .wentOn:
             break
         }
         kick()

@@ -231,7 +231,8 @@ final class BackupStoreTests: XCTestCase {
         """)
         let upgraded = try BackupStore(file: file)
         XCTAssertEqual(try upgraded.parts("kept").first?.borrowed, false, "the column added, the row kept")
-        XCTAssertEqual(try upgraded.meta("schema"), "2")
+        XCTAssertEqual(try upgraded.meta("schema"), "3")
+        XCTAssertNil(try upgraded.inParts("kept", .original).upload, "no upload in parts on its way")
     }
 
     // MARK: Free Up Space

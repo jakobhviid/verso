@@ -303,6 +303,7 @@ targets:
       - ../mac/Shared/Translation.swift
       - ../mac/Verso/Verso/API/ServerAddress.swift
       - ../mac/Verso/Verso/API/ServerTrust.swift
+      - ../mac/Verso/Verso/API/StructuredField.swift
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: $(VERSO_IDENTITY).Tests
