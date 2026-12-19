@@ -153,8 +153,8 @@ never copied). From then on all of it is our own code.
   connection; one that may not, is not.
 - **Secrets stay out of logs:** API key values, session tokens, passwords, PIN codes and shared link keys are
   `Secret`s, whose `Debug` output is redacted, and a transport error's message has its URL's query cut.
-- **Deprecated endpoints** are used where v3.2 has nothing else (`PUT /assets/{id}`, `PUT /tags/{id}`, and others);
-  the spec check lists them, and they move when the floor does.
+- **Deprecated endpoints** are used where v3.2 has nothing else (`POST /search/large-assets`, `GET /server/features`,
+  and others); the spec check lists them, and they move when the floor does.
 - **New models** decode with a struct-level `serde(default)`, and `null` counts as missing, so a field absent on one
   version or `null` on another never breaks an answer. An enum keeps a value it does not know. A model's id may
   decode empty, so the client refuses an empty path segment before sending: `/albums/{id}` can never become
@@ -188,6 +188,16 @@ contract tests catch API drift.
   know: its reverse-geocoding data names the United States "United States of America", merging people made by hand
   merges nothing (that version merges by person group), and a tag taken off an Asset while its sidecar job is pending
   comes back on it (`tag.rs`).
+- **v4.0** documents the updates (Assets, a person, a tag, a memory, a stack, the account and its preferences, an API
+  key, a user, a library) as `PATCH` and hides their `PUT`, which v5 removes. Each `PATCH` answers from v3.0 on,
+  undocumented there, so Verso sends `PATCH` to every version, and resends it as freely as a `PUT` (`retry.rs`):
+  Immich's `PATCH` sets the fields it is given, and the one change by an amount, a date shift, is sent once. The spec
+  check takes an update's documented `PUT` for its `PATCH` before v4.
+- v4 also refuses `me` as an album member's id, so a member leaves an album with their own id; answers a person's
+  thumbnail in the server's thumbnail format (WebP by default), where v3 answers a JPEG; counts a job whose handler
+  threw as failed, which v3 counts as done; and marks the strings it answers empty (a name, a description, a device)
+  as nullable. It still sends `""` for them; v5 will send `null`, which the Rust client reads as missing and the
+  Swift models do not yet (ROADMAP.md, "Watch upstream").
 - **Not chosen:** a floor as old as v1.135.0, with the deprecated search dialect: two dialects, older upload fields
   and a larger test matrix, for a new app whose users tend to upgrade Immich often.
 
@@ -4107,7 +4117,7 @@ it is iOS's alone.
   is written, so it counts once. A Live Photo's video goes first, hidden, then the still with `livePhotoVideoId`.
   Stacks: an edit's newest rendering on top, then the original, the second file and earlier renderings; RAW+JPEG's
   second file under the first; a burst under the picked frame once every frame is in Immich (`POST /stacks` takes in
-  the stacks of the ids it is given). The date and place Photos has are set (`PUT /assets`) only on assets Verso made,
+  the stacks of the ids it is given). The date and place Photos has are set (`PATCH /assets`) only on assets Verso made,
   once Immich has read the file; an asset Immich had already, its date perhaps put right there, is left as it is.
 - **One page, and every way to it:** everything about backing up happens on the Backup page, never a trip into settings.
   Its card in the Library sits above the tab bar, by the newest photos where the Library opens, as the title has room

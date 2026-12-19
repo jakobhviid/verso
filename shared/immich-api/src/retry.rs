@@ -2,7 +2,8 @@
 //!
 //! Adapted from immich-rs (`core/retry.rs`). A call that may be sent twice (`Resend::Freely`) is retried on:
 //! - 429, 502, 503 and 504 on every method
-//! - 408 and 500 only on idempotent methods (GET, HEAD, PUT, DELETE), because a POST may have taken effect
+//! - 408 and 500 only on idempotent methods (GET, HEAD, PUT, PATCH, DELETE), because a POST may have taken effect.
+//!   Immich's PATCH sets the fields it is given, so a second sending sets them again
 //! - connection failures, timeouts, and a connection closed before its answer on every method: the mount's POSTs are
 //!   searches, sign-in, sync acks and uploads, and an upload repeated after a lost response becomes a duplicate, not
 //!   a second Asset
@@ -11,8 +12,8 @@
 //! key, changing a password or PIN code, shifting dates by an amount) is retried only when its first attempt
 //! cannot have taken effect: the connection failed before anything was sent, or the server answered 429.
 //! Otherwise a lost answer would turn into a second album, or into a wrong-password error for a change that
-//! succeeded. The client's generic calls use it for POST and PATCH, and the methods that need it for PUT or
-//! DELETE ask for it.
+//! succeeded. The client's generic calls use it for POST, and the methods that need it for PUT, PATCH or DELETE
+//! ask for it (a relative date shift is a `PATCH /assets`).
 //!
 //! The client waits at most [`RetryPolicy::max_wait`] before one retry. A longer `Retry-After` is not slept on:
 //! the call returns [`ApiError::Transient`](crate::ApiError::Transient) at once with the requested delay, because
@@ -62,11 +63,12 @@ fn jitter_factor() -> f64 {
     0.8 + f64::from(nanos % 1000) / 1000.0 * 0.4
 }
 
-/// Whether `method` may safely be sent twice.
+/// Whether `method` may safely be sent twice. PATCH is, for Immich: it sets the fields it is given, never adds to
+/// them; the one change by an amount, a date shift, asks for [`Resend::OnlyUnsent`] itself.
 pub(crate) fn is_idempotent(method: &Method) -> bool {
     matches!(
         *method,
-        Method::GET | Method::HEAD | Method::PUT | Method::DELETE | Method::OPTIONS | Method::TRACE
+        Method::GET | Method::HEAD | Method::PUT | Method::PATCH | Method::DELETE | Method::OPTIONS | Method::TRACE
     )
 }
 
@@ -96,7 +98,7 @@ pub(crate) enum Resend {
 }
 
 impl Resend {
-    /// What the generic calls use: freely for idempotent methods, only unsent for POST and PATCH.
+    /// What the generic calls use: freely for idempotent methods, only unsent for POST.
     pub(crate) fn by_method(method: &Method) -> Resend {
         if is_idempotent(method) {
             Resend::Freely

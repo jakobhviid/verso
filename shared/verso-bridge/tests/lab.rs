@@ -15,7 +15,9 @@
 
 use base64::Engine;
 use immich_api::{Client, Credential as ApiCredential};
-use verso_bridge::{end_session, probe, sign_in_with_api_key, sign_in_with_password, Credential, Item, Library};
+use verso_bridge::{
+    end_session, probe, sign_in_with_api_key, sign_in_with_password, BridgeError, Credential, Item, Library, SignInRefusal,
+};
 use sha1::{Digest, Sha1};
 
 fn env(name: &str) -> String {
@@ -30,7 +32,7 @@ async fn signing_in_takes_a_key_or_a_password_and_refuses_a_wrong_key() {
     let key = sign_in_with_api_key(env("IMMICH_URL"), env("IMMICH_API_KEY_READONLY"), None).await.unwrap();
     assert_eq!(key.credential, Credential::ApiKey { key: env("IMMICH_API_KEY_READONLY") });
     let refused = sign_in_with_api_key(env("IMMICH_URL"), "not-a-key".into(), None).await.unwrap_err();
-    assert_eq!(refused.to_string(), "The server did not accept this API key.");
+    assert_eq!(refused, BridgeError::SignIn { refusal: SignInRefusal::KeyRefused }, "{refused}");
 
     let session = sign_in_with_password(env("IMMICH_URL"), env("IMMICH_ADMIN_EMAIL"), env("IMMICH_ADMIN_PASSWORD"), None).await.unwrap();
     assert_eq!(session.account, Some(env("IMMICH_ADMIN_EMAIL")));

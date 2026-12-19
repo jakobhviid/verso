@@ -692,13 +692,13 @@ extension ImmichClient {
     func setFavorite(_ ids: [String], _ isFavorite: Bool) async throws {
         if try await typedAssetChange(ids, AssetChangeSet(isFavorite: isFavorite)) { return }
         struct Body: Encodable { let ids: [String]; let isFavorite: Bool }
-        try await send("PUT", "assets", body: Body(ids: ids, isFavorite: isFavorite))
+        try await send("PATCH", "assets", body: Body(ids: ids, isFavorite: isFavorite))
     }
 
     func setVisibility(_ ids: [String], _ visibility: String) async throws {
         if try await typedAssetChange(ids, AssetChangeSet(visibility: visibility)) { return }
         struct Body: Encodable { let ids: [String]; let visibility: String }
-        try await send("PUT", "assets", body: Body(ids: ids, visibility: visibility))
+        try await send("PATCH", "assets", body: Body(ids: ids, visibility: visibility))
     }
 
     /// Moves to trash, or deletes permanently when `force` is true.

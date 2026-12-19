@@ -86,7 +86,7 @@ extension ImmichClient {
                 try values.encode(color, forKey: .color)
             }
         }
-        let _: ExploreTag = try await send("PUT", "tags/\(tag.id)", body: Body(name: name, color: color.isEmpty ? nil : color))
+        let _: ExploreTag = try await send("PATCH", "tags/\(tag.id)", body: Body(name: name, color: color.isEmpty ? nil : color))
     }
     func exploreDeleteTag(_ id: String) async throws {
         if try await Self.core?(apiURL, credential)?.exploreDeleteTag(id) == true { return }
@@ -110,12 +110,12 @@ extension ImmichClient {
     func exploreKeepMemory(_ id: String, keep: Bool) async throws {
         if try await Self.core?(apiURL, credential)?.exploreKeepMemory(id, keep: keep) == true { return }
         struct Body: Encodable { let isSaved: Bool }
-        let _: ExploreMemory = try await send("PUT", "memories/\(id)", body: Body(isSaved: keep))
+        let _: ExploreMemory = try await send("PATCH", "memories/\(id)", body: Body(isSaved: keep))
     }
     func exploreSeenMemory(_ id: String) async throws {
         if try await Self.core?(apiURL, credential)?.exploreSeenMemory(id) == true { return }
         struct Body: Encodable { let seenAt: String }
-        let _: ExploreMemory = try await send("PUT", "memories/\(id)", body: Body(seenAt: Date().ISO8601Format()))
+        let _: ExploreMemory = try await send("PATCH", "memories/\(id)", body: Body(seenAt: Date().ISO8601Format()))
     }
     func exploreDeleteMemory(_ id: String) async throws {
         if try await Self.core?(apiURL, credential)?.exploreDeleteMemory(id) == true { return }

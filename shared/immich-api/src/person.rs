@@ -11,7 +11,7 @@
 //! - people come from face recognition, which needs machine learning; a person made by hand
 //!   ([`Client::create_person`]) has no face and no thumbnail (`GET /people/{id}/thumbnail` answers 404) until a
 //!   face is given to them ([`Client::create_face`] or a reassignment)
-//! - `PUT /people/{id}` is marked deprecated with no replacement yet; it is the only single update on v3.2
+//! - `PATCH /people/{id}` changes one person, `PUT /people` several; both on every supported version
 //! - merging answers one outcome per id **plus one for the person merged into**, first; an unknown id fails with
 //!   `no_permission`, and merging a person into themselves is a 400 for the whole call. `POST /people/{id}/merge` is
 //!   used because v3.2.0 has no `POST /people/merge`
@@ -133,7 +133,7 @@ pub(crate) const ENDPOINTS: &[Endpoint] = endpoints![
     GET "/people" "person.read",
     GET "/people/{id}" "person.read",
     POST "/people" "person.create",
-    PUT "/people/{id}" "person.update",
+    PATCH "/people/{id}" "person.update",
     PUT "/people" "person.update",
     DELETE "/people/{id}" "person.delete",
     DELETE "/people" "person.delete",
@@ -252,10 +252,10 @@ impl Client {
         self.call_with(Method::POST, &["people"], &[], person).await
     }
 
-    /// Name, date, hide, favourite, recolour a person or choose their thumbnail (`PUT /people/{id}`). Needs
+    /// Name, date, hide, favourite, recolour a person or choose their thumbnail (`PATCH /people/{id}`). Needs
     /// `person.update`.
     pub async fn update_person(&self, id: &str, changes: &PersonChanges) -> Result<Person, ApiError> {
-        self.call_with(Method::PUT, &["people", id], &[], changes).await
+        self.call_with(Method::PATCH, &["people", id], &[], changes).await
     }
 
     /// Change several people at once, one outcome per person (`PUT /people`). Needs `person.update`.

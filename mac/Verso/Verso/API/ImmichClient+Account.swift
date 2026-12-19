@@ -4,11 +4,11 @@ import CryptoKit
 extension ImmichClient {
     func accountPreferences() async throws -> AccountPreferences { try await get("users/me/preferences") }
     func updateAccountPreferences(_ preferences: AccountPreferences) async throws -> AccountPreferences {
-        try await send("PUT", "users/me/preferences", body: preferences)
+        try await send("PATCH", "users/me/preferences", body: preferences)
     }
     func updateAccountName(_ name: String) async throws -> User {
         if let typed = try await Self.core?(apiURL, credential)?.updateAccountName(name) { return typed }
-        return try await send("PUT", "users/me", body: ["name": name])
+        return try await send("PATCH", "users/me", body: ["name": name])
     }
     func changeAccountPassword(current: String, new: String, invalidateSessions: Bool) async throws {
         if try await Self.core?(apiURL, credential)?.changeAccountPassword(current: current, new: new, invalidateSessions: invalidateSessions) == true {
@@ -28,7 +28,7 @@ extension ImmichClient {
     }
     func renameAccountKey(id: String, name: String) async throws {
         if try await Self.core?(apiURL, credential)?.renameAccountKey(id: id, name: name) == true { return }
-        try await send("PUT", "api-keys/\(id)", body: ["name": name])
+        try await send("PATCH", "api-keys/\(id)", body: ["name": name])
     }
     func deleteAccountKey(_ id: String) async throws {
         if try await Self.core?(apiURL, credential)?.deleteAccountKey(id) == true { return }

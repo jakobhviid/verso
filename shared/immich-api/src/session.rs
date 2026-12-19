@@ -24,7 +24,7 @@ pub(crate) const ENDPOINTS: &[Endpoint] = endpoints![
     GET "/api-keys" "apiKey.read",
     GET "/api-keys/{id}" "apiKey.read",
     POST "/api-keys" "apiKey.create",
-    PUT "/api-keys/{id}" "apiKey.update",
+    PATCH "/api-keys/{id}" "apiKey.update",
     POST "/api-keys/{id}/rotate" "apiKey.rotate",
     DELETE "/api-keys/{id}" "apiKey.delete",
 ];
@@ -145,7 +145,7 @@ impl Client {
         self.call_with(Method::POST, &["api-keys"], &[], &body).await
     }
 
-    /// Rename a key, or change its permissions (`PUT /api-keys/{id}`). Needs `apiKey.update`.
+    /// Rename a key, or change its permissions (`PATCH /api-keys/{id}`). Needs `apiKey.update`.
     pub async fn update_api_key(&self, id: &str, name: Option<&str>, permissions: Option<&[String]>) -> Result<ApiKey, ApiError> {
         let mut body = serde_json::Map::new();
         if let Some(name) = name {
@@ -154,7 +154,7 @@ impl Client {
         if let Some(permissions) = permissions {
             body.insert("permissions".to_owned(), serde_json::json!(permissions));
         }
-        self.call_with(Method::PUT, &["api-keys", id], &[], &body).await
+        self.call_with(Method::PATCH, &["api-keys", id], &[], &body).await
     }
 
     /// Give a key a new secret; the old one stops working (`POST /api-keys/{id}/rotate`). Needs `apiKey.rotate`.

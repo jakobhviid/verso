@@ -130,7 +130,7 @@ final class PagingProtocol: URLProtocol, @unchecked Sendable {
             client!.urlProtocolDidFinishLoading(self)
             return
         }
-        if request.httpMethod == "PUT", request.url!.path.hasSuffix("assets") {
+        if request.httpMethod == "PATCH", request.url!.path.hasSuffix("assets") {
             client!.urlProtocol(self, didReceive: HTTPURLResponse(url: request.url!, statusCode: 204, httpVersion: nil, headerFields: nil)!, cacheStoragePolicy: .notAllowed)
             client!.urlProtocolDidFinishLoading(self)
             return

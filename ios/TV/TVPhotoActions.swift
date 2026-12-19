@@ -77,14 +77,14 @@ enum TVPhotoActions {
         }
         switch action {
         case .favorite(let on):
-            try await client.send("PUT", "assets", body: Update(ids: [id], isFavorite: on))
+            try await client.send("PATCH", "assets", body: Update(ids: [id], isFavorite: on))
             return .favorite(id, on)
         case .addToAlbum(let album):
             try await client.changeAlbumAssets(album, ids: [id])
             return nil
-        case .archive: try await client.send("PUT", "assets", body: Update(ids: [id], visibility: "archive"))
-        case .unarchive, .unlock: try await client.send("PUT", "assets", body: Update(ids: [id], visibility: "timeline"))
-        case .lock: try await client.send("PUT", "assets", body: Update(ids: [id], visibility: "locked"))
+        case .archive: try await client.send("PATCH", "assets", body: Update(ids: [id], visibility: "archive"))
+        case .unarchive, .unlock: try await client.send("PATCH", "assets", body: Update(ids: [id], visibility: "timeline"))
+        case .lock: try await client.send("PATCH", "assets", body: Update(ids: [id], visibility: "locked"))
         case .delete: try await client.send("DELETE", "assets", body: Removal(ids: [id]))
         }
         return .removed(id)

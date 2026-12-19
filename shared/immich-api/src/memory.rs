@@ -6,7 +6,7 @@
 //!   ([`Client::memory`] reads it)
 //! - `for` (a date) keeps the memories whose show window holds that date, and those without a window
 //! - adding an Asset that is already in a memory answers `duplicate` for it; removing an unknown one `not_found`
-//! - `PUT /memories/{id}` is marked deprecated with no replacement yet; it is the only way on v3.2
+//! - `PATCH /memories/{id}` changes a memory, on every supported version (ARCHITECTURE.md, "Version policy")
 //! - [`MemoryKind::Birthday`] and [`MemoryData`]'s person fields are v3.3 additions; v3.2 knows only on-this-day
 
 use chrono::{DateTime, NaiveDate, Utc};
@@ -22,7 +22,7 @@ pub(crate) const ENDPOINTS: &[Endpoint] = endpoints![
     GET "/memories" "memory.read",
     GET "/memories/{id}" "memory.read",
     POST "/memories" "memory.create",
-    PUT "/memories/{id}" "memory.update",
+    PATCH "/memories/{id}" "memory.update",
     DELETE "/memories/{id}" "memory.delete",
     PUT "/memories/{id}/assets" "memoryAsset.create",
     DELETE "/memories/{id}/assets" "memoryAsset.delete",
@@ -201,9 +201,9 @@ impl Client {
         self.call_with(Method::POST, &["memories"], &[], memory).await
     }
 
-    /// Save a memory, mark it seen, or move its day (`PUT /memories/{id}`). Needs `memory.update`.
+    /// Save a memory, mark it seen, or move its day (`PATCH /memories/{id}`). Needs `memory.update`.
     pub async fn update_memory(&self, id: &str, changes: &MemoryChanges) -> Result<Memory, ApiError> {
-        self.call_with(Method::PUT, &["memories", id], &[], changes).await
+        self.call_with(Method::PATCH, &["memories", id], &[], changes).await
     }
 
     /// Delete a memory; its Assets stay (`DELETE /memories/{id}`). Needs `memory.delete`.

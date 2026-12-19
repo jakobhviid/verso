@@ -6,7 +6,7 @@ extension ImmichClient {
                                      timeZone: update.timeZone, latitude: update.latitude, longitude: update.longitude,
                                      description: update.description, rating: update.rating, clearRating: update.clearRating)
         if try await typedAssetChange(update.ids, changes) { return }
-        try await send("PUT", "assets", body: update)
+        try await send("PATCH", "assets", body: update)
     }
 
     func metadataPreferences() async throws -> MetadataPreferences {

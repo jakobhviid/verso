@@ -563,7 +563,7 @@ impl Client {
         self.call_unit_with_resending(method, segments, query, body, resend).await
     }
 
-    /// [`Client::call_unit_with`] for a PUT or DELETE that must not be sent twice (a PIN code change, a relative
+    /// [`Client::call_unit_with`] for a PUT, PATCH or DELETE that must not be sent twice (a PIN code change, a relative
     /// date shift): resent only when the first attempt cannot have taken effect.
     pub(crate) async fn call_unit_with_once<Body: Serialize + ?Sized>(
         &self,

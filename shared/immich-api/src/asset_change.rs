@@ -3,9 +3,9 @@
 //! another; and asking the server to redo its work on them.
 //!
 //! Quirks, as of v3.3.6:
-//! - `PUT /assets` (bulk) is the one endpoint that shifts dates (`dateTimeRelative`, in minutes) and sets the
-//!   time zone; `PUT /assets/{id}` refuses those fields, so [`Client::update_asset`] leaves them out
-//! - both update endpoints are marked deprecated in v3.3.6 with no replacement yet; they are the only way on v3.2
+//! - `PATCH /assets` (bulk) is the one endpoint that shifts dates (`dateTimeRelative`, in minutes) and sets the
+//!   time zone; `PATCH /assets/{id}` refuses those fields, so [`Client::update_asset`] leaves them out
+//! - both update endpoints go by `PATCH`, which every supported version takes (ARCHITECTURE.md, "Version policy")
 //! - `rating: null` clears a rating; leaving the field out keeps it
 //! - a change of date, time zone or place is written to the Asset's sidecar by a background job, which reads it
 //!   back: read right after the call, `localDateTime` can still be an hour off, and a second change made before
@@ -27,8 +27,8 @@ use crate::error::ApiError;
 use crate::wire::{endpoints, wire_enum, Endpoint};
 
 pub(crate) const ENDPOINTS: &[Endpoint] = endpoints![
-    PUT "/assets/{id}" "asset.update",
-    PUT "/assets" "asset.update",
+    PATCH "/assets/{id}" "asset.update",
+    PATCH "/assets" "asset.update",
     DELETE "/assets" "asset.delete",
     GET "/assets/{id}/edits" "asset.edit.get",
     PUT "/assets/{id}/edits" "asset.edit.create",
@@ -215,23 +215,23 @@ wire_enum! {
 }
 
 impl Client {
-    /// Change one Asset, and get it back (`PUT /assets/{id}`). The bulk-only fields of `changes` are left out.
+    /// Change one Asset, and get it back (`PATCH /assets/{id}`). The bulk-only fields of `changes` are left out.
     /// Needs `asset.update`.
     pub async fn update_asset(&self, id: &str, changes: &AssetChanges) -> Result<AssetDetails, ApiError> {
         let body = changes_body(changes, &BULK_ONLY)?;
-        self.call_with(Method::PUT, &["assets", id], &[], &body).await
+        self.call_with(Method::PATCH, &["assets", id], &[], &body).await
     }
 
-    /// Change many Assets the same way (`PUT /assets`). The single-only field of `changes` is left out. Needs
+    /// Change many Assets the same way (`PATCH /assets`). The single-only field of `changes` is left out. Needs
     /// `asset.update`.
     pub async fn update_assets(&self, ids: &[String], changes: &AssetChanges) -> Result<(), ApiError> {
         let mut body = changes_body(changes, &SINGLE_ONLY)?;
         body.insert("ids".to_owned(), serde_json::json!(ids));
         if changes.date_time_relative.is_some() {
             // A relative shift sent twice shifts twice.
-            return self.call_unit_with_once(Method::PUT, &["assets"], &[], &body).await;
+            return self.call_unit_with_once(Method::PATCH, &["assets"], &[], &body).await;
         }
-        self.call_unit_with(Method::PUT, &["assets"], &[], &body).await
+        self.call_unit_with(Method::PATCH, &["assets"], &[], &body).await
     }
 
     /// Move Assets to the trash, or with `force` delete them for good (`DELETE /assets`). Needs `asset.delete`.

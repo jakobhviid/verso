@@ -24,7 +24,7 @@ pub(crate) const ENDPOINTS: &[Endpoint] = endpoints![
     GET "/tags/{id}" "tag.read",
     POST "/tags" "tag.create",
     PUT "/tags" "tag.create",
-    PUT "/tags/{id}" "tag.update",
+    PATCH "/tags/{id}" "tag.update",
     DELETE "/tags/{id}" "tag.delete",
     PUT "/tags/assets" "tag.asset",
     PUT "/tags/{id}/assets" "tag.asset",
@@ -98,9 +98,9 @@ impl Client {
         self.call_with(Method::PUT, &["tags"], &[], &Body { tags: paths }).await
     }
 
-    /// Rename or recolour a tag (`PUT /tags/{id}`). Needs `tag.update`.
+    /// Rename or recolour a tag (`PATCH /tags/{id}`). Needs `tag.update`.
     pub async fn update_tag(&self, id: &str, changes: &TagChanges) -> Result<Tag, ApiError> {
-        self.call_with(Method::PUT, &["tags", id], &[], changes).await
+        self.call_with(Method::PATCH, &["tags", id], &[], changes).await
     }
 
     /// Delete a tag and the tags below it; the Assets stay (`DELETE /tags/{id}`). Needs `tag.delete`.

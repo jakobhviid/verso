@@ -6,7 +6,8 @@
 //! whether the account has a PIN code and whether this session is unlocked (`is_elevated`).
 //!
 //! Quirks, as of v3.3.6:
-//! - `PUT /users/me` and `PUT /users/me/preferences` are deprecated with no replacement yet; they are the only way
+//! - `PATCH /users/me` and `PATCH /users/me/preferences` change the account, on every supported version
+//!   (ARCHITECTURE.md, "Version policy")
 //! - preferences differ between versions (`people.updateStrategy` is v3.3 only), so they are sent as a JSON patch
 //!   and read into a model whose every part is optional
 
@@ -24,11 +25,11 @@ use crate::user::{AvatarColor, User, UserDetails};
 use crate::wire::{endpoints, Endpoint};
 
 pub(crate) const ENDPOINTS: &[Endpoint] = endpoints![
-    PUT "/users/me" "user.update",
+    PATCH "/users/me" "user.update",
     GET "/users" "user.read",
     GET "/users/{id}" "user.read",
     GET "/users/me/preferences" "userPreference.read",
-    PUT "/users/me/preferences" "userPreference.update",
+    PATCH "/users/me/preferences" "userPreference.update",
     POST "/users/profile-image" "userProfileImage.update",
     DELETE "/users/profile-image" "userProfileImage.delete",
     GET "/users/{id}/profile-image" "userProfileImage.read",
@@ -177,9 +178,9 @@ impl Client {
         self.call(Method::GET, &["users", "me"], &[]).await
     }
 
-    /// Change the account's name, email or colour (`PUT /users/me`). Needs `user.update`.
+    /// Change the account's name, email or colour (`PATCH /users/me`). Needs `user.update`.
     pub async fn update_me(&self, changes: &AccountChanges) -> Result<UserDetails, ApiError> {
-        self.call_with(Method::PUT, &["users", "me"], &[], changes).await
+        self.call_with(Method::PATCH, &["users", "me"], &[], changes).await
     }
 
     /// The other users of the server, as this account sees them (`GET /users`). Needs `user.read`.
@@ -199,10 +200,10 @@ impl Client {
     }
 
     /// Change preferences with a JSON patch of the parts to change, such as
-    /// `{"memories": {"enabled": false}}` (`PUT /users/me/preferences`); returns them all. Needs
+    /// `{"memories": {"enabled": false}}` (`PATCH /users/me/preferences`); returns them all. Needs
     /// `userPreference.update`.
     pub async fn update_preferences(&self, patch: &serde_json::Value) -> Result<Preferences, ApiError> {
-        let raw: serde_json::Value = self.call_with(Method::PUT, &["users", "me", "preferences"], &[], patch).await?;
+        let raw: serde_json::Value = self.call_with(Method::PATCH, &["users", "me", "preferences"], &[], patch).await?;
         preferences_from(raw)
     }
 

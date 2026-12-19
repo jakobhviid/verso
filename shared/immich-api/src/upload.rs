@@ -9,7 +9,7 @@
 //! - required multipart fields are `assetData`, `fileCreatedAt` and `fileModifiedAt`; the text fields go first
 //! - the `filename` text field carries the real UTF-8 name, because a multipart part's own file name does not
 //!   survive non-ASCII characters reliably; the server lets the field override the part
-//! - `deviceAssetId` and `deviceId` are ignored by v3.3.5 and sent anyway, for older servers
+//! - `deviceAssetId` and `deviceId` are not sent: no supported version reads them
 //! - the file is streamed with its length, never read into memory; the checksum goes in `x-immich-checksum`
 //! - 201 `created` is a new Asset; 200 `duplicate` returns the existing id, and if that Asset is in the trash it
 //!   **stays** trashed, so the outcome says so
@@ -34,9 +34,6 @@ use crate::error::{from_transport, ApiError, RequestShape};
 
 /// How much of the file is read per step, both for hashing and for streaming.
 const CHUNK_SIZE: usize = 256 * 1024;
-
-/// What `deviceId` says on servers that still read it.
-const DEVICE_ID: &str = "verso";
 
 /// A SHA-1 digest, as Immich uses to recognise identical files.
 #[derive(Clone, Copy, PartialEq, Eq, Hash)]
@@ -277,8 +274,6 @@ impl Client {
             .mime_str("application/octet-stream")
             .map_err(|error| from_transport(&error))?;
         let form = Form::new()
-            .text("deviceAssetId", format!("{file_name}-{length}"))
-            .text("deviceId", DEVICE_ID)
             .text("fileCreatedAt", file_created_at.to_owned())
             .text("fileModifiedAt", file_modified_at.to_owned())
             .text("filename", file_name.to_owned())

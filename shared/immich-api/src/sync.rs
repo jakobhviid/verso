@@ -8,7 +8,7 @@
 //!
 //! The record types the mount needs are typed; the rest arrive as [`SyncRecord::Other`] with their raw JSON.
 //! Request types are passed as their wire names (`"AssetsV2"`, `"AssetExifsV1"`, `"AlbumsV2"`,
-//! `"AlbumToAssetsV1"`, `"PeopleV1"`, `"AssetFacesV1"`, ...), so a newer server's types need no new code.
+//! `"AlbumToAssetsV1"`, `"PeopleV1"`, `"AssetFacesV2"`, ...), so a newer server's types need no new code.
 
 use bytes::Bytes;
 use chrono::{DateTime, NaiveDateTime, Utc};

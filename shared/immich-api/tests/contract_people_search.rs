@@ -62,8 +62,12 @@ async fn people_are_made_named_merged_and_deleted() {
     }
     assert_eq!(client.person_statistics(&lab.id).await.unwrap(), 1);
     let thumbnail = client.person_thumbnail(&lab.id).await.unwrap();
-    assert_eq!(thumbnail.content_type, "image/jpeg");
-    assert!(thumbnail.bytes.starts_with(b"\xff\xd8"), "a JPEG");
+    // A JPEG on v3; from v4 the format of the server's thumbnails, WebP by default, as a photo's thumbnail is.
+    match thumbnail.content_type.as_str() {
+        "image/jpeg" => assert!(thumbnail.bytes.starts_with(b"\xff\xd8"), "a JPEG"),
+        "image/webp" => assert!(thumbnail.bytes.starts_with(b"RIFF") && thumbnail.bytes[8..12] == *b"WEBP", "a WebP"),
+        other => panic!("a person's thumbnail as {other}"),
+    }
 
     // Two people made by hand.
     let first = client
@@ -494,7 +498,7 @@ async fn a_read_only_key_is_refused_people_faces_stacks_duplicates_memories_and_
     let lab = client.people().await.unwrap().into_iter().find(|person| person.name == "Lab Person").unwrap();
 
     assert_refused(client.create_person(&NewPerson::default()).await, "POST", "/people");
-    assert_refused(client.update_person(UNKNOWN_ID, &PersonChanges::default()).await, "PUT", "/people/{id}");
+    assert_refused(client.update_person(UNKNOWN_ID, &PersonChanges::default()).await, "PATCH", "/people/{id}");
     assert_refused(client.update_people(&[(UNKNOWN_ID.to_owned(), PersonChanges::default())]).await, "PUT", "/people");
     assert_refused(client.delete_person(UNKNOWN_ID).await, "DELETE", "/people/{id}");
     assert_refused(client.delete_people(&unknown).await, "DELETE", "/people");
@@ -519,7 +523,7 @@ async fn a_read_only_key_is_refused_people_faces_stacks_duplicates_memories_and_
     assert_refused(client.stacks(None).await, "GET", "/stacks");
     assert_refused(client.stack(UNKNOWN_ID).await, "GET", "/stacks/{id}");
     assert_refused(client.create_stack(&[id.clone(), UNKNOWN_ID.to_owned()]).await, "POST", "/stacks");
-    assert_refused(client.set_stack_primary(UNKNOWN_ID, &id).await, "PUT", "/stacks/{id}");
+    assert_refused(client.set_stack_primary(UNKNOWN_ID, &id).await, "PATCH", "/stacks/{id}");
     assert_refused(client.delete_stack(UNKNOWN_ID).await, "DELETE", "/stacks/{id}");
     assert_refused(client.delete_stacks(&unknown).await, "DELETE", "/stacks");
     assert_refused(client.remove_from_stack(UNKNOWN_ID, &id).await, "DELETE", "/stacks/{id}/assets/{assetId}");
@@ -543,7 +547,7 @@ async fn a_read_only_key_is_refused_people_faces_stacks_duplicates_memories_and_
         seen_at: None,
     };
     assert_refused(client.create_memory(&memory).await, "POST", "/memories");
-    assert_refused(client.update_memory(UNKNOWN_ID, &MemoryChanges::default()).await, "PUT", "/memories/{id}");
+    assert_refused(client.update_memory(UNKNOWN_ID, &MemoryChanges::default()).await, "PATCH", "/memories/{id}");
     assert_refused(client.delete_memory(UNKNOWN_ID).await, "DELETE", "/memories/{id}");
     assert_refused(client.add_memory_assets(UNKNOWN_ID, &ids).await, "PUT", "/memories/{id}/assets");
     assert_refused(client.remove_memory_assets(UNKNOWN_ID, &ids).await, "DELETE", "/memories/{id}/assets");

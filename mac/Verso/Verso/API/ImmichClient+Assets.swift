@@ -15,7 +15,7 @@ extension ImmichClient {
     func assetsSetPrimary(stack: String, asset: String) async throws -> AssetsStack {
         if let typed = try await Self.core?(apiURL, credential)?.assetsSetPrimary(stack: stack, asset: asset) { return typed }
         struct Body: Encodable { let primaryAssetId: String }
-        return try await send("PUT", "stacks/\(stack)", body: Body(primaryAssetId: asset))
+        return try await send("PATCH", "stacks/\(stack)", body: Body(primaryAssetId: asset))
     }
 
     func assetsUnstack(_ id: String) async throws {
@@ -80,7 +80,7 @@ extension ImmichClient {
         }
         if try await typedAssetChange(ids, AssetChangeSet(latitude: latitude, longitude: longitude)) { return }
         struct Body: Encodable { let ids: [String]; let latitude: Double; let longitude: Double }
-        try await send("PUT", "assets", body: Body(ids: ids, latitude: latitude, longitude: longitude))
+        try await send("PATCH", "assets", body: Body(ids: ids, latitude: latitude, longitude: longitude))
     }
 
     func assetsDownloadInfo(ids: [String]?, album: String?, archiveSize: Int64?) async throws -> AssetsDownloadInfo {

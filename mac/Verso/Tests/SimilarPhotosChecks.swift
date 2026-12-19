@@ -114,7 +114,7 @@ final class FixtureProtocol: URLProtocol, @unchecked Sendable {
             return reply(200, ["id": "read-stack", "primaryAssetId": "cover", "assets": assets])
         }
         if method == "DELETE", path.hasSuffix("/assets") { return reply(200, [:]) }
-        if method == "PUT", path.contains("/stacks/") {
+        if method == "PATCH", path.contains("/stacks/") {
             return reply(200, ["id": String(path.split(separator: "/").last!), "primaryAssetId": body["primaryAssetId"] as? String ?? "", "assets": []])
         }
         reply(500, ["message": "Unexpected \(method) \(path)"])
@@ -460,7 +460,7 @@ func blurred(_ image: CGImage) -> CGImage {
         await waitFor({ second.phase == .ready }, "second scan")
         await second.apply()
         check(second.groups[0].status == .stacked(stackID: "stack-a1"), "primary corrected: \(second.groups[0].status)")
-        check(fixture.lock.withLock { fixture.requests.contains { $0.method == "PUT" && $0.path.hasSuffix("stacks/stack-a1") && $0.body["primaryAssetId"] as? String == "a1" } }, "PUT primary sent")
+        check(fixture.lock.withLock { fixture.requests.contains { $0.method == "PATCH" && $0.path.hasSuffix("stacks/stack-a1") && $0.body["primaryAssetId"] as? String == "a1" } }, "PATCH primary sent")
         if case .failed(let message) = second.groups[1].status { check(message.contains("Simulated"), "server message shown") } else { check(false, "partial failure visible: \(second.groups[1].status)") }
         await second.apply()
         check(fixture.posts.count == 2, "failed group not retried: \(fixture.posts)")

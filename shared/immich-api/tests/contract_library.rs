@@ -487,8 +487,8 @@ async fn a_read_only_key_is_refused_each_change_with_the_permission_named() {
     assert_refused(client.remove_assets_from_album(&album, &ids).await, "DELETE", "/albums/{id}/assets");
     assert_refused(client.add_assets_to_albums(std::slice::from_ref(&album), &ids).await, "PUT", "/albums/assets");
     assert_refused(client.album_statistics().await, "GET", "/albums/statistics");
-    assert_refused(client.update_asset(&id, &AssetChanges::default()).await, "PUT", "/assets/{id}");
-    assert_refused(client.update_assets(&ids, &AssetChanges::default()).await, "PUT", "/assets");
+    assert_refused(client.update_asset(&id, &AssetChanges::default()).await, "PATCH", "/assets/{id}");
+    assert_refused(client.update_assets(&ids, &AssetChanges::default()).await, "PATCH", "/assets");
     assert_refused(client.delete_assets(&ids, false).await, "DELETE", "/assets");
     assert_refused(client.asset_statistics(&StatisticsFilter::default()).await, "GET", "/assets/statistics");
     assert_refused(client.asset_edits(&id).await, "GET", "/assets/{id}/edits");
@@ -506,7 +506,7 @@ async fn a_read_only_key_is_refused_each_change_with_the_permission_named() {
     assert_refused(client.tags().await, "GET", "/tags");
     assert_refused(client.upsert_tags(&["x".to_owned()]).await, "PUT", "/tags");
     assert_refused(client.create_tag(&NewTag { name: "x".to_owned(), ..NewTag::default() }).await, "POST", "/tags");
-    assert_refused(client.update_tag(&id, &TagChanges::default()).await, "PUT", "/tags/{id}");
+    assert_refused(client.update_tag(&id, &TagChanges::default()).await, "PATCH", "/tags/{id}");
     assert_refused(client.delete_tag(&id).await, "DELETE", "/tags/{id}");
     assert_refused(client.tag_assets(&id, &ids).await, "PUT", "/tags/{id}/assets");
     assert_refused(client.untag_assets(&id, &ids).await, "DELETE", "/tags/{id}/assets");

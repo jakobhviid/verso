@@ -4,9 +4,10 @@
 //! Quirks, as of v3.3.6:
 //! - deleting a user marks it deleted (`deletedAt`, status `deleted`) and keeps its library for the server's grace
 //!   period, during which [`Client::restore_user`] brings it back; `force` removes it at once (in a background job)
-//! - `PUT /admin/users/{id}` and `PUT /libraries/{id}` are deprecated with no replacement yet
+//! - `PATCH /admin/users/{id}` and `PATCH /libraries/{id}` change an account and a library (ARCHITECTURE.md,
+//!   "Version policy")
 //! - the queues' names are camelCase (`thumbnailGeneration`), the manual jobs' kebab-case (`person-cleanup`)
-//! - `POST /libraries` takes an import path that does not exist, and `PUT /libraries/{id}` refuses one (400
+//! - `POST /libraries` takes an import path that does not exist, and `PATCH /libraries/{id}` refuses one (400
 //!   `Invalid import path: Path does not exist (ENOENT)`; v3.3.5)
 
 use chrono::{DateTime, Utc};
@@ -27,7 +28,7 @@ pub(crate) const ENDPOINTS: &[Endpoint] = endpoints![
     GET "/admin/users" "adminUser.read",
     GET "/admin/users/{id}" "adminUser.read",
     POST "/admin/users" "adminUser.create",
-    PUT "/admin/users/{id}" "adminUser.update",
+    PATCH "/admin/users/{id}" "adminUser.update",
     DELETE "/admin/users/{id}" "adminUser.delete",
     POST "/admin/users/{id}/restore" "adminUser.delete",
     GET "/admin/users/{id}/statistics" "adminUser.read",
@@ -43,7 +44,7 @@ pub(crate) const ENDPOINTS: &[Endpoint] = endpoints![
     GET "/libraries" "library.read",
     GET "/libraries/{id}" "library.read",
     POST "/libraries" "library.create",
-    PUT "/libraries/{id}" "library.update",
+    PATCH "/libraries/{id}" "library.update",
     DELETE "/libraries/{id}" "library.delete",
     POST "/libraries/{id}/scan" "library.update",
     POST "/libraries/{id}/validate" -,
@@ -257,9 +258,9 @@ impl Client {
         self.call_with(Method::POST, &["admin", "users"], &[], user).await
     }
 
-    /// Change an account (`PUT /admin/users/{id}`). Needs `adminUser.update`.
+    /// Change an account (`PATCH /admin/users/{id}`). Needs `adminUser.update`.
     pub async fn update_user(&self, id: &str, changes: &UserChanges) -> Result<UserDetails, ApiError> {
-        self.call_with(Method::PUT, &["admin", "users", id], &[], changes).await
+        self.call_with(Method::PATCH, &["admin", "users", id], &[], changes).await
     }
 
     /// Delete an account: kept for the grace period, or with `force` removed at once (`DELETE /admin/users/{id}`).
@@ -358,9 +359,9 @@ impl Client {
         self.call_with(Method::POST, &["libraries"], &[], &body).await
     }
 
-    /// Change an external library's name, paths or patterns (`PUT /libraries/{id}`). Needs `library.update`.
+    /// Change an external library's name, paths or patterns (`PATCH /libraries/{id}`). Needs `library.update`.
     pub async fn update_library(&self, id: &str, settings: &LibrarySettings) -> Result<Library, ApiError> {
-        self.call_with(Method::PUT, &["libraries", id], &[], settings).await
+        self.call_with(Method::PATCH, &["libraries", id], &[], settings).await
     }
 
     /// Delete an external library and its Assets from Immich, not from disk (`DELETE /libraries/{id}`). Needs

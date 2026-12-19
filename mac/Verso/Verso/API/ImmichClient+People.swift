@@ -19,7 +19,7 @@ extension ImmichClient {
     }
     func editPerson(_ id: String, _ edit: PersonEdit) async throws -> Person {
         if let typed = try await Self.core?(apiURL, credential)?.editPerson(id, edit) { return typed }
-        return try await send("PUT", "people/\(id)", body: edit)
+        return try await send("PATCH", "people/\(id)", body: edit)
     }
     func createPerson(name: String) async throws -> Person {
         if let typed = try await Self.core?(apiURL, credential)?.createPerson(name: name) { return typed }

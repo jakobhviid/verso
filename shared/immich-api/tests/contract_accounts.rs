@@ -142,7 +142,7 @@ async fn an_album_is_shared_commented_and_left() {
     }
     admin.delete_album(&second_album.id).await.unwrap();
 
-    user.client.remove_album_member(&album.id, "me").await.unwrap();
+    user.client.remove_album_member(&album.id, &user.id).await.unwrap();
     assert!(!admin.album(&album.id).await.unwrap().members.iter().any(|member| member.user.id == user.id));
     admin.delete_album(&album.id).await.unwrap();
     remove(user).await;
@@ -387,9 +387,12 @@ async fn queues_libraries_and_the_server() {
     admin.queued_jobs(&QueueName::ThumbnailGeneration).await.unwrap();
     admin.clear_queue(&QueueName::Library, false).await.unwrap();
     admin.start_job(&ManualJob::TagCleanup).await.unwrap();
-    // Starting a queue without force queues only what is missing; on the seeded library that is nothing much.
+    // Starting a queue without force queues only what is missing; on the seeded library that is nothing much. The
+    // count of failed jobs is the queue's whole history: from v4 it holds the seed's own passing failures (a video's
+    // thumbnail job that failed once, and a later one made), which v3 counted as done; the start must add none.
+    let before = admin.queue(&QueueName::ThumbnailGeneration).await.unwrap().statistics.failed;
     let counts = admin.command_queue(&QueueName::ThumbnailGeneration, &QueueCommand::Start, false).await.unwrap();
-    assert_eq!(counts.failed, 0, "{counts:?}");
+    assert_eq!(counts.failed, before, "{counts:?}");
     admin.command_queue(&QueueName::Library, &QueueCommand::Pause, false).await.unwrap();
     assert!(admin.queue(&QueueName::Library).await.unwrap().is_paused);
     admin.command_queue(&QueueName::Library, &QueueCommand::Resume, false).await.unwrap();
@@ -471,8 +474,8 @@ async fn a_read_only_key_is_refused_sharing_account_and_admin_calls() {
     assert_refused(client.set_partner_in_timeline(unknown, true).await, "PUT", "/partners/{id}");
     assert_refused(client.remove_partner(unknown).await, "DELETE", "/partners/{id}");
     assert_refused(client.delete_activity(unknown).await, "DELETE", "/activities/{id}");
-    assert_refused(client.update_me(&immich_api::AccountChanges::default()).await, "PUT", "/users/me");
-    assert_refused(client.update_preferences(&serde_json::json!({})).await, "PUT", "/users/me/preferences");
+    assert_refused(client.update_me(&immich_api::AccountChanges::default()).await, "PATCH", "/users/me");
+    assert_refused(client.update_preferences(&serde_json::json!({})).await, "PATCH", "/users/me/preferences");
     assert_refused(client.delete_profile_image().await, "DELETE", "/users/profile-image");
     assert_refused(client.change_password("x", "y", false).await, "POST", "/auth/change-password");
     assert_refused(client.set_pin_code("135790").await, "POST", "/auth/pin-code");
@@ -487,7 +490,7 @@ async fn a_read_only_key_is_refused_sharing_account_and_admin_calls() {
     assert_refused(client.delete_notification(unknown).await, "DELETE", "/notifications/{id}");
     let user = NewUser { email: "x@example.com".to_owned(), name: "x".to_owned(), password: "x".into(), ..NewUser::default() };
     assert_refused(client.create_user(&user).await, "POST", "/admin/users");
-    assert_refused(client.update_user(unknown, &UserChanges::default()).await, "PUT", "/admin/users/{id}");
+    assert_refused(client.update_user(unknown, &UserChanges::default()).await, "PATCH", "/admin/users/{id}");
     assert_refused(client.delete_user(unknown, true).await, "DELETE", "/admin/users/{id}");
     assert_refused(client.set_queue_paused(&QueueName::Library, true).await, "PUT", "/queues/{name}");
     assert_refused(client.clear_queue(&QueueName::Library, true).await, "DELETE", "/queues/{name}/jobs");

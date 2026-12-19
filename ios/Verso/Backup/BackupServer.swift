@@ -236,8 +236,6 @@ enum BackupUploadBody {
         let created = BackupServerDates.format(photo.created ?? photo.modified ?? Date(), timeZone: nil)
         let modified = BackupServerDates.format(photo.modified ?? photo.created ?? Date(), timeZone: nil)
         var fields: [(String, String)] = [
-            ("deviceAssetId", "\(photo.localID)/\(part.role.rawValue)"),
-            ("deviceId", "verso-ios"),
             ("fileCreatedAt", created),
             ("fileModifiedAt", modified),
             ("filename", part.name),

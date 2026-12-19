@@ -637,8 +637,9 @@ part in Immich Crosslink, which shows it there: from Verso Drive's menu in Files
 
 ## Supported versions
 
-- **Immich:** the current and previous minor release; today v3.3 and v3.2, so the floor is v3.2.0. Below the floor,
-  sign-in stops, saying which Immich the server runs and that Verso needs v3.2 or later.
+- **Immich:** the current and previous minor release, the floor moved forward deliberately; today v4.0 and v3.4, and
+  the floor is v3.2.0, kept until Immich v5. Below the floor, sign-in stops, saying which Immich the server runs and
+  that Verso needs v3.2 or later. What only v4 has is offered on a v4 server alone.
 - **GNOME:** the current and previous release; today GNOME 50 and 49. Verso's window needs GNOME 49's libraries or
   newer, libadwaita 1.8 and GTK 4.18: Fedora 43 and newer, Ubuntu 25.10 and 26.04 LTS, Debian 14, Arch and other
   rolling distributions. On an older system (Ubuntu 24.04 LTS and what is built on it, Debian 13, Fedora 42) the rpm
@@ -1452,10 +1453,9 @@ Its words name the device as Apple's do: "This iPhone" here reads "This iPad" on
   notification says "Ready to back up" (what goes and its size, what Immich has, and what is checked once it starts); a
   tap opens the Backup page, and its **Start Backup** starts. Later, new photos go on their own, and **Back Up Now**
   runs at once.
-- **Each upload:** `deviceAssetId` `<local identifier>/<part>`, `deviceId` `verso-ios`, `fileCreatedAt` and
-  `fileModifiedAt` from Photos, `filename` (an edit's rendering keeps the original's name with its own extension),
-  `isFavorite`, `visibility=hidden` on a Live Photo's video and `livePhotoVideoId` on its still, the header
-  `x-immich-checksum`, and with the still or video of a photo never edited, the `metadata` Immich's own app writes
+- **Each upload:** `fileCreatedAt` and `fileModifiedAt` from Photos, `filename` (an edit's rendering keeps the
+  original's name with its own extension), `isFavorite`, `visibility=hidden` on a Live Photo's video and
+  `livePhotoVideoId` on its still, the header `x-immich-checksum`, and with the still or video of a photo never edited, the `metadata` Immich's own app writes
   (`mobile-app`: its iCloud identifier, when it was taken and where), so that app knows the asset. Afterwards, Immich is
   asked whether it holds each asset Verso made under Verso's fingerprint (a part it does not arrived otherwise than it
   was sent, and its photo needs a look), then stacks (an edit with its original, RAW+JPEG, a burst) and, on the assets

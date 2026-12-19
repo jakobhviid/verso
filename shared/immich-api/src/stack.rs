@@ -7,7 +7,7 @@
 //! - the primary cannot be removed (400 `Cannot remove stack's primary asset`); make another Asset the primary
 //!   first
 //! - deleting a stack keeps its Assets, unstacked
-//! - `PUT /stacks/{id}` is marked deprecated with no replacement yet; it is the only way on v3.2
+//! - `PATCH /stacks/{id}` changes a stack, on every supported version (ARCHITECTURE.md, "Version policy")
 
 use reqwest::Method;
 use serde::{Deserialize, Serialize};
@@ -21,7 +21,7 @@ pub(crate) const ENDPOINTS: &[Endpoint] = endpoints![
     GET "/stacks" "stack.read",
     GET "/stacks/{id}" "stack.read",
     POST "/stacks" "stack.create",
-    PUT "/stacks/{id}" "stack.update",
+    PATCH "/stacks/{id}" "stack.update",
     DELETE "/stacks/{id}" "stack.delete",
     DELETE "/stacks" "stack.delete",
     DELETE "/stacks/{id}/assets/{assetId}" "stack.update",
@@ -60,14 +60,14 @@ impl Client {
         self.call_with(Method::POST, &["stacks"], &[], &Body { asset_ids }).await
     }
 
-    /// Make another Asset of the stack its primary (`PUT /stacks/{id}`). Needs `stack.update`.
+    /// Make another Asset of the stack its primary (`PATCH /stacks/{id}`). Needs `stack.update`.
     pub async fn set_stack_primary(&self, id: &str, primary_asset_id: &str) -> Result<Stack, ApiError> {
         #[derive(Serialize)]
         #[serde(rename_all = "camelCase")]
         struct Body<'a> {
             primary_asset_id: &'a str,
         }
-        self.call_with(Method::PUT, &["stacks", id], &[], &Body { primary_asset_id }).await
+        self.call_with(Method::PATCH, &["stacks", id], &[], &Body { primary_asset_id }).await
     }
 
     /// Delete a stack; its Assets stay, unstacked (`DELETE /stacks/{id}`). Needs `stack.delete`.

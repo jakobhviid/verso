@@ -7,7 +7,7 @@ extension ImmichClient {
     }
     func adminSaveUser(id: String?, input: AdminUserInput) async throws {
         if try await Self.core?(apiURL, credential)?.adminSaveUser(id: id, input: input) == true { return }
-        try await send(id == nil ? "POST" : "PUT", id.map { "admin/users/\($0)" } ?? "admin/users", body: input)
+        try await send(id == nil ? "POST" : "PATCH", id.map { "admin/users/\($0)" } ?? "admin/users", body: input)
     }
     func adminDeleteUser(_ id: String, force: Bool) async throws {
         if try await Self.core?(apiURL, credential)?.adminDeleteUser(id, force: force) == true { return }
@@ -24,7 +24,7 @@ extension ImmichClient {
     }
     func adminSaveLibrary(id: String?, input: AdminLibraryInput) async throws {
         if try await Self.core?(apiURL, credential)?.adminSaveLibrary(id: id, input: input) == true { return }
-        try await send(id == nil ? "POST" : "PUT", id.map { "libraries/\($0)" } ?? "libraries", body: input)
+        try await send(id == nil ? "POST" : "PATCH", id.map { "libraries/\($0)" } ?? "libraries", body: input)
     }
     func adminValidateLibrary(_ id: String, input: AdminLibraryInput) async throws -> AdminValue {
         struct Body: Encodable { let importPaths: [String]; let exclusionPatterns: [String] }
