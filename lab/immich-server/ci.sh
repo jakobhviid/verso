@@ -3,14 +3,14 @@
 # .github/workflows/ci.yml). The contract tests then run against http://127.0.0.1:2283 with the throwaway
 # credentials this writes to .env.local. Machine learning stays off, as on the lab server without --ml.
 #
-#   lab/immich-server/ci.sh v3.3.6
+#   lab/immich-server/ci.sh v4.0.0
 #
 # Needs Docker with compose, sudo, curl and jq: a GitHub-hosted Ubuntu runner has them. Not for a workstation:
 # seed-container.sh installs packages and writes to /opt as root.
 set -euo pipefail
 
 HERE=$(cd "$(dirname "$0")" && pwd)
-VERSION=${1:?usage: $0 <immich version, such as v3.3.6>}
+VERSION=${1:?usage: $0 <immich version, such as v4.0.0>}
 DIR=${IMMICH_DIR:-${RUNNER_TEMP:-/tmp}/immich}
 step() { printf '%7ss  %s\n' "$SECONDS" "$*"; }
 # wait_until SECONDS COMMAND...: poll every 2 s, fail after the deadline.

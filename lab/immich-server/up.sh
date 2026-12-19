@@ -11,7 +11,7 @@
 # credentials in .env.local stay valid). A server other than ind-immich-srv writes .env.<name>.local instead.
 #
 # Env overrides:
-#   IMMICH_VERSION   Immich release tag to deploy            (default: v3.3.5, which these scripts are made for)
+#   IMMICH_VERSION   Immich release tag to deploy            (default: v4.0.0, which these scripts are made for)
 #   IMMICH_INSTANCE  Incus instance name                     (default: ind-immich-srv)
 #   IMMICH_IMAGE     Incus image                             (default: images:debian/13)
 #   EREBUS_DIR       path of the erebus repo                 (default: erebus next to this repository)
@@ -20,7 +20,7 @@
 set -euo pipefail
 
 EREBUS_DIR=${EREBUS_DIR:-$(cd "$(dirname "$0")/../../.." && pwd)/erebus}
-IMMICH_VERSION=${IMMICH_VERSION:-v3.3.5}
+IMMICH_VERSION=${IMMICH_VERSION:-v4.0.0}
 NAME=${IMMICH_INSTANCE:-ind-immich-srv}
 IMAGE=${IMMICH_IMAGE:-images:debian/13}
 P=lab
@@ -97,7 +97,7 @@ inc exec --project "$P" "$NAME" --env V="$IMMICH_VERSION" --env ML="$ML" -- bash
   base=https://github.com/immich-app/immich/releases/download/$V
   curl -fsSL -o docker-compose.yml "$base/docker-compose.yml"
   curl -fsSL -o example.env "$base/example.env"
-  # .env: pin the exact version (example.env says only "v3"), a random DB password, UTC.
+  # .env: pin the exact version (example.env names only the major version, "v4"), a random DB password, UTC.
   sed -e "s/^IMMICH_VERSION=.*/IMMICH_VERSION=$V/" \
       -e "s/^DB_PASSWORD=.*/DB_PASSWORD=$(tr -dc A-Za-z0-9 </dev/urandom | head -c 24)/" \
       -e "s|^# TZ=Etc/UTC|TZ=Etc/UTC|" example.env > .env

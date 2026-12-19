@@ -80,8 +80,9 @@ deb_of() { echo "verso_$1_amd64.deb"; }
 flathub=https://dl.flathub.org/repo/flathub.flatpakrepo
 version_pattern='^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z.]+)?$'
 # The Immich versions a release's contract tests run against: the oldest Verso supports (SPEC.md, "Supported
-# versions") and the newest the lab is made for. CI's weekly run adds Immich's newest release.
-contract_versions=(v3.2.0 v3.3.6)
+# versions"), the newest 3.x, which Verso keeps working with until Immich v5, and the newest the lab is made for.
+# CI's weekly run adds Immich's newest release.
+contract_versions=(v3.2.0 v3.4.3 v4.0.0)
 # Commits that passed `check`, one file each, named by the commit.
 checked_dir=$root/target/release-checks
 # What does not ship: no program, package, app or embedded doc (`verso-service --llm` carries SPEC, ARCHITECTURE,

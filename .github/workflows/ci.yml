@@ -37,13 +37,13 @@ jobs:
 
   contract:
     # immich-api against a real Immich server: the lab's seed in the runner's Docker (lab/immich-server/ci.sh), then
-    # every contract test, the spec check included, on the oldest supported version, the current one (as
+    # every contract test, the spec check included, on the oldest supported version, the newest 3.x, the current one (as
     # ci/release.sh check has them), and Immich's newest release, so a change upstream shows within the week.
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        immich: [v3.2.0, v3.3.6, newest]
+        immich: [v3.2.0, v3.4.3, v4.0.0, newest]
     steps:
       - uses: actions/checkout@v5
       - uses: dtolnay/rust-toolchain@stable
