@@ -376,11 +376,16 @@ photos, into Immich's Locked Folder while Hidden Photos is on. What is left:
 
 **The system's own uploads.** iOS 26.1 has PhotoKit's background upload extension
 (`PHBackgroundResourceUploadExtension`): the system schedules the uploads, fetches iCloud originals itself and resumes
-them. Immich cannot take its raw request bodies until its resumable uploads are merged (immich-app/immich#22385), and
-Apple has a reported bug where the extension never runs while iCloud Photos is on. Verso's transport sits behind a
-protocol, so the extension takes over once both are settled and it is shown to cover every case backing up handles
-(ARCHITECTURE, "Backing the iPhone up"): the Live Photo's order, stacks, the metadata set after an upload, and the
-checks.
+them. Immich takes raw request bodies through its resumable uploads from v4 (`/uploads`, Alpha), and Apple has a
+reported bug where the extension never runs while iCloud Photos is on. Verso's transport sits behind a protocol, so
+the extension takes over once both are settled and it is shown to cover every case backing up handles (ARCHITECTURE,
+"Backing the iPhone up"): the Live Photo's order, stacks, the metadata set after an upload, and the checks.
+
+**Backing up in parts.** On v4, Verso Drive and the Mac's window send a file larger than 50 MiB in parts
+(ARCHITECTURE, "Uploads"); backing up sends every file in one request, so a video larger than a proxy's limit on one
+request (Cloudflare's 100 MB) is refused with the proxy's reason, as in Immich's own app. Parts in the background
+session would make each part a journal step of its own, sent and answered while Verso is suspended, with the
+offset asked again after a failure; or the system's own uploads, above, take it over.
 
 **To check:** an upload into the Locked Folder with a session token not unlocked (an API key's needs none).
 
@@ -651,6 +656,9 @@ and on Verso's page (ARCHITECTURE, "Verso as an AppImage"; SPEC, "Files on disk"
   /jobs/{name}` to start a queue or clear its failed jobs. `POST /people/{id}/merge` goes with the v3 floor, and the
   gallery search's flat fields (Mac, iPhone) give way to `filter` with a `cursor`, which pages smart search from v4.
   The spec check lists them, and the weekly CI run meets v5 the week it is released.
+- **Immich's resumable uploads** (`/uploads`) are Alpha in v4, which lets them change in any release. Verso sends a
+  file larger than 50 MiB through them (ARCHITECTURE.md, "Uploads"), and a server without them answers 404, so the
+  file goes in one request; the contract tests and the weekly CI run catch any other change.
 
 - **Blueprint and GTK 5 interface definitions.** The GNOME app's screens are written in Blueprint, which still
   calls itself experimental. Follow its releases, and GTK's GTK 5 planning on how interfaces are defined (an

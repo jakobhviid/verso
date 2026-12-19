@@ -1,10 +1,10 @@
 // How backing up sends (ARCHITECTURE.md, "Backing the iPhone up", "Sending"): behind a protocol, so the system's own
-// uploads (PhotoKit's background upload extension; ROADMAP.md, M10, "The system's own uploads") can take over once
-// Immich takes resumable uploads; for now one background URLSession carries the uploads, so they go on while Verso is
-// suspended and the system relaunches it with their answers. New photos sent while Verso is open go through a session
-// of the app's own instead (`fast`), at once rather than behind the background session's queue; their tasks are kept in
-// the journal as negative numbers, so recovery never takes one for a background task still on its way, and they are
-// cancelled as Verso goes to the background, to go again through the background session.
+// uploads (PhotoKit's background upload extension; ROADMAP.md, M10, "The system's own uploads") can take over once it
+// and Immich's resumable uploads (v4, Alpha) are settled; until then one background URLSession carries the uploads, so
+// they go on while Verso is suspended and the system relaunches it with their answers. New photos sent while Verso is
+// open go through a session of the app's own instead (`fast`), at once rather than behind the background session's
+// queue; their tasks are kept in the journal as negative numbers, so recovery never takes one for a background task
+// still on its way, and they are cancelled as Verso goes to the background, to go again through the background session.
 //
 // Each task carries its journal step's id as its description, and the delegate keeps how much of each body has gone,
 // for the ring on a tile that uploads. Its answer is recorded straight into the store by the sessions' delegate

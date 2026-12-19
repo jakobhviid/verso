@@ -160,7 +160,24 @@ import AppKit
         // The upload session must preserve URLProtocol while replacing the shared 30-second timeout.
         let result = try await client.uploadFile(file, checksum: UploadMultipart.checksum(file)) { _, _ in }
         try require(result.status == "created" && UploadFixtureProtocol.uploadTimeout == 3600)
-        print("PASS: queue counters/deduplication, trashed duplicate restored + album, a new import starting afresh, ignored/unreadable warnings, outcomes, into the bell after 5 s unless closed, 401 routing/retry, upload timeout")
+        // A file larger than a part goes in parts (Immich 4.0), on from where the server's copy ends after a part fails.
+        let parts = try await client.uploadFile(file, checksum: UploadMultipart.checksum(file), partSize: 1000) { _, _ in }
+        try require(parts.id == "parts-fixture" && UploadFixtureProtocol.assembledUpload == (try Data(contentsOf: file)))
+        try require(UploadFixtureProtocol.sentAssetData.hasPrefix("original-file-name=\"Verso-upload-"))
+        let size = try Data(contentsOf: file).count
+        // Every part once, and the one cut short again from where the server's copy ends.
+        let expectedParts = 2 + (size - 1010 + 999) / 1000
+        try require(UploadFixtureProtocol.partRequests == expectedParts,
+                    "\(UploadFixtureProtocol.partRequests) parts sent for \(size) bytes, not \(expectedParts)")
+        // A server without resumable uploads (before v4) takes it in one request.
+        UploadFixtureProtocol.takeNoParts()
+        let whole = try await client.uploadFile(file, checksum: UploadMultipart.checksum(file), partSize: 1000) { _, _ in }
+        try require(whole.id == "own-fixture")
+        try require(UploadParts.structured("タテ.jpg") == "%\"%e3%82%bf%e3%83%86.jpg\"")
+        try require(UploadParts.structured(#"a "b".jpg"#) == #""a \"b\".jpg""#)
+        try require(UploadParts.partSize(UploadParts.size, limits: "min-size=1, max-append-size=1000, max-age=9") == 1000)
+        try require(UploadParts.partSize(1000, limits: "min-append-size=4096") == 4096)
+        print("PASS: queue counters/deduplication, trashed duplicate restored + album, a new import starting afresh, ignored/unreadable warnings, outcomes, into the bell after 5 s unless closed, 401 routing/retry, upload timeout, resumable parts and their fallback")
     }
 
     @MainActor static func settle(_ queue: UploadQueue) async throws {
@@ -169,8 +186,11 @@ import AppKit
         try require(!queue.isRunning)
     }
 
-    static func require(_ condition: Bool) throws {
-        if !condition { throw URLError(.badServerResponse) }
+    static func require(_ condition: Bool, _ what: String = "") throws {
+        if !condition {
+            if !what.isEmpty { print("FAIL: \(what)") }
+            throw URLError(.badServerResponse)
+        }
     }
     static func cleanup(_ client: ImmichClient, assetID: String?, albumID: String?) async throws {
         if let albumID { try await client.send("DELETE", "albums/\(albumID)") }
@@ -184,6 +204,17 @@ private final class UploadFixtureProtocol: URLProtocol, @unchecked Sendable {
     private static var albums = 0
     private static var restores = 0
     private static var timeout: TimeInterval = 0
+    /// The resumable upload's state: what the server holds, whether a part has been cut short yet, and whether the
+    /// server has resumable uploads at all.
+    private static var assembled = Data()
+    private static var cutShort = false
+    private static var parts = 0
+    private static var assetData = ""
+    private static var noParts = false
+    static var assembledUpload: Data { lock.withLock { assembled } }
+    static var partRequests: Int { lock.withLock { parts } }
+    static var sentAssetData: String { lock.withLock { assetData } }
+    static func takeNoParts() { lock.withLock { noParts = true } }
     static var albumRequests: Int { lock.withLock { albums } }
     static var restoreRequests: Int { lock.withLock { restores } }
     static var uploadTimeout: TimeInterval { lock.withLock { timeout } }
@@ -192,6 +223,7 @@ private final class UploadFixtureProtocol: URLProtocol, @unchecked Sendable {
     override func startLoading() {
         let path = request.url!.path
         var code = 200
+        var headers = ["Content-Type": "application/json"]
         let body: String
         switch path {
         case "/api/server/media-types": body = #"{"image":[".png"],"video":[],"sidecar":[]}"#
@@ -211,13 +243,70 @@ private final class UploadFixtureProtocol: URLProtocol, @unchecked Sendable {
         case "/api/assets":
             Self.lock.withLock { Self.timeout = request.timeoutInterval }
             body = #"{"id":"own-fixture","status":"created"}"#
+        case "/api/uploads":
+            if Self.lock.withLock({ Self.noParts }) {
+                code = 404; body = #"{"message":"Cannot POST /api/uploads"}"#
+            } else {
+                Self.lock.withLock {
+                    Self.assembled = Data()
+                    Self.assetData = request.value(forHTTPHeaderField: "X-Immich-Asset-Data") ?? ""
+                }
+                code = 201; body = ""
+                headers["Location"] = "/api/uploads/fixture-upload"
+                headers["Upload-Limit"] = "min-size=1, max-append-size=1500, max-age=259200"
+            }
+        case "/api/uploads/fixture-upload":
+            (code, body) = Self.lock.withLock { () -> (Int, String) in
+                switch request.httpMethod {
+                case "GET":
+                    headers["Upload-Offset"] = String(Self.assembled.count)
+                    return (204, "")
+                case "PATCH":
+                    Self.parts += 1
+                    let offset = Int(request.value(forHTTPHeaderField: "Upload-Offset") ?? "") ?? -1
+                    guard offset == Self.assembled.count,
+                          request.value(forHTTPHeaderField: "Content-Type") == "application/partial-upload" else {
+                        headers["Upload-Offset"] = String(Self.assembled.count)
+                        return (409, "{}")
+                    }
+                    let part = bodyData()
+                    // The second part arrives cut short, as over a dropped connection.
+                    if offset > 0 && !Self.cutShort {
+                        Self.cutShort = true
+                        Self.assembled.append(part.prefix(10))
+                        return (500, #"{"message":"cut short"}"#)
+                    }
+                    Self.assembled.append(part)
+                    if request.value(forHTTPHeaderField: "Upload-Complete") == "?1" {
+                        return (200, #"{"id":"parts-fixture","status":"created"}"#)
+                    }
+                    headers["Upload-Offset"] = String(Self.assembled.count)
+                    return (204, "")
+                default: return (204, "")
+                }
+            }
         default: fatalError("Unexpected fixture request: \(path)")
         }
-        let response = HTTPURLResponse(url: request.url!, statusCode: code, httpVersion: nil,
-                                       headerFields: ["Content-Type": "application/json"])!
+        let response = HTTPURLResponse(url: request.url!, statusCode: code, httpVersion: nil, headerFields: headers)!
         client?.urlProtocol(self, didReceive: response, cacheStoragePolicy: .notAllowed)
         client?.urlProtocol(self, didLoad: Data(body.utf8))
         client?.urlProtocolDidFinishLoading(self)
     }
     override func stopLoading() {}
+
+    /// A request's body, which reaches a URLProtocol as a stream.
+    private func bodyData() -> Data {
+        if let body = request.httpBody { return body }
+        guard let stream = request.httpBodyStream else { return Data() }
+        stream.open()
+        defer { stream.close() }
+        var data = Data()
+        var buffer = [UInt8](repeating: 0, count: 65536)
+        while true {
+            let read = stream.read(&buffer, maxLength: buffer.count)
+            if read <= 0 { break }
+            data.append(buffer, count: read)
+        }
+        return data
+    }
 }

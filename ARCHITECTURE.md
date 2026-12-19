@@ -237,7 +237,9 @@ What the API does, all of which the client encodes:
   map, give SDR.
 - **Uploads:** they need `assetData`, `fileCreatedAt` and `fileModifiedAt`. The checksum is base64 SHA-1, and
   `bulk-upload-check` accepts hex or base64. A duplicate of a trashed Asset returns the trashed id, and the Asset
-  stays trashed.
+  stays trashed. v4's `/uploads` takes a file in parts (Alpha; "Uploads"): `PATCH` needs
+  `Content-Type: application/partial-upload` and `Content-Length`, a request at the wrong offset gets 409 with the
+  server's `Upload-Offset`, and the server checks the whole file against `Repr-Digest` once the last part arrives.
 - **Error codes:** an unknown or deleted Asset id gives 400 `Not found or no asset.read access`, not 404. A missing
   or inaccessible Asset is not proof of deletion.
 - **Keys stay out of URLs:** `?apiKey=` also authenticates, but is never used. An API key sent as `Bearer` is
@@ -795,13 +797,33 @@ at `create`, before any bytes are copied. Folders are taken ("Folders copied int
    as it was, its date, albums and faces. Restoring needs `asset.delete`; without it the upload fails, saying so.
    **Not chosen:** refusing, which keeps a deletion standing against the copy's plain wish; asking in the album
    question, one more choice in one dialog.
-3. A streamed multipart `POST /assets` with `assetData`, `fileCreatedAt` and `fileModifiedAt`. `fileCreatedAt` is
-   the capture date, falling back to the mtime, then to now. *(Built so far: the staged file's mtime at close; the
-   client does not parse EXIF, since the server does. GIO may set the source's mtime only after closing, so a file
-   without its own date is filed under the copy time.)*
+3. A streamed multipart `POST /assets` with `assetData`, `fileCreatedAt` and `fileModifiedAt`, or a file larger than
+   50 MiB in parts on v4 (below). `fileCreatedAt` is the capture date, falling back to the mtime, then to now. *(Built
+   so far: the staged file's mtime at close; the client does not parse EXIF, since the server does. GIO may set the
+   source's mtime only after closing, so a file without its own date is filed under the copy time.)*
 4. 201 is a new Asset, and 200 `duplicate` is Already in library, or restored from the trash.
 
 A lost response is retried safely: the checksum turns a second upload into a duplicate, not a second Asset.
+
+**A file larger than 50 MiB goes in parts where the server takes them,** through v4's resumable uploads (the IETF's
+resumable uploads for HTTP, Alpha in v4), and in one request elsewhere. `POST /uploads` with the checksum
+(`Repr-Digest`), the name and dates (`X-Immich-Asset-Data`, a name in another script as a display string), the length
+and no bytes opens the upload, or answers a duplicate at once; each part is then a `PATCH` at the offset where the
+server's copy ends, and the last one's answer is `POST /assets`' own. Two things earn it: no request is larger than a
+part, so a proxy's limit on one request (Cloudflare's 100 MB, which stops a long video in one request) does not stop
+the file; and a part that fails for the network or a busy server is sent again from the offset the server reports
+(`GET /uploads/{id}`, or a 409's `Upload-Offset`), up to five times in a row, so a dropped connection costs one part,
+not the file. An upload that fails for good is cancelled (`DELETE /uploads/{id}`); one left behind goes when the
+server's lifetime for it ends (three days, by default). The parts keep within the server's `Upload-Limit`. A server
+without `/uploads` answers 404 to the opening, and the file goes in one request; so does a file of 50 MiB or less on
+every version, the most uploads, on the endpoint that is not Alpha. Verso Drive, on Linux and the Mac, sends through
+the API layer; files dropped on the Mac's window through Swift's `UploadParts`, which does the same.
+- **Not chosen:** every file through `/uploads` on v4: it is Alpha, and a photo gains nothing from parts. Opening the
+  upload with the first part's bytes: a duplicate is answered while the body is still being sent, which a client may
+  see as a failed request. The `104` interim answer that tells a client where to resume a single request: the parts
+  need no interim answer. Backing up from the iPhone in parts: each task of the background session is one request, so
+  parts would make a journal step of each (ROADMAP, "Backing up in parts").
+- **Flatpak impact:** none.
 
 **Details that need care:**
 - **Upload once per round of writing, from a writer:** `flush` runs on every close of every descriptor, readers

@@ -582,6 +582,49 @@ fn unique_jpeg(nonce: i64) -> PathBuf {
 
 #[tokio::test]
 #[ignore = "needs the lab server; see the header of tests/contract.rs"]
+async fn a_large_file_goes_in_parts_where_the_server_takes_them() {
+    // Parts of 1 MiB, so a file of a few MiB goes in parts on v4; v3 has no resumable uploads and takes it whole.
+    const PART: u64 = 1024 * 1024;
+    let uploader = full().with_upload_part_size(PART);
+    let nonce = now().timestamp_millis();
+    let path = unique_jpeg(nonce);
+    let mut content = std::fs::read(&path).unwrap();
+    // Data after a whole JPEG is allowed; this makes the file a little over two parts.
+    content.extend((0..(2 * PART as usize + 4321)).map(|index| (index % 251) as u8));
+    std::fs::write(&path, &content).unwrap();
+    let checksum = immich_api::Sha1Checksum::of_file(&path).await.unwrap();
+    let name = format!("Große Datei {nonce}.jpg");
+    let taken = now();
+    let outcome = uploader.upload_asset(&path, &name, taken, taken).await.unwrap();
+    let UploadOutcome::Created(id) = outcome else {
+        panic!("expected a new Asset, got {outcome:?}");
+    };
+    let uploaded = uploader.asset(&id).await.unwrap();
+    assert_eq!(uploaded.original_file_name, name, "the UTF-8 name round-trips");
+    assert_eq!(uploaded.checksum, checksum.to_base64());
+    // The bytes across a part's end are the file's own.
+    let across = uploader.original_range(&id, PART - 8, PART + 7).await.unwrap();
+    assert_eq!(across.total_size, content.len() as u64);
+    assert_eq!(&across.bytes[..], &content[(PART - 8) as usize..(PART + 8) as usize]);
+
+    // The same bytes again are a duplicate, answered before any is sent.
+    assert_eq!(
+        uploader.upload_asset(&path, "again.jpg", taken, taken).await.unwrap(),
+        UploadOutcome::Duplicate { id: id.clone(), trashed: false }
+    );
+
+    let deleted = admin_call(
+        reqwest::Method::DELETE,
+        "/assets",
+        serde_json::json!({ "ids": [id], "force": true }),
+    )
+    .await;
+    assert!(deleted.is_success());
+    std::fs::remove_file(&path).unwrap();
+}
+
+#[tokio::test]
+#[ignore = "needs the lab server; see the header of tests/contract.rs"]
 async fn upload_duplicate_trash_delete_and_sync() {
     let uploader = full();
     let (session, login) = session().await;

@@ -114,6 +114,8 @@ struct Inner {
     trusted: Option<CertificatePin>,
     retry: RetryPolicy,
     reach: Arc<Reach>,
+    /// The largest part of a resumable upload, and the size above which a file goes in parts (`crate::upload`).
+    upload_part_size: u64,
 }
 
 /// The TLS configuration a client is built over; nothing without TLS.
@@ -242,6 +244,7 @@ impl Client {
                 trusted,
                 retry: RetryPolicy::default(),
                 reach: Arc::new(Reach::new()),
+                upload_part_size: crate::upload::PART_SIZE,
             }),
         })
     }
@@ -263,6 +266,7 @@ impl Client {
                 trusted: self.inner.trusted,
                 retry: self.inner.retry,
                 reach: self.inner.reach.clone(),
+                upload_part_size: self.inner.upload_part_size,
             }),
         })
     }
@@ -278,6 +282,29 @@ impl Client {
                 trusted: self.inner.trusted,
                 retry,
                 reach: self.inner.reach.clone(),
+                upload_part_size: self.inner.upload_part_size,
+            }),
+        }
+    }
+
+    /// The largest part of a resumable upload ([`Client::with_upload_part_size`]).
+    pub(crate) fn upload_part_size(&self) -> u64 {
+        self.inner.upload_part_size
+    }
+
+    /// The same client sending a file larger than `bytes` to a resumable upload in parts of at most `bytes`, where
+    /// the server takes them ([`Client::upload_asset`]); 50 MiB unless said otherwise.
+    pub fn with_upload_part_size(&self, bytes: u64) -> Client {
+        Client {
+            inner: Arc::new(Inner {
+                http: self.inner.http.clone(),
+                api_url: self.inner.api_url.clone(),
+                credential: self.inner.credential.clone(),
+                auth_header: self.inner.auth_header.clone(),
+                trusted: self.inner.trusted,
+                retry: self.inner.retry,
+                reach: self.inner.reach.clone(),
+                upload_part_size: bytes.max(1),
             }),
         }
     }
