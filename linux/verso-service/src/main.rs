@@ -54,11 +54,15 @@ enum Command {
     /// your browser: it prints an address to open, then reads the address the browser ends on
     Login {
         /// Sign in with email and password (prompted on a terminal, else read from stdin, one per line)
-        #[arg(long, conflicts_with = "api_key")]
+        #[arg(long, conflicts_with_all = ["api_key", "passkey"])]
         password: bool,
         /// Sign in with an API key (prompted on a terminal, else read from stdin)
-        #[arg(long)]
+        #[arg(long, conflicts_with = "passkey")]
         api_key: bool,
+        /// Sign in with a passkey on the server's own page in your browser (Immich 4.0, over https): it prints an
+        /// address to open, then reads the address the browser ends on
+        #[arg(long)]
+        passkey: bool,
         /// The server's address, such as https://photos.example.org (default: the configured one)
         #[arg(long, value_name = "URL")]
         server: Option<String>,
@@ -144,7 +148,15 @@ fn main() -> ExitCode {
     let paths = Paths::from_environment();
     let json = cli.json;
     match cli.command {
-        Some(Command::Login { password, api_key, server, trust_certificate }) => finish(run_login(&paths, password, api_key, server, trust_certificate, json)),
+        Some(Command::Login { password, api_key, passkey, server, trust_certificate }) => {
+            let method = match (password, api_key, passkey) {
+                (true, _, _) => online::LoginMethod::Password,
+                (_, true, _) => online::LoginMethod::ApiKey,
+                (_, _, true) => online::LoginMethod::Passkey,
+                _ => online::LoginMethod::Browser,
+            };
+            finish(run_login(&paths, method, server, trust_certificate, json))
+        }
         Some(Command::Status) => finish(online::status(&paths).map(|report| {
             if json {
                 print_json(&report);
@@ -279,12 +291,7 @@ fn main() -> ExitCode {
     }
 }
 
-fn run_login(paths: &Paths, password: bool, api_key: bool, server: Option<String>, trust_certificate: Option<immich_api::CertificatePin>, json: bool) -> anyhow::Result<()> {
-    let method = match (password, api_key) {
-        (true, _) => online::LoginMethod::Password,
-        (_, true) => online::LoginMethod::ApiKey,
-        _ => online::LoginMethod::Browser,
-    };
+fn run_login(paths: &Paths, method: online::LoginMethod, server: Option<String>, trust_certificate: Option<immich_api::CertificatePin>, json: bool) -> anyhow::Result<()> {
     let report = online::login(paths, method, server, trust_certificate)?;
     // A daemon already running holds the credential it started with; it starts again with this one (`try-restart`
     // leaves a stopped service alone), unless a copy into Upload is in flight, which a restart would cut short.

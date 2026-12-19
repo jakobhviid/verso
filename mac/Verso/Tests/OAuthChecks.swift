@@ -22,9 +22,9 @@ final class OAuthProtocol: URLProtocol, @unchecked Sendable {
         if !data.isEmpty { Self.bodies.withLock { $0[path] = try! JSONDecoder().decode([String: String].self, from: data) } }
         let answer: [String: Any] = switch path {
         case "/api/public/config": ["oauth": ["enabled": true, "autoLaunch": false, "buttonText": "Login with Authentik"],
-                                    "passwordLogin": ["enabled": false], "server": ["loginPageMessage": ""]]
+                                    "passwordLogin": ["enabled": false], "passkey": ["enabled": true], "server": ["loginPageMessage": ""]]
         case "/api/oauth/authorize": ["url": "https://idp.example.com/authorize?client_id=immich"]
-        case "/api/oauth/callback": ["accessToken": "session-token", "userId": "u1", "userEmail": "a@example.com", "name": "A",
+        case "/api/oauth/callback", "/api/auth/exchange": ["accessToken": "session-token", "userId": "u1", "userEmail": "a@example.com", "name": "A",
                                      "isAdmin": false, "profileImagePath": "", "shouldChangePassword": false, "isOnboarded": true]
         default: ["message": "Not found"]
         }
@@ -82,6 +82,33 @@ final class OAuthProtocol: URLProtocol, @unchecked Sendable {
                 precondition(String(describing: error).hasPrefix(expected), "\(address): \(error)")
             }
         }
-        print("OAuth checks passed: PKCE, state, provider refusals, authorize and callback bodies, button text.")
+        // A passkey on the server's page (Immich v4, over https): its address, its redirect's code, and the exchange.
+        precondition(options.passkey)
+        let https = URL(string: "https://photos.example.com:8443/api")!
+        precondition(options.offersPasskey(apiURL: https, version: ServerVersion(major: 4, minor: 0, patch: 0)))
+        precondition(!options.offersPasskey(apiURL: https, version: ServerVersion(major: 3, minor: 4, patch: 3)), "v4 alone")
+        precondition(!options.offersPasskey(apiURL: URL(string: "http://192.168.1.20:2283/api")!, version: ServerVersion(major: 4, minor: 0, patch: 0)), "https alone")
+        precondition(!SignInOptions().offersPasskey(apiURL: https, version: ServerVersion(major: 4, minor: 0, patch: 0)), "passkeys off")
+        let passkey = PasskeyAttempt(codeVerifier: "verifier-2")
+        let freshPasskey = try PasskeyAttempt()
+        precondition(freshPasskey.codeVerifier.count == 43)
+        precondition(passkey.page(apiURL: https)?.absoluteString == "https://photos.example.com:8443/auth/passkey#codeChallenge=\(OAuthAttempt.challenge(for: "verifier-2"))")
+        precondition(passkey.page(apiURL: URL(string: "http://photos.example.com/api")!) == nil)
+        let code = try passkey.code(in: URL(string: "app.immich:///passkey-callback?code=one-time")!)
+        precondition(code == "one-time")
+        let cancelled = try passkey.code(in: URL(string: "app.immich:///passkey-callback")!)
+        precondition(cancelled == nil, "cancelled")
+        do {
+            _ = try passkey.code(in: URL(string: "app.immich:///passkey-callback?error=NotAllowedError")!)
+            preconditionFailure("the page's failure is thrown")
+        } catch OAuthError.passkeyFailed(let reason) { precondition(reason == "NotAllowedError") }
+        do {
+            _ = try passkey.code(in: URL(string: "app.immich:///oauth-callback?code=c&state=state-1")!)
+            preconditionFailure("an OIDC redirect is not the passkey page's")
+        } catch OAuthError.otherAttempt {}
+        let exchanged = try await client.exchangeAuthCode("one-time", passkey)
+        precondition(exchanged.accessToken == "session-token")
+        precondition(OAuthProtocol.bodies.withLock { $0["/api/auth/exchange"] } == ["code": "one-time", "codeVerifier": "verifier-2"])
+        print("OAuth checks passed: PKCE, state, provider refusals, authorize and callback bodies, button text, passkeys.")
     }
 }

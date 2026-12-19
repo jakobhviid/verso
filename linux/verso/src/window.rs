@@ -156,6 +156,8 @@ mod imp {
         #[template_child]
         pub browser_button: TemplateChild<gtk::Button>,
         #[template_child]
+        pub passkey_group: TemplateChild<adw::PreferencesGroup>,
+        #[template_child]
         pub password_group: TemplateChild<adw::PreferencesGroup>,
         #[template_child]
         pub email_row: TemplateChild<adw::EntryRow>,
@@ -252,6 +254,11 @@ mod imp {
         #[template_callback]
         fn on_browser_sign_in(&self, #[rest] _values: &[glib::Value]) {
             self.obj().begin_browser_sign_in();
+        }
+
+        #[template_callback]
+        fn on_passkey_sign_in(&self, #[rest] _values: &[glib::Value]) {
+            self.obj().begin_passkey_sign_in();
         }
 
         #[template_callback]
@@ -852,6 +859,7 @@ impl Window {
                         imp.browser_button.set_label(label);
                     }
                     imp.browser_group.set_visible(offer.browser_button.is_some());
+                    imp.passkey_group.set_visible(offer.passkey);
                     imp.password_group.set_visible(offer.password);
                     imp.offer.replace(Some(offer));
                     imp.navigation.push_by_tag("sign-in");
@@ -1021,6 +1029,22 @@ impl Window {
             }
             Err(error) => window.toast(verso_desktop::errors::signing_in(&error)),
         });
+    }
+
+    /// A passkey signs in on the server's own page (Immich v4), which sends the browser back with a code for this
+    /// attempt, as single sign-on does.
+    fn begin_passkey_sign_in(&self) {
+        let Some(url) = self.server_url() else { return };
+        let attempt = match BrowserSignIn::passkey() {
+            Ok(attempt) => attempt,
+            Err(error) => return self.toast(error.to_string()),
+        };
+        let page = verso_core::sign_in::passkey_page(&url, &attempt);
+        self.imp().attempt.replace(Some(attempt));
+        claim_redirect();
+        gtk::UriLauncher::new(&page).launch(Some(self), gio::Cancellable::NONE, |_| {});
+        // Translators: A toast after the sign-in page opened the server's sign-in in the web browser.
+        self.toast(tr("Continue in your browser"));
     }
 
     fn handle_redirect(&self, address: &str) {

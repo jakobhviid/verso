@@ -501,6 +501,37 @@ async fn sign_in_failures() {
 
 #[tokio::test]
 #[ignore = "needs the lab server; see the header of tests/contract.rs"]
+async fn a_code_from_the_passkey_page_is_exchanged_once_for_a_session() {
+    use base64::Engine;
+    use sha2::Digest;
+    let anonymous = client_with(None);
+    // A verifier and its S256 challenge, as an app makes them (RFC 7636).
+    let verifier = base64::engine::general_purpose::URL_SAFE_NO_PAD.encode([7u8; 32]);
+    let challenge = base64::engine::general_purpose::URL_SAFE_NO_PAD.encode(sha2::Sha256::digest(verifier.as_bytes()));
+    if anonymous.server_version().await.unwrap().major < 4 {
+        assert_eq!(anonymous.exchange_auth_code("code", &verifier).await.unwrap_err(), ApiError::NotFound);
+        return;
+    }
+    // The page signs in with the passkey, makes the code with its session, and signs that session out.
+    let (page, login) = session().await;
+    let code = page.create_auth_code(&challenge).await.unwrap();
+    let other_verifier = base64::engine::general_purpose::URL_SAFE_NO_PAD.encode([8u8; 32]);
+    assert_eq!(anonymous.exchange_auth_code(&code, &other_verifier).await.unwrap_err(), ApiError::Unauthorized, "another verifier");
+    let code = page.create_auth_code(&challenge).await.unwrap();
+    let exchanged = anonymous.exchange_auth_code(&code, &verifier).await.unwrap();
+    assert_eq!(exchanged.user_id, login.user_id);
+    assert_ne!(exchanged.access_token, login.access_token, "a session of its own");
+    let signed_in = client_with(Some(Credential::Session(exchanged.access_token.clone())));
+    assert_eq!(signed_in.my_email().await.unwrap(), login.user_email);
+    assert_eq!(anonymous.exchange_auth_code(&code, &verifier).await.unwrap_err(), ApiError::Unauthorized, "once");
+    // An API key has no session to make a code with.
+    assert!(full().create_auth_code(&challenge).await.is_err());
+    signed_in.logout().await.unwrap();
+    page.logout().await.unwrap();
+}
+
+#[tokio::test]
+#[ignore = "needs the lab server; see the header of tests/contract.rs"]
 async fn missing_permissions_are_named() {
     let client = readonly();
     let error = client.bulk_upload_check(&["0".repeat(40)]).await.unwrap_err();

@@ -52,8 +52,8 @@ Problems and ideas are welcome in this repository's [issues](../../issues).
 - **Verso Drive, when you want it:** your library as folders in Files on Linux, the iPhone and the iPad, and in Finder
   on the Mac, so any app can open a photo. Originals download only when something opens them. It is off until you switch it
   on.
-- **Sign in your way:** with your server's single sign-on, with email and password, or with an API key. The sign-in
-  stays in the system's keyring or Keychain.
+- **Sign in your way:** with your server's single sign-on, a passkey (Immich 4.0), email and password, or an API key.
+  The sign-in stays in the system's keyring or Keychain.
 - **Your account and server:** your profile, password, devices and API keys, and for an admin, the server's
   administration.
 

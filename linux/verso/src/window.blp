@@ -171,6 +171,23 @@ template $ImmichGalleryWindow: Adw.ApplicationWindow {
               }
             }
 
+            Adw.PreferencesGroup passkey_group {
+              /* Translators: The text under the button that signs in with a passkey, on the sign-in page. "Opens" is
+               * that button: it opens the Immich server's own sign-in page in the browser. */
+              description: _("Opens your Immich server in your browser, which asks for your passkey.");
+
+              Button passkey_button {
+                /* Translators: A button on the sign-in page: signs in with a passkey made for the Immich server. */
+                label: _("Sign In with a Passkey");
+                halign: center;
+                clicked => $on_passkey_sign_in() swapped;
+
+                styles [
+                  "pill",
+                ]
+              }
+            }
+
             Adw.PreferencesGroup password_group {
               /* Translators: The heading of the sign-in page's group for signing in with an email address and a
                * password. */

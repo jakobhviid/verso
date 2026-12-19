@@ -131,6 +131,7 @@ in. The Flatpak does not offer it; the AppImage does.
 ```sh
 verso-service login --server https://photos.example.org                # OIDC: prints a URL, then asks for the final URL
 verso-service login --server https://photos.example.org --password     # prompts for email and password
+verso-service login --server https://photos.example.org --passkey      # Immich 4.0: prints the server's passkey page, then asks for the final URL
 printf '%s' "$KEY" | verso-service login --server https://photos.example.org --api-key   # key from stdin
 ```
 

@@ -1,9 +1,12 @@
-//! Signing in: email and password, the server-side OIDC flow, and signing out.
+//! Signing in: email and password, the server-side OIDC flow, a passkey on the server's own page, and signing out.
 //!
 //! The Immich server is the OIDC client (ARCHITECTURE.md, "Signing in"): we ask it for the identity provider's
 //! URL with our PKCE challenge and state, the user signs in in their own browser, and we hand the redirect URL
 //! back with the verifier. Making the PKCE pair and state, and catching the redirect, are the caller's job.
-//! Every path ends in a session token; use it as [`Credential::Session`](crate::Credential::Session).
+//! A passkey signs in on the server's web page (`/auth/passkey`, Immich v4), which hands the app a one-time code made
+//! for its PKCE challenge ([`Client::create_auth_code`]); the app exchanges it with the verifier
+//! ([`Client::exchange_auth_code`]). Every path ends in a session token; use it as
+//! [`Credential::Session`](crate::Credential::Session).
 //!
 //! Errors: a wrong password is [`ApiError::Unauthorized`]; OIDC on a server without it is a
 //! [`ApiError::Protocol`] carrying the server's "OAuth is not enabled".
@@ -82,6 +85,8 @@ pub(crate) const ENDPOINTS: &[crate::wire::Endpoint] = crate::wire::endpoints![
     POST "/auth/logout" -,
     POST "/oauth/authorize" -,
     POST "/oauth/callback" -,
+    POST "/auth/code" "session.create" since "v4.0.0",
+    POST "/auth/exchange" - since "v4.0.0",
     GET "/users/me" "user.read",
 ];
 
@@ -110,6 +115,29 @@ impl Client {
     pub async fn oauth_callback(&self, url: &str, state: &str, code_verifier: &str) -> Result<LoginResponse, ApiError> {
         let body = json!({ "url": url, "state": state, "codeVerifier": code_verifier });
         let wire: LoginWire = self.post_json(&["oauth", "callback"], &body).await?;
+        wire.into_login()
+    }
+
+    /// A one-time code for another app to exchange for a session of this account, made for its PKCE S256 challenge
+    /// (`POST /auth/code`, from Immich v4.0.0): what the server's passkey page does once signed in. Needs a session
+    /// token and `session.create`.
+    pub async fn create_auth_code(&self, code_challenge: &str) -> Result<String, ApiError> {
+        #[derive(Deserialize)]
+        struct CodeWire {
+            code: String,
+        }
+        let wire: CodeWire = self.post_json(&["auth", "code"], &json!({ "codeChallenge": code_challenge })).await?;
+        Ok(wire.code)
+    }
+
+    /// A session for a one-time code from the server's passkey page, with the verifier of the challenge it was made
+    /// for (`POST /auth/exchange`, from Immich v4.0.0; an older server answers [`ApiError::NotFound`]). A code is used
+    /// once; a used, expired or unknown code, or the wrong verifier, is [`ApiError::Unauthorized`]. Needs no
+    /// credential.
+    pub async fn exchange_auth_code(&self, code: &str, code_verifier: &str) -> Result<LoginResponse, ApiError> {
+        let wire: LoginWire = self
+            .post_json(&["auth", "exchange"], &json!({ "code": code, "codeVerifier": code_verifier }))
+            .await?;
         wire.into_login()
     }
 

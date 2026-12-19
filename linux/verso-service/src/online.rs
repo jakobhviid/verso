@@ -25,6 +25,8 @@ use crate::commands::{configure_set, configure_unset, load_config};
 pub enum LoginMethod {
     /// The server's OIDC sign-in, in the user's own browser.
     Browser,
+    /// A passkey on the server's own page, in the user's own browser (Immich v4).
+    Passkey,
     ApiKey,
     Password,
 }
@@ -257,6 +259,29 @@ pub fn login(paths: &Paths, method: LoginMethod, server: Option<String>, trust_c
                 .block_on(anonymous.oauth_callback(&redirect, &attempt.state, &attempt.code_verifier))
                 .context("finishing the browser sign-in")?;
             (Credential::Session(answer.access_token), Some(answer.user_email))
+        }
+        LoginMethod::Passkey => {
+            let options = runtime.block_on(anonymous.sign_in_options()).context("asking the server how it signs in")?;
+            if version.major < 4 || !options.passkey {
+                bail!("{server_url} has no passkey sign-in (Immich 4.0 with passkeys on); use --password, --api-key or OIDC");
+            }
+            let server_address = sign_in::normalised_address(&server_url);
+            if !server_address.starts_with("https://") {
+                bail!("passkeys need the server's https address, and {server_url} is plain http");
+            }
+            let attempt = BrowserSignIn::passkey().context("making the sign-in secrets")?;
+            let address = sign_in::passkey_page(&server_address, &attempt);
+            eprintln!("Open this address in your browser and sign in with your passkey:\n\n  {address}\n");
+            eprintln!("The browser then ends on an address starting with app.immich:// (it may show an error page).");
+            let redirect = read_line("Copy that whole address and paste it here: ")?;
+            if let Some(refusal) = sign_in::provider_error(&redirect, &attempt.state) {
+                bail!("the passkey sign-in did not finish: {refusal}");
+            }
+            if !sign_in::is_redirect_for(&redirect, &attempt.state) {
+                bail!("that is not the address this sign-in ends on; run `{}` again", verso_core::product::command("login --passkey"));
+            }
+            let session = runtime.block_on(sign_in::finish_browser(&anonymous, &redirect, &attempt)).context("finishing the passkey sign-in")?;
+            (Credential::Session(session.token), Some(session.account))
         }
         LoginMethod::Password => {
             if server_url.trim_start().to_ascii_lowercase().starts_with("http://") {

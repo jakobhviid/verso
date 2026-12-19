@@ -3,6 +3,11 @@
 //! The Immich server is the OIDC client. We give it a PKCE challenge (S256) and a state, the user signs in in their
 //! own browser, and the provider sends the browser to Immich's mobile redirect address with a code. Handing that
 //! address back with the verifier proves it was our request.
+//!
+//! A passkey signs in the same way on Immich v4, through the server's own web page: it is opened with our PKCE
+//! challenge, asks the browser for the passkey, and sends the browser to `app.immich:///passkey-callback` with a
+//! one-time code, which only our verifier exchanges for a session. That address carries no state, so a passkey
+//! attempt is one at a time, as the window has it.
 
 use base64::engine::general_purpose::URL_SAFE_NO_PAD;
 use base64::Engine;
@@ -12,6 +17,17 @@ use sha2::{Digest, Sha256};
 /// Where the identity provider sends the browser: the address Immich's mobile app registers, which providers set up
 /// for Immich already allow.
 pub const REDIRECT_URI: &str = "app.immich:///oauth-callback";
+
+/// Where Immich's passkey page sends the browser with its one-time code, or its error; the address is the server's.
+pub const PASSKEY_REDIRECT: &str = "app.immich:///passkey-callback";
+
+/// The state of a passkey attempt, which its redirect does not carry: it only marks the attempt as one.
+const PASSKEY_STATE: &str = "passkey";
+
+/// The code of a passkey attempt's refusal (`ProviderRefusal::error`) when the person cancelled the passkey, and when
+/// the page failed, saying why in the description: codes no identity provider sends (RFC 6749 names its own).
+pub const PASSKEY_CANCELLED: &str = "passkey_cancelled";
+pub const PASSKEY_FAILED: &str = "passkey_failed";
 
 /// A server address as typed, with `https://` added when no scheme was given; every edition's sign-in uses it.
 pub fn normalised_address(typed: &str) -> String {
@@ -32,6 +48,8 @@ pub struct ServerOffer {
     /// other way, and the app then says its own ("Sign in with SSO", in the person's language).
     pub browser_button: Option<String>,
     pub password: bool,
+    /// Signing in with a passkey on the server's page: Immich v4 with passkeys on, over https, as passkeys need.
+    pub passkey: bool,
 }
 
 /// A session from a password or browser sign-in: its token, and the account's email.
@@ -134,7 +152,16 @@ pub async fn probe(anonymous: &Client, url: &str) -> Result<ServerOffer, SignInE
     }
     let options = anonymous.sign_in_options().await.map_err(|error| SignInError::from_api(error, SignInError::Failed))?;
     let browser_button = options.oauth.then(|| options.oauth_button_text.trim().to_owned());
-    Ok(ServerOffer { url: url.to_owned(), version: version.to_string(), browser_button, password: options.password })
+    let passkey = version.major >= 4 && options.passkey && url.starts_with("https://");
+    Ok(ServerOffer { url: url.to_owned(), version: version.to_string(), browser_button, password: options.password, passkey })
+}
+
+/// The server's page that signs in with a passkey and sends the browser back with a code for this attempt: the web
+/// app's `/auth/passkey` at the server's origin, the address the passkeys were made for.
+pub fn passkey_page(server_url: &str, attempt: &BrowserSignIn) -> String {
+    let after_scheme = server_url.find("://").map_or(0, |at| at + 3);
+    let origin = server_url[after_scheme..].find('/').map_or(server_url, |at| &server_url[..after_scheme + at]);
+    format!("{origin}/auth/passkey#codeChallenge={}", attempt.code_challenge)
 }
 
 /// Start a browser sign-in: the identity provider's address to open.
@@ -152,6 +179,14 @@ pub async fn finish_browser(anonymous: &Client, redirect: &str, attempt: &Browse
     }
     if !is_redirect_for(redirect, &attempt.state) {
         return Err(SignInError::OtherAttempt);
+    }
+    if attempt.is_passkey() {
+        let code = query_value(redirect, "code").unwrap_or_default();
+        let answer = anonymous
+            .exchange_auth_code(&code, &attempt.code_verifier)
+            .await
+            .map_err(|error| SignInError::from_api(error, SignInError::Failed))?;
+        return Ok(Session { token: answer.access_token, account: answer.user_email });
     }
     let answer = anonymous
         .oauth_callback(redirect, &attempt.state, &attempt.code_verifier)
@@ -195,6 +230,16 @@ impl BrowserSignIn {
         let code_verifier = random_text(32)?;
         Ok(BrowserSignIn { state: random_text(16)?, code_challenge: challenge_for(&code_verifier), code_verifier })
     }
+
+    /// A passkey sign-in's secrets (`passkey_page`): a 256-bit verifier; its redirect carries no state.
+    pub fn passkey() -> Result<BrowserSignIn, getrandom::Error> {
+        let code_verifier = random_text(32)?;
+        Ok(BrowserSignIn { state: PASSKEY_STATE.to_owned(), code_challenge: challenge_for(&code_verifier), code_verifier })
+    }
+
+    pub fn is_passkey(&self) -> bool {
+        self.state == PASSKEY_STATE
+    }
 }
 
 fn random_text(byte_count: usize) -> Result<String, getrandom::Error> {
@@ -208,8 +253,12 @@ fn challenge_for(code_verifier: &str) -> String {
     URL_SAFE_NO_PAD.encode(Sha256::digest(code_verifier.as_bytes()))
 }
 
-/// Whether a pasted address looks like the end of a browser sign-in: it carries a code and our state.
+/// Whether a pasted address looks like the end of a browser sign-in: it carries a code and our state, or for a
+/// passkey attempt, it is the passkey page's redirect with a code.
 pub fn is_redirect_for(address: &str, state: &str) -> bool {
+    if state == PASSKEY_STATE {
+        return address.starts_with(PASSKEY_REDIRECT) && query_value(address, "code").is_some_and(|code| !code.is_empty());
+    }
     let Some((_, query)) = address.split_once('?') else {
         return false;
     };
@@ -228,6 +277,9 @@ pub fn is_redirect_for(address: &str, state: &str) -> bool {
 /// The identity provider's refusal in a redirect for `state` (RFC 6749 4.1.2.1: `error`, and `error_description`
 /// when given), such as a sign-in the user cancelled. `None` when the redirect is for another attempt or is no error.
 pub fn provider_error(address: &str, state: &str) -> Option<ProviderRefusal> {
+    if state == PASSKEY_STATE {
+        return passkey_error(address);
+    }
     let (_, query) = address.split_once('?')?;
     let (mut error, mut description, mut ours) = (None, None, false);
     for pair in query.split(['&', '#']) {
@@ -240,6 +292,24 @@ pub fn provider_error(address: &str, state: &str) -> Option<ProviderRefusal> {
     }
     let error = error.filter(|_| ours)?;
     Some(ProviderRefusal { error, description: description.filter(|description| !description.is_empty()) })
+}
+
+/// The passkey page's redirect without a code: the person cancelled the passkey (`PASSKEY_CANCELLED`), or the page
+/// failed and says why (`PASSKEY_FAILED`, with its words as the description).
+fn passkey_error(address: &str) -> Option<ProviderRefusal> {
+    if !address.starts_with(PASSKEY_REDIRECT) || query_value(address, "code").is_some_and(|code| !code.is_empty()) {
+        return None;
+    }
+    Some(match query_value(address, "error").filter(|error| !error.is_empty()) {
+        Some(error) => ProviderRefusal { error: PASSKEY_FAILED.to_owned(), description: Some(error) },
+        None => ProviderRefusal { error: PASSKEY_CANCELLED.to_owned(), description: None },
+    })
+}
+
+/// One value of an address's query, decoded.
+fn query_value(address: &str, name: &str) -> Option<String> {
+    let (_, query) = address.split_once('?')?;
+    query.split(['&', '#']).find_map(|pair| pair.split_once('=').filter(|(key, _)| *key == name).map(|(_, value)| decoded(value)))
 }
 
 /// A query value with its `%XX` escapes and `+` spaces undone; anything malformed is kept as it is.
@@ -290,6 +360,26 @@ mod tests {
         assert_ne!(first.state, second.state);
         assert_eq!(first.code_verifier.len(), 43, "RFC 7636 wants 43 to 128 characters");
         assert_eq!(first.code_challenge, challenge_for(&first.code_verifier));
+    }
+
+    #[test]
+    fn a_passkey_attempt_opens_the_servers_page_and_takes_its_code() {
+        let attempt = BrowserSignIn::passkey().unwrap();
+        assert!(attempt.is_passkey() && !BrowserSignIn::new().unwrap().is_passkey());
+        assert_eq!(attempt.code_challenge, challenge_for(&attempt.code_verifier));
+        let page = format!("https://photos.example.org:8443/auth/passkey#codeChallenge={}", attempt.code_challenge);
+        assert_eq!(passkey_page("https://photos.example.org:8443", &attempt), page);
+        assert_eq!(passkey_page("https://photos.example.org:8443/api", &attempt), page, "the web app is at the origin");
+        assert!(is_redirect_for("app.immich:///passkey-callback?code=abc", &attempt.state));
+        assert!(!is_redirect_for("app.immich:///passkey-callback", &attempt.state));
+        assert!(!is_redirect_for("app.immich:///oauth-callback?code=abc&state=passkey", &attempt.state), "an OIDC redirect");
+        assert!(!is_redirect_for("app.immich:///passkey-callback?code=abc", "s1"), "an OIDC attempt takes no passkey code");
+        assert_eq!(provider_error("app.immich:///passkey-callback?code=abc", &attempt.state), None);
+        let cancelled = provider_error("app.immich:///passkey-callback", &attempt.state).unwrap();
+        assert_eq!((cancelled.error.as_str(), cancelled.description), (PASSKEY_CANCELLED, None));
+        let failed = provider_error("app.immich:///passkey-callback?error=Error%3A+no+passkey", &attempt.state).unwrap();
+        assert_eq!((failed.error.as_str(), failed.description.as_deref()), (PASSKEY_FAILED, Some("Error: no passkey")));
+        assert_eq!(provider_error("app.immich:///passkey-callback?error=x", "s1"), None, "not an OIDC attempt's");
     }
 
     #[test]

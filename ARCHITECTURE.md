@@ -279,6 +279,26 @@ verified with Dex as the identity provider).
 - **PKCE and state make an intercepted code useless.** If another program on the same machine claimed the
   `app.immich` scheme, the worst outcome is a failed sign-in, not a leak.
 
+**A passkey signs in on the server's own page** (Immich v4), the way Immich's mobile app does it, through the same
+scheme:
+1. Offered where `/public/config` has `passkey` on, the server runs v4 (the endpoints are v4's) and its address is
+   https, which passkeys need: they are made for the web app's origin.
+2. The browser opens `<origin>/auth/passkey#codeChallenge=…` (PKCE S256). The web page asks the browser for the
+   passkey, signs in, makes a one-time code for the challenge (`POST /auth/code`, with its own session, which it then
+   signs out), and sends the browser to `app.immich:///passkey-callback?code=…`; with `error=…` when it failed, and
+   with neither when the person cancelled.
+3. `POST /auth/exchange` with `{code, codeVerifier}` returns a session token. A code is used once, and only the
+   verifier of its challenge exchanges it.
+
+The redirect carries no state, so a passkey attempt is one at a time, the latest; PKCE keeps an intercepted code
+useless, as for OIDC. The web app hard-codes the redirect, so the flow follows the mobile app's exactly
+(`web/src/routes/auth/passkey/+page.svelte`, `mobile/lib/data/store/passkey.dart`). The core keeps it beside OIDC
+(`verso_core::sign_in`, `BrowserSignIn::passkey`), so Linux's window, its redirect handling and `verso-service login
+--passkey` share it; the Mac and the iPhone open the page in a web authentication session (`PasskeyAttempt`).
+- **Not chosen:** passkeys in Verso itself (`/passkeys/authentication/start` and `finish`): the passkeys a person has
+  are made for the web app's origin, which an app can only use with that domain's association, which a self-hosted
+  server's domain cannot give a published app.
+
 **Who runs it:** on Linux the window, as GTK's single-instance application, so the redirect reaches the process that
 holds the PKCE verifier. It makes itself the default handler of `app.immich` as it opens the browser, since Immich
 Mount's app claims the scheme too (in a Flatpak the exported entry carries the scheme), then stores the credential in

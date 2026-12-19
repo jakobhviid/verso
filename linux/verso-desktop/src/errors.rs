@@ -202,6 +202,16 @@ pub fn signing_in(error: &SignInError) -> Failure {
         // Translators: A toast when the web browser comes back with a sign-in that is not the one Verso is waiting for
         // (one started before the latest).
         SignInError::OtherAttempt => Failure::from(tr("This sign-in belongs to an earlier attempt. Finish the latest one, or sign in again.")),
+        SignInError::ProviderRefused(refusal) if refusal.error == verso_core::sign_in::PASSKEY_CANCELLED => {
+            // Translators: A toast when signing in with a passkey was cancelled in the web browser, on the Immich
+            // server's own page.
+            Failure::from(tr("Signing in with a passkey was cancelled"))
+        }
+        SignInError::ProviderRefused(refusal) if refusal.error == verso_core::sign_in::PASSKEY_FAILED => Failure::from(
+            // Translators: A toast when signing in with a passkey failed in the web browser, on the Immich server's own
+            // page. {reason} is what the page said, in English, as "NotAllowedError: The operation either timed out".
+            tr("Signing in with a passkey failed: {reason}").replace("{reason}", refusal.description.as_deref().unwrap_or_default()),
+        ),
         SignInError::ProviderRefused(refusal) => Failure::from(match &refusal.description {
             // Translators: A toast when the sign-in page in the web browser (the server's identity provider) turned the
             // sign-in down, or it was cancelled there. {description} is the provider's own explanation and {code} its

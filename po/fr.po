@@ -58,8 +58,8 @@ msgstr "Image"
 #: linux/verso/src/search_page.rs:541
 #: linux/verso/src/utility_pages.rs:150
 #: linux/verso/src/utility_pages.rs:263
-#: linux/verso/src/window.rs:1474
-#: linux/verso/src/window.rs:2171
+#: linux/verso/src/window.rs:1498
+#: linux/verso/src/window.rs:2195
 #: mac/Verso/Verso/App/PlacesOptions.swift:24
 #: mac/Verso/Verso/Views/Account/AccountSecurityView.swift:256
 #: mac/Verso/Verso/Views/Account/AccountSettingsView.swift:23
@@ -113,7 +113,7 @@ msgstr "{used} sur {quota}"
 #. In the account menu at the foot of the sidebar: the account's storage, with no quota. {used} is a size, as 2 GB.
 #. Beside Storage in the account's sheet, where the server sets no limit. {used} is the room the account's photos take, as 12.3 GB.
 #: linux/verso/src/account_settings.rs:64
-#: linux/verso/src/window.rs:1558
+#: linux/verso/src/window.rs:1582
 #: mac/Verso/Verso/Views/Account/AccountSidebarFooter.swift:66
 #: ios/Verso/Account/AccountSheet.swift:184
 msgid "{used} used"
@@ -153,15 +153,15 @@ msgstr "Photo de profil modifiée"
 #. The field for a shared link's password, and the header of its group in the link's settings.
 #. The field on the sign-in page where the account's password is typed.
 #: linux/verso/src/account_settings.rs:166
-#: linux/verso/src/window.blp:190
+#: linux/verso/src/window.blp:207
 #: mac/Verso/Verso/Views/Admin/AdminEditors.swift:34
-#: mac/Verso/Verso/Views/Login/LoginView.swift:159
+#: mac/Verso/Verso/Views/Login/LoginView.swift:169
 #: ios/Verso/Account/AccountAdministrationPage.swift:573
 #: ios/Verso/Account/AccountSecurityPage.swift:111
 #: ios/Verso/Albums/SharedLinkForm.swift:113
 #: ios/Verso/Albums/SharedLinkForm.swift:117
-#: ios/Verso/App/SignInView.swift:302
-#: ios/Verso/App/SignInView.swift:303
+#: ios/Verso/App/SignInView.swift:320
+#: ios/Verso/App/SignInView.swift:321
 msgid "Password"
 msgstr "Mot de passe"
 
@@ -562,8 +562,8 @@ msgstr "{used} utilisés sur {size} ({percent} %)"
 #. A Move To menu item that moves the chosen photos out of the Archive, back into the library's timeline.
 #: linux/verso/src/admin.rs:123
 #: linux/verso/src/window.rs:55
-#: linux/verso/src/window.rs:1782
-#: linux/verso/src/window.blp:284
+#: linux/verso/src/window.rs:1806
+#: linux/verso/src/window.blp:301
 #: mac/Verso/Verso/Views/MainView.swift:152
 #: mac/Verso/Verso/Views/SidebarNavigationRow.swift:28
 #: mac/Verso/Widget/LibraryWidget.swift:10
@@ -816,7 +816,7 @@ msgstr "Ajouter des photos à l’album"
 #: linux/verso/src/album_page.rs:136
 #: linux/verso/src/links_page.rs:539
 #: linux/verso/src/sharing.rs:295
-#: linux/verso/src/window.rs:1461
+#: linux/verso/src/window.rs:1485
 #: mac/Verso/Verso/Views/Albums/AlbumChooser.swift:68
 #: mac/Verso/Verso/Views/Albums/AlbumSharingSheet.swift:136
 #: mac/Verso/Verso/Views/Albums/PhotoPicker.swift:54
@@ -966,7 +966,7 @@ msgstr "Télécharger l’album en ZIP"
 #: linux/verso/src/pages.rs:195
 #: linux/verso/src/pages.rs:205
 #: linux/verso/src/pages.rs:213
-#: linux/verso/src/window.rs:2368
+#: linux/verso/src/window.rs:2392
 #: mac/Verso/Verso/Views/Grid/AssetGridView.swift:719
 msgid "Download"
 msgstr "Télécharger"
@@ -1045,7 +1045,7 @@ msgstr "Vous avez quitté l’album"
 #: linux/verso/src/albums_page.rs:66
 #: linux/verso/src/dialogs.rs:98
 #: linux/verso/src/main.rs:193
-#: linux/verso/src/window.rs:2171
+#: linux/verso/src/window.rs:2195
 #: mac/Verso/Verso/Views/Albums/AlbumActionsView.swift:91
 #: mac/Verso/Verso/Views/Albums/AlbumsView.swift:112
 #: ios/Verso/Albums/AlbumsView.swift:86
@@ -1087,7 +1087,7 @@ msgstr "Nouvel album intelligent…"
 #. On the Albums page: the choice of every album, the account's and those shared with it.
 #. In a sidebar section's menu: show every album in the section.
 #: linux/verso/src/albums_page.rs:70
-#: linux/verso/src/window.rs:2687
+#: linux/verso/src/window.rs:2711
 #: mac/Verso/Verso/App/AlbumsOptions.swift:20
 #: mac/Verso/Verso/Views/SidebarView.swift:224
 msgid "All Albums"
@@ -1101,7 +1101,7 @@ msgstr "Tous les albums"
 #. A section of the Mac's sidebar and the Albums page: the account's own albums.
 #: linux/verso/src/albums_page.rs:70
 #: linux/verso/src/albums_page.rs:347
-#: linux/verso/src/window.rs:2817
+#: linux/verso/src/window.rs:2841
 #: mac/Verso/Verso/App/AlbumsOptions.swift:21
 #: mac/Verso/Verso/Views/Albums/AlbumsView.swift:404
 #: mac/Verso/Verso/Views/SidebarNavigationRow.swift:11
@@ -1118,7 +1118,7 @@ msgstr "Mes albums"
 #. The heading of a section of the sidebar: the albums others share with the account.
 #. A section of the Mac's sidebar and the Albums page: albums others share with the account.
 #: linux/verso/src/albums_page.rs:70
-#: linux/verso/src/window.rs:2820
+#: linux/verso/src/window.rs:2844
 #: mac/Verso/Verso/App/AlbumsOptions.swift:22
 #: mac/Verso/Verso/Views/SidebarNavigationRow.swift:12
 #: ios/Verso/Collections/CollectionsLinks.swift:33
@@ -1248,7 +1248,7 @@ msgstr "Année inconnue"
 #. A column of the Albums page's list: each album's name.
 #. A text field for a new album's name.
 #: linux/verso/src/albums_page.rs:396
-#: linux/verso/src/window.rs:2722
+#: linux/verso/src/window.rs:2746
 #: mac/Verso/Verso/App/AlbumsOptions.swift:47
 #: mac/Verso/Verso/Views/Albums/AlbumsView.swift:224
 #: ios/Verso/Albums/AlbumPage.swift:94
@@ -1270,7 +1270,7 @@ msgstr "Éléments"
 #. On the Albums page, in View Options, and the sidebar's album sections: sort albums by when they last changed.
 #. A column of the Albums page's list: when each album was last changed.
 #: linux/verso/src/albums_page.rs:400
-#: linux/verso/src/window.rs:2728
+#: linux/verso/src/window.rs:2752
 #: mac/Verso/Verso/App/AlbumsOptions.swift:49
 #: mac/Verso/Verso/Views/Albums/AlbumsView.swift:243
 msgid "Date Modified"
@@ -1280,7 +1280,7 @@ msgstr "Date de modification"
 #. On the Albums page, in View Options, and the sidebar's album sections: sort albums by when they were made.
 #. A column of the Albums page's list: when each album was made.
 #: linux/verso/src/albums_page.rs:401
-#: linux/verso/src/window.rs:2731
+#: linux/verso/src/window.rs:2755
 #: mac/Verso/Verso/App/AlbumsOptions.swift:50
 #: mac/Verso/Verso/Views/Albums/AlbumsView.swift:246
 msgid "Date Created"
@@ -1290,7 +1290,7 @@ msgstr "Date de création"
 #. On the Albums page, in View Options, and the sidebar's album sections: sort albums by their newest photo.
 #. A column of the Albums page's list: the date of each album's newest photo.
 #: linux/verso/src/albums_page.rs:402
-#: linux/verso/src/window.rs:2734
+#: linux/verso/src/window.rs:2758
 #: mac/Verso/Verso/App/AlbumsOptions.swift:51
 #: mac/Verso/Verso/Views/Albums/AlbumsView.swift:249
 msgid "Most Recent Photo"
@@ -1300,7 +1300,7 @@ msgstr "Photo la plus récente"
 #. On the Albums page, in View Options, and the sidebar's album sections: sort albums by their oldest photo.
 #. A column of the Albums page's list: the date of each album's oldest photo.
 #: linux/verso/src/albums_page.rs:403
-#: linux/verso/src/window.rs:2737
+#: linux/verso/src/window.rs:2761
 #: mac/Verso/Verso/App/AlbumsOptions.swift:52
 #: mac/Verso/Verso/Views/Albums/AlbumsView.swift:252
 msgid "Oldest Photo"
@@ -1334,8 +1334,8 @@ msgstr[1] "{reach} via {count} liens. Cliquez pour copier le premier."
 #: linux/verso/src/links_page.rs:200
 #: linux/verso/src/links_page.rs:575
 #: linux/verso/src/sharing.rs:363
-#: linux/verso/src/window.rs:2524
-#: linux/verso/src/window.rs:2531
+#: linux/verso/src/window.rs:2548
+#: linux/verso/src/window.rs:2555
 msgid "Link copied"
 msgstr "Lien copié"
 
@@ -1550,7 +1550,7 @@ msgstr "Réduire tous les groupes"
 #: linux/verso/src/albums_page.rs:977
 #: linux/verso/src/pages.rs:596
 #: linux/verso/src/utility_pages.rs:534
-#: linux/verso/src/window.rs:2700
+#: linux/verso/src/window.rs:2724
 #: mac/Verso/Verso/Views/Albums/AlbumsView.swift:370
 #: mac/Verso/Verso/Views/Assets/AssetsDuplicatesView.swift:57
 #: mac/Verso/Verso/Views/Explore/ExploreFoldersView.swift:52
@@ -1602,7 +1602,7 @@ msgstr "{list} et {last}"
 #: linux/verso/src/search_page.rs:169
 #: linux/verso/src/search_page.rs:248
 #: linux/verso/src/search_page.rs:854
-#: linux/verso/src/window.blp:254
+#: linux/verso/src/window.blp:271
 #: mac/Verso/Verso/App/MacIntegrationIntents.swift:17
 #: mac/Verso/Verso/Views/SidebarNavigationRow.swift:27
 #: ios/Messages/MessagesPicker.swift:66
@@ -1858,7 +1858,7 @@ msgstr "Rechercher des albums"
 #: linux/verso/src/dialogs.rs:98
 #: linux/verso/src/preferences.rs:988
 #: linux/verso/src/utility_pages.rs:150
-#: linux/verso/src/window.rs:2171
+#: linux/verso/src/window.rs:2195
 #: mac/Verso/Verso/Views/Account/AccountSecurityView.swift:274
 #: ios/Verso/Account/AccountSecurityPage.swift:370
 #: ios/Verso/Albums/SharedLinkForm.swift:83
@@ -2668,7 +2668,7 @@ msgstr "Sans GPS"
 #. The button of Import's file chooser, which uploads the files chosen to Immich; also the heading of the import's progress at the foot of the window's sidebar. A verb.
 #: linux/verso/src/imports.rs:78
 #: linux/verso/src/main.rs:186
-#: linux/verso/src/window.rs:2555
+#: linux/verso/src/window.rs:2579
 msgid "Import"
 msgstr "Importer"
 
@@ -3138,7 +3138,7 @@ msgstr "Partages individuels"
 #. A button that shows the pictures of the hidden photos in Free Up Space's review, after Face ID or the passcode.
 #: linux/verso/src/links_page.rs:81
 #: linux/verso/src/pages.rs:563
-#: linux/verso/src/window.rs:2699
+#: linux/verso/src/window.rs:2723
 #: mac/Verso/Shared/WidgetIntents.swift:71
 #: ios/Verso/Albums/AlbumsView.swift:200
 #: ios/Verso/Albums/SharedLinksView.swift:152
@@ -4193,8 +4193,8 @@ msgstr[1] "{count} notifications non lues"
 #: linux/verso/src/window.blp:7
 #: linux/verso/src/window.blp:28
 #: linux/verso/src/window.blp:45
-#: linux/verso/src/window.blp:233
-#: linux/verso/src/window.blp:243
+#: linux/verso/src/window.blp:250
+#: linux/verso/src/window.blp:260
 #: shared/verso-core/src/settings.rs:381
 #: shared/verso-core/src/settings.rs:422
 msgid "Verso"
@@ -4591,7 +4591,7 @@ msgstr "Photos"
 #: linux/verso/src/search_page.rs:411
 #: linux/verso/src/search_page.rs:811
 #: linux/verso/src/window.rs:58
-#: linux/verso/src/window.rs:1794
+#: linux/verso/src/window.rs:1818
 #: linux/verso-desktop/src/search.rs:102
 #: mac/Verso/Verso/Views/MainView.swift:156
 #: mac/Verso/Verso/Views/SidebarNavigationRow.swift:30
@@ -4779,7 +4779,7 @@ msgstr "Ils quittent la bibliothèque, les albums et les recherches, et n’appa
 #. The button of the dialog that asks before photos are moved to the Locked Folder, and the tooltip of the menu button on a row of the sidebar while it is edited, which moves the row. A verb.
 #: linux/verso/src/pages.rs:1301
 #: linux/verso/src/viewer.rs:1387
-#: linux/verso/src/window.rs:2781
+#: linux/verso/src/window.rs:2805
 msgid "Move"
 msgstr "Déplacer"
 
@@ -4838,7 +4838,7 @@ msgstr "Ils sont supprimés d’Immich définitivement. Cette action est irréve
 
 #. A toast after photos were brought back out of the trash, one by one or all at once (Restore All). {count} is how many.
 #: linux/verso/src/pages.rs:1368
-#: linux/verso/src/window.rs:1861
+#: linux/verso/src/window.rs:1885
 msgid "Restored {count} item"
 msgid_plural "Restored {count} items"
 msgstr[0] "{count} élément restauré"
@@ -4991,7 +4991,7 @@ msgstr "Sans nom"
 #: mac/Verso/Verso/API/Models+Admin.swift:136
 #: mac/Verso/Verso/Views/People/PeopleView.swift:266
 #: mac/Verso/Verso/Views/People/PersonDetailView.swift:127
-#: ios/Verso/App/SignInView.swift:336
+#: ios/Verso/App/SignInView.swift:354
 #: ios/Verso/Backup/BackupPage.swift:909
 #: ios/Verso/Backup/FreeUpSpacePage.swift:170
 #: ios/Verso/Backup/FreeUpSpacePage.swift:485
@@ -5009,7 +5009,7 @@ msgstr "Masqué"
 #. A menu item that gives the API key it is on a new name.
 #. A menu item on a person that asks for a new name.
 #: linux/verso/src/people_page.rs:189
-#: linux/verso/src/window.rs:1326
+#: linux/verso/src/window.rs:1350
 #: mac/Verso/Verso/Views/People/PeopleView.swift:51
 #: ios/Verso/Account/AccountSecurityPage.swift:138
 #: ios/Verso/People/PeopleView.swift:174
@@ -5045,7 +5045,7 @@ msgstr "Fusionner avec une autre personne…"
 #. A button or menu item that gives the item it is on a new name.
 #: linux/verso/src/people_page.rs:247
 #: linux/verso/src/people_page.rs:247
-#: linux/verso/src/window.rs:1470
+#: linux/verso/src/window.rs:1494
 #: mac/Verso/Verso/Views/Account/AccountSecurityView.swift:104
 #: ios/Verso/Albums/AlbumPage.swift:169
 #: ios/Verso/Albums/AlbumsView.swift:365
@@ -5124,7 +5124,7 @@ msgstr "Ajouter un anniversaire"
 
 #. The heading the Library shows when the account has no photos or videos at all.
 #: linux/verso/src/photo_picker.rs:18
-#: linux/verso/src/window.rs:1785
+#: linux/verso/src/window.rs:1809
 msgid "No Photos Yet"
 msgstr "Aucune photo pour l’instant"
 
@@ -5221,7 +5221,7 @@ msgstr "« Afficher dans » propose les apps participantes. Cette version de V
 #. The title of the account's sheet, with its notifications, profile, settings and Sign Out.
 #: linux/verso/src/preferences.rs:204
 #: linux/verso/src/preferences.rs:746
-#: linux/verso/src/window.rs:1593
+#: linux/verso/src/window.rs:1617
 #: ios/TV/TVSettings.swift:84
 #: ios/Verso/Account/AccountButton.swift:65
 #: ios/Verso/Account/AccountSheet.swift:153
@@ -5510,7 +5510,7 @@ msgstr "La déconnexion retire aussi Verso Drive de Fichiers."
 #. A menu item that signs out of the Immich server, after asking.
 #. A menu item on a device on the Devices page that signs it out of the account, after asking.
 #: linux/verso/src/preferences.rs:783
-#: linux/verso/src/window.rs:1591
+#: linux/verso/src/window.rs:1615
 #: linux/verso-linux/src/tray.rs:231
 #: mac/Verso/Verso/App/VersoApp.swift:309
 #: mac/Verso/Verso/Views/Account/AccountSidebarFooter.swift:45
@@ -5677,7 +5677,7 @@ msgstr "Copiez-la maintenant : Immich ne l’affiche qu’une fois."
 #. A button that closes a sheet or ends editing, keeping what was done.
 #: linux/verso/src/preferences.rs:1062
 #: linux/verso/src/welcome.rs:232
-#: linux/verso/src/window.rs:1654
+#: linux/verso/src/window.rs:1678
 #: mac/Verso/Verso/App/VersoApp.swift:167
 #: mac/Verso/Verso/Views/Account/AccountSecurityView.swift:216
 #: mac/Verso/Verso/Views/Account/AccountSecurityView.swift:254
@@ -7366,7 +7366,7 @@ msgstr "Téléchargements"
 #. The name of the page of the photos marked as favorites, in the sidebar and as the window's title.
 #. Favorites the page: the photos marked as favorites, as a tab or title.
 #: linux/verso/src/window.rs:57
-#: linux/verso/src/window.rs:1788
+#: linux/verso/src/window.rs:1812
 #: mac/Verso/Verso/Views/MainView.swift:154
 #: mac/Verso/Verso/Views/SidebarNavigationRow.swift:29
 #: ios/Messages/PickerModel.swift:50
@@ -7428,7 +7428,7 @@ msgstr "Utilitaires"
 #. The Archive page: the photos moved out of the timeline into Immich's archive, as a tab, title or list item.
 #. A Move To menu item that moves the chosen photos into Immich's Archive, out of the timeline.
 #: linux/verso/src/window.rs:116
-#: linux/verso/src/window.rs:1800
+#: linux/verso/src/window.rs:1824
 #: mac/Verso/Verso/Views/MainView.swift:158
 #: mac/Verso/Verso/Views/SidebarNavigationRow.swift:43
 #: ios/TV/TVViews.swift:42
@@ -7447,7 +7447,7 @@ msgstr "Archives"
 #. The name of the page of the photos in Immich's Trash, in the sidebar and as the window's title.
 #. A page or row with the deleted photos, which the server keeps for a while before they are gone.
 #: linux/verso/src/window.rs:119
-#: linux/verso/src/window.rs:1842
+#: linux/verso/src/window.rs:1866
 #: mac/Verso/Verso/Views/MainView.swift:160
 #: mac/Verso/Verso/Views/SidebarNavigationRow.swift:44
 #: ios/Verso/Collections/CollectionsLinks.swift:94
@@ -7455,59 +7455,60 @@ msgid "Recently Deleted"
 msgstr "Supprimés récemment"
 
 #. The text under "Immich Mount Is Signed In" on the sign-in page, when Immich Mount (an older app) is signed in on this computer. {server} is its server's address, as "https://photos.example.org". Verso Drive is the name of Verso's drive in Files.
-#: linux/verso/src/window.rs:443
+#: linux/verso/src/window.rs:450
 msgid "Immich Mount is signed in to {server} on this computer. Verso can use that account, with a sign-in of its own, and show your library in Files as Verso Drive."
 msgstr "Immich Mount est connecté à {server} sur cet ordinateur. Verso peut utiliser ce compte, avec sa propre connexion, et afficher votre bibliothèque dans Fichiers sous le nom de Verso Drive."
 
 #. A toast when signing in worked but the sign-in Verso just kept could not be read back to open the library.
-#: linux/verso/src/window.rs:474
-#: linux/verso/src/window.rs:1109
+#: linux/verso/src/window.rs:481
+#: linux/verso/src/window.rs:1133
 msgid "Signed in, but the sign-in could not be read back"
 msgstr "Connexion réussie, mais impossible de relire les identifiants"
 
 #. Said at the import in the sidebar's foot, or in a toast, when photos are dropped on an album shared with this account only to view. {album} is the album's name. Keep the quotation marks your language uses.
-#: linux/verso/src/window.rs:826
+#: linux/verso/src/window.rs:833
 msgid "You can view “{album}” but not add to it"
 msgstr "Vous pouvez voir « {album} », mais pas y ajouter d’éléments"
 
 #. A toast when Try the Demo on the sign-in page found that Immich's public demo server takes no sign-ins at the moment (Immich has switched its password sign-in off).
-#: linux/verso/src/window.rs:888
+#: linux/verso/src/window.rs:896
 msgid "Immich's demo is not taking sign-ins at the moment. Try again later"
 msgstr "La démo d’Immich n’accepte aucune connexion pour le moment. Réessayez plus tard"
 
 #. A toast when Try the Demo on the sign-in page found that Immich's public demo server's certificate could not be trusted.
-#: linux/verso/src/window.rs:901
+#: linux/verso/src/window.rs:909
 msgid "Immich's demo could not be reached securely"
 msgstr "Impossible de joindre la démo d’Immich de façon sécurisée"
 
 #. A toast after the sign-in page opened the server's sign-in in the web browser.
-#: linux/verso/src/window.rs:1020
+#: linux/verso/src/window.rs:1028
+#: linux/verso/src/window.rs:1047
 msgid "Continue in your browser"
 msgstr "Continuez dans votre navigateur"
 
 #. A toast when the web browser comes back with a sign-in that is not the one Verso is waiting for (one started before the latest).
-#: linux/verso/src/window.rs:1038
+#: linux/verso/src/window.rs:1062
 #: linux/verso-desktop/src/errors.rs:204
 msgid "This sign-in belongs to an earlier attempt. Finish the latest one, or sign in again."
 msgstr "Cette connexion appartient à une tentative précédente. Terminez la plus récente ou reconnectez-vous."
 
 #. A toast when Sign In on the sign-in page is pressed with the email or password left empty.
-#: linux/verso/src/window.rs:1052
+#: linux/verso/src/window.rs:1076
 msgid "Enter your email and password"
 msgstr "Saisissez votre adresse e-mail et votre mot de passe"
 
 #. A toast when Sign In With Key on the sign-in page is pressed with the API key left empty.
-#: linux/verso/src/window.rs:1065
+#: linux/verso/src/window.rs:1089
 msgid "Enter an API key"
 msgstr "Saisissez une clé API"
 
 #. The heading of the dialog that asks before signing out (from the account menu, Preferences or the top bar's menu).
-#: linux/verso/src/window.rs:1198
+#: linux/verso/src/window.rs:1222
 msgid "Sign Out?"
 msgstr "Se déconnecter ?"
 
 #. The text of the dialog that asks before signing out. Verso's drive is Verso Drive, its folder in Files.
-#: linux/verso/src/window.rs:1201
+#: linux/verso/src/window.rs:1225
 msgid "Verso and its drive sign out together, and what Verso keeps on this computer (thumbnails, and the photos and videos it downloaded) is removed. Files you downloaded to a folder of your own stay. Your library on the server stays as it is."
 msgstr "Verso et son lecteur se déconnectent ensemble, et ce que Verso conserve sur cet ordinateur (les vignettes, ainsi que les photos et vidéos qu’il a téléchargées) est supprimé. Les fichiers que vous avez téléchargés dans un dossier à vous restent. Votre bibliothèque sur le serveur reste inchangée."
 
@@ -7516,7 +7517,7 @@ msgstr "Verso et son lecteur se déconnectent ensemble, et ce que Verso conserve
 #. A button or menu item that signs out of the Immich server in Verso on this device.
 #. A button or menu item that signs out of the Immich server on this device.
 #. A swipe action, and the button of the question it asks, that signs a device or app out of the account.
-#: linux/verso/src/window.rs:1203
+#: linux/verso/src/window.rs:1227
 #: mac/Verso/Verso/Views/Account/AccountSecurityView.swift:195
 #: mac/Verso/Verso/Views/Account/AccountSidebarFooter.swift:117
 #: ios/TV/TVSettings.swift:82
@@ -7529,14 +7530,14 @@ msgid "Sign Out"
 msgstr "Se déconnecter"
 
 #. A toast after Verso signed out.
-#: linux/verso/src/window.rs:1218
+#: linux/verso/src/window.rs:1242
 #: mac/Verso/Verso/App/VersoMenuBar.swift:87
 msgid "Signed out"
 msgstr "Déconnexion effectuée"
 
 #. The last row of an album section in the window's sidebar (My Albums, Shared Albums), when it lists only some of them, which opens the Albums page with them all.
 #. A button or link that shows every item of a section that shows only a few.
-#: linux/verso/src/window.rs:1310
+#: linux/verso/src/window.rs:1334
 #: mac/Verso/Verso/Views/Search/SearchFiltersView.swift:77
 #: mac/Verso/Verso/Views/SidebarView.swift:130
 msgid "Show All"
@@ -7544,16 +7545,16 @@ msgstr "Tout afficher"
 
 #. An item in the menu of a row while the window's sidebar is edited, which moves the page or section one place up.
 #. An accessibility action on a sidebar item: moves it one place up.
-#: linux/verso/src/window.rs:1331
-#: linux/verso/src/window.rs:1359
+#: linux/verso/src/window.rs:1355
+#: linux/verso/src/window.rs:1383
 #: mac/Verso/Verso/Views/SidebarView.swift:101
 msgid "Move Up"
 msgstr "Monter"
 
 #. An item in the menu of a row while the window's sidebar is edited, which moves the page or section one place down.
 #. An accessibility action on a sidebar item: moves it one place down.
-#: linux/verso/src/window.rs:1334
-#: linux/verso/src/window.rs:1360
+#: linux/verso/src/window.rs:1358
+#: linux/verso/src/window.rs:1384
 #: mac/Verso/Verso/Views/SidebarView.swift:102
 msgid "Move Down"
 msgstr "Descendre"
@@ -7561,7 +7562,7 @@ msgstr "Descendre"
 #. An item in the menu of a section the user made, while the window's sidebar is edited, that deletes the section (its pages move to another).
 #. The button that deletes a section the person made in the sidebar, in the question before.
 #. A button on the page of a section of one's own in Customize that deletes the section; it asks first.
-#: linux/verso/src/window.rs:1340
+#: linux/verso/src/window.rs:1364
 #: mac/Verso/Verso/Views/SidebarView.swift:58
 #: ios/Verso/Collections/CollectionsCustomizeSheet.swift:240
 #: ios/Verso/Collections/CollectionsCustomizeSheet.swift:264
@@ -7570,7 +7571,7 @@ msgstr "Supprimer la section"
 
 #. A submenu in the menu of a page's row while the window's sidebar is edited, listing the sections the page can be moved to.
 #. A submenu that moves the chosen photos into the library's timeline or into the Archive.
-#: linux/verso/src/window.rs:1370
+#: linux/verso/src/window.rs:1394
 #: ios/Verso/Grid/PhotoActionsMenu.swift:270
 msgid "Move To"
 msgstr "Déplacer vers"
@@ -7579,7 +7580,7 @@ msgstr "Déplacer vers"
 #. The name a new section of the sidebar gets until the person renames it; also the button that makes one.
 #. A button in Customize that adds a section of one's own to Collections; it asks for its name.
 #. The title of the question that asks for the name of a new section of Collections.
-#: linux/verso/src/window.rs:1458
+#: linux/verso/src/window.rs:1482
 #: mac/Verso/Verso/Views/SidebarEditing.swift:82
 #: mac/Verso/Verso/Views/SidebarView.swift:197
 #: ios/Verso/Collections/CollectionsCustomizeSheet.swift:58
@@ -7591,7 +7592,7 @@ msgstr "Nouvelle section"
 #. A menu item that renames a section the person made in the sidebar.
 #. A button on the page of a section of one's own in Customize that gives it a new name.
 #. The title of the question that asks for a new name for a section of Collections.
-#: linux/verso/src/window.rs:1467
+#: linux/verso/src/window.rs:1491
 #: mac/Verso/Verso/Views/SidebarView.swift:148
 #: ios/Verso/Collections/CollectionsCustomizeSheet.swift:234
 #: ios/Verso/Collections/CollectionsCustomizeSheet.swift:250
@@ -7600,40 +7601,40 @@ msgstr "Renommer la section"
 
 #. The storage the account uses on the server, under its name at the foot of the window's sidebar and in the account's menu. {used} and {quota} are sizes, as "12.3 GB" and "100 GB".
 #. In the account menu at the foot of the sidebar: the account's storage. {used} and {quota} are sizes, as 2 GB and 10 GB.
-#: linux/verso/src/window.rs:1557
+#: linux/verso/src/window.rs:1581
 #: mac/Verso/Verso/Views/Account/AccountSidebarFooter.swift:64
 msgid "{used} of {quota} used"
 msgstr "{used} utilisés sur {quota}"
 
 #. An item in the account's menu at the foot of the window's sidebar that opens the account's settings on the server (name, password, its features).
 #. In the account menu at the foot of the sidebar: opens Settings at the Account tab.
-#: linux/verso/src/window.rs:1582
+#: linux/verso/src/window.rs:1606
 #: mac/Verso/Verso/Views/Account/AccountSidebarFooter.swift:38
 msgid "Account Settings…"
 msgstr "Réglages du compte…"
 
 #. A menu item that opens the Preferences window: in the top bar icon's menu, and in the main window's menu.
-#: linux/verso/src/window.rs:1583
+#: linux/verso/src/window.rs:1607
 #: linux/verso-linux/src/tray.rs:213
 msgid "Preferences…"
 msgstr "Préférences…"
 
 #. An item in the account's menu at the foot of the window's sidebar, for the server's administrators, that opens the server's administration.
 #. A menu item that opens the window that administers the Immich server, for an administrator.
-#: linux/verso/src/window.rs:1587
+#: linux/verso/src/window.rs:1611
 #: mac/Verso/Verso/Views/Account/AccountSidebarFooter.swift:42
 #: mac/Verso/Verso/Views/Admin/AdminWindow.swift:20
 msgid "Administration…"
 msgstr "Administration…"
 
 #. A line in the account's menu at the foot of the window's sidebar: the version of Immich the server runs. {version} is the version, as "v2.3.1".
-#: linux/verso/src/window.rs:1606
+#: linux/verso/src/window.rs:1630
 msgid "Immich {version}"
 msgstr "Immich {version}"
 
 #. The tooltip of the pencil button at the foot of the window's sidebar, which turns editing the sidebar on or off: which pages and sections show, and in which order.
 #. A button or menu item that starts editing the sidebar: which items and sections show, and their order.
-#: linux/verso/src/window.rs:1620
+#: linux/verso/src/window.rs:1644
 #: mac/Verso/Verso/App/VersoApp.swift:350
 #: mac/Verso/Verso/Views/SidebarEditing.swift:81
 #: mac/Verso/Verso/Views/SidebarEditing.swift:98
@@ -7645,30 +7646,30 @@ msgstr "Modifier la barre latérale"
 
 #. A button at the foot of the window's sidebar while it is edited, which asks before putting the sidebar back as it first was.
 #. A menu item that puts the sidebar back as it was at first, after asking.
-#: linux/verso/src/window.rs:1653
+#: linux/verso/src/window.rs:1677
 #: mac/Verso/Verso/Views/SidebarEditing.swift:93
 msgid "Reset Sidebar…"
 msgstr "Réinitialiser la barre latérale…"
 
 #. The tooltip of the plus button at the foot of the window's sidebar while it is edited, which asks for the name of a new section.
-#: linux/verso/src/window.rs:1659
+#: linux/verso/src/window.rs:1683
 msgid "New Section…"
 msgstr "Nouvelle section…"
 
 #. The heading of the dialog that asks before the window's sidebar is put back as it first was.
-#: linux/verso/src/window.rs:1682
+#: linux/verso/src/window.rs:1706
 msgid "Reset the Sidebar?"
 msgstr "Réinitialiser la barre latérale ?"
 
 #. The text of the dialog that asks before the window's sidebar is put back as it first was. "Your own sections" are those the user made.
-#: linux/verso/src/window.rs:1685
+#: linux/verso/src/window.rs:1709
 msgid "Every page and section shows again, where it first was, and your own sections go."
 msgstr "Chaque page et chaque section réapparaissent à leur place d’origine, et vos propres sections disparaissent."
 
 #. The button of the dialog that asks before the window's sidebar is put back as it first was. A verb.
 #. In the sheet of search filters (also the sheet that makes or edits a smart album): a button that clears every filter.
 #. A button on the sheet that edits a photo that takes away its crop and turns, back to the whole photo.
-#: linux/verso/src/window.rs:1688
+#: linux/verso/src/window.rs:1712
 #: mac/Verso/Verso/Views/Search/SearchFiltersView.swift:41
 #: ios/Verso/Viewer/ViewerPictureEditor.swift:85
 msgid "Reset"
@@ -7678,7 +7679,7 @@ msgstr "Réinitialiser"
 #. Shown in a photo grid with no photos: the Favorites page.
 #. Shown in Verso's Messages app in place of photos when the library has no favorites.
 #. Shown on the Favorites page when no photo is marked as a favorite.
-#: linux/verso/src/window.rs:1791
+#: linux/verso/src/window.rs:1815
 #: mac/Verso/Verso/Views/Grid/AssetGridView.swift:893
 #: ios/Messages/MessagesPicker.swift:139
 #: ios/Verso/Grid/TimelineGrid.swift:156
@@ -7688,140 +7689,140 @@ msgstr "Aucun favori"
 #. The heading the Videos page shows when the library has no videos.
 #. Shown in a photo grid with no photos: the Videos page.
 #. Shown on the Videos page when the library has no videos.
-#: linux/verso/src/window.rs:1797
+#: linux/verso/src/window.rs:1821
 #: mac/Verso/Verso/Views/Grid/AssetGridView.swift:894
 #: ios/Verso/Grid/TimelineGrid.swift:158
 msgid "No Videos"
 msgstr "Aucune vidéo"
 
 #. The heading the Archive page shows when no photo is archived.
-#: linux/verso/src/window.rs:1803
+#: linux/verso/src/window.rs:1827
 msgid "Nothing Archived"
 msgstr "Rien dans les archives"
 
 #. The heading of a page the window cannot show yet (a page a newer Verso added to the sidebar).
-#: linux/verso/src/window.rs:1836
+#: linux/verso/src/window.rs:1860
 msgid "Not Here Yet"
 msgstr "Pas encore disponible"
 
 #. The heading Recently Deleted shows when nothing is in the trash.
-#: linux/verso/src/window.rs:1844
+#: linux/verso/src/window.rs:1868
 msgid "The Trash Is Empty"
 msgstr "La corbeille est vide"
 
 #. An item in the More menu of Recently Deleted that brings everything in the trash back.
 #. In the Utilities menu of the Recently Deleted page: the button that restores every photo, in the question before.
-#: linux/verso/src/window.rs:1847
+#: linux/verso/src/window.rs:1871
 #: mac/Verso/Verso/Views/Assets/AssetsUtilities.swift:88
 msgid "Restore All"
 msgstr "Tout restaurer"
 
 #. An item in the More menu of Recently Deleted that asks before deleting everything in the trash for good.
 #. In the Utilities menu of the Recently Deleted page: deletes every photo in Recently Deleted for good, after asking.
-#: linux/verso/src/window.rs:1850
+#: linux/verso/src/window.rs:1874
 #: mac/Verso/Verso/Views/Assets/AssetsUtilities.swift:53
 msgid "Empty Trash…"
 msgstr "Vider la corbeille…"
 
 #. The heading of the dialog that asks before everything in Recently Deleted is deleted for good.
-#: linux/verso/src/window.rs:1876
+#: linux/verso/src/window.rs:1900
 msgid "Empty the Trash?"
 msgstr "Vider la corbeille ?"
 
 #. The text of the dialog that asks before everything in Recently Deleted is deleted for good.
-#: linux/verso/src/window.rs:1879
+#: linux/verso/src/window.rs:1903
 msgid "Everything in Recently Deleted is deleted from Immich for good. This cannot be undone."
 msgstr "Tout le contenu de Supprimés récemment est supprimé d’Immich définitivement. Cette action est irréversible."
 
 #. The button of the dialog that asks before everything in Recently Deleted is deleted for good. A verb.
 #. In the Utilities menu of the Recently Deleted page: the button that empties it, in the question before.
-#: linux/verso/src/window.rs:1882
+#: linux/verso/src/window.rs:1906
 #: mac/Verso/Verso/Views/Assets/AssetsUtilities.swift:88
 msgid "Empty Trash"
 msgstr "Vider la corbeille"
 
 #. A toast after the trash was emptied. {count} is how many photos and videos were deleted for good.
-#: linux/verso/src/window.rs:1893
+#: linux/verso/src/window.rs:1917
 msgid "Deleted {count} item for good"
 msgid_plural "Deleted {count} items for good"
 msgstr[0] "{count} élément supprimé définitivement"
 msgstr[1] "{count} éléments supprimés définitivement"
 
 #. The title of the file chooser that asks which folder to download photos to, after Download as JPEG… (HEIC photos made JPEG files, the rest as their originals).
-#: linux/verso/src/window.rs:2363
+#: linux/verso/src/window.rs:2387
 msgid "Download as JPEG To"
 msgstr "Télécharger en JPEG dans"
 
 #. The title of the file chooser that asks which folder to download photos' originals to.
-#: linux/verso/src/window.rs:2366
+#: linux/verso/src/window.rs:2390
 msgid "Download Originals To"
 msgstr "Télécharger les originaux dans"
 
 #. A toast while photos are downloaded to a folder. {count} is how many.
-#: linux/verso/src/window.rs:2376
+#: linux/verso/src/window.rs:2400
 msgid "Downloading {count} item…"
 msgid_plural "Downloading {count} items…"
 msgstr[0] "Téléchargement de {count} élément…"
 msgstr[1] "Téléchargement de {count} éléments…"
 
 #. Why a photo could not be downloaded, after "{count} failed:" in the toast after a download: every name tried for its file was taken. Lower case, no full stop.
-#: linux/verso/src/window.rs:2421
+#: linux/verso/src/window.rs:2445
 msgid "no free name for it in the folder"
 msgstr "aucun nom disponible dans le dossier"
 
 #. A toast after photos were downloaded. {count} is how many, {folder} the folder they went to, as "/home/anna/Pictures".
-#: linux/verso/src/window.rs:2435
+#: linux/verso/src/window.rs:2459
 msgid "Downloaded {count} item to {folder}"
 msgid_plural "Downloaded {count} items to {folder}"
 msgstr[0] "{count} élément téléchargé dans {folder}"
 msgstr[1] "{count} éléments téléchargés dans {folder}"
 
 #. A toast after photos were downloaded and some could not be. {count} is how many were downloaded, {folder} the folder they went to, {failed} how many failed, {error} why the first failed. Phrase "{failed} failed" so it reads for any number.
-#: linux/verso/src/window.rs:2439
+#: linux/verso/src/window.rs:2463
 msgid "Downloaded {count} item to {folder}. {failed} failed: {error}"
 msgid_plural "Downloaded {count} items to {folder}. {failed} failed: {error}"
 msgstr[0] "{count} élément téléchargé dans {folder}. Échecs : {failed} ({error})"
 msgstr[1] "{count} éléments téléchargés dans {folder}. Échecs : {failed} ({error})"
 
 #. A toast when Open With could not show the list of apps to open a photo with. {error} is why, as the system says it.
-#: linux/verso/src/window.rs:2490
+#: linux/verso/src/window.rs:2514
 msgid "No app could be offered to open it: {error}"
 msgstr "Aucune app n’a pu être proposée pour l’ouvrir : {error}"
 
 #. The title of the file chooser of Import, on an album's page, whose files go into the album. {album} is the album's name. Keep the quotation marks your language uses.
-#: linux/verso/src/window.rs:2547
+#: linux/verso/src/window.rs:2571
 msgid "Import into “{album}”"
 msgstr "Importer dans « {album} »"
 
 #. The title of the file chooser of Import, which uploads files from this computer to Immich.
-#: linux/verso/src/window.rs:2549
+#: linux/verso/src/window.rs:2573
 msgid "Import Photos and Videos"
 msgstr "Importer des photos et des vidéos"
 
 #. A toast when another app (Files, say) asked Verso to show a photo on another server. {server} is that server's name, as "photos.example.org".
-#: linux/verso/src/window.rs:2597
+#: linux/verso/src/window.rs:2621
 msgid "A link from another app is for {server}, and Verso is signed in to another server."
 msgstr "Un lien venant d’une autre app concerne {server}, alors que Verso est connecté à un autre serveur."
 
 #. A toast when another app (Files, say) asked Verso to show a photo of another account.
-#: linux/verso/src/window.rs:2600
+#: linux/verso/src/window.rs:2624
 msgid "A link from another app is for another account on this server."
 msgstr "Un lien venant d’une autre app concerne un autre compte de ce serveur."
 
 #. A toast when another app (Files, say) asked Verso to show something it has no page for.
-#: linux/verso/src/window.rs:2602
+#: linux/verso/src/window.rs:2626
 msgid "A link from another app names something Verso cannot show."
 msgstr "Un lien venant d’une autre app désigne quelque chose que Verso ne peut pas afficher."
 
 #. A toast when another app asked Verso to show something with a link Verso cannot read.
-#: linux/verso/src/window.rs:2604
+#: linux/verso/src/window.rs:2628
 msgid "A link from another app could not be read."
 msgstr "Impossible de lire un lien venant d’une autre app."
 
 #. An item under Show in the menu of an album section's heading in the window's sidebar: list this many albums at most. {count} is the number (5, 10, 20). Title case, as a menu item.
 #. In a sidebar section's menu: show this many albums in the section.
 #. One of what Always Keep keeps, beside its row: the albums chosen on the device.
-#: linux/verso/src/window.rs:2690
+#: linux/verso/src/window.rs:2714
 #: mac/Verso/Verso/Views/SidebarView.swift:227
 #: ios/Verso/Backup/FreeUpSpacePage.swift:757
 msgid "{count} Album"
@@ -7830,14 +7831,14 @@ msgstr[0] "{count} album"
 msgstr[1] "{count} albums"
 
 #. The tooltip of the button beside an album section's heading in the window's sidebar, which opens a menu of how many albums it lists and in which order.
-#: linux/verso/src/window.rs:2707
+#: linux/verso/src/window.rs:2731
 msgid "Show and Sort"
 msgstr "Afficher et trier"
 
 #. An order of albums under Sort By, in the Albums page's View Options and an album section's menu in the sidebar: by how many photos and videos each holds.
 #. On the Albums page, in View Options, and the sidebar's album sections: sort albums by how many photos they hold.
 #. A column of the Albums page's list: how many photos and videos each album holds.
-#: linux/verso/src/window.rs:2725
+#: linux/verso/src/window.rs:2749
 #: mac/Verso/Verso/App/AlbumsOptions.swift:48
 #: mac/Verso/Verso/Views/Albums/AlbumsView.swift:239
 msgid "Item Count"
@@ -7845,7 +7846,7 @@ msgstr "Nombre d’éléments"
 
 #. The tooltip of the switch on each row while the window's sidebar is edited, which shows or hides that page or section in the sidebar.
 #. A submenu while editing the sidebar that lists the hidden items and sections, to show one again; also a checkbox's accessibility label, before the item's name.
-#: linux/verso/src/window.rs:2765
+#: linux/verso/src/window.rs:2789
 #: mac/Verso/Verso/Views/SidebarEditing.swift:20
 #: mac/Verso/Verso/Views/SidebarEditing.swift:84
 msgid "Show in Sidebar"
@@ -7853,14 +7854,14 @@ msgstr "Afficher dans la barre latérale"
 
 #. A heading in the window's sidebar, over the Library, Favorites and Videos pages: the library's photos.
 #. The heading of a section of the sidebar: the library's photos, favorites, videos and the like.
-#: linux/verso/src/window.rs:2823
+#: linux/verso/src/window.rs:2847
 #: mac/Verso/Verso/Views/SidebarNavigationRow.swift:6
 msgctxt "sidebar"
 msgid "Photos"
 msgstr "Photos"
 
 #. The name of the file made of a picture pasted into Verso (Ctrl+V) to import it, before its extension: {date} is the day as 2026-12-13, {time} the time as 15-04-22. A file name: no / or : in it.
-#: linux/verso/src/window.rs:2942
+#: linux/verso/src/window.rs:2966
 msgid "Pasted Image {date} {time}"
 msgstr "Image collée {date} {time}"
 
@@ -8234,103 +8235,115 @@ msgstr "Ce serveur utilise Immich {version} ; {app} nécessite la version {mini
 msgid "The server could not start single sign-on: {error}"
 msgstr "Le serveur n’a pas pu lancer l’authentification unique : {error}"
 
+#. A toast when signing in with a passkey was cancelled in the web browser, on the Immich server's own page.
+#: linux/verso-desktop/src/errors.rs:208
+msgid "Signing in with a passkey was cancelled"
+msgstr "La connexion avec une clé d’identification a été annulée"
+
+#. A toast when signing in with a passkey failed in the web browser, on the Immich server's own page. {reason} is what the page said, in English, as "NotAllowedError: The operation either timed out".
+#. An error while signing in with a passkey on the Immich server's own page. {reason} is what the page said, in English, as "NotAllowedError: The operation either timed out".
+#: linux/verso-desktop/src/errors.rs:213
+#: mac/Verso/Verso/API/ImmichClient+OAuth.swift:119
+msgid "Signing in with a passkey failed: {reason}"
+msgstr "La connexion avec une clé d’identification a échoué : {reason}"
+
 #. A toast when the sign-in page in the web browser (the server's identity provider) turned the sign-in down, or it was cancelled there. {description} is the provider's own explanation and {code} its code, as access_denied, both as it gave them.
 #. An error when the server's sign-in page (its identity provider) turned the sign-in down, or it was cancelled there. {description} is the provider's own explanation and {code} its code, as access_denied, both as it gave them.
-#: linux/verso-desktop/src/errors.rs:209
+#: linux/verso-desktop/src/errors.rs:219
 #: mac/Shared/BridgeErrors.swift:61
 msgid "The sign-in was refused: {description} ({code})"
 msgstr "La connexion a été refusée : {description} ({code})"
 
 #. A toast when the sign-in page in the web browser (the server's identity provider) turned the sign-in down, or it was cancelled there, without saying why. {code} is the provider's code, as access_denied.
 #. An error when the server's sign-in page (its identity provider) turned the sign-in down, or it was cancelled there, without saying why. {code} is the provider's code, as access_denied.
-#: linux/verso-desktop/src/errors.rs:213
+#: linux/verso-desktop/src/errors.rs:223
 #: mac/Shared/BridgeErrors.swift:63
 msgid "The sign-in was refused ({code})"
 msgstr "La connexion a été refusée ({code})"
 
 #. A toast on the sign-in page when the server turned the email and password down.
-#: linux/verso-desktop/src/errors.rs:216
+#: linux/verso-desktop/src/errors.rs:226
 msgid "Wrong email or password"
 msgstr "Adresse e-mail ou mot de passe incorrect"
 
 #. A toast on the sign-in page when the server takes no passwords at all (its password sign-in is switched off), only its own sign-in page (single sign-on) or an API key.
-#: linux/verso-desktop/src/errors.rs:219
+#: linux/verso-desktop/src/errors.rs:229
 msgid "This server does not allow signing in with a password"
 msgstr "Ce serveur n’autorise pas la connexion avec un mot de passe"
 
 #. A toast on the sign-in page when the server turned the API key down.
-#: linux/verso-desktop/src/errors.rs:221
+#: linux/verso-desktop/src/errors.rs:231
 msgid "The server did not accept this API key"
 msgstr "Le serveur n’a pas accepté cette clé API"
 
 #. A toast on the sign-in page when signing in failed for another reason. {error} is why, as "the Immich server is busy; try again in a moment".
-#: linux/verso-desktop/src/errors.rs:224
+#: linux/verso-desktop/src/errors.rs:234
 msgid "Signing in failed: {error}"
 msgstr "Échec de la connexion : {error}"
 
 #. A message when Verso was asked to change a setting it does not have. {key} is the setting's name in Verso's settings file, as mount.path, and stays as it is.
-#: linux/verso-desktop/src/errors.rs:241
+#: linux/verso-desktop/src/errors.rs:251
 msgid "Verso has no setting {key}"
 msgstr "Verso n’a pas de réglage {key}"
 
 #. A message when a setting was given a value it cannot take. {key} is the setting's name in Verso's settings file, as mount.path, and {value} the value given; both stay as they are.
-#: linux/verso-desktop/src/errors.rs:245
+#: linux/verso-desktop/src/errors.rs:255
 msgid "The setting {key} cannot be “{value}”"
 msgstr "Le réglage {key} ne peut pas valoir « {value} »"
 
 #. A message when Verso's settings file (config.toml) is not written as Verso writes it, so it cannot be read. {detail} is where and why, in English from the file's reader.
-#: linux/verso-desktop/src/errors.rs:250
+#: linux/verso-desktop/src/errors.rs:260
 msgid "Verso's settings file cannot be read: {detail}"
 msgstr "Le fichier de réglages de Verso est illisible : {detail}"
 
 #. A message when Verso's settings file could not be read. {error} is the system's own explanation, in English, as "Permission denied (os error 13)".
-#: linux/verso-desktop/src/errors.rs:259
+#: linux/verso-desktop/src/errors.rs:269
 msgid "Verso's settings could not be read: {error}"
 msgstr "Impossible de lire les réglages de Verso : {error}"
 
 #. A message when a change to Verso's settings could not be saved. {error} is the system's own explanation, in English, as "No space left on device (os error 28)".
-#: linux/verso-desktop/src/errors.rs:266
+#: linux/verso-desktop/src/errors.rs:276
 #: linux/verso-desktop/src/session.rs:510
 msgid "Verso's settings could not be saved: {error}"
 msgstr "Impossible d’enregistrer les réglages de Verso : {error}"
 
 #. A message when the desktop's keyring (its store of passwords) cannot be reached. {reason} is why, in English from the system.
-#: linux/verso-desktop/src/errors.rs:274
+#: linux/verso-desktop/src/errors.rs:284
 msgid "No keyring is available ({reason})"
 msgstr "Aucun trousseau disponible ({reason})"
 
 #. A message when the desktop's keyring (its store of passwords) was not unlocked: its unlock prompt was dismissed.
-#: linux/verso-desktop/src/errors.rs:277
+#: linux/verso-desktop/src/errors.rs:287
 msgid "The keyring stayed locked"
 msgstr "Le trousseau est resté verrouillé"
 
 #. A message when the desktop's keyring (its store of passwords) failed. {reason} is why, in English from the system.
-#: linux/verso-desktop/src/errors.rs:280
+#: linux/verso-desktop/src/errors.rs:290
 msgid "The keyring failed: {reason}"
 msgstr "Échec du trousseau : {reason}"
 
 #. A message when the file Verso keeps its sign-in in is missing. {file} is its path, as /home/ana/.config/verso/credential.
-#: linux/verso-desktop/src/errors.rs:289
+#: linux/verso-desktop/src/errors.rs:299
 msgid "No sign-in is kept in {file}"
 msgstr "Aucun identifiant n’est conservé dans {file}"
 
 #. A message when the file Verso keeps its sign-in in can be read by other people on this computer, so Verso does not use it. {file} is its path; 0600 is the permission it must have, and stays as it is.
-#: linux/verso-desktop/src/errors.rs:294
+#: linux/verso-desktop/src/errors.rs:304
 msgid "{file} can be read by others; it must be readable by you alone (0600)"
 msgstr "{file} est lisible par d’autres ; il doit être lisible par vous uniquement (0600)"
 
 #. A message when a file named as the one Verso keeps its sign-in in is not one Verso wrote. {file} is its path.
-#: linux/verso-desktop/src/errors.rs:298
+#: linux/verso-desktop/src/errors.rs:308
 msgid "{file} is not a sign-in kept by Verso"
 msgstr "{file} n’est pas un identifiant conservé par Verso"
 
 #. A message when the file Verso keeps its sign-in in could not be read. {file} is its path; {error} is the system's own explanation, in English.
-#: linux/verso-desktop/src/errors.rs:302
+#: linux/verso-desktop/src/errors.rs:312
 msgid "{file} could not be read: {error}"
 msgstr "Impossible de lire {file} : {error}"
 
 #. A message after signing in when the sign-in could not be written to the file Verso keeps it in. {file} is its path, as /home/ana/.config/verso/credential; {error} is the system's own explanation, in English.
-#: linux/verso-desktop/src/errors.rs:311
+#: linux/verso-desktop/src/errors.rs:321
 msgid "The sign-in could not be kept in {file}: {error}"
 msgstr "Impossible de conserver les identifiants dans {file} : {error}"
 
@@ -9394,18 +9407,18 @@ msgid "Get it from jakob.hviid.phd/verso."
 msgstr "Téléchargez-la sur jakob.hviid.phd/verso."
 
 #. The body of a desktop notification when Verso Drive could not start because the desktop's keyring, which holds the sign-in, stayed locked. {app} is the app's name, Verso; {command} a command to type in a terminal, as "verso-service mount".
-#: linux/verso-service/src/online.rs:561
+#: linux/verso-service/src/online.rs:586
 msgid "The keyring stayed locked. Open {app}, or run “{command}”, to try again."
 msgstr "Le trousseau est resté verrouillé. Ouvrez {app} ou lancez « {command} » pour réessayer."
 
 #. The heading of the desktop notification whose body says the keyring stayed locked: Verso Drive (the Immich library in Files) did not start.
-#: linux/verso-service/src/online.rs:566
+#: linux/verso-service/src/online.rs:591
 msgid "Immich is not mounted"
 msgstr "Immich n’est pas monté"
 
 #. The tooltip of the menu button at the right of the window's header bar, on the sign-in pages and beside the sidebar, which opens the app's main menu.
 #: linux/verso/src/window.blp:56
-#: linux/verso/src/window.blp:262
+#: linux/verso/src/window.blp:279
 msgid "Main Menu"
 msgstr "Menu principal"
 
@@ -9460,9 +9473,9 @@ msgstr "Utiliser le compte d’Immich Mount"
 #. The title of the sign-in page, above the server found and the ways to sign in to it.
 #. The button that signs in to the Immich server with what was typed or chosen above it.
 #: linux/verso/src/window.blp:151
-#: mac/Verso/Verso/Views/Login/LoginView.swift:173
-#: ios/Verso/App/SignInView.swift:267
-#: ios/Verso/App/SignInView.swift:313
+#: mac/Verso/Verso/Views/Login/LoginView.swift:183
+#: ios/Verso/App/SignInView.swift:273
+#: ios/Verso/App/SignInView.swift:331
 msgid "Sign In"
 msgstr "Se connecter"
 
@@ -9471,13 +9484,26 @@ msgstr "Se connecter"
 msgid "Opens your browser, where you sign in as usual, with a passkey or a password manager."
 msgstr "Ouvre votre navigateur, où vous vous connectez comme d’habitude, avec une clé d’identification ou un gestionnaire de mots de passe."
 
-#. The heading of the sign-in page's group for signing in with an email address and a password.
+#. The text under the button that signs in with a passkey, on the sign-in page. "Opens" is that button: it opens the Immich server's own sign-in page in the browser.
 #: linux/verso/src/window.blp:177
+msgid "Opens your Immich server in your browser, which asks for your passkey."
+msgstr "Ouvre votre serveur Immich dans votre navigateur, qui demande votre clé d’identification."
+
+#. A button on the sign-in page: signs in with a passkey made for the Immich server.
+#. A button in the sign-in window that signs in with a passkey made for the Immich server, on the server's own page.
+#: linux/verso/src/window.blp:181
+#: mac/Verso/Verso/Views/Login/LoginView.swift:142
+#: ios/Verso/App/SignInView.swift:293
+msgid "Sign In with a Passkey"
+msgstr "Se connecter avec une clé d’identification"
+
+#. The heading of the sign-in page's group for signing in with an email address and a password.
+#: linux/verso/src/window.blp:194
 msgid "Email and Password"
 msgstr "Adresse e-mail et mot de passe"
 
 #. The text under "Email and Password" on the sign-in page, for accounts whose sign-in asks for a second factor, which only the browser's sign-in can do.
-#: linux/verso/src/window.blp:180
+#: linux/verso/src/window.blp:197
 msgid "For two-factor sign-in, use your server's single sign-on instead."
 msgstr "Pour une connexion à deux facteurs, utilisez plutôt l’authentification unique de votre serveur."
 
@@ -9488,32 +9514,32 @@ msgstr "Pour une connexion à deux facteurs, utilisez plutôt l’authentificati
 #. The field in the user sheet on Administration's Users page where the user's email address is typed.
 #. A row in the account's sheet beside the account's email address.
 #. The field on the sign-in page where the account's email address is typed.
-#: linux/verso/src/window.blp:185
+#: linux/verso/src/window.blp:202
 #: mac/Verso/Verso/Views/Admin/AdminEditors.swift:32
-#: mac/Verso/Verso/Views/Login/LoginView.swift:155
+#: mac/Verso/Verso/Views/Login/LoginView.swift:165
 #: ios/TV/TVSettings.swift:72
 #: ios/Verso/Account/AccountAdministrationPage.swift:566
 #: ios/Verso/Account/AccountSheet.swift:41
-#: ios/Verso/App/SignInView.swift:289
-#: ios/Verso/App/SignInView.swift:290
+#: ios/Verso/App/SignInView.swift:307
+#: ios/Verso/App/SignInView.swift:308
 msgid "Email"
 msgstr "E-mail"
 
 #. The button under the email and password on the sign-in page, which signs in with them. The underscore marks the access key.
-#: linux/verso/src/window.blp:197
+#: linux/verso/src/window.blp:214
 msgid "Sign _In"
 msgstr "_Se connecter"
 
 #. The title of a row on the sign-in page that opens to sign in with an API key (a key made in Immich's account settings) rather than with a password.
 #. A button on the sign-in page that shows or hides the field for signing in with an Immich API key.
-#: linux/verso/src/window.blp:207
-#: ios/Verso/App/SignInView.swift:325
-#: ios/Verso/App/SignInView.swift:333
+#: linux/verso/src/window.blp:224
+#: ios/Verso/App/SignInView.swift:343
+#: ios/Verso/App/SignInView.swift:351
 msgid "Use an API Key Instead"
 msgstr "Utiliser plutôt une clé API"
 
 #. The subtitle of "Use an API Key Instead" on the sign-in page: the key's permissions, chosen when it was made in Immich, limit what Verso can change.
-#: linux/verso/src/window.blp:210
+#: linux/verso/src/window.blp:227
 msgid "Its permissions limit what the gallery can change"
 msgstr "Ses autorisations limitent ce que la galerie peut modifier"
 
@@ -9521,70 +9547,70 @@ msgstr "Ses autorisations limitent ce que la galerie peut modifier"
 #. The placeholder of the sign-in window's field for an Immich API key; also the choice of signing in with one.
 #. Beside Signed In With in the account's sheet: Verso signed in with an Immich API key.
 #. The field on the sign-in page where an Immich API key is pasted.
-#: linux/verso/src/window.blp:214
+#: linux/verso/src/window.blp:231
 #: mac/Verso/Verso/Views/Account/AccountSettingsView.swift:55
 #: mac/Verso/Verso/Views/Login/LoginView.swift:14
-#: mac/Verso/Verso/Views/Login/LoginView.swift:164
+#: mac/Verso/Verso/Views/Login/LoginView.swift:174
 #: ios/Verso/Account/AccountSheet.swift:56
-#: ios/Verso/App/SignInView.swift:343
-#: ios/Verso/App/SignInView.swift:344
+#: ios/Verso/App/SignInView.swift:361
+#: ios/Verso/App/SignInView.swift:362
 msgid "API Key"
 msgstr "Clé API"
 
 #. The button under the API key on the sign-in page, which signs in with it. The underscore marks the access key.
-#: linux/verso/src/window.blp:221
+#: linux/verso/src/window.blp:238
 msgid "Sign In With _Key"
 msgstr "Se connecter avec la clé _API"
 
 #. An item in the window's main menu that opens another window. The underscore marks the access key.
-#: linux/verso/src/window.blp:306
+#: linux/verso/src/window.blp:323
 msgid "_New Window"
 msgstr "_Nouvelle fenêtre"
 
 #. An item in the window's main menu that asks for a name and makes a new, empty album. The underscore marks the access key.
-#: linux/verso/src/window.blp:313
+#: linux/verso/src/window.blp:330
 msgid "New Al_bum…"
 msgstr "Nouvel _album…"
 
 #. An item in the window's main menu that opens a file chooser to upload photos and videos from this computer to Immich. The underscore marks the access key.
-#: linux/verso/src/window.blp:320
+#: linux/verso/src/window.blp:337
 msgid "_Import…"
 msgstr "_Importer…"
 
 #. An item in the window's main menu that opens a folder chooser to upload whole folders from this computer to Immich. The underscore marks the access key.
-#: linux/verso/src/window.blp:327
+#: linux/verso/src/window.blp:344
 msgid "Import _Folders…"
 msgstr "Importer des _dossiers…"
 
 #. An item in the window's main menu that imports to Immich what the clipboard holds: files copied in Files, or a picture (a screenshot, an image copied in a browser). Dimmed while it holds neither. The underscore marks the access key.
-#: linux/verso/src/window.blp:335
+#: linux/verso/src/window.blp:352
 msgid "Pa_ste"
 msgstr "_Coller"
 
 #. An item in the window's main menu that turns on editing the sidebar: which pages and sections show, and in which order. The underscore marks the access key.
-#: linux/verso/src/window.blp:343
+#: linux/verso/src/window.blp:360
 msgid "_Edit Sidebar"
 msgstr "_Modifier la barre latérale"
 
 #. An item in the window's main menu that opens Verso's settings window. The underscore marks the access key.
-#: linux/verso/src/window.blp:352
+#: linux/verso/src/window.blp:369
 msgid "_Preferences"
 msgstr "_Préférences"
 
 #. An item in the main menu (in the window and on the sign-in page) that shows the keyboard shortcuts. The underscore marks the access key.
-#: linux/verso/src/window.blp:359
-#: linux/verso/src/window.blp:382
+#: linux/verso/src/window.blp:376
+#: linux/verso/src/window.blp:399
 msgid "_Keyboard Shortcuts"
 msgstr "_Raccourcis clavier"
 
 #. An item in the window's main menu that shows again the welcome pages a first start shows, on what Verso can do. The underscore marks the access key.
-#: linux/verso/src/window.blp:366
+#: linux/verso/src/window.blp:383
 msgid "_Welcome to Verso…"
 msgstr "_Bienvenue dans Verso…"
 
 #. An item in the main menu (in the window and on the sign-in page) that opens Verso's About window. The underscore marks the access key.
-#: linux/verso/src/window.blp:373
-#: linux/verso/src/window.blp:387
+#: linux/verso/src/window.blp:390
+#: linux/verso/src/window.blp:404
 msgid "_About Verso"
 msgstr "À propos de _Verso"
 
@@ -9686,7 +9712,7 @@ msgstr "Ce serveur utilise Immich {version}. Verso nécessite la version {minimu
 #. An error when the web browser came back with a sign-in that is not the one Verso is waiting for (one started before the latest).
 #. An error while signing in with single sign-on (the server's own sign-in page, often OAuth).
 #: mac/Shared/BridgeErrors.swift:59
-#: mac/Verso/Verso/API/ImmichClient+OAuth.swift:79
+#: mac/Verso/Verso/API/ImmichClient+OAuth.swift:117
 msgid "That sign-in belongs to another attempt. Please sign in again."
 msgstr "Cette connexion appartient à une autre tentative. Reconnectez-vous."
 
@@ -9849,22 +9875,22 @@ msgid "Locked Folder requires a session-token login."
 msgstr "Le Dossier verrouillé nécessite une connexion avec jeton de session."
 
 #. An error while signing in with single sign-on (the server's own sign-in page, often OAuth).
-#: mac/Verso/Verso/API/ImmichClient+OAuth.swift:73
+#: mac/Verso/Verso/API/ImmichClient+OAuth.swift:111
 msgid "Couldn't start single sign-on. Please try again."
 msgstr "Impossible de lancer l’authentification unique. Réessayez."
 
 #. An error while signing in with single sign-on (the server's own sign-in page, often OAuth).
-#: mac/Verso/Verso/API/ImmichClient+OAuth.swift:75
+#: mac/Verso/Verso/API/ImmichClient+OAuth.swift:113
 msgid "The server sent a sign-in address that can't be opened."
 msgstr "Le serveur a envoyé une adresse de connexion impossible à ouvrir."
 
 #. An error while signing in with single sign-on (the server's own sign-in page, often OAuth). {reason} is the provider's own words.
-#: mac/Verso/Verso/API/ImmichClient+OAuth.swift:77
+#: mac/Verso/Verso/API/ImmichClient+OAuth.swift:115
 msgid "The sign-in provider refused: {reason}"
 msgstr "Le fournisseur de connexion a refusé : {reason}"
 
 #. The button in the sign-in window that signs in with the server's own sign-in page, when the server names it no other way. SSO is single sign-on.
-#: mac/Verso/Verso/API/ImmichClient+OAuth.swift:103
+#: mac/Verso/Verso/API/ImmichClient+OAuth.swift:150
 msgid "Sign in with SSO"
 msgstr "Se connecter par SSO"
 
@@ -9921,17 +9947,17 @@ msgid "Immich's demo is not taking sign-ins at the moment. Try again later."
 msgstr "La démo d’Immich n’accepte aucune connexion pour le moment. Réessayez plus tard."
 
 #. Shown at sign-in after an error, when the server's certificate (for an encrypted connection) is not trusted. http:// is typed as it is, not translated.
-#: mac/Verso/Verso/API/ImmichClient.swift:468
+#: mac/Verso/Verso/API/ImmichClient.swift:493
 msgid "The server's certificate isn't trusted. To connect without encryption anyway, type the address with http://."
 msgstr "Le certificat du serveur n’est pas approuvé. Pour vous connecter quand même sans chiffrement, saisissez l’adresse avec http://."
 
 #. Shown at sign-in after an error, when an encrypted connection to a server outside the local network failed. http:// is typed as it is, not translated.
-#: mac/Verso/Verso/API/ImmichClient.swift:475
+#: mac/Verso/Verso/API/ImmichClient.swift:500
 msgid "To connect to a server on the internet without encryption, type the address with http://."
 msgstr "Pour vous connecter à un serveur sur Internet sans chiffrement, saisissez l’adresse avec http://."
 
 #. Shown at sign-in after an error, when a web server answered at the address typed but it is not an Immich server.
-#: mac/Verso/Verso/API/ImmichClient.swift:487
+#: mac/Verso/Verso/API/ImmichClient.swift:512
 msgid "The server answered, but it isn't Immich."
 msgstr "Le serveur a répondu, mais ce n’est pas Immich."
 
@@ -12849,30 +12875,30 @@ msgstr "Essayer la démo"
 
 #. In the sign-in window, between the button that signs in with the server's own sign-in page and the fields for an email and password or an API key.
 #. The word on the line between the single sign-on button and the email and password fields: one way or the other.
-#: mac/Verso/Verso/Views/Login/LoginView.swift:141
-#: ios/Verso/App/SignInView.swift:661
+#: mac/Verso/Verso/Views/Login/LoginView.swift:151
+#: ios/Verso/App/SignInView.swift:699
 msgid "or"
 msgstr "ou"
 
 #. The label of the sign-in window's choice between an email and password and an API key. Hidden, read by VoiceOver.
-#: mac/Verso/Verso/Views/Login/LoginView.swift:147
+#: mac/Verso/Verso/Views/Login/LoginView.swift:157
 msgid "Method"
 msgstr "Méthode"
 
 #. In the sign-in window, under the API key field. Account Settings and API Keys are the names of pages in Immich's web app.
-#: mac/Verso/Verso/Views/Login/LoginView.swift:167
+#: mac/Verso/Verso/Views/Login/LoginView.swift:177
 msgid "Create an API key in Immich under Account Settings → API Keys."
 msgstr "Créez une clé API dans Immich, sous Paramètres du compte → Clés d’API."
 
 #. A link-style button in the sign-in window that goes back to typing another server's address.
-#: mac/Verso/Verso/Views/Login/LoginView.swift:176
+#: mac/Verso/Verso/Views/Login/LoginView.swift:186
 msgid "Change Server"
 msgstr "Changer de serveur"
 
 #. The tooltip of the server's version in the sign-in window, when the server is older than Verso supports.
 #. A warning under the server found on the sign-in page, when its Immich version is older than Verso supports.
-#: mac/Verso/Verso/Views/Login/LoginView.swift:185
-#: ios/Verso/App/SignInView.swift:553
+#: mac/Verso/Verso/Views/Login/LoginView.swift:195
+#: ios/Verso/App/SignInView.swift:591
 msgid "This server is older than Immich 3.2 and may not work correctly."
 msgstr "Ce serveur est antérieur à Immich 3.2 et risque de ne pas fonctionner correctement."
 
@@ -13257,7 +13283,7 @@ msgstr "Cliquez pour ajouter cette personne aux favoris"
 #. VoiceOver's value for a ticked section, item or page in Customize: it is shown.
 #. A status on a person's page saying they are shown on People; a tap hides them.
 #: mac/Verso/Verso/Views/People/PersonDetailView.swift:128
-#: ios/Verso/App/SignInView.swift:335
+#: ios/Verso/App/SignInView.swift:353
 #: ios/Verso/Collections/CollectionsCustomizeSheet.swift:321
 #: ios/Verso/People/PersonPage.swift:127
 msgid "Shown"
@@ -15977,47 +16003,52 @@ msgid "Server Certificate"
 msgstr "Certificat du serveur"
 
 #. The line under the single sign-on button, whose text the server gives, on the sign-in page.
-#: ios/Verso/App/SignInView.swift:279
+#: ios/Verso/App/SignInView.swift:285
 msgid "Opens your server's sign-in page, where passkeys and password managers work."
 msgstr "Ouvre la page de connexion de votre serveur, où les clés d’identification et les gestionnaires de mots de passe fonctionnent."
 
+#. The line under the Sign In with a Passkey button on the sign-in page.
+#: ios/Verso/App/SignInView.swift:297
+msgid "Opens your Immich server, which asks for your passkey."
+msgstr "Ouvre votre serveur Immich, qui demande votre clé d’identification."
+
 #. The line under the API key field. Account Settings and API Keys are the names of Immich's own pages, as its web app shows them.
-#: ios/Verso/App/SignInView.swift:354
+#: ios/Verso/App/SignInView.swift:372
 msgid "Create an API key in Immich under Account Settings → API Keys. Its permissions limit what Verso can change."
 msgstr "Créez une clé API dans Immich, sous Paramètres du compte → Clés d’API. Ses autorisations limitent ce que Verso peut modifier."
 
 #. The button that signs in to the Immich server with the API key pasted above it.
-#: ios/Verso/App/SignInView.swift:357
+#: ios/Verso/App/SignInView.swift:375
 msgid "Sign In with Key"
 msgstr "Se connecter avec la clé"
 
 #. An error under the email and password fields when the server refuses them.
-#: ios/Verso/App/SignInView.swift:447
+#: ios/Verso/App/SignInView.swift:485
 msgid "The email or password is wrong."
 msgstr "L’adresse e-mail ou le mot de passe est incorrect."
 
 #. An error under the API key field when the server refuses the key.
-#: ios/Verso/App/SignInView.swift:448
+#: ios/Verso/App/SignInView.swift:486
 msgid "Immich didn't accept this API key. Check that it's whole and hasn't been deleted."
 msgstr "Immich n’a pas accepté cette clé API. Vérifiez qu’elle est complète et qu’elle n’a pas été supprimée."
 
 #. An error under the single sign-on button when the server refuses the sign-in from the browser.
-#: ios/Verso/App/SignInView.swift:450
+#: ios/Verso/App/SignInView.swift:488
 msgid "Immich didn't accept the sign-in. Please try again."
 msgstr "Immich n’a pas accepté la connexion. Réessayez."
 
 #. What Verso is, under its name and icon on the welcome screen. Keep Immich's name.
-#: ios/Verso/App/SignInView.swift:498
+#: ios/Verso/App/SignInView.swift:536
 msgid "Browse, search and organise your Immich photos and videos."
 msgstr "Parcourez, recherchez et organisez vos photos et vidéos Immich."
 
 #. A VoiceOver label for the tick beside the server's name on the sign-in page.
-#: ios/Verso/App/SignInView.swift:529
+#: ios/Verso/App/SignInView.swift:567
 msgid "Server found"
 msgstr "Serveur trouvé"
 
 #. A VoiceOver label for the warning sign beside the server's name on the sign-in page, when its Immich is older than Verso supports.
-#: ios/Verso/App/SignInView.swift:530
+#: ios/Verso/App/SignInView.swift:568
 msgid "Server found, with a warning"
 msgstr "Serveur trouvé, avec un avertissement"
 

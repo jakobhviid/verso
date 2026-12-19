@@ -217,7 +217,7 @@ private struct SignInMethodsPage: View {
     @Environment(AppModel.self) private var app
     @Environment(\.webAuthenticationSession) private var webAuthenticationSession
 
-    private enum Way: Hashable { case singleSignOn, password, apiKey }
+    private enum Way: Hashable { case singleSignOn, passkey, password, apiKey }
     private enum Field: Hashable { case email, password, apiKey }
     private struct Problem: Equatable {
         let way: Way
@@ -234,7 +234,10 @@ private struct SignInMethodsPage: View {
 
     /// An API key is the only way into a server with neither single sign-on nor passwords: its section shows open,
     /// with the prominent button.
-    private var apiKeyOnly: Bool { server.oauthButton == nil && !server.features.passwordLogin }
+    private var apiKeyOnly: Bool { server.oauthButton == nil && !offersPasskey && !server.features.passwordLogin }
+
+    /// A passkey on the server's own page: Immich v4 with passkeys on, at an https address.
+    private var offersPasskey: Bool { server.features.offersPasskey(apiURL: server.client.apiURL, version: server.version) }
 
     var body: some View {
         SignInColumn {
@@ -242,8 +245,11 @@ private struct SignInMethodsPage: View {
                 header
                 if let oauthButton = server.oauthButton {
                     singleSignOn(oauthButton)
-                    if server.features.passwordLogin { OrDivider() }
                 }
+                if offersPasskey {
+                    passkeyButton
+                }
+                if server.oauthButton != nil || offersPasskey, server.features.passwordLogin { OrDivider() }
                 if server.features.passwordLogin {
                     passwordFields
                 }
@@ -253,7 +259,7 @@ private struct SignInMethodsPage: View {
         .allowsHitTesting(working == nil)
         .onAppear {
             // Straight on to typing where the fields are the main way in.
-            if server.oauthButton == nil {
+            if server.oauthButton == nil && !offersPasskey {
                 focused = server.features.passwordLogin ? .email : .apiKey
             }
         }
@@ -278,6 +284,18 @@ private struct SignInMethodsPage: View {
             FieldNote(problem: problem(for: .singleSignOn),
                       note: tr("Opens your server's sign-in page, where passkeys and password managers work.",
                                comment: "The line under the single sign-on button, whose text the server gives, on the sign-in page."),
+                      alignment: .center)
+        }
+    }
+
+    private var passkeyButton: some View {
+        VStack(spacing: 10) {
+            SignInButton(Text(tr("Sign In with a Passkey", comment: "A button in the sign-in window that signs in with a passkey made for the Immich server, on the server's own page.")),
+                         systemImage: "person.badge.key.fill", prominent: server.oauthButton == nil,
+                         working: working == .passkey, action: signInWithPasskey)
+            FieldNote(problem: problem(for: .passkey),
+                      note: tr("Opens your Immich server, which asks for your passkey.",
+                               comment: "The line under the Sign In with a Passkey button on the sign-in page."),
                       alignment: .center)
         }
     }
@@ -311,7 +329,7 @@ private struct SignInMethodsPage: View {
                 FieldNote(problem: problem(for: .password))
             }
             SignInButton(Text(tr("Sign In", comment: "The button that signs in to the Immich server with what was typed or chosen above it.")),
-                         prominent: server.oauthButton == nil, working: working == .password,
+                         prominent: server.oauthButton == nil && !offersPasskey, working: working == .password,
                          action: signInWithPassword)
                 .disabled(email.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty || password.isEmpty)
         }
@@ -418,6 +436,26 @@ private struct SignInMethodsPage: View {
         }
     }
 
+    /// A passkey on the server's own page (Immich v4), in a web authentication session that ends at the redirect
+    /// Immich's mobile app uses for it, with a one-time code only this attempt's verifier exchanges.
+    private func signInWithPasskey() {
+        let client = server.client
+        run(.passkey) {
+            let attempt = try PasskeyAttempt()
+            guard let page = attempt.page(apiURL: client.apiURL) else { throw OAuthError.invalidProviderURL }
+            let redirect: URL
+            do {
+                redirect = try await webAuthenticationSession.authenticate(
+                    using: page, callbackURLScheme: OAuthAttempt.callbackScheme, preferredBrowserSession: nil)
+            } catch ASWebAuthenticationSessionError.canceledLogin {
+                return
+            }
+            guard let code = try attempt.code(in: redirect) else { return }
+            let response = try await client.exchangeAuthCode(code, attempt)
+            try await app.signIn(client: client, credential: .accessToken(response.accessToken))
+        }
+    }
+
     private func run(_ way: Way, _ work: @escaping () async throws -> Void) {
         guard working == nil else { return }
         problem = nil
@@ -447,8 +485,8 @@ private struct SignInMethodsPage: View {
         case .password: tr("The email or password is wrong.", comment: "An error under the email and password fields when the server refuses them.")
         case .apiKey: tr("Immich didn't accept this API key. Check that it's whole and hasn't been deleted.",
                           comment: "An error under the API key field when the server refuses the key.")
-        case .singleSignOn: tr("Immich didn't accept the sign-in. Please try again.",
-                                comment: "An error under the single sign-on button when the server refuses the sign-in from the browser.")
+        case .singleSignOn, .passkey: tr("Immich didn't accept the sign-in. Please try again.",
+                                          comment: "An error under the single sign-on button when the server refuses the sign-in from the browser.")
         }
     }
 }

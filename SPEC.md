@@ -542,6 +542,7 @@ part in Immich Crosslink, which shows it there: from Verso Drive's menu in Files
 | Method | Offered when | Verso's window | Command line | Stored |
 |---|---|---|---|---|
 | Browser (OIDC) | The server has OAuth (`/public/config` `oauth`) | A button with the server's own text ("Sign in with SSO" when it has none) opens the user's browser; the provider redirects to `app.immich:///oauth-callback` | `verso-service login` prints the URL; the final redirect URL is pasted back | Session token |
+| Passkey | Immich v4 with passkeys on (`/public/config` `passkey`), at an https address | **Sign In with a Passkey** opens the server's own passkey page (`/auth/passkey`) in the user's browser, which asks for the passkey and redirects to `app.immich:///passkey-callback` with a one-time code | `verso-service login --passkey` prints the page's URL; the final redirect URL is pasted back | Session token |
 | Email and password | The server allows password login (`passwordLogin`) | **Email and Password** | `verso-service login --password`: a terminal prompt, or stdin | Session token; the password is never stored |
 | API key | Always, as the advanced option | **Use an API Key Instead** | `verso-service login --api-key` (stdin or a file) | The key |
 
@@ -622,18 +623,22 @@ part in Immich Crosslink, which shows it there: from Verso Drive's menu in Files
   prompting, and no silent failure.
 - A revoked credential (401) shows on the top bar icon, whose menu says "Signed out of Immich" and offers **Sign
   In…**, which opens Verso; where no tray shows the icon, one notification says the same. Caches are kept.
-- The redirect to `app.immich:///oauth-callback` opens the app that handles the scheme. Verso's desktop entry
-  declares it, and Verso makes itself the scheme's default handler (in `~/.config/mimeapps.list`) as it starts a
-  browser sign-in. The window is single instance and receives the address in its open window; a redirect for an
-  earlier attempt is refused with a message, and one that brings the identity provider's refusal (a sign-in turned
-  down or cancelled there) ends the attempt and shows the provider's code and description. The Flatpak's exported entry declares the scheme, and the sandbox cannot
-  choose the default. The AppImage's entry declares it too, and Verso does not write an entry that names a file that
-  may move: the redirect reaches Verso once a tool that adds AppImages to the desktop (Gear Lever, AppImageLauncher)
-  has made the entry the system's; signing in with an email and password or an API key needs no entry.
+- The redirect to `app.immich:///oauth-callback`, or `app.immich:///passkey-callback`, opens the app that handles the
+  scheme. Verso's desktop entry declares it, and Verso makes itself the scheme's default handler (in
+  `~/.config/mimeapps.list`) as it starts a browser or passkey sign-in. The window is single instance and receives the
+  address in its open window; a redirect for an earlier attempt is refused with a message, and one that brings the
+  identity provider's refusal (a sign-in turned down or cancelled there) ends the attempt and shows the provider's code
+  and description. A passkey cancelled on the server's page, or a page that failed, ends the attempt and says so, with
+  the page's own words. The Flatpak's exported entry declares the scheme, and the sandbox cannot choose the default.
+  The AppImage's entry declares it too, and Verso does not write an entry that names a file that may move: the redirect
+  reaches Verso once a tool that adds AppImages to the desktop (Gear Lever, AppImageLauncher) has made the entry the
+  system's; signing in with an email and password or an API key needs no entry.
 - Immich's password login has no two-factor step. Two-factor comes through the server's OIDC option, and the
   password form says so.
-- **On the Mac,** Verso signs in to one account with the same three methods and keeps it in the Keychain; Verso Drive
-  uses the same account (In Finder).
+- **On the Mac,** Verso signs in to one account with the same methods and keeps it in the Keychain; Verso Drive uses
+  the same account (In Finder). The Mac and the iPhone open single sign-on and the passkey page in a web
+  authentication session, which takes the `app.immich` redirect itself; a cancelled one leaves the sign-in page as it
+  was.
 
 ## Supported versions
 

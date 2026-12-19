@@ -127,7 +127,8 @@ struct LoginView: View {
     }
 
     private func credentialsForm(client: ImmichClient, features: SignInOptions, version: ServerVersion?) -> some View {
-        VStack(spacing: 14) {
+        let passkey = features.offersPasskey(apiURL: client.apiURL, version: version)
+        return VStack(spacing: 14) {
             if let oauthButton {
                 Button { signInWithBrowser(client) } label: {
                     Label(oauthButton, systemImage: "person.badge.key")
@@ -135,7 +136,16 @@ struct LoginView: View {
                 }
                 .buttonStyle(.bordered)
                 .controlSize(.large)
-
+            }
+            if passkey {
+                Button { signInWithPasskey(client) } label: {
+                    Label(tr("Sign In with a Passkey", comment: "A button in the sign-in window that signs in with a passkey made for the Immich server, on the server's own page."), systemImage: "person.badge.key.fill")
+                        .frame(maxWidth: .infinity)
+                }
+                .buttonStyle(.bordered)
+                .controlSize(.large)
+            }
+            if oauthButton != nil || passkey {
                 HStack {
                     VStack { Divider() }
                     Text(tr("or", comment: "In the sign-in window, between the button that signs in with the server's own sign-in page and the fields for an email and password or an API key.")).font(.caption).foregroundStyle(.secondary)
@@ -256,6 +266,25 @@ struct LoginView: View {
                 return
             }
             let response = try await client.oauthCallback(redirect, attempt)
+            try await app.signIn(client: client, credential: .accessToken(response.accessToken))
+        }
+    }
+
+    /// A passkey on the server's own page (Immich v4), in a web authentication session that ends at the redirect
+    /// Immich's mobile app uses for it, with a one-time code only this attempt's verifier exchanges.
+    private func signInWithPasskey(_ client: ImmichClient) {
+        run {
+            let attempt = try PasskeyAttempt()
+            guard let page = attempt.page(apiURL: client.apiURL) else { throw OAuthError.invalidProviderURL }
+            let redirect: URL
+            do {
+                redirect = try await webAuthenticationSession.authenticate(
+                    using: page, callbackURLScheme: OAuthAttempt.callbackScheme, preferredBrowserSession: nil)
+            } catch ASWebAuthenticationSessionError.canceledLogin {
+                return
+            }
+            guard let code = try attempt.code(in: redirect) else { return }
+            let response = try await client.exchangeAuthCode(code, attempt)
             try await app.signIn(client: client, credential: .accessToken(response.accessToken))
         }
     }
