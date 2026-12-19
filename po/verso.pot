@@ -375,57 +375,63 @@ msgstr ""
 #. A field under Apprise Notifications in Preferences, Immich Features: the tag of the server's Apprise configuration the notifications go to.
 #. In Immich Features, Apprise Notifications: the tag of the server's Apprise configuration the notifications go to.
 #: linux/verso/src/account_settings.rs:325
-#: linux/verso/src/account_settings.rs:340
+#: linux/verso/src/account_settings.rs:351
 #: mac/Verso/Verso/Views/Account/ApprisePreferencesSection.swift:53
 msgid "Tag"
+msgstr ""
+
+#. In Immich Features, Apprise Notifications: the Tag choice while none is chosen, so nothing is sent.
+#: linux/verso/src/account_settings.rs:345
+#: mac/Verso/Verso/Views/Account/ApprisePreferencesSection.swift:63
+msgid "No Tag"
 msgstr ""
 
 #. A choice of Send To under Apprise Notifications in Preferences: the Apprise addresses the account lists itself, below.
 #. A row under Apprise Notifications in Preferences, Immich Features, that opens the list of the Apprise addresses the notifications go to, as "discord://…".
 #. In Immich Features, Apprise Notifications: a choice of Send To, the Apprise addresses the account lists itself; also the heading of that list.
-#: linux/verso/src/account_settings.rs:356
-#: linux/verso/src/account_settings.rs:397
+#: linux/verso/src/account_settings.rs:367
+#: linux/verso/src/account_settings.rs:408
 #: mac/Verso/Verso/Views/Account/ApprisePreferencesSection.swift:33
 msgid "Apprise URLs"
 msgstr ""
 
 #. A choice of Send To under Apprise Notifications in Preferences: a tag of the Apprise configuration the server's admin set up.
 #. In Immich Features, Apprise Notifications: a choice of Send To, a tag of the Apprise configuration the server's admin set up.
-#: linux/verso/src/account_settings.rs:359
+#: linux/verso/src/account_settings.rs:370
 #: mac/Verso/Verso/Views/Account/ApprisePreferencesSection.swift:34
 msgid "A Tag of the Server's"
 msgstr ""
 
 #. A choice under Apprise Notifications in Preferences, Immich Features: where the notifications go.
 #. In Immich Features, Apprise Notifications: a choice of where the notifications go.
-#: linux/verso/src/account_settings.rs:362
+#: linux/verso/src/account_settings.rs:373
 #: mac/Verso/Verso/Views/Account/ApprisePreferencesSection.swift:31
 msgid "Send To"
 msgstr ""
 
 #. The title of each Apprise address under Apprise URLs in Preferences, Immich Features.
 #. In Immich Features, Apprise Notifications: the placeholder of each field for an Apprise address, as discord://…
-#: linux/verso/src/account_settings.rs:413
-#: mac/Verso/Verso/Views/Account/ApprisePreferencesSection.swift:72
+#: linux/verso/src/account_settings.rs:424
+#: mac/Verso/Verso/Views/Account/ApprisePreferencesSection.swift:74
 msgid "URL"
 msgstr ""
 
 #. The tooltip of the button that removes an Apprise address under Apprise URLs in Preferences.
 #. In Immich Features, Apprise Notifications: the button beside an Apprise address that removes it.
-#: linux/verso/src/account_settings.rs:415
-#: mac/Verso/Verso/Views/Account/ApprisePreferencesSection.swift:80
+#: linux/verso/src/account_settings.rs:426
+#: mac/Verso/Verso/Views/Account/ApprisePreferencesSection.swift:82
 msgid "Remove URL"
 msgstr ""
 
 #. A button under Apprise URLs in Preferences, Immich Features, that adds a field for another address.
 #. In Immich Features, Apprise Notifications: a button that adds a field for another Apprise address.
-#: linux/verso/src/account_settings.rs:434
-#: mac/Verso/Verso/Views/Account/ApprisePreferencesSection.swift:86
+#: linux/verso/src/account_settings.rs:445
+#: mac/Verso/Verso/Views/Account/ApprisePreferencesSection.swift:88
 msgid "Add URL"
 msgstr ""
 
 #. A brief message when a setting on the Immich Features page of Preferences could not be saved on the server. {error} is why, as the server or the connection says it.
-#: linux/verso/src/account_settings.rs:464
+#: linux/verso/src/account_settings.rs:475
 msgid "The setting could not be saved: {error}"
 msgstr ""
 

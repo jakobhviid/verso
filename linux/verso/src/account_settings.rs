@@ -333,12 +333,23 @@ fn apprise_group(window: &Window, raw: &Value, tags: &AppriseTags) -> adw::Prefe
     } else {
         let current = read(APPRISE_TAG).and_then(|value| value.as_str().map(str::to_owned)).unwrap_or_default();
         let mut choices = tags.tags.clone();
-        if !current.is_empty() && !choices.contains(&current) {
+        // No tag sends nothing, as on the web; shown as such, never as the first tag, which a list selects by itself.
+        if !choices.contains(&current) {
             choices.insert(0, current.clone());
         }
-        let labels: Vec<&str> = choices.iter().map(String::as_str).collect();
+        let labels: Vec<&str> = choices
+            .iter()
+            .map(|tag| {
+                if tag.is_empty() {
+                    // Translators: In Immich Features, Apprise Notifications: the Tag choice while none is chosen, so nothing is sent.
+                    tr("No Tag")
+                } else {
+                    tag.as_str()
+                }
+            })
+            .collect();
         let combo = adw::ComboRow::builder().title(tr("Tag")).model(&gtk::StringList::new(&labels)).build();
-        combo.set_selected(choices.iter().position(|tag| *tag == current).unwrap_or(gtk::INVALID_LIST_POSITION as usize) as u32);
+        combo.set_selected(choices.iter().position(|tag| *tag == current).unwrap_or(0) as u32);
         let (weak_window, pending): (_, Rc<RefCell<Option<glib::SourceId>>>) = (window.downgrade(), Rc::default());
         combo.connect_selected_notify(move |combo| {
             let Some(tag) = choices.get(combo.selected() as usize) else { return };
@@ -432,7 +443,7 @@ fn apprise_urls(window: &Window, current: Option<Value>) -> adw::ExpanderRow {
     }
     // Translators: A button under Apprise URLs in Preferences, Immich Features, that adds a field for another address.
     let add = adw::ButtonRow::builder().title(tr("Add URL")).start_icon_name("list-add-symbolic").build();
-    let adding = add_row.clone();
+    let (adding, added) = (add_row.clone(), rows.clone());
     let (weak_expander, weak_add) = (expander.downgrade(), add.downgrade());
     add.connect_activated(move |_| {
         adding("");
@@ -440,6 +451,10 @@ fn apprise_urls(window: &Window, current: Option<Value>) -> adw::ExpanderRow {
         if let (Some(expander), Some(add)) = (weak_expander.upgrade(), weak_add.upgrade()) {
             expander.remove(&add);
             expander.add_row(&add);
+        }
+        // The new field is where the typing goes.
+        if let Some(row) = added.borrow().last() {
+            row.grab_focus();
         }
     });
     expander.add_row(&add);

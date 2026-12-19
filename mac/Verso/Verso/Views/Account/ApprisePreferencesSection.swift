@@ -59,7 +59,9 @@ struct ApprisePreferencesSection: View {
             let current = value?.tag ?? ""
             let choices = current.isEmpty || setup.tags.contains(current) ? setup.tags : [current] + setup.tags
             Picker(label, selection: Binding(get: { current }, set: { value?.tag = $0 })) {
-                if current.isEmpty { Text(verbatim: "").tag("") }
+                if current.isEmpty {
+                    Text(tr("No Tag", comment: "In Immich Features, Apprise Notifications: the Tag choice while none is chosen, so nothing is sent.")).tag("")
+                }
                 ForEach(choices, id: \.self) { Text(verbatim: $0).tag($0) }
             }
         }
