@@ -260,7 +260,7 @@ msgstr "Gebruik minstens 8 tekens."
 #: mac/Verso/Verso/Views/Albums/AlbumActionsView.swift:123
 #: mac/Verso/Verso/Views/Albums/AlbumChooser.swift:67
 #: mac/Verso/Verso/Views/Albums/PhotoPicker.swift:52
-#: mac/Verso/Verso/Views/Explore/ExploreTagPicker.swift:51
+#: mac/Verso/Verso/Views/Explore/ExploreTagPicker.swift:59
 #: mac/Verso/Verso/Views/Explore/ExploreTagsView.swift:33
 #: mac/Verso/Verso/Views/Grid/AssetGridView.swift:265
 #: mac/Verso/Verso/Views/Login/CertificateQuestionSheet.swift:45
@@ -959,7 +959,7 @@ msgstr "Download album als zip"
 #. The tooltip of a button in the bar at the foot of a photo grid while photos are selected, which downloads their originals; also the button of the dialog where one picks the folder to download them to.
 #. A button or menu item that downloads the original files of what is chosen to this device.
 #: linux/verso/src/album_page.rs:478
-#: linux/verso/src/menu_actions.rs:183
+#: linux/verso/src/menu_actions.rs:204
 #: linux/verso/src/pages.rs:166
 #: linux/verso/src/pages.rs:171
 #: linux/verso/src/pages.rs:186
@@ -973,13 +973,13 @@ msgstr "Download"
 
 #. A toast while a ZIP file downloads: of an album, or of the photos picked.
 #: linux/verso/src/album_page.rs:485
-#: linux/verso/src/menu_actions.rs:189
+#: linux/verso/src/menu_actions.rs:210
 msgid "Downloading…"
 msgstr "Downloaden…"
 
 #. A toast once a ZIP file (of an album, or of the photos picked) has downloaded. {size} is how big it is ("1.2 GB").
 #: linux/verso/src/album_page.rs:507
-#: linux/verso/src/menu_actions.rs:193
+#: linux/verso/src/menu_actions.rs:214
 msgid "Downloaded {size}"
 msgstr "{size} gedownload"
 
@@ -4104,46 +4104,53 @@ msgstr "Herinnering"
 msgid "Play"
 msgstr "Speel af"
 
+#. A toast when Remove Tag is chosen for photos that have no tags.
+#: linux/verso/src/menu_actions.rs:140
+msgid "This item has no tags"
+msgid_plural "These items have no tags"
+msgstr[0] "Dit item heeft geen tags"
+msgstr[1] "Deze items hebben geen tags"
+
 #. A toast when Add Tag or Remove Tag is chosen and the account has no tags. Tags is the page in the sidebar.
-#: linux/verso/src/menu_actions.rs:124
+#: linux/verso/src/menu_actions.rs:145
 msgid "No tags yet: make one on the Tags page"
 msgstr "Nog geen tags: maak er een op de pagina Tags"
 
 #. The title of the dialog that picks a tag to give the photos selected.
 #. On the Tags page or in the tag menu of selected photos: the title of the sheet that puts a tag on the photos.
-#: linux/verso/src/menu_actions.rs:131
-#: mac/Verso/Verso/Views/Explore/ExploreTagPicker.swift:28
+#: linux/verso/src/menu_actions.rs:152
+#: mac/Verso/Verso/Views/Explore/ExploreTagPicker.swift:34
 msgid "Add Tag"
 msgstr "Voeg tag toe"
 
 #. The title of the dialog that picks a tag to take off the photos selected.
 #. On the Tags page or in the tag menu of selected photos: the title of the sheet that takes a tag off the photos.
-#: linux/verso/src/menu_actions.rs:134
-#: mac/Verso/Verso/Views/Explore/ExploreTagPicker.swift:28
+#: linux/verso/src/menu_actions.rs:155
+#: mac/Verso/Verso/Views/Explore/ExploreTagPicker.swift:34
 msgid "Remove Tag"
 msgstr "Verwijder tag"
 
 #. The placeholder in the search field of the Add Tag and Remove Tag dialogs.
-#: linux/verso/src/menu_actions.rs:137
+#: linux/verso/src/menu_actions.rs:158
 msgid "Search tags"
 msgstr "Zoek tags"
 
 #. A toast after a tag was given to photos. {count} is how many, {tag} the tag's name.
-#: linux/verso/src/menu_actions.rs:161
+#: linux/verso/src/menu_actions.rs:182
 msgid "Tagged {count} item “{tag}”"
 msgid_plural "Tagged {count} items “{tag}”"
 msgstr[0] "{count} onderdeel getagd met “{tag}”"
 msgstr[1] "{count} onderdelen getagd met “{tag}”"
 
 #. A toast after a tag was taken off photos. {tag} is the tag's name, {count} how many photos.
-#: linux/verso/src/menu_actions.rs:166
+#: linux/verso/src/menu_actions.rs:187
 msgid "Took “{tag}” off {count} item"
 msgid_plural "Took “{tag}” off {count} items"
 msgstr[0] "“{tag}” verwijderd van {count} onderdeel"
 msgstr[1] "“{tag}” verwijderd van {count} onderdelen"
 
 #. The title of the file dialog that chooses where to save the photos selected, as one ZIP file.
-#: linux/verso/src/menu_actions.rs:182
+#: linux/verso/src/menu_actions.rs:203
 msgid "Download as ZIP"
 msgstr "Download als zip"
 
@@ -5837,7 +5844,7 @@ msgstr "Wis filters"
 #. Shown in Verso's Messages app in place of photos when a search of the library finds nothing.
 #. Shown in place of a search's results when it found nothing.
 #: linux/verso/src/search_page.rs:224
-#: mac/Verso/Verso/Views/Explore/ExploreTagPicker.swift:46
+#: mac/Verso/Verso/Views/Explore/ExploreTagPicker.swift:54
 #: mac/Verso/Verso/Views/Grid/AssetGridView.swift:898
 #: ios/Messages/MessagesPicker.swift:130
 #: ios/Verso/Grid/TimelineGrid.swift:166
@@ -7016,7 +7023,7 @@ msgstr "Namen bij gezichten"
 #: ios/Verso/Viewer/ViewerDetails.swift:631
 #: ios/Verso/Viewer/ViewerDetails.swift:653
 #: ios/Verso/Viewer/ViewerFilmstrip.swift:36
-#: ios/Verso/Viewer/ViewerPhotoPage.swift:63
+#: ios/Verso/Viewer/ViewerPhotoPage.swift:64
 #: ios/Verso/Viewer/ViewerPictureEditor.swift:309
 msgid "Photo"
 msgstr "Foto"
@@ -9832,12 +9839,12 @@ msgid "Some items could not be updated. Refresh and try again."
 msgstr "Sommige onderdelen konden niet worden bijgewerkt. Vernieuw en probeer het opnieuw."
 
 #. An error when a photo could not be taken out of one of Immich's memories.
-#: mac/Verso/Verso/API/ImmichClient+Explore.swift:128
+#: mac/Verso/Verso/API/ImmichClient+Explore.swift:146
 msgid "The photo could not be removed from this memory."
 msgstr "De foto kon niet uit deze herinnering worden verwijderd."
 
 #. An error when Immich's Locked Folder is opened while Verso is signed in with an API key, which cannot open it.
-#: mac/Verso/Verso/API/ImmichClient+Explore.swift:135
+#: mac/Verso/Verso/API/ImmichClient+Explore.swift:153
 msgid "Locked Folder requires a session-token login."
 msgstr "Voor de vergrendelde map moet je inloggen met een sessie."
 
@@ -9914,17 +9921,17 @@ msgid "Immich's demo is not taking sign-ins at the moment. Try again later."
 msgstr "De demo van Immich laat op dit moment niemand inloggen. Probeer het later opnieuw."
 
 #. Shown at sign-in after an error, when the server's certificate (for an encrypted connection) is not trusted. http:// is typed as it is, not translated.
-#: mac/Verso/Verso/API/ImmichClient.swift:466
+#: mac/Verso/Verso/API/ImmichClient.swift:468
 msgid "The server's certificate isn't trusted. To connect without encryption anyway, type the address with http://."
 msgstr "Het certificaat van de server wordt niet vertrouwd. Typ het adres met http:// om toch zonder versleuteling verbinding te maken."
 
 #. Shown at sign-in after an error, when an encrypted connection to a server outside the local network failed. http:// is typed as it is, not translated.
-#: mac/Verso/Verso/API/ImmichClient.swift:473
+#: mac/Verso/Verso/API/ImmichClient.swift:475
 msgid "To connect to a server on the internet without encryption, type the address with http://."
 msgstr "Typ het adres met http:// om zonder versleuteling verbinding te maken met een server op het internet."
 
 #. Shown at sign-in after an error, when a web server answered at the address typed but it is not an Immich server.
-#: mac/Verso/Verso/API/ImmichClient.swift:485
+#: mac/Verso/Verso/API/ImmichClient.swift:487
 msgid "The server answered, but it isn't Immich."
 msgstr "De server antwoordde, maar het is geen Immich."
 
@@ -10545,7 +10552,7 @@ msgstr "Accountfout"
 #: mac/Verso/Verso/Views/Explore/ExploreLockedView.swift:82
 #: mac/Verso/Verso/Views/Explore/ExploreMemoriesView.swift:60
 #: mac/Verso/Verso/Views/Explore/ExploreMemoriesView.swift:260
-#: mac/Verso/Verso/Views/Explore/ExploreTagPicker.swift:58
+#: mac/Verso/Verso/Views/Explore/ExploreTagPicker.swift:73
 #: mac/Verso/Verso/Views/Explore/ExploreTagsView.swift:60
 #: mac/Verso/Verso/Views/Explore/MemoryDetailView.swift:50
 #: mac/Verso/Verso/Views/Grid/AssetGridView.swift:270
@@ -12446,12 +12453,17 @@ msgid "Memory Unavailable"
 msgstr "Herinnering niet beschikbaar"
 
 #. On the Tags page or in the tag menu of selected photos: the placeholder of the field that finds a tag.
-#: mac/Verso/Verso/Views/Explore/ExploreTagPicker.swift:29
+#: mac/Verso/Verso/Views/Explore/ExploreTagPicker.swift:35
 msgid "Search Tags"
 msgstr "Zoek tags"
 
+#. In the Remove Tag sheet of selected photos: shown when none of the photos has a tag.
+#: mac/Verso/Verso/Views/Explore/ExploreTagPicker.swift:53
+msgid "No Tags on These Items"
+msgstr "Geen tags op deze items"
+
 #. On the Tags page or in the tag menu of selected photos: the title of a message when something failed.
-#: mac/Verso/Verso/Views/Explore/ExploreTagPicker.swift:57
+#: mac/Verso/Verso/Views/Explore/ExploreTagPicker.swift:72
 #: mac/Verso/Verso/Views/Explore/ExploreTagsView.swift:60
 msgctxt "title"
 msgid "Tags"
@@ -14221,7 +14233,7 @@ msgid "Show in Widget"
 msgstr "Toon in widget"
 
 #. An error at sign-in when the Immich server accepted the password but gave no session to sign in with.
-#: mac/Verso/VersoCore/CoreConnection.swift:576
+#: mac/Verso/VersoCore/CoreConnection.swift:581
 msgid "The server signed in without a session."
 msgstr "De server logde in zonder sessie."
 
@@ -14564,7 +14576,7 @@ msgstr "De iPhone heeft hem niet geopend: {error}"
 #. Shown in the viewer in place of a photo whose picture could not be read from the server.
 #: ios/TV/TVMemoryStory.swift:104
 #: ios/Verso/Memories/MemoryStory.swift:140
-#: ios/Verso/Viewer/ViewerPhotoPage.swift:220
+#: ios/Verso/Viewer/ViewerPhotoPage.swift:240
 msgid "Can't Load This Photo"
 msgstr "Kan deze foto niet laden"
 

@@ -1916,6 +1916,19 @@ impl ApiConnection {
         .await
     }
 
+    /// The ids of the tags any of these photos carry, or `None` from a server that cannot say (before Immich v4).
+    pub async fn tags_on_assets(&self, asset_ids: Vec<String>) -> Result<Option<Vec<String>>, BridgeError> {
+        let client = self.client.clone();
+        on_runtime(async move {
+            match client.tags_on_assets(&asset_ids).await {
+                Ok(carried) => Ok(Some(carried.into_iter().filter(|tag| !tag.asset_ids.is_empty()).map(|tag| tag.tag_id).collect())),
+                Err(ApiError::NotFound) => Ok(None),
+                Err(error) => Err(refused(error)),
+            }
+        })
+        .await
+    }
+
     /// Mark a memory seen, now.
     pub async fn mark_memory_seen(&self, id: String) -> Result<(), BridgeError> {
         let client = self.client.clone();

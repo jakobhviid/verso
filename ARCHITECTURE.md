@@ -205,7 +205,9 @@ contract tests catch API drift.
   as nullable. It still sends `""` for them; v5 will send `null`, which the Rust client reads as missing and the
   Swift models as empty (`NullAsEmpty`).
 - What only v4 has is offered where the server's answer carries it, not by its version number: an album's `isPinned`
-  is missing before v4, so Pin Album shows for an album whose answer has it (`Album.pinned` is `None` otherwise).
+  is missing before v4, so Pin Album shows for an album whose answer has it (`Album.pinned` is `None` otherwise). A
+  call only v4 has is tried, and an older server's "not found" means it cannot say: Remove Tag asks which tags the
+  photos carry (`POST /tags/assets/search`) and offers every tag when the server does not know the call.
 - **Not chosen:** a floor as old as v1.135.0, with the deprecated search dialect: two dialects, older upload fields
   and a larger test matrix, for a new app whose users tend to upgrade Immich often.
 

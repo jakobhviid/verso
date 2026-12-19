@@ -112,12 +112,33 @@ fn crop(window: &Window, id: &str) {
 /// Add a tag to the photos, or take one away, chosen from the account's tags.
 pub(crate) fn tag(window: &Window, ids: Vec<String>, adding: bool) {
     let Some(session) = window.session() else { return };
-    let (client, shown) = (session.connection.client.clone(), window.clone());
-    crate::tasks::run(async move { client.tags().await.map_err(|error| verso_desktop::errors::said(&error)) }, move |outcome| {
-        let tags = match outcome {
-            Ok(tags) => tags,
+    let (client, shown, asked) = (session.connection.client.clone(), window.clone(), ids.clone());
+    let gather = async move {
+        let mut tags = client.tags().await?;
+        // Remove Tag offers the tags the photos carry, where the server says which (Immich v4); an older one, all.
+        let mut carried_only = false;
+        if !adding && !tags.is_empty() {
+            match client.tags_on_assets(&asked).await {
+                Ok(carried) => {
+                    tags.retain(|tag| carried.iter().any(|on| on.tag_id == tag.id && !on.asset_ids.is_empty()));
+                    carried_only = true;
+                }
+                Err(immich_api::ApiError::NotFound) => {}
+                Err(error) => return Err(error),
+            }
+        }
+        Ok((tags, carried_only))
+    };
+    let selected = ids.len() as u64;
+    crate::tasks::run(async move { gather.await.map_err(|error| verso_desktop::errors::said(&error)) }, move |outcome| {
+        let (tags, carried_only) = match outcome {
+            Ok(found) => found,
             Err(message) => return shown.toast(&message),
         };
+        if tags.is_empty() && carried_only {
+            // Translators: A toast when Remove Tag is chosen for photos that have no tags.
+            return shown.toast(tr_n("This item has no tags", "These items have no tags", selected));
+        }
         if tags.is_empty() {
             // Translators: A toast when Add Tag or Remove Tag is chosen and the account has no tags. Tags is the page in
             // the sidebar.

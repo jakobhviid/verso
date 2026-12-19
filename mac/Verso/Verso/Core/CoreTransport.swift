@@ -510,6 +510,14 @@ extension CoreConnection {
             .map { ExploreBulkResult(id: $0.id, success: $0.success, error: $0.error) }
     }
 
+    /// A server that cannot say which tags photos carry answers as the HTTP call's would: not found.
+    func exploreTagsOnAssets(_ ids: [String]) async throws -> [String]? {
+        guard let carried = try await asClientErrors({ try await galleryTagsOnAssets(assetIds: ids) }) else {
+            throw ImmichError.http(404, nil)
+        }
+        return carried
+    }
+
     func exploreSeenMemory(_ id: String) async throws -> Bool {
         try await asClientErrors { try await galleryMarkMemorySeen(id: id) }
         return true

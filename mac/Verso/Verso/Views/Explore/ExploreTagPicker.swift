@@ -6,20 +6,26 @@ struct ExploreTagRequest: Identifiable {
     let removing: Bool
 }
 
-/// The list is built only after choosing a tag action, never while opening a context menu.
+/// The list is built only after choosing a tag action, never while opening a context menu. Removing, it lists the
+/// tags the photos carry, where the server says which (`carried`, Immich v4); an older server's, every tag.
 struct ExploreTagPicker: View {
     @Environment(\.dismiss) private var dismiss
     let tags: [ExploreTag]
     let removing: Bool
     let apply: (ExploreTag) async throws -> Void
     @State var query = ""
+    var carried: (() async throws -> Set<String>?)?
+    /// The ids of the tags the photos carry, once known; nil lists every tag.
+    @State var carriedIDs: Set<String>?
+    @State private var gathering = false
     @State private var busy = false
     @State private var error: String?
     @FocusState private var searchFocused: Bool
 
     var matchingTags: [ExploreTag] {
         let search = query.trimmingCharacters(in: .whitespacesAndNewlines)
-        return search.isEmpty ? tags : tags.filter { $0.value.localizedStandardContains(search) }
+        let offered = carriedIDs.map { carried in tags.filter { carried.contains($0.id) } } ?? tags
+        return search.isEmpty ? offered : offered.filter { $0.value.localizedStandardContains(search) }
     }
 
     var body: some View {
@@ -43,7 +49,9 @@ struct ExploreTagPicker: View {
                 .disabled(busy)
             }
             .overlay {
-                if matches.isEmpty { ContentUnavailableView(tr("No Results", comment: "Shown in a photo grid with no photos: a search that found nothing."), systemImage: "tag") }
+                if gathering { ProgressView() }
+                else if carriedIDs?.isEmpty == true { ContentUnavailableView(tr("No Tags on These Items", comment: "In the Remove Tag sheet of selected photos: shown when none of the photos has a tag."), systemImage: "tag") }
+                else if matches.isEmpty { ContentUnavailableView(tr("No Results", comment: "Shown in a photo grid with no photos: a search that found nothing."), systemImage: "tag") }
             }
             HStack {
                 if busy { ProgressView().controlSize(.small) }
@@ -54,6 +62,13 @@ struct ExploreTagPicker: View {
         .padding(24).frame(width: 440, height: 440)
         .interactiveDismissDisabled(busy)
         .onAppear { searchFocused = true }
+        .task {
+            guard removing, let carried, carriedIDs == nil else { return }
+            gathering = true
+            defer { gathering = false }
+            do { carriedIDs = try await carried() }
+            catch { self.error = error.localizedDescription }
+        }
         .alert(tr("Tags", context: "title", comment: "On the Tags page or in the tag menu of selected photos: the title of a message when something failed."), isPresented: Binding(get: { error != nil }, set: { if !$0 { error = nil } })) {
             Button(tr("OK", comment: "A button that closes a message once it is read.")) { error = nil }
         } message: { Text(error ?? "") }

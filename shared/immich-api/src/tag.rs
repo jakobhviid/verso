@@ -27,6 +27,7 @@ pub(crate) const ENDPOINTS: &[Endpoint] = endpoints![
     PATCH "/tags/{id}" "tag.update",
     DELETE "/tags/{id}" "tag.delete",
     PUT "/tags/assets" "tag.asset",
+    POST "/tags/assets/search" "tag.read" since "v4.0.0",
     PUT "/tags/{id}/assets" "tag.asset",
     DELETE "/tags/{id}/assets" "tag.asset",
 ];
@@ -59,6 +60,14 @@ pub struct NewTag {
     pub parent_id: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub color: Option<String>,
+}
+
+/// A tag some of the Assets asked about carry, and which of them ([`Client::tags_on_assets`]).
+#[derive(Debug, Clone, PartialEq, Eq, Default, Deserialize)]
+#[serde(default, rename_all = "camelCase")]
+pub struct TagOnAssets {
+    pub tag_id: String,
+    pub asset_ids: Vec<String>,
 }
 
 /// Changes to a tag; `None` leaves a field as it is.
@@ -134,6 +143,29 @@ impl Client {
             .await
     }
 
+    /// The tags these Assets carry, each with the Assets that carry it (`POST /tags/assets/search`, from Immich
+    /// v4.0.0; an older server answers [`ApiError::NotFound`]). Asks in parts of 10,000 Assets, the most one request
+    /// takes. Needs `tag.read`.
+    pub async fn tags_on_assets(&self, asset_ids: &[String]) -> Result<Vec<TagOnAssets>, ApiError> {
+        #[derive(Serialize)]
+        #[serde(rename_all = "camelCase")]
+        struct Body<'a> {
+            asset_ids: &'a [String],
+        }
+        let mut found: Vec<TagOnAssets> = Vec::new();
+        for part in asset_ids.chunks(10_000) {
+            let answer: Vec<TagOnAssets> =
+                self.call_with(Method::POST, &["tags", "assets", "search"], &[], &Body { asset_ids: part }).await?;
+            for tag in answer {
+                match found.iter_mut().find(|known| known.tag_id == tag.tag_id) {
+                    Some(known) => known.asset_ids.extend(tag.asset_ids),
+                    None => found.push(tag),
+                }
+            }
+        }
+        Ok(found)
+    }
+
     /// Take a tag off Assets, one outcome per Asset (`DELETE /tags/{id}/assets`). Needs `tag.asset`.
     pub async fn untag_assets(&self, id: &str, asset_ids: &[String]) -> Result<Vec<BulkIdResult>, ApiError> {
         self.call_with(Method::DELETE, &["tags", id, "assets"], &[], &BulkIds { ids: asset_ids })
@@ -149,6 +181,14 @@ mod tests {
     fn tag_changes_can_remove_the_colour() {
         let changes = TagChanges { color: Some(None), ..TagChanges::default() };
         assert_eq!(serde_json::to_value(&changes).unwrap(), serde_json::json!({"color": null}));
+    }
+
+    #[test]
+    fn tags_on_assets_decode_without_assets() {
+        let json = r#"[{"tagId":"t","assetIds":["a","b"]},{"tagId":"u"}]"#;
+        let tags: Vec<TagOnAssets> = crate::client::decode_json(json.as_bytes(), "tags").unwrap();
+        assert_eq!(tags[0].asset_ids, ["a", "b"]);
+        assert!(tags[1].asset_ids.is_empty());
     }
 
     #[test]

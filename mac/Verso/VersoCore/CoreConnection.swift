@@ -427,6 +427,11 @@ extension CoreConnection {
         try await typed { try await connection.changeTagAssets(id: id, assetIds: assetIds, removing: removing) }
     }
 
+    /// The ids of the tags any of these photos carry, or nil from a server that cannot say (before Immich v4).
+    public func galleryTagsOnAssets(assetIds: [String]) async throws -> [String]? {
+        try await typed { try await connection.tagsOnAssets(assetIds: assetIds) }
+    }
+
     public func galleryMarkMemorySeen(id: String) async throws {
         try await typed { try await connection.markMemorySeen(id: id) }
     }

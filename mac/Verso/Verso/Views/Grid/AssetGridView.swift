@@ -196,7 +196,7 @@ struct AssetGridHost<Header: View>: View {
         .navigationBarBackButtonHidden(model.viewerID != nil)
         .toolbar(id: "assetGrid") { toolbar }
         .sheet(item: $tagRequest) { request in
-            ExploreTagPicker(tags: session.exploreTags, removing: request.removing) { tag in
+            ExploreTagPicker(tags: session.exploreTags, removing: request.removing, apply: { tag in
                 // The tag mark: photos tagged wear it at once; one tag off may leave others, which the server knows.
                 let tagged = session.services.taggedPhotos
                 do {
@@ -211,7 +211,7 @@ struct AssetGridHost<Header: View>: View {
                 if request.removing { Task { await tagged.refresh() } } else { tagged.add(request.ids) }
                 session.invalidateGrids()
                 await model.reload()
-            }
+            }, carried: { [client = session.client, ids = request.ids] in try await client.exploreTagsOnAssets(ids) })
         }
         .sharingPresentation() // Sharing
         .modifier(AssetsGridUtilities(model: model, utilities: utilities))

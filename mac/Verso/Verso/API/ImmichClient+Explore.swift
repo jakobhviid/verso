@@ -98,6 +98,24 @@ extension ImmichClient {
         else { result = try await send(remove ? "DELETE" : "PUT", "tags/\(tag)/assets", body: ExploreIDs(ids: ids)) }
         if result.contains(where: { !$0.isAccepted(removing: remove) }) { throw ImmichError.http(400, tr("Some items could not be updated. Refresh and try again.", comment: "An error when the server did not take a change to some of the chosen items.")) }
     }
+    /// The ids of the tags any of these photos carry (Immich v4), or nil from an older server, which cannot say.
+    func exploreTagsOnAssets(_ ids: [String]) async throws -> Set<String>? {
+        guard !ids.isEmpty else { return [] }
+        do {
+            if let typed = try await Self.core?(apiURL, credential)?.exploreTagsOnAssets(ids) { return Set(typed) }
+            struct Body: Encodable { let assetIds: [String] }
+            struct Carried: Decodable { let tagId: String; let assetIds: [String]? }
+            var carried = Set<String>()
+            for start in stride(from: 0, to: ids.count, by: 10_000) {
+                let part = Array(ids[start..<min(start + 10_000, ids.count)])
+                let answer: [Carried] = try await send("POST", "tags/assets/search", body: Body(assetIds: part))
+                carried.formUnion(answer.filter { !($0.assetIds ?? []).isEmpty }.map(\.tagId))
+            }
+            return carried
+        } catch ImmichError.http(404, _) {
+            return nil
+        }
+    }
     func exploreMemories(page: Int) async throws -> [ExploreMemory] {
         let day = String(Date().ISO8601Format().prefix(10))
         if let typed = try await Self.core?(apiURL, credential)?.exploreMemories(day: day, page: page, size: 100) { return typed }

@@ -107,7 +107,7 @@ pub use session::{ApiKey, NewApiKey, NewSession, Session};
 pub use shared_link::{AssetIdResult, LinkAddress, NewSharedLink, SharedLink, SharedLinkChanges, SharedLinkKind};
 pub use stack::Stack;
 pub use sync::{SyncAsset, SyncAssetExif, SyncLine, SyncRecord, SyncStream};
-pub use tag::{NewTag, Tag, TagChanges};
+pub use tag::{NewTag, Tag, TagChanges, TagOnAssets};
 pub use timeline::{BucketAsset, TimeBucket, TimelineOptions, TimelineScope, YearMonth};
 pub use upload::{Sha1Checksum, UploadCheck, UploadOutcome};
 pub use user::{AvatarColor, User, UserDetails, UserStatus};

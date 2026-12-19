@@ -121,6 +121,7 @@ protocol ImmichTransport: Sendable {
     func exploreUpdateTag(_ id: String, name: String, color: String) async throws -> Bool
     func exploreDeleteTag(_ id: String) async throws -> Bool
     func exploreTagAssets(_ ids: [String], tag: String, remove: Bool) async throws -> [ExploreBulkResult]?
+    func exploreTagsOnAssets(_ ids: [String]) async throws -> [String]?
     func exploreSeenMemory(_ id: String) async throws -> Bool
     func exploreKeepMemory(_ id: String, keep: Bool) async throws -> Bool
     func exploreDeleteMemory(_ id: String) async throws -> Bool
@@ -240,6 +241,7 @@ extension ImmichTransport {
     func exploreUpdateTag(_ id: String, name: String, color: String) async throws -> Bool { false }
     func exploreDeleteTag(_ id: String) async throws -> Bool { false }
     func exploreTagAssets(_ ids: [String], tag: String, remove: Bool) async throws -> [ExploreBulkResult]? { nil }
+    func exploreTagsOnAssets(_ ids: [String]) async throws -> [String]? { nil }
     func exploreSeenMemory(_ id: String) async throws -> Bool { false }
     func exploreKeepMemory(_ id: String, keep: Bool) async throws -> Bool { false }
     func exploreDeleteMemory(_ id: String) async throws -> Bool { false }

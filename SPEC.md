@@ -983,7 +983,9 @@ first.
   Place…, Rotate Left, Rotate Right and Crop…), Tags (Add Tag…, Remove Tag…) and Export (Download Originals…,
   Download as JPEG…, Download as ZIP…); Archive, Unarchive and Move to Trash…, which a link's page leaves out. Recently Deleted's menu has Open, then Restore and Delete
   Forever…. Download as JPEG… downloads HEIC, HEIF and AVIF photos as JPEG files, the rest as their originals, and shows
-  dimmed where this computer cannot decode HEIC ("Dragging photos out"). Delete and the period act on the selection
+  dimmed where this computer cannot decode HEIC ("Dragging photos out"). Add Tag… picks from the account's tags.
+  Remove Tag…, here and on the Mac, picks from the tags the selected photos carry where the server says which (Immich
+  v4), and from every tag on an older server; when none of the photos carries a tag it says so. Delete and the period act on the selection
   where the menu offers Move to Trash… (Delete Forever… in Recently Deleted) and Favorite.
 - **Dragging photos out** of a grid, or of the open photo while it fits the window, into Files, a message or another
   app copies their originals there (a Live Photo its still). With Shift held as the drag starts, HEIC, HEIF and AVIF

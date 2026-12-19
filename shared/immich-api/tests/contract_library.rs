@@ -389,6 +389,20 @@ async fn tags_nest_and_go_on_assets() {
     assert!(client.search_all_ids(&has_tags, 1000).await.unwrap().contains(&id));
     assert!(readonly().search_all_ids(&has_tags, 1000).await.unwrap().contains(&id));
     assert_eq!(client.tag_assets_with(std::slice::from_ref(&sibling.id), std::slice::from_ref(&id)).await.unwrap(), 1);
+    // Immich v4 says which tags a selection carries; earlier versions have no such call.
+    let all = client.search_all_assets(&AssetQuery::default(), 1000).await.unwrap();
+    let other = all.into_iter().map(|asset| asset.id).find(|other| *other != id).expect("another photo");
+    let asked = [id.clone(), other];
+    if client.server_version().await.unwrap().major >= 4 {
+        let carried = client.tags_on_assets(&asked).await.unwrap();
+        for tag in [&nested, &sibling] {
+            let found = carried.iter().find(|carried| carried.tag_id == tag.id).expect("the tag on the photo");
+            assert_eq!(found.asset_ids, std::slice::from_ref(&id), "only the tagged photo carries {}", tag.value);
+        }
+        assert!(client.tags_on_assets(&[]).await.unwrap().is_empty());
+    } else {
+        assert_eq!(client.tags_on_assets(&asked).await.unwrap_err(), ApiError::NotFound);
+    }
     // Tagging queues a sidecar job that undoes changes made before it runs (tag.rs).
     common::wait_for_idle_queues(&client).await;
     let untagged = client.untag_assets(&nested.id, std::slice::from_ref(&id)).await.unwrap();
@@ -516,6 +530,9 @@ async fn a_read_only_key_is_refused_each_change_with_the_permission_named() {
     assert_refused(client.restore_assets(&ids).await, "POST", "/trash/restore/assets");
     assert_refused(client.empty_trash().await, "POST", "/trash/empty");
     assert_refused(client.tags().await, "GET", "/tags");
+    if client.server_version().await.unwrap().major >= 4 {
+        assert_refused(client.tags_on_assets(&ids).await, "POST", "/tags/assets/search");
+    }
     assert_refused(client.upsert_tags(&["x".to_owned()]).await, "PUT", "/tags");
     assert_refused(client.create_tag(&NewTag { name: "x".to_owned(), ..NewTag::default() }).await, "POST", "/tags");
     assert_refused(client.update_tag(&id, &TagChanges::default()).await, "PATCH", "/tags/{id}");
