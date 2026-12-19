@@ -3719,7 +3719,8 @@ controls fade in where they stand, and it shrinks back into the tile of the phot
   preview's bytes, already read, are decoded again to HDR and shown so (`preferredImageDynamicRange = .high`); zoomed
   in, the sharper SDR original comes. The Mac reads HDR from the original where ImageIO decodes it so (a HEIC's gain
   map, which Immich's previews leave out), and from the server's full-size image for a RAW original, while the photo
-  is fitted (`HDRSource`), never downloading a RAW for it.
+  is fitted (`HDRSource`), never downloading a RAW for it. The Apple TV decodes the full-size image it shows to HDR
+  ("Verso on the Apple TV").
   - **Not chosen:** the Mac's HDR originals on the iPhone: every photo opened would download its original, megabytes
     each over a phone's data, for the brightness alone.
 - **Not chosen either:** SwiftUI's `navigationTransition(.zoom)`, which has no alignment rect, so the whole viewer
@@ -4018,9 +4019,18 @@ TV"; what is left, ROADMAP.md's.
     press before anything plays, and the video stopped as the player closed.
   - **The viewer is a button,** so a click is its own and a press and hold the menu's: on a view with a tap of its own,
     the context menu took the click.
-- **HDR is held until the viewer closes.** Once a video in HDR has put the TV in HDR (`AVDisplayManager`'s preferred
-  criteria, at the screen's own rate), it stays there until the viewer closes, where Match Dynamic Range is on: going
-  back to SDR for each photo, and to HDR for the next video, blacks the screen out each time.
+- **HDR photos from the picture it already has** (`ImagePipeline.hdrScreenPhoto`): the full-size image the viewer
+  shows, which Immich 4 makes HDR where the original is (and which is the original for a JPEG, an Ultra HDR one
+  included), is decoded again to HDR from the URL cache and shown so (`allowedDynamicRange(.high)`), in the viewer and
+  in a memory; nothing more is downloaded, and an SDR one is remembered. The photo stepped toward is made ready in HDR
+  too, the other neighbour not, as an HDR picture takes twice an SDR one's memory (66 MB at 4K, 8 bytes a pixel). Only
+  where the box sends HDR to a TV that shows it (`AVPlayer.eligibleForHDRPlayback`), and not on the older boxes
+  (`TVDevice.simpler`), whose memory it would crowd, and of which the Apple TV HD shows no HDR.
+- **HDR is held until the viewer closes.** Once a video or a photo in HDR has put the TV in HDR (`AVDisplayManager`'s
+  preferred criteria, at the screen's own rate; HDR10 for a photo, which every HDR TV shows), it stays there until the
+  viewer or the memory closes, where Match Dynamic Range is on: going back to SDR for each SDR photo, and to HDR for the
+  next HDR one, blacks the screen out each time. Without the switch, Apple's recommended setting (4K SDR, Match Dynamic
+  Range on) would show an HDR photo as SDR.
 - **What an older box plays** (`TVDevice.playsHLG`, `TVDevice.decodes`):
   - **The server's version for playback, or the original where the box has no decoder for it.** Immich's
     `/video/playback` serves the version it encoded, where it encoded one, and Immich may encode in AV1 or VP9, which

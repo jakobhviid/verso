@@ -7,8 +7,8 @@ import SwiftUI
 // or play/pause holds the photo and lets it go again, and Menu closes. As a memory ends the next one plays, as the
 // iPhone's does; after the last the story closes. A photo's time starts once it shows, so a slow server never skips one.
 // A video plays for its own length. A photo shows as large as the screen shows it, its preview standing in until then,
-// and the next photo is made ready as one shows, as the viewer's are (TVViewer). A viewer changes nothing, so a memory
-// is never marked seen from here.
+// and the next photo is made ready as one shows, as the viewer's are (TVViewer); a photo or video in HDR shows in HDR, as
+// in the viewer (TVDisplayMode). A viewer changes nothing, so a memory is never marked seen from here.
 
 struct TVMemoryStory: View {
     let memories: [ExploreMemory]
@@ -62,7 +62,11 @@ struct TVMemoryStory: View {
         .modifier(TVRemote(left: { previous() }, right: { next() }, select: { held.toggle() },
                            playPause: { held.toggle() }, menu: { dismiss() }))
         .onChange(of: running) { _, nowRunning in runningChanged(nowRunning) }
-        .onDisappear { player?.pause() }
+        .onDisappear {
+            player?.pause()
+            TVDisplayMode.release()
+            model.images?.releaseHDR()
+        }
         // The photo's remaining time, again after each pause.
         .task(id: AdvanceKey(showing: showings, running: running)) { await advance() }
         .task(id: showings) { await loadPhoto() }
@@ -99,7 +103,8 @@ struct TVMemoryStory: View {
     private var photo: some View {
         ZStack {
             if let image {
-                Image(decorative: image, scale: 1).resizable().scaledToFit().frame(maxWidth: .infinity, maxHeight: .infinity)
+                Image(decorative: image, scale: 1).resizable().allowedDynamicRange(.high).scaledToFit()
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
             } else if let asset, readyAssetID == asset.id {
                 ContentUnavailableView(tr("Can't Load This Photo", comment: "Shown in place of a photo of a memory playing on the Apple TV when it could not be read."),
                                        systemImage: "photo")
@@ -185,6 +190,7 @@ struct TVMemoryStory: View {
             let video = client.videoAsset(asset.id)
             let player = AVPlayer(playerItem: AVPlayerItem(asset: video))
             self.player = player
+            await TVDisplayMode.holdHDR(for: video)
             if let length = try? await video.load(.duration).seconds, length.isFinite, length > 0 { photoDuration = length }
             guard !Task.isCancelled else { return }
             readyAssetID = asset.id
@@ -192,10 +198,19 @@ struct TVMemoryStory: View {
         }
         readyAssetID = asset.id
         let pixels = TVDisplayMode.pixels
-        if let full = await images.screenPhoto(asset.id, fitting: pixels), !Task.isCancelled { image = full }
+        if let full = await images.screenPhoto(asset.id, fitting: pixels), !Task.isCancelled, images.cachedHDRScreenPhoto(asset.id) == nil {
+            image = full
+        }
+        if TVDisplayMode.showsHDRPhotos, let hdr = await images.hdrScreenPhoto(asset.id, fitting: pixels), !Task.isCancelled {
+            TVDisplayMode.holdHDRForPhoto()
+            image = hdr
+        }
         guard let upcoming, !Task.isCancelled else { return }
         _ = await images.thumbnail(upcoming.id, size: .preview)
-        if upcoming.type != .video, !Task.isCancelled { _ = await images.screenPhoto(upcoming.id, fitting: pixels) }
+        if upcoming.type != .video, !Task.isCancelled {
+            _ = await images.screenPhoto(upcoming.id, fitting: pixels)
+            if TVDisplayMode.showsHDRPhotos, !Task.isCancelled { _ = await images.hdrScreenPhoto(upcoming.id, fitting: pixels) }
+        }
     }
 }
 

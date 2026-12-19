@@ -482,9 +482,9 @@ sections, the pages, the viewer's info), drawn with each platform's own toolkit:
   end waits at its start with the sign. A video stepped to slides in as its picture, as a photo does, and starts once it
   lies still, the movie taking over from the picture at its first frame; a video that cannot play says so over its
   picture, with the system's reason, as does one whose sound plays with no picture for three seconds, with what the
-  video is (codec, size, frame rate, HDR) and how it was played. Once a video in HDR has put the TV in HDR, the TV stays
-  there until the viewer closes, where Match Dynamic Range is on: going back to SDR for each photo, and to HDR for the
-  next video, blacks the screen out each time. The accent is the system blue, as the iPhone's, set in the TV's asset
+  video is (codec, size, frame rate, HDR) and how it was played. A photo in HDR shows in HDR where the TV shows it. Once
+  a video or a photo in HDR has put the TV in HDR, the TV stays there until the viewer closes, where Match Dynamic Range
+  is on: going back to SDR for each SDR photo, and to HDR for the next HDR one, blacks the screen out each time. The accent is the system blue, as the iPhone's, set in the TV's asset
   catalog because tvOS's own is white. Settings, at the sidebar's foot in a section of its own, is laid out as tvOS's
   own Settings: the app's icon large on the left with its name and version, and on the right a list a row at a time,
   each with its value, opening a page where it holds more than a switch, every title white as the text is, not in the

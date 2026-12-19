@@ -18,6 +18,8 @@ final class ImagePipeline: Sendable {
     nonisolated(unsafe) private var sdrOriginals: Set<String> = []
     /// Previews already found to be SDR, so the iPhone's viewer doesn't decode them again (`hdrPreview`).
     nonisolated(unsafe) private var sdrPreviews: Set<String> = []
+    /// Screen-sized pictures already found to be SDR, so the Apple TV doesn't decode them again (`hdrScreenPhoto`).
+    nonisolated(unsafe) private var sdrScreenPhotos: Set<String> = []
     /// Photos Immich answers full-size with their preview, having nothing larger (`screenPhoto`).
     nonisolated(unsafe) private var previewOnly: Set<String> = []
     /// The last few HDR photos decoded at screen size, the most recently used last: the open photo and its neighbours,
@@ -168,6 +170,31 @@ final class ImagePipeline: Sendable {
         return cache.object(forKey: "\(id)-screen" as NSString)
     }
 
+    /// `screenPhoto`'s picture decoded to HDR, where it is so (Immich 4's full-size image or preview of an HDR original,
+    /// or a JPEG original with a gain map, which the full-size image is), or nil for an SDR one, which is remembered. Its
+    /// data is the one `screenPhoto` read, from the URL cache, so the Apple TV shows HDR without downloading anything
+    /// more; kept with the HDR photos (`cachedHDRScreenPhoto`).
+    func hdrScreenPhoto(_ id: String, fitting pixels: CGSize) async -> CGImage? {
+        let key = "\(id)-hdr-screen"
+        if let cached = cachedHDR(key) { return cached }
+        let state = evictionLock.withLock {
+            sdrScreenPhotos.contains(id) ? nil : (started: (revision, revisions[key, default: 0]), preview: previewOnly.contains(id))
+        }
+        guard let state else { return nil }
+        let request = client.thumbnailRequest(id, size: state.preview ? .preview : .fullsize)
+        guard let data = try? await client.data(for: request), !Task.isCancelled else { return nil }
+        let image = Self.decode(data, fitting: pixels, hdr: true)
+        return evictionLock.withLock {
+            guard state.started == (revision, revisions[key, default: 0]), !Task.isCancelled else { return nil }
+            guard let image, image.contentHeadroom > 1 else { sdrScreenPhotos.insert(id); return nil }
+            keepHDR(image, for: key)
+            return image
+        }
+    }
+
+    /// `hdrScreenPhoto`'s picture, where it is in memory.
+    func cachedHDRScreenPhoto(_ id: String) -> CGImage? { cachedHDR("\(id)-hdr-screen") }
+
     /// Immich's address for a preview, where it redirects a request for the full-size image.
     private static func isPreview(_ url: URL) -> Bool {
         guard let components = URLComponents(url: url, resolvingAgainstBaseURL: false) else { return false }
@@ -230,6 +257,7 @@ final class ImagePipeline: Sendable {
             revision += 1
             sdrOriginals.removeAll()
             sdrPreviews.removeAll()
+            sdrScreenPhotos.removeAll()
             previewOnly.removeAll()
             hdrPhotos.removeAll()
             cache.removeAllObjects()
@@ -243,9 +271,11 @@ final class ImagePipeline: Sendable {
             for id in ids {
                 sdrOriginals.remove(id)
                 sdrPreviews.remove(id)
+                sdrScreenPhotos.remove(id)
                 revisions["\(id)-hdr", default: 0] += 1
                 revisions["\(id)-hdr-preview", default: 0] += 1
-                hdrPhotos.removeAll { $0.id == id || $0.id == "\(id)-hdr-preview" }
+                revisions["\(id)-hdr-screen", default: 0] += 1
+                hdrPhotos.removeAll { $0.id == id || $0.id == "\(id)-hdr-preview" || $0.id == "\(id)-hdr-screen" }
                 previewOnly.remove(id)
                 evict(key: "\(id)-screen", request: client.thumbnailRequest(id, size: .fullsize))
                 for edited in [true, false] {
@@ -301,17 +331,17 @@ final class ImagePipeline: Sendable {
         return CGImageSourceCreateThumbnailAtIndex(source, 0, options as CFDictionary)
     }
 
-    /// Decoded to fit a screen of `pixels`, never enlarged.
-    static func decode(_ data: Data, fitting pixels: CGSize) -> CGImage? {
+    /// Decoded to fit a screen of `pixels`, never enlarged; `hdr` as in `decode(_:maxPixelSize:hdr:)`.
+    static func decode(_ data: Data, fitting pixels: CGSize, hdr: Bool = false) -> CGImage? {
         guard let source = CGImageSourceCreateWithData(data as CFData, [kCGImageSourceShouldCache: false] as CFDictionary),
               let properties = CGImageSourceCopyPropertiesAtIndex(source, 0, nil) as? [CFString: Any],
               var width = properties[kCGImagePropertyPixelWidth] as? Int,
               var height = properties[kCGImagePropertyPixelHeight] as? Int, width > 0, height > 0
-        else { return decode(data, maxPixelSize: nil) }
+        else { return decode(data, maxPixelSize: nil, hdr: hdr) }
         // Turned a quarter (orientations 5 to 8), its sides swap on screen.
         if let orientation = properties[kCGImagePropertyOrientation] as? Int, orientation >= 5 { swap(&width, &height) }
         let scale = min(1, pixels.width / CGFloat(width), pixels.height / CGFloat(height))
-        return decode(data, maxPixelSize: Int((CGFloat(max(width, height)) * scale).rounded(.up)))
+        return decode(data, maxPixelSize: Int((CGFloat(max(width, height)) * scale).rounded(.up)), hdr: hdr)
     }
 }
 

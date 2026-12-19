@@ -16,9 +16,9 @@ import VideoToolbox
 // Menu leaves them for the video playing on in the viewer; play/pause pauses and plays on, with a play sign while it is
 // paused. A video stepped to slides in as its picture and starts once the slide has settled, and its player shows once
 // it has a frame, so the video takes over from its picture where it lies. On a box without HLG (TVDevice), an iPhone's
-// HDR video plays converted to SDR; a video that cannot play says why over its picture. Once a video in HDR has put the
-// TV in HDR, it stays there until the viewer closes (TVDisplayMode), rather than going back to SDR and again to HDR
-// from photo to photo.
+// HDR video plays converted to SDR; a video that cannot play says why over its picture. A photo Immich has in HDR shows
+// in HDR where the TV shows it. Once a video or a photo in HDR has put the TV in HDR, it stays there until the viewer
+// closes (TVDisplayMode), rather than going back to SDR and again to HDR from photo to photo.
 
 private let videoLog = Logger(subsystem: "dev.hviid.Verso", category: "video")
 
@@ -112,6 +112,7 @@ struct TVViewer: View {
             .onDisappear {
                 player?.pause()
                 TVDisplayMode.release()
+                model.images?.releaseHDR()
             }
             .task {
                 // Out of its tile, once the viewer is on screen at the tile.
@@ -259,6 +260,10 @@ struct TVViewer: View {
             let neighbour = items[at]
             _ = await images.thumbnail(neighbour.id, size: .preview)
             if !neighbour.isVideo, !Task.isCancelled { _ = await images.screenPhoto(neighbour.id, fitting: pixels) }
+            // In HDR too, the one the last step went toward alone, as each HDR picture is twice an SDR one's memory.
+            if !neighbour.isVideo, at == index + direction, TVDisplayMode.showsHDRPhotos, !Task.isCancelled {
+                _ = await images.hdrScreenPhoto(neighbour.id, fitting: pixels)
+            }
             if Task.isCancelled { return }
         }
     }
@@ -585,7 +590,8 @@ private struct TVViewerPage: View {
         ZStack {
             GeometryReader { geometry in
                 // Its ThumbHash where the server has no picture for it yet, as a tile shows it.
-                if let picture = image ?? model.images?.cachedScreenPhoto(item.id)
+                if let picture = image ?? model.images?.cachedHDRScreenPhoto(item.id)
+                    ?? model.images?.cachedScreenPhoto(item.id)
                     ?? model.images?.cachedThumbnail(item.id, size: .preview)
                     ?? model.images?.cachedTile(item.id, size: .preview, pixels: TVGridTile.pixels)
                     ?? item.thumbhash.flatMap({ ThumbHash.cachedImage(base64: $0) }) {
@@ -596,6 +602,7 @@ private struct TVViewerPage: View {
                         ?? Self.fitted(CGSize(width: picture.width, height: picture.height), in: geometry.size)
                     Image(decorative: picture, scale: 1)
                         .resizable()
+                        .allowedDynamicRange(.high)
                         .scaledToFill()
                         .frame(width: frame.width, height: frame.height)
                         .clipped()
@@ -646,30 +653,61 @@ private struct TVViewerPage: View {
                       width: fitted.width, height: fitted.height)
     }
 
-    /// The preview, unless the picture as large as the screen shows it is in memory already, then that picture. Each takes
-    /// the place of the one shown without a fade: two pictures of one photo faded into each other blink, and Immich's
-    /// full-size image of a HEIC photo is its preview again.
+    /// The preview, unless the picture as large as the screen shows it is in memory already, then that picture, and then
+    /// that picture in HDR where it is so and the TV shows HDR. Each takes the place of the one shown without a fade: two
+    /// pictures of one photo faded into each other blink, and Immich's full-size image of a HEIC photo is its preview
+    /// again.
     private func load() async {
         guard let images = model.images else { return }
         if image == nil, images.cachedScreenPhoto(item.id) == nil { image = await images.thumbnail(item.id, size: .preview) }
         if !item.isVideo, let full = await images.screenPhoto(item.id, fitting: TVDisplayMode.pixels), !Task.isCancelled {
-            image = full
+            if images.cachedHDRScreenPhoto(item.id) == nil { image = full }
+            if TVDisplayMode.showsHDRPhotos, let hdr = await images.hdrScreenPhoto(item.id, fitting: TVDisplayMode.pixels),
+               !Task.isCancelled {
+                TVDisplayMode.holdHDRForPhoto()
+                image = hdr
+            }
         }
         if !Task.isCancelled { ready(item.id) }
     }
 }
 
-/// The TV's picture mode while the viewer is open. Where the person has Match Dynamic Range on, the first video in HDR
-/// puts the TV in HDR, and it stays there until the viewer closes: switching to SDR for the photos and back for the next
-/// video blacks the screen out each time. SDR photos show as they are in HDR's range.
+/// The TV's picture mode while the viewer or a memory is open. Where the person has Match Dynamic Range on, the first
+/// video or photo in HDR puts the TV in HDR, and it stays there until the viewer closes: switching to SDR for the next
+/// photo and back for the one after blacks the screen out each time. SDR photos show as they are in HDR's range.
 @MainActor
 enum TVDisplayMode {
     private static var held = false
 
     static func holdHDR(for asset: AVAsset) async {
-        guard !held, let manager = displayManager, manager.isDisplayCriteriaMatchingEnabled,
+        guard !held, displayManager?.isDisplayCriteriaMatchingEnabled == true,
               let track = try? await asset.loadTracks(withMediaCharacteristic: .containsHDRVideo).first,
-              let format = try? await track.load(.formatDescriptions).first, !held else { return }
+              let format = try? await track.load(.formatDescriptions).first else { return }
+        hold(format)
+    }
+
+    /// HDR photos are decoded and shown where the box sends HDR to a TV that shows it, and not on an older box
+    /// (TVDevice), whose memory an HDR picture (8 bytes a pixel, 66 MB at 4K) would crowd, and which the Apple TV HD
+    /// cannot show anyway.
+    static var showsHDRPhotos: Bool { !TVDevice.simpler && AVPlayer.eligibleForHDRPlayback }
+
+    /// For an HDR photo: the TV in HDR10 (PQ), which every HDR TV shows, as a video in it would put it.
+    static func holdHDRForPhoto() {
+        guard !held, displayManager?.isDisplayCriteriaMatchingEnabled == true else { return }
+        let pixels = Self.pixels
+        var format: CMVideoFormatDescription?
+        let extensions = [
+            kCMFormatDescriptionExtension_ColorPrimaries: kCMFormatDescriptionColorPrimaries_ITU_R_2020,
+            kCMFormatDescriptionExtension_TransferFunction: kCMFormatDescriptionTransferFunction_SMPTE_ST_2084_PQ,
+            kCMFormatDescriptionExtension_YCbCrMatrix: kCMFormatDescriptionYCbCrMatrix_ITU_R_2020,
+        ] as CFDictionary
+        CMVideoFormatDescriptionCreate(allocator: nil, codecType: kCMVideoCodecType_HEVC, width: Int32(pixels.width),
+                                       height: Int32(pixels.height), extensions: extensions, formatDescriptionOut: &format)
+        if let format { hold(format) }
+    }
+
+    private static func hold(_ format: CMFormatDescription) {
+        guard !held, let manager = displayManager else { return }
         // The screen's own rate, not the video's, so the photos and their slides stay smooth.
         let rate = Float(displayWindow?.screen.maximumFramesPerSecond ?? 60)
         manager.preferredDisplayCriteria = AVDisplayCriteria(refreshRate: rate, formatDescription: format)

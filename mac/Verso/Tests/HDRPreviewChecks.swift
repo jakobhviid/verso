@@ -74,6 +74,24 @@ private final class PreviewProtocol: URLProtocol, @unchecked Sendable {
         precondition(PreviewProtocol.served.lock.withLock { PreviewProtocol.served.requests["/api/assets/hdr-raw/original"] } == nil,
                      "a RAW original is never downloaded for HDR")
 
+        // The Apple TV's: the full-size image fitted to the screen, decoded to HDR from the bytes already read, and kept.
+        let screen = CGSize(width: 240, height: 135)
+        _ = await pipeline.screenPhoto("hdr-tv", fitting: screen)
+        let tv = await pipeline.hdrScreenPhoto("hdr-tv", fitting: screen)
+        precondition(tv != nil && tv!.contentHeadroom > 1, "the full-size image decodes to HDR")
+        precondition(tv!.width <= 240 && tv!.height <= 135, "fitted to the screen, as the SDR picture is")
+        precondition(pipeline.cachedHDRScreenPhoto("hdr-tv") != nil)
+        precondition(pipeline.cachedHDRPreview("hdr-tv") == nil, "kept apart from the iPhone's HDR previews")
+        _ = await pipeline.screenPhoto("sdr-tv", fitting: screen)
+        let sdrTV = await pipeline.hdrScreenPhoto("sdr-tv", fitting: screen)
+        precondition(sdrTV == nil)
+        let sdrRead = requests("sdr-tv")
+        let sdrAgain = await pipeline.hdrScreenPhoto("sdr-tv", fitting: screen)
+        precondition(sdrAgain == nil)
+        precondition(requests("sdr-tv") == sdrRead, "an SDR full-size image is remembered")
+        pipeline.evict(ids: ["hdr-tv"])
+        precondition(pipeline.cachedHDRScreenPhoto("hdr-tv") == nil, "an edit forgets the HDR picture")
+
         // Which originals are looked at for HDR, which take the server's picture, and which have none.
         precondition(HDRPhotos.source(mimeType: "image/heic") == .original)
         precondition(HDRPhotos.source(mimeType: "image/JPEG") == .original)
@@ -82,6 +100,6 @@ private final class PreviewProtocol: URLProtocol, @unchecked Sendable {
         precondition(HDRPhotos.source(mimeType: "image/gif") == nil)
         precondition(HDRPhotos.source(mimeType: "video/mp4") == nil)
         precondition(HDRPhotos.source(mimeType: nil) == nil)
-        print("HDR preview checks passed: Immich 4's gain map previews decode to HDR, SDR ones are remembered, RAW originals stay on the server.")
+        print("HDR preview checks passed: Immich 4's gain map previews and full-size images decode to HDR, SDR ones are remembered, RAW originals stay on the server.")
     }
 }
