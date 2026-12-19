@@ -258,8 +258,9 @@ impl Arrangement {
         self.order == Order::OldestFirst
     }
 
-    /// Assign Location: the timeline API cannot filter by place, so the grid leaves out the photos with one itself. As
-    /// on Immich's map, a photo has a place when it has both a latitude and a longitude.
+    /// Assign Location: the photos without a place alone. Immich v4 answers only those (`hasCoordinates`, which the
+    /// timeline is asked with); an older server answers all, so the grid leaves out the photos with one itself. As on
+    /// Immich's map, a photo has a place when it has both a latitude and a longitude.
     pub fn hides_located(&self) -> bool {
         self.location == Location::Missing
     }
@@ -283,6 +284,7 @@ impl Arrangement {
             oldest_first: options.oldest_first || self.oldest_first(),
             by_date_added: options.by_date_added || (server_has_date_added && self.sorts_by_date_added()),
             stacked: options.stacked,
+            without_place: options.without_place || self.hides_located(),
         };
         let scope = match scope {
             TimelineScope::LibraryStacked if self.own_photos_only() => {
@@ -525,6 +527,16 @@ mod tests {
             Query::Timeline(TimelineScope::Library, TimelineOptions { favorites_only: true, by_date_added: true, ..stacked })
         );
         assert_eq!(Arrangement::default().query(&TimelineScope::LibraryStacked, none, true), Query::Timeline(TimelineScope::LibraryStacked, none));
+    }
+
+    #[test]
+    fn assign_location_without_a_place_asks_for_the_photos_without_one() {
+        let stacked = TimelineOptions { stacked: true, ..TimelineOptions::default() };
+        let missing = Arrangement { location: Location::Missing, ..Arrangement::default() };
+        let (_, options) = timeline(missing.query(&TimelineScope::Library, stacked, true));
+        assert!(options.without_place && options.stacked);
+        let (_, options) = timeline(Arrangement::default().query(&TimelineScope::Library, stacked, true));
+        assert!(!options.without_place, "every photo, with a place or not");
     }
 
     #[test]

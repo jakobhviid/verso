@@ -61,6 +61,9 @@ pub struct TimelineOptions {
     /// Each stack as its primary Asset, with the stack's id and count (`withStacked`), as Immich's web app and Verso's
     /// Mac app show every timeline; `LibraryStacked` always is.
     pub stacked: bool,
+    /// The Assets without coordinates alone (`hasCoordinates=false`, Immich v4.0): each month's count is theirs. An
+    /// older server ignores it and answers every Asset, so a caller still leaves out those with coordinates.
+    pub without_place: bool,
 }
 
 impl TimelineScope {
@@ -81,6 +84,9 @@ impl TimelineScope {
         }
         if options.stacked && *self != TimelineScope::LibraryStacked {
             query.push(("withStacked", "true"));
+        }
+        if options.without_place {
+            query.push(("hasCoordinates", "false"));
         }
         query
     }
@@ -521,7 +527,7 @@ mod tests {
     fn options_narrow_and_order_a_timeline_without_changing_the_drives_query() {
         let none = TimelineScope::Library.query_with(&TimelineOptions::default());
         assert_eq!(none, TimelineScope::Library.query());
-        let all = TimelineOptions { favorites_only: true, oldest_first: true, by_date_added: true, stacked: true };
+        let all = TimelineOptions { favorites_only: true, oldest_first: true, by_date_added: true, stacked: true, without_place: true };
         let person = TimelineScope::Person("p".into());
         let query = person.query_with(&all);
         assert!(query.contains(&("isFavorite", "true")) && query.contains(&("order", "asc")) && query.contains(&("orderBy", "createdAt")));
@@ -533,6 +539,8 @@ mod tests {
         assert!(!favorite_library.iter().any(|(key, _)| *key == "withPartners"), "Immich refuses partners with favorites");
         assert!(query.contains(&("withStacked", "true")), "stacked asks for the stacks");
         assert_eq!(favorite_library.iter().filter(|(key, _)| *key == "withStacked").count(), 1, "the stacked library asks once");
+        assert!(query.contains(&("hasCoordinates", "false")), "without a place asks for those alone");
+        assert!(!none.iter().any(|(key, _)| *key == "hasCoordinates"));
     }
 
     use super::*;

@@ -185,8 +185,9 @@ struct GridArrangement: Equatable {
 
     var isFiltered: Bool { facts.isFiltered }
 
-    /// Assign Location: the timeline API can't filter by location, so the grid drops located items itself.
-    /// Like Immich's map, an item has a location when it has both a latitude and a longitude.
+    /// Assign Location: the timeline is asked for the items without a location (the core's `hides_located`), which
+    /// Immich v4 answers alone; an older server answers all, so the grid drops located items itself. Like Immich's
+    /// map, an item has a location when it has both a latitude and a longitude.
     var hidesLocated: Bool { facts.hidesLocated }
 
     /// The favorites filter for the search API, which leaves it out when not filtering.

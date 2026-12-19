@@ -1927,7 +1927,10 @@ ROADMAP, M8, has its status and what is still to come; DESIGN.md, "The apps' int
 - **Assign Location** (Utilities) lists the photos without a place, or every photo, to see which have one, and sets the
   place of those selected; the grid reads again once Immich has named it. The timeline's months carry each photo's
   coordinates only when asked (`withCoordinates`; without it every photo reads as having none), so every month is read,
-  eight at a time, as the Mac gallery does.
+  eight at a time, as the Mac gallery does. The photos without a place alone are asked with `hasCoordinates=false`
+  (`TimelineOptions::without_place`): Immich v4 counts and answers only those, so only their months are read, and an
+  older server ignores it and answers every photo, of which the grid keeps those without coordinates, as on the Mac and
+  the iPhone, where the core's arrangement asks it (`hides_located`).
 - **An album's page** (`album_page`), as the Mac gallery's, names how far the album reaches beside its icon (Private,
   Shared with 2 people, Shared with a password, Shared publicly), so the icons are known again on the cards. Its photos
   are in the order the album keeps. **Choosing photos to add** (`photo_picker`) is the Library's grid in a dialog,

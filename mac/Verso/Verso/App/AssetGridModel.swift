@@ -562,7 +562,8 @@ final class AssetGridModel {
         return assets
     }
 
-    /// Assign Location: without located items most months are empty or nearly so. Loading every month,
+    /// Assign Location: without located items most months are empty or nearly so (Immich v4 lists only the months
+    /// that hold some, and counts them true; an older server lists every month). Loading every month,
     /// one at a time, finds the items that are left and makes the item count true. A month that fails
     /// stays unloaded and is counted by `uncheckedLocationMonths` instead of passing as checked.
     private func loadAllSections() {

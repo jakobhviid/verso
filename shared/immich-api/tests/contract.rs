@@ -18,7 +18,7 @@ use std::path::PathBuf;
 
 use chrono::{DateTime, Utc};
 use immich_api::{
-    ApiError, AssetQuery, Client, Credential, Fetched, SyncRecord, ThumbnailSize, TimelineScope, UploadCheck,
+    ApiError, AssetQuery, Client, Credential, Fetched, SyncRecord, ThumbnailSize, TimelineOptions, TimelineScope, UploadCheck,
     UploadOutcome, Visibility, YearMonth,
 };
 
@@ -149,6 +149,28 @@ async fn time_buckets_count_the_timeline() {
     let person = client.people().await.unwrap().remove(0);
     let person_buckets = client.time_buckets(&TimelineScope::Person(person.id)).await.unwrap();
     assert_eq!(person_buckets.iter().map(|bucket| bucket.count).sum::<u32>(), 1);
+}
+
+#[tokio::test]
+#[ignore = "needs the lab server; see the header of tests/contract.rs"]
+async fn the_photos_without_a_place_come_alone_from_immich_v4() {
+    let client = readonly();
+    let without = TimelineOptions { without_place: true, ..TimelineOptions::default() };
+    let buckets = client.time_buckets_with(&TimelineScope::Library, &without).await.unwrap();
+    let mut placeless = 0;
+    let mut placed = 0;
+    for bucket in &buckets {
+        let assets = client.time_bucket_with_coordinates_and_options(&TimelineScope::Library, bucket.month, &without).await.unwrap();
+        assert_eq!(assets.len() as u32, bucket.count, "bucket {}", bucket.month);
+        placed += assets.iter().filter(|asset| asset.coordinates.is_some()).count();
+        placeless += assets.iter().filter(|asset| asset.coordinates.is_none()).count();
+    }
+    assert!(placeless > 0, "the lab has photos without a place");
+    if client.server_version().await.unwrap().major >= 4 {
+        assert_eq!(placed, 0, "only the photos without a place");
+    } else {
+        assert_eq!(placed + placeless, 50, "an older server ignores the filter and answers every photo");
+    }
 }
 
 #[tokio::test]

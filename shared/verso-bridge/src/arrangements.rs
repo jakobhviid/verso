@@ -1355,7 +1355,7 @@ mod tests {
     }
 
     fn settings(stacked: bool, favorites_only: bool, oldest_first: bool, by_date_added: bool) -> TimelineSettings {
-        TimelineSettings { favorites_only, oldest_first, by_date_added, stacked, coordinates: false }
+        TimelineSettings { favorites_only, oldest_first, by_date_added, stacked, coordinates: false, without_place: false }
     }
 
     #[test]
@@ -1386,10 +1386,15 @@ mod tests {
         assert_eq!(page("person", person.clone(), &[("show", "favorites"), ("order", "asc")]), GridQuery::Timeline { source: person, settings: settings(true, true, true, false) });
         let tag = TimelineSource::Tag { id: "t".to_owned() };
         assert_eq!(page("tag", tag.clone(), &[("sortBy", "added")]), GridQuery::Timeline { source: tag, settings: settings(true, false, false, true) });
-        // Assign Location: the library's own photos with their coordinates; the grid leaves out those with a place.
+        // Assign Location: the library's own photos with their coordinates, those without a place alone where the server
+        // can say (Immich v4); the grid leaves out the others an older server sends.
         let located = TimelineSettings { coordinates: true, ..stacked };
         let assign = query("geolocation", TimelineSource::Library, located, &[("order", "asc"), ("sortBy", "added")]);
-        assert_eq!(assign, GridQuery::Timeline { source: TimelineSource::Library, settings: TimelineSettings { oldest_first: true, by_date_added: true, ..located } });
+        let placeless = TimelineSettings { oldest_first: true, by_date_added: true, without_place: true, ..located };
+        assert_eq!(assign, GridQuery::Timeline { source: TimelineSource::Library, settings: placeless });
+        assert_eq!(sent(assign).get("hasCoordinates").map(String::as_str), Some("false"));
+        let every = query("geolocation", TimelineSource::Library, located, &[("location", "all")]);
+        assert_eq!(every, GridQuery::Timeline { source: TimelineSource::Library, settings: located }, "with a place or not");
         // A page without view options reads as it is: an album in its order, the trash.
         let album = TimelineSource::Album { id: "a".to_owned() };
         let oldest = settings(true, false, true, false);
@@ -1427,7 +1432,8 @@ mod tests {
         let partner = TimelineSource::Partner { user_id: "u".to_owned() };
         assert_eq!(query("partner", partner.clone(), stacked, &[("mediaType", "VIDEO")]), GridQuery::Timeline { source: partner, settings: stacked });
         let located = TimelineSettings { coordinates: true, ..stacked };
-        assert_eq!(query("geolocation", TimelineSource::Library, located, &[("mediaType", "photos")]), GridQuery::Timeline { source: TimelineSource::Library, settings: located });
+        let placeless = TimelineSettings { without_place: true, ..located };
+        assert_eq!(query("geolocation", TimelineSource::Library, located, &[("mediaType", "photos")]), GridQuery::Timeline { source: TimelineSource::Library, settings: placeless });
     }
 
     #[test]

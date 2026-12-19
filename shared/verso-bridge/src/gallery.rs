@@ -117,6 +117,9 @@ pub struct TimelineSettings {
     pub stacked: bool,
     /// Each Asset's coordinates, for the map.
     pub coordinates: bool,
+    /// The Assets without coordinates alone, where the server can say (Immich v4.0); an older one answers all.
+    #[uniffi(default = false)]
+    pub without_place: bool,
 }
 
 /// One month of a timeline: its bucket key (`2025-03-01`, as Immich names it) and how many Assets it holds.
@@ -193,6 +196,7 @@ impl From<TimelineSettings> for TimelineOptions {
             oldest_first: settings.oldest_first,
             by_date_added: settings.by_date_added,
             stacked: settings.stacked,
+            without_place: settings.without_place,
         }
     }
 }
@@ -206,6 +210,7 @@ impl TimelineSettings {
             by_date_added: options.by_date_added,
             stacked: options.stacked,
             coordinates,
+            without_place: options.without_place,
         }
     }
 }

@@ -212,15 +212,18 @@ pub async fn sections(client: &Client, source: &Source) -> Result<Vec<Section>, 
             Ok(one_section(tiles))
         }
         Source::WithoutLocation { all } => {
-            // Every month is read: the timeline's counts include the photos with a location.
-            let buckets = client.time_buckets(&TimelineScope::Library).await?;
+            // Every month is read. Without a place alone, Immich v4 counts and answers only those; an older server
+            // counts every photo, and the ones with a place are left out here.
+            let options = TimelineOptions { without_place: !*all, ..TimelineOptions::default() };
+            let buckets = client.time_buckets_with(&TimelineScope::Library, &options).await?;
             let mut tasks = tokio::task::JoinSet::new();
             let permits = std::sync::Arc::new(tokio::sync::Semaphore::new(IDS_AT_ONCE));
             for (order, bucket) in buckets.into_iter().filter(|bucket| bucket.count > 0).enumerate() {
                 let (client, permits) = (client.clone(), permits.clone());
                 tasks.spawn(async move {
                     let _permit = permits.acquire_owned().await.ok()?;
-                    Some((order, bucket.month, client.time_bucket_with_coordinates(&TimelineScope::Library, bucket.month).await.ok()?))
+                    let assets = client.time_bucket_with_coordinates_and_options(&TimelineScope::Library, bucket.month, &options).await.ok()?;
+                    Some((order, bucket.month, assets))
                 });
             }
             let mut months = Vec::new();
