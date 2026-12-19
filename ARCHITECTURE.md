@@ -203,7 +203,9 @@ contract tests catch API drift.
   thumbnail in the server's thumbnail format (WebP by default), where v3 answers a JPEG; counts a job whose handler
   threw as failed, which v3 counts as done; and marks the strings it answers empty (a name, a description, a device)
   as nullable. It still sends `""` for them; v5 will send `null`, which the Rust client reads as missing and the
-  Swift models do not yet (ROADMAP.md, "Watch upstream").
+  Swift models as empty (`NullAsEmpty`).
+- What only v4 has is offered where the server's answer carries it, not by its version number: an album's `isPinned`
+  is missing before v4, so Pin Album shows for an album whose answer has it (`Album.pinned` is `None` otherwise).
 - **Not chosen:** a floor as old as v1.135.0, with the deprecated search dialect: two dialects, older upload fields
   and a larger test matrix, for a new app whose users tend to upgrade Immich often.
 

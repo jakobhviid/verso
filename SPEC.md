@@ -916,8 +916,8 @@ first.
   (Albums, People), Sharing (Shared Links, Partners) and Utilities (Duplicates, Large Files, Assign Location, Archive,
   Recently Deleted, Locked Folder); then My Albums (those not shared) and Shared Albums (those shared, one's own too),
   each listing as many as its heading's menu chooses (all, or 5, 10, 15, 20, 30 or 50; 10 at first) in the order chosen
-  there (Title, Item Count, Date Modified, Date Created, Most Recent Photo, Oldest Photo; Date Modified at first), and
-  Show All, when there are more, opening the Albums page on them.
+  there (Title, Item Count, Date Modified, Date Created, Most Recent Photo, Oldest Photo; Date Modified at first), the
+  pinned ones first, and Show All, when there are more, opening the Albums page on them.
 - **The sidebar's foot:** an import, while one shows (ARCHITECTURE.md, "Verso's window"); the account (its picture, name
   and server; its menu: the name, email and storage used, Account Settings…, Preferences…, Administration… for an admin,
   Sign Out…); the notifications' bell; and Edit Sidebar's pencil. **Edit Sidebar** shows each page and section with a
@@ -1100,11 +1100,14 @@ first.
   selected), Favorite, Hide from People, Merge With Another Person… and the links to Immich.
 - **Albums:** All Albums, My Albums or Shared Albums (a switch in the header), New Album, and View Options (remembered):
   Covers or List; grouped by Year (not while sorting by the albums' own dates), by Owner, or not, each group folding
-  away, in either order; sorted by one of the six keys, either way. A card: the cover and two more of its photos, how
-  many and the years they span, its description while the pointer or the focus is on it, whom it is shared with (its
-  owner first when it is another's, never oneself; four, then +N), and in its corner how far its working links reach
-  (the globe, or the globe with a padlock when each has a password), the address on hover, copied with a click. A right
-  click offers Open, Share…, and Copy Link and Open Link when it has a link. The list is a table whose headings sort.
+  away, in either order; sorted by one of the six keys, either way, the pinned albums first in each group. A card: the
+  cover and two more of its photos, how many and the years they span, its description while the pointer or the focus
+  is on it, whom it is shared with (its owner first when it is another's, never oneself; four, then +N), in its top
+  right corner how far its working links reach (the globe, or the globe with a padlock when each has a password), the
+  address on hover, copied with a click, and in its top left corner a pin when it is pinned. A right click offers Open,
+  Share…, and Copy Link and Open Link when it has a link, and Pin Album or Unpin Album for its owner. The list is a
+  table whose headings sort, with a pin beside a pinned album's title. **Pinned albums** are Immich v4's: its owner
+  pins an album for everyone it is shared with, and on an earlier server nothing is pinned or offers a pin.
   Files dropped on a card are imported into its album, and photos dragged onto it join it ("Dragging photos onto an
   album"). With smart albums on, they come first ("Smart albums").
 - **An album's page:** a header with, on the left, its name and description, which its owner edits in place (Enter or
@@ -1113,9 +1116,9 @@ first.
   (Share With People…) for its owner; under them, always, how far it reaches named beside its icon (Private, Shared with
   2 people, Shared with a password, Shared publicly), which opens the Share dialog. The Album menu: Add Photos…, Edit
   Album…, Share…, Download Album as ZIP… (numbered archives where Immich splits it); Sort Photos (Oldest First or Newest
-  First, kept on the server), Comments and Likes (on or off), Show Comments…; the links to Immich; Delete Album… for its
-  owner, Leave Album… for its members. Add Photos is also in its top bar, and on the page while it is empty, for its
-  owner and those who may add. Its photos are in the order the album keeps. Linux edits the name and description in
+  First, kept on the server), Comments and Likes (on or off), Show Comments…, Pin Album (on or off, for its owner, on
+  Immich v4); the links to Immich; Delete Album… for its owner, Leave Album… for its members. Add Photos is also in its
+  top bar, and on the page while it is empty, for its owner and those who may add. Its photos are in the order the album keeps. Linux edits the name and description in
   place; the Mac does so only through Edit Album (ARCHITECTURE.md, "Verso on the Mac").
 - **Comments and likes** in a shared album (Show Comments…, or a photo's Comments and Likes… in the viewer): reading
   them, commenting, liking and unliking, and deleting one's own comments, after asking.

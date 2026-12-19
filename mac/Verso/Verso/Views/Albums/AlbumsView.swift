@@ -187,6 +187,7 @@ struct AlbumsView: View {
                                                              viewOnly: album.canEdit(session.user?.id) ? nil : album.albumName)) // Upload
                                     .contextMenu {
                                         MacAlbumWindowMenu(albumID: album.id) // MacIntegration
+                                        AlbumPinMenuItem(album: album)
                                         Divider()
                                         CrosslinkMenuItems(item: .album(album.id)) // Crosslink
                                     }
@@ -226,6 +227,9 @@ struct AlbumsView: View {
                         .frame(width: 28, height: 28)
                         .clipShape(.rect(cornerRadius: 4))
                     Text(album.albumName).lineLimit(1)
+                    if album.isPinned == true {
+                        Image(systemName: "pin.fill").foregroundStyle(.secondary).help(AlbumPinMenuItem.pinned)
+                    }
                     if album.shared {
                         Image(systemName: "person.2.fill").foregroundStyle(.secondary)
                             .help(tr("Shared", comment: "The tooltip of the icon beside an album's name in the Albums page's list: the album is shared with other people."))
@@ -263,6 +267,7 @@ struct AlbumsView: View {
         .contextMenu(forSelectionType: Album.ID.self) { ids in
             if ids.count == 1, let id = ids.first {
                 MacAlbumWindowMenu(albumID: id) // MacIntegration
+                if let album = session.albums.first(where: { $0.id == id }) { AlbumPinMenuItem(album: album) }
                 Divider()
                 CrosslinkMenuItems(item: .album(id)) // Crosslink
             }
@@ -412,6 +417,43 @@ private extension Album {
 
 /// How far an album reaches, in a cover's corner, as its header names it; nothing for a private album, the usual
 /// case. With a link, a click copies its address.
+/// Pin Album or Unpin Album, for the album's owner where the server keeps pins (Immich v4), as Immich's apps offer it:
+/// a pinned album comes first on the Albums page, for everyone it is shared with.
+struct AlbumPinMenuItem: View {
+    @Environment(LibrarySession.self) private var session
+    let album: Album
+
+    static let pinned = tr("Pinned", comment: "The tooltip of the pin on an album's cover and beside its name in the Albums page's list: its owner pinned it, so it comes first.")
+
+    var body: some View {
+        if album.canPin(session.user?.id) {
+            let pinned = album.isPinned == true
+            Button(pinned
+                   ? tr("Unpin Album", comment: "The menu item, for an album's owner, that unpins the album: it no longer comes first on the Albums page.")
+                   : tr("Pin Album", comment: "The menu item, for an album's owner, that pins the album: it comes first on the Albums page, for everyone it is shared with too.")) {
+                Task {
+                    do {
+                        _ = try await session.client.updateAlbum(album.id, AlbumUpdate(isPinned: !pinned))
+                        await session.reloadAlbums()
+                    } catch { session.handle(error) }
+                }
+            }
+        }
+    }
+}
+
+/// The pin in the top left corner of a pinned album's cover.
+struct AlbumPinChip: View {
+    var body: some View {
+        Image(systemName: "pin.fill")
+            .font(.caption.weight(.semibold))
+            .foregroundStyle(.white)
+            .frame(width: 24, height: 24)
+            .background(.black.opacity(0.45), in: Circle())
+            .help(AlbumPinMenuItem.pinned)
+    }
+}
+
 struct AlbumReachChip: View {
     @Environment(LibrarySession.self) private var session
     let reach: SharingReach

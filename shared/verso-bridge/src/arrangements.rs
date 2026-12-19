@@ -419,6 +419,8 @@ pub struct AlbumFacts {
     /// it); none for an album without photos.
     pub start_date: Option<SystemTime>,
     pub end_date: Option<SystemTime>,
+    /// Pinned by its owner (Immich v4): first in its group.
+    pub pinned: bool,
 }
 
 /// The Albums page's view options, by the codes the settings keep them by, the same on Linux: which albums (`All`,
@@ -481,6 +483,7 @@ fn album_facts(albums: Vec<AlbumFacts>) -> Vec<albums::AlbumFacts> {
             updated_at: date(album.updated_at),
             start_date: date(album.start_date),
             end_date: date(album.end_date),
+            pinned: album.pinned,
         })
         .collect()
 }
@@ -1143,6 +1146,7 @@ mod tests {
             updated_at: dates[1],
             start_date: dates[2],
             end_date: dates[3],
+            pinned: false,
         };
         vec![
             album("beach", "Me", false, 5, [on(2020, 1, 1), on(2026, 1, 3), on(2023, 6, 1), on(2025, 1, 1)]),

@@ -46,6 +46,7 @@ async fn albums_are_created_edited_filled_and_deleted() {
                 thumbnail_asset_id: Some(ids[1].clone()),
                 order: Some(AssetOrder::Asc),
                 activity_enabled: Some(false),
+                pinned: None,
             },
         )
         .await
@@ -55,6 +56,17 @@ async fn albums_are_created_edited_filled_and_deleted() {
     assert_eq!(changed.thumbnail_asset_id.as_deref(), Some(ids[1].as_str()));
     assert_eq!(changed.order, Some(AssetOrder::Asc));
     assert!(!changed.activity_enabled);
+    // Immich v4 pins an album for everyone it is shared with; earlier versions keep no pins and say none.
+    if client.server_version().await.unwrap().major >= 4 {
+        assert_eq!(changed.pinned, Some(false));
+        let pin = |pinned| AlbumChanges { pinned: Some(pinned), ..AlbumChanges::default() };
+        assert_eq!(client.update_album(&album.id, &pin(true)).await.unwrap().pinned, Some(true));
+        assert_eq!(client.album(&album.id).await.unwrap().pinned, Some(true));
+        assert!(client.albums().await.unwrap().iter().any(|listed| listed.id == album.id && listed.pinned == Some(true)));
+        assert_eq!(client.update_album(&album.id, &pin(false)).await.unwrap().pinned, Some(false));
+    } else {
+        assert_eq!(changed.pinned, None);
+    }
 
     let added = client.add_assets_to_album(&album.id, &ids[1..3]).await.unwrap();
     assert_eq!(added.len(), 2);

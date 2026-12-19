@@ -10,7 +10,7 @@ use std::rc::Rc;
 
 use adw::prelude::*;
 use gtk::{gio, glib};
-use immich_api::{Album, AlbumRole, AssetQuery};
+use immich_api::{Album, AlbumChanges, AlbumRole, AssetQuery};
 use verso_core::albums::{is_ascending, order_code, Arrangement, Filter, GroupBy, Header, SortBy, View};
 use verso_core::smart_albums::SmartAlbum;
 use verso_desktop::library::Source;
@@ -407,20 +407,31 @@ impl AlbumsPage {
             let window = self.window.clone();
             factory.connect_setup(move |_, item| {
                 if let Some(item) = item.downcast_ref::<gtk::ListItem>() {
-                    let label = gtk::Label::builder().xalign(0.0).ellipsize(gtk::pango::EllipsizeMode::End).build();
+                    let label = gtk::Label::builder().xalign(0.0).hexpand(true).ellipsize(gtk::pango::EllipsizeMode::End).build();
                     // Files dropped on an album's row join it, as on its card: each cell is named by the album it shows.
                     if let Some(window) = window.upgrade() {
                         window.take_imports_into_named(&label);
                     }
-                    item.set_child(Some(&label));
+                    // The title, after a pin when its owner pinned it.
+                    let cell = gtk::Box::builder().spacing(6).build();
+                    if key == SortBy::Title {
+                        cell.append(&gtk::Image::builder().icon_name("view-pin-symbolic").tooltip_text(tr("Pinned")).visible(false).build());
+                    }
+                    cell.append(&label);
+                    item.set_child(Some(&cell));
                 }
             });
             factory.connect_bind(move |_, item| {
                 let Some(item) = item.downcast_ref::<gtk::ListItem>() else { return };
-                let (Some(label), Some(object)) = (item.child().and_downcast::<gtk::Label>(), item.item().and_downcast::<glib::BoxedAnyObject>()) else { return };
+                let (Some(cell), Some(object)) = (item.child().and_downcast::<gtk::Box>(), item.item().and_downcast::<glib::BoxedAnyObject>()) else { return };
                 let album = object.borrow::<Album>();
-                label.set_label(&value(&album));
-                label.set_widget_name(&album.id);
+                if let Some(label) = cell.last_child().and_downcast::<gtk::Label>() {
+                    label.set_label(&value(&album));
+                    label.set_widget_name(&album.id);
+                }
+                if let Some(pin) = cell.first_child().and_downcast::<gtk::Image>() {
+                    pin.set_visible(album.pinned == Some(true));
+                }
             });
             let column = gtk::ColumnViewColumn::builder().title(title).factory(&factory).expand(expand).resizable(true).build();
             // A sorter only so the heading can be clicked; the albums come sorted already.
@@ -495,8 +506,8 @@ impl AlbumsPage {
             }
         });
         group.add_action(&new_smart);
-        // An album card's menu (`card_menu`): open it, share it, and its link.
-        for name in ["open", "share", "copy-link", "open-link"] {
+        // An album card's menu (`card_menu`): open it, share it, its link, and pin or unpin it.
+        for name in ["open", "share", "copy-link", "open-link", "pin"] {
             let action = gio::SimpleAction::new(name, Some(glib::VariantTy::STRING));
             let weak = Rc::downgrade(self);
             action.connect_activate(move |action, value| {
@@ -513,6 +524,20 @@ impl AlbumsPage {
                             }
                         });
                         crate::sharing::share_album(&window, &album.id, SharePage::Links, Some(changed));
+                    }
+                    "pin" => {
+                        let Some(session) = window.session() else { return };
+                        let changes = AlbumChanges { pinned: Some(album.pinned != Some(true)), ..AlbumChanges::default() };
+                        let (client, again) = (session.connection.client.clone(), Rc::downgrade(&state));
+                        crate::tasks::run(async move { client.update_album(&album.id, &changes).await.map_err(|error| verso_desktop::errors::said(&error)) }, move |outcome| match outcome {
+                            Ok(_) => {
+                                if let Some(state) = again.upgrade() {
+                                    state.reload();
+                                }
+                                window.refresh_albums();
+                            }
+                            Err(message) => window.toast(&message),
+                        });
                     }
                     name => use_link(&window, &album.id, name == "copy-link"),
                 }
@@ -591,7 +616,12 @@ fn album_card(window: &Window, session: &Session, album: &Album) -> gtk::Box {
         let more = gtk::Label::builder().label(format!("+{}", people.len() - 4)).css_classes(["verso-card-more"]).tooltip_text(and_list(&people.iter().skip(4).map(|user| crate::avatars::name(user)).collect::<Vec<_>>())).build();
         card.person(&more);
     }
-    card_menu(&card.root, album);
+    card_menu(&card.root, album, me);
+    if album.pinned == Some(true) {
+        // Translators: The meaning of the pin on an album's card on the Albums page, and beside its title in the list
+        // view: its owner pinned it, so it comes first.
+        card.chip_start(&crate::cards::chip(Some("view-pin-symbolic"), None, tr("Pinned")));
+    }
     if album.has_shared_link {
         // How far its links reach, once read: the globe, with a padlock when every working link has a password;
         // nothing once they have all expired. The address on hover; a click copies it.
@@ -823,8 +853,9 @@ pub fn smart_album_page(window: &Window, album: &SmartAlbum) -> adw::NavigationP
     page
 }
 
-/// An album card's menu, on a right click: Open, Share…, and Copy Link and Open Link when it has a link.
-fn card_menu(card: &gtk::Box, album: &Album) {
+/// An album card's menu, on a right click: Open, Share…, and Copy Link and Open Link when it has a link; Pin Album or
+/// Unpin Album for its owner, where the server keeps pins (Immich v4).
+fn card_menu(card: &gtk::Box, album: &Album, me: Option<&str>) {
     let menu = gio::Menu::new();
     let item = |menu: &gio::Menu, label: &str, action: &str| {
         let entry = gio::MenuItem::new(Some(label), None);
@@ -841,6 +872,19 @@ fn card_menu(card: &gtk::Box, album: &Album) {
         item(&sharing, tr("Open Link"), "open-link");
     }
     menu.append_section(None, &sharing);
+    if let Some(pinned) = album.pinned.filter(|_| me.is_some() && album.owner().map(|owner| owner.id.as_str()) == me) {
+        let pinning = gio::Menu::new();
+        if pinned {
+            // Translators: An item in an album card's menu on the Albums page, for its owner, that unpins the album: it
+            // no longer comes first.
+            item(&pinning, tr("Unpin Album"), "pin");
+        } else {
+            // Translators: An item in an album card's menu on the Albums page, for its owner, that pins the album: it
+            // comes first on the Albums page, for everyone the album is shared with too.
+            item(&pinning, tr("Pin Album"), "pin");
+        }
+        menu.append_section(None, &pinning);
+    }
     let popover = gtk::PopoverMenu::from_model(Some(&menu));
     popover.set_parent(card);
     popover.set_has_arrow(false);

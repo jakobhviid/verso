@@ -123,6 +123,6 @@ extension AlbumFacts {
         let date = { (value: String?) in value.flatMap(ImmichDate.parse) }
         self.init(title: album.albumName, ownerId: album.albumOwner?.id, ownerName: album.albumOwner?.name ?? "", shared: album.shared,
                   assetCount: UInt64(clamping: album.assetCount), createdAt: date(album.createdAt), updatedAt: date(album.updatedAt),
-                  startDate: date(album.startDate), endDate: date(album.endDate))
+                  startDate: date(album.startDate), endDate: date(album.endDate), pinned: album.isPinned == true)
     }
 }

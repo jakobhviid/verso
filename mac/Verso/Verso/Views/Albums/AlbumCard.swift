@@ -3,7 +3,7 @@ import SwiftUI
 /// An album as a card at every size, as the iPhone shows it, after Linux's (ARCHITECTURE.md, "Verso on the Mac"): its cover
 /// and two more of its photos, on a fade at their foot its name, how many and the years they span, and whom it is
 /// shared with (its owner first when it is another's, never yourself; four, then +N); in the corner how far it
-/// reaches; its description over the dimmed photos while the pointer is on it.
+/// reaches, and a pin when its owner pinned it; its description over the dimmed photos while the pointer is on it.
 struct AlbumCard: View {
     @Environment(LibrarySession.self) private var session
     let album: Album
@@ -17,6 +17,7 @@ struct AlbumCard: View {
             .clipShape(.rect(cornerRadius: 12))
             .albumDescriptionOnHover(album.description, cornerRadius: 12)
             .overlay(alignment: .topTrailing) { AlbumReachChip(reach: album.reach(links: links), links: links).padding(8) }
+            .overlay(alignment: .topLeading) { if album.isPinned == true { AlbumPinChip().padding(8) } }
             .contentShape(Rectangle())
             .task(id: album.id + (album.lastModifiedAssetTimestamp ?? "")) {
                 await session.services.albumPreviews.read(album, client: session.client)

@@ -199,9 +199,14 @@ struct Album: Decodable, Sendable, Identifiable, Hashable {
     var updatedAt: String?
 
     var albumUsers: [AlbumMember]?
+    /// Pinned by its owner, first on the Albums page; nil where the server keeps no pins (before Immich v4).
+    var isPinned: Bool?
 
     /// The owner is the member whose role says so.
     var albumOwner: User? { albumUsers?.first(where: { $0.role == "owner" })?.user }
+
+    /// Pin Album and Unpin Album are its owner's, where the server keeps pins, as Immich's apps offer them.
+    func canPin(_ userID: String?) -> Bool { isPinned != nil && userID != nil && albumOwner?.id == userID }
 
     func canEdit(_ userID: String?) -> Bool {
         guard let userID else { return false }
@@ -211,7 +216,7 @@ struct Album: Decodable, Sendable, Identifiable, Hashable {
 
     static func == (a: Album, b: Album) -> Bool {
         a.id == b.id && a.albumName == b.albumName && a.assetCount == b.assetCount
-            && a.albumThumbnailAssetId == b.albumThumbnailAssetId
+            && a.albumThumbnailAssetId == b.albumThumbnailAssetId && a.isPinned == b.isPinned
     }
 
     func hash(into hasher: inout Hasher) { hasher.combine(id) }

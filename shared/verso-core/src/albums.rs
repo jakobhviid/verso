@@ -104,6 +104,8 @@ pub struct AlbumFacts {
     /// it; none for an album without photos.
     pub start_date: Option<DateTime<Utc>>,
     pub end_date: Option<DateTime<Utc>>,
+    /// Pinned by its owner (Immich v4): first in its group, in any order, as Immich's apps show it.
+    pub pinned: bool,
 }
 
 impl From<&immich_api::Album> for AlbumFacts {
@@ -118,6 +120,7 @@ impl From<&immich_api::Album> for AlbumFacts {
             updated_at: Some(album.updated_at),
             start_date: album.start_date,
             end_date: album.end_date,
+            pinned: album.pinned == Some(true),
         }
     }
 }
@@ -256,8 +259,9 @@ impl Arrangement {
             .collect()
     }
 
-    /// The albums (by index) in the chosen order, titles ordered by `names`; an album without the date sorted by goes
-    /// last in either order, as Immich's albums without photos do, and albums alike keep the list's order.
+    /// The albums (by index) in the chosen order, titles ordered by `names`, the pinned ones first; an album without the
+    /// date sorted by goes last in either order, as Immich's albums without photos do, and albums alike keep the list's
+    /// order.
     pub fn sorted(&self, albums: &[AlbumFacts], names: impl Fn(&str, &str) -> Ordering) -> Vec<usize> {
         self.order((0..albums.len()).collect(), albums, &names)
     }
@@ -266,21 +270,22 @@ impl Arrangement {
         let dates = |first: Option<DateTime<Utc>>, second: Option<DateTime<Utc>>| keyed(first, second, self.ascending, |first, second| first.cmp(second));
         members.sort_by(|first, second| {
             let (first, second) = (&albums[*first], &albums[*second]);
-            match self.sort_by {
+            let pins = second.pinned.cmp(&first.pinned);
+            pins.then_with(|| match self.sort_by {
                 SortBy::Title => directed(names(&first.title, &second.title), self.ascending),
                 SortBy::ItemCount => directed(first.asset_count.cmp(&second.asset_count), self.ascending),
                 SortBy::DateModified => dates(first.updated_at, second.updated_at),
                 SortBy::DateCreated => dates(first.created_at, second.created_at),
                 SortBy::MostRecentPhoto => dates(first.end_date, second.end_date),
                 SortBy::OldestPhoto => dates(first.start_date, second.start_date),
-            }
+            })
         });
         members
     }
 }
 
 /// A sidebar section's albums (by index): the first `limit` of them, or all without one, sorted by `sort_by` in its own
-/// order, newest first for dates.
+/// order, newest first for dates, the pinned ones first.
 pub fn sidebar(albums: &[AlbumFacts], sort_by: SortBy, limit: Option<usize>, names: impl Fn(&str, &str) -> Ordering) -> Vec<usize> {
     let mut sorted = Arrangement::default().sorted_by(sort_by).sorted(albums, names);
     if let Some(limit) = limit {
@@ -395,6 +400,7 @@ mod tests {
             updated_at: dates[1],
             start_date: dates[2],
             end_date: dates[3],
+            pinned: false,
         };
         vec![
             album("beach", ("me", "Me"), false, 5, [day(2020, 1, 1), day(2026, 1, 3), day(2023, 6, 1), day(2025, 1, 1)]),
@@ -522,6 +528,23 @@ mod tests {
         assert_eq!(titles(&albums, &sidebar(&albums, SortBy::MostRecentPhoto, Some(3), caseless)), ["Cats", "beach", "Alps"]);
         assert_eq!(titles(&albums, &sidebar(&albums, SortBy::Title, None, caseless)), ["Alps", "beach", "Cats", "Empty"]);
         assert_eq!(sidebar(&albums, SortBy::Title, Some(10), caseless).len(), albums.len());
+    }
+
+    #[test]
+    fn pinned_albums_come_first_in_their_group_in_either_order_and_in_a_sidebar_section() {
+        let mut albums = albums();
+        albums[1].pinned = true; // Alps
+        albums[3].pinned = true; // Empty
+        let titled = arrangement(GroupBy::None, false, SortBy::Title, true);
+        assert_eq!(titles(&albums, &titled.sorted(&albums, caseless)), ["Alps", "Empty", "beach", "Cats"]);
+        let descending = Arrangement { ascending: false, ..titled };
+        assert_eq!(titles(&albums, &descending.sorted(&albums, caseless)), ["Empty", "Alps", "Cats", "beach"]);
+        let years = Arrangement::default().groups(&albums, Some("me"), caseless);
+        assert_eq!(years.iter().map(|group| titles(&albums, &group.albums)).collect::<Vec<_>>(), [vec!["Cats", "beach"], vec!["Alps"], vec!["Empty"]], "a pin moves an album within its group, never out of it");
+        albums[0].pinned = true; // beach
+        let years = Arrangement::default().groups(&albums, Some("me"), caseless);
+        assert_eq!(titles(&albums, &years[0].albums), ["beach", "Cats"]);
+        assert_eq!(titles(&albums, &sidebar(&albums, SortBy::MostRecentPhoto, Some(2), caseless)), ["beach", "Alps"]);
     }
 
     #[test]

@@ -1,7 +1,8 @@
 // An album as the card pages draw it, as on the Mac (mac/Verso/Verso/Views/Albums/AlbumCard.swift) and Linux: at the
 // smallest card size Photos' cover, a square with the name and the count under it (also Collections' row of albums),
 // and from the next size up the card, its cover large beside two more of its photos, on a fade at its foot its name,
-// how many and the years they span, and whom it is shared with as faces; in the corner of either how far it reaches.
+// how many and the years they span, and whom it is shared with as faces; in the corners of either how far it reaches,
+// and a pin when its owner pinned it.
 // The card's other photos come from the shared AlbumPreviews, read as the card first shows.
 
 import SwiftUI
@@ -20,6 +21,7 @@ struct AlbumCoverCard: View {
                 .aspectRatio(1, contentMode: .fit)
                 .clipShape(.rect(cornerRadius: 12, style: .continuous))
                 .overlay(alignment: .topTrailing) { AlbumReachChip(reach: reach).padding(6) }
+                .overlay(alignment: .topLeading) { if album.isPinned == true { AlbumPinChip().padding(6) } }
             VStack(alignment: .leading, spacing: 1) {
                 Text(verbatim: album.albumName)
                     .font(.subheadline.weight(.medium))
@@ -57,6 +59,7 @@ struct AlbumCard: View {
             .overlay(alignment: .bottom) { foot }
             .clipShape(.rect(cornerRadius: 12, style: .continuous))
             .overlay(alignment: .topTrailing) { AlbumReachChip(reach: reach).padding(8) }
+            .overlay(alignment: .topLeading) { if album.isPinned == true { AlbumPinChip().padding(8) } }
             .contentShape(.rect(cornerRadius: 12, style: .continuous))
             .accessibilityElement(children: .ignore)
             .accessibilityLabel(Text(verbatim: album.albumName))
@@ -158,6 +161,18 @@ struct SharedWithFaces: View {
 
 /// How far an album reaches, in a cover's or a card's corner, as its header names it; nothing for a private album,
 /// the usual case.
+/// The pin in the top left corner of a pinned album's cover: its owner pinned it, so it comes first.
+struct AlbumPinChip: View {
+    var body: some View {
+        Image(systemName: "pin.fill")
+            .font(.caption.weight(.semibold))
+            .foregroundStyle(.white)
+            .frame(width: 26, height: 26)
+            .background(.black.opacity(0.45), in: .circle)
+            .accessibilityLabel(Text(tr("Pinned", comment: "The tooltip of the pin on an album's cover and beside its name in the Albums page's list: its owner pinned it, so it comes first.")))
+    }
+}
+
 struct AlbumReachChip: View {
     let reach: SharingReach
 

@@ -55,6 +55,12 @@ pub fn album_page(window: &Window, id: &str, name: &str) -> adw::NavigationPage 
     showing.append(Some(tr("Comments and Likes")), Some("page.toggle-activity"));
     // Translators: An item in an album page's menu that opens the dialog of the album's comments and likes.
     showing.append(Some(tr("Show Comments…")), Some("page.activity"));
+    // Translators: An on/off item in an album page's menu, for the album's owner, that pins the album: it comes first
+    // on the Albums page, for everyone the album is shared with too.
+    let pin = gio::MenuItem::new(Some(tr("Pin Album")), Some("page.toggle-pin"));
+    // Only where the server keeps pins (Immich v4) and for the owner, as Immich's apps offer it.
+    pin.set_attribute_value("hidden-when", Some(&"action-disabled".to_variant()));
+    showing.append_item(&pin);
     menu.append_section(None, &showing);
     let links = gio::Menu::new();
     crate::crosslink::append(&links, "album", "page");
@@ -199,10 +205,27 @@ pub fn album_page(window: &Window, id: &str, name: &str) -> adw::NavigationPage 
             });
         }),
     );
+    let album_holder = album.clone();
+    let toggle_pin = add(
+        "toggle-pin",
+        Some(false.to_variant()),
+        Box::new(move |window, album, _| {
+            let Some(session) = window.session() else { return };
+            let changes = AlbumChanges { pinned: Some(album.pinned != Some(true)), ..AlbumChanges::default() };
+            let (client, id, shown, holder) = (session.connection.client.clone(), album.id.clone(), window.clone(), album_holder.clone());
+            crate::tasks::run(async move { client.update_album(&id, &changes).await.map_err(|error| verso_desktop::errors::said(&error)) }, move |outcome| match outcome {
+                Ok(album) => {
+                    holder.replace(Some(album));
+                    shown.refresh_albums();
+                }
+                Err(message) => shown.toast(&message),
+            });
+        }),
+    );
     let activity = add("activity", None, Box::new(|window, album, _| crate::activity::activity_dialog(window, &album.id, None)));
     let delete = add("delete", None, Box::new(|window, album, _| delete_album(window, album)));
     let leave = add("leave", None, Box::new(|window, album, _| leave_album(window, album)));
-    let all = [add_photos, edit, rename, share, share_people, zip, sort, toggle_activity, activity, delete, leave];
+    let all = [add_photos, edit, rename, share, share_people, zip, sort, toggle_activity, toggle_pin, activity, delete, leave];
     spec.actions.extend(all.iter().cloned());
     // The header read again on Refresh and after an import into the album, so its count and dates follow the photos.
     let reread_action = gio::SimpleAction::new("reread", None);
@@ -233,6 +256,7 @@ pub fn album_page(window: &Window, id: &str, name: &str) -> adw::NavigationPage 
                 "leave" => !owner,
                 "add-photos" => adds,
                 "activity" => read.activity_enabled,
+                "toggle-pin" => owner && read.pinned.is_some(),
                 name if OWNER_ONLY.contains(&name) => owner,
                 _ => true,
             };
@@ -240,6 +264,7 @@ pub fn album_page(window: &Window, id: &str, name: &str) -> adw::NavigationPage 
             match name.as_str() {
                 "sort-photos" => action.set_state(&(if read.order == Some(AssetOrder::Asc) { "asc" } else { "desc" }).to_variant()),
                 "toggle-activity" => action.set_state(&read.activity_enabled.to_variant()),
+                "toggle-pin" => action.set_state(&(read.pinned == Some(true)).to_variant()),
                 _ => {}
             }
         }

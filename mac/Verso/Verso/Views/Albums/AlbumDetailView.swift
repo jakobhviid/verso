@@ -116,6 +116,10 @@ struct AlbumDetailView: View {
                 Toggle(tr("Comments and Likes", comment: "The menu item, with a check mark, that lets the people an album is shared with comment on it and like it (Immich's activity)."), isOn: Binding(get: { album.isActivityEnabled == true },
                                                            set: { update(AlbumUpdate(isActivityEnabled: $0)) }))
             }
+            if album.canPin(session.user?.id) {
+                Toggle(tr("Pin Album", comment: "The menu item, for an album's owner, that pins the album: it comes first on the Albums page, for everyone it is shared with too."),
+                       isOn: Binding(get: { album.isPinned == true }, set: { pin($0) }))
+            }
             if isOwner || isMember {
                 Divider()
                 if isOwner {
@@ -285,6 +289,17 @@ struct AlbumDetailView: View {
                 session.albumActions.details[id] = album
                 model.albumOrder = album.map { AlbumOrders.order(of: $0, stored: storedOrders) } ?? AlbumOrders.newestFirst
                 await model.reload()
+                await session.reloadAlbums()
+            } catch { session.handle(error); self.error = error.localizedDescription }
+        }
+    }
+
+    /// Pinned or not: only the albums' order changes, not the photos shown.
+    private func pin(_ pinned: Bool) {
+        Task {
+            do {
+                album = try await session.client.updateAlbum(id, AlbumUpdate(isPinned: pinned))
+                session.albumActions.details[id] = album
                 await session.reloadAlbums()
             } catch { session.handle(error); self.error = error.localizedDescription }
         }

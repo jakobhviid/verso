@@ -9,7 +9,8 @@ import VersoCore
 // MARK: Albums
 
 /// An album as the iPhone's card draws it: its cover large beside two more of its photos, or the cover alone; on a fade
-/// at its foot its name, how many and the years they span, and in the corner a mark when it is shared.
+/// at its foot its name, how many and the years they span, and in its corners a mark when it is shared and a pin when it
+/// is pinned.
 struct TVAlbumCard: View {
     let album: Album
     let previews: AlbumPreviews
@@ -33,6 +34,7 @@ struct TVAlbumCard: View {
             .overlay(alignment: .bottom) { foot }
             .clipShape(.rect(cornerRadius: TVMetrics.cardRadius, style: .continuous))
             .overlay(alignment: .topTrailing) { sharedMark }
+            .overlay(alignment: .topLeading) { pinMark }
             .contentShape(.rect(cornerRadius: TVMetrics.cardRadius, style: .continuous))
     }
 
@@ -70,6 +72,18 @@ struct TVAlbumCard: View {
         .padding(.bottom, 16)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(LinearGradient(colors: [.clear, .black.opacity(0.62)], startPoint: .top, endPoint: .bottom))
+    }
+
+    /// A pin when its owner pinned it, so it comes first.
+    @ViewBuilder private var pinMark: some View {
+        if album.isPinned == true {
+            Image(systemName: "pin.fill")
+                .font(.callout.weight(.semibold))
+                .foregroundStyle(.white)
+                .frame(width: 48, height: 48)
+                .background(.black.opacity(0.45), in: .circle)
+                .padding(14)
+        }
     }
 
     @ViewBuilder private var sharedMark: some View {

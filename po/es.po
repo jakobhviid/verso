@@ -48,7 +48,7 @@ msgstr "Imagen"
 #. The placeholder in the text field for a person's name.
 #. A text field on the smart album sheet for the smart album's name.
 #: linux/verso/src/account_settings.rs:34
-#: linux/verso/src/album_page.rs:413
+#: linux/verso/src/album_page.rs:438
 #: linux/verso/src/dialogs.rs:98
 #: linux/verso/src/faces.rs:250
 #: linux/verso/src/people_page.rs:247
@@ -160,8 +160,8 @@ msgstr "Imagen cambiada"
 #: ios/Verso/Account/AccountSecurityPage.swift:111
 #: ios/Verso/Albums/SharedLinkForm.swift:113
 #: ios/Verso/Albums/SharedLinkForm.swift:117
+#: ios/Verso/App/SignInView.swift:302
 #: ios/Verso/App/SignInView.swift:303
-#: ios/Verso/App/SignInView.swift:304
 msgid "Password"
 msgstr "Contraseña"
 
@@ -236,7 +236,7 @@ msgstr "Usa al menos 8 caracteres."
 #. A button that closes a sheet, dialog or question without doing anything.
 #. A button in a page's bar that stops choosing photos, letting go of those chosen.
 #: linux/verso/src/account_settings.rs:210
-#: linux/verso/src/album_page.rs:421
+#: linux/verso/src/album_page.rs:446
 #: linux/verso/src/crop.rs:126
 #: linux/verso/src/dialogs.rs:12
 #: linux/verso/src/dialogs.rs:32
@@ -417,7 +417,7 @@ msgstr "Desaparece para todas las personas que ven el álbum."
 #. A button or menu item that deletes the item it belongs to, after any question the app asks first.
 #. A button or menu item that deletes the chosen item or photos; it may ask first.
 #: linux/verso/src/activity.rs:161
-#: linux/verso/src/albums_page.rs:783
+#: linux/verso/src/albums_page.rs:813
 #: linux/verso/src/notifications.rs:429
 #: mac/Verso/Verso/Views/Account/AccountSecurityView.swift:105
 #: mac/Verso/Verso/Views/Account/NotificationsPanel.swift:142
@@ -679,10 +679,10 @@ msgstr "Pausar"
 #: mac/Verso/Shared/WidgetIntents.swift:58
 #: mac/Verso/Shared/WidgetIntents.swift:72
 #: mac/Verso/Shared/WidgetIntents.swift:132
-#: mac/Verso/Verso/Views/Albums/AlbumDetailView.swift:127
-#: mac/Verso/Verso/Views/Albums/AlbumDetailView.swift:129
+#: mac/Verso/Verso/Views/Albums/AlbumDetailView.swift:131
+#: mac/Verso/Verso/Views/Albums/AlbumDetailView.swift:133
 #: mac/Verso/Widget/PhotoWidgets.swift:56
-#: ios/Verso/Albums/AlbumPage.swift:199
+#: ios/Verso/Albums/AlbumPage.swift:203
 msgid "Album"
 msgstr "Álbum"
 
@@ -695,10 +695,10 @@ msgstr "Este álbum está vacío"
 #. The tooltip of the button in an album's header that opens a sheet to pick photos from the library to add to the album.
 #. A button or menu item that opens a picker to add photos from the library to the album or link.
 #: linux/verso/src/album_page.rs:36
-#: linux/verso/src/album_page.rs:77
+#: linux/verso/src/album_page.rs:83
 #: linux/verso/src/links_page.rs:472
 #: linux/verso/src/pages.rs:143
-#: mac/Verso/Verso/Views/Albums/AlbumDetailView.swift:198
+#: mac/Verso/Verso/Views/Albums/AlbumDetailView.swift:202
 #: mac/Verso/Verso/Views/Grid/AssetGridView.swift:884
 msgid "Add Photos…"
 msgstr "Añadir fotos…"
@@ -711,8 +711,8 @@ msgstr "Editar álbum…"
 #. An item in an album page's menu, and in an album card's menu on the Albums page, that opens the Share dialog: the people the album is shared with and its public links.
 #. A menu item or button that opens the system's sharing menu for what is chosen.
 #: linux/verso/src/album_page.rs:41
-#: linux/verso/src/albums_page.rs:838
-#: mac/Verso/Verso/Views/Albums/AlbumDetailView.swift:191
+#: linux/verso/src/albums_page.rs:869
+#: mac/Verso/Verso/Views/Albums/AlbumDetailView.swift:195
 #: mac/Verso/Verso/Views/Sharing/SharedLinksView.swift:54
 #: mac/Verso/Verso/Views/Sharing/SharingActions.swift:43
 msgid "Share…"
@@ -740,7 +740,7 @@ msgstr "Descargar álbum como ZIP…"
 #: mac/Verso/Verso/API/Models+Search.swift:23
 #: mac/Verso/Verso/App/GridArrangement.swift:132
 #: mac/Verso/Verso/Views/Account/AccountPreferencesView.swift:43
-#: mac/Verso/Verso/Views/Albums/AlbumDetailView.swift:173
+#: mac/Verso/Verso/Views/Albums/AlbumDetailView.swift:177
 #: ios/Verso/Account/AccountPreferencesPage.swift:155
 #: ios/Verso/Albums/AlbumPage.swift:159
 msgid "Oldest First"
@@ -761,7 +761,7 @@ msgstr "Más antiguas primero"
 #: mac/Verso/Verso/API/Models+Search.swift:22
 #: mac/Verso/Verso/App/GridArrangement.swift:132
 #: mac/Verso/Verso/Views/Account/AccountPreferencesView.swift:42
-#: mac/Verso/Verso/Views/Albums/AlbumDetailView.swift:172
+#: mac/Verso/Verso/Views/Albums/AlbumDetailView.swift:176
 #: ios/Verso/Account/AccountPreferencesPage.swift:154
 #: ios/Verso/Albums/AlbumPage.swift:157
 msgid "Newest First"
@@ -770,7 +770,7 @@ msgstr "Más recientes primero"
 #. A submenu in an album page's menu that orders the album's photos (Oldest First, Newest First), an order kept on the server for everyone who sees the album.
 #. The tooltip of the toolbar menu that chooses the order of the photos on a page.
 #: linux/verso/src/album_page.rs:52
-#: mac/Verso/Verso/Views/Albums/AlbumDetailView.swift:179
+#: mac/Verso/Verso/Views/Albums/AlbumDetailView.swift:183
 msgid "Sort Photos"
 msgstr "Ordenar fotos"
 
@@ -779,29 +779,41 @@ msgstr "Ordenar fotos"
 msgid "Show Comments…"
 msgstr "Mostrar comentarios…"
 
+#. An on/off item in an album page's menu, for the album's owner, that pins the album: it comes first on the Albums page, for everyone the album is shared with too.
+#. An item in an album card's menu on the Albums page, for its owner, that pins the album: it comes first on the Albums page, for everyone the album is shared with too.
+#. The menu item, for an album's owner, that pins the album: it comes first on the Albums page, for everyone it is shared with too.
+#: linux/verso/src/album_page.rs:60
+#: linux/verso/src/albums_page.rs:884
+#: mac/Verso/Verso/Views/Albums/AlbumDetailView.swift:120
+#: mac/Verso/Verso/Views/Albums/AlbumsView.swift:433
+#: ios/Verso/Albums/AlbumPage.swift:184
+#: ios/Verso/Albums/AlbumsView.swift:374
+msgid "Pin Album"
+msgstr "Fijar álbum"
+
 #. An item in an album page's menu, for the album's owner, that deletes the album after asking; its photos stay in the library.
 #. The menu item that asks, then deletes the album for everyone; its photos stay in the library.
-#: linux/verso/src/album_page.rs:65
-#: mac/Verso/Verso/Views/Albums/AlbumDetailView.swift:122
+#: linux/verso/src/album_page.rs:71
+#: mac/Verso/Verso/Views/Albums/AlbumDetailView.swift:126
 msgid "Delete Album…"
 msgstr "Eliminar álbum…"
 
 #. An item in an album page's menu, for someone the album is shared with, that takes them out of the album after asking.
 #. The menu item that asks, then leaves an album another person shared with you.
-#: linux/verso/src/album_page.rs:68
-#: mac/Verso/Verso/Views/Albums/AlbumDetailView.swift:124
+#: linux/verso/src/album_page.rs:74
+#: mac/Verso/Verso/Views/Albums/AlbumDetailView.swift:128
 msgid "Leave Album…"
 msgstr "Abandonar álbum…"
 
 #. The title of the dialog that picks photos from the library to add to the album shown.
-#: linux/verso/src/album_page.rs:129
+#: linux/verso/src/album_page.rs:135
 msgid "Add Photos to the Album"
 msgstr "Añadir fotos al álbum"
 
 #. The button of a dialog that adds what it names or picks: a new section of the sidebar, the photos picked for an album or a shared link, a person to share with. A verb.
 #. A button that adds what was typed or chosen.
 #. A button that adds what is chosen or typed.
-#: linux/verso/src/album_page.rs:130
+#: linux/verso/src/album_page.rs:136
 #: linux/verso/src/links_page.rs:539
 #: linux/verso/src/sharing.rs:295
 #: linux/verso/src/window.rs:1461
@@ -815,29 +827,29 @@ msgid "Add"
 msgstr "Añadir"
 
 #. A toast after adding photos to an album when every photo picked was in it already.
-#: linux/verso/src/album_page.rs:137
+#: linux/verso/src/album_page.rs:143
 msgid "Those photos are in the album already"
 msgstr "Esas fotos ya están en el álbum"
 
 #. A toast after photos and videos were added to the album shown. {count} is how many.
-#: linux/verso/src/album_page.rs:141
+#: linux/verso/src/album_page.rs:147
 msgid "Added {count} item to the album"
 msgid_plural "Added {count} items to the album"
 msgstr[0] "{count} elemento añadido al álbum"
 msgstr[1] "{count} elementos añadidos al álbum"
 
 #. A toast after the Comments and Likes item in an album page's menu turned them on: the album's people can comment on it and like it.
-#: linux/verso/src/album_page.rs:191
+#: linux/verso/src/album_page.rs:197
 msgid "Comments and likes are on"
 msgstr "Comentarios y Me gusta activados"
 
 #. A toast after the Comments and Likes item in an album page's menu turned them off.
-#: linux/verso/src/album_page.rs:194
+#: linux/verso/src/album_page.rs:200
 msgid "Comments and likes are off"
 msgstr "Comentarios y Me gusta desactivados"
 
 #. The placeholder in an album page's header where its description goes, shown to the album's owner while it has none; a click edits it in place.
-#: linux/verso/src/album_page.rs:304
+#: linux/verso/src/album_page.rs:329
 msgid "Add a description"
 msgstr "Añade una descripción"
 
@@ -847,31 +859,31 @@ msgstr "Añade una descripción"
 #. Beside the album's owner in the People page of an album's Share sheet: their role in the album.
 #. Beside the album's owner in the list of whom a shared album is shared with.
 #. A choice of the Albums page's Sections: a section for each album owner.
-#: linux/verso/src/album_page.rs:325
-#: linux/verso/src/albums_page.rs:915
+#: linux/verso/src/album_page.rs:350
+#: linux/verso/src/albums_page.rs:959
 #: linux/verso/src/sharing.rs:225
 #: mac/Verso/Verso/App/AlbumsOptions.swift:34
 #: mac/Verso/Verso/Views/Admin/AdminEditors.swift:87
 #: mac/Verso/Verso/Views/Albums/AlbumSharingSheet.swift:103
 #: ios/Verso/Albums/AlbumSharingSheet.swift:129
-#: ios/Verso/Albums/AlbumsView.swift:574
+#: ios/Verso/Albums/AlbumsView.swift:597
 msgid "Owner"
 msgstr "Propietario"
 
 #. A shared album member's role, shown after their name when the pointer rests on their picture in the album page's header ("Anna · Can add photos").
-#: linux/verso/src/album_page.rs:328
+#: linux/verso/src/album_page.rs:353
 msgid "Can add photos"
 msgstr "Puede añadir fotos"
 
 #. A shared album member's role, shown after their name when the pointer rests on their picture in the album page's header ("Anna · Can view").
 #. What this Apple TV may do, beside This Apple TV in Settings: look at the photos only.
-#: linux/verso/src/album_page.rs:331
+#: linux/verso/src/album_page.rs:356
 #: ios/TV/TVSettings.swift:79
 msgid "Can view"
 msgstr "Puede ver"
 
 #. The tooltip of the + button beside the pictures of an album's people, in its page's header, which opens the Share dialog on its People page.
-#: linux/verso/src/album_page.rs:339
+#: linux/verso/src/album_page.rs:364
 msgid "Share With People…"
 msgstr "Compartir con personas…"
 
@@ -880,7 +892,7 @@ msgstr "Compartir con personas…"
 #. In the sheet that makes or edits a shared link: the field for the link's description, shown to visitors.
 #. The field for a shared link's description, which names it in Verso and Immich.
 #. A text field for a new album's description.
-#: linux/verso/src/album_page.rs:414
+#: linux/verso/src/album_page.rs:439
 #: linux/verso/src/info.rs:147
 #: linux/verso/src/links_page.rs:689
 #: linux/verso/src/search_page.rs:41
@@ -894,7 +906,7 @@ msgstr "Descripción"
 
 #. The heading of the dialog that changes an album's name and description.
 #. The title of the sheet that changes an album's name and description.
-#: linux/verso/src/album_page.rs:419
+#: linux/verso/src/album_page.rs:444
 #: mac/Verso/Verso/Views/Albums/AlbumDetailView.swift:70
 msgid "Edit Album"
 msgstr "Editar álbum"
@@ -902,7 +914,7 @@ msgstr "Editar álbum"
 #. A button that keeps what was typed or chosen in a dialog or editor: a smart album's name or filters, a shared link, an album, a tag, a person's name and birthday, a crop.
 #. A button that saves the changes made in a sheet or form.
 #. A button that keeps the changes made on the sheet or page it is on.
-#: linux/verso/src/album_page.rs:421
+#: linux/verso/src/album_page.rs:446
 #: linux/verso/src/crop.rs:127
 #: linux/verso/src/links_page.rs:766
 #: linux/verso/src/people_page.rs:276
@@ -935,18 +947,18 @@ msgid "Save"
 msgstr "Guardar"
 
 #. A toast after the Edit Album dialog saved the album's new name or description.
-#: linux/verso/src/album_page.rs:437
+#: linux/verso/src/album_page.rs:462
 msgid "Album changed"
 msgstr "Álbum cambiado"
 
 #. The title of the file dialog that picks where an album's ZIP file is saved.
-#: linux/verso/src/album_page.rs:452
+#: linux/verso/src/album_page.rs:477
 msgid "Download Album as ZIP"
 msgstr "Descargar álbum como ZIP"
 
 #. The tooltip of a button in the bar at the foot of a photo grid while photos are selected, which downloads their originals; also the button of the dialog where one picks the folder to download them to.
 #. A button or menu item that downloads the original files of what is chosen to this device.
-#: linux/verso/src/album_page.rs:453
+#: linux/verso/src/album_page.rs:478
 #: linux/verso/src/menu_actions.rs:183
 #: linux/verso/src/pages.rs:166
 #: linux/verso/src/pages.rs:171
@@ -960,68 +972,68 @@ msgid "Download"
 msgstr "Descargar"
 
 #. A toast while a ZIP file downloads: of an album, or of the photos picked.
-#: linux/verso/src/album_page.rs:460
+#: linux/verso/src/album_page.rs:485
 #: linux/verso/src/menu_actions.rs:189
 msgid "Downloading…"
 msgstr "Descargando…"
 
 #. A toast once a ZIP file (of an album, or of the photos picked) has downloaded. {size} is how big it is ("1.2 GB").
-#: linux/verso/src/album_page.rs:482
+#: linux/verso/src/album_page.rs:507
 #: linux/verso/src/menu_actions.rs:193
 msgid "Downloaded {size}"
 msgstr "{size} descargados"
 
 #. The heading of the dialog that asks before an album is deleted.
-#: linux/verso/src/album_page.rs:493
+#: linux/verso/src/album_page.rs:518
 msgid "Delete the Album?"
 msgstr "¿Eliminar el álbum?"
 
 #. The body of the dialog that asks before an album is deleted.
-#: linux/verso/src/album_page.rs:495
+#: linux/verso/src/album_page.rs:520
 msgid "The album goes; its photos and videos stay in your library."
 msgstr "El álbum desaparece; sus fotos y vídeos se quedan en tu fototeca."
 
 #. The button that deletes the album, in the dialog that asks first.
 #. The button in the confirmation that deletes the album for everyone.
 #. A menu item, and the button that confirms it, that deletes an album for everyone; its photos stay in the library.
-#: linux/verso/src/album_page.rs:497
+#: linux/verso/src/album_page.rs:522
 #: mac/Verso/Verso/Views/Albums/AlbumDetailView.swift:93
 #: ios/Verso/Albums/AlbumPage.swift:106
-#: ios/Verso/Albums/AlbumPage.swift:185
+#: ios/Verso/Albums/AlbumPage.swift:189
 #: ios/Verso/Albums/AlbumsView.swift:153
-#: ios/Verso/Albums/AlbumsView.swift:371
+#: ios/Verso/Albums/AlbumsView.swift:378
 msgid "Delete Album"
 msgstr "Eliminar álbum"
 
 #. A toast after an album was deleted.
-#: linux/verso/src/album_page.rs:505
+#: linux/verso/src/album_page.rs:530
 msgid "Album deleted"
 msgstr "Álbum eliminado"
 
 #. The heading of the dialog that asks before someone leaves an album shared with them.
-#: linux/verso/src/album_page.rs:518
+#: linux/verso/src/album_page.rs:543
 msgid "Leave the Album?"
 msgstr "¿Abandonar el álbum?"
 
 #. The body of the dialog that asks before someone leaves an album shared with them.
-#: linux/verso/src/album_page.rs:520
+#: linux/verso/src/album_page.rs:545
 msgid "It is no longer shared with you; its owner keeps it."
 msgstr "Dejará de estar compartido contigo; su propietario lo conserva."
 
 #. The button that leaves the album, in the dialog that asks first.
 #. The button in the confirmation that leaves an album another person shared with you.
 #. A menu item, and the button that confirms it, that takes the account out of an album another shares with it.
-#: linux/verso/src/album_page.rs:522
+#: linux/verso/src/album_page.rs:547
 #: mac/Verso/Verso/Views/Albums/AlbumDetailView.swift:97
 #: ios/Verso/Albums/AlbumPage.swift:116
-#: ios/Verso/Albums/AlbumPage.swift:192
+#: ios/Verso/Albums/AlbumPage.swift:196
 #: ios/Verso/Albums/AlbumsView.swift:164
-#: ios/Verso/Albums/AlbumsView.swift:377
+#: ios/Verso/Albums/AlbumsView.swift:384
 msgid "Leave Album"
 msgstr "Abandonar álbum"
 
 #. A toast after the user left an album shared with them.
-#: linux/verso/src/album_page.rs:531
+#: linux/verso/src/album_page.rs:556
 msgid "You left the album"
 msgstr "Has abandonado el álbum"
 
@@ -1091,9 +1103,9 @@ msgstr "Todos los álbumes"
 #: linux/verso/src/albums_page.rs:347
 #: linux/verso/src/window.rs:2817
 #: mac/Verso/Verso/App/AlbumsOptions.swift:21
-#: mac/Verso/Verso/Views/Albums/AlbumsView.swift:399
+#: mac/Verso/Verso/Views/Albums/AlbumsView.swift:404
 #: mac/Verso/Verso/Views/SidebarNavigationRow.swift:11
-#: ios/TV/TVCards.swift:169
+#: ios/TV/TVCards.swift:183
 #: ios/TV/TVFilter.swift:125
 #: ios/Verso/Albums/AlbumsView.swift:251
 #: ios/Verso/Albums/AlbumsView.swift:264
@@ -1126,8 +1138,8 @@ msgstr "Álbumes compartidos"
 #: linux/verso/src/pages.rs:717
 #: linux/verso/src/people_page.rs:59
 #: linux/verso/src/utility_pages.rs:535
-#: mac/Verso/Verso/Views/Albums/AlbumsView.swift:382
-#: mac/Verso/Verso/Views/Albums/AlbumsView.swift:386
+#: mac/Verso/Verso/Views/Albums/AlbumsView.swift:387
+#: mac/Verso/Verso/Views/Albums/AlbumsView.swift:391
 #: mac/Verso/Verso/Views/Assets/AssetsDuplicatesView.swift:62
 #: mac/Verso/Verso/Views/Assets/AssetsDuplicatesView.swift:65
 #: mac/Verso/Verso/Views/Explore/ExploreFoldersView.swift:60
@@ -1138,7 +1150,7 @@ msgstr "Álbumes compartidos"
 #: mac/Verso/Verso/Views/People/PeopleView.swift:156
 #: mac/Verso/Verso/Views/Sharing/SharedLinksView.swift:111
 #: mac/Verso/Verso/Views/Sharing/SharedLinksView.swift:114
-#: ios/Verso/Albums/AlbumsView.swift:430
+#: ios/Verso/Albums/AlbumsView.swift:437
 #: ios/Verso/Albums/SharedLinksView.swift:162
 #: ios/Verso/Collections/CollectionsFolders.swift:104
 #: ios/Verso/Grid/GridOptionsMenu.swift:193
@@ -1158,7 +1170,7 @@ msgstr "Opciones de visualización"
 #: linux/verso/src/albums_page.rs:261
 #: mac/Verso/Verso/Views/Albums/AlbumsView.swift:49
 #: ios/Messages/PickerGrid.swift:178
-#: ios/TV/TVCards.swift:125
+#: ios/TV/TVCards.swift:139
 #: ios/TV/TVFilter.swift:86
 #: ios/Verso/Albums/AlbumsView.swift:299
 msgid "No Albums"
@@ -1192,7 +1204,7 @@ msgstr "Álbumes inteligentes"
 #: mac/Verso/Verso/Views/Albums/AlbumsView.swift:60
 #: mac/Verso/Verso/Views/SidebarNavigationRow.swift:36
 #: ios/Messages/PickerModel.swift:52
-#: ios/TV/TVCards.swift:116
+#: ios/TV/TVCards.swift:130
 #: ios/TV/TVViews.swift:30
 #: ios/TVTopShelf/TVShelfData.swift:28
 #: ios/Verso/Account/AccountPreferencesPage.swift:150
@@ -1224,8 +1236,8 @@ msgstr "Mostrar todos los álbumes"
 #. The heading over the albums whose photos have no date, among the albums grouped by year.
 #. The title of the Albums page's section of albums whose photos have no date, among sections by year.
 #: linux/verso/src/albums_page.rs:346
-#: mac/Verso/Verso/Views/Albums/AlbumsView.swift:398
-#: ios/TV/TVCards.swift:168
+#: mac/Verso/Verso/Views/Albums/AlbumsView.swift:403
+#: ios/TV/TVCards.swift:182
 #: ios/TV/TVFilter.swift:124
 #: ios/Verso/Albums/AlbumsView.swift:262
 msgid "Unknown Year"
@@ -1238,7 +1250,7 @@ msgstr "Año desconocido"
 #: linux/verso/src/albums_page.rs:396
 #: linux/verso/src/window.rs:2722
 #: mac/Verso/Verso/App/AlbumsOptions.swift:47
-#: mac/Verso/Verso/Views/Albums/AlbumsView.swift:223
+#: mac/Verso/Verso/Views/Albums/AlbumsView.swift:224
 #: ios/Verso/Albums/AlbumPage.swift:94
 #: ios/Verso/Albums/AlbumsView.swift:131
 #: ios/Verso/Albums/AlbumsView.swift:143
@@ -1260,7 +1272,7 @@ msgstr "Elementos"
 #: linux/verso/src/albums_page.rs:400
 #: linux/verso/src/window.rs:2728
 #: mac/Verso/Verso/App/AlbumsOptions.swift:49
-#: mac/Verso/Verso/Views/Albums/AlbumsView.swift:239
+#: mac/Verso/Verso/Views/Albums/AlbumsView.swift:243
 msgid "Date Modified"
 msgstr "Fecha de modificación"
 
@@ -1270,7 +1282,7 @@ msgstr "Fecha de modificación"
 #: linux/verso/src/albums_page.rs:401
 #: linux/verso/src/window.rs:2731
 #: mac/Verso/Verso/App/AlbumsOptions.swift:50
-#: mac/Verso/Verso/Views/Albums/AlbumsView.swift:242
+#: mac/Verso/Verso/Views/Albums/AlbumsView.swift:246
 msgid "Date Created"
 msgstr "Fecha de creación"
 
@@ -1280,7 +1292,7 @@ msgstr "Fecha de creación"
 #: linux/verso/src/albums_page.rs:402
 #: linux/verso/src/window.rs:2734
 #: mac/Verso/Verso/App/AlbumsOptions.swift:51
-#: mac/Verso/Verso/Views/Albums/AlbumsView.swift:245
+#: mac/Verso/Verso/Views/Albums/AlbumsView.swift:249
 msgid "Most Recent Photo"
 msgstr "Foto más reciente"
 
@@ -1290,25 +1302,34 @@ msgstr "Foto más reciente"
 #: linux/verso/src/albums_page.rs:403
 #: linux/verso/src/window.rs:2737
 #: mac/Verso/Verso/App/AlbumsOptions.swift:52
-#: mac/Verso/Verso/Views/Albums/AlbumsView.swift:248
+#: mac/Verso/Verso/Views/Albums/AlbumsView.swift:252
 msgid "Oldest Photo"
 msgstr "Foto más antigua"
 
+#. The meaning of the pin on an album's card on the Albums page, and beside its title in the list view: its owner pinned it, so it comes first.
+#. The tooltip of the pin on an album's cover and beside its name in the Albums page's list: its owner pinned it, so it comes first.
+#: linux/verso/src/albums_page.rs:418
+#: linux/verso/src/albums_page.rs:623
+#: mac/Verso/Verso/Views/Albums/AlbumsView.swift:426
+#: ios/Verso/Albums/AlbumCard.swift:172
+msgid "Pinned"
+msgstr "Fijado"
+
 #. The tooltip of the globe on an album's card, on the Albums page, when the album has one working public link. {reach} is how far it reaches ("Shared publicly", "Shared with a password"), {address} the link's web address.
-#: linux/verso/src/albums_page.rs:614
+#: linux/verso/src/albums_page.rs:644
 msgid "{reach}: {address}. Click to copy the link."
 msgstr "{reach}: {address}. Haz clic para copiar el enlace."
 
 #. The tooltip of the globe on an album's card, on the Albums page, when the album has several working public links. {reach} is how far they reach ("Shared publicly"), {count} how many links there are, always 2 or more.
-#: linux/verso/src/albums_page.rs:618
+#: linux/verso/src/albums_page.rs:648
 msgid "{reach} through {count} link. Click to copy the first."
 msgid_plural "{reach} through {count} links. Click to copy the first."
 msgstr[0] "{reach} mediante {count} enlace. Haz clic para copiar el primero."
 msgstr[1] "{reach} mediante {count} enlaces. Haz clic para copiar el primero."
 
 #. A toast after a link (to a photo, an album or a person in Immich, or a public shared link) was copied to the clipboard.
-#: linux/verso/src/albums_page.rs:629
-#: linux/verso/src/albums_page.rs:875
+#: linux/verso/src/albums_page.rs:659
+#: linux/verso/src/albums_page.rs:919
 #: linux/verso/src/collections.rs:260
 #: linux/verso/src/links_page.rs:200
 #: linux/verso/src/links_page.rs:575
@@ -1319,7 +1340,7 @@ msgid "Link copied"
 msgstr "Enlace copiado"
 
 #. How many albums a group holds, beside its heading on the Albums page (Smart Albums, a year, an owner). {count} is the number.
-#: linux/verso/src/albums_page.rs:661
+#: linux/verso/src/albums_page.rs:691
 msgid "{count} album"
 msgid_plural "{count} albums"
 msgstr[0] "{count} álbum"
@@ -1330,7 +1351,7 @@ msgstr[1] "{count} álbumes"
 #. In the sheet of search filters (also the sheet that makes or edits a smart album): its title when it makes or edits a smart album, Verso's saved search shown among the albums; also the placeholder of its name.
 #. VoiceOver's name for the menu in a smart album's page bar that edits or deletes it.
 #. The title of the sheet that makes or edits a smart album (a saved search kept as an album), and a group's title on it.
-#: linux/verso/src/albums_page.rs:678
+#: linux/verso/src/albums_page.rs:708
 #: linux/verso/src/search_page.rs:100
 #: mac/Verso/Verso/Views/Albums/SmartAlbumViews.swift:27
 #: mac/Verso/Verso/Views/Search/SearchFiltersView.swift:39
@@ -1343,8 +1364,8 @@ msgstr "Álbum inteligente"
 
 #. The item in the right-click menu of a photo, an album's card or a folder's card that opens it. A verb.
 #. A button or menu item that opens the chosen item.
-#: linux/verso/src/albums_page.rs:708
-#: linux/verso/src/albums_page.rs:835
+#: linux/verso/src/albums_page.rs:738
+#: linux/verso/src/albums_page.rs:866
 #: linux/verso/src/folders_page.rs:555
 #: linux/verso/src/pages.rs:251
 #: mac/Verso/Verso/Views/Albums/AlbumsView.swift:121
@@ -1354,8 +1375,8 @@ msgstr "Abrir"
 
 #. An item in a smart album's menu (on its card on the Albums page, and on its own page) that opens the dialog of its name and what it searches for.
 #. A menu item or button that opens a sheet to change a smart album's name and rules.
-#: linux/verso/src/albums_page.rs:711
-#: linux/verso/src/albums_page.rs:799
+#: linux/verso/src/albums_page.rs:741
+#: linux/verso/src/albums_page.rs:829
 #: mac/Verso/Verso/Views/Albums/AlbumsView.swift:122
 #: mac/Verso/Verso/Views/Albums/SmartAlbumViews.swift:100
 msgid "Edit Smart Album…"
@@ -1363,8 +1384,8 @@ msgstr "Editar álbum inteligente…"
 
 #. An item in a smart album's menu (on its card on the Albums page, and on its own page) that deletes it after asking; the photos it shows stay in the library.
 #. A menu item or button that asks, then deletes a smart album; the photos it shows stay in the library.
-#: linux/verso/src/albums_page.rs:714
-#: linux/verso/src/albums_page.rs:800
+#: linux/verso/src/albums_page.rs:744
+#: linux/verso/src/albums_page.rs:830
 #: mac/Verso/Verso/Views/Albums/AlbumsView.swift:124
 #: mac/Verso/Verso/Views/Albums/SmartAlbumViews.swift:104
 msgid "Delete Smart Album…"
@@ -1373,7 +1394,7 @@ msgstr "Eliminar álbum inteligente…"
 #. The heading of the dialog that asks before a smart album is deleted. {name} is the smart album's name.
 #. The title of the confirmation that asks before deleting a smart album; {name} is the smart album's name.
 #. The title of the question asked before deleting an API key. {name} is the key's name, as Backup Script.
-#: linux/verso/src/albums_page.rs:780
+#: linux/verso/src/albums_page.rs:810
 #: mac/Verso/Verso/Views/Albums/AlbumsView.swift:72
 #: mac/Verso/Verso/Views/Albums/SmartAlbumViews.swift:120
 #: ios/Verso/Account/AccountSecurityPage.swift:164
@@ -1381,19 +1402,19 @@ msgid "Delete “{name}”?"
 msgstr "¿Eliminar “{name}”?"
 
 #. The body of the dialog that asks before a smart album (a search kept on this computer) is deleted.
-#: linux/verso/src/albums_page.rs:782
+#: linux/verso/src/albums_page.rs:812
 msgid "The smart album goes from this computer. The photos it shows stay in your library."
 msgstr "El álbum inteligente desaparece de este equipo. Las fotos que muestra se quedan en tu fototeca."
 
 #. The heading of a smart album's page when its search finds no photos.
-#: linux/verso/src/albums_page.rs:797
+#: linux/verso/src/albums_page.rs:827
 msgid "No Photos Match"
 msgstr "Ninguna foto coincide"
 
 #. A button or menu item that copies a public link's address: on a link's card and its page, in an album's Share dialog, and in an album's menu.
 #. A button or menu item that copies a web address to the clipboard.
 #. A button or menu item that copies a shared link's address.
-#: linux/verso/src/albums_page.rs:840
+#: linux/verso/src/albums_page.rs:871
 #: linux/verso/src/links_page.rs:376
 #: linux/verso/src/links_page.rs:478
 #: linux/verso/src/links_page.rs:641
@@ -1417,7 +1438,7 @@ msgstr "Copiar enlace"
 #. A button that closes a dialog or a panel: the dialog shown once a public link is made, and the import panel's button once its work is done.
 #. The tooltip of the button that opens a shared link in the web browser.
 #. On a shared link's card or page: a button that opens the link's web page in the browser.
-#: linux/verso/src/albums_page.rs:841
+#: linux/verso/src/albums_page.rs:872
 #: linux/verso/src/links_page.rs:381
 #: linux/verso/src/links_page.rs:479
 #: linux/verso/src/links_page.rs:642
@@ -1429,49 +1450,57 @@ msgstr "Copiar enlace"
 msgid "Open Link"
 msgstr "Abrir enlace"
 
+#. An item in an album card's menu on the Albums page, for its owner, that unpins the album: it no longer comes first.
+#. The menu item, for an album's owner, that unpins the album: it no longer comes first on the Albums page.
+#: linux/verso/src/albums_page.rs:880
+#: mac/Verso/Verso/Views/Albums/AlbumsView.swift:432
+#: ios/Verso/Albums/AlbumsView.swift:373
+msgid "Unpin Album"
+msgstr "Dejar de fijar álbum"
+
 #. A toast after Copy Link or Open Link in an album card's menu, when every public link of the album has expired.
-#: linux/verso/src/albums_page.rs:870
+#: linux/verso/src/albums_page.rs:914
 msgid "None of its links works any more"
 msgstr "Ninguno de sus enlaces funciona ya"
 
 #. A choice under View in the Albums page's View Options menu: the albums as cards, each with some of its photos.
 #. On the Albums page, in View Options: show the albums as cards with their covers.
-#: linux/verso/src/albums_page.rs:894
+#: linux/verso/src/albums_page.rs:938
 #: mac/Verso/Verso/App/AlbumsOptions.swift:69
 msgid "Covers"
 msgstr "Portadas"
 
 #. A choice under View in the Albums page's View Options menu: the albums as rows of a table.
 #. On the Albums page, in View Options: show the albums as a list.
-#: linux/verso/src/albums_page.rs:896
+#: linux/verso/src/albums_page.rs:940
 #: mac/Verso/Verso/App/AlbumsOptions.swift:69
 msgid "List"
 msgstr "Lista"
 
 #. A heading in the Albums page's View Options menu, over the choices Covers and List.
 #. A noun: the name of the switch at the top of Places between the map and the places as cards; read by VoiceOver.
-#: linux/verso/src/albums_page.rs:899
+#: linux/verso/src/albums_page.rs:943
 #: ios/Verso/Places/PlacesView.swift:66
 msgid "View"
 msgstr "Visualización"
 
 #. Ascending, a choice in the Albums page's View Options menu, under Group Order and under Album Order: smallest or oldest first, A to Z.
 #. On the Albums page, in View Options: a choice of order, A to Z or oldest first.
-#: linux/verso/src/albums_page.rs:902
+#: linux/verso/src/albums_page.rs:946
 #: mac/Verso/Verso/App/AlbumsOptions.swift:12
 msgid "Ascending"
 msgstr "Ascendente"
 
 #. Descending, a choice in the Albums page's View Options menu, under Group Order and under Album Order: largest or newest first, Z to A.
 #. On the Albums page, in View Options: a choice of order, Z to A or newest first.
-#: linux/verso/src/albums_page.rs:905
+#: linux/verso/src/albums_page.rs:949
 #: mac/Verso/Verso/App/AlbumsOptions.swift:12
 msgid "Descending"
 msgstr "Descendente"
 
 #. A choice under Group By in the Albums page's View Options menu: the albums in one group, not grouped.
 #. On the Albums page, in View Options: albums in one list, not grouped.
-#: linux/verso/src/albums_page.rs:909
+#: linux/verso/src/albums_page.rs:953
 #: mac/Verso/Verso/App/AlbumsOptions.swift:32
 msgid "No Grouping"
 msgstr "Sin agrupar"
@@ -1479,37 +1508,37 @@ msgstr "Sin agrupar"
 #. A choice under Group By in the Albums page's View Options menu: the albums grouped by the year of their photos.
 #. On the Albums page, in View Options: albums grouped by year.
 #. A choice of the Albums page's Sections: a section for each year of the albums' photos.
-#: linux/verso/src/albums_page.rs:913
+#: linux/verso/src/albums_page.rs:957
 #: mac/Verso/Verso/App/AlbumsOptions.swift:33
-#: ios/Verso/Albums/AlbumsView.swift:572
+#: ios/Verso/Albums/AlbumsView.swift:595
 msgid "Year"
 msgstr "Año"
 
 #. A heading in the Albums page's View Options menu, over how the albums are grouped (No Grouping, Year, Owner).
 #. A heading in the Albums page's View Options menu, over the choices of how albums are grouped (by year, by owner).
-#: linux/verso/src/albums_page.rs:918
-#: mac/Verso/Verso/Views/Albums/AlbumsView.swift:333
+#: linux/verso/src/albums_page.rs:962
+#: mac/Verso/Verso/Views/Albums/AlbumsView.swift:338
 msgid "Group By"
 msgstr "Agrupar por"
 
 #. A heading in the Albums page's View Options menu, over the order the groups of albums come in (Ascending, Descending).
 #. A heading in the Albums page's View Options menu, over the choice of ascending or descending order of the groups.
-#: linux/verso/src/albums_page.rs:922
-#: mac/Verso/Verso/Views/Albums/AlbumsView.swift:348
+#: linux/verso/src/albums_page.rs:966
+#: mac/Verso/Verso/Views/Albums/AlbumsView.swift:353
 msgid "Group Order"
 msgstr "Orden de los grupos"
 
 #. An item in the Albums page's View Options menu that opens every folded group of albums.
 #. The menu item in the Albums page's View Options menu that opens every group of albums.
-#: linux/verso/src/albums_page.rs:925
-#: mac/Verso/Verso/Views/Albums/AlbumsView.swift:351
+#: linux/verso/src/albums_page.rs:969
+#: mac/Verso/Verso/Views/Albums/AlbumsView.swift:356
 msgid "Expand All Groups"
 msgstr "Expandir todos los grupos"
 
 #. An item in the Albums page's View Options menu that folds every group of albums away, leaving their headings.
 #. The menu item in the Albums page's View Options menu that closes every group of albums, leaving their headings.
-#: linux/verso/src/albums_page.rs:928
-#: mac/Verso/Verso/Views/Albums/AlbumsView.swift:356
+#: linux/verso/src/albums_page.rs:972
+#: mac/Verso/Verso/Views/Albums/AlbumsView.swift:361
 msgid "Collapse All Groups"
 msgstr "Contraer todos los grupos"
 
@@ -1518,17 +1547,17 @@ msgstr "Contraer todos los grupos"
 #. The label of a menu that chooses the order of a list.
 #. The heading of the choices in a View Options or Sort menu that set the order cards or photos are shown in.
 #. The heading of the choice of order in a page's View Options menu.
-#: linux/verso/src/albums_page.rs:933
+#: linux/verso/src/albums_page.rs:977
 #: linux/verso/src/pages.rs:596
 #: linux/verso/src/utility_pages.rs:534
 #: linux/verso/src/window.rs:2700
-#: mac/Verso/Verso/Views/Albums/AlbumsView.swift:365
+#: mac/Verso/Verso/Views/Albums/AlbumsView.swift:370
 #: mac/Verso/Verso/Views/Assets/AssetsDuplicatesView.swift:57
 #: mac/Verso/Verso/Views/Explore/ExploreFoldersView.swift:52
 #: mac/Verso/Verso/Views/Explore/ExploreView.swift:108
 #: mac/Verso/Verso/Views/Grid/GridViewOptions.swift:48
 #: mac/Verso/Verso/Views/SidebarView.swift:233
-#: ios/Verso/Albums/AlbumsView.swift:416
+#: ios/Verso/Albums/AlbumsView.swift:423
 #: ios/Verso/Collections/CollectionsFolders.swift:99
 #: ios/Verso/Collections/CollectionsPages.swift:123
 #: ios/Verso/Places/PlacesCities.swift:60
@@ -1538,9 +1567,9 @@ msgstr "Ordenar por"
 #. A heading in the Albums page's View Options menu, over the order the albums come in within each group (Ascending, Descending), by the key chosen under Sort By.
 #. A heading in the Albums page's View Options menu, over the choice of ascending or descending order of the albums.
 #. A choice in the Albums page's View Options: the order of the albums within a section.
-#: linux/verso/src/albums_page.rs:936
-#: mac/Verso/Verso/Views/Albums/AlbumsView.swift:378
-#: ios/Verso/Albums/AlbumsView.swift:423
+#: linux/verso/src/albums_page.rs:980
+#: mac/Verso/Verso/Views/Albums/AlbumsView.swift:383
+#: ios/Verso/Albums/AlbumsView.swift:430
 msgid "Album Order"
 msgstr "Orden de los álbumes"
 
@@ -2188,7 +2217,7 @@ msgstr "_Cancelar"
 #: linux/verso/src/window.rs:70
 #: mac/Verso/Verso/Views/Explore/ExploreView.swift:9
 #: mac/Verso/Verso/Views/SidebarNavigationRow.swift:32
-#: ios/TV/TVCards.swift:324
+#: ios/TV/TVCards.swift:338
 #: ios/TV/TVSearch.swift:158
 #: ios/TV/TVSearch.swift:183
 #: ios/TV/TVViews.swift:40
@@ -2206,7 +2235,7 @@ msgstr "Lugares"
 #. The title shown on Places, or on a country's page, when no photo has a place it was taken.
 #: linux/verso/src/explore.rs:64
 #: linux/verso/src/explore.rs:207
-#: ios/TV/TVCards.swift:333
+#: ios/TV/TVCards.swift:347
 #: ios/Verso/Places/PlacesCountryRoutePage.swift:51
 #: ios/Verso/Places/PlacesView.swift:107
 msgid "No Places"
@@ -2232,7 +2261,7 @@ msgstr "Países"
 #. The name of the group of places Immich knows no country for, as a card's name or a page's title in Places.
 #: linux/verso/src/explore.rs:163
 #: mac/Verso/Verso/Views/Explore/ExploreView.swift:131
-#: ios/TV/TVCards.swift:361
+#: ios/TV/TVCards.swift:375
 #: ios/Verso/Places/PlacesCities.swift:44
 msgid "Unknown Country"
 msgstr "País desconocido"
@@ -3262,7 +3291,7 @@ msgstr[1] "{count} días"
 #: linux/verso/src/links_page.rs:383
 #: linux/verso/src/links_page.rs:646
 #: linux/verso/src/pages.rs:407
-#: mac/Verso/Verso/Views/Albums/AlbumDetailView.swift:201
+#: mac/Verso/Verso/Views/Albums/AlbumDetailView.swift:205
 #: mac/Verso/Verso/Views/People/PersonDetailView.swift:139
 #: mac/Verso/Verso/Views/Sharing/SharedLinkCard.swift:37
 #: mac/Verso/Verso/Views/Sharing/SharedLinkDetailView.swift:90
@@ -3373,9 +3402,9 @@ msgstr "¿Eliminar el enlace?"
 #. On a shared link's page: a toolbar button that adds photos to the link.
 #. A button that opens the sheet choosing photos from the library to add to the album or link.
 #: linux/verso/src/links_page.rs:645
-#: mac/Verso/Verso/Views/Albums/AlbumDetailView.swift:196
+#: mac/Verso/Verso/Views/Albums/AlbumDetailView.swift:200
 #: mac/Verso/Verso/Views/Sharing/SharedLinkDetailView.swift:89
-#: ios/Verso/Albums/AlbumPage.swift:377
+#: ios/Verso/Albums/AlbumPage.swift:392
 #: ios/Verso/Albums/SharedLinksView.swift:319
 #: ios/Verso/Albums/SharedLinksView.swift:410
 msgid "Add Photos"
@@ -3923,7 +3952,7 @@ msgstr[1] "Hace {count} años"
 #: mac/Verso/Verso/Views/Account/AccountPreferencesView.swift:15
 #: mac/Verso/Verso/Views/Explore/ExploreView.swift:10
 #: mac/Verso/Verso/Views/SidebarNavigationRow.swift:33
-#: ios/TV/TVCards.swift:423
+#: ios/TV/TVCards.swift:437
 #: ios/TV/TVViews.swift:31
 #: ios/TVTopShelf/TVShelfData.swift:24
 #: ios/Verso/Account/AccountPreferencesPage.swift:19
@@ -3948,7 +3977,7 @@ msgstr "Immich crea recuerdos de tu fototeca cada día: el mismo día en años a
 #. The title on the Apple TV's Memories page when memories are turned off in the Immich account.
 #. The title of the Memories page when memories are turned off in the Immich account.
 #: linux/verso/src/memories.rs:107
-#: ios/TV/TVCards.swift:434
+#: ios/TV/TVCards.swift:448
 #: ios/Verso/Memories/MemoriesView.swift:81
 msgid "Memories Are Off"
 msgstr "Los recuerdos están desactivados"
@@ -4877,7 +4906,7 @@ msgstr[1] "{count} elementos añadidos a “{album}”"
 #: mac/Verso/Verso/Views/People/PeopleView.swift:119
 #: mac/Verso/Verso/Views/People/PersonDetailView.swift:63
 #: mac/Verso/Verso/Views/SidebarNavigationRow.swift:37
-#: ios/TV/TVCards.swift:231
+#: ios/TV/TVCards.swift:245
 #: ios/TV/TVSearch.swift:155
 #: ios/TV/TVSearch.swift:179
 #: ios/TV/TVViews.swift:38
@@ -4902,7 +4931,7 @@ msgstr "Personas"
 #: linux/verso/src/people_page.rs:32
 #: linux/verso/src/people_page.rs:79
 #: mac/Verso/Verso/Views/People/PeopleView.swift:42
-#: ios/TV/TVCards.swift:242
+#: ios/TV/TVCards.swift:256
 #: ios/Verso/People/PeopleView.swift:129
 msgid "No People"
 msgstr "No hay personas"
@@ -4955,7 +4984,7 @@ msgstr "Sin nombre"
 #: mac/Verso/Verso/API/Models+Admin.swift:136
 #: mac/Verso/Verso/Views/People/PeopleView.swift:266
 #: mac/Verso/Verso/Views/People/PersonDetailView.swift:127
-#: ios/Verso/App/SignInView.swift:337
+#: ios/Verso/App/SignInView.swift:336
 #: ios/Verso/Backup/BackupPage.swift:909
 #: ios/Verso/Backup/FreeUpSpacePage.swift:170
 #: ios/Verso/Backup/FreeUpSpacePage.swift:485
@@ -5658,7 +5687,7 @@ msgstr "Cópiala ahora: Immich solo la muestra una vez."
 #: mac/Verso/Verso/Views/Welcome/WelcomeView.swift:178
 #: ios/Verso/Account/AccountSecurityPage.swift:359
 #: ios/Verso/Albums/AlbumActivitySheet.swift:62
-#: ios/Verso/Albums/AlbumPage.swift:482
+#: ios/Verso/Albums/AlbumPage.swift:497
 #: ios/Verso/Albums/AlbumSharingSheet.swift:55
 #: ios/Verso/Albums/SharedLinkForm.swift:69
 #: ios/Verso/Backup/BackupPage.swift:779
@@ -5964,7 +5993,7 @@ msgstr "Mostrar"
 #: linux/verso/src/search_page.rs:811
 #: mac/Verso/Verso/Views/Search/SearchFiltersView.swift:104
 #: ios/Verso/Account/AccountSecurityPage.swift:384
-#: ios/Verso/Albums/AlbumsView.swift:534
+#: ios/Verso/Albums/AlbumsView.swift:557
 #: ios/Verso/Backup/BackupPage.swift:790
 #: ios/Verso/Search/SearchFiltersSheet.swift:90
 msgid "All"
@@ -6708,7 +6737,7 @@ msgstr "Compartir con compañeros da a otro usuario toda tu fototeca y sus detal
 #: linux/verso/src/utility_pages.rs:352
 #: mac/Verso/Verso/Views/Sharing/PartnersView.swift:15
 #: ios/Verso/Albums/AlbumsView.swift:253
-#: ios/Verso/Albums/AlbumsView.swift:537
+#: ios/Verso/Albums/AlbumsView.swift:560
 msgid "Shared with Me"
 msgstr "Compartido conmigo"
 
@@ -7803,7 +7832,7 @@ msgstr "Mostrar y ordenar"
 #. A column of the Albums page's list: how many photos and videos each album holds.
 #: linux/verso/src/window.rs:2725
 #: mac/Verso/Verso/App/AlbumsOptions.swift:48
-#: mac/Verso/Verso/Views/Albums/AlbumsView.swift:235
+#: mac/Verso/Verso/Views/Albums/AlbumsView.swift:239
 msgid "Item Count"
 msgstr "Número de elementos"
 
@@ -8791,15 +8820,15 @@ msgstr[1] "Hace {count} días"
 #. Under an album's name in a list of albums: how many photos and videos it holds.
 #: linux/verso-desktop/src/text.rs:237
 #: mac/Verso/Verso/App/ExploreFolders.swift:61
-#: mac/Verso/Verso/Views/Albums/AlbumCard.swift:60
+#: mac/Verso/Verso/Views/Albums/AlbumCard.swift:61
 #: mac/Verso/Verso/Views/Albums/AlbumChooser.swift:91
-#: mac/Verso/Verso/Views/Albums/AlbumDetailView.swift:220
+#: mac/Verso/Verso/Views/Albums/AlbumDetailView.swift:224
 #: mac/Verso/Verso/Views/Grid/AssetGridView.swift:296
 #: mac/Verso/Verso/Views/Grid/AssetGridView.swift:297
 #: mac/Verso/Verso/Views/Sharing/SharedLinkCard.swift:96
 #: ios/TV/TVGrid.swift:181
-#: ios/Verso/Albums/AlbumCard.swift:111
-#: ios/Verso/Albums/AlbumPage.swift:347
+#: ios/Verso/Albums/AlbumCard.swift:114
+#: ios/Verso/Albums/AlbumPage.swift:362
 #: ios/Verso/Backup/BackupStatus.swift:64
 #: ios/Verso/Grid/AddToAlbumSheet.swift:130
 msgid "{count} item"
@@ -9425,8 +9454,8 @@ msgstr "Usar la cuenta de Immich Mount"
 #. The button that signs in to the Immich server with what was typed or chosen above it.
 #: linux/verso/src/window.blp:151
 #: mac/Verso/Verso/Views/Login/LoginView.swift:173
-#: ios/Verso/App/SignInView.swift:268
-#: ios/Verso/App/SignInView.swift:314
+#: ios/Verso/App/SignInView.swift:267
+#: ios/Verso/App/SignInView.swift:313
 msgid "Sign In"
 msgstr "Iniciar sesión"
 
@@ -9458,8 +9487,8 @@ msgstr "Para el inicio de sesión en dos pasos, usa el inicio de sesión único 
 #: ios/TV/TVSettings.swift:72
 #: ios/Verso/Account/AccountAdministrationPage.swift:566
 #: ios/Verso/Account/AccountSheet.swift:41
+#: ios/Verso/App/SignInView.swift:289
 #: ios/Verso/App/SignInView.swift:290
-#: ios/Verso/App/SignInView.swift:291
 msgid "Email"
 msgstr "Correo electrónico"
 
@@ -9471,8 +9500,8 @@ msgstr "_Iniciar sesión"
 #. The title of a row on the sign-in page that opens to sign in with an API key (a key made in Immich's account settings) rather than with a password.
 #. A button on the sign-in page that shows or hides the field for signing in with an Immich API key.
 #: linux/verso/src/window.blp:207
-#: ios/Verso/App/SignInView.swift:326
-#: ios/Verso/App/SignInView.swift:334
+#: ios/Verso/App/SignInView.swift:325
+#: ios/Verso/App/SignInView.swift:333
 msgid "Use an API Key Instead"
 msgstr "Usar una clave API"
 
@@ -9490,8 +9519,8 @@ msgstr "Sus permisos limitan lo que la galería puede cambiar"
 #: mac/Verso/Verso/Views/Login/LoginView.swift:14
 #: mac/Verso/Verso/Views/Login/LoginView.swift:164
 #: ios/Verso/Account/AccountSheet.swift:56
+#: ios/Verso/App/SignInView.swift:343
 #: ios/Verso/App/SignInView.swift:344
-#: ios/Verso/App/SignInView.swift:345
 msgid "API Key"
 msgstr "Clave API"
 
@@ -9793,7 +9822,7 @@ msgid "The duplicate group could not be resolved. Reload and try again."
 msgstr "No se ha podido resolver el grupo de duplicados. Vuelve a cargar e inténtalo de nuevo."
 
 #. An error shown when a location typed for photos is outside the possible coordinates, in degrees.
-#: mac/Verso/Verso/API/ImmichClient+Assets.swift:79
+#: mac/Verso/Verso/API/ImmichClient+Assets.swift:75
 msgid "Enter latitude from -90 to 90 and longitude from -180 to 180."
 msgstr "Introduce una latitud de -90 a 90 y una longitud de -180 a 180."
 
@@ -9828,7 +9857,7 @@ msgid "The sign-in provider refused: {reason}"
 msgstr "El proveedor de inicio de sesión lo ha rechazado: {reason}"
 
 #. The button in the sign-in window that signs in with the server's own sign-in page, when the server names it no other way. SSO is single sign-on.
-#: mac/Verso/Verso/API/ImmichClient+OAuth.swift:90
+#: mac/Verso/Verso/API/ImmichClient+OAuth.swift:103
 msgid "Sign in with SSO"
 msgstr "Iniciar sesión con SSO"
 
@@ -11526,7 +11555,7 @@ msgstr "La actividad no está disponible en este servidor."
 #. Beside the like button in the activity panel: how many comments the album or photo has.
 #. In a shared album's header: how many comments it has, as 3 comments.
 #: mac/Verso/Verso/Views/Albums/AlbumActivityPanel.swift:37
-#: ios/Verso/Albums/AlbumPage.swift:387
+#: ios/Verso/Albums/AlbumPage.swift:402
 msgid "{count} comment"
 msgid_plural "{count} comments"
 msgstr[0] "{count} comentario"
@@ -11638,25 +11667,25 @@ msgid "You will lose access to this album until the owner invites you again."
 msgstr "Perderás el acceso a este álbum hasta que el propietario vuelva a invitarte."
 
 #. The name of the toolbar button that shows or hides the panel of a shared album's comments and likes.
-#: mac/Verso/Verso/Views/Albums/AlbumDetailView.swift:143
+#: mac/Verso/Verso/Views/Albums/AlbumDetailView.swift:147
 msgid "Comments"
 msgstr "Comentarios"
 
 #. The tooltip of the toolbar button that hides the panel of a shared album's comments and likes.
-#: mac/Verso/Verso/Views/Albums/AlbumDetailView.swift:147
+#: mac/Verso/Verso/Views/Albums/AlbumDetailView.swift:151
 msgid "Hide Comments"
 msgstr "Ocultar comentarios"
 
 #. The tooltip of the toolbar button that shows the panel of a shared album's comments and likes.
-#: mac/Verso/Verso/Views/Albums/AlbumDetailView.swift:148
+#: mac/Verso/Verso/Views/Albums/AlbumDetailView.swift:152
 msgid "Show Comments"
 msgstr "Mostrar comentarios"
 
 #. The name of the toolbar menu that chooses the order of the photos on a page.
 #. On the Places page: the toolbar menu of the places' order.
 #. The name of the menu in a page's bar that chooses the order of what the page shows; read by VoiceOver.
-#: mac/Verso/Verso/Views/Albums/AlbumDetailView.swift:171
-#: mac/Verso/Verso/Views/Albums/AlbumDetailView.swift:177
+#: mac/Verso/Verso/Views/Albums/AlbumDetailView.swift:175
+#: mac/Verso/Verso/Views/Albums/AlbumDetailView.swift:181
 #: mac/Verso/Verso/Views/Explore/ExploreView.swift:112
 #: ios/Verso/Albums/AlbumPage.swift:162
 #: ios/Verso/Collections/CollectionsPages.swift:129
@@ -11664,18 +11693,18 @@ msgid "Sort"
 msgstr "Ordenar"
 
 #. The tooltip of the Edit button in an album's header.
-#: mac/Verso/Verso/Views/Albums/AlbumDetailView.swift:202
+#: mac/Verso/Verso/Views/Albums/AlbumDetailView.swift:206
 msgid "Edit the album's name and description"
 msgstr "Editar el nombre y la descripción del álbum"
 
 #. The tooltip of the album owner's picture in an album's header; {name} is the owner's name.
-#: mac/Verso/Verso/Views/Albums/AlbumDetailView.swift:245
+#: mac/Verso/Verso/Views/Albums/AlbumDetailView.swift:249
 msgid "{name} (owner)"
 msgstr "{name} (propietario)"
 
 #. The tooltip and spoken name of the plus button beside an album's members, which opens the sheet to share the album with other people on the server.
-#: mac/Verso/Verso/Views/Albums/AlbumDetailView.swift:256
-#: mac/Verso/Verso/Views/Albums/AlbumDetailView.swift:257
+#: mac/Verso/Verso/Views/Albums/AlbumDetailView.swift:260
+#: mac/Verso/Verso/Views/Albums/AlbumDetailView.swift:261
 msgid "Share with People…"
 msgstr "Compartir con personas…"
 
@@ -11787,7 +11816,7 @@ msgstr "Ningún álbum coincide con el filtro seleccionado."
 #. The line under No Albums on the Apple TV's Albums page.
 #. The message of the Albums page, showing all albums, when there are none.
 #: mac/Verso/Verso/Views/Albums/AlbumsView.swift:50
-#: ios/TV/TVCards.swift:127
+#: ios/TV/TVCards.swift:141
 #: ios/Verso/Albums/AlbumsView.swift:305
 msgid "Albums you create or that are shared with you appear here."
 msgstr "Aquí aparecen los álbumes que creas o que se comparten contigo."
@@ -11815,35 +11844,35 @@ msgid "The smart album goes from your Apple devices. The photos it shows stay in
 msgstr "El álbum inteligente desaparece de tus dispositivos Apple. Las fotos que muestra se quedan en tu fototeca."
 
 #. What VoiceOver says a collapsed group's heading on the Albums page does when clicked.
-#: mac/Verso/Verso/Views/Albums/AlbumsView.swift:208
+#: mac/Verso/Verso/Views/Albums/AlbumsView.swift:209
 msgid "Shows the albums in this group"
 msgstr "Muestra los álbumes de este grupo"
 
 #. What VoiceOver says an expanded group's heading on the Albums page does when clicked.
-#: mac/Verso/Verso/Views/Albums/AlbumsView.swift:209
+#: mac/Verso/Verso/Views/Albums/AlbumsView.swift:210
 msgid "Hides the albums in this group"
 msgstr "Oculta los álbumes de este grupo"
 
 #. The tooltip of the icon beside an album's name in the Albums page's list: the album is shared with other people.
 #. VoiceOver's label for the symbol beside an album that is shared with other people.
-#: mac/Verso/Verso/Views/Albums/AlbumsView.swift:231
+#: mac/Verso/Verso/Views/Albums/AlbumsView.swift:235
 #: ios/Verso/Grid/AddToAlbumSheet.swift:139
 msgid "Shared"
 msgstr "Compartido"
 
 #. Shown when files are dropped on a shared album the person may only view; {name} is the album's name.
-#: mac/Verso/Verso/Views/Albums/AlbumsView.swift:280
+#: mac/Verso/Verso/Views/Albums/AlbumsView.swift:285
 msgid "You can view “{name}” but not add to it."
 msgstr "Puedes ver “{name}”, pero no añadir nada."
 
 #. A heading in the Albums page's View Options menu, over the choice between album covers and a list.
-#: mac/Verso/Verso/Views/Albums/AlbumsView.swift:327
+#: mac/Verso/Verso/Views/Albums/AlbumsView.swift:332
 msgctxt "noun"
 msgid "View"
 msgstr "Visualización"
 
 #. The tooltip of the sharing badge in the corner of an album's cover; {reach} names how far the album is shared, such as Shared publicly.
-#: mac/Verso/Verso/Views/Albums/AlbumsView.swift:433
+#: mac/Verso/Verso/Views/Albums/AlbumsView.swift:475
 msgid "{reach}. Click to copy the link."
 msgstr "{reach}. Haz clic para copiar el enlace."
 
@@ -12809,7 +12838,7 @@ msgstr "Probar la demo"
 #. In the sign-in window, between the button that signs in with the server's own sign-in page and the fields for an email and password or an API key.
 #. The word on the line between the single sign-on button and the email and password fields: one way or the other.
 #: mac/Verso/Verso/Views/Login/LoginView.swift:141
-#: ios/Verso/App/SignInView.swift:662
+#: ios/Verso/App/SignInView.swift:661
 msgid "or"
 msgstr "o"
 
@@ -12831,7 +12860,7 @@ msgstr "Cambiar de servidor"
 #. The tooltip of the server's version in the sign-in window, when the server is older than Verso supports.
 #. A warning under the server found on the sign-in page, when its Immich version is older than Verso supports.
 #: mac/Verso/Verso/Views/Login/LoginView.swift:185
-#: ios/Verso/App/SignInView.swift:554
+#: ios/Verso/App/SignInView.swift:553
 msgid "This server is older than Immich 3.2 and may not work correctly."
 msgstr "Este servidor es anterior a Immich 3.2 y puede que no funcione correctamente."
 
@@ -12953,7 +12982,7 @@ msgstr "Fototeca del compañero"
 #. The placeholder of the field in an album's header where its owner writes its description.
 #. The placeholder of the text field on the Adjust Description sheet.
 #: mac/Verso/Verso/Views/Metadata/MetadataControls.swift:52
-#: ios/Verso/Albums/AlbumPage.swift:470
+#: ios/Verso/Albums/AlbumPage.swift:485
 #: ios/Verso/Grid/PhotoActionSheets.swift:674
 msgid "Add a Description"
 msgstr "Añade una descripción"
@@ -13216,7 +13245,7 @@ msgstr "Haz clic para marcarla como favorita"
 #. VoiceOver's value for a ticked section, item or page in Customize: it is shown.
 #. A status on a person's page saying they are shown on People; a tap hides them.
 #: mac/Verso/Verso/Views/People/PersonDetailView.swift:128
-#: ios/Verso/App/SignInView.swift:336
+#: ios/Verso/App/SignInView.swift:335
 #: ios/Verso/Collections/CollectionsCustomizeSheet.swift:321
 #: ios/Verso/People/PersonPage.swift:127
 msgid "Shown"
@@ -14375,14 +14404,14 @@ msgid "Immich's certificate is not trusted, so Verso does not connect to it. Ope
 msgstr "El certificado de Immich no es de confianza, así que Verso no se conecta a él. Abre Verso para revisarlo."
 
 #. The title shown in place of the albums when they could not be read; the reason is under it.
-#: ios/TV/TVCards.swift:121
+#: ios/TV/TVCards.swift:135
 #: ios/TV/TVFilter.swift:107
 msgid "Can't Load Albums"
 msgstr "No se pueden cargar los álbumes"
 
 #. The title shown in place of the people when they could not be read; the reason is under it.
 #. The title shown in place of the people when they could not be read from the server; the reason is under it.
-#: ios/TV/TVCards.swift:236
+#: ios/TV/TVCards.swift:250
 #: ios/Verso/People/PeopleView.swift:121
 #: ios/Verso/People/PersonEditing.swift:174
 msgid "Can't Load People"
@@ -14390,14 +14419,14 @@ msgstr "No se pueden cargar las personas"
 
 #. The line under No People on the Apple TV's People page.
 #. The explanation under No People on the People page.
-#: ios/TV/TVCards.swift:244
+#: ios/TV/TVCards.swift:258
 #: ios/Verso/People/PeopleView.swift:131
 msgid "The people Immich recognises in your photos appear here."
 msgstr "Aquí aparecen las personas que Immich reconoce en tus fotos."
 
 #. The title shown in place of the places when they could not be read; the reason is under it.
 #. The title shown in place of the places when they could not be read from the server; the reason is under it.
-#: ios/TV/TVCards.swift:329
+#: ios/TV/TVCards.swift:343
 #: ios/Verso/Places/PlacesCountryRoutePage.swift:43
 #: ios/Verso/Places/PlacesView.swift:99
 msgid "Can't Load Places"
@@ -14405,21 +14434,21 @@ msgstr "No se pueden cargar los lugares"
 
 #. The line under No Places on the Apple TV's Places page.
 #. The explanation under No Places on the Places page.
-#: ios/TV/TVCards.swift:335
+#: ios/TV/TVCards.swift:349
 #: ios/Verso/Places/PlacesView.swift:109
 msgid "Photos with a place they were taken appear here."
 msgstr "Aquí aparecen las fotos con el lugar donde se tomaron."
 
 #. The title shown in place of the memories when they could not be read; the reason is under it.
 #. The title of the Memories page when they could not be read from the server; the reason is under it.
-#: ios/TV/TVCards.swift:428
+#: ios/TV/TVCards.swift:442
 #: ios/Verso/Memories/MemoriesView.swift:85
 msgid "Can't Load Memories"
 msgstr "No se pueden cargar los recuerdos"
 
 #. The line under Memories Are Off on the Apple TV's Memories page.
 #. The line under Memories Are Off on the Memories page.
-#: ios/TV/TVCards.swift:436
+#: ios/TV/TVCards.swift:450
 #: ios/Verso/Memories/MemoriesView.swift:82
 msgid "Memories are turned off in your Immich account's settings."
 msgstr "Los recuerdos están desactivados en los ajustes de tu cuenta de Immich."
@@ -14427,7 +14456,7 @@ msgstr "Los recuerdos están desactivados en los ajustes de tu cuenta de Immich.
 #. The title on the Apple TV's Memories page when Immich has no memories for today.
 #. Shown in Collections' Memories row on a day Immich made no memories (photos from this day in earlier years).
 #. The title of the Memories page when the server has no memories for today.
-#: ios/TV/TVCards.swift:439
+#: ios/TV/TVCards.swift:453
 #: ios/Verso/Collections/CollectionsTabView.swift:149
 #: ios/Verso/Memories/MemoriesView.swift:93
 msgid "No Memories Today"
@@ -14435,7 +14464,7 @@ msgstr "Hoy no hay recuerdos"
 
 #. The line under No Memories Today on the Apple TV's Memories page.
 #. The line under No Memories Today on the Memories page.
-#: ios/TV/TVCards.swift:441
+#: ios/TV/TVCards.swift:455
 #: ios/Verso/Memories/MemoriesView.swift:94
 msgid "Immich makes memories of this day in earlier years."
 msgstr "Immich crea recuerdos de este día en años anteriores."
@@ -15644,34 +15673,34 @@ msgid "You will no longer see this album until its owner shares it with you agai
 msgstr "Dejarás de ver este álbum hasta que su propietario vuelva a compartirlo contigo."
 
 #. VoiceOver's hint for the status in an album's header that says how far it is shared.
-#: ios/Verso/Albums/AlbumPage.swift:365
+#: ios/Verso/Albums/AlbumPage.swift:380
 msgid "Shows whom the album is shared with, and its links"
 msgstr "Muestra con quién se comparte el álbum, y sus enlaces"
 
 #. VoiceOver's hint for the status in a shared album's header that counts its comments and likes.
-#: ios/Verso/Albums/AlbumPage.swift:372
+#: ios/Verso/Albums/AlbumPage.swift:387
 msgid "Shows the album's comments and likes"
 msgstr "Muestra los comentarios y Me gusta del álbum"
 
 #. In a shared album's header: how many likes it has, as 5 likes.
-#: ios/Verso/Albums/AlbumPage.swift:391
+#: ios/Verso/Albums/AlbumPage.swift:406
 msgid "{count} like"
 msgid_plural "{count} likes"
 msgstr[0] "{count} Me gusta"
 msgstr[1] "{count} Me gusta"
 
 #. In a shared album's header, where its comments and likes are counted, when it has none.
-#: ios/Verso/Albums/AlbumPage.swift:395
+#: ios/Verso/Albums/AlbumPage.swift:410
 msgid "No Comments"
 msgstr "Sin comentarios"
 
 #. VoiceOver's hint for the faces in an album's header, for its owner: they open its sharing.
-#: ios/Verso/Albums/AlbumPage.swift:449
+#: ios/Verso/Albums/AlbumPage.swift:464
 msgid "Shares the album with more people"
 msgstr "Comparte el álbum con más personas"
 
 #. VoiceOver's hint for the faces in an album's header: they show whom it is shared with.
-#: ios/Verso/Albums/AlbumPage.swift:451
+#: ios/Verso/Albums/AlbumPage.swift:466
 msgid "Shows whom the album is shared with"
 msgstr "Muestra con quién se comparte el álbum"
 
@@ -15812,31 +15841,31 @@ msgstr "Aquí aparecen los álbumes que creas."
 #. A choice in the Albums page's View Options: how the albums are cut into sections.
 #. The header of Customize's list of the sections Collections shows.
 #. The heading of the drive's top folders (Photos, Albums, People...) on the Folders page of Preferences, each with a switch.
-#: ios/Verso/Albums/AlbumsView.swift:397
+#: ios/Verso/Albums/AlbumsView.swift:404
 #: ios/Verso/Collections/CollectionsCustomizeSheet.swift:51
 #: linux/verso-desktop/src/preferences.rs:156
 msgid "Sections"
 msgstr "Secciones"
 
 #. A choice in the Albums page's View Options: the order of the sections, as newest year first.
-#: ios/Verso/Albums/AlbumsView.swift:406
+#: ios/Verso/Albums/AlbumsView.swift:413
 msgid "Section Order"
 msgstr "Orden de las secciones"
 
 #. A choice at the top of the Albums page: show the account's own albums.
 #. A choice of Library View: the account's own photos alone.
-#: ios/Verso/Albums/AlbumsView.swift:536
+#: ios/Verso/Albums/AlbumsView.swift:559
 #: ios/Verso/Library/LibraryOptionsMenu.swift:123
 msgid "Mine"
 msgstr "Míos"
 
 #. A choice of the Albums page's Sections: the account's own albums, then those others share with it.
-#: ios/Verso/Albums/AlbumsView.swift:570
+#: ios/Verso/Albums/AlbumsView.swift:593
 msgid "Mine and Shared with Me"
 msgstr "Míos y compartidos conmigo"
 
 #. A choice of the Albums page's Sections: every album in one list.
-#: ios/Verso/Albums/AlbumsView.swift:575
+#: ios/Verso/Albums/AlbumsView.swift:598
 msgid "No Sections"
 msgstr "Sin secciones"
 
@@ -15936,47 +15965,47 @@ msgid "Server Certificate"
 msgstr "Certificado del servidor"
 
 #. The line under the single sign-on button, whose text the server gives, on the sign-in page.
-#: ios/Verso/App/SignInView.swift:280
+#: ios/Verso/App/SignInView.swift:279
 msgid "Opens your server's sign-in page, where passkeys and password managers work."
 msgstr "Abre la página de inicio de sesión de tu servidor, donde funcionan las llaves de acceso y los gestores de contraseñas."
 
 #. The line under the API key field. Account Settings and API Keys are the names of Immich's own pages, as its web app shows them.
-#: ios/Verso/App/SignInView.swift:355
+#: ios/Verso/App/SignInView.swift:354
 msgid "Create an API key in Immich under Account Settings → API Keys. Its permissions limit what Verso can change."
 msgstr "Crea una clave API en Immich, en Ajustes de la cuenta → Claves API. Sus permisos limitan lo que Verso puede cambiar."
 
 #. The button that signs in to the Immich server with the API key pasted above it.
-#: ios/Verso/App/SignInView.swift:358
+#: ios/Verso/App/SignInView.swift:357
 msgid "Sign In with Key"
 msgstr "Iniciar sesión con clave"
 
 #. An error under the email and password fields when the server refuses them.
-#: ios/Verso/App/SignInView.swift:448
+#: ios/Verso/App/SignInView.swift:447
 msgid "The email or password is wrong."
 msgstr "El correo o la contraseña son incorrectos."
 
 #. An error under the API key field when the server refuses the key.
-#: ios/Verso/App/SignInView.swift:449
+#: ios/Verso/App/SignInView.swift:448
 msgid "Immich didn't accept this API key. Check that it's whole and hasn't been deleted."
 msgstr "Immich no ha aceptado esta clave API. Comprueba que esté completa y que no se haya eliminado."
 
 #. An error under the single sign-on button when the server refuses the sign-in from the browser.
-#: ios/Verso/App/SignInView.swift:451
+#: ios/Verso/App/SignInView.swift:450
 msgid "Immich didn't accept the sign-in. Please try again."
 msgstr "Immich no ha aceptado el inicio de sesión. Inténtalo de nuevo."
 
 #. What Verso is, under its name and icon on the welcome screen. Keep Immich's name.
-#: ios/Verso/App/SignInView.swift:499
+#: ios/Verso/App/SignInView.swift:498
 msgid "Browse, search and organise your Immich photos and videos."
 msgstr "Explora, busca y organiza tus fotos y vídeos de Immich."
 
 #. A VoiceOver label for the tick beside the server's name on the sign-in page.
-#: ios/Verso/App/SignInView.swift:530
+#: ios/Verso/App/SignInView.swift:529
 msgid "Server found"
 msgstr "Servidor encontrado"
 
 #. A VoiceOver label for the warning sign beside the server's name on the sign-in page, when its Immich is older than Verso supports.
-#: ios/Verso/App/SignInView.swift:531
+#: ios/Verso/App/SignInView.swift:530
 msgid "Server found, with a warning"
 msgstr "Servidor encontrado, con un aviso"
 

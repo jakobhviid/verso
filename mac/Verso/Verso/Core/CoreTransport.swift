@@ -230,7 +230,7 @@ extension CoreConnection {
     func updateAlbum(_ id: String, _ update: AlbumUpdate) async throws -> AlbumDetails? {
         let changes = GalleryAlbumChanges(name: update.albumName, description: update.description,
                                           thumbnailAssetId: update.albumThumbnailAssetId, order: update.order,
-                                          activityEnabled: update.isActivityEnabled)
+                                          activityEnabled: update.isActivityEnabled, pinned: update.isPinned)
         return TypedAlbums.details(try await asClientErrors { try await galleryUpdateAlbum(id: id, changes) })
     }
 
@@ -764,13 +764,14 @@ enum TypedAlbums {
               assetCount: Int(album.assetCount), shared: album.shared, description: album.description,
               startDate: album.startDate, endDate: album.endDate,
               lastModifiedAssetTimestamp: album.lastModifiedAssetTimestamp, createdAt: album.createdAt,
-              updatedAt: album.updatedAt, albumUsers: album.members.map(member))
+              updatedAt: album.updatedAt, albumUsers: album.members.map(member), isPinned: album.pinned)
     }
 
     static func details(_ album: GalleryAlbum) -> AlbumDetails {
         AlbumDetails(id: album.id, albumName: album.name, assetCount: Int(album.assetCount), shared: album.shared,
                      description: album.description, startDate: album.startDate, endDate: album.endDate,
-                     order: album.order, isActivityEnabled: album.activityEnabled, albumUsers: album.members.map(member))
+                     order: album.order, isActivityEnabled: album.activityEnabled, albumUsers: album.members.map(member),
+                     isPinned: album.pinned)
     }
 
     static func activity(_ activity: GalleryActivity) -> AlbumActivity {

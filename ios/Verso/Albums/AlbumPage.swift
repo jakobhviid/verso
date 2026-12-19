@@ -180,6 +180,10 @@ struct AlbumPage: View {
                                   comment: "The title of the sheet with a shared album's comments and likes, and the switch that allows them."),
                                systemImage: "bubble.left.and.bubble.right", isOn: activityBinding)
                     }
+                    if details?.canPin(session.user?.id) == true {
+                        Toggle(tr("Pin Album", comment: "The menu item, for an album's owner, that pins the album: it comes first on the Albums page, for everyone it is shared with too."),
+                               systemImage: "pin", isOn: pinBinding)
+                    }
                 }
                 Section {
                     Button(tr("Delete Album",
@@ -201,6 +205,15 @@ struct AlbumPage: View {
                   systemImage: "rectangle.stack")
         }
         .disabled(details == nil || closed)
+    }
+
+    /// Pinned first on the Albums page, for everyone it is shared with (Immich v4).
+    private var pinBinding: Binding<Bool> {
+        Binding {
+            details?.isPinned == true
+        } set: { pinned in
+            Task { await perform { try await apply(AlbumUpdate(isPinned: pinned)) } }
+        }
     }
 
     /// Whether those it is shared with may comment and like, kept on the server.

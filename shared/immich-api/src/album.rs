@@ -95,6 +95,9 @@ pub struct Album {
     pub order: Option<AssetOrder>,
     /// When an Asset in it last changed (`lastModifiedAssetTimestamp`); `None` for an empty album.
     pub last_modified_asset_timestamp: Option<DateTime<Utc>>,
+    /// Pinned by its owner, to come first in the albums list: one pin for everyone the album is shared with. `None`
+    /// where the server keeps no pins (before Immich v4), so whether to offer pinning is the answer's own.
+    pub pinned: Option<bool>,
 }
 
 impl Album {
@@ -125,6 +128,7 @@ struct AlbumWire {
     has_shared_link: Option<bool>,
     order: Option<AssetOrder>,
     last_modified_asset_timestamp: Option<String>,
+    is_pinned: Option<bool>,
 }
 
 impl AlbumWire {
@@ -150,6 +154,7 @@ impl AlbumWire {
             activity_enabled: self.is_activity_enabled.unwrap_or(true),
             has_shared_link: self.has_shared_link.unwrap_or(false),
             order: self.order,
+            pinned: self.is_pinned,
             id,
         })
     }
@@ -218,6 +223,9 @@ pub struct AlbumChanges {
     pub activity_enabled: Option<bool>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub order: Option<AssetOrder>,
+    /// Pin the album first in the albums list, or unpin it. Immich v4's; an earlier version leaves it out.
+    #[serde(rename = "isPinned", skip_serializing_if = "Option::is_none")]
+    pub pinned: Option<bool>,
 }
 
 /// How many albums the user has (`GET /albums/statistics`).
@@ -396,6 +404,17 @@ mod tests {
         assert_eq!(albums[0].updated_at, albums[0].created_at);
         assert_eq!(albums[0].last_modified_asset_timestamp, None);
         assert_eq!(albums[0].owner(), None);
+    }
+
+    #[test]
+    fn a_pin_is_read_where_the_server_keeps_pins_and_none_before() {
+        let json = r#"[{"id":"a","albumName":"Kept","createdAt":"2026-11-01T21:02:04.055Z","isPinned":true},
+                       {"id":"b","albumName":"Not","createdAt":"2026-11-01T21:02:04.055Z","isPinned":false},
+                       {"id":"c","albumName":"Older","createdAt":"2026-11-01T21:02:04.055Z"}]"#;
+        let albums = into_albums(serde_json::from_str(json).unwrap()).unwrap();
+        assert_eq!(albums.iter().map(|album| album.pinned).collect::<Vec<_>>(), [Some(true), Some(false), None]);
+        let pin = AlbumChanges { pinned: Some(true), ..AlbumChanges::default() };
+        assert_eq!(serde_json::to_value(&pin).unwrap(), serde_json::json!({"isPinned": true}));
     }
 
     #[test]

@@ -367,6 +367,13 @@ struct AlbumsView: View {
                         newName = album.albumName
                         renamingAlbum = album
                     }
+                    if album.canPin(session.user?.id) {
+                        let pinned = album.isPinned == true
+                        Button(pinned
+                               ? tr("Unpin Album", comment: "The menu item, for an album's owner, that unpins the album: it no longer comes first on the Albums page.")
+                               : tr("Pin Album", comment: "The menu item, for an album's owner, that pins the album: it comes first on the Albums page, for everyone it is shared with too."),
+                               systemImage: pinned ? "pin.slash" : "pin") { pin(album, !pinned) }
+                    }
                     Divider()
                     Button(tr("Delete Album",
                               comment: "A menu item, and the button that confirms it, that deletes an album for everyone; its photos stay in the library."), systemImage: "trash", role: .destructive) {
@@ -482,6 +489,20 @@ struct AlbumsView: View {
                 await session.reloadAlbums()
                 push(.album(session.albums.first { $0.id == made.id }
                     ?? Album(id: made.id, albumName: made.albumName, assetCount: made.assetCount, shared: made.shared)))
+            } catch {
+                session.handle(error)
+                self.error = error.localizedDescription
+            }
+        }
+    }
+
+    /// Pinned albums come first, for everyone the album is shared with (Immich v4).
+    private func pin(_ album: Album, _ pinned: Bool) {
+        Task {
+            do {
+                let updated = try await session.client.updateAlbum(album.id, AlbumUpdate(isPinned: pinned))
+                session.albumActions.details[album.id] = updated
+                await session.reloadAlbums()
             } catch {
                 session.handle(error)
                 self.error = error.localizedDescription

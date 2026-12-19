@@ -327,6 +327,8 @@ pub struct GalleryAlbum {
     pub has_shared_link: bool,
     /// `asc` or `desc`, when the album has an order of its own.
     pub order: Option<String>,
+    /// Pinned by its owner, first in the albums list; none where the server keeps no pins (before Immich v4).
+    pub pinned: Option<bool>,
 }
 
 fn written(time: chrono::DateTime<chrono::Utc>) -> String {
@@ -369,6 +371,7 @@ impl From<Album> for GalleryAlbum {
             activity_enabled: album.activity_enabled,
             has_shared_link: album.has_shared_link,
             order: album.order.map(|order| order.as_str().to_owned()),
+            pinned: album.pinned,
         }
     }
 }
@@ -1009,6 +1012,8 @@ pub struct GalleryAlbumChanges {
     /// `asc` or `desc`.
     pub order: Option<String>,
     pub activity_enabled: Option<bool>,
+    /// Pin or unpin it (Immich v4).
+    pub pinned: Option<bool>,
 }
 
 /// One id's outcome in a change to many: whether it took, and why not.
@@ -1073,6 +1078,7 @@ impl GalleryAlbumChanges {
             thumbnail_asset_id: self.thumbnail_asset_id,
             activity_enabled: self.activity_enabled,
             order: self.order.map(AssetOrder::from),
+            pinned: self.pinned,
         }
     }
 }
