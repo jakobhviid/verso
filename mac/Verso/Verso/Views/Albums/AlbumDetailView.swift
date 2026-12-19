@@ -293,7 +293,11 @@ struct AlbumDetailView: View {
     private func closeAlbum(leaving: Bool) {
         Task {
             do {
-                if leaving { try await session.client.removeAlbumUser(id, userID: "me") }
+                if leaving {
+                    // Immich takes the account's own id; v4 refuses the shortcut `me`. Leaving is offered to a signed-in member.
+                    guard let me = session.user?.id else { return }
+                    try await session.client.removeAlbumUser(id, userID: me)
+                }
                 else { try await session.client.deleteAlbum(id) }
                 removed = true
                 session.discardAlbumGrid(id)

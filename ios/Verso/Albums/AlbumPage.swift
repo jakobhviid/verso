@@ -296,7 +296,9 @@ struct AlbumPage: View {
         Task {
             do {
                 if leaving {
-                    try await session.client.removeAlbumUser(album.id, userID: "me")
+                    // Immich takes the account's own id; v4 refuses the shortcut `me`. Leaving is offered to a signed-in member.
+                    guard let me = userID else { return }
+                    try await session.client.removeAlbumUser(album.id, userID: me)
                 } else {
                     try await session.client.deleteAlbum(album.id)
                 }

@@ -9,7 +9,8 @@
 //! - an album has no owner field; the owner is the member whose role is `owner`
 //! - adding an Asset that is already in the album is not an error for the call: its [`BulkIdResult`] says
 //!   `duplicate`
-//! - `DELETE /albums/{id}/user/me` is how a member leaves an album shared with them
+//! - a member leaves an album shared with them with `DELETE /albums/{id}/user/{userId}` and their own id; the
+//!   shortcut `me` in its place is refused from v4 (400)
 
 use chrono::{DateTime, Utc};
 use reqwest::Method;
@@ -344,7 +345,7 @@ impl Client {
             .await
     }
 
-    /// Stop sharing an album with a user, or leave it with `user_id` `"me"` (`DELETE /albums/{id}/user/{userId}`).
+    /// Stop sharing an album with a user, or leave it with one's own id (`DELETE /albums/{id}/user/{userId}`).
     /// Needs `albumUser.delete`.
     pub async fn remove_album_member(&self, id: &str, user_id: &str) -> Result<(), ApiError> {
         self.call_unit(Method::DELETE, &["albums", id, "user", user_id], &[]).await
