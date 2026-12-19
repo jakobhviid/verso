@@ -2,7 +2,7 @@ import Foundation
 
 struct AdminUser: Decodable, Identifiable, Sendable {
     let id: String
-    let name: String
+    @NullAsEmpty var name: String
     let email: String
     let isAdmin: Bool
     var deletedAt: String?

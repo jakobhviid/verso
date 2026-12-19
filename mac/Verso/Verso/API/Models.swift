@@ -4,6 +4,24 @@ import Foundation
 // As the official OpenAPI spec has them (server v3.3.x). Fields that are
 // missing on older servers are optional so decoding stays tolerant.
 
+/// A string Immich answers empty up to v4 and `null` from v5 (a person's or user's name, a session's device): both
+/// read as empty, as does a missing one.
+@propertyWrapper
+struct NullAsEmpty: Decodable, Sendable, Hashable {
+    var wrappedValue: String
+    init(wrappedValue: String) { self.wrappedValue = wrappedValue }
+    init(from decoder: Decoder) throws {
+        let value = try decoder.singleValueContainer()
+        wrappedValue = value.decodeNil() ? "" : try value.decode(String.self)
+    }
+}
+
+extension KeyedDecodingContainer {
+    func decode(_ type: NullAsEmpty.Type, forKey key: Key) throws -> NullAsEmpty {
+        try decodeIfPresent(type, forKey: key) ?? NullAsEmpty(wrappedValue: "")
+    }
+}
+
 struct ServerVersion: Decodable, Sendable, CustomStringConvertible {
     let major: Int
     let minor: Int
@@ -47,13 +65,13 @@ struct LoginResponse: Decodable, Sendable {
     let accessToken: String
     let userId: String
     let userEmail: String
-    let name: String
+    @NullAsEmpty var name: String
 }
 
 struct User: Decodable, Sendable, Identifiable {
     let id: String
     let email: String
-    let name: String
+    @NullAsEmpty var name: String
     var shouldChangePassword: Bool?
     var isAdmin: Bool? // Admin: absent on older servers means no admin access.
     var profileImagePath: String?
@@ -141,7 +159,7 @@ struct Exif: Decodable, Sendable {
 
 struct AssetPerson: Decodable, Sendable, Identifiable {
     let id: String
-    let name: String
+    @NullAsEmpty var name: String
 }
 
 struct AssetResponse: Decodable, Sendable, Identifiable {
@@ -201,7 +219,7 @@ struct Album: Decodable, Sendable, Identifiable, Hashable {
 
 struct Person: Decodable, Sendable, Identifiable, Hashable {
     let id: String
-    let name: String
+    @NullAsEmpty var name: String
     var isHidden: Bool
     var isFavorite: Bool?
     var birthDate: String? // People

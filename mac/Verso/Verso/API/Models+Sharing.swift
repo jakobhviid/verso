@@ -21,7 +21,7 @@ struct SharedLink: Decodable, Identifiable, Sendable {
 
 struct SharingPartner: Decodable, Identifiable, Sendable {
     let id: String
-    let name: String
+    @NullAsEmpty var name: String
     let email: String
     var inTimeline: Bool?
 }

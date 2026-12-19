@@ -16,8 +16,8 @@ struct AccountAPIKeySecret: Decodable, Sendable {
 struct AccountDevice: Decodable, Identifiable, Sendable {
     let id: String
     let current: Bool
-    let deviceOS: String
-    let deviceType: String
+    @NullAsEmpty var deviceOS: String
+    @NullAsEmpty var deviceType: String
     let appVersion: String?
     let updatedAt: String
 }

@@ -645,12 +645,11 @@ and on Verso's page (ARCHITECTURE, "Verso as an AppImage"; SPEC, "Files on disk"
 
 - **Immich v5.** It removes the `PUT` twins of the updates, which Verso does not send (ARCHITECTURE.md, "Version
   policy"), and answers `null` for the strings v4 answers empty (a person's or user's name, an album's description, a
-  session's device): the Rust client reads `null` as missing; the Swift models (`Person.name` and others) still need
-  it before v5. It may also remove what Verso still uses that an earlier version deprecated, none with a replacement
-  through v4 (ARCHITECTURE.md, "Deprecated endpoints"): `GET /server/features` and `GET /server/config` for what a
-  server offers beyond sign-in, and `PUT /jobs/{name}` to start a queue or clear its failed jobs. `POST
-  /people/{id}/merge` goes with the v3 floor. The spec check lists them, and the weekly CI run meets v5 the week it
-  is released.
+  session's device), which the Rust client and the Swift models read as empty. It may also remove what Verso still
+  uses that an earlier version deprecated, none with a replacement through v4 (ARCHITECTURE.md, "Deprecated
+  endpoints"): `GET /server/features` and `GET /server/config` for what a server offers beyond sign-in, and `PUT
+  /jobs/{name}` to start a queue or clear its failed jobs. `POST /people/{id}/merge` goes with the v3 floor. The spec
+  check lists them, and the weekly CI run meets v5 the week it is released.
 
 - **Blueprint and GTK 5 interface definitions.** The GNOME app's screens are written in Blueprint, which still
   calls itself experimental. Follow its releases, and GTK's GTK 5 planning on how interfaces are defined (an
