@@ -143,7 +143,9 @@ pub(crate) fn classify(response: &ErrorResponse<'_>, shape: RequestShape) -> Api
     }
 }
 
-/// The human-readable `message` of an Immich error body. Immich sends a string, or a list of validation messages.
+/// The human-readable `message` of an Immich error body. Immich sends a string, or a list of validation messages;
+/// a request that fails validation says "Validation failed" with each field's issue in `errors` (`path` and
+/// `message`), which are given instead, each after its field.
 pub(crate) fn server_message(body: &str) -> String {
     #[derive(serde::Deserialize)]
     #[serde(untagged)]
@@ -152,18 +154,31 @@ pub(crate) fn server_message(body: &str) -> String {
         Many(Vec<String>),
     }
     #[derive(serde::Deserialize)]
+    struct Issue {
+        #[serde(default)]
+        path: Vec<serde_json::Value>,
+        message: String,
+    }
+    #[derive(serde::Deserialize)]
     struct ErrorBody {
         message: Option<Message>,
+        #[serde(default)]
+        errors: Vec<Issue>,
     }
 
-    match serde_json::from_str::<ErrorBody>(body) {
-        Ok(ErrorBody {
-            message: Some(Message::One(text)),
-        }) => text,
-        Ok(ErrorBody {
-            message: Some(Message::Many(lines)),
-        }) => lines.join("; "),
-        _ => body.trim().chars().take(200).collect(),
+    let Ok(parsed) = serde_json::from_str::<ErrorBody>(body) else { return body.trim().chars().take(200).collect() };
+    if !parsed.errors.is_empty() {
+        let issue = |issue: &Issue| {
+            let field: Vec<String> =
+                issue.path.iter().map(|part| part.as_str().map_or_else(|| part.to_string(), str::to_owned)).collect();
+            if field.is_empty() { issue.message.clone() } else { format!("{}: {}", field.join("."), issue.message) }
+        };
+        return parsed.errors.iter().map(issue).collect::<Vec<_>>().join("; ");
+    }
+    match parsed.message {
+        Some(Message::One(text)) => text,
+        Some(Message::Many(lines)) => lines.join("; "),
+        None => body.trim().chars().take(200).collect(),
     }
 }
 
@@ -282,6 +297,21 @@ mod tests {
             error,
             ApiError::Protocol("HTTP 400: size must not be greater than 1000".to_owned())
         );
+    }
+
+    #[test]
+    fn a_validation_failure_names_each_field() {
+        let body = r#"{"message":"Validation failed","errors":[
+            {"code":"invalid_format","path":["takenAfter"],"message":"Invalid input: expected ISO 8601 datetime string, received string"},
+            {"code":"too_big","path":["size"],"message":"Too big: expected number to be <=1000","maximum":1000},
+            {"code":"invalid_type","path":["assetIds",0],"message":"Invalid UUID"},
+            {"code":"custom","path":[],"message":"Choose one"}]}"#;
+        assert_eq!(
+            server_message(body),
+            "takenAfter: Invalid input: expected ISO 8601 datetime string, received string; size: Too big: expected number to \
+             be <=1000; assetIds.0: Invalid UUID; Choose one"
+        );
+        assert_eq!(server_message(r#"{"message":"Validation failed","errors":[]}"#), "Validation failed");
     }
 
     #[test]

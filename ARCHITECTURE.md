@@ -1936,10 +1936,12 @@ ROADMAP, M8, has its status and what is still to come; DESIGN.md, "The apps' int
   are in the order the album keeps. **Choosing photos to add** (`photo_picker`) is the Library's grid in a dialog,
   selecting from the start, from the page of the album or link they go to.
 - **What a failure says** (`verso_desktop::errors::said`): when Immich turns a request down with a reason of its own (a
-  400 or 409, `ApiError::refusal`), the reason, as "Immich says: …", never the raw HTTP answer; a plain sentence for a
-  refused sign-in, a missing permission (named), something gone from Immich, and a busy server, each in the person's
-  language. A failure keeps its kind (`Failure`) in whatever sentence it goes into ("Adding to the album failed: …"), so
-  an unreachable server shows the banner and a refused certificate asks about it ("Translations").
+  400 or 409, `ApiError::refusal`), the reason, as "Immich says: …", never the raw HTTP answer; for a request that
+  fails validation, each field Immich names with its issue (`errors`, "size: Too big: …"), as the Mac and the iPhone
+  say it too, rather than Immich's bare "Validation failed"; a plain sentence for a refused sign-in, a missing
+  permission (named), something gone from Immich, and a busy server, each in the person's language. A failure keeps its
+  kind (`Failure`) in whatever sentence it goes into ("Adding to the album failed: …"), so an unreachable server shows
+  the banner and a refused certificate asks about it ("Translations").
 - **Sharing an album** has one way in and one picture (`sharing`). How far an album reaches is the widest of its people
   and its working links (`Audience`, the core's, `verso_core::sharing`, as on the Mac and the iPhone): Private (a
   padlock), People, a link with a password (the globe with a padlock) and a public link (the globe), each icon the same

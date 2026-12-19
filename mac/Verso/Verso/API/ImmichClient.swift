@@ -420,9 +420,34 @@ final class ImmichClient: Sendable {
         try await apiData(for: request(path, method: method, body: body))
     }
 
-    private struct ServerErrorBody: Decodable {
+    /// Immich's error body: its message, or for a request that fails validation each field's issue (`errors`), given
+    /// instead of "Validation failed", each after its field, as immich-api says it.
+    struct ServerErrorBody: Decodable {
         var message: FlexibleMessage?
-        var text: String? { message?.text }
+        var errors: [Issue]?
+        var text: String? {
+            if let errors, !errors.isEmpty { return errors.map(\.text).joined(separator: "\n") }
+            return message?.text
+        }
+
+        struct Issue: Decodable {
+            var path: [PathPart]?
+            var message: String
+            var text: String {
+                let field = (path ?? []).map(\.text).joined(separator: ".")
+                return field.isEmpty ? message : "\(field): \(message)"
+            }
+        }
+
+        /// A field's name, or an index in a list.
+        enum PathPart: Decodable {
+            case name(String), index(Int)
+            init(from decoder: Decoder) throws {
+                let c = try decoder.singleValueContainer()
+                if let name = try? c.decode(String.self) { self = .name(name) } else { self = .index(try c.decode(Int.self)) }
+            }
+            var text: String { switch self { case .name(let name): name; case .index(let index): String(index) } }
+        }
 
         enum FlexibleMessage: Decodable {
             case one(String), many([String])
