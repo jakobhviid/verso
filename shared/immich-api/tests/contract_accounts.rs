@@ -250,6 +250,24 @@ async fn the_account_settings_password_and_pin_code() {
     assert_eq!(flipped.memories.enabled, !preferences.memories.enabled);
     assert_eq!(admin.user_preferences(&user.id).await.unwrap().memories.enabled, flipped.memories.enabled);
 
+    // Apprise (Immich v4): the admin turns it on, which the lab's has not; the account's own settings are in its
+    // preferences, and the admin's tags come with whether it may use them.
+    assert!(!user.client.apprise_available().await.unwrap());
+    if admin.server_version().await.unwrap().major >= 4 {
+        assert_eq!(user.client.apprise_tags().await.unwrap(), immich_api::AppriseTags { enabled: false, tags: Vec::new() });
+        let apprise = serde_json::json!({ "appriseNotifications": {
+            "enabled": true, "urls": ["json://localhost/contract"], "useServerConfig": false, "tag": "family" } });
+        let changed = user.client.update_preferences(&apprise).await.unwrap();
+        assert_eq!(changed.raw.pointer("/appriseNotifications/urls"), Some(&serde_json::json!(["json://localhost/contract"])));
+        assert_eq!(changed.raw.pointer("/appriseNotifications/tag"), Some(&serde_json::json!("family")));
+        assert_eq!(changed.raw.pointer("/appriseNotifications/albumInvite"), Some(&serde_json::json!(true)), "kept");
+        let refused = user.client.update_preferences(&serde_json::json!({ "appriseNotifications": { "tag": "-no" } })).await.unwrap_err();
+        assert!(refused.to_string().contains("appriseNotifications.tag"), "the field is named: {refused}");
+    } else {
+        assert_eq!(user.client.apprise_tags().await.unwrap_err(), ApiError::NotFound);
+        assert!(user.client.preferences().await.unwrap().raw.get("appriseNotifications").is_none());
+    }
+
     let id = timeline_ids(&admin).await.remove(0);
     let (picture, _) = admin.thumbnail(&id, ThumbnailSize::Preview).await.unwrap();
     let stored = user.client.set_profile_image(picture, "me.jpg", "image/jpeg").await.unwrap();

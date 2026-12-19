@@ -22,6 +22,7 @@ cases = {
     'password-banner': api + ['Tests/PasswordBannerChecks.swift'],
     'null-strings': api + ['Tests/NullStringChecks.swift'],
     'server-errors': api + ['Tests/ServerErrorChecks.swift'],
+    'apprise': api + ['Verso/Views/Account/ApprisePreferencesSection.swift', 'Tests/AppriseChecks.swift'],
     'metadata-state': models + ['Verso/API/Models+Metadata.swift', app('MetadataState'), 'Tests/verify-metadata-state.swift'],
     'admin-refresh': models + ['Verso/API/Models+Admin.swift', 'Verso/API/ImmichClient+Admin.swift', 'Verso/API/ServerTrust.swift', 'Verso/API/ServerAddress.swift', app('AdminModel'), 'Tests/check-admin-refresh.swift'],
     'paging-and-services': api + [app(s) for s in ['AppModel', 'AlbumPreviews', 'ExploreFolders', 'FolderCovers', 'PlaceVisits', 'AssetGridModel', 'PhotoHome', 'GridTileMetrics', 'GridArrangement', 'GridNewestEnd', 'CoreTimeline', 'AlbumsActions', 'LockedFolderMedia', 'LockedFolderTouchID', 'MetadataState', 'SharingModel', 'SmartAlbums', 'TaggedPhotos', 'UploadQueue', 'VersoNotifications']] + [support('ImagePipeline'), support('LiveMotions'), support('Formatters'), 'Verso/Core/CertificateQuestion.swift', 'Tests/VersoDriveStub.swift', 'Tests/check-search-paging.swift'],

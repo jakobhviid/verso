@@ -21,7 +21,19 @@ pub(crate) const ENDPOINTS: &[Endpoint] = endpoints![
     PUT "/notifications" "notification.update",
     DELETE "/notifications/{id}" "notification.delete",
     DELETE "/notifications" "notification.delete",
+    GET "/notifications/apprise/tags" "notification.read" since "v4.0.0",
+    GET "/config" "userConfig.read",
 ];
+
+/// The Apprise configuration the admin set up, as an account may use it ([`Client::apprise_tags`]).
+#[derive(Debug, Clone, PartialEq, Eq, Default, Deserialize)]
+#[serde(default)]
+pub struct AppriseTags {
+    /// Notifications may go through the admin's Apprise configuration, to one of its tags.
+    pub enabled: bool,
+    /// The tags in that configuration.
+    pub tags: Vec<String>,
+}
 
 wire_enum! {
     /// How a notification should look.
@@ -75,6 +87,21 @@ pub struct NotificationFilter {
 }
 
 impl Client {
+    /// Whether the server sends notifications through Apprise, which the admin turns on (`GET /config`,
+    /// `notifications.apprise.enabled`, Immich v4.0; `false` on an older server, which has no Apprise). The account's
+    /// own Apprise settings are in its preferences (`appriseNotifications`). Needs `userConfig.read`.
+    pub async fn apprise_available(&self) -> Result<bool, ApiError> {
+        let config: serde_json::Value = self.call(Method::GET, &["config"], &[]).await?;
+        Ok(config.pointer("/notifications/apprise/enabled").and_then(serde_json::Value::as_bool).unwrap_or(false))
+    }
+
+    /// The tags of the admin's Apprise configuration, and whether accounts may notify through it
+    /// (`GET /notifications/apprise/tags`, from Immich v4.0.0; an older server answers [`ApiError::NotFound`]).
+    /// Needs `notification.read`.
+    pub async fn apprise_tags(&self) -> Result<AppriseTags, ApiError> {
+        self.call(Method::GET, &["notifications", "apprise", "tags"], &[]).await
+    }
+
     /// The user's notifications, newest first (`GET /notifications`). Needs `notification.read`.
     pub async fn notifications(&self, filter: &NotificationFilter) -> Result<Vec<Notification>, ApiError> {
         let mut query: Vec<(&str, &str)> = Vec::new();

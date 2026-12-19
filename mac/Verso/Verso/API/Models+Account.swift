@@ -55,6 +55,16 @@ struct AccountPreferences: Codable, Equatable, Sendable {
         var albumInvite: Bool?
         var albumUpdate: Bool?
     }
+    /// Apprise notifications (Immich v4): sent to the account's own URLs, or to a tag of the admin's Apprise
+    /// configuration (`useServerConfig`).
+    struct Apprise: Codable, Equatable, Sendable {
+        var enabled: Bool?
+        var albumInvite: Bool?
+        var albumUpdate: Bool?
+        var urls: [String]?
+        var useServerConfig: Bool?
+        var tag: String?
+    }
     struct Albums: Codable, Equatable, Sendable { var defaultAssetOrder: String? }
     struct Cast: Codable, Equatable, Sendable { var gCastEnabled: Bool? }
     struct RecentlyAdded: Codable, Equatable, Sendable { var sidebarWeb: Bool? }
@@ -67,6 +77,7 @@ struct AccountPreferences: Codable, Equatable, Sendable {
     var sharedLinks: Feature?
     var download: Download?
     var emailNotifications: Email?
+    var appriseNotifications: Apprise?
     var albums: Albums?
     var cast: Cast?
     var recentlyAdded: RecentlyAdded?
@@ -84,10 +95,18 @@ struct AccountPreferences: Codable, Equatable, Sendable {
         if sharedLinks != base.sharedLinks { changes.sharedLinks = sharedLinks }
         if download != base.download { changes.download = download }
         if emailNotifications != base.emailNotifications { changes.emailNotifications = emailNotifications }
+        if appriseNotifications != base.appriseNotifications { changes.appriseNotifications = appriseNotifications }
         if albums != base.albums { changes.albums = albums }
         if cast != base.cast { changes.cast = cast }
         if recentlyAdded != base.recentlyAdded { changes.recentlyAdded = recentlyAdded }
         if purchase != base.purchase { changes.purchase = purchase }
         return changes
     }
+}
+
+/// The admin's Apprise configuration as an account may use it (`GET /notifications/apprise/tags`, Immich v4): whether
+/// notifications may go to one of its tags, and the tags.
+struct AppriseTags: Decodable, Equatable, Sendable {
+    var enabled: Bool
+    var tags: [String]
 }

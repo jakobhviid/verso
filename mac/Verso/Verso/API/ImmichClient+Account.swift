@@ -3,6 +3,17 @@ import CryptoKit
 
 extension ImmichClient {
     func accountPreferences() async throws -> AccountPreferences { try await get("users/me/preferences") }
+
+    /// Where the server sends notifications through Apprise, which its admin turns on (`GET /config`, Immich v4): the
+    /// admin's configuration as the account may use it, its tags empty where it may not. Nil where the server has no
+    /// Apprise or cannot say, so its settings stay hidden, as in Immich's web app.
+    func appriseSetup() async -> AppriseTags? {
+        struct Switch: Decodable { var enabled: Bool? }
+        struct Notifications: Decodable { var apprise: Switch? }
+        struct Config: Decodable { var notifications: Notifications? }
+        guard let config: Config = try? await get("config"), config.notifications?.apprise?.enabled == true else { return nil }
+        return (try? await get("notifications/apprise/tags")) ?? AppriseTags(enabled: false, tags: [])
+    }
     func updateAccountPreferences(_ preferences: AccountPreferences) async throws -> AccountPreferences {
         try await send("PATCH", "users/me/preferences", body: preferences)
     }

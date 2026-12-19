@@ -141,6 +141,8 @@ targets:
       # What the Mac's drag with Option held makes of a HEIC original; compiled with the drag, never asked for here.
       - ../mac/Verso/Verso/Support/JPEGConversion.swift
       - ../mac/Verso/Verso/Views/Albums/AlbumAssetTransfer.swift
+      # Immich Features' Apprise settings, as the Mac shows them.
+      - ../mac/Verso/Verso/Views/Account/ApprisePreferencesSection.swift
       # The Mac's Icon Composer documents, which are documents rather than folders of resources: the release's
       # white paper and Verso Dev's blue.
       - path: ../mac/Verso/Verso/AppIcon.icon

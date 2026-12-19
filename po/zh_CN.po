@@ -324,7 +324,7 @@ msgstr "密码已更改"
 #: linux/verso/src/account_settings.rs:245
 #: linux/verso/src/preferences.rs:209
 #: mac/Verso/Verso/Views/Account/AccountSettingsView.swift:129
-#: ios/Verso/Account/AccountPreferencesPage.swift:71
+#: ios/Verso/Account/AccountPreferencesPage.swift:73
 #: ios/Verso/Account/AccountSheet.swift:91
 msgid "Immich Features"
 msgstr "Immich 功能"
@@ -334,8 +334,98 @@ msgstr "Immich 功能"
 msgid "Your account's settings in Immich, for every app that uses it."
 msgstr "你在 Immich 中的账户设置，适用于使用该账户的每个应用。"
 
+#. A heading on the Immich Features page of Preferences: the notifications the Immich server sends through Apprise, a service that passes them on to chat apps and the like. Apprise is a name.
+#. In Immich Features (the account's settings in Immich): the heading of the settings for the notifications the Immich server sends through Apprise, a service that passes them on to chat apps and the like. Apprise is a name.
+#: linux/verso/src/account_settings.rs:300
+#: mac/Verso/Verso/Views/Account/ApprisePreferencesSection.swift:22
+msgid "Apprise Notifications"
+msgstr "Apprise 通知"
+
+#. A switch under Apprise Notifications in Preferences, Immich Features: whether the server sends the account's notifications through Apprise at all.
+#. In Immich Features, Apprise Notifications: a switch that has the Immich server send the account's notifications through Apprise.
+#: linux/verso/src/account_settings.rs:314
+#: mac/Verso/Verso/Views/Account/ApprisePreferencesSection.swift:23
+msgid "Enable Apprise Notifications"
+msgstr "启用 Apprise 通知"
+
+#. A switch under Email Notifications in Preferences, Immich Features: an email when someone invites the account to an album.
+#. In Settings, Immich Features (the account's settings in Immich): a switch for emails when someone shares an album with the account.
+#. In Immich Features, Apprise Notifications: a switch for a notification when someone shares an album with the account.
+#. A switch on the Immich Features page: an email when someone shares an album with the account.
+#: linux/verso/src/account_settings.rs:316
+#: linux/verso-desktop/src/account_preferences.rs:128
+#: mac/Verso/Verso/Views/Account/AccountPreferencesView.swift:66
+#: mac/Verso/Verso/Views/Account/ApprisePreferencesSection.swift:26
+#: ios/Verso/Account/AccountPreferencesPage.swift:184
+msgid "Album Invitations"
+msgstr "相簿邀请"
+
+#. A switch under Email Notifications in Preferences, Immich Features: an email when an album shared with the account gets new photos.
+#. In Settings, Immich Features (the account's settings in Immich): a switch for emails when a shared album changes.
+#. In Immich Features, Apprise Notifications: a switch for a notification when a shared album changes.
+#. A switch on the Immich Features page: an email when photos are added to a shared album.
+#: linux/verso/src/account_settings.rs:317
+#: linux/verso-desktop/src/account_preferences.rs:131
+#: mac/Verso/Verso/Views/Account/AccountPreferencesView.swift:67
+#: mac/Verso/Verso/Views/Account/ApprisePreferencesSection.swift:28
+#: ios/Verso/Account/AccountPreferencesPage.swift:187
+msgid "Album Updates"
+msgstr "相簿更新"
+
+#. A field under Apprise Notifications in Preferences, Immich Features: the tag of the server's Apprise configuration the notifications go to.
+#. In Immich Features, Apprise Notifications: the tag of the server's Apprise configuration the notifications go to.
+#: linux/verso/src/account_settings.rs:325
+#: linux/verso/src/account_settings.rs:340
+#: mac/Verso/Verso/Views/Account/ApprisePreferencesSection.swift:53
+msgid "Tag"
+msgstr "标签"
+
+#. A choice of Send To under Apprise Notifications in Preferences: the Apprise addresses the account lists itself, below.
+#. A row under Apprise Notifications in Preferences, Immich Features, that opens the list of the Apprise addresses the notifications go to, as "discord://…".
+#. In Immich Features, Apprise Notifications: a choice of Send To, the Apprise addresses the account lists itself; also the heading of that list.
+#: linux/verso/src/account_settings.rs:356
+#: linux/verso/src/account_settings.rs:397
+#: mac/Verso/Verso/Views/Account/ApprisePreferencesSection.swift:33
+msgid "Apprise URLs"
+msgstr "Apprise URL"
+
+#. A choice of Send To under Apprise Notifications in Preferences: a tag of the Apprise configuration the server's admin set up.
+#. In Immich Features, Apprise Notifications: a choice of Send To, a tag of the Apprise configuration the server's admin set up.
+#: linux/verso/src/account_settings.rs:359
+#: mac/Verso/Verso/Views/Account/ApprisePreferencesSection.swift:34
+msgid "A Tag of the Server's"
+msgstr "服务器的标签"
+
+#. A choice under Apprise Notifications in Preferences, Immich Features: where the notifications go.
+#. In Immich Features, Apprise Notifications: a choice of where the notifications go.
+#: linux/verso/src/account_settings.rs:362
+#: mac/Verso/Verso/Views/Account/ApprisePreferencesSection.swift:31
+msgid "Send To"
+msgstr "发送到"
+
+#. The title of each Apprise address under Apprise URLs in Preferences, Immich Features.
+#. In Immich Features, Apprise Notifications: the placeholder of each field for an Apprise address, as discord://…
+#: linux/verso/src/account_settings.rs:413
+#: mac/Verso/Verso/Views/Account/ApprisePreferencesSection.swift:72
+msgid "URL"
+msgstr "URL"
+
+#. The tooltip of the button that removes an Apprise address under Apprise URLs in Preferences.
+#. In Immich Features, Apprise Notifications: the button beside an Apprise address that removes it.
+#: linux/verso/src/account_settings.rs:415
+#: mac/Verso/Verso/Views/Account/ApprisePreferencesSection.swift:80
+msgid "Remove URL"
+msgstr "移除 URL"
+
+#. A button under Apprise URLs in Preferences, Immich Features, that adds a field for another address.
+#. In Immich Features, Apprise Notifications: a button that adds a field for another Apprise address.
+#: linux/verso/src/account_settings.rs:434
+#: mac/Verso/Verso/Views/Account/ApprisePreferencesSection.swift:86
+msgid "Add URL"
+msgstr "添加 URL"
+
 #. A brief message when a setting on the Immich Features page of Preferences could not be saved on the server. {error} is why, as the server or the connection says it.
-#: linux/verso/src/account_settings.rs:287
+#: linux/verso/src/account_settings.rs:464
 msgid "The setting could not be saved: {error}"
 msgstr "无法保存设置：{error}"
 
@@ -734,9 +824,9 @@ msgstr "将相簿下载为 ZIP…"
 #: linux/verso-desktop/src/account_preferences.rs:102
 #: mac/Verso/Verso/API/Models+Search.swift:23
 #: mac/Verso/Verso/App/GridArrangement.swift:132
-#: mac/Verso/Verso/Views/Account/AccountPreferencesView.swift:43
+#: mac/Verso/Verso/Views/Account/AccountPreferencesView.swift:45
 #: mac/Verso/Verso/Views/Albums/AlbumDetailView.swift:177
-#: ios/Verso/Account/AccountPreferencesPage.swift:155
+#: ios/Verso/Account/AccountPreferencesPage.swift:158
 #: ios/Verso/Albums/AlbumPage.swift:159
 msgid "Oldest First"
 msgstr "最早的在前"
@@ -755,9 +845,9 @@ msgstr "最早的在前"
 #: linux/verso-desktop/src/account_preferences.rs:100
 #: mac/Verso/Verso/API/Models+Search.swift:22
 #: mac/Verso/Verso/App/GridArrangement.swift:132
-#: mac/Verso/Verso/Views/Account/AccountPreferencesView.swift:42
+#: mac/Verso/Verso/Views/Account/AccountPreferencesView.swift:44
 #: mac/Verso/Verso/Views/Albums/AlbumDetailView.swift:176
-#: ios/Verso/Account/AccountPreferencesPage.swift:154
+#: ios/Verso/Account/AccountPreferencesPage.swift:157
 #: ios/Verso/Albums/AlbumPage.swift:157
 msgid "Newest First"
 msgstr "最新的在前"
@@ -1201,7 +1291,7 @@ msgstr "智能相簿"
 #: ios/TV/TVCards.swift:130
 #: ios/TV/TVViews.swift:30
 #: ios/TVTopShelf/TVShelfData.swift:28
-#: ios/Verso/Account/AccountPreferencesPage.swift:150
+#: ios/Verso/Account/AccountPreferencesPage.swift:153
 #: ios/Verso/Account/AccountVersoSettingsPage.swift:35
 #: ios/Verso/Albums/AlbumsView.swift:79
 #: ios/Verso/App/TabBarChoice.swift:25
@@ -2569,7 +2659,7 @@ msgstr "此文件夹中的照片"
 #: mac/Verso/Verso/Views/SidebarNavigationRow.swift:35
 #: mac/Verso/Verso/Views/Welcome/WelcomePages.swift:236
 #: ios/Verso/Account/AccountDrivePage.swift:46
-#: ios/Verso/Account/AccountPreferencesPage.swift:43
+#: ios/Verso/Account/AccountPreferencesPage.swift:45
 #: ios/Verso/Collections/CollectionsFolders.swift:29
 #: ios/Verso/Collections/CollectionsFolders.swift:223
 #: ios/Verso/Collections/CollectionsLinks.swift:71
@@ -2917,11 +3007,11 @@ msgstr "相簿"
 #: linux/verso/src/welcome.rs:506
 #: linux/verso/src/window.rs:74
 #: linux/verso-desktop/src/account_preferences.rs:62
-#: mac/Verso/Verso/Views/Account/AccountPreferencesView.swift:18
+#: mac/Verso/Verso/Views/Account/AccountPreferencesView.swift:20
 #: mac/Verso/Verso/Views/Explore/ExploreView.swift:11
 #: mac/Verso/Verso/Views/SidebarNavigationRow.swift:34
 #: mac/Verso/Verso/Views/Welcome/WelcomePages.swift:242
-#: ios/Verso/Account/AccountPreferencesPage.swift:37
+#: ios/Verso/Account/AccountPreferencesPage.swift:39
 #: ios/Verso/Collections/CollectionsLinks.swift:69
 #: ios/Verso/Collections/CollectionsPages.swift:64
 #: ios/Verso/Search/SearchSuggestionsView.swift:130
@@ -3040,10 +3130,10 @@ msgstr "重新启动"
 #: linux/verso/src/links_page.rs:37
 #: linux/verso/src/window.rs:95
 #: linux/verso-desktop/src/account_preferences.rs:89
-#: mac/Verso/Verso/Views/Account/AccountPreferencesView.swift:20
+#: mac/Verso/Verso/Views/Account/AccountPreferencesView.swift:22
 #: mac/Verso/Verso/Views/Sharing/SharedLinksView.swift:68
 #: mac/Verso/Verso/Views/SidebarNavigationRow.swift:38
-#: ios/Verso/Account/AccountPreferencesPage.swift:49
+#: ios/Verso/Account/AccountPreferencesPage.swift:51
 #: ios/Verso/Albums/SharedLinksView.swift:51
 #: ios/Verso/App/TabBarChoice.swift:33
 #: ios/Verso/Collections/CollectionsLinks.swift:78
@@ -3926,14 +4016,14 @@ msgstr[0] "{count} 年前"
 #: linux/verso/src/memories.rs:57
 #: linux/verso/src/window.rs:73
 #: linux/verso-desktop/src/account_preferences.rs:43
-#: mac/Verso/Verso/Views/Account/AccountPreferencesView.swift:15
+#: mac/Verso/Verso/Views/Account/AccountPreferencesView.swift:17
 #: mac/Verso/Verso/Views/Explore/ExploreView.swift:10
 #: mac/Verso/Verso/Views/SidebarNavigationRow.swift:33
 #: ios/TV/TVCards.swift:437
 #: ios/TV/TVViews.swift:31
 #: ios/TVTopShelf/TVShelfData.swift:24
-#: ios/Verso/Account/AccountPreferencesPage.swift:19
-#: ios/Verso/Account/AccountPreferencesPage.swift:123
+#: ios/Verso/Account/AccountPreferencesPage.swift:21
+#: ios/Verso/Account/AccountPreferencesPage.swift:126
 #: ios/Verso/App/TabBarChoice.swift:31
 #: ios/Verso/Collections/CollectionsLinks.swift:66
 #: ios/Verso/Memories/MemoriesView.swift:40
@@ -4869,7 +4959,7 @@ msgstr[0] "已将 {count} 个项目添加到“{album}”"
 #: linux/verso/src/people_page.rs:30
 #: linux/verso/src/window.rs:86
 #: linux/verso-desktop/src/account_preferences.rs:66
-#: mac/Verso/Verso/Views/Account/AccountPreferencesView.swift:19
+#: mac/Verso/Verso/Views/Account/AccountPreferencesView.swift:21
 #: mac/Verso/Verso/Views/People/PeopleView.swift:119
 #: mac/Verso/Verso/Views/People/PersonDetailView.swift:63
 #: mac/Verso/Verso/Views/SidebarNavigationRow.swift:37
@@ -4878,8 +4968,8 @@ msgstr[0] "已将 {count} 个项目添加到“{album}”"
 #: ios/TV/TVSearch.swift:179
 #: ios/TV/TVViews.swift:38
 #: ios/TVTopShelf/TVShelfData.swift:32
-#: ios/Verso/Account/AccountPreferencesPage.swift:25
-#: ios/Verso/Account/AccountPreferencesPage.swift:144
+#: ios/Verso/Account/AccountPreferencesPage.swift:27
+#: ios/Verso/Account/AccountPreferencesPage.swift:147
 #: ios/Verso/App/TabBarChoice.swift:27
 #: ios/Verso/Collections/CollectionsLinks.swift:75
 #: ios/Verso/People/PeopleView.swift:67
@@ -7802,14 +7892,14 @@ msgstr "粘贴的图像 {date} {time}"
 #. A switch under each heading of the Immich Features page of Preferences: whether the account has that Immich feature at all.
 #. In Settings, Immich Features (the account's settings in Immich): a switch that turns one of Immich's features on for the account.
 #: linux/verso-desktop/src/account_preferences.rs:47
-#: mac/Verso/Verso/Views/Account/AccountPreferencesView.swift:154
+#: mac/Verso/Verso/Views/Account/AccountPreferencesView.swift:160
 msgid "Enabled"
 msgstr "已启用"
 
 #. A switch under a heading of the Immich Features page of Preferences: whether Immich's web app lists that feature in its sidebar.
 #. In Settings, Immich Features (the account's settings in Immich): a switch that shows the feature in the sidebar of Immich's web app.
 #: linux/verso-desktop/src/account_preferences.rs:50
-#: mac/Verso/Verso/Views/Account/AccountPreferencesView.swift:157
+#: mac/Verso/Verso/Views/Account/AccountPreferencesView.swift:163
 msgid "Show in Web Sidebar"
 msgstr "在网页版边栏中显示"
 
@@ -7822,8 +7912,8 @@ msgstr "每张照片的秒数"
 #. In Settings, Account, Preferences: the heading of the switches for Immich's star ratings of photos.
 #. A switch on the Immich Features page that turns on rating photos with stars.
 #: linux/verso-desktop/src/account_preferences.rs:57
-#: mac/Verso/Verso/Views/Account/AccountPreferencesView.swift:16
-#: ios/Verso/Account/AccountPreferencesPage.swift:31
+#: mac/Verso/Verso/Views/Account/AccountPreferencesView.swift:18
+#: ios/Verso/Account/AccountPreferencesPage.swift:33
 msgid "Ratings"
 msgstr "评分"
 
@@ -7835,7 +7925,7 @@ msgstr "最少面孔数"
 #. A row under People on the Immich Features page of Preferences: what a change to one person (a name, a birthday) updates, that person alone or everyone, a choice of two.
 #. In Settings, Account, Preferences: a choice of whose faces Immich updates when a person is changed.
 #: linux/verso-desktop/src/account_preferences.rs:76
-#: mac/Verso/Verso/Views/Account/AccountPreferencesView.swift:33
+#: mac/Verso/Verso/Views/Account/AccountPreferencesView.swift:35
 msgid "People Update Strategy"
 msgstr "人物更新策略"
 
@@ -7843,8 +7933,8 @@ msgstr "人物更新策略"
 #. A choice of People Update Strategy in Settings, Account, Preferences: a change to a person changes only that person.
 #. A choice of Changes to a Person on the Immich Features page: a change applies to this person alone.
 #: linux/verso-desktop/src/account_preferences.rs:80
-#: mac/Verso/Verso/Views/Account/AccountPreferencesView.swift:35
-#: ios/Verso/Account/AccountPreferencesPage.swift:140
+#: mac/Verso/Verso/Views/Account/AccountPreferencesView.swift:37
+#: ios/Verso/Account/AccountPreferencesPage.swift:143
 msgid "Only This Person"
 msgstr "仅此人物"
 
@@ -7852,15 +7942,15 @@ msgstr "仅此人物"
 #. A choice of People Update Strategy in Settings, Account, Preferences: a change applies to everyone it concerns.
 #. A choice of Changes to a Person on the Immich Features page: a change applies to everyone.
 #: linux/verso-desktop/src/account_preferences.rs:82
-#: mac/Verso/Verso/Views/Account/AccountPreferencesView.swift:36
-#: ios/Verso/Account/AccountPreferencesPage.swift:141
+#: mac/Verso/Verso/Views/Account/AccountPreferencesView.swift:38
+#: ios/Verso/Account/AccountPreferencesPage.swift:144
 msgid "Everyone"
 msgstr "所有人"
 
 #. A row under Albums on the Immich Features page of Preferences: the order an album's photos are in when it opens, a choice of two.
 #. In Settings, Account, Preferences: a choice of the order an album's photos show in by default.
 #: linux/verso-desktop/src/account_preferences.rs:96
-#: mac/Verso/Verso/Views/Account/AccountPreferencesView.swift:40
+#: mac/Verso/Verso/Views/Account/AccountPreferencesView.swift:42
 msgid "Default Album Order"
 msgstr "默认相簿顺序"
 
@@ -7869,16 +7959,16 @@ msgstr "默认相簿顺序"
 #. The Downloads folder in the drawing of a Finder window on the Verso Drive page of Welcome to Verso. Use the name your language's macOS gives it.
 #. A group's title on the Immich Features page, over the settings for downloading photos.
 #: linux/verso-desktop/src/account_preferences.rs:109
-#: mac/Verso/Verso/Views/Account/AccountPreferencesView.swift:47
+#: mac/Verso/Verso/Views/Account/AccountPreferencesView.swift:49
 #: mac/Verso/Verso/Views/Welcome/WelcomePages.swift:419
-#: ios/Verso/Account/AccountPreferencesPage.swift:172
+#: ios/Verso/Account/AccountPreferencesPage.swift:175
 msgid "Downloads"
 msgstr "下载"
 
 #. A row under Downloads on the Immich Features page of Preferences: the largest zip archive a download of several photos makes, in gibibytes (GiB), before it starts another.
 #. In Settings, Account, Preferences: a field for the largest size of the zip files a download of many photos is split into, in gibibytes. Archive here means a zip file, not Immich's Archive.
 #: linux/verso-desktop/src/account_preferences.rs:113
-#: mac/Verso/Verso/Views/Account/AccountPreferencesView.swift:48
+#: mac/Verso/Verso/Views/Account/AccountPreferencesView.swift:50
 msgid "Archive Size (GiB)"
 msgstr "压缩包大小（GiB）"
 
@@ -7886,8 +7976,8 @@ msgstr "压缩包大小（GiB）"
 #. In Settings, Immich Features (the account's settings in Immich), Download: a switch that also downloads the videos inside Live Photos and motion photos.
 #. A switch on the Immich Features page: downloads include the videos inside motion photos.
 #: linux/verso-desktop/src/account_preferences.rs:116
-#: mac/Verso/Verso/Views/Account/AccountPreferencesView.swift:57
-#: ios/Verso/Account/AccountPreferencesPage.swift:167
+#: mac/Verso/Verso/Views/Account/AccountPreferencesView.swift:59
+#: ios/Verso/Account/AccountPreferencesPage.swift:170
 msgid "Include Embedded Videos"
 msgstr "包括嵌入的视频"
 
@@ -7895,36 +7985,18 @@ msgstr "包括嵌入的视频"
 #. In Settings, Immich Features (the account's settings in Immich): the heading of the switches for the emails Immich sends.
 #. On the Immich Features page: the group's title, and its switch, for the emails the Immich server sends the account.
 #: linux/verso-desktop/src/account_preferences.rs:121
-#: mac/Verso/Verso/Views/Account/AccountPreferencesView.swift:62
-#: ios/Verso/Account/AccountPreferencesPage.swift:178
-#: ios/Verso/Account/AccountPreferencesPage.swift:179
+#: mac/Verso/Verso/Views/Account/AccountPreferencesView.swift:64
+#: ios/Verso/Account/AccountPreferencesPage.swift:181
+#: ios/Verso/Account/AccountPreferencesPage.swift:182
 msgid "Email Notifications"
 msgstr "电子邮件通知"
 
 #. A switch under Email Notifications in Preferences, Immich Features: whether the server sends the account emails at all.
 #. In Settings, Immich Features (the account's settings in Immich): a switch that has Immich send emails.
 #: linux/verso-desktop/src/account_preferences.rs:125
-#: mac/Verso/Verso/Views/Account/AccountPreferencesView.swift:63
+#: mac/Verso/Verso/Views/Account/AccountPreferencesView.swift:65
 msgid "Enable Email Notifications"
 msgstr "启用电子邮件通知"
-
-#. A switch under Email Notifications in Preferences, Immich Features: an email when someone invites the account to an album.
-#. In Settings, Immich Features (the account's settings in Immich): a switch for emails when someone shares an album with the account.
-#. A switch on the Immich Features page: an email when someone shares an album with the account.
-#: linux/verso-desktop/src/account_preferences.rs:128
-#: mac/Verso/Verso/Views/Account/AccountPreferencesView.swift:64
-#: ios/Verso/Account/AccountPreferencesPage.swift:181
-msgid "Album Invitations"
-msgstr "相簿邀请"
-
-#. A switch under Email Notifications in Preferences, Immich Features: an email when an album shared with the account gets new photos.
-#. In Settings, Immich Features (the account's settings in Immich): a switch for emails when a shared album changes.
-#. A switch on the Immich Features page: an email when photos are added to a shared album.
-#: linux/verso-desktop/src/account_preferences.rs:131
-#: mac/Verso/Verso/Views/Account/AccountPreferencesView.swift:65
-#: ios/Verso/Account/AccountPreferencesPage.swift:184
-msgid "Album Updates"
-msgstr "相簿更新"
 
 #. The last heading on the Immich Features page of Preferences, over what fits no other.
 #: linux/verso-desktop/src/account_preferences.rs:136
@@ -7935,15 +8007,15 @@ msgstr "其他"
 #. In Settings, Immich Features (the account's settings in Immich): a switch for casting from Immich's web app to Google Cast devices. Google Cast is a name.
 #. A switch on the Immich Features page: lets Immich's web app cast photos to a TV with Google Cast. Keep the name Google Cast.
 #: linux/verso-desktop/src/account_preferences.rs:140
-#: mac/Verso/Verso/Views/Account/AccountPreferencesView.swift:69
-#: ios/Verso/Account/AccountPreferencesPage.swift:209
+#: mac/Verso/Verso/Views/Account/AccountPreferencesView.swift:74
+#: ios/Verso/Account/AccountPreferencesPage.swift:215
 msgid "Google Cast"
 msgstr "Google Cast"
 
 #. A switch under Other in Preferences, Immich Features: whether Immich's web app lists the photos added lately in its sidebar.
 #. In Settings, Immich Features (the account's settings in Immich): a switch for the Recently Added item in the sidebar of Immich's web app.
 #: linux/verso-desktop/src/account_preferences.rs:143
-#: mac/Verso/Verso/Views/Account/AccountPreferencesView.swift:72
+#: mac/Verso/Verso/Views/Account/AccountPreferencesView.swift:77
 msgid "Recently Added in Web Sidebar"
 msgstr "在网页版边栏中显示“最近添加”"
 
@@ -7951,8 +8023,8 @@ msgstr "在网页版边栏中显示“最近添加”"
 #. In Settings, Immich Features (the account's settings in Immich): a switch that shows Immich's supporter badge in its web app.
 #. A switch on the Immich Features page: shows the badge Immich's web app gives an account that bought Immich's supporter licence.
 #: linux/verso-desktop/src/account_preferences.rs:146
-#: mac/Verso/Verso/Views/Account/AccountPreferencesView.swift:75
-#: ios/Verso/Account/AccountPreferencesPage.swift:213
+#: mac/Verso/Verso/Views/Account/AccountPreferencesView.swift:80
+#: ios/Verso/Account/AccountPreferencesPage.swift:219
 msgid "Show Support Badge"
 msgstr "显示支持者徽章"
 
@@ -10490,7 +10562,7 @@ msgstr "账户错误"
 #. A button that closes a message once it is read.
 #. A button that closes a message after it has been read.
 #: mac/Verso/Verso/App/VersoApp.swift:235
-#: mac/Verso/Verso/Views/Account/AccountPreferencesView.swift:95
+#: mac/Verso/Verso/Views/Account/AccountPreferencesView.swift:100
 #: mac/Verso/Verso/Views/Albums/AlbumActionsView.swift:98
 #: mac/Verso/Verso/Views/Albums/AlbumDetailView.swift:101
 #: mac/Verso/Verso/Views/Assets/AssetsDuplicatesView.swift:92
@@ -10511,7 +10583,7 @@ msgstr "账户错误"
 #: ios/TV/TVPhotoActions.swift:190
 #: ios/TV/TVPhotoActions.swift:199
 #: ios/Verso/Account/AccountAdministrationPage.swift:110
-#: ios/Verso/Account/AccountPreferencesPage.swift:84
+#: ios/Verso/Account/AccountPreferencesPage.swift:86
 #: ios/Verso/Albums/AlbumActivitySheet.swift:69
 #: ios/Verso/Albums/AlbumPage.swift:126
 #: ios/Verso/Albums/AlbumSharingSheet.swift:64
@@ -10825,33 +10897,33 @@ msgid_plural "{count} unread notifications, and one asks something of you"
 msgstr[0] "{count} 条未读通知，其中一条需要你处理"
 
 #. In Settings, Account, Preferences: the heading of the switches for Immich's Folders view, which shows photos by the folders they were uploaded from.
-#: mac/Verso/Verso/Views/Account/AccountPreferencesView.swift:17
+#: mac/Verso/Verso/Views/Account/AccountPreferencesView.swift:19
 msgctxt "feature"
 msgid "Folders"
 msgstr "文件夹"
 
 #. In Settings, Account, Preferences: a stepper for how long each photo of a memory shows in Immich's slideshow. {count} is the number of seconds.
 #. A stepper on the Immich Features page: how long each photo of a memory shows. {count} is the number of seconds.
-#: mac/Verso/Verso/Views/Account/AccountPreferencesView.swift:22
-#: ios/Verso/Account/AccountPreferencesPage.swift:124
+#: mac/Verso/Verso/Views/Account/AccountPreferencesView.swift:24
+#: ios/Verso/Account/AccountPreferencesPage.swift:127
 msgid "Memory Duration: {count} second"
 msgid_plural "Memory Duration: {count} seconds"
 msgstr[0] "回忆时长：{count} 秒"
 
 #. In Settings, Account, Preferences: a stepper for how many faces Immich must find of a person before it shows them in People. {count} is that number.
 #. A stepper on the Immich Features page: in how many photos Immich must find a face before it shows the person. {count} is that number.
-#: mac/Verso/Verso/Views/Account/AccountPreferencesView.swift:29
-#: ios/Verso/Account/AccountPreferencesPage.swift:133
+#: mac/Verso/Verso/Views/Account/AccountPreferencesView.swift:31
+#: ios/Verso/Account/AccountPreferencesPage.swift:136
 msgid "Minimum Faces: {count}"
 msgstr "最少面孔数：{count}"
 
 #. In Settings, Immich Features (the account's settings in Immich): at the foot of the page.
-#: mac/Verso/Verso/Views/Account/AccountPreferencesView.swift:77
+#: mac/Verso/Verso/Views/Account/AccountPreferencesView.swift:82
 msgid "Changes are saved on your Immich server as you make them. Web sidebar options affect the web client."
 msgstr "更改会在你做出时保存到你的 Immich 服务器上。网页版边栏选项会影响网页客户端。"
 
 #. In Settings, Immich Features (the account's settings in Immich): the title of the message when a change could not be saved on the server.
-#: mac/Verso/Verso/Views/Account/AccountPreferencesView.swift:93
+#: mac/Verso/Verso/Views/Account/AccountPreferencesView.swift:98
 msgid "Couldn't Save Preferences"
 msgstr "无法保存偏好设置"
 
@@ -12887,7 +12959,7 @@ msgstr "查看参与的应用…"
 #. A group's title on the Immich Features page, over the settings of Immich's web app in a browser. Keep Immich's name.
 #. The heading of a group on the Other Apps page of Preferences, about Immich's own app in the web browser.
 #: mac/Verso/Verso/Views/MacIntegration/CrosslinkIntegration.swift:485
-#: ios/Verso/Account/AccountPreferencesPage.swift:217
+#: ios/Verso/Account/AccountPreferencesPage.swift:223
 #: linux/verso-desktop/src/preferences.rs:122
 msgid "Immich Web App"
 msgstr "Immich 网页版"
@@ -15229,117 +15301,117 @@ msgid "On This {device}"
 msgstr "在这台 {device} 上"
 
 #. What the Memories feature is, under its switch on the Immich Features page.
-#: ios/Verso/Account/AccountPreferencesPage.swift:20
+#: ios/Verso/Account/AccountPreferencesPage.swift:22
 msgid "Photos from this day in past years."
 msgstr "往年今天的照片。"
 
 #. A switch on the Immich Features page, Immich Web App: shows the page in the sidebar of Immich's web app.
-#: ios/Verso/Account/AccountPreferencesPage.swift:22
+#: ios/Verso/Account/AccountPreferencesPage.swift:24
 msgid "Memories in the Sidebar"
 msgstr "在边栏中显示回忆"
 
 #. What the People feature is, under its switch on the Immich Features page.
-#: ios/Verso/Account/AccountPreferencesPage.swift:26
+#: ios/Verso/Account/AccountPreferencesPage.swift:28
 msgid "The faces Immich recognises, and their pages."
 msgstr "Immich 识别出的面孔及其页面。"
 
 #. A switch on the Immich Features page, Immich Web App: shows the page in the sidebar of Immich's web app.
-#: ios/Verso/Account/AccountPreferencesPage.swift:28
+#: ios/Verso/Account/AccountPreferencesPage.swift:30
 msgid "People in the Sidebar"
 msgstr "在边栏中显示人物"
 
 #. What the Ratings feature is, under its switch on the Immich Features page.
-#: ios/Verso/Account/AccountPreferencesPage.swift:32
+#: ios/Verso/Account/AccountPreferencesPage.swift:34
 msgid "Stars from one to five on each photo."
 msgstr "为每张照片评一到五星。"
 
 #. A switch on the Immich Features page, Immich Web App: shows the page in the sidebar of Immich's web app.
-#: ios/Verso/Account/AccountPreferencesPage.swift:34
+#: ios/Verso/Account/AccountPreferencesPage.swift:36
 msgid "Ratings in the Sidebar"
 msgstr "在边栏中显示评分"
 
 #. What the Tags feature is, under its switch on the Immich Features page.
-#: ios/Verso/Account/AccountPreferencesPage.swift:38
+#: ios/Verso/Account/AccountPreferencesPage.swift:40
 msgid "Tags on photos, and a page for each."
 msgstr "照片上的标签，每个标签都有一个页面。"
 
 #. A switch on the Immich Features page, Immich Web App: shows the page in the sidebar of Immich's web app.
-#: ios/Verso/Account/AccountPreferencesPage.swift:40
+#: ios/Verso/Account/AccountPreferencesPage.swift:42
 msgid "Tags in the Sidebar"
 msgstr "在边栏中显示标签"
 
 #. What the Folders feature is, under its switch on the Immich Features page.
-#: ios/Verso/Account/AccountPreferencesPage.swift:44
+#: ios/Verso/Account/AccountPreferencesPage.swift:46
 msgid "The library by the folders its files are in on the server."
 msgstr "按服务器上存放文件的文件夹显示图库。"
 
 #. A switch on the Immich Features page, Immich Web App: shows the page in the sidebar of Immich's web app.
-#: ios/Verso/Account/AccountPreferencesPage.swift:46
+#: ios/Verso/Account/AccountPreferencesPage.swift:48
 msgid "Folders in the Sidebar"
 msgstr "在边栏中显示文件夹"
 
 #. What the Shared Links feature is, under its switch on the Immich Features page.
-#: ios/Verso/Account/AccountPreferencesPage.swift:50
+#: ios/Verso/Account/AccountPreferencesPage.swift:52
 msgid "Links that share albums and photos with anyone who has them."
 msgstr "将相簿和照片共享给任何拥有链接的人的链接。"
 
 #. A switch on the Immich Features page, Immich Web App: shows the page in the sidebar of Immich's web app.
-#: ios/Verso/Account/AccountPreferencesPage.swift:52
+#: ios/Verso/Account/AccountPreferencesPage.swift:54
 msgid "Shared Links in the Sidebar"
 msgstr "在边栏中显示共享链接"
 
 #. The title of an alert when the server does not save a change made on the Immich Features page.
-#: ios/Verso/Account/AccountPreferencesPage.swift:81
+#: ios/Verso/Account/AccountPreferencesPage.swift:83
 msgid "Couldn't Save Your Changes"
 msgstr "无法保存你的更改"
 
 #. A group's title on the Immich Features page, over the switches that turn the account's Immich features on and off.
-#: ios/Verso/Account/AccountPreferencesPage.swift:112
+#: ios/Verso/Account/AccountPreferencesPage.swift:115
 msgid "Features"
 msgstr "功能"
 
 #. The footer under the feature switches on the Immich Features page.
-#: ios/Verso/Account/AccountPreferencesPage.swift:114
+#: ios/Verso/Account/AccountPreferencesPage.swift:117
 msgid "They are your account's, on your Immich server: a feature turned off here is off in every app you use with it."
 msgstr "这些设置属于你在 Immich 服务器上的账户：在此关闭的功能，在你配合该账户使用的每个应用中都会关闭。"
 
 #. A choice on the Immich Features page: whether a change to a person, as a name, applies to this person alone or to everyone.
-#: ios/Verso/Account/AccountPreferencesPage.swift:137
+#: ios/Verso/Account/AccountPreferencesPage.swift:140
 msgid "Changes to a Person"
 msgstr "人物的更改"
 
 #. The footer under Minimum Faces on the Immich Features page.
-#: ios/Verso/Account/AccountPreferencesPage.swift:146
+#: ios/Verso/Account/AccountPreferencesPage.swift:149
 msgid "A person is shown once Immich has found their face in this many photos."
 msgstr "Immich 在这么多张照片中找到某人的面孔后，才会显示此人物。"
 
 #. A choice on the Immich Features page: the order an album's photos show in, unless the album says otherwise.
-#: ios/Verso/Account/AccountPreferencesPage.swift:151
+#: ios/Verso/Account/AccountPreferencesPage.swift:154
 msgid "Order of Photos"
 msgstr "照片顺序"
 
 #. A row on the Immich Features page: the largest size of each zip file a download of many photos is split into.
-#: ios/Verso/Account/AccountPreferencesPage.swift:161
+#: ios/Verso/Account/AccountPreferencesPage.swift:164
 msgid "Archive Size"
 msgstr "压缩包大小"
 
 #. The unit shown in the archive size field while it is empty: gibibytes, 1024 × 1024 × 1024 bytes.
-#: ios/Verso/Account/AccountPreferencesPage.swift:162
+#: ios/Verso/Account/AccountPreferencesPage.swift:165
 msgid "GiB"
 msgstr "GiB"
 
 #. The footer under Archive Size on the Immich Features page. GiB is gibibytes.
-#: ios/Verso/Account/AccountPreferencesPage.swift:174
+#: ios/Verso/Account/AccountPreferencesPage.swift:177
 msgid "A download of many photos is split into archives of at most this many GiB."
 msgstr "下载大量照片时会拆分为每个最多这么多 GiB 的压缩包。"
 
 #. A switch on the Immich Features page, Immich Web App: shows the page in the sidebar of Immich's web app.
-#: ios/Verso/Account/AccountPreferencesPage.swift:205
+#: ios/Verso/Account/AccountPreferencesPage.swift:211
 msgid "Recently Added in the Sidebar"
 msgstr "在边栏中显示“最近添加”"
 
 #. The footer of the Immich Web App group on the Immich Features page.
-#: ios/Verso/Account/AccountPreferencesPage.swift:219
+#: ios/Verso/Account/AccountPreferencesPage.swift:225
 msgid "These change Immich's web app in your browser, not Verso."
 msgstr "这些设置更改的是浏览器中的 Immich 网页版，而不是 Verso。"
 

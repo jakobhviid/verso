@@ -92,7 +92,7 @@ pub use error::ApiError;
 pub use face::{Face, FaceSource, NewFace};
 pub use map::{MapMarker, MapQuery, Place};
 pub use memory::{Memory, MemoryChanges, MemoryData, MemoryFilter, MemoryKind, MemoryOrder, NewMemory};
-pub use notification::{Notification, NotificationFilter, NotificationKind, NotificationLevel};
+pub use notification::{AppriseTags, Notification, NotificationFilter, NotificationKind, NotificationLevel};
 pub use partner::{Partner, PartnerDirection};
 pub use person::{NewPerson, PeoplePage, PeopleQuery, Person, PersonChanges, PersonOnAsset};
 pub use retry::RetryPolicy;

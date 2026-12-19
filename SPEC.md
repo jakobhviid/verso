@@ -1226,7 +1226,12 @@ first.
     sign-in stand, with Mount, Unmount and Open in Files.
   - **Immich Features:** the account's preferences in Immich, for every app that uses it (memories, ratings, folders, tags,
     people, shared links, the albums' default order, downloads, email notifications and the rest), a row only where the
-    server has its value; each change is saved a moment after the last.
+    server has its value; each change is saved a moment after the last. **Apprise Notifications,** after Email
+    Notifications, where the server's admin turned Apprise on (Immich v4; `/config`), as Immich's web app has them:
+    on or off, album invitations and updates, and where they go: the account's own Apprise URLs, each hidden as a
+    password is, saved as Enter takes it, with Add URL and a remove button each; or, where the admin's Apprise
+    configuration may be used (`/notifications/apprise/tags`), Send To picks a tag of it instead. The Mac and the
+    iPhone have the same section. The URLs stay on the server; Verso keeps none.
   - **Administration:** the server (its Immich version, storage and library), the use by user (with quotas), the job
     queues (Run, and Pause or Resume; read again every five seconds while shown), external libraries (Scan) and the
     users; Open Administration in Immich, where users and the server's settings are changed.

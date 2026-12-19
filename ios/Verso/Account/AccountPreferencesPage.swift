@@ -1,6 +1,6 @@
 // The account's Immich features on iOS, the Mac's Immich Features tab (mac/Verso/Verso/Views/Account/
 // AccountPreferencesView.swift) as a form of iOS's own: memories, people, ratings, tags, folders and shared links,
-// their settings, downloads, email notifications, and what Immich's web app shows. They are the account's, kept on the
+// their settings, downloads, email and Apprise notifications, and what Immich's web app shows. They are the account's, kept on the
 // server for every app; a change is saved as it is made, as Settings saves on iOS.
 
 import SwiftUI
@@ -13,6 +13,8 @@ struct AccountPreferencesPage: View {
     /// What the server last returned: saving sends what the draft changes from it.
     @State private var saved: AccountPreferences?
     @State private var pendingSave: Task<Void, Never>?
+    /// The admin's Apprise configuration, where the server sends notifications through Apprise (Immich v4).
+    @State private var appriseSetup: AppriseTags?
 
     /// The features, with what each one is.
     private var features: [AccountFeature] {
@@ -92,6 +94,7 @@ struct AccountPreferencesPage: View {
                 saved = preferences
                 draft = preferences
                 services.setPreferences(preferences)
+                if preferences.appriseNotifications != nil { appriseSetup = await services.client.appriseSetup() }
                 loaded = true
             }
         }
@@ -185,6 +188,9 @@ struct AccountPreferencesPage: View {
                     get: { draft.emailNotifications?.albumUpdate ?? false }, set: { draft.emailNotifications?.albumUpdate = $0 }))
                     .disabled(draft.emailNotifications?.enabled == false)
             }
+        }
+        if let appriseSetup {
+            ApprisePreferencesSection(value: $draft.appriseNotifications, setup: appriseSetup)
         }
     }
 

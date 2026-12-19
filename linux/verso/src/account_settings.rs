@@ -1,13 +1,13 @@
 //! The account in Preferences, as the Mac gallery's Settings: the profile (picture and name) and storage used, Change
 //! Password, and a Features page with the account's preferences in Immich (`account_preferences`), each saved as it
-//! changes.
+//! changes, and its Apprise notifications where the server sends them (Immich v4).
 
 use std::cell::RefCell;
 use std::rc::Rc;
 
 use adw::prelude::*;
 use gtk::{gdk, gio, glib};
-use immich_api::AccountChanges;
+use immich_api::{AccountChanges, AppriseTags};
 use verso_desktop::account_preferences::{self, Control, GIBIBYTE};
 use verso_desktop::text;
 use verso_linux::i18n::tr;
@@ -250,10 +250,20 @@ pub fn features_page(window: &Window) -> adw::PreferencesPage {
     let Some(session) = window.session() else { return page };
     let client = session.connection.client.clone();
     let (weak_window, weak_page) = (window.downgrade(), page.downgrade());
-    crate::tasks::run(async move { client.preferences().await.map(|preferences| preferences.raw).map_err(|error| verso_desktop::errors::said(&error)) }, move |outcome| {
+    let gather = async move {
+        let raw = client.preferences().await?.raw;
+        // Apprise shows where the account has its settings (Immich v4) and the admin turned it on, as in the web app.
+        let apprise = if raw.get("appriseNotifications").is_some() && client.apprise_available().await.unwrap_or(false) {
+            Some(client.apprise_tags().await.unwrap_or_default())
+        } else {
+            None
+        };
+        Ok::<_, immich_api::ApiError>((raw, apprise))
+    };
+    crate::tasks::run(async move { gather.await.map_err(|error| verso_desktop::errors::said(&error)) }, move |outcome| {
         let (Some(window), Some(page)) = (weak_window.upgrade(), weak_page.upgrade()) else { return };
-        let raw = match outcome {
-            Ok(raw) => raw,
+        let (raw, apprise) = match outcome {
+            Ok(found) => found,
             Err(message) => return window.toast(&message),
         };
         for (group, rows) in account_preferences::shown(&raw) {
@@ -264,9 +274,176 @@ pub fn features_page(window: &Window) -> adw::PreferencesPage {
                 }
             }
             page.add(&shown);
+            if let (Some(tags), true) = (&apprise, group.rows.first().is_some_and(|row| row.path[0] == "emailNotifications")) {
+                page.add(&apprise_group(&window, &raw, tags));
+            }
         }
     });
     page
+}
+
+const APPRISE_ENABLED: &[&str] = &["appriseNotifications", "enabled"];
+const APPRISE_INVITE: &[&str] = &["appriseNotifications", "albumInvite"];
+const APPRISE_UPDATE: &[&str] = &["appriseNotifications", "albumUpdate"];
+const APPRISE_SERVER: &[&str] = &["appriseNotifications", "useServerConfig"];
+const APPRISE_TAG: &[&str] = &["appriseNotifications", "tag"];
+const APPRISE_URLS: &[&str] = &["appriseNotifications", "urls"];
+
+/// Apprise notifications, as the web app has them: on or off, for album invitations and updates, sent to the account's
+/// own Apprise URLs, or to a tag of the admin's Apprise configuration where accounts may use it (Send To). The URLs
+/// hold their services' secrets, so they show as passwords do.
+fn apprise_group(window: &Window, raw: &Value, tags: &AppriseTags) -> adw::PreferencesGroup {
+    let read = |path: &[&str]| account_preferences::value(raw, path).cloned();
+    let flag = |path: &[&str]| read(path).and_then(|value| value.as_bool()).unwrap_or(false);
+    // Translators: A heading on the Immich Features page of Preferences: the notifications the Immich server sends
+    // through Apprise, a service that passes them on to chat apps and the like. Apprise is a name.
+    let group = adw::PreferencesGroup::builder().title(tr("Apprise Notifications")).build();
+    let switch_row = |title: &str, path: &'static [&'static str]| {
+        let row = adw::SwitchRow::builder().title(title).active(flag(path)).build();
+        let (weak_window, pending): (_, Rc<RefCell<Option<glib::SourceId>>>) = (window.downgrade(), Rc::default());
+        row.connect_active_notify(move |row| {
+            if let Some(window) = weak_window.upgrade() {
+                save_later(&window, path, Value::Bool(row.is_active()), &pending);
+            }
+        });
+        group.add(&row);
+        row
+    };
+    // Translators: A switch under Apprise Notifications in Preferences, Immich Features: whether the server sends the
+    // account's notifications through Apprise at all.
+    let enabled = switch_row(tr("Enable Apprise Notifications"), APPRISE_ENABLED);
+    let mut dependent: Vec<gtk::Widget> = vec![
+        switch_row(tr("Album Invitations"), APPRISE_INVITE).upcast(),
+        switch_row(tr("Album Updates"), APPRISE_UPDATE).upcast(),
+    ];
+
+    // Where they go: a tag of the admin's configuration, or the account's own URLs.
+    let use_server = tags.enabled && flag(APPRISE_SERVER);
+    let tag_row: gtk::Widget = if tags.tags.is_empty() {
+        // Translators: A field under Apprise Notifications in Preferences, Immich Features: the tag of the server's
+        // Apprise configuration the notifications go to.
+        let entry = adw::EntryRow::builder().title(tr("Tag")).text(read(APPRISE_TAG).and_then(|value| value.as_str().map(str::to_owned)).unwrap_or_default()).show_apply_button(true).build();
+        let (weak_window, pending): (_, Rc<RefCell<Option<glib::SourceId>>>) = (window.downgrade(), Rc::default());
+        entry.connect_apply(move |entry| {
+            if let Some(window) = weak_window.upgrade() {
+                save_later(&window, APPRISE_TAG, Value::from(entry.text().trim()), &pending);
+            }
+        });
+        entry.upcast()
+    } else {
+        let current = read(APPRISE_TAG).and_then(|value| value.as_str().map(str::to_owned)).unwrap_or_default();
+        let mut choices = tags.tags.clone();
+        if !current.is_empty() && !choices.contains(&current) {
+            choices.insert(0, current.clone());
+        }
+        let labels: Vec<&str> = choices.iter().map(String::as_str).collect();
+        let combo = adw::ComboRow::builder().title(tr("Tag")).model(&gtk::StringList::new(&labels)).build();
+        combo.set_selected(choices.iter().position(|tag| *tag == current).unwrap_or(gtk::INVALID_LIST_POSITION as usize) as u32);
+        let (weak_window, pending): (_, Rc<RefCell<Option<glib::SourceId>>>) = (window.downgrade(), Rc::default());
+        combo.connect_selected_notify(move |combo| {
+            let Some(tag) = choices.get(combo.selected() as usize) else { return };
+            if let Some(window) = weak_window.upgrade() {
+                save_later(&window, APPRISE_TAG, Value::from(tag.as_str()), &pending);
+            }
+        });
+        combo.upcast()
+    };
+    let urls = apprise_urls(window, read(APPRISE_URLS));
+    if tags.enabled {
+        let labels = [
+            // Translators: A choice of Send To under Apprise Notifications in Preferences: the Apprise addresses the
+            // account lists itself, below.
+            tr("Apprise URLs"),
+            // Translators: A choice of Send To under Apprise Notifications in Preferences: a tag of the Apprise
+            // configuration the server's admin set up.
+            tr("A Tag of the Server's"),
+        ];
+        // Translators: A choice under Apprise Notifications in Preferences, Immich Features: where the notifications go.
+        let send_to = adw::ComboRow::builder().title(tr("Send To")).model(&gtk::StringList::new(&labels)).selected(u32::from(use_server)).build();
+        let (weak_window, pending, shown_tag, shown_urls): (_, Rc<RefCell<Option<glib::SourceId>>>, _, _) = (window.downgrade(), Rc::default(), tag_row.clone(), urls.clone());
+        send_to.connect_selected_notify(move |send_to| {
+            let server = send_to.selected() == 1;
+            shown_tag.set_visible(server);
+            shown_urls.set_visible(!server);
+            if let Some(window) = weak_window.upgrade() {
+                save_later(&window, APPRISE_SERVER, Value::Bool(server), &pending);
+            }
+        });
+        group.add(&send_to);
+        dependent.push(send_to.upcast());
+    }
+    tag_row.set_visible(use_server);
+    urls.set_visible(!use_server);
+    group.add(&tag_row);
+    group.add(&urls);
+    dependent.extend([tag_row, urls.upcast()]);
+    for widget in &dependent {
+        widget.set_sensitive(enabled.is_active());
+    }
+    enabled.connect_active_notify(move |enabled| {
+        for widget in &dependent {
+            widget.set_sensitive(enabled.is_active());
+        }
+    });
+    group
+}
+
+/// The account's own Apprise URLs, one row each, hidden as passwords: a URL is saved as Enter or the apply button
+/// takes it, and the remove button beside it takes it away; Add URL adds an empty row to fill in.
+fn apprise_urls(window: &Window, current: Option<Value>) -> adw::ExpanderRow {
+    let listed: Vec<String> = current.and_then(|value| serde_json::from_value(value).ok()).unwrap_or_default();
+    // Translators: A row under Apprise Notifications in Preferences, Immich Features, that opens the list of the
+    // Apprise addresses the notifications go to, as "discord://…".
+    let expander = adw::ExpanderRow::builder().title(tr("Apprise URLs")).expanded(!listed.is_empty()).build();
+    let rows: Rc<RefCell<Vec<adw::PasswordEntryRow>>> = Rc::default();
+    let pending: Rc<RefCell<Option<glib::SourceId>>> = Rc::default();
+    let save: Rc<dyn Fn()> = {
+        let (weak_window, rows, pending) = (window.downgrade(), rows.clone(), pending.clone());
+        Rc::new(move || {
+            let urls: Vec<String> = rows.borrow().iter().map(|row| row.text().trim().to_owned()).filter(|url| !url.is_empty()).collect();
+            if let Some(window) = weak_window.upgrade() {
+                save_later(&window, APPRISE_URLS, Value::from(urls), &pending);
+            }
+        })
+    };
+    let add_row: Rc<dyn Fn(&str)> = {
+        let (expander, rows, save) = (expander.clone(), rows.clone(), save.clone());
+        Rc::new(move |url: &str| {
+            // Translators: The title of each Apprise address under Apprise URLs in Preferences, Immich Features.
+            let row = adw::PasswordEntryRow::builder().title(tr("URL")).text(url).show_apply_button(true).build();
+            // Translators: The tooltip of the button that removes an Apprise address under Apprise URLs in Preferences.
+            let remove = gtk::Button::builder().icon_name("user-trash-symbolic").tooltip_text(tr("Remove URL")).valign(gtk::Align::Center).css_classes(["flat"]).build();
+            row.add_suffix(&remove);
+            let saved = save.clone();
+            row.connect_apply(move |_| saved());
+            let (weak_expander, weak_row, kept, saved) = (expander.downgrade(), row.downgrade(), rows.clone(), save.clone());
+            remove.connect_clicked(move |_| {
+                let (Some(expander), Some(row)) = (weak_expander.upgrade(), weak_row.upgrade()) else { return };
+                expander.remove(&row);
+                kept.borrow_mut().retain(|listed| *listed != row);
+                saved();
+            });
+            expander.add_row(&row);
+            rows.borrow_mut().push(row);
+        })
+    };
+    for url in &listed {
+        add_row(url);
+    }
+    // Translators: A button under Apprise URLs in Preferences, Immich Features, that adds a field for another address.
+    let add = adw::ButtonRow::builder().title(tr("Add URL")).start_icon_name("list-add-symbolic").build();
+    let adding = add_row.clone();
+    let (weak_expander, weak_add) = (expander.downgrade(), add.downgrade());
+    add.connect_activated(move |_| {
+        adding("");
+        // The button stays last.
+        if let (Some(expander), Some(add)) = (weak_expander.upgrade(), weak_add.upgrade()) {
+            expander.remove(&add);
+            expander.add_row(&add);
+        }
+    });
+    expander.add_row(&add);
+    expander
 }
 
 /// Save one preference, a moment after its last change, so a spin sends its final number only.

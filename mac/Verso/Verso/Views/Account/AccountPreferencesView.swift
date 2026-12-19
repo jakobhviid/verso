@@ -8,6 +8,8 @@ struct AccountPreferencesView: View {
     /// What the server last returned: saving sends what the draft changes from it.
     @State private var saved: AccountPreferences?
     @State private var pendingSave: Task<Void, Never>?
+    /// The admin's Apprise configuration, where the server sends notifications through Apprise (Immich v4).
+    @State private var appriseSetup: AppriseTags?
 
     var body: some View {
         Form {
@@ -65,6 +67,9 @@ struct AccountPreferencesView: View {
                         Toggle(tr("Album Updates", comment: "In Settings, Immich Features (the account's settings in Immich): a switch for emails when a shared album changes."), isOn: Binding(get: { draft.emailNotifications?.albumUpdate ?? false }, set: { draft.emailNotifications?.albumUpdate = $0 }))
                     }
                 }
+                if let appriseSetup {
+                    ApprisePreferencesSection(value: $draft.appriseNotifications, setup: appriseSetup)
+                }
                 if draft.cast?.gCastEnabled != nil {
                     Toggle(tr("Google Cast", comment: "In Settings, Immich Features (the account's settings in Immich): a switch for casting from Immich's web app to Google Cast devices. Google Cast is a name."), isOn: Binding(get: { draft.cast?.gCastEnabled ?? false }, set: { draft.cast?.gCastEnabled = $0 }))
                 }
@@ -103,6 +108,7 @@ struct AccountPreferencesView: View {
                 saved = preferences
                 draft = preferences
                 session.setPreferences(preferences)
+                if preferences.appriseNotifications != nil { appriseSetup = await session.client.appriseSetup() }
                 loaded = true
             }
         }
