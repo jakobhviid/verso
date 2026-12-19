@@ -297,13 +297,21 @@ final class PolishWalkTests: XCTestCase {
     /// The album card nearest the middle of the window, not a section's header.
     @MainActor
     private func cardNearMiddle(_ application: XCUIApplication) -> XCUIElement? {
-        let middle = application.windows.firstMatch.frame.midY
+        // The middle Zoom In and Zoom Out keep, as the page measures it: between the bars, not the window's.
+        let window = application.windows.firstMatch.frame
+        let bar = application.navigationBars.firstMatch
+        let tabs = application.tabBars.firstMatch
+        let top = bar.exists ? bar.frame.maxY : window.minY
+        let bottom = tabs.exists ? tabs.frame.minY : window.maxY
+        let middle = (top + bottom) / 2
         let cards = application.collectionViews.firstMatch.buttons.allElementsBoundByIndex.filter { element in
             let value = element.value as? String ?? ""
             // A card with a name to find it by again: an untitled album's label is only its count.
             return element.isHittable && value != "Collapsed" && value != "Expanded" && !cardNames(element.label).isEmpty
         }
-        return cards.min { abs($0.frame.midY - middle) < abs($1.frame.midY - middle) }
+        // The card the middle is on, as the page takes it, or else the nearest.
+        let distance = { (card: XCUIElement) in max(card.frame.minY - middle, 0, middle - card.frame.maxY) }
+        return cards.min { distance($0) < distance($1) }
     }
 
     /// The album card with the name a label has, as a cover ("Shared publicly, Name, 12") or a card ("Name"): the
@@ -427,10 +435,11 @@ final class PolishWalkTests: XCTestCase {
         application.collectionViews.firstMatch.buttons.allElementsBoundByIndex.prefix(40).filter(\.isHittable).map(\.label)
     }
 
-    /// Closes a menu by a tap where nothing else answers: the title's area.
+    /// Closes a menu by a tap where nothing else answers: the large title's left end, beside the menu, which covers
+    /// the title's middle. Not the status bar, where iOS 27.2 leaves a menu open.
     @MainActor
     private func tapTitleArea(_ application: XCUIApplication) {
-        application.windows.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.06)).tap()
+        application.windows.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.04, dy: 0.12)).tap()
         settle()
     }
 

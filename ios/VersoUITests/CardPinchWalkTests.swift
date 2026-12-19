@@ -24,7 +24,8 @@ final class CardPinchWalkTests: XCTestCase {
         let page = application.collectionViews.firstMatch
         // To the smallest size with View Options' Zoom Out, which zooms about the middle of the view (a pinch closing
         // from fingers this far apart lands a finger on a bar).
-        let title = application.windows.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.06))
+        // The large title's left end, beside the menu, closes it (the status bar leaves it open on iOS 27.2).
+        let title = application.windows.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.04, dy: 0.12))
         let zoomOut = application.buttons["Zoom Out"].firstMatch
         for step in ["zoom out 1", "zoom out 2", "zoom out 3", "zoom out 4"] {
             let viewOptions = application.buttons["View Options"].firstMatch

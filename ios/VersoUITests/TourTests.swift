@@ -71,10 +71,11 @@ final class TourTests: XCTestCase {
         Thread.sleep(forTimeInterval: 2.5)
     }
 
-    /// Closes a menu by a tap where nothing else answers: the title's area.
+    /// Closes a menu by a tap where nothing else answers: the large title's left end, beside the menu, which covers
+    /// the title's middle. Not the status bar, where iOS 27.2 leaves a menu open.
     @MainActor
     private func tapTitleArea(_ application: XCUIApplication) {
-        application.windows.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.06)).tap()
+        application.windows.firstMatch.coordinate(withNormalizedOffset: CGVector(dx: 0.04, dy: 0.12)).tap()
         settle()
     }
 
