@@ -133,11 +133,11 @@ The rules of the stages (the `release` skill has the procedure, what each comman
   developed. Into external: `ci/release.sh check` (the gate, the portable crates, the contract tests), the packaging
   check (`ci/release.sh layout`), the packaging matrix on the packages, the disk image's smoke test on the test VM, and
   before a milestone or a stable release with new features the independent review (The green gate); `beta` runs all
-  but the review, and a failed step stops it before anything is published. Into stable: the beta out about three days
-  with no new regression reported, and the maintainer's yes.
+  but the review, and a failed step stops it before anything is published. Into stable: the maintainer's yes, on a
+  published beta.
 - **When:** internal at any time; an external beta at the end of a day's work at most, after internal; stable when
-  an external beta has been out about three days, then the App Store. A fix that cannot wait goes through all three
-  the same day: internal, an external beta, stable.
+  the maintainer says so, then the App Store. A fix that cannot wait goes through all three the same day: internal,
+  an external beta, stable.
 - **A release ships its last beta's program.** Between a published beta and its release only what does not ship may
   change: AGENTS.md, the skills, `ci/`, `lab/`, the tests and walks, the site, DESIGN, CREDITS and SECURITY. The code
   and the docs built into `verso-service --llm` (SPEC, ARCHITECTURE, WORKFLOWS, README, ROADMAP, PRINCIPLES) need
