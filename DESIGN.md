@@ -16,6 +16,9 @@ each icon and how it is built; the platforms' own guidelines (GNOME's, Apple's) 
 4. **Say we are unofficial** wherever the project presents itself (SPEC.md, "The non-affiliation notice").
 5. **Measured, not guessed:** every surface works in light and dark, and contrast is checked against WCAG AA
    wherever we choose the colours.
+6. **Each platform's way of acting, never another's.** Touch, the pointer with the keyboard, and the remote put the
+   actions in different places, so a design taken from one edition to another starts again from "How each platform is
+   used", below: the same rules, placed and ordered as the platform does it.
 
 ## The icon family
 
@@ -289,6 +292,41 @@ up's first run, the TV's a memory playing on the big screen. Not made yet.
 
 **One language,** English, until the listing is translated with the app's own words (`po/`) by people who speak them;
 a machine's translation of a store page reads as one.
+
+## How each platform is used
+
+Where a person looks for an action, and how they reach it fast, differs by platform; the menus, bars and questions
+follow from it:
+
+- **On the iPhone and the iPad, the actions are on the item.** There is no menu bar, no pointer to hover with and no
+  right click: a long press's menu and the selection's bar are where photos are acted on, and are learned as the place
+  to do it. So that menu is ordered by use, the most used first, nearest the finger: a row of icons at its top (Share,
+  Favorite, Archive) that stays the same wherever the menu opens, even where a bar has the same button, so a thumb
+  learns it; a toggle in the row is one item that turns (Favorite or Unfavorite), as a place in the row holds one. The
+  menu stays short, what is used less waits in submenus, and what takes photos out of sight is near its foot. There is
+  nothing to undo with, so what hides photos or cannot be taken back with one tap asks first.
+- **On the Mac, the menu bar holds every action, the keyboard is the fast way, and a right click is a shortcut.** The
+  menu bar lists each command with its key and keeps it in its place, dimmed where it does not apply, so its places
+  are the ones learned; nothing is only in a right-click menu. What is done often has a key (`.` Favorite, ⌘L Archive,
+  ⌘⌫ Delete), a toolbar button or a drag (photos onto an album in the sidebar), and a selection is made with the
+  pointer and ⇧ or ⌘. The right-click menu is a short list of words, for what was clicked (the selection, where the
+  click was on it), grouped by meaning in the order Mac apps share: where the item is seen and opened, what is done
+  with it, then what takes it out of sight, Delete… last. It is ordered by meaning, not by use, and has no row of
+  icons; it may offer both sides of a toggle where the photos chosen are of both kinds (Archive and Unarchive). A
+  Mac user expects to undo (⌘Z) rather than be asked; Verso has no undo, so what cannot be taken back with one command
+  asks first, its item ending in an ellipsis.
+- **On GNOME, as on the Mac, without a menu bar.** The header bar's buttons and menus and the keyboard's shortcuts are
+  the way in, and the right-click menu (a long press on a touch screen) is a short list for what was clicked, grouped
+  by meaning, in the same items and order as the Mac's photo menu, within GNOME's limits (twelve items, submenus of
+  three to six, none inside another). GNOME takes things back with Undo in a toast; Verso has none, so it asks as on
+  the Mac.
+- **On the Apple TV, the remote moves one focus.** There is no pointer and next to no typing; a press and hold opens a
+  photo's menu, the only way to act on a photo there, so it is a short list in the iPhone's order, by use, and asks
+  as the iPhone does.
+- **What may be done is the same everywhere.** Which actions apply comes from one set of rules on every platform: by
+  the photos chosen, not the page, changes for the account's own photos alone, and a right-click or long-press menu
+  leaves out what does not apply (a menu bar dims it). The platforms differ in where an action is, in what order,
+  and how a toggle is shown, never in what it does or whom it lets do it.
 
 ## The apps' interfaces
 

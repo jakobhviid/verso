@@ -2042,8 +2042,8 @@ ROADMAP, M8, has its status and what is still to come; DESIGN.md, "The apps' int
   header and presentation follow it for the photo shown. It is the same in the grid and on the open photo, whose menu
   starts with Copy Image, Copy as File and Open With…, as on the Mac. It keeps to GNOME's guidelines (twelve items at
   most, submenus of three to six, none inside another): the edits are one submenu (Edit), a new album is the album
-  chooser's New Album…, Stack Together shows for two photos or more, and Archive, Move to the Locked Folder… and Move
-  to Trash… close it, Move to Trash… last. Twelve on the Library for a photo of one's own; another page adds Show in
+  chooser's New Album…, Stack Together shows for two photos or more, Move to the Locked Folder… sits beside Add to
+  Album…, as on the Mac, and asks first, and Archive and Move to Trash… close it, Move to Trash… last. Twelve on the Library for a photo of one's own; another page adds Show in
   All Photos or Show in Archive, and an album's page its own two items besides, fifteen in all.
 - **Every right-click menu opens beside the pointer,** its top at the pointer (`pages::popup_menu`:
   `PositionType::Right`, aligned at the start), as menus open on the Mac. GTK 4.22 only flips a popover placed under a
