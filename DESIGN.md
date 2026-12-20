@@ -426,9 +426,10 @@ sections, the pages, the viewer's info), drawn with each platform's own toolkit:
   yellow with dark text as the Camera's Live is yellow when on, or OFF on plain glass, plays nothing, and shows a
   moment's LIVE or LIVE OFF at the top's middle as the Camera does (Photos' is a menu that also has effects Immich has
   none of). The selection's bar is Share, then Add To, Favorite and "..." together, then Delete. One menu of photo
-  actions serves a long press, the selection's "..." and the viewer's, in Photos' order (ARCHITECTURE.md, "Verso on the
-  iPhone"): a row of three along its top (Copy, Save to Photos, Hide), then Share and Favorite, the submenus opening
-  in place, the page's own actions, and Delete alone in red at the foot; what does not apply is left out, never
+  actions serves a long press, the selection's "..." and the viewer's, in the shape of Photos' (ARCHITECTURE.md, "Verso
+  on the iPhone"): a row of three along its top, always Share, Favorite and Archive in those places (Unfavorite and
+  Unarchive where every photo is one already), then the submenus opening in place, Copy and Save to Photos, the page's
+  own actions, Move to Locked Folder…, and Delete alone in red at the foot; what does not apply is left out, never
   dimmed. A photo grows
   alone out of its tile with the system's zoom, the grid darkening behind it, and its controls come once it has
   landed; Back or a drag down shrinks it alone into the tile of the photo shown last. Signing in opens on a welcome (the icon, "Verso for Immich" and its one line, the server's address, a line

@@ -3423,23 +3423,30 @@ components without our code, which is the main reason to build on them. Nothing 
    Favorite and "..." (the menu of photo actions) together, then Delete along the bottom; a sideways drag across the
    tiles selects them.
    - **One menu of photo actions** wherever a photo is acted on: a long press on a tile, the selection bar's "...",
-     and the viewer's "..." (`ios/Verso/Grid/PhotoActionsMenu.swift`), from Photos' long-press menu on iOS 26 and in
-     its order: Copy, Save to Photos and Hide in a row along the top; Share and Favorite; Add To (Album…, Shared
-     Album…, New Album…, New Shared Album…, Tag…), Move To and Adjust Info (Adjust Date & Time, Adjust Location,
-     Adjust Description, Rating), opening in place; what only the page offers (Show in All Photos or Show in Archive,
-     Use as Album Cover, Stack, Remove from Album in red; in the viewer, Start Slideshow); Delete alone in red at the
-     foot. What does not apply is left out, never dimmed, and what a bar beside it holds is left to the bar.
+     and the viewer's "..." (`ios/Verso/Grid/PhotoActionsMenu.swift`), in the shape of Photos' long-press menu on
+     iOS 26: Share, Favorite and Archive in a row along the top; Add To (Album…, Shared Album…, New Album…, New Shared
+     Album…, Tag…) and Adjust Info (Adjust Date & Time, Adjust Location, Adjust Description, Rating), opening in place;
+     Copy and Save to Photos; what only the page offers (Show in All Photos or Show in Archive, Use as Album Cover,
+     Stack, Remove from Album in red; in the viewer, Start Slideshow); Move to Locked Folder… (Move Out of the Locked
+     Folder inside it); Delete alone in red at the foot. What does not apply is left out, never dimmed.
+   - **The row is what is done most, always in its place:** Share, Favorite (Unfavorite once every photo is a
+     favorite) and Archive (Unarchive once every photo is archived), in that order wherever the menu opens, beside a
+     bar that has some of them too, so the hand learns where each is; below the row each action shows once, and Add
+     To, Restore and Delete are left to a bar that has them. Archive takes the third place, which Photos gives Hide:
+     Immich's way of putting a photo away is the Archive, and its Locked Folder, which only the PIN code or Face ID
+     opens again, is a step further, so it is named for what it is and asked about first. Copy and Save to Photos,
+     the way back to the phone's own library, are a tap away below the submenus, not in the row: Verso takes over
+     from Photos, and what is done most comes first.
    - **Decided by the photo, not the page:** an archived photo shows in albums, Favorites, people, places and
      searches too, so wherever it shows it has Show in Archive (Verso's counterpart of Show in All Photos, as Photos
-     has no archive: the Archive opened at the photo, on its tab or as Collections' page) and Move To the Library;
-     the others Show in All Photos and Move To the Archive, as Photos' Move To offers the other library. A selection
-     of both is offered both, each photo moving only where it is not already; out of the Locked Folder, both. The
-     Mac follows the same rules ("Verso on the Mac", the photo menu).
+     has no archive: the Archive opened at the photo, on its tab or as Collections' page) and Unarchive; the others
+     Show in All Photos and Archive. A selection of both is offered Archive, which archives the rest, as Favorite
+     favorites the rest. The Mac follows the same rules ("Verso on the Mac", the photo menu).
    - **Share is Photos'** (SPEC.md, "Sharing from the iPhone"): the system's share sheet opens at once, each original
      downloaded only when the chosen app asks, under its own name, and beside the apps Create Link… and Add to Link…,
      which download nothing.
-   - **Hide** is Photos' word for Immich's Locked Folder, which opens with the PIN or Face ID; once the photos are
-     there, the grid says so ("Hidden in the Locked Folder"), naming the place as Collections does.
+   - **Move to Locked Folder…** asks first, as the Locked Folder opens only with the PIN or Face ID; once the photos
+     are there, the grid says so ("Moved to the Locked Folder"), naming the place as Collections does.
    - **Save to Photos** puts the originals into the phone's library with add-only access, a Live Photo as both its
      parts, dated and placed as Immich has them; a photo backing up knows is on the phone already is not saved again.
 4. **The viewer, as Photos':** it opens out of its tile with UIKit's zoom transition, presented over the grid, the

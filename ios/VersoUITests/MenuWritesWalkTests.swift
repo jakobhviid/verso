@@ -2,18 +2,18 @@
 // as a throwaway user of the walk's own with four photos, an album and a tag (walk/server.py beside the agents'
 // copies prepares it and removes it after): Save to Photos into the Simulator's own library, Copy, Add To an album, a
 // new shared album shared with the walk's second user, a tag, a rating, Adjust Date & Time for two photos at once,
-// Move To the Archive and back to the Library, and Hide, then Unhide from the Locked Folder, whose PIN the walk sets.
+// Archive from the menu's row and Unarchive from the Archive, and Move to Locked Folder…, asked and answered, then Move
+// Out of the Locked Folder, whose PIN the walk sets.
 // The server's address reaches it only through the test run's environment, and the user's email and password with it
 // (IMMICH_API_KEY holds "<email> <password>"), which the app gets in its own environment (AppModel.signInFromEnvironment),
-// never as launch arguments, as a session of its own is what Hide and the Locked Folder need:
+// never as launch arguments, as a session of its own is what the Locked Folder needs:
 //   tools/mac.sh <name> walk MenuWritesWalkTests <walk env file> MENU_WALK_LOGIN
 // What changed is checked through Immich's API after the walk (server.py check). The photo saved into the Simulator's
 // library is removed again, and Verso Dev signed out, however the walk ends.
 //
 // The second walk, after `server.py arrange-archive` has put menu-03 and an archived menu-04 in an album of their own,
-// only looks: the menu goes by the photo, not the page, so in the album the archived photo has Show in Archive and Move
-// To offering the Library alone, the other Show in All Photos and Move To offering the Archive alone, and Show in
-// Archive opens the Archive at it:
+// only looks: the menu goes by the photo, not the page, so in the album the archived photo has Show in Archive and
+// Unarchive, the other Show in All Photos and Archive, and Show in Archive opens the Archive at it:
 //   tools/mac.sh <name> walk MenuWritesWalkTests/testArchivedByThePhoto <walk env file> MENU_WALK_LOGIN
 
 import Photos
@@ -151,10 +151,10 @@ final class MenuWritesWalkTests: XCTestCase {
         }
         keep("14 After the date", application)
 
-        // Move To the Archive, then from the Archive back to the Library.
+        // Archive, then Unarchive from the Archive.
         tiles = visibleTiles(application)
         if let newest = tiles.last {
-            choose(["Move To", "Archive"], on: newest, application)
+            choose(["Archive"], on: newest, application)
             settle()
             keep("15 Moved to the Archive", application)
         }
@@ -162,7 +162,7 @@ final class MenuWritesWalkTests: XCTestCase {
         settle()
         if let archived = visibleTiles(application).last {
             keep("16 The Archive", application)
-            choose(["Move To", "Library"], on: archived, application)
+            choose(["Unarchive"], on: archived, application)
             settle()
             keep("17 Back to the Library", application)
         } else {
@@ -171,16 +171,19 @@ final class MenuWritesWalkTests: XCTestCase {
         application.tabBars.buttons["Library"].firstMatch.tap()
         settle()
 
-        // Hide, then Unhide from the Locked Folder, whose PIN the walk sets up.
+        // Move to Locked Folder…, asked first, then Move Out of the Locked Folder, whose PIN the walk sets up.
         // menu-03, which is in no album: Immich takes a photo out of its albums as it goes into the Locked Folder.
         tiles = visibleTiles(application)
         if tiles.count >= 3 {
-            choose(["Hide"], on: tiles[2], application)
+            choose(["Move to Locked Folder…"], on: tiles[2], application)
+            keep("18 Asked before the Locked Folder", application)
+            XCTAssertEqual(visibleTiles(application).count, tiles.count, "nothing moves before the answer")
+            tapItem("Move to Locked Folder", application)
             settle()
-            keep("18 Hidden", application)
-            XCTAssertEqual(visibleTiles(application).count, tiles.count - 1, "the hidden photo leaves the Library")
+            keep("18 In the Locked Folder", application)
+            XCTAssertEqual(visibleTiles(application).count, tiles.count - 1, "the photo leaves the Library")
         }
-        unhideFromLockedFolder(application)
+        moveOutOfLockedFolder(application)
     }
 
     @MainActor
@@ -204,20 +207,16 @@ final class MenuWritesWalkTests: XCTestCase {
         choose([], on: archived, application)
         XCTAssertTrue(application.buttons["Show in Archive"].exists, "an archived photo in an album has Show in Archive")
         XCTAssertFalse(application.buttons["Show in All Photos"].exists, "and not Show in All Photos")
+        XCTAssertTrue(menuItem("Unarchive", application).exists, "an archived photo has Unarchive")
+        XCTAssertFalse(menuItem("Archive", application).exists, "and not Archive")
         keep("03 Archived photo in the album", application)
-        tapItem("Move To", application)
-        XCTAssertTrue(application.buttons["Library"].exists, "an archived photo moves to the Library")
-        XCTAssertFalse(application.buttons["Archive"].exists, "and is not offered the Archive it is in")
-        keep("04 Its Move To: the Library", application)
         close(application)
         choose([], on: other, application)
         XCTAssertTrue(application.buttons["Show in All Photos"].exists, "a photo in the library has Show in All Photos")
         XCTAssertFalse(application.buttons["Show in Archive"].exists, "and not Show in Archive")
+        XCTAssertTrue(menuItem("Archive", application).exists, "a photo in the library has Archive")
+        XCTAssertFalse(menuItem("Unarchive", application).exists, "and not Unarchive")
         keep("05 Photo in the library, in the album", application)
-        tapItem("Move To", application)
-        XCTAssertTrue(application.buttons["Archive"].exists, "a photo in the library moves to the Archive")
-        XCTAssertFalse(application.buttons["Library"].exists, "and is not offered the Library it is in")
-        keep("06 Its Move To: the Archive", application)
         close(application)
         choose(["Show in Archive"], on: archived, application)
         Thread.sleep(forTimeInterval: 3)
@@ -225,9 +224,8 @@ final class MenuWritesWalkTests: XCTestCase {
         if let inArchive = firstTile(application) {
             choose([], on: inArchive, application)
             XCTAssertFalse(application.buttons["Show in Archive"].exists, "the Archive's own photo has no Show in Archive")
+            XCTAssertTrue(menuItem("Unarchive", application).exists, "the Archive's own photo has Unarchive")
             keep("08 The photo in the Archive", application)
-            tapItem("Move To", application)
-            keep("09 Its Move To in the Archive", application)
             close(application)
         } else {
             XCTFail("the Archive shows the photo")
@@ -275,7 +273,7 @@ final class MenuWritesWalkTests: XCTestCase {
 
     @MainActor
     private func tapItem(_ title: String, _ application: XCUIApplication) {
-        let item = application.buttons[title].firstMatch
+        let item = menuItem(title, application)
         if item.waitForExistence(timeout: 5) {
             item.tap()
             settle()
@@ -285,9 +283,9 @@ final class MenuWritesWalkTests: XCTestCase {
         }
     }
 
-    /// The Locked Folder from Collections, its PIN set up, and the hidden photo brought back with Unhide.
+    /// The Locked Folder from Collections, its PIN set up, and the photo brought back with Move Out of the Locked Folder.
     @MainActor
-    private func unhideFromLockedFolder(_ application: XCUIApplication) {
+    private func moveOutOfLockedFolder(_ application: XCUIApplication) {
         application.tabBars.buttons["Collections"].firstMatch.tap()
         settle()
         let row = application.buttons.matching(NSPredicate(format: "label BEGINSWITH 'Locked Folder'")).firstMatch
@@ -316,15 +314,28 @@ final class MenuWritesWalkTests: XCTestCase {
             unlock.tap()
             settle()
         }
-        guard let hidden = firstTile(application) else {
+        guard let locked = firstTile(application) else {
             keep("20 Locked Folder empty", application)
-            XCTFail("the Locked Folder has the hidden photo")
+            XCTFail("the Locked Folder has the photo")
             return
         }
         keep("20 Locked Folder", application)
-        choose(["Unhide"], on: hidden, application)
+        choose(["Move Out of the Locked Folder"], on: locked, application)
         settle()
-        keep("21 Unhidden", application)
+        keep("21 Moved out", application)
+    }
+
+    /// The menu's item with this title, not the tab bar's button of the same name (the Archive's).
+    @MainActor
+    private func menuItem(_ title: String, _ application: XCUIApplication) -> XCUIElement {
+        let tab = application.tabBars.buttons[title].firstMatch
+        let tabFrame = tab.exists ? tab.frame : .null
+        let matches = application.buttons.matching(NSPredicate(format: "label == %@", title))
+        for index in 0..<matches.count {
+            let element = matches.element(boundBy: index)
+            if element.exists && element.frame != tabFrame { return element }
+        }
+        return matches.firstMatch
     }
 
     /// The photos' tiles on screen, top to bottom, as VoiceOver names them.

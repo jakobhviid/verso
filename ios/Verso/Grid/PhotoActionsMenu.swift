@@ -1,18 +1,19 @@
 // The one menu of photo actions on iOS, wherever a photo is acted on: a long press on a tile, the "..." in the
-// selection's bar, and the viewer's "..." (ARCHITECTURE.md, "Verso on the iPhone"). It is built from Photos' own
-// long-press menu on iOS 26, in its order: a row of three quick actions along the top (Copy, Save to Photos, Hide), the
-// common pair (Share, Favorite), the submenus, which open in place as iOS 26's submenus in a context menu do (Add To,
-// Move To, Adjust Info), what only this page offers (Show in All Photos or Show in Archive, Use as Album Cover or Use
-// as Folder Cover, Stack, Remove from Album), and Delete alone, in red, at the bottom. Where a photo lives goes by the
-// photo, not the page: an archived photo in an album or a search has Show in Archive and Move To the Library, the
-// others Show in All Photos and Move To the Archive, as Photos' Move To offers the other library; a selection of both
-// is offered both, and each photo moves only where it is not already.
+// selection's bar, and the viewer's "..." (ARCHITECTURE.md, "Verso on the iPhone"). It has the shape of Photos' own
+// long-press menu on iOS 26: a row of three along the top, the submenus, which open in place as iOS 26's submenus in a
+// context menu do, what only this page offers, and Delete alone, in red, at the bottom. The row holds what is done most,
+// in the same places wherever the menu opens, so the hand learns them: Share, Favorite (Unfavorite once every photo is
+// a favorite) and Archive (Unarchive once every photo is archived), Immich's way of putting a photo away, where Photos
+// has Hide. Then Add To and Adjust Info; Copy and Save to Photos, the way back to the phone's own library, at hand but
+// below what is done most; the page's own (Show in All Photos or Show in Archive, Use as Album Cover or Use as Folder
+// Cover, Stack, Remove from Album); Move to Locked Folder…, which asks first, as the Locked Folder opens only with the
+// PIN code; and Delete.
 //
-// Each action shows once, and one that does not apply is left out rather than dimmed: someone else's photo has no
-// Hide, Move To, Adjust Info, Favorite or Delete; Recently Deleted has Restore and Delete Permanently alone; a photo
-// still on its way from the phone has Copy, Share, Favorite and Delete. Where the page has an action in a bar of its own
-// beside the menu (the viewer's Share, Favorite and Delete; the selection bar's Share, Add To, Favorite and Delete), the
-// menu leaves it to the bar.
+// What does not apply is left out rather than dimmed: someone else's photo has no Favorite, Archive, Adjust Info,
+// Locked Folder or Delete; Recently Deleted has Restore and Delete Permanently alone; a photo still on its way from the
+// phone has Share, Favorite, Copy and Delete. The row shows its actions wherever they apply, beside a bar that has some
+// of them too (the viewer's Share and Favorite, the selection bar's), so it never changes shape; below it each action
+// shows once, and the menu leaves Add To, Restore and Delete to a bar that has them.
 //
 // The menu decides nothing itself: the page says what applies to its photos (PhotoActionsContext, made by
 // PhotoActionsRules for a grid and for the viewer alike) and does what is chosen (PhotoAction, GridActions.perform for
@@ -30,27 +31,23 @@ enum PhotoActionsPlace {
     case viewer
 }
 
-/// Where photos live in the library, as Move To moves them.
-enum PhotoHome {
-    case library, archive
-}
-
 /// What can be chosen in the menu.
 enum PhotoAction {
     /// The originals on the pasteboard.
     case copy
     /// The originals into the phone's photo library.
     case saveToPhotos
-    /// Into Immich's Locked Folder, Photos' Hidden, and back out of it.
-    case hide, unhide
+    /// Into Immich's Locked Folder, after asking, and back out of it.
+    case lock, unlock
     case share
     case favorite(Bool)
+    /// Into Immich's Archive, out of the timeline, or back.
+    case archive(Bool)
     /// Add To: an album of one's own that is not shared, or one shared with people.
     case addToAlbum(shared: Bool)
     /// Add To: a new album with the photos, which a shared one then opens the sharing of.
     case newAlbum(shared: Bool)
     case tag
-    case move(PhotoHome)
     case adjustDate, adjustLocation, adjustDescription
     /// One to five stars, or none.
     case rate(Int?)
@@ -85,17 +82,17 @@ struct PhotoActionsContext {
     var restore = false
     var copy = false
     var saveToPhotos = false
-    var hide = false
-    var unhide = false
+    /// Move to Locked Folder…, and Move Out of the Locked Folder inside it.
+    var lock = false
+    var unlock = false
     var share = false
     var favorite = false
     /// They are all favourites already: Unfavorite.
     var allFavorite = false
+    var archive = false
+    /// They are all archived already: Unarchive.
+    var allArchived = false
     var addTo = PhotoAddTo()
-    /// Move To, and where the photos all live now, which it does not offer: nil inside the Locked Folder, which they
-    /// move out of, and for photos that live in both, each of which moves only where it is not already.
-    var moveTo = false
-    var home: PhotoHome?
     var adjustDate = false
     var adjustLocation = false
     var adjustDescription = false
@@ -116,20 +113,19 @@ struct PhotoActionsContext {
 
     /// Whether the menu has anything to offer here.
     var isEmpty: Bool {
-        !(showsRestore || quickCount > 0 || showsShare || showsFavorite || showsAddTo || moveTo || showsAdjustInfo
-            || showInAllPhotos || showInArchive || albumCover || folderCover || stack || removal != nil || showsDelete)
+        !(showsRestore || rowCount > 0 || showsAddTo || showsAdjustInfo || copy || saveToPhotos || showInAllPhotos
+            || showInArchive || albumCover || folderCover || stack || removal != nil || lock || unlock || showsDelete)
     }
 
     // MARK: What shows here
 
     /// Restore and Delete Permanently are the bottom bar's in the viewer and the selection's bar.
     var showsRestore: Bool { restore && place == .tile }
-    var showsShare: Bool { share && place == .tile }
-    var showsFavorite: Bool { favorite && place == .tile }
     var showsAddTo: Bool { addTo.any && place != .selectionBar }
     var showsDelete: Bool { delete != nil && place == .tile }
     var showsAdjustInfo: Bool { adjustDate || adjustLocation || adjustDescription || rating }
-    var quickCount: Int { [copy, saveToPhotos, hide || unhide].filter { $0 }.count }
+    /// Share, Favorite and Archive along the top, wherever the menu opens.
+    var rowCount: Int { [share, favorite, archive].filter { $0 }.count }
 }
 
 /// The menu's items, for a context menu or a Menu's content. `pageItems` are what only the page around it offers
@@ -151,24 +147,8 @@ struct PhotoActionsMenu<PageItems: View>: View {
             Button(tr("Restore",
                       comment: "A button or menu item that takes the chosen photos out of the trash, back into the library."), systemImage: "arrow.uturn.backward") { perform(.restore) }
         }
-        quickActions
-        if context.showsShare || context.showsFavorite {
-            Section {
-                if context.showsShare {
-                    Button(tr("Share",
-                              comment: "A button or menu item that opens the system's share sheet for the chosen photos or item."), systemImage: "square.and.arrow.up") { perform(.share) }
-                }
-                if context.showsFavorite {
-                    Button(context.allFavorite ? tr("Unfavorite",
-                                                    comment: "A button or menu item that takes the chosen photos out of the favorites.") : tr("Favorite", context: "verb",
-                                                                                                                                              comment: "A button or menu item that marks the chosen photos as favorites."),
-                           systemImage: context.allFavorite ? "heart.slash" : "heart") {
-                        perform(.favorite(!context.allFavorite))
-                    }
-                }
-            }
-        }
-        if context.showsAddTo || context.moveTo || context.showsAdjustInfo {
+        row
+        if context.showsAddTo || context.showsAdjustInfo {
             Section {
                 if context.showsAddTo {
                     Menu {
@@ -178,8 +158,20 @@ struct PhotoActionsMenu<PageItems: View>: View {
                                  comment: "A menu that adds the chosen photos to an album, a shared album, a tag or a link."), systemImage: "rectangle.stack.badge.plus")
                     }
                 }
-                if context.moveTo { moveToMenu }
                 if context.showsAdjustInfo { adjustInfoMenu }
+            }
+        }
+        if context.copy || context.saveToPhotos {
+            Section {
+                if context.copy {
+                    Button(tr("Copy", comment: "A menu item that copies the chosen photos' originals, ready to paste elsewhere."),
+                           systemImage: "doc.on.doc") { perform(.copy) }
+                }
+                if context.saveToPhotos {
+                    Button(tr("Save to Photos",
+                              comment: "A menu item that saves the chosen photos' originals into the system's Photos app on this device."),
+                           systemImage: "square.and.arrow.down") { perform(.saveToPhotos) }
+                }
             }
         }
         Section {
@@ -212,6 +204,19 @@ struct PhotoActionsMenu<PageItems: View>: View {
                 Button(removal, systemImage: "rectangle.stack.badge.minus", role: .destructive) { perform(.removeFromPage) }
             }
         }
+        if context.lock || context.unlock {
+            Section {
+                if context.lock {
+                    Button(tr("Move to Locked Folder…",
+                              comment: "A menu item that moves the chosen photos into Immich's Locked Folder, which only a PIN code opens, after asking."),
+                           systemImage: "lock") { perform(.lock) }
+                } else {
+                    Button(tr("Move Out of the Locked Folder",
+                              comment: "A menu item on photos in the Locked Folder that moves them back to the library."),
+                           systemImage: "lock.open") { perform(.unlock) }
+                }
+            }
+        }
         if context.showsDelete, let title = context.delete {
             Section {
                 Button(title, systemImage: "trash", role: .destructive) { perform(.delete) }
@@ -221,54 +226,36 @@ struct PhotoActionsMenu<PageItems: View>: View {
 
     // MARK: The parts
 
-    /// Copy, Save to Photos and Hide in a row along the top, as Photos has Copy, Duplicate and Hide; one alone is a
+    /// Share, Favorite and Archive in a row along the top, each in its place wherever the menu opens; one alone is a
     /// plain row.
-    @ViewBuilder private var quickActions: some View {
-        if context.quickCount > 1 {
-            ControlGroup { quickButtons }
-        } else if context.quickCount == 1 {
-            Section { quickButtons }
+    @ViewBuilder private var row: some View {
+        if context.rowCount > 1 {
+            ControlGroup { rowButtons }
+        } else if context.rowCount == 1 {
+            Section { rowButtons }
         }
     }
 
-    @ViewBuilder private var quickButtons: some View {
-        if context.copy {
-            Button(tr("Copy", comment: "A menu item that copies the chosen photos' originals, ready to paste elsewhere."),
-                   systemImage: "doc.on.doc") { perform(.copy) }
+    @ViewBuilder private var rowButtons: some View {
+        if context.share {
+            Button(tr("Share",
+                      comment: "A button or menu item that opens the system's share sheet for the chosen photos or item."), systemImage: "square.and.arrow.up") { perform(.share) }
         }
-        if context.saveToPhotos {
-            Button(tr("Save to Photos",
-                      comment: "A menu item that saves the chosen photos' originals into the system's Photos app on this device."),
-                   systemImage: "square.and.arrow.down") { perform(.saveToPhotos) }
-        }
-        if context.hide {
-            Button(tr("Hide",
-                      comment: "A menu item that moves the chosen photos into Immich's Locked Folder, as the Photos app hides photos."),
-                   systemImage: "eye.slash") { perform(.hide) }
-        } else if context.unhide {
-            Button(tr("Unhide", comment: "A menu item that moves the chosen photos out of Immich's Locked Folder."),
-                   systemImage: "eye") { perform(.unhide) }
-        }
-    }
-
-    /// Where the photos can go, as Photos' Move To offers the other library: the Archive for photos in the Library,
-    /// the Library for archived ones, and both for a mix or out of the Locked Folder, each moving only the photos not
-    /// already there.
-    private var moveToMenu: some View {
-        Menu {
-            if context.home != .library {
-                Button(tr("Library",
-                          comment: "A Move To menu item that moves the chosen photos out of the Archive, back into the library's timeline."),
-                       systemImage: "photo.on.rectangle") { perform(.move(.library)) }
+        if context.favorite {
+            Button(context.allFavorite ? tr("Unfavorite",
+                                            comment: "A button or menu item that takes the chosen photos out of the favorites.") : tr("Favorite", context: "verb",
+                                                                                                                                      comment: "A button or menu item that marks the chosen photos as favorites."),
+                   systemImage: context.allFavorite ? "heart.slash" : "heart") {
+                perform(.favorite(!context.allFavorite))
             }
-            if context.home != .archive {
-                Button(tr("Archive", context: "page",
-                          comment: "A Move To menu item that moves the chosen photos into Immich's Archive, out of the timeline."),
-                       systemImage: "archivebox") { perform(.move(.archive)) }
+        }
+        if context.archive {
+            Button(context.allArchived ? tr("Unarchive",
+                                            comment: "A menu item that takes the chosen photos out of Immich's Archive, back into the timeline.") : tr("Archive", context: "verb",
+                                                                                                                                                         comment: "A menu item that moves the chosen photos into Immich's Archive, out of the timeline."),
+                   systemImage: context.allArchived ? "tray.and.arrow.up" : "archivebox") {
+                perform(.archive(!context.allArchived))
             }
-        } label: {
-            Label(tr("Move To",
-                     comment: "A submenu that moves the chosen photos into the library's timeline or into the Archive."), systemImage: "folder")
         }
     }
 
@@ -310,6 +297,27 @@ struct PhotoActionsMenu<PageItems: View>: View {
             Label(tr("Rating",
                      comment: "A submenu that gives the chosen photo a rating of one to five stars."), systemImage: "star")
         }
+    }
+}
+
+/// The question before photos go into the Locked Folder, asked by a grid and by the viewer alike.
+enum LockedFolderQuestion {
+    static func title(_ count: Int) -> String {
+        count == 1
+            ? tr("Move Item to the Locked Folder?",
+                 comment: "The title of the question before the chosen photo is moved into Immich's Locked Folder.")
+            : tr(one: "Move {count} Item to the Locked Folder?", other: "Move {count} Items to the Locked Folder?", count: count,
+                 comment: "The title of the question before the chosen photos and videos are moved into Immich's Locked Folder.")
+    }
+
+    static var message: String {
+        tr("Items in the Locked Folder show only there, once it is opened with your PIN code.",
+           comment: "The message of the question before photos are moved into Immich's Locked Folder.")
+    }
+
+    static var confirm: String {
+        tr("Move to Locked Folder",
+           comment: "The button in the question that moves the chosen photos into Immich's Locked Folder.")
     }
 }
 

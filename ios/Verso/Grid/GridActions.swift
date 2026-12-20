@@ -37,6 +37,8 @@ import SwiftUI
     var pendingDelete: GridAssetIDs?
     /// Photos to take out of the album, link or memory the page shows, once asked.
     var pendingRemoval: GridAssetIDs?
+    /// Photos to move into the Locked Folder, once asked.
+    var pendingLock: GridAssetIDs?
     var sharing: GridAssetIDs?
     /// A sheet the menu's actions opened: Add To's albums or tags, a new album, or an editor of the photos' details.
     var actionSheet: PhotoActionSheet?
@@ -140,14 +142,12 @@ struct GridAssetIDs: Identifiable {
         context.saveToPhotos = true
         context.favorite = owned
         context.allFavorite = !items.isEmpty && items.allSatisfy(\.isFavorite)
-        context.hide = owned && !locked && session.lockedFolder == nil && session.client.exploreSupportsLockedFolder
-        context.unhide = owned && locked
+        context.lock = owned && !locked && session.lockedFolder == nil && session.client.exploreSupportsLockedFolder
+        context.unlock = owned && locked
+        // Unarchive once every photo is archived; for some of each, Archive takes the rest.
+        context.archive = owned && !locked
+        context.allArchived = !items.isEmpty && archived == items.count
         context.addTo = addTo(items, count: immich.count, owned: owned)
-        context.moveTo = owned
-        // Where they all live, which Move To does not offer; nothing inside the Locked Folder, nor for some of each.
-        if !locked, !items.isEmpty {
-            context.home = archived == items.count ? .archive : archived == 0 ? .library : nil
-        }
         context.adjustDate = owned
         context.adjustLocation = owned
         context.adjustDescription = owned && one
@@ -282,14 +282,14 @@ struct GridAssetIDs: Identifiable {
         switch action {
         case .copy: copy(ids)
         case .saveToPhotos: saveToPhotos(ids)
-        case .hide: moveToLockedFolder(ids)
-        case .unhide: removeFromLockedFolder(ids)
+        case .lock: requestLock(ids)
+        case .unlock: removeFromLockedFolder(ids)
         case .share: share(ids)
         case .favorite(let value): favorite(ids, value)
+        case .archive(let value): archive(ids, value)
         case .addToAlbum(let shared): present(.addToAlbum(shared: shared), immichOnly(ids))
         case .newAlbum(let shared): present(.newAlbum(shared: shared), immichOnly(ids))
         case .tag: present(.tag, immichOnly(ids))
-        case .move(let home): move(ids, to: home)
         case .adjustDate: present(.date, earliestFirst(immichOnly(ids)))
         case .adjustLocation: present(.location, immichOnly(ids))
         case .adjustDescription: present(.description, immichOnly(ids))
@@ -393,15 +393,8 @@ struct GridAssetIDs: Identifiable {
         Task { await model.setArchived(ids, archived) }
     }
 
-    /// Move To: the library or the archive, from where each photo lives, the Locked Folder included; those already
-    /// there stay as they are.
-    func move(_ ids: [String], to home: PhotoHome) {
-        let archiving = home == .archive
-        if source == .locked {
-            endSelecting()
-            Task { await model.removeFromLockedFolder(ids, archiving: archiving) }
-            return
-        }
+    /// Archive or Unarchive: each photo that is not already where it goes.
+    func archive(_ ids: [String], _ archiving: Bool) {
         let moving = split(ids).immich.filter { model.item($0)?.archived(on: source) != archiving }
         guard !moving.isEmpty else { return }
         setArchived(moving, archiving)
@@ -447,7 +440,14 @@ struct GridAssetIDs: Identifiable {
         Task { await model.restore(ids) }
     }
 
-    /// Hide, Photos' word: into Immich's Locked Folder, which the notice names, as Collections does.
+    /// Asks before moving photos into the Locked Folder, which only the PIN code opens again.
+    func requestLock(_ ids: [String]) {
+        let ids = immichOnly(ids)
+        guard !ids.isEmpty else { return }
+        state.pendingLock = GridAssetIDs(ids: ids)
+    }
+
+    /// Into Immich's Locked Folder, which the notice names, as Collections does.
     func moveToLockedFolder(_ ids: [String]) {
         let ids = immichOnly(ids)
         endSelecting()
@@ -456,9 +456,9 @@ struct GridAssetIDs: Identifiable {
         Task {
             guard await model.moveToLockedFolder(ids) else { return }
             state.say(ids.count == 1
-                      ? tr("Hidden in the Locked Folder",
+                      ? tr("Moved to the Locked Folder",
                            comment: "A notice at the foot of a grid once the chosen photo is moved into Immich's Locked Folder.")
-                      : tr(one: "{count} Item Hidden in the Locked Folder", other: "{count} Items Hidden in the Locked Folder", count: ids.count,
+                      : tr(one: "{count} Item Moved to the Locked Folder", other: "{count} Items Moved to the Locked Folder", count: ids.count,
                            comment: "A notice at the foot of a grid once the chosen photos and videos are moved into Immich's Locked Folder."))
         }
     }

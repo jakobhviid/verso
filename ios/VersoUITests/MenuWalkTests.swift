@@ -1,5 +1,6 @@
 // A walk through the one menu of photo actions (PhotoActionsMenu) as a person opens it, keeping a screenshot of each
-// place: a long press on a photo in the Library and each of its submenus (Add To, Move To, Adjust Info), a selection of
+// place: a long press on a photo in the Library, its row (Share, Favorite, Archive) and each of its submenus (Add To,
+// Adjust Info), a selection of
 // two with the selection's bar, its "..." and its Add To, a long press on a selected photo, a photo in an album of the
 // account's own and in one shared with it (where the demo has one), in the Archive, and in a search's results. It signs
 // Verso Dev in to Immich's demo with the launch arguments, as TourTests does, and only reads there: every menu is
@@ -23,7 +24,16 @@ final class MenuWalkTests: XCTestCase {
         if let tile = lastTile(application) {
             XCTAssertTrue(openMenu(on: tile, application), "a long press opens the menu")
             keep("01 Library long press", application)
-            for (number, submenu) in [(2, "Add To"), (3, "Move To"), (4, "Adjust Info")] {
+            for item in ["Share", "Archive", "Copy", "Save to Photos"] {
+                XCTAssertTrue(menuItem(item, application).exists, "the menu has \(item)")
+            }
+            // Unfavorite where the demo's newest photo is a favorite already.
+            XCTAssertTrue(menuItem("Favorite", application).exists || menuItem("Unfavorite", application).exists,
+                          "the menu has Favorite or Unfavorite")
+            for gone in ["Hide", "Move To"] {
+                XCTAssertFalse(application.buttons[gone].firstMatch.exists, "the menu has no \(gone)")
+            }
+            for (number, submenu) in [(2, "Add To"), (4, "Adjust Info")] {
                 if openSubmenu(submenu, application) {
                     keep(String(format: "%02d Library %@", number, submenu), application)
                     if submenu == "Adjust Info", openSubmenu("Rating", application) {
@@ -51,7 +61,9 @@ final class MenuWalkTests: XCTestCase {
                 more.tap()
                 settle()
                 keep("07 Selection More", application)
-                if openSubmenu("Move To", application) { keep("08 Selection More Move To", application) }
+                for item in ["Share", "Favorite", "Archive"] {
+                    XCTAssertTrue(menuItem(item, application).exists, "the selection's menu has \(item) in its row")
+                }
                 close(application)
             }
             let addTo = application.buttons["Add To"].firstMatch
@@ -99,7 +111,7 @@ final class MenuWalkTests: XCTestCase {
             }
         }
 
-        // The Archive: Move To offers the Library alone.
+        // The Archive: the row's Archive is Unarchive.
         let archiveTab = application.tabBars.buttons["Archive"].firstMatch
         if archiveTab.waitForExistence(timeout: 5) {
             archiveTab.tap()
@@ -107,7 +119,7 @@ final class MenuWalkTests: XCTestCase {
             keep("16 Archive", application)
             if let tile = lastTile(application), openMenu(on: tile, application) {
                 keep("17 Archive long press", application)
-                if openSubmenu("Move To", application) { keep("18 Archive Move To", application) }
+                XCTAssertTrue(application.buttons["Unarchive"].firstMatch.exists, "an archived photo has Unarchive")
                 close(application)
             }
         }
@@ -181,6 +193,19 @@ final class MenuWalkTests: XCTestCase {
         item.tap()
         settle()
         return true
+    }
+
+    /// The menu's item with this title, not the tab bar's button of the same name (the Archive's).
+    @MainActor
+    private func menuItem(_ title: String, _ application: XCUIApplication) -> XCUIElement {
+        let tab = application.tabBars.buttons[title].firstMatch
+        let tabFrame = tab.exists ? tab.frame : .null
+        let matches = application.buttons.matching(NSPredicate(format: "label == %@", title))
+        for index in 0..<matches.count {
+            let element = matches.element(boundBy: index)
+            if element.exists && element.frame != tabFrame { return element }
+        }
+        return matches.firstMatch
     }
 
     /// Closes the menu or submenu shown with a tap beside it, choosing nothing.

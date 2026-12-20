@@ -79,7 +79,12 @@ struct PhoneViewer: View {
         ToolbarItem(placement: .topBarTrailing) {
             Menu(tr("More", comment: "The name of the menu with more actions for the photo or item; read by VoiceOver."), systemImage: "ellipsis") {
                 PhotoActionsMenu(context: moreContext) { action in
-                    if case .copy = action { copy() }
+                    switch action {
+                    case .copy: copy()
+                    case .share: sharing = GridAssetIDs(ids: [currentID])
+                    case .favorite(let value): setFavorite(value)
+                    default: break
+                    }
                 }
             }
             .disabled(current == nil)
@@ -115,7 +120,7 @@ struct PhoneViewer: View {
         }
     }
 
-    /// A photo on its way has Copy, Share, Favorite and Delete; the bottom bar has all but Copy.
+    /// A photo on its way has Share and Favorite in the row, as the bottom bar has them, then Copy; Delete is the bar's.
     private var moreContext: PhotoActionsContext {
         var context = PhotoActionsContext(place: .viewer)
         context.copy = true

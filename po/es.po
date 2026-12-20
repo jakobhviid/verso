@@ -27,7 +27,7 @@ msgstr "Elegir imagen…"
 #. A button or menu item that takes the chosen item out of where it is (an album, a list), without deleting it from the library.
 #: linux/verso/src/account_settings.rs:28
 #: ios/Verso/Albums/AlbumSharingSheet.swift:156
-#: ios/Verso/Grid/AssetGridPage.swift:140
+#: ios/Verso/Grid/AssetGridPage.swift:146
 msgid "Remove"
 msgstr "Quitar"
 
@@ -292,7 +292,7 @@ msgstr "Usa al menos 8 caracteres."
 #: ios/Verso/Grid/AddToAlbumSheet.swift:92
 #: ios/Verso/Grid/AddToAlbumSheet.swift:99
 #: ios/Verso/Grid/AddToAlbumSheet.swift:243
-#: ios/Verso/Grid/AssetGridPage.swift:269
+#: ios/Verso/Grid/AssetGridPage.swift:275
 #: ios/Verso/Grid/PhotoActionSheets.swift:130
 #: ios/Verso/Grid/PhotoActionSheets.swift:235
 #: ios/Verso/Grid/PhotoActionSheets.swift:329
@@ -431,7 +431,7 @@ msgid "Add URL"
 msgstr "Añadir URL"
 
 #. A brief message when a setting on the Immich Features page of Preferences could not be saved on the server. {error} is why, as the server or the connection says it.
-#: linux/verso/src/account_settings.rs:475
+#: linux/verso/src/account_settings.rs:479
 msgid "The setting could not be saved: {error}"
 msgstr "No se ha podido guardar el ajuste: {error}"
 
@@ -532,13 +532,13 @@ msgstr "Desaparece para todas las personas que ven el álbum."
 #: ios/Verso/Account/AccountSecurityPage.swift:133
 #: ios/Verso/Albums/AlbumActivitySheet.swift:34
 #: ios/Verso/Albums/AlbumSharingSheet.swift:293
-#: ios/Verso/Backup/PhoneViewer.swift:113
+#: ios/Verso/Backup/PhoneViewer.swift:118
 #: ios/Verso/Grid/AssetGridPage.swift:130
 #: ios/Verso/Grid/GridActions.swift:163
 #: ios/Verso/Grid/GridActions.swift:550
 #: ios/Verso/Grid/GridActions.swift:592
 #: ios/Verso/Grid/TimelineGrid.swift:434
-#: ios/Verso/Viewer/PhotoViewer.swift:391
+#: ios/Verso/Viewer/PhotoViewer.swift:393
 #: ios/Verso/Viewer/ViewerKeys.swift:81
 msgid "Delete"
 msgstr "Eliminar"
@@ -655,7 +655,6 @@ msgstr "{used} de {size} en uso ({percent} %)"
 #. Library the page: every photo and video of the account, as a tab or title.
 #. The Apple TV's settings group for what the library shows: the Top Shelf, the Locked Folder and Manage Photos.
 #. A group's title on Administration's Server page, over how many photos and videos the whole Immich server holds.
-#. A Move To menu item that moves the chosen photos out of the Archive, back into the library's timeline.
 #: linux/verso/src/admin.rs:123
 #: linux/verso/src/window.rs:55
 #: linux/verso/src/window.rs:1806
@@ -671,7 +670,6 @@ msgstr "{used} de {size} en uso ({percent} %)"
 #: ios/Verso/Account/AccountAdministrationPage.swift:137
 #: ios/Verso/App/LibraryTabs.swift:358
 #: ios/Verso/Collections/CollectionsLinks.swift:54
-#: ios/Verso/Grid/PhotoActionsMenu.swift:260
 #: ios/Verso/Library/LibraryOverviewPage.swift:48
 #: ios/Verso/Library/LibraryOverviewPage.swift:49
 #: ios/Verso/Library/LibraryTabView.swift:55
@@ -751,7 +749,7 @@ msgstr "Reanudar"
 #. A key command or button that pauses the video playing.
 #: linux/verso/src/admin.rs:232
 #: linux/verso/src/memories.rs:328
-#: linux/verso/src/memories.rs:425
+#: linux/verso/src/memories.rs:428
 #: linux/verso/src/slideshow.rs:78
 #: linux/verso/src/slideshow.rs:245
 #: mac/Verso/Verso/Views/Admin/AdminWindow.swift:240
@@ -1140,7 +1138,7 @@ msgstr "Has abandonado el álbum"
 #: linux/verso/src/albums_page.rs:57
 #: linux/verso/src/albums_page.rs:66
 #: linux/verso/src/dialogs.rs:98
-#: linux/verso/src/main.rs:193
+#: linux/verso/src/main.rs:197
 #: linux/verso/src/window.rs:2195
 #: mac/Verso/Verso/Views/Albums/AlbumActionsView.swift:91
 #: mac/Verso/Verso/Views/Albums/AlbumsView.swift:112
@@ -1168,7 +1166,7 @@ msgstr "Nuevo álbum"
 #: mac/Verso/Verso/App/VersoApp.swift:314
 #: mac/Verso/Verso/Views/Albums/AlbumsView.swift:92
 #: ios/Verso/App/VersoCommands.swift:51
-#: ios/Verso/Grid/PhotoActionsMenu.swift:346
+#: ios/Verso/Grid/PhotoActionsMenu.swift:354
 msgid "New Album…"
 msgstr "Nuevo álbum…"
 
@@ -1693,7 +1691,7 @@ msgstr "{list} y {last}"
 #. The Search tab, or a search field's name, where the library is searched.
 #: linux/verso/src/collections.rs:191
 #: linux/verso/src/collections.rs:202
-#: linux/verso/src/main.rs:182
+#: linux/verso/src/main.rs:186
 #: linux/verso/src/search_page.rs:169
 #: linux/verso/src/search_page.rs:169
 #: linux/verso/src/search_page.rs:248
@@ -2763,7 +2761,7 @@ msgstr "Sin GPS"
 #. Import: an action in the Keyboard Shortcuts dialog that imports files from this computer into Immich, and the heading of the import panel. Title case, short.
 #. The button of Import's file chooser, which uploads the files chosen to Immich; also the heading of the import's progress at the foot of the window's sidebar. A verb.
 #: linux/verso/src/imports.rs:78
-#: linux/verso/src/main.rs:186
+#: linux/verso/src/main.rs:190
 #: linux/verso/src/window.rs:2579
 msgid "Import"
 msgstr "Importar"
@@ -2949,7 +2947,7 @@ msgstr "Ninguna"
 #: linux/verso/src/info.rs:160
 #: linux/verso/src/search_page.rs:836
 #: mac/Verso/Verso/Views/Search/SearchFiltersView.swift:110
-#: ios/Verso/Grid/PhotoActionsMenu.swift:310
+#: ios/Verso/Grid/PhotoActionsMenu.swift:297
 #: ios/Verso/Search/SearchFiltersSheet.swift:111
 #: ios/Verso/Viewer/ViewerDetails.swift:159
 msgid "Rating"
@@ -2961,7 +2959,7 @@ msgstr "Valoración"
 #: linux/verso/src/info.rs:168
 #: linux/verso/src/search_page.rs:832
 #: linux/verso-desktop/src/search.rs:113
-#: ios/Verso/Grid/PhotoActionsMenu.swift:303
+#: ios/Verso/Grid/PhotoActionsMenu.swift:290
 #: ios/Verso/Viewer/ViewerDetails.swift:172
 msgid "{count} Star"
 msgid_plural "{count} Stars"
@@ -3256,7 +3254,7 @@ msgstr "Ocultar enlaces caducados"
 #. In the server's administration window: a toolbar button that reads the page again from the server.
 #. On the Shared Links page (links that share photos and albums on the web): a toolbar button that reads the links again from the server.
 #: linux/verso/src/links_page.rs:88
-#: linux/verso/src/main.rs:183
+#: linux/verso/src/main.rs:187
 #: linux/verso/src/pages.rs:690
 #: mac/Verso/Verso/App/VersoApp.swift:385
 #: mac/Verso/Verso/Views/Admin/AdminWindow.swift:80
@@ -3393,8 +3391,8 @@ msgstr[1] "{count} días"
 #: mac/Verso/Verso/Views/Sharing/SharedLinkDetailView.swift:90
 #: ios/Verso/Account/AccountSheet.swift:238
 #: ios/Verso/Albums/AlbumSharingSheet.swift:295
-#: ios/Verso/Backup/PhoneViewer.swift:107
-#: ios/Verso/Viewer/PhotoViewer.swift:383
+#: ios/Verso/Backup/PhoneViewer.swift:112
+#: ios/Verso/Viewer/PhotoViewer.swift:385
 #: ios/Verso/Viewer/ViewerPictureEditor.swift:32
 msgid "Edit"
 msgstr "Editar"
@@ -3651,7 +3649,7 @@ msgstr "Añadido a “{link}”"
 
 #. The notice that Verso is not part of the Immich project, in the About window under the app's one-line description. "Immich" and "FUTO" are names and stay as they are.
 #. The copyright notice in the app's About window and the system's information about it.
-#: linux/verso/src/main.rs:74
+#: linux/verso/src/main.rs:75
 #: mac/Verso/Config/Info.plist (NSHumanReadableCopyright)
 #: ios/Config/Info.plist (NSHumanReadableCopyright)
 msgid "Verso is an independent, unofficial project. It is not affiliated with, endorsed by, or sponsored by the Immich project or FUTO. “Immich” is used only to describe the server this software works with, and remains the mark of its owner."
@@ -3659,30 +3657,30 @@ msgstr "Verso es un proyecto independiente y no oficial. No está afiliado al pr
 
 #. An action in the Keyboard Shortcuts dialog, beside its keys: opens another window.
 #. A File menu item that opens another Verso window.
-#: linux/verso/src/main.rs:179
+#: linux/verso/src/main.rs:183
 #: mac/Verso/Verso/App/MacIntegrationWindows.swift:77
 msgid "New Window"
 msgstr "Nueva ventana"
 
 #. An action in the Keyboard Shortcuts dialog, beside its keys: shows or hides the side panel with a photo's details.
-#: linux/verso/src/main.rs:188
+#: linux/verso/src/main.rs:192
 msgid "Show or Hide Info"
 msgstr "Mostrar u ocultar información"
 
 #. The tooltip of the plus button in a photo grid's header, which makes the thumbnails bigger.
-#: linux/verso/src/main.rs:189
+#: linux/verso/src/main.rs:193
 #: linux/verso/src/pages.rs:754
 msgid "Bigger Thumbnails"
 msgstr "Miniaturas más grandes"
 
 #. The tooltip of the minus button in a photo grid's header, which makes the thumbnails smaller.
-#: linux/verso/src/main.rs:190
+#: linux/verso/src/main.rs:194
 #: linux/verso/src/pages.rs:748
 msgid "Smaller Thumbnails"
 msgstr "Miniaturas más pequeñas"
 
 #. Preferences: the window with the app's settings, its title and sidebar heading, the menu item that opens it, and a choice for what a double click on Verso's top bar icon opens.
-#: linux/verso/src/main.rs:194
+#: linux/verso/src/main.rs:198
 #: linux/verso/src/preferences.rs:278
 #: linux/verso/src/preferences.rs:289
 #: shared/verso-core/src/settings.rs:387
@@ -3690,50 +3688,50 @@ msgid "Preferences"
 msgstr "Ajustes"
 
 #. An action in the Keyboard Shortcuts dialog, beside its keys: opens this dialog, which has the same title.
-#: linux/verso/src/main.rs:196
+#: linux/verso/src/main.rs:200
 msgid "Keyboard Shortcuts"
 msgstr "Atajos de teclado"
 
 #. An action in the Keyboard Shortcuts dialog, beside its keys: quits the app. Title case, short.
-#: linux/verso/src/main.rs:198
+#: linux/verso/src/main.rs:202
 msgid "Quit"
 msgstr "Salir"
 
 #. An item in the More menu of a photo grid's header that selects every photo on the page.
 #. A button or menu item that chooses every photo or item on the page.
-#: linux/verso/src/main.rs:203
+#: linux/verso/src/main.rs:207
 #: linux/verso/src/pages.rs:687
-#: ios/Verso/Grid/AssetGridPage.swift:261
+#: ios/Verso/Grid/AssetGridPage.swift:267
 msgid "Select All"
 msgstr "Seleccionar todo"
 
 #. An action in the Keyboard Shortcuts dialog, beside its keys: the arrow keys move between photos in the grid.
-#: linux/verso/src/main.rs:205
+#: linux/verso/src/main.rs:209
 msgid "Move Between Photos"
 msgstr "Moverse entre fotos"
 
 #. An action in the Keyboard Shortcuts dialog, beside its keys: Shift with an arrow key selects more photos.
-#: linux/verso/src/main.rs:207
+#: linux/verso/src/main.rs:211
 msgid "Extend the Selection"
 msgstr "Ampliar la selección"
 
 #. An action in the Keyboard Shortcuts dialog, beside its keys: opens the photo in the grid that has the keyboard's ring around it.
-#: linux/verso/src/main.rs:209
+#: linux/verso/src/main.rs:213
 msgid "Open the Photo"
 msgstr "Abrir la foto"
 
 #. An action in the Keyboard Shortcuts dialog, beside its keys: the Delete key moves photos to the trash; on the Recently Deleted page it deletes them for good, after asking. "Recently Deleted" and "Delete Forever" name a page and a button.
-#: linux/verso/src/main.rs:213
+#: linux/verso/src/main.rs:217
 msgid "Move to Trash (in Recently Deleted's grid: Delete Forever, after asking)"
 msgstr "Mover a la papelera (en la cuadrícula de Eliminado: eliminar para siempre, tras preguntar)"
 
 #. An action in the Keyboard Shortcuts dialog, beside its keys: the space bar opens the photo with the keyboard's ring around it, or, while photos are being selected, selects it too.
-#: linux/verso/src/main.rs:216
+#: linux/verso/src/main.rs:220
 msgid "Open the Ringed Photo, or Add It to the Selection While Selecting"
 msgstr "Abrir la foto marcada, o añadirla a la selección al seleccionar"
 
 #. The tooltip of the heart button in the bar at the foot of a photo grid while photos are selected, and the item in their right-click menu, which makes them favorites (or not, when ticked).
-#: linux/verso/src/main.rs:217
+#: linux/verso/src/main.rs:221
 #: linux/verso/src/pages.rs:179
 #: linux/verso/src/pages.rs:190
 #: linux/verso/src/pages.rs:200
@@ -3751,33 +3749,33 @@ msgstr "Favorito"
 #. In a photo grid's toolbar: shows the selected photo's details. Keep it short.
 #. A button in the photo viewer's bar that shows or hides the photo's details: date, camera, place, people, albums.
 #. The title of the panel beside the photo on an iPad with the photo's details: date, camera, place, people, albums.
-#: linux/verso/src/main.rs:218
+#: linux/verso/src/main.rs:222
 #: linux/verso/src/pages.rs:794
 #: linux/verso/src/viewer.rs:190
 #: mac/Verso/Verso/Views/Grid/AssetGridView.swift:684
-#: ios/Verso/Backup/PhoneViewer.swift:103
-#: ios/Verso/Viewer/PhotoViewer.swift:375
+#: ios/Verso/Backup/PhoneViewer.swift:108
+#: ios/Verso/Viewer/PhotoViewer.swift:377
 #: ios/Verso/Viewer/ViewerChrome.swift:165
 msgid "Info"
 msgstr "Información"
 
 #. An action in the Keyboard Shortcuts dialog, beside its keys: Ctrl+V imports what the clipboard holds (files copied in Files, or a picture), as the main menu's Paste does.
-#: linux/verso/src/main.rs:221
+#: linux/verso/src/main.rs:225
 msgid "Paste Into Immich"
 msgstr "Pegar en Immich"
 
 #. An action in the Keyboard Shortcuts dialog, beside its keys: the left and right arrows go to the photo before or after while one photo fills the window.
-#: linux/verso/src/main.rs:224
+#: linux/verso/src/main.rs:228
 msgid "Previous or Next Photo in the Viewer"
 msgstr "Foto anterior o siguiente en el visor"
 
 #. An action in the Keyboard Shortcuts dialog, beside its keys: the down arrow shows the photo's details under it, and the up arrow goes back to the photo, while one photo fills the window.
-#: linux/verso/src/main.rs:227
+#: linux/verso/src/main.rs:231
 msgid "The Photo's Details, or Back to the Photo, in the Viewer"
 msgstr "Los detalles de la foto, o volver a la foto, en el visor"
 
 #. An action in the Keyboard Shortcuts dialog, beside its keys: plus, minus and 0 zoom the photo in, out and back.
-#: linux/verso/src/main.rs:229
+#: linux/verso/src/main.rs:233
 msgid "Zoom the Photo"
 msgstr "Ampliar la foto"
 
@@ -3785,24 +3783,24 @@ msgstr "Ampliar la foto"
 #. A button that goes back to the previous page.
 #. A button that goes back to the previous page, here of Welcome to Verso.
 #. The button at the top left of the photo viewer that closes it and goes back to the grid; read by VoiceOver.
-#: linux/verso/src/main.rs:231
+#: linux/verso/src/main.rs:235
 #: mac/Verso/Verso/Views/Grid/AssetGridView.swift:610
 #: mac/Verso/Verso/Views/Welcome/WelcomeView.swift:165
 #: mac/Verso/Verso/Views/Welcome/WelcomeView.swift:172
 #: ios/Verso/Backup/PhoneViewer.swift:72
-#: ios/Verso/Viewer/PhotoViewer.swift:262
-#: ios/Verso/Viewer/PhotoViewer.swift:283
+#: ios/Verso/Viewer/PhotoViewer.swift:264
+#: ios/Verso/Viewer/PhotoViewer.swift:285
 msgid "Back"
 msgstr "Atrás"
 
 #. An action in the Keyboard Shortcuts dialog, beside its keys: the space bar goes back from a photo to the grid, or plays and pauses a video, while one fills the window.
-#: linux/verso/src/main.rs:234
+#: linux/verso/src/main.rs:238
 msgid "Back From a Photo, or Play and Pause a Video, in the Viewer"
 msgstr "Volver desde una foto, o reproducir y pausar un vídeo, en el visor"
 
 #. The name of the General tab of Verso's Settings window.
 #. General: the title of a page of Preferences with the general settings, its entry in the window's sidebar, and the heading of the general keyboard shortcuts.
-#: linux/verso/src/main.rs:238
+#: linux/verso/src/main.rs:242
 #: linux/verso/src/preferences.rs:34
 #: mac/Verso/Verso/Views/Account/AccountSettingsView.swift:123
 #: linux/verso-desktop/src/preferences.rs:141
@@ -3812,7 +3810,7 @@ msgstr "General"
 #. A heading in the Keyboard Shortcuts window, over the shortcuts for photos (zoom, select, open).
 #. In the Library widget, under the number of photos in the library.
 #. A row on Administration's Server page, beside how many photos the server holds.
-#: linux/verso/src/main.rs:243
+#: linux/verso/src/main.rs:247
 #: mac/Verso/Widget/LibraryWidget.swift:65
 #: mac/Verso/Widget/LibraryWidget.swift:75
 #: ios/Verso/Account/AccountAdministrationPage.swift:138
@@ -3821,33 +3819,33 @@ msgid "Photos"
 msgstr "Fotos"
 
 #. The app's one-line description in its About window, under its name.
-#: linux/verso/src/main.rs:266
+#: linux/verso/src/main.rs:270
 msgid "Your Immich photos and videos, on your desktop."
 msgstr "Tus fotos y vídeos de Immich, en tu escritorio."
 
 #. The heading of a credits section in the About window, over the people who made Immich Gallery, the Mac app Verso on the Mac starts from. "Immich Gallery" is a name and stays as it is.
-#: linux/verso/src/main.rs:274
+#: linux/verso/src/main.rs:278
 msgid "Immich Gallery for the Mac"
 msgstr "Immich Gallery para el Mac"
 
 #. The heading of a credits section in the About window, over the app Verso Drive comes from.
-#: linux/verso/src/main.rs:278
+#: linux/verso/src/main.rs:282
 msgid "The Drive"
 msgstr "La unidad"
 
 #. The heading of a credits section in the About window, over the project Verso's code that talks to the Immich server comes from.
-#: linux/verso/src/main.rs:281
+#: linux/verso/src/main.rs:285
 msgid "The Immich API Layer"
 msgstr "La capa de la API de Immich"
 
 #. The heading of a credits section in the About window, over the method that draws the blurred pictures shown while photos load.
-#: linux/verso/src/main.rs:284
+#: linux/verso/src/main.rs:288
 msgid "Placeholders"
 msgstr "Marcadores de posición"
 
 #. The heading of a section of the About window's Legal page that says how AI was used to make the app.
 #. A group's title on the About page, over the sentence on how AI was used in writing Verso.
-#: linux/verso/src/main.rs:288
+#: linux/verso/src/main.rs:292
 #: ios/Verso/Account/AccountAboutPage.swift:50
 msgid "AI Disclosure"
 msgstr "Uso de IA"
@@ -3856,7 +3854,7 @@ msgstr "Uso de IA"
 #. In Verso's About window: the note that AI coding agents helped write Verso.
 #. The disclosure of AI use in About Verso.
 #. The AI disclosure on the About page.
-#: linux/verso/src/main.rs:292
+#: linux/verso/src/main.rs:296
 #: mac/Verso/Verso/App/VersoAbout.swift:62
 #: ios/TV/TVSettings.swift:186
 #: ios/Verso/Account/AccountAboutPage.swift:51
@@ -4191,7 +4189,7 @@ msgstr "Recuerdo"
 #. The tooltip of the play button in a memory's player and in the slideshow, while they are paused: start them again (a verb).
 #. In the slideshow: the button that goes on playing it.
 #. A key command or button that plays the video shown.
-#: linux/verso/src/memories.rs:423
+#: linux/verso/src/memories.rs:426
 #: linux/verso/src/slideshow.rs:245
 #: mac/Verso/Verso/Views/Explore/ExploreMemoriesView.swift:225
 #: mac/Verso/Verso/Views/Viewer/ViewerControls.swift:128
@@ -4319,24 +4317,26 @@ msgstr "No se han podido leer"
 #: mac/Verso/Verso/Views/Grid/AssetGridView.swift:1221
 #: ios/Verso/Account/AccountAdministrationPage.swift:351
 #: ios/Verso/Grid/GridActions.swift:544
-#: ios/Verso/Grid/PhotoActionsMenu.swift:151
-#: ios/Verso/Viewer/PhotoViewer.swift:405
+#: ios/Verso/Grid/PhotoActionsMenu.swift:147
+#: ios/Verso/Viewer/PhotoViewer.swift:407
 msgid "Restore"
 msgstr "Recuperar"
 
 #. The tooltip of a button in the bar at the foot of Recently Deleted while photos are selected, and the button of the dialog that asks before deleting photos from Immich for good.
 #: linux/verso/src/pages.rs:162
 #: linux/verso/src/pages.rs:1355
-#: linux/verso/src/viewer.rs:1377
+#: linux/verso/src/viewer.rs:1431
 msgid "Delete Forever"
 msgstr "Eliminar para siempre"
 
 #. The tooltip of a button in the bar at the foot of the Locked Folder while photos are selected, and the item in their right-click menu, that puts them back in the library.
 #. A menu item on a photo in the Locked Folder that moves it back to the library.
+#. A menu item on photos in the Locked Folder that moves them back to the library.
 #: linux/verso/src/pages.rs:170
 #: linux/verso/src/pages.rs:320
-#: linux/verso/src/viewer.rs:1612
+#: linux/verso/src/viewer.rs:1666
 #: ios/TV/TVPhotoActions.swift:109
+#: ios/Verso/Grid/PhotoActionsMenu.swift:214
 msgid "Move Out of the Locked Folder"
 msgstr "Sacar de la Carpeta protegida"
 
@@ -4348,17 +4348,19 @@ msgstr "Sacar de la Carpeta protegida"
 #: linux/verso/src/pages.rs:1328
 #: linux/verso/src/stacks.rs:141
 #: linux/verso/src/viewer.rs:192
-#: linux/verso/src/viewer.rs:1367
+#: linux/verso/src/viewer.rs:1421
 msgid "Move to Trash"
 msgstr "Mover a la papelera"
 
 #. The tooltip of a button in the bar at the foot of the Archive while photos are selected, and the item in their right-click menu, that bring them back from the Archive to the library. A verb.
 #. A menu item that takes photos out of Immich's Archive, back into the library.
+#. A menu item that takes the chosen photos out of Immich's Archive, back into the timeline.
 #: linux/verso/src/pages.rs:185
 #: linux/verso/src/pages.rs:429
-#: linux/verso/src/viewer.rs:1623
+#: linux/verso/src/viewer.rs:1677
 #: mac/Verso/Verso/App/VersoApp.swift:436
 #: mac/Verso/Verso/Views/Grid/AssetGridView.swift:1251
+#: ios/Verso/Grid/PhotoActionsMenu.swift:253
 msgid "Unarchive"
 msgstr "Desarchivar"
 
@@ -4390,10 +4392,12 @@ msgstr "Quitar del enlace"
 #. An item in the right-click menu of photos: it moves them to Immich's Archive. A verb.
 #. An item in the photo viewer's menu that moves the photo to the Archive (out of the library's timeline); the verb, not the Archive page.
 #. A menu item on a photo that moves it to Immich's Archive, out of the library's view.
+#. A menu item that moves the chosen photos into Immich's Archive, out of the timeline.
 #: linux/verso/src/pages.rs:212
 #: linux/verso/src/pages.rs:426
-#: linux/verso/src/viewer.rs:1622
+#: linux/verso/src/viewer.rs:1676
 #: ios/TV/TVPhotoActions.swift:121
+#: ios/Verso/Grid/PhotoActionsMenu.swift:254
 msgctxt "verb"
 msgid "Archive"
 msgstr "Archivar"
@@ -4404,12 +4408,12 @@ msgstr "Archivar"
 #: linux/verso/src/pages.rs:257
 #: linux/verso/src/slideshow.rs:51
 #: linux/verso/src/slideshow.rs:80
-#: linux/verso/src/viewer.rs:1583
+#: linux/verso/src/viewer.rs:1637
 #: mac/Verso/Verso/Views/Viewer/AssetViewer.swift:97
 #: mac/Verso/Verso/Views/Viewer/ViewerControls.swift:85
 #: mac/Verso/Verso/Views/Viewer/ViewerControls.swift:101
 #: mac/Verso/Verso/Views/Viewer/ViewerControls.swift:136
-#: ios/Verso/Grid/PhotoActionsMenu.swift:187
+#: ios/Verso/Grid/PhotoActionsMenu.swift:179
 msgid "Show in All Photos"
 msgstr "Mostrar en Todas las fotos"
 
@@ -4417,12 +4421,12 @@ msgstr "Mostrar en Todas las fotos"
 #. A menu item that opens Immich's Archive at the chosen photo, which is archived.
 #: linux/verso/src/pages.rs:262
 #: linux/verso/src/slideshow.rs:51
-#: linux/verso/src/viewer.rs:1586
+#: linux/verso/src/viewer.rs:1640
 #: mac/Verso/Verso/Views/Viewer/AssetViewer.swift:98
 #: mac/Verso/Verso/Views/Viewer/ViewerControls.swift:85
 #: mac/Verso/Verso/Views/Viewer/ViewerControls.swift:101
 #: mac/Verso/Verso/Views/Viewer/ViewerControls.swift:134
-#: ios/Verso/Grid/PhotoActionsMenu.swift:191
+#: ios/Verso/Grid/PhotoActionsMenu.swift:183
 msgid "Show in Archive"
 msgstr "Mostrar en el Archivo"
 
@@ -4445,7 +4449,7 @@ msgstr "Descargar como ZIP…"
 
 #. An item in the right-click menu of photos in Recently Deleted, and in the viewer's menu there, that asks before deleting them from Immich for good.
 #: linux/verso/src/pages.rs:285
-#: linux/verso/src/viewer.rs:1625
+#: linux/verso/src/viewer.rs:1679
 msgid "Delete Forever…"
 msgstr "Eliminar para siempre…"
 
@@ -4453,7 +4457,7 @@ msgstr "Eliminar para siempre…"
 #. The menu item that opens a chooser with a search field to add the selected photos to one of the albums on the server.
 #. A menu item on a photo that opens the list of albums to add it to.
 #: linux/verso/src/pages.rs:310
-#: linux/verso/src/viewer.rs:1610
+#: linux/verso/src/viewer.rs:1664
 #: mac/Verso/Verso/Views/Albums/AlbumActionsView.swift:36
 #: ios/TV/TVPhotoActions.swift:116
 msgid "Add to Album…"
@@ -4461,7 +4465,7 @@ msgstr "Añadir a álbum…"
 
 #. An item in the right-click menu of photos that asks before moving them to the Locked Folder, which hides them behind a PIN code.
 #: linux/verso/src/pages.rs:317
-#: linux/verso/src/viewer.rs:1611
+#: linux/verso/src/viewer.rs:1665
 msgid "Move to the Locked Folder…"
 msgstr "Mover a la Carpeta protegida…"
 
@@ -4469,9 +4473,9 @@ msgstr "Mover a la Carpeta protegida…"
 #. The menu item that makes the one selected photo the album's cover, the picture its card shows.
 #. A menu item that makes the chosen photo the picture of the album the page shows.
 #: linux/verso/src/pages.rs:329
-#: linux/verso/src/viewer.rs:1613
+#: linux/verso/src/viewer.rs:1667
 #: mac/Verso/Verso/Views/Albums/AlbumActionsView.swift:61
-#: ios/Verso/Grid/PhotoActionsMenu.swift:196
+#: ios/Verso/Grid/PhotoActionsMenu.swift:188
 msgid "Use as Album Cover"
 msgstr "Usar como portada del álbum"
 
@@ -4479,9 +4483,9 @@ msgstr "Usar como portada del álbum"
 #. The menu item that makes the one selected photo the cover of the folder whose page is shown, the picture its card shows.
 #. A menu item that makes the chosen photo the picture on the card of the server folder the page shows.
 #: linux/verso/src/pages.rs:337
-#: linux/verso/src/viewer.rs:1619
+#: linux/verso/src/viewer.rs:1673
 #: mac/Verso/Verso/Views/Albums/AlbumActionsView.swift:74
-#: ios/Verso/Grid/PhotoActionsMenu.swift:201
+#: ios/Verso/Grid/PhotoActionsMenu.swift:193
 msgid "Use as Folder Cover"
 msgstr "Usar como portada de la carpeta"
 
@@ -4500,11 +4504,11 @@ msgstr "Añadir a un enlace público…"
 #. A button or menu item that opens the system's share sheet for the chosen photos or item.
 #: linux/verso/src/pages.rs:354
 #: mac/Verso/Verso/Views/Sharing/SharingActions.swift:28
-#: ios/Verso/Backup/PhoneViewer.swift:88
+#: ios/Verso/Backup/PhoneViewer.swift:93
 #: ios/Verso/Grid/GridActions.swift:557
-#: ios/Verso/Grid/PhotoActionsMenu.swift:158
+#: ios/Verso/Grid/PhotoActionsMenu.swift:241
 #: ios/Verso/Memories/MemoryStory.swift:233
-#: ios/Verso/Viewer/PhotoViewer.swift:340
+#: ios/Verso/Viewer/PhotoViewer.swift:342
 msgid "Share"
 msgstr "Compartir"
 
@@ -4545,7 +4549,7 @@ msgstr "Establecer el lugar…"
 #. A menu item that turns the selected photos a quarter to the left, in Immich.
 #. A button on the sheet that edits a photo that turns it a quarter turn to the left; read by VoiceOver.
 #: linux/verso/src/pages.rs:395
-#: linux/verso/src/viewer.rs:1607
+#: linux/verso/src/viewer.rs:1661
 #: mac/Verso/Verso/Views/Metadata/MetadataControls.swift:17
 #: ios/Verso/Viewer/ViewerPictureEditor.swift:79
 msgid "Rotate Left"
@@ -4555,7 +4559,7 @@ msgstr "Girar a la izquierda"
 #. A menu item that turns the selected photos a quarter to the right, in Immich.
 #. A button on the sheet that edits a photo that turns it a quarter turn to the right; read by VoiceOver.
 #: linux/verso/src/pages.rs:398
-#: linux/verso/src/viewer.rs:1608
+#: linux/verso/src/viewer.rs:1662
 #: mac/Verso/Verso/Views/Metadata/MetadataControls.swift:18
 #: ios/Verso/Viewer/ViewerPictureEditor.swift:90
 msgid "Rotate Right"
@@ -4564,7 +4568,7 @@ msgstr "Girar a la derecha"
 #. An item in the Edit submenu of a photo's right-click menu, and in the viewer's menu, that opens the photo to cut it to a smaller frame.
 #. A menu item that opens the sheet to crop the photo.
 #: linux/verso/src/pages.rs:401
-#: linux/verso/src/viewer.rs:1609
+#: linux/verso/src/viewer.rs:1663
 #: mac/Verso/Verso/Views/Metadata/MetadataControls.swift:19
 msgid "Crop…"
 msgstr "Recortar…"
@@ -4594,7 +4598,7 @@ msgstr "Exportar"
 
 #. The last item in the right-click menu of photos, which asks before moving them to Recently Deleted.
 #: linux/verso/src/pages.rs:434
-#: linux/verso/src/viewer.rs:1624
+#: linux/verso/src/viewer.rs:1678
 msgid "Move to Trash…"
 msgstr "Mover a la papelera…"
 
@@ -4762,7 +4766,7 @@ msgstr "Ninguna foto coincide"
 #. A button in a page's bar that starts choosing photos or items on the page.
 #: linux/verso/src/pages.rs:680
 #: ios/Verso/Backup/BackupPage.swift:780
-#: ios/Verso/Grid/AssetGridPage.swift:285
+#: ios/Verso/Grid/AssetGridPage.swift:291
 msgid "Select"
 msgstr "Seleccionar"
 
@@ -4781,7 +4785,7 @@ msgstr "Buscar fotos parecidas…"
 #: linux/verso/src/viewer.rs:198
 #: ios/Verso/Backup/PhoneViewer.swift:80
 #: ios/Verso/Grid/GridActions.swift:583
-#: ios/Verso/Viewer/PhotoViewer.swift:427
+#: ios/Verso/Viewer/PhotoViewer.swift:429
 #: ios/Verso/Viewer/ViewerStackSheet.swift:148
 msgid "More"
 msgstr "Más"
@@ -4834,7 +4838,7 @@ msgstr[1] "{count} elementos desarchivados"
 
 #. A toast when photos are to be moved in or out of the Locked Folder while Verso is signed in with an API key, which Immich does not let open the Locked Folder.
 #: linux/verso/src/pages.rs:1268
-#: linux/verso/src/viewer.rs:1752
+#: linux/verso/src/viewer.rs:1806
 msgid "The Locked Folder needs a sign-in with a password or single sign-on."
 msgstr "La Carpeta protegida necesita un inicio de sesión con contraseña o inicio de sesión único."
 
@@ -4855,7 +4859,7 @@ msgstr[1] "{count} elementos sacados de la Carpeta protegida"
 #. The heading of the dialog that asks before one photo is moved to the Locked Folder (from a grid, or from the viewer).
 #. The question asked on the Apple TV before a photo is moved to the Locked Folder.
 #: linux/verso/src/pages.rs:1288
-#: linux/verso/src/viewer.rs:1383
+#: linux/verso/src/viewer.rs:1437
 #: ios/TV/TVPhotoActions.swift:172
 msgid "Move to the Locked Folder?"
 msgstr "¿Mover a la Carpeta protegida?"
@@ -4874,14 +4878,14 @@ msgstr "Salen de la fototeca, los álbumes y las búsquedas, y solo se muestran 
 
 #. The button of the dialog that asks before photos are moved to the Locked Folder, and the tooltip of the menu button on a row of the sidebar while it is edited, which moves the row. A verb.
 #: linux/verso/src/pages.rs:1301
-#: linux/verso/src/viewer.rs:1387
+#: linux/verso/src/viewer.rs:1441
 #: linux/verso/src/window.rs:2805
 msgid "Move"
 msgstr "Mover"
 
 #. The heading of the dialog that asks before one photo is moved to the trash (from a grid, or from the viewer).
 #: linux/verso/src/pages.rs:1313
-#: linux/verso/src/viewer.rs:1363
+#: linux/verso/src/viewer.rs:1417
 msgid "Move to Trash?"
 msgstr "¿Mover a la papelera?"
 
@@ -4911,7 +4915,7 @@ msgstr[1] "{count} elementos movidos a la papelera"
 
 #. The heading of the dialog that asks before one photo in Recently Deleted is deleted from Immich for good (from a grid, or from the viewer).
 #: linux/verso/src/pages.rs:1341
-#: linux/verso/src/viewer.rs:1373
+#: linux/verso/src/viewer.rs:1427
 msgid "Delete Forever?"
 msgstr "¿Eliminar para siempre?"
 
@@ -4956,13 +4960,13 @@ msgstr[1] "{count} elementos quitados del enlace"
 
 #. A toast after a photo was made the cover of its album (the photo on its card).
 #: linux/verso/src/pages.rs:1400
-#: linux/verso/src/viewer.rs:1712
+#: linux/verso/src/viewer.rs:1766
 msgid "Album cover changed"
 msgstr "Portada del álbum cambiada"
 
 #. A toast after a photo was made the cover of its folder (the photo on its card).
 #: linux/verso/src/pages.rs:1409
-#: linux/verso/src/viewer.rs:1720
+#: linux/verso/src/viewer.rs:1774
 msgid "Folder cover changed"
 msgstr "Portada de la carpeta cambiada"
 
@@ -5423,7 +5427,7 @@ msgstr "Cualquier cliente MCP"
 #: linux/verso/src/preferences.rs:445
 #: linux/verso/src/preferences.rs:1059
 #: mac/Verso/Verso/Views/Settings/AISettingsView.swift:24
-#: ios/Verso/Grid/PhotoActionsMenu.swift:236
+#: ios/Verso/Grid/PhotoActionsMenu.swift:167
 msgid "Copy"
 msgstr "Copiar"
 
@@ -6113,7 +6117,7 @@ msgstr "Sin álbum"
 #. A switch in Search's filters dialog, and its chip above the results: only archived photos. Also a toast in the photo viewer after a photo was archived.
 #. In Search, a chip for a filter in use, which removes it when clicked. Only photos in Immich's Archive.
 #: linux/verso/src/search_page.rs:829
-#: linux/verso/src/viewer.rs:1331
+#: linux/verso/src/viewer.rs:1385
 #: linux/verso-desktop/src/search.rs:105
 #: mac/Verso/Verso/API/Models+Search.swift:66
 #: mac/Verso/Verso/Views/Search/SearchFiltersView.swift:107
@@ -7114,7 +7118,7 @@ msgstr "Nombres de las caras"
 #: ios/TV/TVGrid.swift:32
 #: ios/Verso/Albums/AlbumsPhotoPicker.swift:131
 #: ios/Verso/Backup/BackupOnItsWayViews.swift:130
-#: ios/Verso/Backup/PhoneViewer.swift:262
+#: ios/Verso/Backup/PhoneViewer.swift:267
 #: ios/Verso/Grid/TimelineGrid.swift:785
 #: ios/Verso/Viewer/ViewerDetails.swift:631
 #: ios/Verso/Viewer/ViewerDetails.swift:653
@@ -7125,110 +7129,113 @@ msgid "Photo"
 msgstr "Foto"
 
 #. The photo viewer's subtitle, under the photo's date: where the photo is among those it can step through. {index} is its place, {count} how many there are ("3 of 120").
-#: linux/verso/src/viewer.rs:634
-#: linux/verso/src/viewer.rs:1006
+#: linux/verso/src/viewer.rs:641
+#: linux/verso/src/viewer.rs:1050
 msgid "{index} of {count}"
 msgstr "{index} de {count}"
 
 #. The label of a button over a stacked photo in the photo viewer, which opens the stack's photos. {count} is how many photos the stack holds, always 2 or more ("Stack of 3").
-#: linux/verso/src/viewer.rs:642
+#: linux/verso/src/viewer.rs:649
 msgid "Stack of {count}"
 msgstr "Pila de {count}"
 
 #. A toast after Copy Image in the photo viewer put the picture on the clipboard.
-#: linux/verso/src/viewer.rs:763
+#: linux/verso/src/viewer.rs:794
+#: linux/verso/src/viewer.rs:807
 msgid "Image copied"
 msgstr "Imagen copiada"
 
 #. A toast while the photo's original downloads, after Copy Original Image or Copy as File in the photo viewer.
-#: linux/verso/src/viewer.rs:779
+#: linux/verso/src/viewer.rs:823
 msgid "Copying the original…"
 msgstr "Copiando el original…"
 
 #. A toast after Copy as File in the photo viewer put the photo's original on the clipboard as a file.
-#: linux/verso/src/viewer.rs:812
+#: linux/verso/src/viewer.rs:856
 msgid "Copied as a file"
 msgstr "Copiado como archivo"
 
 #. A toast after Copy Original Image in the photo viewer put the full-size original on the clipboard as a picture.
-#: linux/verso/src/viewer.rs:819
+#: linux/verso/src/viewer.rs:863
 msgid "Original copied"
 msgstr "Original copiado"
 
 #. A toast after Copy Original Image when the original is in a format this computer cannot show as a picture (a RAW file, say). Copy as File is another item in the same menu.
-#: linux/verso/src/viewer.rs:823
+#: linux/verso/src/viewer.rs:867
 msgid "This original cannot be read as a picture here; Copy as File copies it whole."
 msgstr "Este original no se puede leer aquí como imagen; Copiar como archivo lo copia entero."
 
 #. A toast in the photo viewer when a video could not be opened. {error} is the reason, as the system or the server gives it, often in English.
-#: linux/verso/src/viewer.rs:858
+#: linux/verso/src/viewer.rs:902
 msgid "The video could not be played: {error}"
 msgstr "No se ha podido reproducir el vídeo: {error}"
 
 #. A toast in the photo viewer when this computer lacks what a video needs to play (a codec). {error} is the player's own message, often in English. Open With is an item in the viewer's menu.
-#: linux/verso/src/viewer.rs:885
+#: linux/verso/src/viewer.rs:929
 msgid "This video cannot be played here ({error}). Open With plays it in another app."
 msgstr "Este vídeo no se puede reproducir aquí ({error}). Abrir con lo reproduce en otra app."
 
 #. A toast in the photo viewer after the photo shown was taken out of the album it was opened from (it stays in the library).
-#: linux/verso/src/viewer.rs:1315
+#: linux/verso/src/viewer.rs:1369
 msgid "Removed from the album"
 msgstr "Quitada del álbum"
 
 #. A toast in the photo viewer after the photo shown was taken out of the public link it was opened from (it stays in the library).
-#: linux/verso/src/viewer.rs:1321
+#: linux/verso/src/viewer.rs:1375
 msgid "Removed from the link"
 msgstr "Quitada del enlace"
 
 #. A toast in the photo viewer after the photo shown was moved to Recently Deleted.
-#: linux/verso/src/viewer.rs:1325
+#: linux/verso/src/viewer.rs:1379
 msgid "Moved to the trash"
 msgstr "Movida a la papelera"
 
 #. A toast in the photo viewer after a photo in Recently Deleted was restored to the library.
-#: linux/verso/src/viewer.rs:1328
+#: linux/verso/src/viewer.rs:1382
 msgid "Restored"
 msgstr "Recuperada"
 
 #. A toast in the photo viewer after a photo in Recently Deleted was deleted for good.
-#: linux/verso/src/viewer.rs:1330
+#: linux/verso/src/viewer.rs:1384
 msgid "Deleted for good"
 msgstr "Eliminada para siempre"
 
 #. A toast in the photo viewer after a photo was moved out of the Archive, back into the library's timeline.
-#: linux/verso/src/viewer.rs:1334
+#: linux/verso/src/viewer.rs:1388
 msgid "Unarchived"
 msgstr "Desarchivada"
 
 #. A toast in the photo viewer after a photo was moved out of the Locked Folder, back into the library.
-#: linux/verso/src/viewer.rs:1337
+#: linux/verso/src/viewer.rs:1391
 msgid "Moved out of the Locked Folder"
 msgstr "Sacada de la Carpeta protegida"
 
 #. A toast in the photo viewer after a photo was moved into the Locked Folder (hidden photos, opened with a PIN code).
-#: linux/verso/src/viewer.rs:1340
+#. A notice at the foot of a grid once the chosen photo is moved into Immich's Locked Folder.
+#: linux/verso/src/viewer.rs:1394
+#: ios/Verso/Grid/GridActions.swift:459
 msgid "Moved to the Locked Folder"
 msgstr "Movida a la Carpeta protegida"
 
 #. The body of the dialog that asks before the photo shown in the photo viewer goes to the trash (Recently Deleted).
-#: linux/verso/src/viewer.rs:1366
+#: linux/verso/src/viewer.rs:1420
 msgid "It goes to Recently Deleted, where it can be restored until the trash is emptied."
 msgstr "Pasa a Eliminado, donde se puede recuperar hasta que se vacíe la papelera."
 
 #. The body of the dialog that asks before a photo in Recently Deleted, shown in the photo viewer, is deleted for good.
-#: linux/verso/src/viewer.rs:1376
+#: linux/verso/src/viewer.rs:1430
 msgid "It is deleted from Immich for good. This cannot be undone."
 msgstr "Se elimina de Immich para siempre. Esta acción no se puede deshacer."
 
 #. The body of the dialog that asks before the photo shown in the photo viewer moves into the Locked Folder, where it is hidden from everything else.
-#: linux/verso/src/viewer.rs:1386
+#: linux/verso/src/viewer.rs:1440
 msgid "It leaves the library, albums and searches, and shows only in the Locked Folder, opened with your PIN code."
 msgstr "Sale de la fototeca, los álbumes y las búsquedas, y solo se muestra en la Carpeta protegida, que se abre con tu código PIN."
 
 #. An item in the photo viewer's menu that copies the picture shown to the clipboard, as a picture.
 #. A menu item that copies the photo, as shown, to the clipboard.
-#: linux/verso/src/viewer.rs:1529
-#: linux/verso/src/viewer.rs:1551
+#: linux/verso/src/viewer.rs:1583
+#: linux/verso/src/viewer.rs:1605
 #: mac/Verso/Verso/Views/Viewer/AssetViewer.swift:88
 #: mac/Verso/Verso/Views/Viewer/ViewerControls.swift:73
 msgid "Copy Image"
@@ -7236,76 +7243,76 @@ msgstr "Copiar imagen"
 
 #. An item in the photo viewer's menu that downloads the original and copies it to the clipboard as a file, to paste in a file manager or attach to a message.
 #. A menu item that copies the photo's original file to the clipboard, to paste in Finder.
-#: linux/verso/src/viewer.rs:1532
-#: linux/verso/src/viewer.rs:1559
+#: linux/verso/src/viewer.rs:1586
+#: linux/verso/src/viewer.rs:1613
 #: mac/Verso/Verso/Views/Viewer/AssetViewer.swift:91
 #: mac/Verso/Verso/Views/Viewer/ViewerControls.swift:77
 msgid "Copy as File"
 msgstr "Copiar como archivo"
 
 #. An item in the photo viewer's menu that opens the photo in another app, chosen from a list.
-#: linux/verso/src/viewer.rs:1534
-#: linux/verso/src/viewer.rs:1566
+#: linux/verso/src/viewer.rs:1588
+#: linux/verso/src/viewer.rs:1620
 msgid "Open With…"
 msgstr "Abrir con…"
 
 #. An item in the photo viewer's menu that downloads the photo's original, at full size, and copies it to the clipboard as a picture.
 #. A menu item that copies the photo's original file's picture to the clipboard.
-#: linux/verso/src/viewer.rs:1556
+#: linux/verso/src/viewer.rs:1610
 #: mac/Verso/Verso/Views/Viewer/AssetViewer.swift:89
 #: mac/Verso/Verso/Views/Viewer/ViewerControls.swift:75
 msgid "Copy Original Image"
 msgstr "Copiar imagen original"
 
 #. An item in the photo viewer's menu that saves the photo's original file where the user chooses.
-#: linux/verso/src/viewer.rs:1564
+#: linux/verso/src/viewer.rs:1618
 msgid "Download Original…"
 msgstr "Descargar original…"
 
 #. An item in the photo viewer's menu that starts a slideshow from the photo shown.
 #. A menu item that starts a slideshow of the photos shown.
 #. A menu item in the photo viewer's More menu that shows the photos one after another, full screen.
-#: linux/verso/src/viewer.rs:1573
+#: linux/verso/src/viewer.rs:1627
 #: mac/Verso/Verso/Views/Viewer/ViewerControls.swift:80
-#: ios/Verso/Viewer/PhotoViewer.swift:419
+#: ios/Verso/Viewer/PhotoViewer.swift:421
 msgid "Start Slideshow"
 msgstr "Iniciar presentación"
 
 #. An item in the photo viewer's menu that shows the photo on the whole screen.
 #. A toolbar button that opens the photo in the full-screen viewer.
-#: linux/verso/src/viewer.rs:1575
+#: linux/verso/src/viewer.rs:1629
 #: mac/Verso/Verso/Views/Viewer/ViewerControls.swift:46
 msgid "Full Screen"
 msgstr "Pantalla completa"
 
 #. An item in the photo viewer's menu that turns the photo a quarter to the left on the screen only, until another photo shows; the photo itself is not changed.
 #. A menu item that turns the photo on screen a quarter to the left, without changing it.
-#: linux/verso/src/viewer.rs:1578
+#: linux/verso/src/viewer.rs:1632
 #: mac/Verso/Verso/Views/Viewer/ViewerControls.swift:82
 msgid "Rotate View Temporarily Left"
 msgstr "Girar la vista a la izquierda temporalmente"
 
 #. An item in the photo viewer's menu that turns the photo a quarter to the right on the screen only, until another photo shows; the photo itself is not changed.
 #. A menu item that turns the photo on screen a quarter to the right, without changing it.
-#: linux/verso/src/viewer.rs:1581
+#: linux/verso/src/viewer.rs:1635
 #: mac/Verso/Verso/Views/Viewer/ViewerControls.swift:83
 msgid "Rotate View Temporarily Right"
 msgstr "Girar la vista a la derecha temporalmente"
 
 #. An item in the photo viewer's menu that opens a dialog to name, change or remove the faces found in the photo.
-#: linux/verso/src/viewer.rs:1592
+#: linux/verso/src/viewer.rs:1646
 msgid "Manage Faces…"
 msgstr "Gestionar caras…"
 
 #. An on/off item in the photo viewer's menu: when on, a video plays again from the start when it ends.
 #. In the viewer's video options: a switch that plays the video again from the start when it ends.
-#: linux/verso/src/viewer.rs:1595
+#: linux/verso/src/viewer.rs:1649
 #: mac/Verso/Verso/Views/Viewer/ViewerVideoPlayer.swift:9
 msgid "Loop Video"
 msgstr "Repetir vídeo"
 
 #. An item in the photo viewer's menu, for a photo opened from a shared album, that opens the comments and likes on the photo.
-#: linux/verso/src/viewer.rs:1617
+#: linux/verso/src/viewer.rs:1671
 msgid "Comments and Likes…"
 msgstr "Comentarios y Me gusta…"
 
@@ -7522,7 +7529,6 @@ msgstr "Utilidades"
 #. The name of the page of the archived photos (Immich's Archive, hidden from the library), in the sidebar and as the window's title.
 #. The Archive the page: the photos moved out of the library's view, as a tab or title.
 #. The Archive page: the photos moved out of the timeline into Immich's archive, as a tab, title or list item.
-#. A Move To menu item that moves the chosen photos into Immich's Archive, out of the timeline.
 #: linux/verso/src/window.rs:116
 #: linux/verso/src/window.rs:1824
 #: mac/Verso/Verso/Views/MainView.swift:158
@@ -7534,7 +7540,6 @@ msgstr "Utilidades"
 #: ios/Verso/App/TabBarChoice.swift:35
 #: ios/Verso/App/TabBarChoice.swift:59
 #: ios/Verso/Collections/CollectionsLinks.swift:91
-#: ios/Verso/Grid/PhotoActionsMenu.swift:265
 msgctxt "page"
 msgid "Archive"
 msgstr "Archivo"
@@ -7666,9 +7671,7 @@ msgid "Delete Section"
 msgstr "Eliminar sección"
 
 #. A submenu in the menu of a page's row while the window's sidebar is edited, listing the sections the page can be moved to.
-#. A submenu that moves the chosen photos into the library's timeline or into the Archive.
 #: linux/verso/src/window.rs:1394
-#: ios/Verso/Grid/PhotoActionsMenu.swift:270
 msgid "Move To"
 msgstr "Mover a"
 
@@ -10172,7 +10175,7 @@ msgstr[1] "Hace {count} años"
 #: ios/Verso/Search/SearchChips.swift:87
 #: ios/Verso/Search/SearchFiltersSheet.swift:228
 #: ios/Verso/Search/SearchFiltersSheet.swift:270
-#: ios/Verso/Viewer/PhotoViewer.swift:611
+#: ios/Verso/Viewer/PhotoViewer.swift:612
 msgid "Unnamed Person"
 msgstr "Persona sin nombre"
 
@@ -10687,15 +10690,15 @@ msgstr "Error de la cuenta"
 #: ios/Verso/Collections/CollectionsLockedFolderPage.swift:80
 #: ios/Verso/Collections/CollectionsPages.swift:162
 #: ios/Verso/Grid/AddToAlbumSheet.swift:110
-#: ios/Verso/Grid/AssetGridPage.swift:149
+#: ios/Verso/Grid/AssetGridPage.swift:155
 #: ios/Verso/Grid/PhotoActionSheets.swift:246
 #: ios/Verso/Grid/ShareLinkActivities.swift:128
 #: ios/Verso/Memories/MemoriesView.swift:63
 #: ios/Verso/Memories/MemoryStory.swift:120
 #: ios/Verso/People/PeopleView.swift:90
 #: ios/Verso/People/PersonPage.swift:53
-#: ios/Verso/Viewer/PhotoViewer.swift:100
-#: ios/Verso/Viewer/PhotoViewer.swift:106
+#: ios/Verso/Viewer/PhotoViewer.swift:102
+#: ios/Verso/Viewer/PhotoViewer.swift:108
 #: ios/Verso/Viewer/ViewerEditors.swift:35
 #: ios/Verso/Viewer/ViewerStackSheet.swift:58
 msgid "OK"
@@ -10734,7 +10737,7 @@ msgstr "Seleccionar todas las fotos"
 #. An Edit menu item that clears the selection.
 #. A button in a page's bar that lets go of every chosen photo.
 #: mac/Verso/Verso/App/VersoApp.swift:344
-#: ios/Verso/Grid/AssetGridPage.swift:260
+#: ios/Verso/Grid/AssetGridPage.swift:266
 msgid "Deselect All"
 msgstr "Deseleccionar todo"
 
@@ -10841,11 +10844,13 @@ msgstr "Sacar de la Carpeta protegida"
 
 #. A menu item that moves the photo into Immich's Locked Folder, which only a PIN code opens.
 #. A menu item, and the button that confirms it, that moves the photo into Immich's Locked Folder.
+#. The button in the question that moves the chosen photos into Immich's Locked Folder.
 #: mac/Verso/Verso/App/VersoApp.swift:419
 #: mac/Verso/Verso/Views/Grid/AssetGridView.swift:1237
 #: mac/Verso/Verso/Views/Viewer/AssetViewer.swift:103
 #: ios/TV/TVPhotoActions.swift:123
 #: ios/TV/TVPhotoActions.swift:176
+#: ios/Verso/Grid/PhotoActionsMenu.swift:319
 msgid "Move to Locked Folder"
 msgstr "Mover a la Carpeta protegida"
 
@@ -11557,7 +11562,7 @@ msgstr "El servidor quitará de Immich los elementos de esta biblioteca. Los arc
 #. The VoiceOver label of the play sign over a paused video in the Apple TV's viewer.
 #. Beside a job queue's name on Administration's Jobs page while the queue is paused.
 #: mac/Verso/Verso/Views/Admin/AdminWindow.swift:234
-#: ios/TV/TVViewer.swift:633
+#: ios/TV/TVViewer.swift:640
 #: ios/Verso/Account/AccountAdministrationPage.swift:224
 msgid "Paused"
 msgstr "En pausa"
@@ -12082,12 +12087,12 @@ msgstr "¿Eliminar permanentemente los elementos no seleccionados?"
 #: mac/Verso/Verso/Views/Grid/AssetGridView.swift:239
 #: ios/Verso/Collections/CollectionsPages.swift:145
 #: ios/Verso/Grid/AssetGridPage.swift:129
-#: ios/Verso/Grid/GridActions.swift:120
+#: ios/Verso/Grid/GridActions.swift:122
 #: ios/Verso/Grid/GridActions.swift:162
 #: ios/Verso/Grid/TimelineGrid.swift:415
 #: ios/Verso/Grid/TimelineGrid.swift:432
-#: ios/Verso/Viewer/PhotoViewer.swift:390
-#: ios/Verso/Viewer/PhotoViewer.swift:505
+#: ios/Verso/Viewer/PhotoViewer.swift:392
+#: ios/Verso/Viewer/PhotoViewer.swift:506
 #: ios/Verso/Viewer/ViewerKeys.swift:80
 msgid "Delete Permanently"
 msgstr "Eliminar permanentemente"
@@ -12651,7 +12656,7 @@ msgstr "Los elementos se mueven a Eliminado."
 #. Under the question before taking photos out of an album, a link or a memory.
 #. The message of the question that takes photos out of an album, a link or a memory: they are not deleted.
 #: mac/Verso/Verso/Views/Grid/AssetGridView.swift:267
-#: ios/Verso/Grid/AssetGridPage.swift:143
+#: ios/Verso/Grid/AssetGridPage.swift:149
 msgid "The photos remain in your library."
 msgstr "Las fotos se quedan en tu fototeca."
 
@@ -12660,8 +12665,8 @@ msgstr "Las fotos se quedan en tu fototeca."
 #. The title of the alert shown when an action on the photo shown failed; the reason is under it.
 #: mac/Verso/Verso/Views/Grid/AssetGridView.swift:269
 #: mac/Verso/Verso/Views/Viewer/ViewerControls.swift:156
-#: ios/Verso/Grid/AssetGridPage.swift:146
-#: ios/Verso/Viewer/PhotoViewer.swift:98
+#: ios/Verso/Grid/AssetGridPage.swift:152
+#: ios/Verso/Viewer/PhotoViewer.swift:100
 msgid "Something Went Wrong"
 msgstr "Algo ha fallado"
 
@@ -12741,11 +12746,11 @@ msgstr "Mostrar información (⌘I)"
 #: mac/Verso/Verso/Views/Grid/AssetGridView.swift:708
 #: mac/Verso/Verso/Views/Grid/AssetGridView.swift:1261
 #: ios/TV/TVPhotoActions.swift:114
-#: ios/Verso/Backup/PhoneViewer.swift:97
+#: ios/Verso/Backup/PhoneViewer.swift:102
 #: ios/Verso/Grid/GridActions.swift:574
-#: ios/Verso/Grid/PhotoActionsMenu.swift:163
+#: ios/Verso/Grid/PhotoActionsMenu.swift:246
 #: ios/Verso/Grid/TimelineGrid.swift:426
-#: ios/Verso/Viewer/PhotoViewer.swift:360
+#: ios/Verso/Viewer/PhotoViewer.swift:362
 #: ios/Verso/Viewer/ViewerKeys.swift:71
 msgctxt "verb"
 msgid "Favorite"
@@ -12759,11 +12764,11 @@ msgstr "Favorito"
 #: mac/Verso/Verso/Views/Grid/AssetGridView.swift:708
 #: mac/Verso/Verso/Views/Grid/AssetGridView.swift:1261
 #: ios/TV/TVPhotoActions.swift:113
-#: ios/Verso/Backup/PhoneViewer.swift:96
+#: ios/Verso/Backup/PhoneViewer.swift:101
 #: ios/Verso/Grid/GridActions.swift:573
-#: ios/Verso/Grid/PhotoActionsMenu.swift:162
+#: ios/Verso/Grid/PhotoActionsMenu.swift:245
 #: ios/Verso/Grid/TimelineGrid.swift:424
-#: ios/Verso/Viewer/PhotoViewer.swift:359
+#: ios/Verso/Viewer/PhotoViewer.swift:361
 #: ios/Verso/Viewer/ViewerKeys.swift:70
 msgid "Unfavorite"
 msgstr "Quitar de favoritos"
@@ -13984,7 +13989,7 @@ msgstr[1] "{count} vídeos"
 #. The heading of the system's sharing menu: how many photos and videos it shares.
 #. The line under a page's title at the newest end of its photos: how many photos and videos it has.
 #: mac/Verso/Verso/Views/Sharing/SharingActions.swift:119
-#: ios/Verso/Grid/AssetGridPage.swift:317
+#: ios/Verso/Grid/AssetGridPage.swift:323
 msgid "{count} Item"
 msgid_plural "{count} Items"
 msgstr[0] "{count} elemento"
@@ -14606,7 +14611,7 @@ msgstr "Filtrar"
 #: ios/TV/TVGrid.swift:31
 #: ios/Verso/Albums/AlbumsPhotoPicker.swift:129
 #: ios/Verso/Backup/BackupOnItsWayViews.swift:130
-#: ios/Verso/Backup/PhoneViewer.swift:261
+#: ios/Verso/Backup/PhoneViewer.swift:266
 #: ios/Verso/Grid/TimelineGrid.swift:784
 #: ios/Verso/Viewer/ViewerVideoPage.swift:21
 msgid "Video"
@@ -14678,7 +14683,7 @@ msgstr "El iPhone no la ha abierto: {error}"
 #. Shown in place of a photo of a memory playing on the Apple TV when it could not be read.
 #. Shown over a memory's story when its photo could not be loaded.
 #. Shown in the viewer in place of a photo whose picture could not be read from the server.
-#: ios/TV/TVMemoryStory.swift:104
+#: ios/TV/TVMemoryStory.swift:109
 #: ios/Verso/Memories/MemoryStory.swift:140
 #: ios/Verso/Viewer/ViewerPhotoPage.swift:240
 msgid "Can't Load This Photo"
@@ -14915,53 +14920,53 @@ msgstr "Verso muestra el idioma elegido la próxima vez que se abra."
 
 #. The VoiceOver label of the mark on a Live Photo in the Apple TV's viewer. Keep Apple's name for it.
 #. VoiceOver's name for the Live Photo symbol in a photo's details. Keep Apple's name for a Live Photo.
-#: ios/TV/TVViewer.swift:192
+#: ios/TV/TVViewer.swift:193
 #: ios/Verso/Viewer/ViewerDetails.swift:290
 msgid "Live Photo"
 msgstr "Live Photo"
 
 #. A piece of the Apple TV's notice where a video's sound plays with no picture: which file played: the copy Immich made for playback. It fills {source} in that notice.
-#: ios/TV/TVViewer.swift:337
+#: ios/TV/TVViewer.swift:342
 msgid "the server's version for playback"
 msgstr "la versión del servidor para reproducción"
 
 #. A piece of the Apple TV's notice where a video's sound plays with no picture: which file played. It fills {source} in that notice. {format} is the playback copy's format, as hvc1, 1920×1080, 30 fps, SDR.
-#: ios/TV/TVViewer.swift:346
+#: ios/TV/TVViewer.swift:351
 msgid "the original, as this Apple TV cannot decode the server's {format}"
 msgstr "el original, ya que este Apple TV no puede decodificar el {format} del servidor"
 
 #. A piece of the Apple TV's notice where a video's sound plays with no picture: how the video played: unchanged. It fills {how} in that notice.
-#: ios/TV/TVViewer.swift:357
+#: ios/TV/TVViewer.swift:362
 msgid "as recorded"
 msgstr "tal como se grabó"
 
 #. A piece of the Apple TV's notice where a video's sound plays with no picture: how the video played, after the box refused it converted. It fills {how} in that notice. {error} is the system's reason.
-#: ios/TV/TVViewer.swift:362
+#: ios/TV/TVViewer.swift:367
 msgid "as recorded, the conversion to SDR refused: {error}"
 msgstr "tal como se grabó, tras rechazarse la conversión a SDR: {error}"
 
 #. A piece of the Apple TV's notice where a video's sound plays with no picture: what the video is, when its format could not be read. It fills {video} in that notice.
-#: ios/TV/TVViewer.swift:376
+#: ios/TV/TVViewer.swift:381
 msgid "a video of an unknown format"
 msgstr "un vídeo de formato desconocido"
 
 #. Shown on the Apple TV's viewer when a video's sound plays with no picture. {video} is its format, as hvc1, 3840×2160, 60 fps, HLG; {source} which file played, as the server's version for playback; {how} how, as as recorded.
-#: ios/TV/TVViewer.swift:382
+#: ios/TV/TVViewer.swift:387
 msgid "The sound plays, but no picture has come. The video: {video}, {source}, played {how}."
 msgstr "Se oye el sonido, pero no ha llegado ninguna imagen. El vídeo: {video}, {source}, reproducido {how}."
 
 #. A piece of the Apple TV's notice where a video's sound plays with no picture: how the video played, converted from HDR to SDR. It fills {how} in that notice. {width} is its width in pixels, as 1920, {rate} its frames a second, as 30.
-#: ios/TV/TVViewer.swift:482
+#: ios/TV/TVViewer.swift:487
 msgid "converted to SDR at {width} wide, {rate} fps"
 msgstr "convertido a SDR con {width} de ancho, a {rate} fps"
 
 #. Shown under Can't Play This Video on the Apple TV's viewer when the system gave no reason.
-#: ios/TV/TVViewer.swift:491
+#: ios/TV/TVViewer.swift:496
 msgid "The video stopped."
 msgstr "El vídeo se ha detenido."
 
 #. The title shown on the Apple TV's viewer when a video cannot play; the reason is under it.
-#: ios/TV/TVViewer.swift:614
+#: ios/TV/TVViewer.swift:621
 msgid "Can't Play This Video"
 msgstr "No se puede reproducir este vídeo"
 
@@ -16423,82 +16428,82 @@ msgid "Couldn't be read ({error})"
 msgstr "No se ha podido leer ({error})"
 
 #. Why a photo waits to be backed up, in its details on the Backup page: reading it to upload failed and it is tried again. {error} is the system's error message, as it gives it.
-#: ios/Verso/Backup/BackupEngine.swift:985
+#: ios/Verso/Backup/BackupEngine.swift:1064
 msgid "Couldn't be read for its upload ({error})"
 msgstr "No se ha podido leer para subirla ({error})"
 
 #. Why a photo needs a look, on the Backup page: the server's copy differs from what Verso sent. Retry is a button there.
-#: ios/Verso/Backup/BackupEngine.swift:1059
+#: ios/Verso/Backup/BackupEngine.swift:1137
 msgid "Immich doesn't hold it as it was sent: it arrived otherwise, which a proxy in front of Immich may cause, or it was deleted there. Retry sends it again."
 msgstr "Immich no la tiene tal como se envió: llegó de otra forma, cosa que puede causar un proxy delante de Immich, o se eliminó allí. Reintentar la vuelve a enviar."
 
 #. Why a photo stays on the device in Free Up Space's review: Verso has no account to check it with.
-#: ios/Verso/Backup/BackupEngine.swift:1349
+#: ios/Verso/Backup/BackupEngine.swift:1427
 msgid "Verso is not signed in"
 msgstr "Verso no tiene la sesión iniciada"
 
 #. Why a photo stays on the device in Free Up Space's review: the Immich server could not be reached to check it.
-#: ios/Verso/Backup/BackupEngine.swift:1358
+#: ios/Verso/Backup/BackupEngine.swift:1436
 msgid "Immich couldn't be asked"
 msgstr "No se ha podido consultar a Immich"
 
 #. Why a photo stays on the device in Free Up Space's review: Immich has no copy matching the device's. {device} is iPhone or iPad.
-#: ios/Verso/Backup/BackupEngine.swift:1393
+#: ios/Verso/Backup/BackupEngine.swift:1471
 msgid "Immich doesn't have it as it is on this {device}"
 msgstr "Immich no la tiene tal como está en este {device}"
 
 #. Why a photo stays in Free Up Space's review: it was deleted from the device meanwhile. {device} is iPhone or iPad.
-#: ios/Verso/Backup/BackupEngine.swift:1396
+#: ios/Verso/Backup/BackupEngine.swift:1474
 msgid "It is no longer on this {device}"
 msgstr "Ya no está en este {device}"
 
 #. Why a photo stays on the device in Free Up Space's review: it was edited after its backup. {device} is iPhone or iPad.
-#: ios/Verso/Backup/BackupEngine.swift:1400
+#: ios/Verso/Backup/BackupEngine.swift:1478
 msgid "It changed on this {device} since it was backed up"
 msgstr "Ha cambiado en este {device} desde su copia de seguridad"
 
 #. Why a photo stays on the device in Free Up Space's review: asking the Immich server about it failed.
-#: ios/Verso/Backup/BackupEngine.swift:1412
+#: ios/Verso/Backup/BackupEngine.swift:1490
 msgid "Immich couldn't be asked about it"
 msgstr "No se ha podido consultar a Immich sobre ella"
 
 #. Why a photo stays on the device in Free Up Space's review: Immich's copy belongs to another account.
-#: ios/Verso/Backup/BackupEngine.swift:1417
+#: ios/Verso/Backup/BackupEngine.swift:1495
 msgid "It is in Immich under another account"
 msgstr "Está en Immich en otra cuenta"
 
 #. Why a photo stays on the device in Free Up Space's review: Immich's copy is in its trash.
-#: ios/Verso/Backup/BackupEngine.swift:1421
+#: ios/Verso/Backup/BackupEngine.swift:1499
 msgid "It is in Immich's trash"
 msgstr "Está en la papelera de Immich"
 
 #. Why a photo stays on the device in Free Up Space's review: Immich's copy is in an external library, which Immich does not keep itself.
-#: ios/Verso/Backup/BackupEngine.swift:1425
+#: ios/Verso/Backup/BackupEngine.swift:1503
 msgid "It is in one of Immich's external libraries"
 msgstr "Está en una de las bibliotecas externas de Immich"
 
 #. Why a photo stays on the device in Free Up Space's review: Immich's file differs from the device's. {device} is iPhone or iPad.
-#: ios/Verso/Backup/BackupEngine.swift:1429
+#: ios/Verso/Backup/BackupEngine.swift:1507
 msgid "Immich holds other bytes than this {device}"
 msgstr "Immich tiene otros bytes que este {device}"
 
 #. Why a photo stays on the device in Free Up Space's review: Immich's file is not the size of the device's.
-#: ios/Verso/Backup/BackupEngine.swift:1433
+#: ios/Verso/Backup/BackupEngine.swift:1511
 msgid "Immich holds a file of another size"
 msgstr "Immich tiene un archivo de otro tamaño"
 
 #. Why a photo stays on the device in Free Up Space's review: the Immich server could not read its original file from its disk.
-#: ios/Verso/Backup/BackupEngine.swift:1437
+#: ios/Verso/Backup/BackupEngine.swift:1515
 msgid "Immich couldn't read its original"
 msgstr "Immich no ha podido leer su original"
 
 #. Why a photo stays on the device in Free Up Space's review: reading it on the device failed. {device} is iPhone or iPad.
-#: ios/Verso/Backup/BackupEngine.swift:1446
+#: ios/Verso/Backup/BackupEngine.swift:1524
 msgid "It couldn't be read on this {device} to compare with Immich"
 msgstr "No se ha podido leer en este {device} para compararla con Immich"
 
 #. Why a photo stays on the device in Free Up Space's review: the device's file differs from Immich's. {device} is iPhone or iPad.
-#: ios/Verso/Backup/BackupEngine.swift:1450
+#: ios/Verso/Backup/BackupEngine.swift:1528
 msgid "On this {device} it is not what Immich holds"
 msgstr "En este {device} no es lo que tiene Immich"
 
@@ -16719,8 +16724,8 @@ msgstr "Subiendo a Immich"
 #. A photo's state on its way to Immich, said by VoiceOver on its tile and shown as the viewer's title: it is uploaded when its turn comes.
 #. VoiceOver's hint for a button in the viewer of a photo still on its way to Immich: it does nothing until the photo has arrived.
 #: ios/Verso/Backup/BackupOnItsWay.swift:60
-#: ios/Verso/Backup/PhoneViewer.swift:106
-#: ios/Verso/Backup/PhoneViewer.swift:109
+#: ios/Verso/Backup/PhoneViewer.swift:111
+#: ios/Verso/Backup/PhoneViewer.swift:114
 msgid "On its way to Immich"
 msgstr "De camino a Immich"
 
@@ -16763,7 +16768,7 @@ msgstr "Favorita"
 #. Under the date at the top of the viewer of a photo from the device: its upload has arrived in Immich.
 #: ios/Verso/Backup/BackupOnItsWayViews.swift:133
 #: ios/Verso/Backup/BackupPage.swift:267
-#: ios/Verso/Backup/PhoneViewer.swift:143
+#: ios/Verso/Backup/PhoneViewer.swift:148
 msgid "In Immich"
 msgstr "En Immich"
 
@@ -17301,27 +17306,27 @@ msgstr[0] "{count} necesita revisión"
 msgstr[1] "{count} necesitan revisión"
 
 #. Why a photo needs a look, on the Backup page: the Immich server refused its upload. {reason} is the server's own message, in English as it gives it, or Verso's words for it.
-#: ios/Verso/Backup/BackupTransport.swift:226
+#: ios/Verso/Backup/BackupTransport.swift:279
 msgid "Immich did not take it: {reason}"
 msgstr "Immich no la ha aceptado: {reason}"
 
 #. Why a photo waits to be backed up, in its details on the Backup page: an upload failed and is tried again. {reason} is the server's or system's message, as it gives it, or Verso's words for it.
-#: ios/Verso/Backup/BackupTransport.swift:236
+#: ios/Verso/Backup/BackupTransport.swift:289
 msgid "Immich didn't take it this time ({reason})"
 msgstr "Immich no la ha aceptado esta vez ({reason})"
 
 #. Filled into a sentence on the Backup page as why an upload failed: the Immich server gave no answer, as in Immich didn't take it this time (no answer).
-#: ios/Verso/Backup/BackupTransport.swift:275
+#: ios/Verso/Backup/BackupTransport.swift:374
 msgid "no answer"
 msgstr "sin respuesta"
 
 #. Filled into a sentence on the Backup page as why an upload failed: the Immich server answered without naming the photo it made, as in Immich didn't take it this time (an answer without an asset).
-#: ios/Verso/Backup/BackupTransport.swift:291
+#: ios/Verso/Backup/BackupTransport.swift:390
 msgid "an answer without an asset"
 msgstr "una respuesta sin elemento"
 
 #. Filled into a sentence on the Backup page as why the Immich server refused a photo, as in Immich did not take it: it is larger than the server takes.
-#: ios/Verso/Backup/BackupTransport.swift:299
+#: ios/Verso/Backup/BackupTransport.swift:398
 msgid "it is larger than the server takes; a proxy in front of Immich may limit the size of uploads"
 msgstr "es más grande de lo que admite el servidor; un proxy delante de Immich puede limitar el tamaño de las subidas"
 
@@ -17670,8 +17675,8 @@ msgstr "No se puede copiar la foto"
 
 #. A menu item that deletes a photo still on its way to Immich from the device; iOS asks first. {device} is the system's name for the device, as iPhone or iPad.
 #. A menu item that deletes the chosen photos, not yet backed up to Immich, from this device. {device} is the device as the system names it, as iPhone or iPad.
-#: ios/Verso/Backup/PhoneViewer.swift:125
-#: ios/Verso/Grid/GridActions.swift:131
+#: ios/Verso/Backup/PhoneViewer.swift:130
+#: ios/Verso/Grid/GridActions.swift:133
 msgid "Delete from {device}"
 msgstr "Eliminar del {device}"
 
@@ -17875,21 +17880,16 @@ msgstr[1] "{count} elementos copiados"
 msgid "Saving to Photos…"
 msgstr "Guardando en Fotos…"
 
-#. A notice at the foot of a grid once the chosen photo is moved into Immich's Locked Folder.
-#: ios/Verso/Grid/GridActions.swift:459
-msgid "Hidden in the Locked Folder"
-msgstr "Oculta en la Carpeta protegida"
-
 #. A notice at the foot of a grid once the chosen photos and videos are moved into Immich's Locked Folder.
 #: ios/Verso/Grid/GridActions.swift:461
-msgid "{count} Item Hidden in the Locked Folder"
-msgid_plural "{count} Items Hidden in the Locked Folder"
-msgstr[0] "{count} elemento oculto en la Carpeta protegida"
-msgstr[1] "{count} elementos ocultos en la Carpeta protegida"
+msgid "{count} Item Moved to the Locked Folder"
+msgid_plural "{count} Items Moved to the Locked Folder"
+msgstr[0] "{count} elemento movido a la Carpeta protegida"
+msgstr[1] "{count} elementos movidos a la Carpeta protegida"
 
 #. A menu that adds the chosen photos to an album, a shared album, a tag or a link.
 #: ios/Verso/Grid/GridActions.swift:567
-#: ios/Verso/Grid/PhotoActionsMenu.swift:177
+#: ios/Verso/Grid/PhotoActionsMenu.swift:157
 msgid "Add To"
 msgstr "Añadir a"
 
@@ -18099,7 +18099,7 @@ msgstr "Cada elemento conserva su propia zona horaria."
 
 #. A menu item that changes when the chosen photos were taken, and the title of the sheet that does it.
 #: ios/Verso/Grid/PhotoActionSheets.swift:417
-#: ios/Verso/Grid/PhotoActionsMenu.swift:278
+#: ios/Verso/Grid/PhotoActionsMenu.swift:265
 msgid "Adjust Date & Time"
 msgstr "Ajustar fecha y hora"
 
@@ -18141,7 +18141,7 @@ msgstr "Buscar un lugar"
 #. A menu item that changes where the chosen photos were taken, and the title of the sheet that does it.
 #. The title of the sheet that changes where a photo was taken.
 #: ios/Verso/Grid/PhotoActionSheets.swift:584
-#: ios/Verso/Grid/PhotoActionsMenu.swift:282
+#: ios/Verso/Grid/PhotoActionsMenu.swift:269
 #: ios/Verso/Viewer/ViewerEditors.swift:219
 msgid "Adjust Location"
 msgstr "Ajustar ubicación"
@@ -18160,7 +18160,7 @@ msgstr "No hay ningún lugar llamado “{place}”."
 
 #. A menu item that changes the chosen photos' description, and the title of the sheet that does it.
 #: ios/Verso/Grid/PhotoActionSheets.swift:679
-#: ios/Verso/Grid/PhotoActionsMenu.swift:286
+#: ios/Verso/Grid/PhotoActionsMenu.swift:273
 msgid "Adjust Description"
 msgstr "Ajustar descripción"
 
@@ -18198,54 +18198,66 @@ msgstr[1] "{count} guardados en Fotos, {already} ya en este {device}"
 msgid "Verso may not add to your photos. Allow it in Settings, Privacy & Security, Photos."
 msgstr "Verso no puede añadir a tus fotos. Permítelo en Ajustes, Privacidad y seguridad, Fotos."
 
+#. A menu item that saves the chosen photos' originals into the system's Photos app on this device.
+#: ios/Verso/Grid/PhotoActionsMenu.swift:171
+msgid "Save to Photos"
+msgstr "Guardar en Fotos"
+
 #. A menu item that puts the chosen photos in one stack in Immich, shown as one photo with the others under it.
-#: ios/Verso/Grid/PhotoActionsMenu.swift:206
+#: ios/Verso/Grid/PhotoActionsMenu.swift:198
 msgctxt "verb"
 msgid "Stack"
 msgstr "Apilar"
 
-#. A menu item that saves the chosen photos' originals into the system's Photos app on this device.
-#: ios/Verso/Grid/PhotoActionsMenu.swift:240
-msgid "Save to Photos"
-msgstr "Guardar en Fotos"
-
-#. A menu item that moves the chosen photos into Immich's Locked Folder, as the Photos app hides photos.
-#: ios/Verso/Grid/PhotoActionsMenu.swift:245
-msgid "Hide"
-msgstr "Ocultar"
-
-#. A menu item that moves the chosen photos out of Immich's Locked Folder.
-#: ios/Verso/Grid/PhotoActionsMenu.swift:249
-msgid "Unhide"
-msgstr "Mostrar"
+#. A menu item that moves the chosen photos into Immich's Locked Folder, which only a PIN code opens, after asking.
+#: ios/Verso/Grid/PhotoActionsMenu.swift:210
+msgid "Move to Locked Folder…"
+msgstr "Mover a la Carpeta protegida…"
 
 #. A submenu that changes the chosen photos' date, place, description or rating.
-#: ios/Verso/Grid/PhotoActionsMenu.swift:291
+#: ios/Verso/Grid/PhotoActionsMenu.swift:278
 msgid "Adjust Info"
 msgstr "Ajustar información"
 
 #. An item in the Rating submenu that takes the chosen photo's star rating off.
-#: ios/Verso/Grid/PhotoActionsMenu.swift:307
+#: ios/Verso/Grid/PhotoActionsMenu.swift:294
 msgid "No Rating"
 msgstr "Sin valoración"
 
+#. The title of the question before the chosen photo is moved into Immich's Locked Folder.
+#: ios/Verso/Grid/PhotoActionsMenu.swift:307
+msgid "Move Item to the Locked Folder?"
+msgstr "¿Mover el elemento a la Carpeta protegida?"
+
+#. The title of the question before the chosen photos and videos are moved into Immich's Locked Folder.
+#: ios/Verso/Grid/PhotoActionsMenu.swift:309
+msgid "Move {count} Item to the Locked Folder?"
+msgid_plural "Move {count} Items to the Locked Folder?"
+msgstr[0] "¿Mover {count} elemento a la Carpeta protegida?"
+msgstr[1] "¿Mover {count} elementos a la Carpeta protegida?"
+
+#. The message of the question before photos are moved into Immich's Locked Folder.
+#: ios/Verso/Grid/PhotoActionsMenu.swift:314
+msgid "Items in the Locked Folder show only there, once it is opened with your PIN code."
+msgstr "Los elementos de la Carpeta protegida solo se muestran allí, una vez abierta con tu PIN."
+
 #. An Add To menu item that opens the list of the account's own albums to add the chosen photos to.
-#: ios/Verso/Grid/PhotoActionsMenu.swift:331
+#: ios/Verso/Grid/PhotoActionsMenu.swift:339
 msgid "Album…"
 msgstr "Álbum…"
 
 #. An Add To menu item that opens the list of albums shared with other people to add the chosen photos to.
-#: ios/Verso/Grid/PhotoActionsMenu.swift:336
+#: ios/Verso/Grid/PhotoActionsMenu.swift:344
 msgid "Shared Album…"
 msgstr "Álbum compartido…"
 
 #. An Add To menu item that makes a new album with the chosen photos in it, to share with other people.
-#: ios/Verso/Grid/PhotoActionsMenu.swift:348
+#: ios/Verso/Grid/PhotoActionsMenu.swift:356
 msgid "New Shared Album…"
 msgstr "Nuevo álbum compartido…"
 
 #. An Add To menu item that opens the list of tags to give the chosen photos.
-#: ios/Verso/Grid/PhotoActionsMenu.swift:355
+#: ios/Verso/Grid/PhotoActionsMenu.swift:363
 msgid "Tag…"
 msgstr "Etiqueta…"
 
@@ -18703,37 +18715,37 @@ msgid "Search text in photos"
 msgstr "Buscar texto en las fotos"
 
 #. The title of the alert shown when adding photos to an album, or changing it, failed; the reason is under it.
-#: ios/Verso/Viewer/PhotoViewer.swift:104
+#: ios/Verso/Viewer/PhotoViewer.swift:106
 msgid "Can't Change the Album"
 msgstr "No se puede cambiar el álbum"
 
 #. The button in the question before deleting the video shown in the viewer that deletes it.
-#: ios/Verso/Viewer/PhotoViewer.swift:508
+#: ios/Verso/Viewer/PhotoViewer.swift:509
 msgid "Delete Video"
 msgstr "Eliminar vídeo"
 
 #. The button in the question before deleting the photo shown in the viewer that deletes it.
-#: ios/Verso/Viewer/PhotoViewer.swift:509
+#: ios/Verso/Viewer/PhotoViewer.swift:510
 msgid "Delete Photo"
 msgstr "Eliminar foto"
 
 #. The message of the question before deleting the video shown for good.
-#: ios/Verso/Viewer/PhotoViewer.swift:516
+#: ios/Verso/Viewer/PhotoViewer.swift:517
 msgid "This video will be deleted permanently. This can't be undone."
 msgstr "Este vídeo se eliminará permanentemente. Esta acción no se puede deshacer."
 
 #. The message of the question before deleting the photo shown for good.
-#: ios/Verso/Viewer/PhotoViewer.swift:518
+#: ios/Verso/Viewer/PhotoViewer.swift:519
 msgid "This photo will be deleted permanently. This can't be undone."
 msgstr "Esta foto se eliminará permanentemente. Esta acción no se puede deshacer."
 
 #. The message of the question before deleting the video shown. Recently Deleted is the page deleted photos stay on for a while.
-#: ios/Verso/Viewer/PhotoViewer.swift:522
+#: ios/Verso/Viewer/PhotoViewer.swift:523
 msgid "This video will be moved to Recently Deleted."
 msgstr "Este vídeo se moverá a Eliminado."
 
 #. The message of the question before deleting the photo shown. Recently Deleted is the page deleted photos stay on for a while.
-#: ios/Verso/Viewer/PhotoViewer.swift:524
+#: ios/Verso/Viewer/PhotoViewer.swift:525
 msgid "This photo will be moved to Recently Deleted."
 msgstr "Esta foto se moverá a Eliminado."
 

@@ -26,6 +26,8 @@ struct PhotoViewer: View {
     let host: ViewerHost
     @State private var state: ViewerState
     @State private var confirmingDelete = false
+    /// Move to Locked Folder… was chosen, and is being asked.
+    @State private var confirmingLock = false
     @State private var copying = false
     /// The originals going into the phone's photo library (Save to Photos), and the last time they arrived.
     @State private var saving = false
@@ -115,7 +117,7 @@ struct PhotoViewer: View {
             chrome?.viewerShown(state, false)
         }
         // The keyboard's commands leave the photo alone while a sheet or a question of the viewer's shows over it.
-        .onChange(of: sharing != nil || actionSheet != nil || confirmingDelete, initial: true) { _, shown in
+        .onChange(of: sharing != nil || actionSheet != nil || confirmingDelete || confirmingLock, initial: true) { _, shown in
             state.sheetShown = shown
         }
         .task(id: "\(state.currentID)|\(session.metadata.revision)|\(state.detailsAttempt)") {
@@ -412,7 +414,7 @@ struct PhotoViewer: View {
     // MARK: More
 
     /// More: the menu of photo actions every place shares (PhotoActionsMenu), for the photo shown, with the slideshow
-    /// among the page's own; Share, Favorite and Delete are the bar's.
+    /// among the page's own; Delete is the bar's, and Share and Favorite are both the bar's and the menu's row.
     private var moreMenu: some View {
         Menu {
             PhotoActionsMenu(context: actionsContext, perform: perform) {
@@ -426,6 +428,11 @@ struct PhotoViewer: View {
             } else {
                 Label(tr("More", comment: "The name of the menu with more actions for the photo or item; read by VoiceOver."), systemImage: "ellipsis")
             }
+        }
+        .confirmationDialog(LockedFolderQuestion.title(1), isPresented: $confirmingLock, titleVisibility: .visible) {
+            Button(LockedFolderQuestion.confirm) { leave { id in await model.moveToLockedFolder([id]) } }
+        } message: {
+            Text(LockedFolderQuestion.message)
         }
     }
 
@@ -448,17 +455,11 @@ struct PhotoViewer: View {
         switch action {
         case .copy: copyCurrent()
         case .saveToPhotos: saveCurrent()
-        case .hide: leave { id in await model.moveToLockedFolder([id]) }
-        case .unhide: leave { id in await model.removeFromLockedFolder([id]) }
-        case .move(let home):
-            let model = model
-            leave { id in
-                if model.source == .locked {
-                    await model.removeFromLockedFolder([id], archiving: home == .archive)
-                } else {
-                    await model.setArchived([id], home == .archive)
-                }
-            }
+        case .lock: confirmingLock = true
+        case .unlock: leave { id in await model.removeFromLockedFolder([id]) }
+        case .share: sharing = GridAssetIDs(ids: [id])
+        case .favorite: toggleFavorite()
+        case .archive(let archiving): leave { id in await model.setArchived([id], archiving) }
         case .addToAlbum(let shared): actionSheet = PhotoActionSheet(kind: .addToAlbum(shared: shared), ids: [id])
         case .newAlbum(let shared): actionSheet = PhotoActionSheet(kind: .newAlbum(shared: shared), ids: [id])
         case .tag: actionSheet = PhotoActionSheet(kind: .tag, ids: [id])
@@ -472,7 +473,7 @@ struct PhotoViewer: View {
         case .useAsFolderCover: if let path = model.source.folderPath { session.services.folderCovers.choose(id, for: path) }
         case .removeFromPage: if let albumID = model.source.albumID { removeFromAlbum(albumID) }
         // The viewer's bar holds them; the menu leaves them to it.
-        case .share, .favorite, .delete, .restore, .stack: break
+        case .delete, .restore, .stack: break
         }
     }
 

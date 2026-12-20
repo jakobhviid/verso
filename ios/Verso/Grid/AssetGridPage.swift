@@ -135,6 +135,12 @@ struct AssetGridPage: View {
         } message: { request in
             Text(actions.deleteMessage(request.ids))
         }
+        .confirmationDialog(LockedFolderQuestion.title(state.pendingLock?.ids.count ?? 0), isPresented: lockAsked,
+                            titleVisibility: .visible, presenting: state.pendingLock) { request in
+            Button(LockedFolderQuestion.confirm) { actions.moveToLockedFolder(request.ids) }
+        } message: { _ in
+            Text(LockedFolderQuestion.message)
+        }
         .confirmationDialog(actions.removalTitle ?? "", isPresented: removalAsked, titleVisibility: .hidden,
                             presenting: state.pendingRemoval) { request in
             Button(actions.removalTitle ?? tr("Remove",
@@ -348,6 +354,10 @@ struct AssetGridPage: View {
 
     private var deleteAsked: Binding<Bool> {
         Binding(get: { state.pendingDelete != nil }, set: { shown in if !shown { state.pendingDelete = nil } })
+    }
+
+    private var lockAsked: Binding<Bool> {
+        Binding(get: { state.pendingLock != nil }, set: { shown in if !shown { state.pendingLock = nil } })
     }
 
     private var removalAsked: Binding<Bool> {
