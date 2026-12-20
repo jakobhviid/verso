@@ -156,6 +156,7 @@ struct ViewerPresentation: View {
         .alert(tr("Something Went Wrong", comment: "The title of a message when an action failed and its reason shows under it."), isPresented: Binding(get: { state.model.lastError != nil }, set: { if !$0 { state.model.lastError = nil } })) {
             Button(tr("OK", comment: "A button that closes a message once it is read.")) {}
         } message: { Text(state.model.lastError ?? "") }
+        .modifier(LockedFolderQuestionAlert(model: state.model, fullScreen: true))
         .onKeyPress(keys: ["c"]) { copyViewerImage($0, state: state) }
         .onContinuousHover { phase in
             guard case .active = phase else { return }

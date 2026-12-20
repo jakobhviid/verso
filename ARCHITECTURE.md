@@ -2043,8 +2043,14 @@ ROADMAP, M8, has its status and what is still to come; DESIGN.md, "The apps' int
   starts with Copy Image, Copy as File and Open With…, as on the Mac. It keeps to GNOME's guidelines (twelve items at
   most, submenus of three to six, none inside another): the edits are one submenu (Edit), a new album is the album
   chooser's New Album…, Stack Together shows for two photos or more, Move to the Locked Folder… sits beside Add to
-  Album…, as on the Mac, and asks first, and Archive and Move to Trash… close it, Move to Trash… last. Twelve on the Library for a photo of one's own; another page adds Show in
-  All Photos or Show in Archive, and an album's page its own two items besides, fifteen in all.
+  Album…, as on the Mac, and asks first, and Archive and Move to Trash… close it, Move to Trash… last. Twelve on the
+  Library for a photo of one's own; another page adds Show in All Photos or Show in Archive, and an album's page its own
+  two items besides, fifteen in all.
+- **Ctrl+L archives** the selection, or the photo shown, and unarchives where every photo is archived already: the
+  Mac's ⌘L (Photos' Hide) with Ctrl for ⌘, as Verso's other keys. No Linux photo app has a key of its own for it to
+  follow (Shotwell hides from its menu alone), and the mail apps differ (Thunderbird's A, Geary's Ctrl+K); GNOME's
+  other use of Ctrl+L, a location bar, Verso has none of. Shift+A, Immich's web key and Google Photos', was not taken:
+  no desktop app has it, and one key for one action on each platform is easier to find than two.
 - **Every right-click menu opens beside the pointer,** its top at the pointer (`pages::popup_menu`:
   `PositionType::Right`, aligned at the start), as menus open on the Mac. GTK 4.22 only flips a popover placed under a
   point to above it, or shrinks it to scroll, while one placed beside a point slides up or down to show whole: under the
@@ -2844,13 +2850,16 @@ to come.
 - **The photo menu** (a right click on a photo, or on the open photo under its copy items) holds the same items in the
   same order as Linux's photo menu ("Verso's window on Linux"), in three groups, as Apple's guidelines keep a context
   menu: Open, Show in All Photos or Show in Archive, Show In and Copy Immich Link; Favorite, Add to Album…, Move to
-  Locked Folder, the page's own (Remove from Album, Use as Album Cover, Remove from Link, Remove from Memory, Use as
+  Locked Folder…, the page's own (Remove from Album, Use as Album Cover, Remove from Link, Remove from Memory, Use as
   Folder Cover), Share…, Stack Selection (two photos or more), **Image** (Adjust Date and Time…, Assign Location…, and
   for one still photo Rotate Left, Rotate Right and Crop…, named after the menu bar's Image menu, which holds them
-  too), Tags and Export; then Archive Selected Photos, Unarchive and Delete…. The Locked Folder sits beside the albums
+  too), Tags and Export; then Archive, Unarchive and Delete…. The Locked Folder sits beside the albums
   on both platforms, in the menu bar's Image menu too, as a place photos are put (Immich's own Add to offers an album,
   the Locked Folder and the Archive): not with archiving and Delete…, which take photos out of sight, and not next to
-  Delete…, which a near miss would reach. In the Locked Folder, moving out takes the same place. New Album with Selection… is in the menu bar's
+  Delete…, which a near miss would reach. Move to Locked Folder… asks first, wherever it is chosen (the right click, the
+  menu bar's Image menu, the full-screen viewer's menu; `LockedFolderQuestionAlert`), as on the iPhone and Linux: a Mac
+  app would rather undo than ask, but Verso has no undo, and only the PIN code brings the photos back out. In the
+  Locked Folder, Move Out of the Locked Folder takes the same place. New Album with Selection… is in the menu bar's
   Image menu and the album chooser. A shared link's page has no Delete…, as its photos are the library's. The Locked
   Folder's and Recently Deleted's menus keep their own items, in the same order.
 - **The photos chosen decide the menu, not the page** (`AssetGridModel`: `canMutate`, `homeToShow`, `archivedCount`,
@@ -2859,12 +2868,15 @@ to come.
   Locked Folder, Delete…) only for the account's own photos; Add to Album… for its own and its partners'; Show In, Copy
   Immich Link, Share… and Export for anyone's. Show in All Photos is for one own photo that is not archived, Show in
   Archive (the Archive opened at the photo, selected) for one that is, everywhere but the page it names, Recently
-  Deleted and the Locked Folder; the View menu's item and the full-screen viewer's button follow it. Archive Selected
-  Photos shows while a photo chosen is not archived and Unarchive while one is, so a selection of both offers both.
+  Deleted and the Locked Folder; the View menu's item and the full-screen viewer's button follow it. Favorite is one
+  item by every photo chosen, Unfavorite only when all of them are favorites already, as the period key and Linux's
+  ticked Favorite; Archive shows while a photo chosen is not archived and Unarchive while one is, so a selection of both
+  offers both (the menu bar's Image menu names it Archive Selected Photos).
   Remove from Album is for an album's owner and its editors, Use as Album Cover for its owner; Tags shows while the
   account has tags on; Move to Locked Folder only where the sign-in can open the Locked Folder (a password, not an API
   key). A right click leaves out what does not apply, as Apple's guidelines keep a context menu, and the menu bar's
-  Image menu dims it. The toolbar's buttons and the keys ("." for a favorite, ⌫, ⌘L) follow the same rules.
+  Image menu dims it. The toolbar's buttons and the keys ("." for a favorite, ⌫, ⌘L, Photos' Hide, for archiving or,
+  where every photo chosen is archived, unarchiving) follow the same rules.
 - **Share opens the system's share picker at once** (`NSSharingServicePicker`, `Views/Sharing/SharingActions.swift`;
   SPEC.md, "Sharing from the Mac"), as Finder's Share… opens it and the iPhone's Share its sheet. Each photo is a
   promise of its original (an `NSItemProvider` that downloads only when the chosen service loads it), answered with

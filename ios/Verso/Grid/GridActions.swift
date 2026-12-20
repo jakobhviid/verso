@@ -5,8 +5,8 @@
 // (mac/Verso/Verso/Views/Grid/AssetGridView.swift, AssetActionsMenu) where they fit a phone: Recently Deleted
 // restores, the Locked Folder keeps its photos apart, someone else's photos can be copied, saved, shared and, where
 // Immich allows it, added to albums. Whether a photo is archived goes by the photo (AssetItem.archived(on:)), as an
-// archived photo also shows in albums, Favorites, people, places and searches: it has Show in Archive and Move To the
-// Library, the others Show in All Photos and Move To the Archive.
+// archived photo also shows in albums, Favorites, people, places and searches: it has Show in Archive and Unarchive,
+// the others Show in All Photos and Archive.
 //
 // The Library's photos on their way to Immich (from the phone, BackupWaitingPhoto) are in a selection by IDs of their
 // own beside Immich's. Copy and Share take the phone's copy, Favorite sets it in Photos, and Delete deletes it from the

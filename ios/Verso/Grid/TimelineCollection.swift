@@ -516,6 +516,9 @@ private final class TimelineCollectionView: UICollectionView {
         if let favorite = keys.favorite {
             commands.append(command(".", [], favorite.title, #selector(favoriteSelection)))
         }
+        if let archive = keys.archive {
+            commands.append(command("l", .command, archive.title, #selector(archiveSelection)))
+        }
         if let delete = keys.delete {
             commands.append(command(UIKeyCommand.inputDelete, .command, delete.title, #selector(deleteSelection)))
         }
@@ -534,6 +537,7 @@ private final class TimelineCollectionView: UICollectionView {
     }
 
     @objc private func favoriteSelection() { keys?.favorite?.perform() }
+    @objc private func archiveSelection() { keys?.archive?.perform() }
     @objc private func deleteSelection() { keys?.delete?.perform() }
     @objc private func cancelSelecting() { keys?.cancel() }
 
@@ -1038,8 +1042,8 @@ final class TimelineCollectionLayout: UICollectionViewLayout, PinchZoomLayout {
 }
 
 /// A selection's keys on a hardware keyboard, as the Mac's grid has them: "." favorites or unfavorites the photos
-/// selected, ⌘⌫ deletes them (asking first, as the bar's Delete does) and Esc ends selecting, as Cancel does; ⌘A is
-/// Select All's own (AssetGridPage). Each where it applies to the photos selected.
+/// selected, ⌘L archives or unarchives them, ⌘⌫ deletes them (asking first, as the bar's Delete does) and Esc ends
+/// selecting, as Cancel does; ⌘A is Select All's own (AssetGridPage). Each where it applies to the photos selected.
 struct GridKeys {
     struct Action {
         let title: String
@@ -1047,6 +1051,7 @@ struct GridKeys {
     }
 
     var favorite: Action?
+    var archive: Action?
     var delete: Action?
     let cancel: @MainActor () -> Void
 }

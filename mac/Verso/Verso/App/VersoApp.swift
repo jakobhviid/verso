@@ -411,12 +411,12 @@ struct AppCommands: Commands {
             }
             let ids = grid?.viewerID.map { [$0] } ?? grid?.selectedItems.map(\.id) ?? []
             if grid?.source == .locked {
-                Button(tr("Remove from Locked Folder", comment: "A menu item that moves photos out of Immich's Locked Folder, back into the library.")) { if let grid { Task { await grid.removeFromLockedFolder(ids) } } }
+                Button(LockedFolderQuestion.moveOut) { if let grid { Task { await grid.removeFromLockedFolder(ids) } } }
                     .disabled(grid?.canMutate(ids) != true) // Explore
             } else {
                 if let session = session { AlbumSelectionMenu(session: session, model: grid, ids: ids, menuBarShortcuts: true) } // Albums
                 if session != nil, grid?.source != .trash { WidgetChosenMenuItem(ids: ids) } // Widget
-                Button(tr("Move to Locked Folder", comment: "A menu item that moves the photo into Immich's Locked Folder, which only a PIN code opens.")) { if let grid { Task { await grid.moveToLockedFolder(ids) } } }
+                Button(LockedFolderQuestion.menuItem) { grid?.requestLock(ids) } // asks first
                     .disabled(grid?.canMoveToLockedFolder(ids) != true) // Explore
             }
             // "." and ⌘⌫ are handled by the grid/viewer so they don't steal keys from text fields.

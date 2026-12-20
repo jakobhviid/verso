@@ -207,13 +207,9 @@ struct PhotoActionsMenu<PageItems: View>: View {
         if context.lock || context.unlock {
             Section {
                 if context.lock {
-                    Button(tr("Move to Locked Folder…",
-                              comment: "A menu item that moves the chosen photos into Immich's Locked Folder, which only a PIN code opens, after asking."),
-                           systemImage: "lock") { perform(.lock) }
+                    Button(LockedFolderQuestion.menuItem, systemImage: "lock") { perform(.lock) }
                 } else {
-                    Button(tr("Move Out of the Locked Folder",
-                              comment: "A menu item on photos in the Locked Folder that moves them back to the library."),
-                           systemImage: "lock.open") { perform(.unlock) }
+                    Button(LockedFolderQuestion.moveOut, systemImage: "lock.open") { perform(.unlock) }
                 }
             }
         }
@@ -297,27 +293,6 @@ struct PhotoActionsMenu<PageItems: View>: View {
             Label(tr("Rating",
                      comment: "A submenu that gives the chosen photo a rating of one to five stars."), systemImage: "star")
         }
-    }
-}
-
-/// The question before photos go into the Locked Folder, asked by a grid and by the viewer alike.
-enum LockedFolderQuestion {
-    static func title(_ count: Int) -> String {
-        count == 1
-            ? tr("Move Item to the Locked Folder?",
-                 comment: "The title of the question before the chosen photo is moved into Immich's Locked Folder.")
-            : tr(one: "Move {count} Item to the Locked Folder?", other: "Move {count} Items to the Locked Folder?", count: count,
-                 comment: "The title of the question before the chosen photos and videos are moved into Immich's Locked Folder.")
-    }
-
-    static var message: String {
-        tr("Items in the Locked Folder show only there, once it is opened with your PIN code.",
-           comment: "The message of the question before photos are moved into Immich's Locked Folder.")
-    }
-
-    static var confirm: String {
-        tr("Move to Locked Folder",
-           comment: "The button in the question that moves the chosen photos into Immich's Locked Folder.")
     }
 }
 

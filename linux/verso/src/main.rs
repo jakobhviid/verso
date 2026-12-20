@@ -219,6 +219,9 @@ const VIEW_KEYS: &[(&str, &str)] = &[
     // around it, or, while photos are being selected, selects it too.
     (to_translate("Open the Ringed Photo, or Add It to the Selection While Selecting"), "space"),
     (to_translate("Favorite"), "period"),
+    // Translators: An action in the Keyboard Shortcuts dialog, beside its keys: Ctrl+L moves the photos to the
+    // Archive, or out of it when every one of them is archived already.
+    (to_translate("Archive or Unarchive"), "<Control>l"),
     (to_translate("Info"), "<Control>i"),
     // Translators: An action in the Keyboard Shortcuts dialog, beside its keys: Ctrl+V imports what the clipboard holds
     // (files copied in Files, or a picture), as the main menu's Paste does.

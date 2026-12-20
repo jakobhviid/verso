@@ -33,10 +33,12 @@ enum ViewerPlaceNames {
     static var looksUpWithAppleMaps: Bool { UserDefaults.standard.bool(forKey: appleMapsKey) }
 }
 
-/// The viewer's bar's Favorite and Delete, as its page does them, for the keyboard's commands (VersoCommands).
+/// The viewer's bar's Favorite and Delete, as its page does them, and its menu's Archive or Unarchive for the photo
+/// shown (nil where neither applies), for the keyboard's commands (VersoCommands).
 struct ViewerKeyActions {
     let favorite: @MainActor () -> Void
     let delete: @MainActor () -> Void
+    let archive: @MainActor () -> GridKeys.Action?
 }
 
 @MainActor @Observable

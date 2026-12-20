@@ -100,7 +100,7 @@ struct AssetViewer: View {
                 }
                 AssetsExportMenu(ids: [item.id])
                 if model.canMoveToLockedFolder([item.id]) {
-                    Button(tr("Move to Locked Folder", comment: "A menu item that moves the photo into Immich's Locked Folder, which only a PIN code opens.")) { Task { await model.moveToLockedFolder([item.id]) } }
+                    Button(LockedFolderQuestion.menuItem) { model.requestLock([item.id], fullScreen: true) } // asked in this window
                 }
             } else {
                 AssetActionsMenu(model: model, asset: item, ids: [item.id], onDelete: onDelete, onTags: onTags)

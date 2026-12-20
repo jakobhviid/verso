@@ -1046,7 +1046,8 @@ first.
   photo by when it was taken, and in Recently Deleted's grid deletes them for good, after asking, where the photo menu
   offers it (the account's own photos); the period makes the
   selection favorites, or takes them out of Favorites when every photo in it is one, where the selection offers
-  Favorite. Keyboard Shortcuts
+  Favorite; Ctrl+L archives the selection, or unarchives it when every photo in it is archived, where the photo menu
+  offers it. Keyboard Shortcuts
   lists these and the app's own: New Window (Ctrl+N), Search (Ctrl+F), Refresh (Ctrl+R or F5), Import (Ctrl+Shift+I),
   Paste Into Immich (Ctrl+V), Info (Ctrl+I), bigger and smaller thumbnails (Ctrl+plus, Ctrl+minus), New Album
   (Ctrl+Alt+N), Preferences (Ctrl+comma), Keyboard Shortcuts (Ctrl+?) and Quit (Ctrl+Q).
@@ -1065,8 +1066,8 @@ first.
   items. Below the photo, a scroll away (Down, or
   Ctrl+I), are its details: the people in it, a map of where it was taken, when (changed with its button), the file, the
   camera, the place (set with its button), the description and rating (edited in place), its albums and tags. Down goes
-  on through the details and Up back to the photo; the period makes it a favorite or not, and Delete moves it to the
-  trash after asking, where the menu offers each (not in Recently Deleted); Space goes back to the grid, or plays and
+  on through the details and Up back to the photo; the period makes it a favorite or not, Ctrl+L archives or unarchives
+  it, and Delete moves it to the trash after asking, where the menu offers each (not in Recently Deleted); Space goes back to the grid, or plays and
   pauses a video; Escape goes back. An HDR photo (one whose preview Immich 4 made HDR) shows in HDR, in the viewer and
   in a memory, while the window is on a screen GNOME runs in HDR (Settings, Displays) and was when Verso started; Copy
   Image copies it as SDR. Elsewhere, and in the Flatpak, it shows in SDR.
@@ -1614,11 +1615,13 @@ keyboard, a pointer, drag and drop and several windows.
   | | ⇧⌘I | Import from Files… (Import from Photos… is in File, without a key) |
   | Selecting | ⌘A | Select All |
   | | . | Favorite, or Unfavorite where every photo selected is one |
+  | | ⌘L | Archive, or Unarchive where every photo selected is archived |
   | | ⌘⌫ | Delete, asking first as the bar's Delete does |
   | | Esc | Cancel: the selection ends |
   | A photo open | ← → | The photo to the left or right, as a swipe brings it |
   | | Space | Play or pause a video; play a Live Photo whole |
   | | . | Favorite or Unfavorite |
+  | | ⌘L | Archive or Unarchive, where the photo's menu has it |
   | | ⌘I | Show or hide the details |
   | | ⌘⌫ | Delete (Delete Permanently in Recently Deleted), asking first |
   | | Esc | Close the photo, back into its tile |

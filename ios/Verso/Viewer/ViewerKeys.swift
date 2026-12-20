@@ -71,6 +71,9 @@ struct ViewerKeys: UIViewRepresentable {
                     : tr("Favorite", context: "verb", comment: "A button, menu item or key command that marks the chosen photos as favorites.")
                 commands.append(key(".", [], title, #selector(favorite)))
             }
+            if let archive = state.keyActions?.archive() {
+                commands.append(key("l", .command, archive.title, #selector(archivePhoto)))
+            }
             let info = state.showsDetails
                 ? tr("Hide Info", comment: "A key command in the photo viewer that hides the photo's details.")
                 : tr("Show Info", comment: "A key command in the photo viewer that shows the photo's details.")
@@ -99,6 +102,7 @@ struct ViewerKeys: UIViewRepresentable {
         @objc private func nextPhoto() { state?.step(1) }
         @objc private func playOrPause() { state?.playOrPause() }
         @objc private func favorite() { state?.keyActions?.favorite() }
+        @objc private func archivePhoto() { state?.keyActions?.archive()?.perform() }
         @objc private func toggleInfo() { state?.toggleDetails() }
         @objc private func deletePhoto() { state?.keyActions?.delete() }
         @objc private func close() { state?.closeViewer() }

@@ -406,7 +406,7 @@ struct TimelineGrid: View {
         }
     }
 
-    /// A selection's keys (GridKeys): Favorite and Delete where they apply to the photos selected, and Cancel.
+    /// A selection's keys (GridKeys): Favorite, Archive and Delete where they apply to the photos selected, and Cancel.
     private var selectionKeys: GridKeys {
         let ids = model.selection.sorted()
         var keys = GridKeys(cancel: { [actions] in actions.endSelecting() })
@@ -426,6 +426,14 @@ struct TimelineGrid: View {
                                                 : tr("Favorite", context: "verb",
                                                      comment: "A button or menu item that marks the chosen photos as favorites.")) { [actions] in
                 actions.favorite(ids, !context.allFavorite)
+            }
+        }
+        if context.archive {
+            keys.archive = GridKeys.Action(title: context.allArchived ? tr("Unarchive",
+                                                                           comment: "A menu item that takes the chosen photos out of Immich's Archive, back into the timeline.")
+                                               : tr("Archive", context: "verb",
+                                                    comment: "A menu item that moves the chosen photos into Immich's Archive, out of the timeline.")) { [actions] in
+                actions.archive(ids, !context.allArchived)
             }
         }
         if actions.canDelete(ids) {

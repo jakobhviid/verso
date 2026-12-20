@@ -1023,6 +1023,21 @@ final class AssetGridModel {
         await setFavorite(ids, !items.allSatisfy(\.isFavorite))
     }
 
+    /// Move to Locked Folder…, asked first (`LockedFolderQuestion`): the right click, the menu bar's Image menu and the
+    /// full-screen viewer's menu set it, and the window that shows `fullScreen`'s answer asks. The iPhone asks in its
+    /// own state.
+    struct LockRequest: Equatable {
+        let ids: [String]
+        let fullScreen: Bool
+    }
+
+    var pendingLock: LockRequest?
+
+    func requestLock(_ ids: [String], fullScreen: Bool = false) {
+        guard canMoveToLockedFolder(ids) else { return }
+        pendingLock = LockRequest(ids: ids, fullScreen: fullScreen)
+    }
+
     /// Into the Locked Folder; whether they went.
     @discardableResult
     func moveToLockedFolder(_ ids: [String]) async -> Bool {

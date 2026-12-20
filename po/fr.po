@@ -263,6 +263,7 @@ msgstr "Utilisez au moins 8 caractères."
 #: mac/Verso/Verso/Views/Explore/ExploreTagPicker.swift:59
 #: mac/Verso/Verso/Views/Explore/ExploreTagsView.swift:33
 #: mac/Verso/Verso/Views/Grid/AssetGridView.swift:265
+#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:1204
 #: mac/Verso/Verso/Views/Login/CertificateQuestionSheet.swift:45
 #: mac/Verso/Verso/Views/MacIntegration/CrosslinkIntegration.swift:218
 #: mac/Verso/Verso/Views/MacIntegration/CrosslinkIntegration.swift:393
@@ -519,8 +520,8 @@ msgstr "Il sera supprimé pour toutes les personnes qui voient l’album."
 #: mac/Verso/Verso/Views/Account/NotificationsPanel.swift:142
 #: mac/Verso/Verso/Views/Account/NotificationsPanel.swift:164
 #: mac/Verso/Verso/Views/Grid/AssetGridView.swift:239
-#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:727
-#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:729
+#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:728
+#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:730
 #: mac/Verso/Verso/Views/Sharing/SharedLinkCard.swift:38
 #: ios/TV/TVPhotoActions.swift:125
 #: ios/TV/TVPhotoActions.swift:177
@@ -793,7 +794,7 @@ msgstr "Cet album est vide"
 #: linux/verso/src/links_page.rs:472
 #: linux/verso/src/pages.rs:143
 #: mac/Verso/Verso/Views/Albums/AlbumDetailView.swift:202
-#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:884
+#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:885
 msgid "Add Photos…"
 msgstr "Ajouter des photos…"
 
@@ -1061,7 +1062,7 @@ msgstr "Télécharger l’album en ZIP"
 #: linux/verso/src/pages.rs:205
 #: linux/verso/src/pages.rs:213
 #: linux/verso/src/window.rs:2392
-#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:719
+#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:720
 msgid "Download"
 msgstr "Télécharger"
 
@@ -1166,7 +1167,7 @@ msgstr "Nouvel album"
 #: mac/Verso/Verso/App/VersoApp.swift:314
 #: mac/Verso/Verso/Views/Albums/AlbumsView.swift:92
 #: ios/Verso/App/VersoCommands.swift:51
-#: ios/Verso/Grid/PhotoActionsMenu.swift:354
+#: ios/Verso/Grid/PhotoActionsMenu.swift:329
 msgid "New Album…"
 msgstr "Nouvel album…"
 
@@ -1463,7 +1464,7 @@ msgstr "Album intelligent"
 #: linux/verso/src/folders_page.rs:555
 #: linux/verso/src/pages.rs:251
 #: mac/Verso/Verso/Views/Albums/AlbumsView.swift:121
-#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:1025
+#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:1026
 msgid "Open"
 msgstr "Ouvrir"
 
@@ -2397,7 +2398,7 @@ msgstr "Fichiers volumineux"
 #. Shown in a photo grid with no photos: the Large Files page.
 #. Shown on the Large Files page when the library has no large files.
 #: linux/verso/src/explore.rs:247
-#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:900
+#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:901
 #: ios/Verso/Grid/TimelineGrid.swift:170
 msgid "No Large Files"
 msgstr "Aucun fichier volumineux"
@@ -2410,7 +2411,7 @@ msgstr "Aucun fichier volumineux"
 #. The Mac sidebar's page that places photos without a location on a map.
 #: linux/verso/src/explore.rs:257
 #: linux/verso/src/window.rs:113
-#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:740
+#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:741
 #: mac/Verso/Verso/Views/MainView.swift:172
 #: mac/Verso/Verso/Views/Metadata/MetadataSheet.swift:126
 #: mac/Verso/Verso/Views/SidebarNavigationRow.swift:42
@@ -2422,7 +2423,7 @@ msgstr "Attribuer un lieu"
 #. On the Assign Location page when every photo has a place.
 #: linux/verso/src/explore.rs:259
 #: linux/verso/src/explore.rs:277
-#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:852
+#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:853
 msgid "All Items Have a Location"
 msgstr "Tous les éléments ont un lieu"
 
@@ -2476,9 +2477,9 @@ msgstr "Lieu"
 #. Shown on a photo page, as an album or a link, when it has no photos.
 #: linux/verso/src/explore.rs:277
 #: linux/verso/src/pages.rs:111
-#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:880
-#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:902
-#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:904
+#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:881
+#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:903
+#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:905
 #: ios/Messages/PickerGrid.swift:20
 #: ios/TV/TVGrid.swift:166
 #: ios/TV/TVLibrary.swift:145
@@ -2720,9 +2721,9 @@ msgstr[1] "{count} dossiers"
 #: mac/Verso/Verso/Views/Albums/AlbumDetailView.swift:54
 #: mac/Verso/Verso/Views/Explore/ExploreLockedView.swift:104
 #: mac/Verso/Verso/Views/Explore/MemoryDetailView.swift:34
-#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:833
-#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:847
-#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:990
+#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:834
+#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:848
+#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:991
 #: mac/Verso/Verso/Views/Inspector/AssetInspector.swift:30
 #: mac/Verso/Verso/Views/Sharing/SharedLinkDetailView.swift:34
 #: ios/Messages/PickerGrid.swift:58
@@ -2947,7 +2948,7 @@ msgstr "Aucun"
 #: linux/verso/src/info.rs:160
 #: linux/verso/src/search_page.rs:836
 #: mac/Verso/Verso/Views/Search/SearchFiltersView.swift:110
-#: ios/Verso/Grid/PhotoActionsMenu.swift:297
+#: ios/Verso/Grid/PhotoActionsMenu.swift:293
 #: ios/Verso/Search/SearchFiltersSheet.swift:111
 #: ios/Verso/Viewer/ViewerDetails.swift:159
 msgid "Rating"
@@ -2959,7 +2960,7 @@ msgstr "Note"
 #: linux/verso/src/info.rs:168
 #: linux/verso/src/search_page.rs:832
 #: linux/verso-desktop/src/search.rs:113
-#: ios/Verso/Grid/PhotoActionsMenu.swift:290
+#: ios/Verso/Grid/PhotoActionsMenu.swift:286
 #: ios/Verso/Viewer/ViewerDetails.swift:172
 msgid "{count} Star"
 msgid_plural "{count} Stars"
@@ -3052,7 +3053,7 @@ msgstr "Aucune sélection"
 
 #. How many photos are selected, at the start of the bar at the foot of a photo grid in selection mode and as the page's title. {count} is the number (3).
 #: linux/verso/src/info.rs:324
-#: linux/verso/src/pages.rs:1189
+#: linux/verso/src/pages.rs:1202
 #: linux/verso/src/photo_picker.rs:43
 msgid "{count} Selected"
 msgid_plural "{count} Selected"
@@ -3745,14 +3746,19 @@ msgstr "Ouvrir la photo encadrée, ou l’ajouter à la sélection en cours"
 msgid "Favorite"
 msgstr "Favori"
 
+#. An action in the Keyboard Shortcuts dialog, beside its keys: Ctrl+L moves the photos to the Archive, or out of it when every one of them is archived already.
+#: linux/verso/src/main.rs:224
+msgid "Archive or Unarchive"
+msgstr "Archiver ou désarchiver"
+
 #. The tooltip of the button in a photo grid's header, and in the viewer's, that shows or hides the panel of the photo's details (date, place, camera). Short for information.
 #. In a photo grid's toolbar: shows the selected photo's details. Keep it short.
 #. A button in the photo viewer's bar that shows or hides the photo's details: date, camera, place, people, albums.
 #. The title of the panel beside the photo on an iPad with the photo's details: date, camera, place, people, albums.
-#: linux/verso/src/main.rs:222
+#: linux/verso/src/main.rs:225
 #: linux/verso/src/pages.rs:794
 #: linux/verso/src/viewer.rs:190
-#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:684
+#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:685
 #: ios/Verso/Backup/PhoneViewer.swift:108
 #: ios/Verso/Viewer/PhotoViewer.swift:377
 #: ios/Verso/Viewer/ViewerChrome.swift:165
@@ -3760,22 +3766,22 @@ msgid "Info"
 msgstr "Infos"
 
 #. An action in the Keyboard Shortcuts dialog, beside its keys: Ctrl+V imports what the clipboard holds (files copied in Files, or a picture), as the main menu's Paste does.
-#: linux/verso/src/main.rs:225
+#: linux/verso/src/main.rs:228
 msgid "Paste Into Immich"
 msgstr "Coller dans Immich"
 
 #. An action in the Keyboard Shortcuts dialog, beside its keys: the left and right arrows go to the photo before or after while one photo fills the window.
-#: linux/verso/src/main.rs:228
+#: linux/verso/src/main.rs:231
 msgid "Previous or Next Photo in the Viewer"
 msgstr "Photo précédente ou suivante dans la visionneuse"
 
 #. An action in the Keyboard Shortcuts dialog, beside its keys: the down arrow shows the photo's details under it, and the up arrow goes back to the photo, while one photo fills the window.
-#: linux/verso/src/main.rs:231
+#: linux/verso/src/main.rs:234
 msgid "The Photo's Details, or Back to the Photo, in the Viewer"
 msgstr "Détails de la photo, ou retour à la photo, dans la visionneuse"
 
 #. An action in the Keyboard Shortcuts dialog, beside its keys: plus, minus and 0 zoom the photo in, out and back.
-#: linux/verso/src/main.rs:233
+#: linux/verso/src/main.rs:236
 msgid "Zoom the Photo"
 msgstr "Zoomer sur la photo"
 
@@ -3783,8 +3789,8 @@ msgstr "Zoomer sur la photo"
 #. A button that goes back to the previous page.
 #. A button that goes back to the previous page, here of Welcome to Verso.
 #. The button at the top left of the photo viewer that closes it and goes back to the grid; read by VoiceOver.
-#: linux/verso/src/main.rs:235
-#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:610
+#: linux/verso/src/main.rs:238
+#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:611
 #: mac/Verso/Verso/Views/Welcome/WelcomeView.swift:165
 #: mac/Verso/Verso/Views/Welcome/WelcomeView.swift:172
 #: ios/Verso/Backup/PhoneViewer.swift:72
@@ -3794,13 +3800,13 @@ msgid "Back"
 msgstr "Retour"
 
 #. An action in the Keyboard Shortcuts dialog, beside its keys: the space bar goes back from a photo to the grid, or plays and pauses a video, while one fills the window.
-#: linux/verso/src/main.rs:238
+#: linux/verso/src/main.rs:241
 msgid "Back From a Photo, or Play and Pause a Video, in the Viewer"
 msgstr "Quitter une photo, ou lire et mettre en pause une vidéo, dans la visionneuse"
 
 #. The name of the General tab of Verso's Settings window.
 #. General: the title of a page of Preferences with the general settings, its entry in the window's sidebar, and the heading of the general keyboard shortcuts.
-#: linux/verso/src/main.rs:242
+#: linux/verso/src/main.rs:245
 #: linux/verso/src/preferences.rs:34
 #: mac/Verso/Verso/Views/Account/AccountSettingsView.swift:123
 #: linux/verso-desktop/src/preferences.rs:141
@@ -3810,7 +3816,7 @@ msgstr "Général"
 #. A heading in the Keyboard Shortcuts window, over the shortcuts for photos (zoom, select, open).
 #. In the Library widget, under the number of photos in the library.
 #. A row on Administration's Server page, beside how many photos the server holds.
-#: linux/verso/src/main.rs:247
+#: linux/verso/src/main.rs:250
 #: mac/Verso/Widget/LibraryWidget.swift:65
 #: mac/Verso/Widget/LibraryWidget.swift:75
 #: ios/Verso/Account/AccountAdministrationPage.swift:138
@@ -3819,33 +3825,33 @@ msgid "Photos"
 msgstr "Photos"
 
 #. The app's one-line description in its About window, under its name.
-#: linux/verso/src/main.rs:270
+#: linux/verso/src/main.rs:273
 msgid "Your Immich photos and videos, on your desktop."
 msgstr "Vos photos et vidéos Immich, sur votre bureau."
 
 #. The heading of a credits section in the About window, over the people who made Immich Gallery, the Mac app Verso on the Mac starts from. "Immich Gallery" is a name and stays as it is.
-#: linux/verso/src/main.rs:278
+#: linux/verso/src/main.rs:281
 msgid "Immich Gallery for the Mac"
 msgstr "Immich Gallery pour le Mac"
 
 #. The heading of a credits section in the About window, over the app Verso Drive comes from.
-#: linux/verso/src/main.rs:282
+#: linux/verso/src/main.rs:285
 msgid "The Drive"
 msgstr "Le lecteur"
 
 #. The heading of a credits section in the About window, over the project Verso's code that talks to the Immich server comes from.
-#: linux/verso/src/main.rs:285
+#: linux/verso/src/main.rs:288
 msgid "The Immich API Layer"
 msgstr "La couche API d’Immich"
 
 #. The heading of a credits section in the About window, over the method that draws the blurred pictures shown while photos load.
-#: linux/verso/src/main.rs:288
+#: linux/verso/src/main.rs:291
 msgid "Placeholders"
 msgstr "Aperçus flous"
 
 #. The heading of a section of the About window's Legal page that says how AI was used to make the app.
 #. A group's title on the About page, over the sentence on how AI was used in writing Verso.
-#: linux/verso/src/main.rs:292
+#: linux/verso/src/main.rs:295
 #: ios/Verso/Account/AccountAboutPage.swift:50
 msgid "AI Disclosure"
 msgstr "Utilisation de l’IA"
@@ -3854,7 +3860,7 @@ msgstr "Utilisation de l’IA"
 #. In Verso's About window: the note that AI coding agents helped write Verso.
 #. The disclosure of AI use in About Verso.
 #. The AI disclosure on the About page.
-#: linux/verso/src/main.rs:296
+#: linux/verso/src/main.rs:299
 #: mac/Verso/Verso/App/VersoAbout.swift:62
 #: ios/TV/TVSettings.swift:186
 #: ios/Verso/Account/AccountAboutPage.swift:51
@@ -4312,9 +4318,9 @@ msgstr "Lecture impossible"
 #: linux/verso/src/pages.rs:159
 #: linux/verso/src/pages.rs:280
 #: linux/verso/src/viewer.rs:192
-#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:697
-#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:699
-#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:1221
+#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:698
+#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:700
+#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:1245
 #: ios/Verso/Account/AccountAdministrationPage.swift:351
 #: ios/Verso/Grid/GridActions.swift:544
 #: ios/Verso/Grid/PhotoActionsMenu.swift:147
@@ -4324,19 +4330,19 @@ msgstr "Restaurer"
 
 #. The tooltip of a button in the bar at the foot of Recently Deleted while photos are selected, and the button of the dialog that asks before deleting photos from Immich for good.
 #: linux/verso/src/pages.rs:162
-#: linux/verso/src/pages.rs:1355
-#: linux/verso/src/viewer.rs:1431
+#: linux/verso/src/pages.rs:1368
+#: linux/verso/src/viewer.rs:1439
 msgid "Delete Forever"
 msgstr "Supprimer définitivement"
 
 #. The tooltip of a button in the bar at the foot of the Locked Folder while photos are selected, and the item in their right-click menu, that puts them back in the library.
-#. A menu item on a photo in the Locked Folder that moves it back to the library.
 #. A menu item on photos in the Locked Folder that moves them back to the library.
+#. A menu item on a photo in the Locked Folder that moves it back to the library.
 #: linux/verso/src/pages.rs:170
 #: linux/verso/src/pages.rs:320
-#: linux/verso/src/viewer.rs:1666
+#: linux/verso/src/viewer.rs:1674
+#: mac/Verso/Verso/App/LockedFolderQuestion.swift:30
 #: ios/TV/TVPhotoActions.swift:109
-#: ios/Verso/Grid/PhotoActionsMenu.swift:214
 msgid "Move Out of the Locked Folder"
 msgstr "Retirer du Dossier verrouillé"
 
@@ -4345,10 +4351,10 @@ msgstr "Retirer du Dossier verrouillé"
 #: linux/verso/src/pages.rs:187
 #: linux/verso/src/pages.rs:196
 #: linux/verso/src/pages.rs:214
-#: linux/verso/src/pages.rs:1328
+#: linux/verso/src/pages.rs:1341
 #: linux/verso/src/stacks.rs:141
 #: linux/verso/src/viewer.rs:192
-#: linux/verso/src/viewer.rs:1421
+#: linux/verso/src/viewer.rs:1429
 msgid "Move to Trash"
 msgstr "Mettre à la corbeille"
 
@@ -4357,10 +4363,10 @@ msgstr "Mettre à la corbeille"
 #. A menu item that takes the chosen photos out of Immich's Archive, back into the timeline.
 #: linux/verso/src/pages.rs:185
 #: linux/verso/src/pages.rs:429
-#: linux/verso/src/viewer.rs:1677
+#: linux/verso/src/viewer.rs:1685
 #: mac/Verso/Verso/App/VersoApp.swift:436
-#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:1251
-#: ios/Verso/Grid/PhotoActionsMenu.swift:253
+#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:1275
+#: ios/Verso/Grid/PhotoActionsMenu.swift:249
 msgid "Unarchive"
 msgstr "Désarchiver"
 
@@ -4391,13 +4397,14 @@ msgstr "Retirer du lien"
 #. The tooltip of a button in the bar at the foot of a photo grid while photos are selected: it moves them to Immich's Archive, out of the library's view. A verb.
 #. An item in the right-click menu of photos: it moves them to Immich's Archive. A verb.
 #. An item in the photo viewer's menu that moves the photo to the Archive (out of the library's timeline); the verb, not the Archive page.
-#. A menu item on a photo that moves it to Immich's Archive, out of the library's view.
 #. A menu item that moves the chosen photos into Immich's Archive, out of the timeline.
+#. A menu item on a photo that moves it to Immich's Archive, out of the library's view.
 #: linux/verso/src/pages.rs:212
 #: linux/verso/src/pages.rs:426
-#: linux/verso/src/viewer.rs:1676
+#: linux/verso/src/viewer.rs:1684
+#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:1272
 #: ios/TV/TVPhotoActions.swift:121
-#: ios/Verso/Grid/PhotoActionsMenu.swift:254
+#: ios/Verso/Grid/PhotoActionsMenu.swift:250
 msgctxt "verb"
 msgid "Archive"
 msgstr "Archiver"
@@ -4408,7 +4415,7 @@ msgstr "Archiver"
 #: linux/verso/src/pages.rs:257
 #: linux/verso/src/slideshow.rs:51
 #: linux/verso/src/slideshow.rs:80
-#: linux/verso/src/viewer.rs:1637
+#: linux/verso/src/viewer.rs:1645
 #: mac/Verso/Verso/Views/Viewer/AssetViewer.swift:97
 #: mac/Verso/Verso/Views/Viewer/ViewerControls.swift:85
 #: mac/Verso/Verso/Views/Viewer/ViewerControls.swift:101
@@ -4421,7 +4428,7 @@ msgstr "Afficher dans Toutes les photos"
 #. A menu item that opens Immich's Archive at the chosen photo, which is archived.
 #: linux/verso/src/pages.rs:262
 #: linux/verso/src/slideshow.rs:51
-#: linux/verso/src/viewer.rs:1640
+#: linux/verso/src/viewer.rs:1648
 #: mac/Verso/Verso/Views/Viewer/AssetViewer.swift:98
 #: mac/Verso/Verso/Views/Viewer/ViewerControls.swift:85
 #: mac/Verso/Verso/Views/Viewer/ViewerControls.swift:101
@@ -4449,7 +4456,7 @@ msgstr "Télécharger en ZIP…"
 
 #. An item in the right-click menu of photos in Recently Deleted, and in the viewer's menu there, that asks before deleting them from Immich for good.
 #: linux/verso/src/pages.rs:285
-#: linux/verso/src/viewer.rs:1679
+#: linux/verso/src/viewer.rs:1687
 msgid "Delete Forever…"
 msgstr "Supprimer définitivement…"
 
@@ -4457,7 +4464,7 @@ msgstr "Supprimer définitivement…"
 #. The menu item that opens a chooser with a search field to add the selected photos to one of the albums on the server.
 #. A menu item on a photo that opens the list of albums to add it to.
 #: linux/verso/src/pages.rs:310
-#: linux/verso/src/viewer.rs:1664
+#: linux/verso/src/viewer.rs:1672
 #: mac/Verso/Verso/Views/Albums/AlbumActionsView.swift:36
 #: ios/TV/TVPhotoActions.swift:116
 msgid "Add to Album…"
@@ -4465,7 +4472,7 @@ msgstr "Ajouter à un album…"
 
 #. An item in the right-click menu of photos that asks before moving them to the Locked Folder, which hides them behind a PIN code.
 #: linux/verso/src/pages.rs:317
-#: linux/verso/src/viewer.rs:1665
+#: linux/verso/src/viewer.rs:1673
 msgid "Move to the Locked Folder…"
 msgstr "Placer dans le Dossier verrouillé…"
 
@@ -4473,7 +4480,7 @@ msgstr "Placer dans le Dossier verrouillé…"
 #. The menu item that makes the one selected photo the album's cover, the picture its card shows.
 #. A menu item that makes the chosen photo the picture of the album the page shows.
 #: linux/verso/src/pages.rs:329
-#: linux/verso/src/viewer.rs:1667
+#: linux/verso/src/viewer.rs:1675
 #: mac/Verso/Verso/Views/Albums/AlbumActionsView.swift:61
 #: ios/Verso/Grid/PhotoActionsMenu.swift:188
 msgid "Use as Album Cover"
@@ -4483,7 +4490,7 @@ msgstr "Utiliser comme couverture de l’album"
 #. The menu item that makes the one selected photo the cover of the folder whose page is shown, the picture its card shows.
 #. A menu item that makes the chosen photo the picture on the card of the server folder the page shows.
 #: linux/verso/src/pages.rs:337
-#: linux/verso/src/viewer.rs:1673
+#: linux/verso/src/viewer.rs:1681
 #: mac/Verso/Verso/Views/Albums/AlbumActionsView.swift:74
 #: ios/Verso/Grid/PhotoActionsMenu.swift:193
 msgid "Use as Folder Cover"
@@ -4506,7 +4513,7 @@ msgstr "Ajouter au lien public…"
 #: mac/Verso/Verso/Views/Sharing/SharingActions.swift:28
 #: ios/Verso/Backup/PhoneViewer.swift:93
 #: ios/Verso/Grid/GridActions.swift:557
-#: ios/Verso/Grid/PhotoActionsMenu.swift:241
+#: ios/Verso/Grid/PhotoActionsMenu.swift:237
 #: ios/Verso/Memories/MemoryStory.swift:233
 #: ios/Verso/Viewer/PhotoViewer.swift:342
 msgid "Share"
@@ -4549,7 +4556,7 @@ msgstr "Définir le lieu…"
 #. A menu item that turns the selected photos a quarter to the left, in Immich.
 #. A button on the sheet that edits a photo that turns it a quarter turn to the left; read by VoiceOver.
 #: linux/verso/src/pages.rs:395
-#: linux/verso/src/viewer.rs:1661
+#: linux/verso/src/viewer.rs:1669
 #: mac/Verso/Verso/Views/Metadata/MetadataControls.swift:17
 #: ios/Verso/Viewer/ViewerPictureEditor.swift:79
 msgid "Rotate Left"
@@ -4559,7 +4566,7 @@ msgstr "Faire pivoter à gauche"
 #. A menu item that turns the selected photos a quarter to the right, in Immich.
 #. A button on the sheet that edits a photo that turns it a quarter turn to the right; read by VoiceOver.
 #: linux/verso/src/pages.rs:398
-#: linux/verso/src/viewer.rs:1662
+#: linux/verso/src/viewer.rs:1670
 #: mac/Verso/Verso/Views/Metadata/MetadataControls.swift:18
 #: ios/Verso/Viewer/ViewerPictureEditor.swift:90
 msgid "Rotate Right"
@@ -4568,7 +4575,7 @@ msgstr "Faire pivoter à droite"
 #. An item in the Edit submenu of a photo's right-click menu, and in the viewer's menu, that opens the photo to cut it to a smaller frame.
 #. A menu item that opens the sheet to crop the photo.
 #: linux/verso/src/pages.rs:401
-#: linux/verso/src/viewer.rs:1663
+#: linux/verso/src/viewer.rs:1671
 #: mac/Verso/Verso/Views/Metadata/MetadataControls.swift:19
 msgid "Crop…"
 msgstr "Recadrer…"
@@ -4598,7 +4605,7 @@ msgstr "Exporter"
 
 #. The last item in the right-click menu of photos, which asks before moving them to Recently Deleted.
 #: linux/verso/src/pages.rs:434
-#: linux/verso/src/viewer.rs:1678
+#: linux/verso/src/viewer.rs:1686
 msgid "Move to Trash…"
 msgstr "Mettre à la corbeille…"
 
@@ -4758,7 +4765,7 @@ msgstr "Titres des mois"
 #. Shown in a photo grid with no photos, because its view options hide them all.
 #: linux/verso/src/pages.rs:666
 #: linux/verso/src/pages.rs:934
-#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:860
+#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:861
 msgid "No Matching Photos"
 msgstr "Aucune photo correspondante"
 
@@ -4794,7 +4801,7 @@ msgstr "Plus"
 #. A switch that shows the strip of years beside a photo grid, to scroll by date; also its accessibility label.
 #. The handle at the side of a timeline that scrolls it by month, as a view option's switch and VoiceOver's label.
 #: linux/verso/src/pages.rs:731
-#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:665
+#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:666
 #: mac/Verso/Verso/Views/Grid/GridViewOptions.swift:69
 #: mac/Verso/Verso/Views/Grid/TimelineRail.swift:122
 #: ios/Verso/Grid/DateScroller.swift:85
@@ -4823,34 +4830,34 @@ msgid "Select Items"
 msgstr "Sélectionner des éléments"
 
 #. A toast after photos were moved to the Archive. {count} is how many.
-#: linux/verso/src/pages.rs:1245
+#: linux/verso/src/pages.rs:1258
 msgid "Archived {count} item"
 msgid_plural "Archived {count} items"
 msgstr[0] "{count} élément archivé"
 msgstr[1] "{count} éléments archivés"
 
 #. A toast after photos were brought back from the Archive. {count} is how many.
-#: linux/verso/src/pages.rs:1248
+#: linux/verso/src/pages.rs:1261
 msgid "Unarchived {count} item"
 msgid_plural "Unarchived {count} items"
 msgstr[0] "{count} élément désarchivé"
 msgstr[1] "{count} éléments désarchivés"
 
 #. A toast when photos are to be moved in or out of the Locked Folder while Verso is signed in with an API key, which Immich does not let open the Locked Folder.
-#: linux/verso/src/pages.rs:1268
-#: linux/verso/src/viewer.rs:1806
+#: linux/verso/src/pages.rs:1281
+#: linux/verso/src/viewer.rs:1814
 msgid "The Locked Folder needs a sign-in with a password or single sign-on."
 msgstr "Le Dossier verrouillé nécessite une connexion par mot de passe ou par authentification unique."
 
 #. A toast after photos were moved to the Locked Folder. {count} is how many.
-#: linux/verso/src/pages.rs:1272
+#: linux/verso/src/pages.rs:1285
 msgid "Moved {count} item to the Locked Folder"
 msgid_plural "Moved {count} items to the Locked Folder"
 msgstr[0] "{count} élément placé dans le Dossier verrouillé"
 msgstr[1] "{count} éléments placés dans le Dossier verrouillé"
 
 #. A toast after photos were moved out of the Locked Folder, back to the library. {count} is how many.
-#: linux/verso/src/pages.rs:1276
+#: linux/verso/src/pages.rs:1289
 msgid "Moved {count} item out of the Locked Folder"
 msgid_plural "Moved {count} items out of the Locked Folder"
 msgstr[0] "{count} élément retiré du Dossier verrouillé"
@@ -4858,86 +4865,86 @@ msgstr[1] "{count} éléments retirés du Dossier verrouillé"
 
 #. The heading of the dialog that asks before one photo is moved to the Locked Folder (from a grid, or from the viewer).
 #. The question asked on the Apple TV before a photo is moved to the Locked Folder.
-#: linux/verso/src/pages.rs:1288
-#: linux/verso/src/viewer.rs:1437
+#: linux/verso/src/pages.rs:1301
+#: linux/verso/src/viewer.rs:1445
 #: ios/TV/TVPhotoActions.swift:172
 msgid "Move to the Locked Folder?"
 msgstr "Placer dans le Dossier verrouillé ?"
 
 #. The heading of the dialog that asks before photos are moved to the Locked Folder. {count} is how many.
-#: linux/verso/src/pages.rs:1292
+#: linux/verso/src/pages.rs:1305
 msgid "Move {count} item to the Locked Folder?"
 msgid_plural "Move {count} items to the Locked Folder?"
 msgstr[0] "Placer {count} élément dans le Dossier verrouillé ?"
 msgstr[1] "Placer {count} éléments dans le Dossier verrouillé ?"
 
 #. The text of the dialog that asks before photos are moved to the Locked Folder, under its heading.
-#: linux/verso/src/pages.rs:1297
+#: linux/verso/src/pages.rs:1310
 msgid "They leave the library, albums and searches, and show only in the Locked Folder, opened with your PIN code."
 msgstr "Ils quittent la bibliothèque, les albums et les recherches, et n’apparaissent plus que dans le Dossier verrouillé, qui s’ouvre avec votre code PIN."
 
 #. The button of the dialog that asks before photos are moved to the Locked Folder, and the tooltip of the menu button on a row of the sidebar while it is edited, which moves the row. A verb.
-#: linux/verso/src/pages.rs:1301
-#: linux/verso/src/viewer.rs:1441
+#: linux/verso/src/pages.rs:1314
+#: linux/verso/src/viewer.rs:1449
 #: linux/verso/src/window.rs:2805
 msgid "Move"
 msgstr "Déplacer"
 
 #. The heading of the dialog that asks before one photo is moved to the trash (from a grid, or from the viewer).
-#: linux/verso/src/pages.rs:1313
-#: linux/verso/src/viewer.rs:1417
+#: linux/verso/src/pages.rs:1326
+#: linux/verso/src/viewer.rs:1425
 msgid "Move to Trash?"
 msgstr "Mettre à la corbeille ?"
 
 #. The text of the dialog that asks before one photo is moved to the trash. {date} is when it was taken, as "17 November 2018 13:04".
-#: linux/verso/src/pages.rs:1316
+#: linux/verso/src/pages.rs:1329
 msgid "The photo taken {date} goes to Recently Deleted, where it can be restored until the trash is emptied."
 msgstr "La photo prise le {date} va dans Supprimés récemment, où elle peut être restaurée jusqu’à ce que la corbeille soit vidée."
 
 #. The heading of the dialog that asks before photos are moved to the trash. {count} is how many.
-#: linux/verso/src/pages.rs:1323
+#: linux/verso/src/pages.rs:1336
 msgid "Move {count} item to Trash?"
 msgid_plural "Move {count} items to Trash?"
 msgstr[0] "Mettre {count} élément à la corbeille ?"
 msgstr[1] "Mettre {count} éléments à la corbeille ?"
 
 #. The text of the dialog that asks before several photos are moved to the trash.
-#: linux/verso/src/pages.rs:1325
+#: linux/verso/src/pages.rs:1338
 msgid "They go to Recently Deleted, where they can be restored until the trash is emptied."
 msgstr "Ils vont dans Supprimés récemment, où ils peuvent être restaurés jusqu’à ce que la corbeille soit vidée."
 
 #. A toast after photos were moved to the trash (Recently Deleted). {count} is how many.
-#: linux/verso/src/pages.rs:1331
+#: linux/verso/src/pages.rs:1344
 msgid "Moved {count} item to the trash"
 msgid_plural "Moved {count} items to the trash"
 msgstr[0] "{count} élément mis à la corbeille"
 msgstr[1] "{count} éléments mis à la corbeille"
 
 #. The heading of the dialog that asks before one photo in Recently Deleted is deleted from Immich for good (from a grid, or from the viewer).
-#: linux/verso/src/pages.rs:1341
-#: linux/verso/src/viewer.rs:1427
+#: linux/verso/src/pages.rs:1354
+#: linux/verso/src/viewer.rs:1435
 msgid "Delete Forever?"
 msgstr "Supprimer définitivement ?"
 
 #. The heading of the dialog that asks before photos in Recently Deleted are deleted from Immich for good. {count} is how many.
-#: linux/verso/src/pages.rs:1345
+#: linux/verso/src/pages.rs:1358
 msgid "Delete {count} item Forever?"
 msgid_plural "Delete {count} items Forever?"
 msgstr[0] "Supprimer définitivement {count} élément ?"
 msgstr[1] "Supprimer définitivement {count} éléments ?"
 
 #. The text of the dialog that asks before one photo is deleted for good. {date} is when it was taken, as "17 November 2018 13:04".
-#: linux/verso/src/pages.rs:1350
+#: linux/verso/src/pages.rs:1363
 msgid "The photo taken {date} is deleted from Immich for good. This cannot be undone."
 msgstr "La photo prise le {date} est supprimée d’Immich définitivement. Cette action est irréversible."
 
 #. The text of the dialog that asks before several photos are deleted for good.
-#: linux/verso/src/pages.rs:1353
+#: linux/verso/src/pages.rs:1366
 msgid "This deletes them from Immich for good, and cannot be undone."
 msgstr "Ils sont supprimés d’Immich définitivement. Cette action est irréversible."
 
 #. A toast after photos were brought back out of the trash, one by one or all at once (Restore All). {count} is how many.
-#: linux/verso/src/pages.rs:1368
+#: linux/verso/src/pages.rs:1381
 #: linux/verso/src/window.rs:1885
 msgid "Restored {count} item"
 msgid_plural "Restored {count} items"
@@ -4945,56 +4952,56 @@ msgstr[0] "{count} élément restauré"
 msgstr[1] "{count} éléments restaurés"
 
 #. A toast after photos were taken out of an album. {count} is how many.
-#: linux/verso/src/pages.rs:1378
+#: linux/verso/src/pages.rs:1391
 msgid "Removed {count} item from the album"
 msgid_plural "Removed {count} items from the album"
 msgstr[0] "{count} élément retiré de l’album"
 msgstr[1] "{count} éléments retirés de l’album"
 
 #. A toast after photos were taken out of a public shared link. {count} is how many.
-#: linux/verso/src/pages.rs:1386
+#: linux/verso/src/pages.rs:1399
 msgid "Removed {count} item from the link"
 msgid_plural "Removed {count} items from the link"
 msgstr[0] "{count} élément retiré du lien"
 msgstr[1] "{count} éléments retirés du lien"
 
 #. A toast after a photo was made the cover of its album (the photo on its card).
-#: linux/verso/src/pages.rs:1400
-#: linux/verso/src/viewer.rs:1766
+#: linux/verso/src/pages.rs:1413
+#: linux/verso/src/viewer.rs:1774
 msgid "Album cover changed"
 msgstr "Couverture de l’album modifiée"
 
 #. A toast after a photo was made the cover of its folder (the photo on its card).
-#: linux/verso/src/pages.rs:1409
-#: linux/verso/src/viewer.rs:1774
+#: linux/verso/src/pages.rs:1422
+#: linux/verso/src/viewer.rs:1782
 msgid "Folder cover changed"
 msgstr "Couverture du dossier modifiée"
 
 #. A toast when Stack Together is chosen with only one photo selected.
-#: linux/verso/src/pages.rs:1415
+#: linux/verso/src/pages.rs:1428
 msgid "Select two or more photos to stack them"
 msgstr "Sélectionnez au moins deux photos pour les empiler"
 
 #. A toast after photos were stacked together. {count} is how many.
-#: linux/verso/src/pages.rs:1421
+#: linux/verso/src/pages.rs:1434
 msgid "Stacked {count} item"
 msgid_plural "Stacked {count} items"
 msgstr[0] "{count} élément empilé"
 msgstr[1] "{count} éléments empilés"
 
 #. A toast after a stack was ended (Unstack).
-#: linux/verso/src/pages.rs:1446
+#: linux/verso/src/pages.rs:1459
 #: linux/verso/src/stacks.rs:176
 msgid "Unstacked: each photo shows on its own again"
 msgstr "Pile défaite : chaque photo s’affiche à nouveau séparément"
 
 #. A toast after Add to Album, when every photo chosen was in the album already. {album} is the album's name. Keep the quotation marks your language uses.
-#: linux/verso/src/pages.rs:1516
+#: linux/verso/src/pages.rs:1529
 msgid "Already in “{album}”"
 msgstr "Déjà dans « {album} »"
 
 #. A toast after photos were added to an album. {count} is how many, {album} the album's name. Keep the quotation marks your language uses.
-#: linux/verso/src/pages.rs:1520
+#: linux/verso/src/pages.rs:1533
 msgid "Added {count} item to “{album}”"
 msgid_plural "Added {count} items to “{album}”"
 msgstr[0] "{count} élément ajouté à « {album} »"
@@ -5945,7 +5952,7 @@ msgstr "Effacer les filtres"
 #. Shown in place of a search's results when it found nothing.
 #: linux/verso/src/search_page.rs:224
 #: mac/Verso/Verso/Views/Explore/ExploreTagPicker.swift:54
-#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:898
+#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:899
 #: ios/Messages/MessagesPicker.swift:130
 #: ios/Verso/Grid/TimelineGrid.swift:166
 msgid "No Results"
@@ -6117,7 +6124,7 @@ msgstr "Dans aucun album"
 #. A switch in Search's filters dialog, and its chip above the results: only archived photos. Also a toast in the photo viewer after a photo was archived.
 #. In Search, a chip for a filter in use, which removes it when clicked. Only photos in Immich's Archive.
 #: linux/verso/src/search_page.rs:829
-#: linux/verso/src/viewer.rs:1385
+#: linux/verso/src/viewer.rs:1393
 #: linux/verso-desktop/src/search.rs:105
 #: mac/Verso/Verso/API/Models+Search.swift:66
 #: mac/Verso/Verso/Views/Search/SearchFiltersView.swift:107
@@ -6381,7 +6388,7 @@ msgstr "Souple"
 #. In the slideshow's settings: a choice of how long each photo shows.
 #: linux/verso/src/similar.rs:153
 #: linux/verso/src/slideshow.rs:290
-#: mac/Verso/Verso/Views/Viewer/ViewerControls.swift:194
+#: mac/Verso/Verso/Views/Viewer/ViewerControls.swift:195
 msgid "{count} second"
 msgid_plural "{count} seconds"
 msgstr[0] "{count} seconde"
@@ -6615,35 +6622,35 @@ msgstr "Quitter le plein écran"
 #. The button that opens the slideshow's settings; also their heading.
 #: linux/verso/src/slideshow.rs:89
 #: mac/Verso/Verso/Views/Viewer/ViewerControls.swift:140
-#: mac/Verso/Verso/Views/Viewer/ViewerControls.swift:192
+#: mac/Verso/Verso/Views/Viewer/ViewerControls.swift:193
 msgid "Slideshow Settings"
 msgstr "Réglages du diaporama"
 
 #. The title of the row in the slideshow's settings that chooses how long each photo shows.
 #. In the slideshow's settings: the label of how long each photo shows.
 #: linux/verso/src/slideshow.rs:296
-#: mac/Verso/Verso/Views/Viewer/ViewerControls.swift:193
+#: mac/Verso/Verso/Views/Viewer/ViewerControls.swift:194
 msgid "Interval"
 msgstr "Intervalle"
 
 #. A switch in the slideshow's settings: show the photos in a random order.
 #. In the slideshow's settings: a switch that shows the photos in a random order.
 #: linux/verso/src/slideshow.rs:299
-#: mac/Verso/Verso/Views/Viewer/ViewerControls.swift:196
+#: mac/Verso/Verso/Views/Viewer/ViewerControls.swift:197
 msgid "Shuffle"
 msgstr "Aléatoire"
 
 #. A switch in the slideshow's settings: fade from one photo to the next.
 #. In the slideshow's settings: a switch that fades from one photo to the next.
 #: linux/verso/src/slideshow.rs:301
-#: mac/Verso/Verso/Views/Viewer/ViewerControls.swift:197
+#: mac/Verso/Verso/Views/Viewer/ViewerControls.swift:198
 msgid "Fade Transition"
 msgstr "Transition en fondu"
 
 #. A switch in the slideshow's settings: a video moves on after the interval, like a photo.
 #. In the slideshow's settings: a switch that cuts each video short at the interval.
 #: linux/verso/src/slideshow.rs:304
-#: mac/Verso/Verso/Views/Viewer/ViewerControls.swift:198
+#: mac/Verso/Verso/Views/Viewer/ViewerControls.swift:199
 msgid "Limit Videos to Slide Interval"
 msgstr "Limiter les vidéos à l’intervalle"
 
@@ -6907,7 +6914,7 @@ msgstr "Afficher dans la chronologie"
 #. Shown in a photo grid with no photos: a partner's shared library.
 #. Shown on a partner's page when the partner shares no photos.
 #: linux/verso/src/utility_pages.rs:444
-#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:899
+#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:900
 #: ios/Verso/Grid/TimelineGrid.swift:168
 msgid "No Partner Photos"
 msgstr "Aucune photo de partenaire"
@@ -7074,7 +7081,7 @@ msgstr "Ignorer le groupe"
 #. The label of a small button over a Live Photo (a photo with a short video) in the photo viewer; a click plays its video. Keep it short, as Apple's "Live" is.
 #. In a photo grid's toolbar while a Live Photo is open: plays the Live Photo's motion. Keep it short.
 #: linux/verso/src/viewer.rs:141
-#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:629
+#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:630
 msgid "Live"
 msgstr "Live"
 
@@ -7129,113 +7136,113 @@ msgid "Photo"
 msgstr "Photo"
 
 #. The photo viewer's subtitle, under the photo's date: where the photo is among those it can step through. {index} is its place, {count} how many there are ("3 of 120").
-#: linux/verso/src/viewer.rs:641
-#: linux/verso/src/viewer.rs:1050
+#: linux/verso/src/viewer.rs:649
+#: linux/verso/src/viewer.rs:1058
 msgid "{index} of {count}"
 msgstr "{index} sur {count}"
 
 #. The label of a button over a stacked photo in the photo viewer, which opens the stack's photos. {count} is how many photos the stack holds, always 2 or more ("Stack of 3").
-#: linux/verso/src/viewer.rs:649
+#: linux/verso/src/viewer.rs:657
 msgid "Stack of {count}"
 msgstr "Pile de {count}"
 
 #. A toast after Copy Image in the photo viewer put the picture on the clipboard.
-#: linux/verso/src/viewer.rs:794
-#: linux/verso/src/viewer.rs:807
+#: linux/verso/src/viewer.rs:802
+#: linux/verso/src/viewer.rs:815
 msgid "Image copied"
 msgstr "Image copiée"
 
 #. A toast while the photo's original downloads, after Copy Original Image or Copy as File in the photo viewer.
-#: linux/verso/src/viewer.rs:823
+#: linux/verso/src/viewer.rs:831
 msgid "Copying the original…"
 msgstr "Copie de l’original…"
 
 #. A toast after Copy as File in the photo viewer put the photo's original on the clipboard as a file.
-#: linux/verso/src/viewer.rs:856
+#: linux/verso/src/viewer.rs:864
 msgid "Copied as a file"
 msgstr "Copié comme fichier"
 
 #. A toast after Copy Original Image in the photo viewer put the full-size original on the clipboard as a picture.
-#: linux/verso/src/viewer.rs:863
+#: linux/verso/src/viewer.rs:871
 msgid "Original copied"
 msgstr "Original copié"
 
 #. A toast after Copy Original Image when the original is in a format this computer cannot show as a picture (a RAW file, say). Copy as File is another item in the same menu.
-#: linux/verso/src/viewer.rs:867
+#: linux/verso/src/viewer.rs:875
 msgid "This original cannot be read as a picture here; Copy as File copies it whole."
 msgstr "Cet original ne peut pas être lu comme image ici ; « Copier comme fichier » le copie en entier."
 
 #. A toast in the photo viewer when a video could not be opened. {error} is the reason, as the system or the server gives it, often in English.
-#: linux/verso/src/viewer.rs:902
+#: linux/verso/src/viewer.rs:910
 msgid "The video could not be played: {error}"
 msgstr "Impossible de lire la vidéo : {error}"
 
 #. A toast in the photo viewer when this computer lacks what a video needs to play (a codec). {error} is the player's own message, often in English. Open With is an item in the viewer's menu.
-#: linux/verso/src/viewer.rs:929
+#: linux/verso/src/viewer.rs:937
 msgid "This video cannot be played here ({error}). Open With plays it in another app."
 msgstr "Cette vidéo ne peut pas être lue ici ({error}). « Ouvrir avec » la lit dans une autre app."
 
 #. A toast in the photo viewer after the photo shown was taken out of the album it was opened from (it stays in the library).
-#: linux/verso/src/viewer.rs:1369
+#: linux/verso/src/viewer.rs:1377
 msgid "Removed from the album"
 msgstr "Retirée de l’album"
 
 #. A toast in the photo viewer after the photo shown was taken out of the public link it was opened from (it stays in the library).
-#: linux/verso/src/viewer.rs:1375
+#: linux/verso/src/viewer.rs:1383
 msgid "Removed from the link"
 msgstr "Retirée du lien"
 
 #. A toast in the photo viewer after the photo shown was moved to Recently Deleted.
-#: linux/verso/src/viewer.rs:1379
+#: linux/verso/src/viewer.rs:1387
 msgid "Moved to the trash"
 msgstr "Mise à la corbeille"
 
 #. A toast in the photo viewer after a photo in Recently Deleted was restored to the library.
-#: linux/verso/src/viewer.rs:1382
+#: linux/verso/src/viewer.rs:1390
 msgid "Restored"
 msgstr "Restaurée"
 
 #. A toast in the photo viewer after a photo in Recently Deleted was deleted for good.
-#: linux/verso/src/viewer.rs:1384
+#: linux/verso/src/viewer.rs:1392
 msgid "Deleted for good"
 msgstr "Supprimée définitivement"
 
 #. A toast in the photo viewer after a photo was moved out of the Archive, back into the library's timeline.
-#: linux/verso/src/viewer.rs:1388
+#: linux/verso/src/viewer.rs:1396
 msgid "Unarchived"
 msgstr "Désarchivée"
 
 #. A toast in the photo viewer after a photo was moved out of the Locked Folder, back into the library.
-#: linux/verso/src/viewer.rs:1391
+#: linux/verso/src/viewer.rs:1399
 msgid "Moved out of the Locked Folder"
 msgstr "Retirée du Dossier verrouillé"
 
 #. A toast in the photo viewer after a photo was moved into the Locked Folder (hidden photos, opened with a PIN code).
 #. A notice at the foot of a grid once the chosen photo is moved into Immich's Locked Folder.
-#: linux/verso/src/viewer.rs:1394
+#: linux/verso/src/viewer.rs:1402
 #: ios/Verso/Grid/GridActions.swift:459
 msgid "Moved to the Locked Folder"
 msgstr "Placée dans le Dossier verrouillé"
 
 #. The body of the dialog that asks before the photo shown in the photo viewer goes to the trash (Recently Deleted).
-#: linux/verso/src/viewer.rs:1420
+#: linux/verso/src/viewer.rs:1428
 msgid "It goes to Recently Deleted, where it can be restored until the trash is emptied."
 msgstr "Elle va dans Supprimés récemment, où elle peut être restaurée jusqu’à ce que la corbeille soit vidée."
 
 #. The body of the dialog that asks before a photo in Recently Deleted, shown in the photo viewer, is deleted for good.
-#: linux/verso/src/viewer.rs:1430
+#: linux/verso/src/viewer.rs:1438
 msgid "It is deleted from Immich for good. This cannot be undone."
 msgstr "Elle est supprimée d’Immich définitivement. Cette action est irréversible."
 
 #. The body of the dialog that asks before the photo shown in the photo viewer moves into the Locked Folder, where it is hidden from everything else.
-#: linux/verso/src/viewer.rs:1440
+#: linux/verso/src/viewer.rs:1448
 msgid "It leaves the library, albums and searches, and shows only in the Locked Folder, opened with your PIN code."
 msgstr "Elle quitte la bibliothèque, les albums et les recherches, et n’apparaît plus que dans le Dossier verrouillé, qui s’ouvre avec votre code PIN."
 
 #. An item in the photo viewer's menu that copies the picture shown to the clipboard, as a picture.
 #. A menu item that copies the photo, as shown, to the clipboard.
-#: linux/verso/src/viewer.rs:1583
-#: linux/verso/src/viewer.rs:1605
+#: linux/verso/src/viewer.rs:1591
+#: linux/verso/src/viewer.rs:1613
 #: mac/Verso/Verso/Views/Viewer/AssetViewer.swift:88
 #: mac/Verso/Verso/Views/Viewer/ViewerControls.swift:73
 msgid "Copy Image"
@@ -7243,36 +7250,36 @@ msgstr "Copier l’image"
 
 #. An item in the photo viewer's menu that downloads the original and copies it to the clipboard as a file, to paste in a file manager or attach to a message.
 #. A menu item that copies the photo's original file to the clipboard, to paste in Finder.
-#: linux/verso/src/viewer.rs:1586
-#: linux/verso/src/viewer.rs:1613
+#: linux/verso/src/viewer.rs:1594
+#: linux/verso/src/viewer.rs:1621
 #: mac/Verso/Verso/Views/Viewer/AssetViewer.swift:91
 #: mac/Verso/Verso/Views/Viewer/ViewerControls.swift:77
 msgid "Copy as File"
 msgstr "Copier comme fichier"
 
 #. An item in the photo viewer's menu that opens the photo in another app, chosen from a list.
-#: linux/verso/src/viewer.rs:1588
-#: linux/verso/src/viewer.rs:1620
+#: linux/verso/src/viewer.rs:1596
+#: linux/verso/src/viewer.rs:1628
 msgid "Open With…"
 msgstr "Ouvrir avec…"
 
 #. An item in the photo viewer's menu that downloads the photo's original, at full size, and copies it to the clipboard as a picture.
 #. A menu item that copies the photo's original file's picture to the clipboard.
-#: linux/verso/src/viewer.rs:1610
+#: linux/verso/src/viewer.rs:1618
 #: mac/Verso/Verso/Views/Viewer/AssetViewer.swift:89
 #: mac/Verso/Verso/Views/Viewer/ViewerControls.swift:75
 msgid "Copy Original Image"
 msgstr "Copier l’image originale"
 
 #. An item in the photo viewer's menu that saves the photo's original file where the user chooses.
-#: linux/verso/src/viewer.rs:1618
+#: linux/verso/src/viewer.rs:1626
 msgid "Download Original…"
 msgstr "Télécharger l’original…"
 
 #. An item in the photo viewer's menu that starts a slideshow from the photo shown.
 #. A menu item that starts a slideshow of the photos shown.
 #. A menu item in the photo viewer's More menu that shows the photos one after another, full screen.
-#: linux/verso/src/viewer.rs:1627
+#: linux/verso/src/viewer.rs:1635
 #: mac/Verso/Verso/Views/Viewer/ViewerControls.swift:80
 #: ios/Verso/Viewer/PhotoViewer.swift:421
 msgid "Start Slideshow"
@@ -7280,39 +7287,39 @@ msgstr "Lancer le diaporama"
 
 #. An item in the photo viewer's menu that shows the photo on the whole screen.
 #. A toolbar button that opens the photo in the full-screen viewer.
-#: linux/verso/src/viewer.rs:1629
+#: linux/verso/src/viewer.rs:1637
 #: mac/Verso/Verso/Views/Viewer/ViewerControls.swift:46
 msgid "Full Screen"
 msgstr "Plein écran"
 
 #. An item in the photo viewer's menu that turns the photo a quarter to the left on the screen only, until another photo shows; the photo itself is not changed.
 #. A menu item that turns the photo on screen a quarter to the left, without changing it.
-#: linux/verso/src/viewer.rs:1632
+#: linux/verso/src/viewer.rs:1640
 #: mac/Verso/Verso/Views/Viewer/ViewerControls.swift:82
 msgid "Rotate View Temporarily Left"
 msgstr "Pivoter l’affichage à gauche (temporairement)"
 
 #. An item in the photo viewer's menu that turns the photo a quarter to the right on the screen only, until another photo shows; the photo itself is not changed.
 #. A menu item that turns the photo on screen a quarter to the right, without changing it.
-#: linux/verso/src/viewer.rs:1635
+#: linux/verso/src/viewer.rs:1643
 #: mac/Verso/Verso/Views/Viewer/ViewerControls.swift:83
 msgid "Rotate View Temporarily Right"
 msgstr "Pivoter l’affichage à droite (temporairement)"
 
 #. An item in the photo viewer's menu that opens a dialog to name, change or remove the faces found in the photo.
-#: linux/verso/src/viewer.rs:1646
+#: linux/verso/src/viewer.rs:1654
 msgid "Manage Faces…"
 msgstr "Gérer les visages…"
 
 #. An on/off item in the photo viewer's menu: when on, a video plays again from the start when it ends.
 #. In the viewer's video options: a switch that plays the video again from the start when it ends.
-#: linux/verso/src/viewer.rs:1649
+#: linux/verso/src/viewer.rs:1657
 #: mac/Verso/Verso/Views/Viewer/ViewerVideoPlayer.swift:9
 msgid "Loop Video"
 msgstr "Lire la vidéo en boucle"
 
 #. An item in the photo viewer's menu, for a photo opened from a shared album, that opens the comments and likes on the photo.
-#: linux/verso/src/viewer.rs:1671
+#: linux/verso/src/viewer.rs:1679
 msgid "Comments and Likes…"
 msgstr "Commentaires et j’aime…"
 
@@ -7779,7 +7786,7 @@ msgstr "Réinitialiser"
 #. Shown in Verso's Messages app in place of photos when the library has no favorites.
 #. Shown on the Favorites page when no photo is marked as a favorite.
 #: linux/verso/src/window.rs:1815
-#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:893
+#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:894
 #: ios/Messages/MessagesPicker.swift:139
 #: ios/Verso/Grid/TimelineGrid.swift:156
 msgid "No Favorites"
@@ -7789,7 +7796,7 @@ msgstr "Aucun favori"
 #. Shown in a photo grid with no photos: the Videos page.
 #. Shown on the Videos page when the library has no videos.
 #: linux/verso/src/window.rs:1821
-#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:894
+#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:895
 #: ios/Verso/Grid/TimelineGrid.swift:158
 msgid "No Videos"
 msgstr "Aucune vidéo"
@@ -8924,8 +8931,8 @@ msgstr[1] "Il y a {count} jours"
 #: mac/Verso/Verso/Views/Albums/AlbumCard.swift:61
 #: mac/Verso/Verso/Views/Albums/AlbumChooser.swift:91
 #: mac/Verso/Verso/Views/Albums/AlbumDetailView.swift:224
-#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:296
 #: mac/Verso/Verso/Views/Grid/AssetGridView.swift:297
+#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:298
 #: mac/Verso/Verso/Views/Sharing/SharedLinkCard.swift:96
 #: ios/TV/TVGrid.swift:181
 #: ios/Verso/Albums/AlbumCard.swift:114
@@ -10395,6 +10402,36 @@ msgstr "Cet élément est dans le Dossier verrouillé. Ouvrez-le depuis le Dossi
 msgid "All Photos"
 msgstr "Toutes les photos"
 
+#. The title of the question before the chosen photo is moved into Immich's Locked Folder.
+#: mac/Verso/Verso/App/LockedFolderQuestion.swift:6
+msgid "Move Item to the Locked Folder?"
+msgstr "Placer l’élément dans le Dossier verrouillé ?"
+
+#. The title of the question before the chosen photos and videos are moved into Immich's Locked Folder.
+#: mac/Verso/Verso/App/LockedFolderQuestion.swift:8
+msgid "Move {count} Item to the Locked Folder?"
+msgid_plural "Move {count} Items to the Locked Folder?"
+msgstr[0] "Placer {count} élément dans le Dossier verrouillé ?"
+msgstr[1] "Placer {count} éléments dans le Dossier verrouillé ?"
+
+#. The message of the question before photos are moved into Immich's Locked Folder.
+#: mac/Verso/Verso/App/LockedFolderQuestion.swift:13
+msgid "Items in the Locked Folder show only there, once it is opened with your PIN code."
+msgstr "Les éléments du Dossier verrouillé n’apparaissent que là, une fois celui-ci ouvert avec votre code PIN."
+
+#. The button in the question that moves the chosen photos into Immich's Locked Folder.
+#. A menu item, and the button that confirms it, that moves the photo into Immich's Locked Folder.
+#: mac/Verso/Verso/App/LockedFolderQuestion.swift:18
+#: ios/TV/TVPhotoActions.swift:123
+#: ios/TV/TVPhotoActions.swift:176
+msgid "Move to Locked Folder"
+msgstr "Placer dans le Dossier verrouillé"
+
+#. A menu item that moves the chosen photos into Immich's Locked Folder, which only a PIN code opens, after asking.
+#: mac/Verso/Verso/App/LockedFolderQuestion.swift:24
+msgid "Move to Locked Folder…"
+msgstr "Placer dans le Dossier verrouillé…"
+
 #. The reason Touch ID shows, after the system's own words ("Verso wants to"): to open Immich's Locked Folder. Lower case, as the system goes on with it.
 #: mac/Verso/Verso/App/LockedFolderTouchID.swift:60
 msgid "unlock the Locked Folder"
@@ -10707,7 +10744,7 @@ msgstr "OK"
 #. A menu item or tooltip: saves the selected photos' original files in a folder chosen on the Mac.
 #: mac/Verso/Verso/App/VersoApp.swift:320
 #: mac/Verso/Verso/Views/Assets/AssetsUtilities.swift:109
-#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:722
+#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:723
 msgid "Export Unmodified Original…"
 msgstr "Exporter l’original non modifié…"
 
@@ -10747,7 +10784,7 @@ msgstr "Tout désélectionner"
 #. A menu item in a photo page's View Options that shows larger photos, fewer of them a row.
 #: mac/Verso/Verso/App/VersoApp.swift:367
 #: mac/Verso/Verso/Views/Albums/CardSize.swift:50
-#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:586
+#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:587
 #: ios/Verso/Cards/CardSize.swift:115
 #: ios/Verso/Grid/GridOptionsMenu.swift:229
 msgid "Zoom In"
@@ -10759,7 +10796,7 @@ msgstr "Zoom avant"
 #. A menu item in a photo page's View Options that shows smaller photos, more of them a row.
 #: mac/Verso/Verso/App/VersoApp.swift:374
 #: mac/Verso/Verso/Views/Albums/CardSize.swift:52
-#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:582
+#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:583
 #: ios/Verso/Cards/CardSize.swift:111
 #: ios/Verso/Grid/GridOptionsMenu.swift:234
 msgid "Zoom Out"
@@ -10767,15 +10804,15 @@ msgstr "Zoom arrière"
 
 #. A toolbar button and its tooltip: shows the grid's photos as squares, cropped.
 #: mac/Verso/Verso/App/VersoApp.swift:381
-#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:547
-#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:549
+#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:548
+#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:550
 msgid "Show Square Photos"
 msgstr "Afficher les photos en carré"
 
 #. A toolbar button and its tooltip: shows the grid's photos whole, in their own shapes.
 #: mac/Verso/Verso/App/VersoApp.swift:381
-#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:547
-#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:549
+#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:548
+#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:550
 msgid "Show Aspect Ratio"
 msgstr "Afficher le format d’origine"
 
@@ -10791,13 +10828,13 @@ msgstr "Afficher les titres des mois"
 
 #. The tooltip of the Date Scroller switch while it is on.
 #: mac/Verso/Verso/App/VersoApp.swift:383
-#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:666
+#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:667
 msgid "Hide Date Scroller"
 msgstr "Masquer la frise des dates"
 
 #. The tooltip of the Date Scroller switch while it is off; also a menu item in the View menu.
 #: mac/Verso/Verso/App/VersoApp.swift:383
-#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:666
+#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:667
 msgid "Show Date Scroller"
 msgstr "Afficher la frise des dates"
 
@@ -10832,27 +10869,9 @@ msgstr "Afficher les infos"
 #. The name of a menu in the menu bar with what can be done to the selected photos, as Photos has an Image menu.
 #. A submenu of a photo's right-click menu with what changes the photos themselves: their date and place, and for one photo Rotate and Crop. Named as the menu bar's Image menu, which holds the same.
 #: mac/Verso/Verso/App/VersoApp.swift:403
-#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:1266
+#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:1293
 msgid "Image"
 msgstr "Image"
-
-#. A menu item that moves photos out of Immich's Locked Folder, back into the library.
-#: mac/Verso/Verso/App/VersoApp.swift:414
-#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:1214
-msgid "Remove from Locked Folder"
-msgstr "Retirer du Dossier verrouillé"
-
-#. A menu item that moves the photo into Immich's Locked Folder, which only a PIN code opens.
-#. A menu item, and the button that confirms it, that moves the photo into Immich's Locked Folder.
-#. The button in the question that moves the chosen photos into Immich's Locked Folder.
-#: mac/Verso/Verso/App/VersoApp.swift:419
-#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:1237
-#: mac/Verso/Verso/Views/Viewer/AssetViewer.swift:103
-#: ios/TV/TVPhotoActions.swift:123
-#: ios/TV/TVPhotoActions.swift:176
-#: ios/Verso/Grid/PhotoActionsMenu.swift:319
-msgid "Move to Locked Folder"
-msgstr "Placer dans le Dossier verrouillé"
 
 #. An Image menu item that marks the selected photos as favorites, or unmarks them. Keep (.), the key that does it.
 #: mac/Verso/Verso/App/VersoApp.swift:423
@@ -10861,7 +10880,6 @@ msgstr "Favori (.)"
 
 #. A menu item that moves the selected photos into Immich's Archive, hidden from the library.
 #: mac/Verso/Verso/App/VersoApp.swift:431
-#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:1248
 msgid "Archive Selected Photos"
 msgstr "Archiver les photos sélectionnées"
 
@@ -12671,70 +12689,70 @@ msgid "Something Went Wrong"
 msgstr "Une erreur s’est produite"
 
 #. At the top of the Assign Location page while it looks through the library.
-#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:293
-#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:838
+#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:294
+#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:839
 msgid "Looking for items without a location…"
 msgstr "Recherche des éléments sans lieu…"
 
 #. At the top of a photo grid while photos are selected. {selected} is how many are selected, {count} how many there are.
-#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:294
+#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:295
 msgid "{selected} of {count} selected"
 msgstr "{selected} sur {count} sélectionnés"
 
 #. The question before deleting photos for good, from Recently Deleted or the Locked Folder.
-#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:308
+#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:309
 msgid "Permanently delete {count} item?"
 msgid_plural "Permanently delete {count} items?"
 msgstr[0] "Supprimer définitivement {count} élément ?"
 msgstr[1] "Supprimer définitivement {count} éléments ?"
 
 #. The question before deleting photos, which go to Recently Deleted.
-#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:309
+#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:310
 msgid "Delete {count} item?"
 msgid_plural "Delete {count} items?"
 msgstr[0] "Supprimer {count} élément ?"
 msgstr[1] "Supprimer {count} éléments ?"
 
 #. The question before taking photos out of a shared link.
-#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:528
+#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:529
 msgid "Remove {count} item from the link?"
 msgid_plural "Remove {count} items from the link?"
 msgstr[0] "Retirer {count} élément du lien ?"
 msgstr[1] "Retirer {count} éléments du lien ?"
 
 #. The question before taking photos out of one of Immich's memories.
-#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:530
+#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:531
 msgid "Remove {count} item from the memory?"
 msgid_plural "Remove {count} items from the memory?"
 msgstr[0] "Retirer {count} élément du souvenir ?"
 msgstr[1] "Retirer {count} éléments du souvenir ?"
 
 #. The question before taking photos out of an album.
-#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:531
+#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:532
 msgid "Remove {count} item from the album?"
 msgid_plural "Remove {count} items from the album?"
 msgstr[0] "Retirer {count} élément de l’album ?"
 msgstr[1] "Retirer {count} éléments de l’album ?"
 
 #. The tooltip of the Back button while a photo is open from a grid.
-#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:611
+#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:612
 msgid "Back to grid"
 msgstr "Retour à la grille"
 
 #. The tooltip of the Back button while the photo's map is open over it.
-#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:611
+#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:612
 msgid "Back to photo"
 msgstr "Retour à la photo"
 
 #. The tooltip of the Live button in the viewer.
 #. A key command in the photo viewer that plays the Live Photo shown. Keep Apple's name for a Live Photo.
-#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:630
+#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:631
 #: ios/Verso/Viewer/ViewerKeys.swift:65
 msgid "Play Live Photo"
 msgstr "Lire la Live Photo"
 
 #. The tooltip of the Info button in a photo grid's toolbar.
-#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:685
+#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:686
 msgid "Show Info (⌘I)"
 msgstr "Afficher les infos (⌘I)"
 
@@ -12742,13 +12760,13 @@ msgstr "Afficher les infos (⌘I)"
 #. A menu item on a photo that marks it as a favorite.
 #. A button, menu item or key command that marks the chosen photos as favorites.
 #. A button or menu item that marks the chosen photos as favorites.
-#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:705
-#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:708
-#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:1261
+#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:706
+#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:709
+#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:1288
 #: ios/TV/TVPhotoActions.swift:114
 #: ios/Verso/Backup/PhoneViewer.swift:102
 #: ios/Verso/Grid/GridActions.swift:574
-#: ios/Verso/Grid/PhotoActionsMenu.swift:246
+#: ios/Verso/Grid/PhotoActionsMenu.swift:242
 #: ios/Verso/Grid/TimelineGrid.swift:426
 #: ios/Verso/Viewer/PhotoViewer.swift:362
 #: ios/Verso/Viewer/ViewerKeys.swift:71
@@ -12761,12 +12779,12 @@ msgstr "Favori"
 #. A menu item on a photo that takes away its favorite mark.
 #. A button, menu item or key command that takes the photo shown out of Favorites.
 #. A button or menu item that takes the chosen photos out of the favorites.
-#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:708
-#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:1261
+#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:709
+#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:1288
 #: ios/TV/TVPhotoActions.swift:113
 #: ios/Verso/Backup/PhoneViewer.swift:101
 #: ios/Verso/Grid/GridActions.swift:573
-#: ios/Verso/Grid/PhotoActionsMenu.swift:245
+#: ios/Verso/Grid/PhotoActionsMenu.swift:241
 #: ios/Verso/Grid/TimelineGrid.swift:424
 #: ios/Verso/Viewer/PhotoViewer.swift:361
 #: ios/Verso/Viewer/ViewerKeys.swift:70
@@ -12774,23 +12792,23 @@ msgid "Unfavorite"
 msgstr "Retirer des favoris"
 
 #. The tooltip of the Assign Location button in a photo grid's toolbar.
-#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:743
+#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:744
 msgid "Assign a location to the photos selected…"
 msgstr "Attribuer un lieu aux photos sélectionnées…"
 
 #. In a photo grid's toolbar: turns the selected photos a quarter to the left.
-#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:756
+#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:757
 msgid "Rotate"
 msgstr "Faire pivoter"
 
 #. The tooltip of the Rotate button in a photo grid's toolbar. Option is the Mac's key.
-#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:759
+#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:760
 msgid "Rotate left, or right with Option"
 msgstr "Faire pivoter à gauche, ou à droite avec Option"
 
 #. Under a search's results while more load.
 #. Under the spinner while a search's results load: how many have come so far.
-#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:823
+#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:824
 #: ios/Verso/Grid/TimelineGrid.swift:130
 msgid "Loaded {count} search result"
 msgid_plural "Loaded {count} search results"
@@ -12799,92 +12817,92 @@ msgstr[1] "{count} résultats de recherche chargés"
 
 #. Shown in a photo grid when its photos could not be loaded from the server.
 #. The title of an alert when the sheet that chooses photos could not read them.
-#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:829
+#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:830
 #: ios/Verso/Albums/AlbumsPhotoPicker.swift:167
 msgid "Couldn't Load Photos"
 msgstr "Impossible de charger les photos"
 
 #. On the Assign Location page when some months could not be read from the server.
-#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:843
+#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:844
 msgid "Couldn't Check Every Month"
 msgstr "Impossible de vérifier tous les mois"
 
 #. On the Assign Location page when some months could not be read from the server.
-#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:845
-#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:986
+#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:846
+#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:987
 msgid "{count} month couldn't be loaded, so items without a location may be missing."
 msgid_plural "{count} months couldn't be loaded, so items without a location may be missing."
 msgstr[0] "{count} mois n’a pas pu être chargé : des éléments sans lieu peuvent manquer."
 msgstr[1] "{count} mois n’ont pas pu être chargés : des éléments sans lieu peuvent manquer."
 
 #. Under All Items Have a Location.
-#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:854
+#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:855
 msgid "Every photo and video you own has GPS coordinates, so it shows on the map."
 msgstr "Toutes vos photos et vidéos ont des coordonnées GPS : elles apparaissent sur la carte."
 
 #. A button that clears the view options that hide some photos of a grid.
-#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:856
-#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:864
+#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:857
+#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:865
 msgid "Show All Items"
 msgstr "Afficher tous les éléments"
 
 #. Under No Matching Photos. View options are the choices in the View Options menu.
-#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:862
+#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:863
 msgid "No photos match the selected view options."
 msgstr "Aucune photo ne correspond aux options de présentation choisies."
 
 #. Shown in a photo grid with no photos, a shared link's.
-#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:882
+#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:883
 msgid "This link shares no photos yet."
 msgstr "Ce lien ne partage encore aucune photo."
 
 #. Shown in a photo grid with no photos, an album's.
-#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:882
+#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:883
 msgid "This album has no photos yet."
 msgstr "Cet album n’a encore aucune photo."
 
 #. Shown in a photo grid with no photos: the Archive page.
 #. Shown on the Archive page when no photo is archived.
-#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:895
+#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:896
 #: ios/Verso/Grid/TimelineGrid.swift:160
 msgid "Archive Is Empty"
 msgstr "Les archives sont vides"
 
 #. Shown in a photo grid with no photos: the Recently Deleted page.
 #. Shown on the Recently Deleted page when the trash is empty.
-#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:896
+#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:897
 #: ios/Verso/Grid/TimelineGrid.swift:162
 msgid "No Recently Deleted Items"
 msgstr "Aucun élément supprimé récemment"
 
 #. Shown in a photo grid with no photos: the Locked Folder.
 #. Shown in Immich's Locked Folder when it holds no photos.
-#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:897
+#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:898
 #: ios/Verso/Grid/TimelineGrid.swift:164
 msgid "Locked Folder Is Empty"
 msgstr "Le Dossier verrouillé est vide"
 
 #. Shown in a photo grid with no photos: the Assign Location page.
 #. Shown on the page of photos without a place when every photo has one.
-#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:901
+#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:902
 #: ios/Verso/Grid/TimelineGrid.swift:172
 msgid "No Photos to Locate"
 msgstr "Aucune photo à localiser"
 
 #. Shown in a photo grid with no photos: an Explore page.
-#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:903
+#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:904
 msgid "No Photos to Explore"
 msgstr "Aucune photo à explorer"
 
 #. A menu item that deletes photos for good, after asking.
-#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:1218
-#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:1222
+#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:1242
+#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:1246
 msgid "Delete Permanently…"
 msgstr "Supprimer définitivement…"
 
 #. A menu item that deletes the chosen photos, after asking.
 #. A menu item that deletes the API key it is on, after asking.
-#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:1255
+#: mac/Verso/Verso/Views/Grid/AssetGridView.swift:1279
 #: ios/Verso/Account/AccountSecurityPage.swift:139
 msgid "Delete…"
 msgstr "Supprimer…"
@@ -14195,7 +14213,7 @@ msgid "Open Full-Screen Viewer"
 msgstr "Ouvrir la visionneuse plein écran"
 
 #. In the slideshow's settings, under Limit Videos to Slide Interval.
-#: mac/Verso/Verso/Views/Viewer/ViewerControls.swift:199
+#: mac/Verso/Verso/Views/Viewer/ViewerControls.swift:200
 msgid "Videos otherwise play to the end. Space pauses or resumes playback."
 msgstr "Sinon, les vidéos sont lues jusqu’au bout. La barre d’espace met en pause ou reprend la lecture."
 
@@ -18099,7 +18117,7 @@ msgstr "Chaque élément garde son propre fuseau horaire."
 
 #. A menu item that changes when the chosen photos were taken, and the title of the sheet that does it.
 #: ios/Verso/Grid/PhotoActionSheets.swift:417
-#: ios/Verso/Grid/PhotoActionsMenu.swift:265
+#: ios/Verso/Grid/PhotoActionsMenu.swift:261
 msgid "Adjust Date & Time"
 msgstr "Ajuster la date et l’heure"
 
@@ -18141,7 +18159,7 @@ msgstr "Rechercher un lieu"
 #. A menu item that changes where the chosen photos were taken, and the title of the sheet that does it.
 #. The title of the sheet that changes where a photo was taken.
 #: ios/Verso/Grid/PhotoActionSheets.swift:584
-#: ios/Verso/Grid/PhotoActionsMenu.swift:269
+#: ios/Verso/Grid/PhotoActionsMenu.swift:265
 #: ios/Verso/Viewer/ViewerEditors.swift:219
 msgid "Adjust Location"
 msgstr "Ajuster le lieu"
@@ -18160,7 +18178,7 @@ msgstr "Aucun lieu nommé « {place} »."
 
 #. A menu item that changes the chosen photos' description, and the title of the sheet that does it.
 #: ios/Verso/Grid/PhotoActionSheets.swift:679
-#: ios/Verso/Grid/PhotoActionsMenu.swift:273
+#: ios/Verso/Grid/PhotoActionsMenu.swift:269
 msgid "Adjust Description"
 msgstr "Ajuster la description"
 
@@ -18209,55 +18227,33 @@ msgctxt "verb"
 msgid "Stack"
 msgstr "Empiler"
 
-#. A menu item that moves the chosen photos into Immich's Locked Folder, which only a PIN code opens, after asking.
-#: ios/Verso/Grid/PhotoActionsMenu.swift:210
-msgid "Move to Locked Folder…"
-msgstr "Placer dans le Dossier verrouillé…"
-
 #. A submenu that changes the chosen photos' date, place, description or rating.
-#: ios/Verso/Grid/PhotoActionsMenu.swift:278
+#: ios/Verso/Grid/PhotoActionsMenu.swift:274
 msgid "Adjust Info"
 msgstr "Ajuster les infos"
 
 #. An item in the Rating submenu that takes the chosen photo's star rating off.
-#: ios/Verso/Grid/PhotoActionsMenu.swift:294
+#: ios/Verso/Grid/PhotoActionsMenu.swift:290
 msgid "No Rating"
 msgstr "Aucune note"
 
-#. The title of the question before the chosen photo is moved into Immich's Locked Folder.
-#: ios/Verso/Grid/PhotoActionsMenu.swift:307
-msgid "Move Item to the Locked Folder?"
-msgstr "Placer l’élément dans le Dossier verrouillé ?"
-
-#. The title of the question before the chosen photos and videos are moved into Immich's Locked Folder.
-#: ios/Verso/Grid/PhotoActionsMenu.swift:309
-msgid "Move {count} Item to the Locked Folder?"
-msgid_plural "Move {count} Items to the Locked Folder?"
-msgstr[0] "Placer {count} élément dans le Dossier verrouillé ?"
-msgstr[1] "Placer {count} éléments dans le Dossier verrouillé ?"
-
-#. The message of the question before photos are moved into Immich's Locked Folder.
-#: ios/Verso/Grid/PhotoActionsMenu.swift:314
-msgid "Items in the Locked Folder show only there, once it is opened with your PIN code."
-msgstr "Les éléments du Dossier verrouillé n’apparaissent que là, une fois celui-ci ouvert avec votre code PIN."
-
 #. An Add To menu item that opens the list of the account's own albums to add the chosen photos to.
-#: ios/Verso/Grid/PhotoActionsMenu.swift:339
+#: ios/Verso/Grid/PhotoActionsMenu.swift:314
 msgid "Album…"
 msgstr "Album…"
 
 #. An Add To menu item that opens the list of albums shared with other people to add the chosen photos to.
-#: ios/Verso/Grid/PhotoActionsMenu.swift:344
+#: ios/Verso/Grid/PhotoActionsMenu.swift:319
 msgid "Shared Album…"
 msgstr "Album partagé…"
 
 #. An Add To menu item that makes a new album with the chosen photos in it, to share with other people.
-#: ios/Verso/Grid/PhotoActionsMenu.swift:356
+#: ios/Verso/Grid/PhotoActionsMenu.swift:331
 msgid "New Shared Album…"
 msgstr "Nouvel album partagé…"
 
 #. An Add To menu item that opens the list of tags to give the chosen photos.
-#: ios/Verso/Grid/PhotoActionsMenu.swift:363
+#: ios/Verso/Grid/PhotoActionsMenu.swift:338
 msgid "Tag…"
 msgstr "Étiquette…"
 

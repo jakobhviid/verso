@@ -271,6 +271,7 @@ struct AssetGridHost<Header: View>: View {
         } message: {
             Text(model.lastError ?? "")
         }
+        .modifier(LockedFolderQuestionAlert(model: model, fullScreen: false))
         .onChange(of: model.viewerID) { _, id in
             playLive = false
             if id == nil { showInspector = false }
@@ -1184,13 +1185,36 @@ struct ThumbnailCell: View {
     }
 }
 
+/// Move to Locked Folder…'s question, in the window it was chosen in (`AssetGridModel.pendingLock`): the main window's
+/// grid and viewer, or the full-screen viewer. An alert, its button the default as Remove from Album's is; Verso has no
+/// undo, and only the PIN code brings the photos back out.
+struct LockedFolderQuestionAlert: ViewModifier {
+    let model: AssetGridModel
+    let fullScreen: Bool
+
+    func body(content: Content) -> some View {
+        content.alert(LockedFolderQuestion.title(model.pendingLock?.ids.count ?? 0), isPresented: Binding(
+            get: { model.pendingLock?.fullScreen == fullScreen },
+            set: { if !$0 { model.pendingLock = nil } })) {
+            Button(LockedFolderQuestion.confirm) {
+                let ids = model.pendingLock?.ids ?? []
+                Task { await model.moveToLockedFolder(ids) }
+            }
+            .keyboardShortcut(.defaultAction)
+            Button(tr("Cancel", comment: "A button that closes a dialog or sheet without doing anything."), role: .cancel) {}
+        } message: {
+            Text(LockedFolderQuestion.message)
+        }
+    }
+}
+
 /// Shared by the grid and the opened photo; callers choose the target IDs. Three groups, as Apple's guidelines keep a
 /// context menu, and the same items in the same order as Linux's photo menu: where the photo is seen (Open, which the
 /// grid adds above, Show in All Photos or Show in Archive, Show In, Copy Immich Link); what is kept, shared and done
 /// with it; then where it goes out of the library's view, Delete… last. Edits are in Image, as in the menu bar. What it
 /// offers follows the photos chosen, as the iPhone's does (`AssetGridModel`'s rules): changes for the account's own
-/// alone, Add to Album also for its partners', Archive or Unarchive by the photos rather than the page, and nothing
-/// that does not apply.
+/// alone, Add to Album also for its partners', Favorite or Unfavorite and Archive or Unarchive by the photos rather
+/// than the page, and nothing that does not apply. Move to Locked Folder… asks first (`LockedFolderQuestionAlert`).
 struct AssetActionsMenu: View {
     @Environment(LibrarySession.self) private var session
     let model: AssetGridModel
@@ -1211,7 +1235,7 @@ struct AssetActionsMenu: View {
             // Like Immich: no albums, sharing, tags, stacks or archive for locked items. Moving out stays where moving in
             // is on other pages, away from Delete Permanently….
             favorite
-            Button(tr("Remove from Locked Folder", comment: "A menu item that moves photos out of Immich's Locked Folder, back into the library.")) { Task { await model.removeFromLockedFolder(ids) } }
+            Button(LockedFolderQuestion.moveOut) { Task { await model.removeFromLockedFolder(ids) } }
             image
             AssetsExportMenu(ids: ids)
             Divider()
@@ -1232,9 +1256,9 @@ struct AssetActionsMenu: View {
             // New Album with Selection… stays in the menu bar's Image menu and the album chooser.
             AlbumSelectionMenu(session: session, model: model, ids: ids, offersNewAlbum: false, hidesUnavailable: true) // Albums
             // The Locked Folder beside the albums, a place photos are put, as in the menu bar's Image menu and Immich's
-            // own Add to; away from archiving and Delete…, which take photos out of sight.
+            // own Add to; away from archiving and Delete…, which take photos out of sight. It asks first.
             if model.canMoveToLockedFolder(ids) {
-                Button(tr("Move to Locked Folder", comment: "A menu item that moves the photo into Immich's Locked Folder, which only a PIN code opens.")) { Task { await model.moveToLockedFolder(ids) } }
+                Button(LockedFolderQuestion.menuItem) { model.requestLock(ids) }
             }
             SharingMenu(assetIDs: ids) // Sharing
             AssetsContextMenu(model: model, ids: [asset.id] + ids.filter { $0 != asset.id })
@@ -1245,7 +1269,7 @@ struct AssetActionsMenu: View {
             // By the photos: an archived photo in an album or a search comes out of the Archive; some of each, both.
             let archived = model.archivedCount(ids)
             if archived < ids.count {
-                Button(tr("Archive Selected Photos", comment: "A menu item that moves the selected photos into Immich's Archive, hidden from the library.")) { Task { await model.setArchived(ids, true) } }
+                Button(tr("Archive", context: "verb", comment: "A menu item that moves the chosen photos into Immich's Archive, out of the timeline.")) { Task { await model.setArchived(ids, true) } }
             }
             if archived > 0 {
                 Button(tr("Unarchive", comment: "A menu item that takes photos out of Immich's Archive, back into the library.")) { Task { await model.setArchived(ids, false) } }
@@ -1257,8 +1281,11 @@ struct AssetActionsMenu: View {
         }
     }
 
+    /// One item by every photo chosen, as the period key and Linux's ticked Favorite: Unfavorite only when all of them
+    /// are favorites already.
     private var favorite: some View {
-        Button(asset.isFavorite ? tr("Unfavorite", comment: "A menu item or tooltip: unmarks the photos as favorites.") : tr("Favorite", context: "verb", comment: "In a photo grid's toolbar: marks the selected photos as favorites, or unmarks them.")) { Task { await model.setFavorite(ids, !asset.isFavorite) } }
+        let favorites = ids.compactMap(model.item).allSatisfy(\.isFavorite)
+        return Button(favorites ? tr("Unfavorite", comment: "A menu item or tooltip: unmarks the photos as favorites.") : tr("Favorite", context: "verb", comment: "In a photo grid's toolbar: marks the selected photos as favorites, or unmarks them.")) { Task { await model.toggleFavorite(ids) } }
     }
 
     /// The date, the place, and for one still photo the turns and the crop, in a submenu named as the menu bar's menu.

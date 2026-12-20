@@ -316,7 +316,7 @@ follow from it:
   Mac user expects to undo (⌘Z) rather than be asked; Verso has no undo, so what cannot be taken back with one command
   asks first, its item ending in an ellipsis.
 - **On GNOME, as on the Mac, without a menu bar.** The header bar's buttons and menus and the keyboard's shortcuts are
-  the way in, and the right-click menu (a long press on a touch screen) is a short list for what was clicked, grouped
+  the way in, the Mac's keys with Ctrl for ⌘ (`.` Favorite, Ctrl+L Archive, Delete), listed in Keyboard Shortcuts, and the right-click menu (a long press on a touch screen) is a short list for what was clicked, grouped
   by meaning, in the same items and order as the Mac's photo menu, within GNOME's limits (twelve items, submenus of
   three to six, none inside another). GNOME takes things back with Undo in a toast; Verso has none, so it asks as on
   the Mac.

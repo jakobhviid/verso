@@ -1125,7 +1125,8 @@ pub fn grid_page(window: &Window, spec: Spec) -> (adw::NavigationPage, Option<Gr
         popup_menu(widget, photo_menu(&kind, "selection", false, &offers).upcast_ref(), x, y);
     });
 
-    // Keys while the grid has the focus: Delete, Ctrl+A, Escape, and the period for favorites, as in the viewer.
+    // Keys while the grid has the focus: Delete, Ctrl+A, Escape, the period for favorites and Ctrl+L for the Archive, as
+    // in the viewer.
     let keys = gtk::EventControllerKey::new();
     let (weak_window, shown, kind) = (window.downgrade(), grid.clone(), spec.kind.clone());
     let offers_favorite = selection_actions(&spec.kind).iter().any(|(action, _, _)| *action == "favorite");
@@ -1168,6 +1169,18 @@ pub fn grid_page(window: &Window, spec: Spec) -> (adw::NavigationPage, Option<Gr
             gtk::gdk::Key::period if offers_favorite && offered(&window, &shown, &kind).favorite => {
                 let all_favorites = shown.selected_tiles().iter().all(|tile| tile.is_favorite);
                 act(&window, &shown, &kind, if all_favorites { "unfavorite" } else { "favorite" })
+            }
+            // Ctrl+L archives the selection, or takes it out of the Archive when every photo in it is archived: the
+            // Mac's ⌘L (Photos' Hide), where no Linux photo app has a key of its own for it. Verso has no location bar,
+            // GNOME's other use of the key.
+            gtk::gdk::Key::l | gtk::gdk::Key::L if control => {
+                let offers = offered(&window, &shown, &kind);
+                let all_archived = shown.selected_tiles().iter().all(|tile| tile.is_archived);
+                match (all_archived, offers.unarchive, offers.archive) {
+                    (true, true, _) => act(&window, &shown, &kind, "unarchive"),
+                    (_, _, true) => act(&window, &shown, &kind, "archive"),
+                    _ => return glib::Propagation::Proceed,
+                }
             }
             _ => return glib::Propagation::Proceed,
         }

@@ -386,6 +386,14 @@ pub fn viewer_page(window: &Window, tiles: Vec<Tile>, index: usize, kind: Kind, 
             gdk::Key::minus | gdk::Key::KP_Subtract => state.zoom_by(1.0 / 1.5),
             gdk::Key::_0 | gdk::Key::KP_0 => state.set_zoom(0.0),
             gdk::Key::period if state.favorite.is_sensitive() && state.favorite.is_visible() => state.favorite.set_active(!state.favorite.is_active()),
+            // Archive or Unarchive, whichever the photo's menu offers, as the grid's Ctrl+L.
+            gdk::Key::l | gdk::Key::L if control => {
+                let offered = state.actions.borrow().as_ref().and_then(|actions| {
+                    ["archive", "unarchive"].into_iter().find(|name| actions.lookup_action(name).is_some_and(|action| action.is_enabled()))
+                });
+                let Some(name) = offered else { return glib::Propagation::Proceed };
+                let _ = WidgetExt::activate_action(&state.stack, &format!("viewer.{name}"), None);
+            }
             gdk::Key::i if control && !crate::slideshow::is_on(&state) => state.toggle_details(),
             gdk::Key::c if control => state.copy_image(),
             gdk::Key::F5 => crate::slideshow::start(&state, true),

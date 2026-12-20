@@ -138,7 +138,7 @@ struct PhotoViewer: View {
         let host = host
         state.start(close: { host.close() })
         // The keyboard's commands reach the viewer in front (VersoCommands): its bar's Favorite and Delete.
-        state.keyActions = ViewerKeyActions(favorite: toggleFavorite, delete: { confirmingDelete = true })
+        state.keyActions = ViewerKeyActions(favorite: toggleFavorite, delete: { confirmingDelete = true }, archive: archiveKey)
         chrome?.viewerShown(state, true)
         // Where the viewer opened from a tab's page, the details' people, albums and tags open on that tab's stack,
         // as a link there does, once the viewer has closed into its tile; the Locked Folder keeps them inside the
@@ -448,6 +448,18 @@ struct PhotoViewer: View {
             context.saveToPhotos = false
         }
         return context
+    }
+
+    /// ⌘L: the menu's Archive or Unarchive for the photo shown, as the Mac's key; nil where neither applies.
+    private func archiveKey() -> GridKeys.Action? {
+        let context = actionsContext
+        guard context.archive else { return nil }
+        return GridKeys.Action(title: context.allArchived ? tr("Unarchive",
+                                                               comment: "A menu item that takes the chosen photos out of Immich's Archive, back into the timeline.")
+                                   : tr("Archive", context: "verb",
+                                        comment: "A menu item that moves the chosen photos into Immich's Archive, out of the timeline.")) {
+            perform(.archive(!context.allArchived))
+        }
     }
 
     private func perform(_ action: PhotoAction) {
