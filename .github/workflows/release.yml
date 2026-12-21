@@ -72,7 +72,7 @@ jobs:
     # ASC_KEY_ID and ASC_ISSUER_ID (an App Store Connect API key, for the notary service; the .p8 base64), and
     # SPARKLE_KEY_PEM (Verso's Ed25519 key for Sparkle's updates). Without them the job says so and stops.
     # Built while the linux job builds; it waits for that job's draft only to attach its files.
-    runs-on: macos-26
+    runs-on: xcode-27 # macOS 27 with Xcode 27 alone, as the Mac builds with (ci.yml, macos)
     env:
       GH_TOKEN: ${{ github.token }}
       TAG: ${{ inputs.tag || github.ref_name }}
@@ -177,7 +177,7 @@ jobs:
     # TV_TOP_SHELF_PROFILE (base64),
     # and the API key the Mac job notarizes with (ASC_KEY_P8, ASC_KEY_ID, ASC_ISSUER_ID). Without them the job says so
     # and stops. A rehearsal by hand builds both and uploads nothing.
-    runs-on: macos-26
+    runs-on: xcode-27 # macOS 27 with Xcode 27 alone, as the Mac builds with (ci.yml, macos)
     env:
       TAG: ${{ inputs.tag || github.ref_name }}
       DRY_RUN: ${{ inputs.dry_run && 'yes' || '' }}

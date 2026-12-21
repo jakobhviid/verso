@@ -95,9 +95,10 @@ jobs:
     # Verso on the Mac (ARCHITECTURE.md, "Verso on the Mac"): the portable crates' and the bridge's clippy and tests on
     # a Mac, then the app, Verso Drive's extension and the widget built unsigned against the bridge, and the app's
     # offline checks. A Rust change is checked against the Swift side here, without a Mac at hand.
-    # The newest image, and its newest Xcode: Xcode 26's Swift compiler crashes on the app (in IR generation), which
-    # Xcode 27, the one the app is built with on the maintainer's Mac, compiles.
-    runs-on: macos-26
+    # GitHub's Xcode 27 image (macOS 27, Xcode 27 alone), and its newest Xcode: the major version the app is built
+    # with on the maintainer's Mac. The macos-26 image hands out older Xcodes from one run to the next, and an older
+    # compiler rejects what Xcode 27's builds (the Apple TV viewer's tasks, by its stricter data-race checks).
+    runs-on: xcode-27
     steps:
       # The whole history with its tags: mac/build-rust.sh numbers the build from them (ci/version.sh), and stops
       # where there are none.
