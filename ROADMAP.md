@@ -62,7 +62,8 @@ as on Linux, uploads, and a notarized disk image that updates itself and install
 Drive on the Mac"). Verso Drive on the Mac is the same extension (M8, "Verso on the Mac").
 
 Open:
-- **Apple silicon only:** build the Mac app for `arm64` alone, without `x86_64-apple-darwin` in the bridge
+- **Apple silicon only** (decided by the maintainer on 2026-12-24: Intel Mac builds are deprecated and not
+  supported, as in Vox Nubis): build the Mac app for `arm64` alone, without `x86_64-apple-darwin` in the bridge
   (`mac/build-rust.sh`), the archive and the disk image, and have the cask's macOS part depend on `arm64`. macOS 26
   is the last release for Intel Macs (Apple, WWDC 2025), so macOS 27 runs on Apple silicon only, and no one the
   maintainer knows uses an Intel Mac; meanwhile every Mac release builds the bridge a second time, for Intel. Easily
