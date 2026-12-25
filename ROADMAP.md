@@ -674,6 +674,28 @@ Built (ARCHITECTURE, "Verso for AI agents"). Left:
 - On Linux, `get_log` holds GLib's and GTK's lines, not Verso's own (which go to stderr and the journal).
 - The Flatpak's `verso --mcp`, which asks for Verso to be opened first, and the AppImage's and the packages' commands,
   not yet run.
+- **The protocol's current revisions:** `verso_core::mcp` answers 2024-11-05 to 2025-06-18. The current ones are
+  2025-11-25 (JSON Schema 2020-12 as the default dialect, experimental tasks, URL elicitation, the extensions
+  framework) and 2026-07-28, which makes the protocol stateless and deprecates HTTP+SSE. Read both changelogs
+  (modelcontextprotocol.io/specification/2025-11-25/changelog and .../2026-07-28/changelog), answer them in
+  `initialize`, and check what statelessness asks of a stdio server that passes lines to a socket (likely little, but
+  the per-session state the bridge keeps should be named).
+- **Add and Remove per client** on the AI page, in place of the one Claude Code command with Copy: the MCP clients
+  found on this computer, each Added, Not added, or Added with an old path (the app moved), with Add or Remove. Only
+  Verso's own entry is touched, the file's form and comments kept, a backup first; a client's own command where it
+  has one (`claude mcp add -s user`, `codex mcp add/remove`, `opencode mcp add --global`, `gemini mcp add -s user`).
+  Clients and their user configuration: Claude Code `~/.claude.json`; Claude Desktop `claude_desktop_config.json` (or
+  a one-click `.mcpb` bundle); Codex `~/.codex/config.toml` (`[mcp_servers.verso]`); opencode
+  `~/.config/opencode/opencode.json` (`mcp`, `"type": "local"`, the command as an array); Gemini CLI
+  `~/.gemini/settings.json` (`mcpServers`); Cursor `~/.cursor/mcp.json` (and its install deep link); VS Code the
+  profile's `mcp.json` (`vscode:mcp/install`, `code --add-mcp`). Codex's and opencode's forms have changed between
+  versions: tests against real files of each. The sandboxes: the Mac app cannot write those files (temporary-exception
+  entitlements per path where the Mac app is not in the App Store, deep links or `.mcpb` where a client has one); the
+  Flatpak falls back to copyable commands or one file through the file chooser portal.
+- **What each agent did:** the AI page shows how many agents are connected; a list of each one's recent tool calls
+  (which tool, when) would let the person see what an agent looked at.
+- **Shared with Vox Nubis:** Vox Nubis plans the same server (its ROADMAP, "Vox Nubis for AI agents"); the protocol
+  handling and the client registration could live in one crate both use rather than twice.
 
 ## Performance
 
