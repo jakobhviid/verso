@@ -528,6 +528,11 @@ Agreed with the maintainer; each item's detail is where it points.
    made and a folder's cover chosen on the Mac seen on an iPhone of the same iCloud account, with TestFlight's builds
    (Verso Dev keeps them on the device).
 8. The iPhone's and the iPad's grid levels as Photos': their feel judged on a real iPhone (below).
+9. **Smaller debug builds** (approved by the maintainer on 2026-12-26, for Vox Nubis, Verso and Cera), right after a
+   release, as it costs one cold dev rebuild: in `Cargo.toml`, `[profile.dev.package."*"] debug = "line-tables-only"`.
+   Dependencies keep file and line for backtraces; in Vox Nubis it cut test binaries by 58%. Kairos's hourly
+   `cargo-target-gc` (stacks, `hosts/maintenance/cargo-target-gc/`) already prunes stale build copies in `target/`,
+   keeping what builds use and the newest of `target/release-cache/*`; its first run freed 113 GB here.
 
 ## A release in one command
 
