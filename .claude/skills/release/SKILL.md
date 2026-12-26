@@ -82,8 +82,9 @@ The steps run alone too: `ci/release.sh` (the next version and its notes), `chec
   `~/.appstoreconnect/private_keys/AuthKey_<id>.p8`; the IDs are in the maintainer's notes, never in this repository),
   the team from `mac/Config/Local.xcconfig`, and gives the Developer ID profiles ("Verso Provisioning Profile", "Verso
   Drive Provisioning Profile") to the disk image's build alone.
-- **`lab/mac-vm/vm.sh smoke DMG`:** the test VM reset, the image marked as downloaded and judged by Gatekeeper, the app
-  installed and judged, started with its MCP server on for the run (`-ai.mcp YES`), signed in to Immich's demo with its
+- **`lab/mac-vm/vm.sh smoke DMG`:** a free test VM leased (its lock shared with Vox Nubis's agents; it waits up to
+  `SMOKE_WAIT` minutes, 30 by default, while both are held) and reset, the image marked as downloaded and judged by
+  Gatekeeper, the app installed and judged, started with its MCP server on for the run (`-ai.mcp YES`), signed in to Immich's demo with its
   Try the Demo button, the welcome gone through, Settings opened through the MCP server; a line a step and a
   screenshot's path. A release build takes no sign-in arguments (they are Verso Dev's), so the smoke test signs in as
   a person does. Where the demo refuses the sign-in it publishes (Immich's, not the build's), a warning line says so
@@ -129,7 +130,7 @@ is kept.
   the end of a day's work at most.
 - **The first signed build after a new key or certificate stops at a keychain dialog** in the Terminal window, which
   waits for the maintainer; `ci/mac.sh run` waits up to `MAC_RUN_MINUTES` (150).
-- **A Debug build (Verso Dev) starts on the test VM only where its development profile lists the VM** (the
+- **A Debug build (Verso Dev) starts on a test VM only where its development profile lists the VM** (the
   `mac-test-vm` skill); a Developer ID build (`mac/apple.sh RUN --dmg-not-notarized`) needs none.
 - **A stuck question on the test VM:** a Gatekeeper question left open by an earlier run blocks the next start of the
   same app; `vm.sh smoke` ends it (`killall -9 CoreServicesUIAgent`).

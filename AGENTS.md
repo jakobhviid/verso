@@ -262,10 +262,11 @@ Build on Fedora 44, or in a Fedora 44 toolbox (the easy way on an immutable host
 - **No macOS virtual machines on Erebus:** Apple's license allows macOS VMs only on Apple hardware. The
   maintainer's Mac is a laptop in daily use, so Mac work there comes in sessions; the `mac-dev` skill covers building,
   running and debugging on it over SSH, and the rules that keep it a laptop.
-- **The macOS test VM** runs on the maintainer's Apple hardware and is where a Mac build is checked to run as
+- **The macOS test VMs,** two clones on the maintainer's Apple hardware, are where a Mac build is checked to run as
   intended: built on the laptop (or a release's disk image), copied over, started, clicked through and screenshotted.
-  It never builds (no Apple ID is on it), it is throwaway, agents may do anything there, and it is off most of the
-  time. The `mac-test-vm` skill covers it; its address and account are in the git-ignored `lab/mac-vm/.env.local`.
+  They never build (no Apple ID is on them), they are throwaway, agents may do anything there, and they are off much
+  of the time. One agent uses each at a time, through a lock shared with Vox Nubis's agents. The `mac-test-vm` skill
+  covers them; their addresses and account are in the git-ignored `lab/mac-vm/.env.local`.
   Between sessions with the laptop, CI's macOS job is the Mac.
 
 ## Testing on Erebus

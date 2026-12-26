@@ -1,32 +1,61 @@
 ---
 name: mac-test-vm
-description: Use to check that a Mac build of Verso runs as intended - installed, started, clicked through, screenshotted - on the throwaway macOS test VM, where agents may do anything (sudo, settings, screen capture, synthetic input, reboots). Nothing is built there: builds come from the maintainer's Mac (the mac-dev skill) or a release's disk image, and are copied over. Covers reaching it, what is set up, getting a build onto it, driving and looking at it, and its traps.
+description: Use to check that a Mac build of Verso runs as intended - installed, started, clicked through, screenshotted - on one of the two throwaway macOS test VMs, where agents may do anything (sudo, settings, screen capture, synthetic input, reboots). Nothing is built there: builds come from the maintainer's Mac (the mac-dev skill) or a release's disk image, and are copied over. Covers reaching them, the locks shared with Vox Nubis's agents and picking a free VM, what is set up, getting a build onto one (Verso Dev's profiles included), driving and looking at it, and its traps.
 ---
 
-# The macOS test VM
+# The macOS test VMs
 
-A macOS 27 virtual machine on the maintainer's Apple hardware (Apple's license allows macOS VMs only there, so none
-run on Erebus), kept for agents to **run and check** Verso's Mac app on. It is throwaway and holds nothing
-personal: anything on it may be changed, installed, removed or rebooted, the screen captured and input made. It is
-off most of the time.
+Two macOS 27 virtual machines on the maintainer's Apple hardware (Apple's license allows macOS VMs only there, so
+none run on Erebus), kept for agents to **run and check** Verso's Mac app on. They are clones of one image, throwaway
+and holding nothing personal: anything on them may be changed, installed, removed or rebooted, the screen captured
+and input made. They are off much of the time. Vox Nubis's agents use the same two.
 
-**It never builds.** No Apple ID and no Xcode are on it, on purpose. Builds are made on the maintainer's Mac (the
-`mac-dev` skill), or are a release's disk image, and are copied to the VM to be run.
+**They never build.** No Apple ID and no Xcode are on them, on purpose. Builds are made on the maintainer's Mac (the
+`mac-dev` skill), or are a release's disk image, and are copied to a VM to be run.
 
-## Reaching it
+## Reaching them
 
-The address, the account and its password are in the git-ignored `lab/mac-vm/.env.local` (`MAC_VM_HOST`,
-`MAC_VM_PASSWORD`; the repository is public, so they are never written into it), and in the private stacks
-repository's `hosts/network/ip-allocation.md`, which reserves its static address. The workstation reaches it as
-`ssh verso-mac-vm` (its `~/.ssh/config`, with a key of its own, `~/.ssh/id_ed25519_verso_mac_vm`). A machine without
-the key logs in with the password once and adds its own key to `~/.ssh/authorized_keys` there.
+| VM | Computer name | From the workstation | `vm.sh` | Lock | In the team's devices |
+|---|---|---|---|---|---|
+| 1 | `verso-mac-vm1` | `ssh verso-mac-vm` or `ssh verso-mac-vm1` | `MAC_VM=1` (the default) | `/tmp/vox-mac-lock` | "Verso test VM 1" |
+| 2 | `verso-mac-vm2` | `ssh verso-mac-vm2` | `MAC_VM=2` | `/tmp/vox-mac-lock-2` | "Verso test VM 2" |
 
-If SSH times out, the VM is off: ask the maintainer to start it. It needs nothing at its screen after starting.
-Homebrew's tools are on the PATH in a login shell, so commands that use them go through `zsh -lc "..."`;
-`lab/mac-vm/vm.sh sh` does that.
+Both have the account `developer` and take the same key (`~/.ssh/id_ed25519_verso_mac_vm`, in the workstation's
+`~/.ssh/config`). Their addresses and the account's password are in the git-ignored `lab/mac-vm/.env.local`
+(`MAC_VM_HOST`, `MAC_VM_2_HOST`, `MAC_VM_PASSWORD`; the repository is public, so they are never written into it), and
+in the private stacks repository's `hosts/network/ip-allocation.md`, which reserves their static addresses. A machine
+without the key logs in with the password once and adds its own key to `~/.ssh/authorized_keys` there.
 
-**One agent at a time:** the VM has one screen and one session. Start with `lab/mac-vm/vm.sh status`; if a Verso
-app runs there that you did not start, another agent may be checking: ask before taking it over.
+If SSH times out, the VM is off: use the other, or ask the maintainer to start it. It needs nothing at its screen
+after starting. Homebrew's tools are on the PATH in a login shell, so commands that use them go through
+`zsh -lc "..."`; `lab/mac-vm/vm.sh sh` does that.
+
+## One agent on each VM, across Verso and Vox Nubis
+
+Each VM has one screen and one session, so one agent uses it at a time, whichever project it works for. The two
+projects share a lock for each VM, on the workstation: a directory, `/tmp/vox-mac-lock` for VM 1 and
+`/tmp/vox-mac-lock-2` for VM 2, made with `mkdir` (which is atomic, so of two agents trying at once one gets it),
+holding a file `owner` with one line, the holder's name. Only the holder removes it. Vox Nubis's pool
+(`lab/pool.sh lease mac` in its repository) takes the same locks.
+
+```sh
+V=lab/mac-vm/vm.sh
+$V locks                                   # each VM's lock: who holds it, or free
+n=$($V lease verso-<task>)                 # a free VM's lock taken, its number printed
+MAC_VM=$n $V status                        # MAC_VM=$n before every command on it
+MAC_VM=$n $V release verso-<task>          # when done, after `quit` or `reset`
+```
+
+**Picking a free VM:** `lease HOLDER` tries VM 1, then VM 2, passing over one whose lock is taken and one that does
+not answer over SSH, takes the first free one's lock and prints its number; with `MAC_VM` set it tries that VM
+alone, and with `--wait MINUTES` it tries again every 30 s for that long while none is free. A holder that holds a
+lock already gets its number again. Name yourself so another agent can tell who you are (`verso-` and your task).
+**Never break a lock:** one taken is someone's check under way, of Verso or Vox Nubis; wait for it, or use the other
+VM. A lock whose holder is surely gone (its session ended) is the maintainer's to clear. `vm.sh` does not check the
+lock on each command, so lease first, every time. `smoke` leases a VM itself (below).
+
+Start with `MAC_VM=$n $V status`, which shows the lock and the Verso apps installed and running; if one runs that you
+did not start, another agent may be checking: stop and ask.
 
 ## What is set up
 
@@ -40,13 +69,21 @@ app runs there that you did not start, another agent may be checking: ask before
   Events (Automation). So `screencapture`, `cliclick` and System Events' accessibility tree work from SSH.
 - **Developer mode** (`DevToolsSecurity -enable`), so `sample` and `lldb` attach without asking.
 - **Remote Login and Screen Sharing** on (port 5900, with the account's password).
-- **A static address** set in the guest (`networksetup -setmanual`), and the name `verso-mac-vm`.
+- **A static address** set in the guest (`networksetup -setmanual`), and the computer names `verso-mac-vm1` and
+  `verso-mac-vm2`.
+- **VM 2 is a UTM clone of VM 1:** the same account, key and the permissions above, with a MAC address of its own. A
+  clone starts with the first's static address: start it while the first is off, set its own with `sudo
+  networksetup -setmanual Ethernet <address> 255.255.255.0 <gateway>` and its name with `sudo scutil --set
+  ComputerName verso-mac-vm2` (and `LocalHostName`, `HostName`), then start the first again. A clone has a
+  Provisioning UDID of its own, which must be registered with the team before Verso Dev starts there (below).
 - **Tools:** the Command Line Tools (`python3`, `git`, `swift`), Homebrew, `cliclick`, `jq`, `rsync`.
 
 ## The helper: `lab/mac-vm/vm.sh`
 
 Everything below goes through it from Linux; `lab/mac-vm/vm.sh help` lists its commands. It reads
-`lab/mac-vm/.env.local` and keeps one SSH connection open for ten minutes, so each step is quick.
+`lab/mac-vm/.env.local`, works on the VM `MAC_VM` names (1 by default), and keeps one SSH connection to each open for
+ten minutes, so each step is quick. The examples leave out `MAC_VM=$n`, which goes before each of them. Pictures of
+VM 2 go to `~/.cache/verso-vmshot-2/`, so two agents' pictures never meet.
 
 **One set of coordinates:** `shot` makes pictures at half the screen's points (the screen is 2385 by 1550 points at
 2x, so a picture is 1192 pixels wide), `ui` prints elements' centres in the same coordinates, and `click` and its
@@ -55,10 +92,11 @@ for looking at, in their own coordinates: click from `shot` or `ui`.
 
 ```sh
 V=lab/mac-vm/vm.sh
-$V status                                  # reachable, Verso apps installed and running
+$V status                                  # reachable, its lock, Verso apps installed and running
 $V reset                                   # quit and delete every Verso app and everything it keeps, the account too
 $V install-release [v0.80.0]               # a release's disk image (default: the latest)
 $V install-mac ["/Applications/Verso Dev.app"]   # an app from the Mac that builds (MAC_HOST, MAC_SSH_OPTIONS)
+$V install-mac "Developer/Private/verso/mac/Verso/build/DevData/Build/Products/Debug/Verso Dev.app"   # a --build-only one
 $V install target/Verso.dmg                # a local .dmg, .zip of an app, or .app
 $V smoke target/dist/v1.2.0-beta.7/verso-1.2.0-beta.7.dmg   # a release's disk image checked end to end (below)
 $V start [Verso | "Verso Dev"] [-- -signInServer ... -signInAPIKey ...]   # quits a running one first
@@ -98,21 +136,22 @@ build: `navigate`, `get_state` and `screenshot`. What the tools cannot do (a pin
   runs on any Mac.
 - **A build from the Mac that builds:** `install-mac` copies it through Linux with `ditto`, which keeps the bundle's
   signature and links whole. A copy carries no quarantine, so Gatekeeper does not stop it.
-- **Verso Dev, a Debug build, runs there:** `install-mac` copies `/Applications/Verso Dev.app` from the laptop, and
-  `start "Verso Dev" -- <launch arguments>` signs it in as on the laptop. The VM is registered among the team's
-  devices ("Verso test VM", its Provisioning UDID from `system_profiler SPHardwareDataType`), and Verso Dev's own
-  development profiles ("Mac Team Provisioning Profile: dev.hviid.Verso.Dev" and "…Dev.Drive", Xcode-managed) list it.
-  A build whose profile leaves the VM out is killed at launch ("Launchd job spawn failed", POSIX 163): `security cms -D
-  -i "<app>/Contents/embedded.provisionprofile"` shows whether it lists the VM's UDID. Xcode makes those profiles
-  again only from its window, at the maintainer's hands (a build of Verso Dev in the Mac project,
-  `mac/Verso/Verso.xcodeproj`); `xcodebuild` over SSH keeps the cached ones ("No Accounts", and builds nothing
-  without them), so a newly registered Mac waits for that.
+- **Verso Dev, a Debug build, runs there:** built signed on the laptop without installing or starting it there
+  (`echo --build-only > mac/Verso/build/dev-app.args; open -g -a Terminal mac/Verso/dev-app.command`, the `mac-dev`
+  skill), copied with `install-mac "Developer/Private/verso/mac/Verso/build/DevData/Build/Products/Debug/Verso
+  Dev.app"` (or `install-mac` alone, for the laptop's `/Applications/Verso Dev.app`), and `start "Verso Dev" --
+  <launch arguments>` signs it in as on the laptop. Both VMs are registered among the team's devices ("Verso test VM
+  1" and "Verso test VM 2", each by its Provisioning UDID from `system_profiler SPHardwareDataType`), and Verso Dev's
+  own development profiles list both: "Mac Team Provisioning Profile: dev.hviid.Verso.Dev" and "...Dev.Drive",
+  Xcode-managed (the widget carries none). `security cms -D -i "<app>/Contents/embedded.provisionprofile"` (and
+  `Contents/PlugIns/VersoDrive.appex/Contents/embedded.provisionprofile`) shows whether a build lists a VM's UDID.
 - **A Developer ID build of the checkout:** `ci/mac.sh sync && ci/mac.sh run test -- --dmg-not-notarized` (the
   `release` skill) signs a disk image on the laptop with Developer ID without the notary service; `ci/mac.sh get
   mac/build/release/verso-<version>.dmg target/` copies it back, and `$V install <dmg>` installs it, and it runs.
-- **The smoke test** (`$V smoke <dmg>`, which `ci/release.sh beta` and `stable` run): reset; the image marked as a
-  browser marks a download and judged by Gatekeeper (`spctl`, "Notarized Developer ID"), installed, the app judged;
-  the quarantine taken off the app, as a person's Open does; started with `-ai.mcp YES`; Try the Demo pressed (it has
+- **The smoke test** (`$V smoke <dmg>`, which `ci/release.sh beta` and `stable` run): a VM leased (as `VM_HOLDER`,
+  else `verso-smoke-<pid>`; while both are held it waits up to `SMOKE_WAIT` minutes, 30 by default) and released at
+  the end, so `MAC_VM` needs no setting; reset; the image marked as a browser marks a download and judged by
+  Gatekeeper (`spctl`, "Notarized Developer ID"), installed, the app judged; the quarantine taken off the app, as a person's Open does; started with `-ai.mcp YES`; Try the Demo pressed (it has
   no label for accessibility, so it is found as the button after the demo's text), or, where Immich's demo refuses
   the sign-in it publishes, the lab server's address and admin typed into the sign-in window, the server reached
   through `tunnel.sh` on Linux and an `ssh -R` to the VM's loopback (`SMOKE_LAB`, `SMOKE_LAB_PORT`; a warning line
@@ -123,10 +162,19 @@ build: `navigate`, `get_state` and `screenshot`. What the tools cannot do (a pin
   its loopback as the `mac-dev` skill shows for the laptop, with `MAC_HOST` and `MAC_SSH_OPTIONS` naming the VM.
   Immich's demo (`https://demo.immich.app`) needs neither.
 
-**Leave it clean:** `reset` after a check, so the next one starts from a fresh Mac.
+**Leave it clean:** `reset` after a check, so the next one starts from a fresh Mac, then `release` its lock.
 
 ## Traps
 
+- **A Mac registered after Verso Dev's profiles were made is left out of them,** and Verso Dev is killed there at
+  launch ("Launchd job spawn failed", POSIX 163), as Xcode keeps using its cached profiles. To refresh them, on the
+  laptop: move the cached ones out of `~/Library/Developer/Xcode/UserData/Provisioning Profiles` into the checkout's
+  git-ignored `mac/build/` (find them with `security cms -D -i <file>` and its `Name`: "Mac Team Provisioning Profile:
+  dev.hviid.Verso.Dev" and "...Dev.Drive"), and build `--build-only` as above: `dev-app.sh` passes the App Store
+  Connect API key to `xcodebuild -allowProvisioningUpdates`, which makes new ones listing every registered Mac. **The
+  wildcard** "Mac Team Provisioning Profile: *" is cached too, for other projects: with Verso Dev's own moved aside,
+  Xcode signs with it rather than make new ones, and it may leave the new Mac out as well; move it aside for that
+  build, then put it back. Check both embedded profiles list every VM before copying the build over.
 - **`cliclick` loses its last events when it exits at once:** a Return typed alone never arrived. `vm.sh` ends each
   input with a short wait (`w:300`); a `cliclick` called by hand needs one too.
 - **SwiftUI's prominent buttons have no label System Events can read** (theirs is in `AXAttributedDescription`):
