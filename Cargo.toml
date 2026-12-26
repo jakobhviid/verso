@@ -18,6 +18,11 @@ license = "MIT"
 homepage = "https://github.com/jakobhviid/verso"
 repository = "https://github.com/jakobhviid/verso"
 
+# Dependencies keep file and line for backtraces, not their full debug info: it is most of a debug build's size, and
+# agents build here many times a day. Verso's own crates keep all of it.
+[profile.dev.package."*"]
+debug = "line-tables-only"
+
 [profile.release]
 opt-level = 3
 lto = true
