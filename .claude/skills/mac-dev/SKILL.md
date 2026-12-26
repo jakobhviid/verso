@@ -7,8 +7,8 @@ description: Use to build, run, test or debug Verso on the Mac (mac/ - the app, 
 
 ARCHITECTURE.md, "Verso on the Mac" and "Verso Drive on the Mac", has the design; ROADMAP.md, M8, "Verso on the
 Mac", the steps. This skill is the maintainer's laptop, available in sessions: Verso's Mac builds are made here. To
-check that a build runs as intended, copy it to the throwaway macOS test VM (the `mac-test-vm` skill), where it may
-be started, clicked through and screenshotted without these rules.
+check that a build runs as intended, copy it to one of the two throwaway macOS test VMs (the `mac-test-vm` skill),
+where it may be started, clicked through and screenshotted without these rules.
 
 ## Rules
 
@@ -101,7 +101,14 @@ Terminal window of the maintainer's session (`-g` leaves it behind whatever the 
 the bridge and the project, signed with `-allowProvisioningUpdates` (the free Personal Team then provisions the App
 IDs, the App Group and the Keychain group; Verso Dev leaves out the iCloud key-value store, which releases alone
 carry), installs Verso Dev as `/Applications/Verso Dev.app` and starts it.
-`mac/Verso/build/dev-app.log` has its output, ending in `exit <status>`, read over SSH. The team comes from the git-ignored `mac/Config/Local.xcconfig`
+`mac/Verso/build/dev-app.log` has its output, ending in `exit <status>`, read over SSH. Where Xcode has no account on
+the Mac, `dev-app.sh` signs through the App Store Connect API key that the git-ignored `mac/.env.local` names
+(`ASC_KEY_ID`, `ASC_ISSUER_ID`), which makes and renews the development profiles. **For a test VM, `--build-only`:**
+the same signed build, left in `mac/Verso/build/DevData`, with nothing installed or started on the maintainer's Mac
+(Terminal passes no arguments, so leave them in `mac/Verso/build/dev-app.args` first: `echo --build-only >
+mac/Verso/build/dev-app.args; open -g -a Terminal mac/Verso/dev-app.command`); `lab/mac-vm/vm.sh install-mac` with
+that app's path copies it to a VM. A Mac registered since the profiles were made needs them refreshed first (the
+`mac-test-vm` skill, Traps). The team comes from the git-ignored `mac/Config/Local.xcconfig`
 (`DEVELOPMENT_TEAM = <team>`); the team ID is the OU of the signing certificate: `security find-certificate -c "Apple
 Development" -p | openssl x509 -noout -subject`. Another signed build goes the same way: a script of its own in
 `mac/Verso/build/`, started with `open -g -a Terminal mac/Verso/build/<name>.command`, its log written beside it.
@@ -380,9 +387,9 @@ Verified on macOS 27.0.1 with Xcode 27.2, unless a line says otherwise:
   and a pinned identity or manual signing is refused for an Xcode-managed profile. `xcodebuild -allowProvisioningUpdates`
   renews it without Xcode's account, through the App Store Connect API key on the Mac (`-authenticationKeyPath
   ~/.appstoreconnect/private_keys/AuthKey_<id>.p8 -authenticationKeyID <id> -authenticationKeyIssuerID <issuer>`,
-  the release's key and issuer): run dev-app.sh's steps that way from a command file in `mac/Verso/build/`
-  (`dev-app-pinned.command` there does). Verso Dev did not start from the script's own `open` that time; a second
-  `open "/Applications/Verso Dev.app"` did, so check that it runs.
+  the release's key and issuer), which `dev-app.sh` passes when `mac/.env.local` names the key. Verso Dev did not
+  start from the script's own `open` that time; a second `open "/Applications/Verso Dev.app"` did, so check that it
+  runs.
 
 ## Record
 
