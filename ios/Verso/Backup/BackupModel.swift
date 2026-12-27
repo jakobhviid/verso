@@ -547,7 +547,9 @@ struct BackupFiles: Sendable {
 /// Working out at launch what the journal's unfinished steps came to, from facts: an upload whose task the session
 /// still carries is left to it; any other upload is asked of the server by its fingerprint (there: it arrived, as a
 /// resend would only be a duplicate; absent: it did not, and goes again); a stack or metadata step is done again, as
-/// both are the same however often they run.
+/// both are the same however often they run. An upload Immich has a copy of that arrived after the upload started is
+/// Verso's own, its answer lost (Verso stopped while its own session carried it), so the photo is finished as one
+/// Verso made: another app sending the same photo at that moment is rare, and finishing it is right for it too.
 enum BackupRecovery {
     struct Plan: Sendable, Equatable {
         var leave: [Int64] = []
@@ -568,9 +570,15 @@ enum BackupRecovery {
         return plan
     }
 
-    /// An upload's result from the server's answer about its fingerprint.
-    static func result(of check: BackupCheck?) -> (result: String, assetID: String?, arrived: Bool) {
+    /// How far the server's clock may be behind the phone's for an arrival to count as this upload's.
+    static let clockMargin: TimeInterval = 5 * 60
+
+    /// An upload's result from the server's answer about its fingerprint, and when Immich's copy arrived.
+    static func result(of check: BackupCheck?, step: BackupStep, arrival: Date? = nil) -> (result: String, assetID: String?, arrived: Bool) {
         guard let check, check.state != .absent, let asset = check.assetID else { return ("lost", nil, false) }
+        if check.state == .present, step.kind == .upload, let arrival, arrival >= step.started.addingTimeInterval(-clockMargin) {
+            return ("created", asset, true)
+        }
         return ("duplicate", asset, true)
     }
 }

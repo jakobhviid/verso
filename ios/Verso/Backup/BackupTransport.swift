@@ -273,7 +273,7 @@ enum BackupAnswers {
                             || (created && store.recordCreatedAfterRecovery(id, assetID: assetID, now: now)) else { return false }
                     try store.setMeta("fullSaid.\(step.account)", nil)
                     try BackupOutage.landed(store: store, account: step.account)
-                    if created { try store.database.run("UPDATE backup SET uploaded = 1 WHERE account = ? AND local_id = ?", [step.account, step.localID]) }
+                    if created { try store.markUploadedByVerso(account: step.account, step.localID) }
                     try store.refreshState(account: step.account, step.localID, now: now)
                 case .refused(let reason):
                     guard try store.finishStep(id, result: "refused", now: now) else { return false }

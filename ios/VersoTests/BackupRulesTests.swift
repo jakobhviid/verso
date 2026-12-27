@@ -1,6 +1,7 @@
 // Logic tests of backing up's rules (ios/Verso/Backup/BackupModel.swift), with no server, no PhotoKit and no store:
 // a photo's state from its parts, Not in Immich's groups and the "most of the library gone" stop, the first run's
-// tally, the another-form match, the disk budget and recovery's plan.
+// tally, the another-form match, the disk budget, and recovery's plan and its telling Verso's own upload by when it
+// arrived.
 
 import XCTest
 
@@ -290,9 +291,30 @@ final class BackupRulesTests: XCTestCase {
         XCTAssertEqual(plan.leave, [1])
         XCTAssertEqual(plan.ask, [2, 3], "a task the session no longer has, and one cut short before its task")
         XCTAssertEqual(plan.redo, [4])
-        XCTAssertEqual(BackupRecovery.result(of: BackupCheck(state: .present, assetID: "asset")).result, "duplicate")
-        XCTAssertTrue(BackupRecovery.result(of: BackupCheck(state: .trashed, assetID: "asset")).arrived)
-        XCTAssertFalse(BackupRecovery.result(of: BackupCheck(state: .absent)).arrived, "absent: it goes again")
-        XCTAssertFalse(BackupRecovery.result(of: nil).arrived)
+        XCTAssertEqual(BackupRecovery.result(of: BackupCheck(state: .present, assetID: "asset"), step: steps[2]).result, "duplicate")
+        XCTAssertTrue(BackupRecovery.result(of: BackupCheck(state: .trashed, assetID: "asset"), step: steps[2]).arrived)
+        XCTAssertFalse(BackupRecovery.result(of: BackupCheck(state: .absent), step: steps[2]).arrived, "absent: it goes again")
+        XCTAssertFalse(BackupRecovery.result(of: nil, step: steps[2]).arrived)
+    }
+
+    /// An upload whose answer was lost, its copy in Immich arrived after it started: Verso's own, so the photo is
+    /// finished as one Verso made. One that arrived before it, or in the trash, or of unknown arrival, Immich had.
+    func testRecoveryKnowsVersosOwnUploadByWhenItArrived() {
+        let started = Date(timeIntervalSince1970: 1_800_000_000)
+        let step = BackupStep(id: 1, account: "a", localID: "p", role: .original, kind: .upload, checksum: "x", file: nil,
+                              task: nil, started: started)
+        let present = BackupCheck(state: .present, assetID: "asset")
+        let after = BackupRecovery.result(of: present, step: step, arrival: started.addingTimeInterval(20))
+        XCTAssertEqual(after.result, "created")
+        XCTAssertEqual(after.assetID, "asset")
+        XCTAssertTrue(after.arrived)
+        XCTAssertEqual(BackupRecovery.result(of: present, step: step, arrival: started.addingTimeInterval(-60)).result, "created",
+                       "a server clock a minute behind the phone's")
+        XCTAssertEqual(BackupRecovery.result(of: present, step: step, arrival: started.addingTimeInterval(-3600)).result, "duplicate",
+                       "Immich had it before the upload started")
+        XCTAssertEqual(BackupRecovery.result(of: present, step: step).result, "duplicate", "when it arrived is unknown")
+        XCTAssertEqual(BackupRecovery.result(of: BackupCheck(state: .trashed, assetID: "asset"), step: step,
+                                             arrival: started.addingTimeInterval(20)).result, "duplicate", "in Immich's trash")
+        XCTAssertEqual(BackupRecovery.result(of: BackupCheck(state: .absent), step: step, arrival: started).result, "lost")
     }
 }

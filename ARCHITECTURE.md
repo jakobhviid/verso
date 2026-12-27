@@ -4175,7 +4175,11 @@ it is iOS's alone.
   and metadata steps are idempotent and done again; a sweep then removes the bodies and downloads nothing uses. A
   relaunch for the background session's events races recovery: a finished task's answer may not be delivered yet, so
   recovery closes the step as a duplicate, and Immich's created answer, coming after, corrects it, or the photo would
-  never be finished (its stack, its date and place) as one Verso made.
+  never be finished (its stack, its date and place) as one Verso made. An answer that never comes (Verso stopped while
+  its own session, for new photos, carried the upload) is told by when Immich's copy arrived: after the upload
+  started, allowing five minutes for the server's clock, it is Verso's own and the photo is finished; before, Immich
+  had it and it is left as it is there. Another app sending the same photo in those minutes is rare, and finishing it
+  (the edit stacked over its original, the date and place Photos has) is right for that photo too.
 - **Files on disk:** upload bodies and downloads are kept by paths relative to `Application Support/Backup`, as iOS
   does not promise to keep an app's container in one place across an update or a restore; a download gone by the time
   its upload is written is read from Photos again. The folder is excluded from the device's own backup, as it holds

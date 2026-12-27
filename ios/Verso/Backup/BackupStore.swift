@@ -852,6 +852,11 @@ final class BackupStore: @unchecked Sendable {
     }
 
     /// Whether Verso itself uploaded a part of the photo to the account, and when it last did.
+    /// Something of the photo was made in Immich by Verso's own upload, so it is finished as one Verso made.
+    func markUploadedByVerso(account: String, _ identifier: String) throws {
+        try database.run("UPDATE backup SET uploaded = 1 WHERE account = ? AND local_id = ? AND uploaded = 0", [account, identifier])
+    }
+
     func uploadedByVerso(account: String, _ identifier: String) throws -> Bool {
         try database.first("SELECT uploaded FROM backup WHERE account = ? AND local_id = ?", [account, identifier]) { $0.bool(0) } ?? false
     }

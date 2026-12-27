@@ -486,11 +486,21 @@ actor BackupEngine {
         }
         for step in asking {
             let found = step.account == account ? step.checksum.flatMap { checks[$0] } : nil
-            let (result, assetID, arrived) = BackupRecovery.result(of: found)
+            // When Immich's copy arrived, to tell Verso's own upload from one Immich had already; unknown, a duplicate.
+            var arrival: Date?
+            if let found, found.state == .present, step.kind == .upload, let assetID = found.assetID {
+                do {
+                    arrival = try await server?.asset(assetID)?.arrived
+                } catch {
+                    if error is CancellationError { throw error }
+                }
+            }
+            let (result, assetID, arrived) = BackupRecovery.result(of: found, step: step, arrival: arrival)
             if arrived, let checksum = step.checksum, let assetID {
                 try store.recordUploaded(account: step.account, checksum: checksum, assetID: assetID, trashed: found?.state == .trashed)
             }
             try store.finishStep(step.id, result: result, assetID: assetID)
+            if result == "created" { try store.markUploadedByVerso(account: step.account, step.localID) }
             if let file = step.file { try? FileManager.default.removeItem(atPath: file) }
             try store.refreshState(account: step.account, step.localID)
         }

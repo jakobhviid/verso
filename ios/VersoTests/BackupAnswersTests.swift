@@ -101,6 +101,20 @@ final class BackupAnswersTests: XCTestCase {
         XCTAssertNil(BackupAnswers.record(store: store, step: id, status: 201, body: created, error: nil), "said once")
     }
 
+    /// Recovery took the upload for Verso's own, by when Immich's copy arrived: the photo is finished as one Verso made,
+    /// and the upload's own answer, if it still comes, changes nothing.
+    func testRecoveryFindingVersosOwnUploadFinishesIt() throws {
+        let id = try step()
+        try store.recordUploaded(account: account, checksum: "sum", assetID: "asset", trashed: false)
+        XCTAssertTrue(try store.finishStep(id, result: "created", assetID: "asset"), "recovery closes it as created")
+        try store.markUploadedByVerso(account: account, "one")
+        try store.refreshState(account: account, "one")
+        XCTAssertEqual(try store.assetsMade(account: account, "one"), ["asset"])
+        XCTAssertEqual(try store.photosToFinish(account: account, limit: 10), ["one"], "its stack and metadata are done")
+        XCTAssertNil(BackupAnswers.record(store: store, step: id, status: 201, body: body(#"{"id":"asset","status":"created"}"#), error: nil),
+                     "recorded once")
+    }
+
     func testADuplicateAnswerAfterRecoveryChangesNothing() throws {
         let id = try step()
         XCTAssertTrue(try store.finishStep(id, result: "duplicate", assetID: "earlier"))

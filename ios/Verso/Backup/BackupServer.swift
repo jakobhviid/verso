@@ -13,7 +13,7 @@
 
 import Foundation
 
-/// The facts of an asset the metadata step compares with Photos'.
+/// The facts of an asset the metadata step compares with Photos', and when it arrived, which recovery reads.
 struct BackupAssetFacts: Sendable, Equatable {
     var name: String
     var takenAt: Date?
@@ -24,6 +24,8 @@ struct BackupAssetFacts: Sendable, Equatable {
     var longitude: Double?
     var stackPrimary: String?
     var isFavorite = false
+    /// When Immich received it, by the server's clock.
+    var arrived: Date?
 }
 
 protocol BackupServer: Sendable {
@@ -114,7 +116,8 @@ struct ImmichBackupServer: BackupServer {
         return BackupAssetFacts(name: asset.originalFileName, takenAt: BackupServerDates.parse(asset.fileCreatedAt),
                                 extracted: asset.exifInfo != nil, timeZone: asset.exifInfo?.timeZone,
                                 latitude: asset.exifInfo?.latitude, longitude: asset.exifInfo?.longitude,
-                                stackPrimary: asset.stack?.primaryAssetId, isFavorite: asset.isFavorite)
+                                stackPrimary: asset.stack?.primaryAssetId, isFavorite: asset.isFavorite,
+                                arrived: asset.createdAt.flatMap(BackupServerDates.parse))
     }
 
     func stack(_ ids: [String]) async throws {
