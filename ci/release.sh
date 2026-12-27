@@ -38,7 +38,7 @@
 #                                names on both channels. BUILD is a build number, VERSION-BUILD, a folder, or
 #                                `latest`. beta: the signed tag vX.Y.Z-build.BUILD on its commit (which must be on
 #                                origin/develop), a GitHub pre-release "Verso X.Y.Z (build BUILD)" with notes from the
-#                                commits, the verso@beta cask, the feeds' beta channel (Sparkle's appcast and
+#                                commits (--notes FILE: the whole text, made from a dry run's), the verso@beta cask, the feeds' beta channel (Sparkle's appcast and
 #                                beta.json), and the build's TestFlight builds in TestFlight's external groups. stable:
 #                                the signed tag vX.Y.Z on the same commit, "Verso X.Y.Z", GitHub's Latest, with the
 #                                notes the maintainer approved (docs/releases/X.Y.Z.md, committed on develop; --notes
@@ -1145,7 +1145,7 @@ linux_install() {
     "$rpm" "$rpm" "$deb"
   printf 'and Debian 14 (`sudo apt install ./%s`): Verso with Verso Drive and its menu in Files, which your package ' "$deb"
   printf 'manager installs with what it needs, and refuses on an older system. Verso tells of each new version; '
-  printf 'Preferences, Updates, Get Beta Versions also tells of the betas.\n\n'
+  printf 'Preferences, General, Get Beta Versions also tells of the betas.\n\n'
   printf '**Flatpak (test build):** `%s`, without Verso Drive. Install it with `flatpak install --user %s` (it ' "$bundle" "$bundle"
   printf 'fetches the GNOME %s runtime from Flathub) and run it with `flatpak run dev.hviid.Verso`.\n\n' "$runtime"
   printf '**AppImage:** `%s`, the same Verso without Verso Drive, with the libraries it needs inside it, so it runs ' "$appimage"
@@ -1454,7 +1454,13 @@ publish() {
   fi
   sparkle_update "$out" "$version" "$build"
   text=$TMPDIR/notes-$tag.md
-  release_text "$channel" "$tag" "$version" "$build" "$commit" "$notes_file" > "$text"
+  if [ "$channel" = beta ] && [ -n "$notes_file" ]; then
+    # A beta's text as given: a dry run's, with a commit subject put in words for the people who use Verso.
+    [ -f "$notes_file" ] || die "no notes file $notes_file"
+    cp "$notes_file" "$text"
+  else
+    release_text "$channel" "$tag" "$version" "$build" "$commit" "$notes_file" > "$text"
+  fi
   echo
   echo "The release, \"$title\", its notes:"
   echo

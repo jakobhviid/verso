@@ -126,6 +126,10 @@ build as newer; TestFlight's groups and Get Beta Versions, not the number, make 
   stash pop` after). `publish` needs the build's commit on `origin/develop`: push develop first.
 - **A tag left a draft is passed over** when the next build's notes are made, and when stable looks for its beta:
   only a published release counts.
+- **A beta's notes are the commit subjects:** where one reads oddly to the people who use Verso, take the text from
+  `publish BUILD beta --dry-run` (the lines after "its notes:", without the `  | `), put the line in words, and
+  publish with `--notes FILE`; the build's `what-to-test-PLATFORM.txt` files, TestFlight's text, may be edited the same
+  way before publishing.
 - **Stable needs its notes:** `docs/releases/VERSION.md`, written for the people who use Verso and approved by the
   maintainer, committed on develop; `publish` refuses without it (or `--notes FILE`). Draft it from `ci/release.sh`
   (the notes since the last stable release) and the betas' notes, and show it to the maintainer before committing.
