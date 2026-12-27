@@ -211,7 +211,9 @@ def mac_notes(releases):
         if parts and parts[-1].startswith("<h4>"):
             parts.pop()
         marker = f'<section data-sparkle-version="{html.escape(update["build"])}"'
-        if any(part.startswith(("<ul>", "<p>")) for part in parts):
+        # A "## macOS" section (a beta's, or a release's from before builds) tells of changes in its list; a paragraph
+        # alone there says nothing changed on the Mac. A stable release's notes are the maintainer's, prose or list.
+        if any(part.startswith("<ul>") or (not found and part.startswith("<p>")) for part in parts):
             count += 1
             sections.append(f'{marker}><h3>Verso {html.escape(shown(release))}</h3>' + "".join(parts) + "</section>")
         else:
