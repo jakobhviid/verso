@@ -532,8 +532,7 @@ Agreed with the maintainer; each item's detail is where it points.
 Done: a build made once, of every platform, checked, and the same files published to beta and then to stable
 (`ci/release.sh build` and `publish BUILD beta|stable`; AGENTS.md, "Versioning"; ARCHITECTURE.md, "Verso's
 releases"). Left:
-- GitHub Pages served from the `gh-pages` branch, which publishing pushes, before the first publish; then the first
-  beta and the first stable release through it.
+- The first beta and the first stable release through it.
 - **On an update,** a running app restarts as the new version in the same mode (window or background), after a call
   or upload in progress where there is one; one that was not running is not started (the casks' `uninstall quit:` and
   the Linux restart step; Sparkle's install on quit), as Vox Nubis's do.

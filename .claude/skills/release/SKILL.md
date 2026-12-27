@@ -131,8 +131,8 @@ build as newer; TestFlight's groups and Get Beta Versions, not the number, make 
   (the notes since the last stable release) and the betas' notes, and show it to the maintainer before committing.
 - **Tags from before builds** (`v1.3.1-beta.1`) stay as they are: `ci/version.sh` reads them as the least the next
   version takes, and the page reads their files by their old names.
-- **GitHub Pages serves the `gh-pages` branch** (Settings, Pages, from a branch): `publish` and `page` push there, and
-  the first push makes the branch.
+- **GitHub Pages serves the `gh-pages` branch** (Settings, Pages, from a branch), with no workflow: `publish` and `page`
+  push there, and GitHub serves each push within a minute or two. Nothing but those two writes to the branch.
 - **The bridge in `mac/build/` is one at a time:** Verso Dev builds it debug, the disk image and the uploads release,
   so `apple.sh` runs them one after another; a walk or a build by hand after a run builds it again
   (`mac/build-rust.sh debug --ios`).
