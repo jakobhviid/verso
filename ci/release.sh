@@ -1170,6 +1170,17 @@ testflight_external() {
   [ "$failed" = no ]
 }
 
+# The packaging matrix on a tag's packages, signing in to the lab server of the newest Immich the contract tests meet,
+# brought up as check brings it up (warm where it is there), so the matrix needs no server of its own.
+packaging_matrix() {
+  local tag=$1 version=${contract_versions[-1]} name env
+  name=ind-immich-contract-${version//./-}
+  env=$root/lab/immich-server/.env.$name.local
+  IMMICH_VERSION=$version IMMICH_INSTANCE=$name lab/immich-server/up.sh
+  [ -f "$env" ] || IMMICH_INSTANCE=$name lab/immich-server/seed.sh
+  IMMICH_ENV=$env lab/packaging/matrix.sh --packages "target/dist/$tag"
+}
+
 # The Linux and Mac builds of a tag, at once, then the disk image attached, then the matrix and the smoke test at once.
 # CARRY, a beta of the same version, lends its disk image (`carry_disk_image`), which was smoke-tested as it came out;
 # the Mac is asked only for what is left in the arguments (mac/apple.sh's), and not at all where none are.
@@ -1186,7 +1197,7 @@ build_and_test() {
     read -r dmg build < "$root/target/dist/$tag.dmg"
   fi
   step mac-attach "$0" mac "$tag" "${dmg:-none}" "${build:-none}"
-  start_step matrix lab/packaging/matrix.sh --packages "target/dist/$tag"
+  start_step matrix packaging_matrix "$tag"
   [ -n "$carry" ] || start_step smoke lab/mac-vm/vm.sh smoke "${dmg:-none}"
   wait_steps
 }

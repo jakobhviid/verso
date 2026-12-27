@@ -38,8 +38,9 @@ and the draft) and on the Mac the bridge once, the disk image, signed and notari
 TV's uploads, each only for a platform whose program changed: an unchanged Mac carries the disk image of the version's
 last published beta instead (`mac-carry`, from GitHub, without the Mac), an unchanged iPhone or Apple TV keeps the
 TestFlight build of that beta or of its last internal build; then the disk image attached to the draft (`mac`); then
-at once the packaging matrix on the packages (`lab/packaging/matrix.sh --packages`) and, for a disk image built in the
-run, the smoke test on the test VM (`vm.sh smoke`); then
+at once the packaging matrix on the packages (`lab/packaging/matrix.sh --packages`, signing in to the lab server of
+the newest Immich the contract tests meet, brought up first) and, for a disk image built in the run, the smoke test on
+the test VM (`vm.sh smoke`); then
 `publish` (the pre-release, the `verso@beta` cask, the page and Sparkle's feed) and TestFlight's external groups, for
 the platforms the version's last beta did not give them already, with What to Test since the last stable release, not the last beta, as a beta is a step towards its release (`ios/appstore.py
 beta --external`): whole lines within TestFlight's 4,000 characters, the last saying how many more did not fit, with a
