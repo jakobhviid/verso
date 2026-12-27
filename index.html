@@ -1,0 +1,410 @@
+<!doctype html>
+<!-- Verso's page, filled in for one release by site/build.py, which replaces each name in double braces and makes each
+     shot in them (a name and its description) a picture from site/screenshots/, with its dark version where there is
+     one; a picture not taken yet leaves its place out. Its look (DESIGN.md, "The website"): every card is a print with its corner turned to show the
+     back, laid on Mist; Verso's app icon is the brand, the lens marks the tight places; each platform's own icon
+     stands for that platform, Day in both appearances. -->
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <script>
+    // The appearance chosen with the bar's switch, before anything is drawn (DESIGN.md, "The website").
+    try { const chosen = localStorage.getItem("appearance"); if (chosen) document.documentElement.dataset.theme = chosen; } catch {}
+  </script>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Verso for Immich: your Immich library in a native app on the iPhone, the iPad, the Apple TV, the Mac and Linux</title>
+  <meta name="description" content="Verso is a native app for a self-hosted Immich library on the iPhone, the iPad, the Apple TV, the Mac and the Linux desktop: browse, search, organise and share it, back your phone up to it, and keep the whole library as a drive in Files or Finder. Free and MIT licensed. Unofficial and independent.">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#e8edf3" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#181b21" media="(prefers-color-scheme: dark)">
+  <meta property="og:title" content="Verso for Immich">
+  <meta property="og:description" content="Your Immich library in a native app on the iPhone, the iPad, the Apple TV, the Mac and the Linux desktop. Unofficial and independent.">
+  <meta property="og:image" content="https://jakob.hviid.phd/verso/social-preview.png">
+  <meta property="og:url" content="https://jakob.hviid.phd/verso/">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="mark.svg" type="image/svg+xml">
+  <link rel="alternate" type="text/markdown" href="llms.txt" title="For LLMs">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body data-os="other">
+  <!-- The handwriting on the icon's strip, as the page's wordmark: drawn once, used wherever "Verso" is written. -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="written" viewBox="0 1.6 76 31">
+      <g fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M2,7 C3.5,3.5 7.5,3.8 9,8.5 C10.6,14 12.3,22.5 14,30 C17.5,22 21.5,12 25.5,5 C26.6,3.2 28.6,3.4 28.2,5.6"/>
+        <path d="M26.4,26.6 C30,26.3 34,23.8 33.6,20.8 C33.2,18 28.8,19.2 28.4,23.8 C28,28.4 31.2,30.4 34.8,28.8 C36.6,28 37.8,26.6 38.8,24.6 C39.8,22.6 40.6,20.4 41.2,18.8 C42.4,19.8 43.6,19.8 45,18.8 C45.2,21 45.4,23 46.6,24 C48.4,24.6 50,21.4 51.4,19 C53.4,22.4 56,25 54.4,28.2 C52.8,31 49,30.6 48.4,28.4 M54.8,28.8 C56.8,28.6 57.8,27.6 58.4,26 C59.4,22.6 61.8,19 64.6,19.2 C67.8,19.4 67.4,24.6 64.8,27.8 C62.6,30.6 58.8,30.2 59,26.4 C59.2,23.4 62.6,21.6 66,21.4 C68.6,21.2 71.4,20.2 73.6,18.4"/>
+      </g>
+    </symbol>
+  </svg>
+
+  <nav class="bar wrap" aria-label="Verso">
+    <a class="brand" href="#top"><img src="icon.svg" alt="" width="34" height="34"><span>Verso</span><span class="for">for Immich</span></a>
+    <span class="links">
+      <a href="#platforms">Platforms</a>
+      <a href="#drive">Verso Drive</a>
+      <a href="#privacy">Privacy</a>
+      <button class="appearance" type="button" aria-label="Switch between light and dark"></button>
+      <a class="pill" href="#get">Get Verso</a>
+    </span>
+  </nav>
+
+  <header class="hero wrap" id="top">
+    <div class="print hero-print">
+      <div class="picture">
+        <div class="stage">
+          <div class="screen linux-window"><picture><source srcset="screenshots/linux-library-dark.webp" media="(prefers-color-scheme: dark)"><img src="screenshots/linux-library.webp" alt="Verso on Linux: the Library by year, each year a card of its photos" width="1280" height="768" fetchpriority="high" decoding="async"></picture></div>
+          <div class="device phone"><picture><source srcset="screenshots/iphone-library-dark.webp" media="(prefers-color-scheme: dark)"><img src="screenshots/iphone-library.webp" alt="Verso on the iPhone: the Library, edge to edge under Liquid Glass" width="1320" height="2868" loading="lazy" decoding="async"></picture></div>
+        </div>
+      </div>
+      <div class="strip">
+        <div class="signature">
+          <svg class="written" role="img" aria-label="Verso"><use href="#written"/></svg>
+          <p class="for-immich">for Immich</p>
+        </div>
+        <div class="pitch">
+          <h1>Your Immich library, at home on every device.</h1>
+          <p class="lead">Browse, search, organise and share your photos, back your phone up, and, when you want it, keep
+            the whole library as a drive in Files or Finder. One app, made natively for the iPhone, the iPad, the
+            Apple TV, the Mac and the Linux desktop.</p>
+          <ul class="chips" aria-label="Platforms">
+            <li><picture><img src="icon-ios.png" alt="" width="22" height="22"></picture>iPhone</li>
+            <li><picture><img src="icon-ios.png" alt="" width="22" height="22"></picture>iPad</li>
+            <li><picture><img src="icon-ios.png" alt="" width="22" height="22"></picture>Apple TV</li>
+            <li><picture><img src="icon-mac.png" alt="" width="22" height="22"></picture>Mac</li>
+            <li><picture><img src="icon-linux.svg" alt="" width="22" height="22"></picture>Linux</li>
+          </ul>
+          <p class="actions">
+            <a class="button" href="#get">Get Verso</a>
+            <a class="button quiet" href="#platforms">See it on each platform</a>
+          </p>
+          <p class="version">Free, and open source. Stable 1.3.0, released 20 December 2026:
+            <a href="https://github.com/jakobhviid/verso/releases/tag/v1.3.0">what is new</a>. Beta 1.3.1-beta.1, 27 December 2026: <a href="https://github.com/jakobhviid/verso/releases/tag/v1.3.1-beta.1">what is coming</a>.</p>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <aside class="notice wrap">
+    <p>Verso is an independent, unofficial project. It is not affiliated with, endorsed by, or sponsored by the Immich
+      project or FUTO. "Immich" is used only to describe the server this software works with, and remains the mark of
+      its owner.</p>
+  </aside>
+
+  <main>
+    <section id="platforms" class="wrap">
+      <header class="heading">
+        <p class="eyebrow"><span class="ring" aria-hidden="true"></span>One app, five homes</p>
+        <h2>Made with each platform's own toolkit</h2>
+        <p class="intro">Verso looks and moves as the apps around it do, because it is made with what they are made
+          with. Underneath, every platform shares one core in Rust: the Immich client, the drive's layout and the
+          arithmetic that places the grid's dates, so Verso behaves alike everywhere.</p>
+      </header>
+      <div class="platforms">
+        <article class="print platform" id="on-iphone">
+          <div class="shot tall"><picture><source srcset="screenshots/iphone-viewer-dark.webp" media="(prefers-color-scheme: dark)"><img src="screenshots/iphone-viewer.webp" alt="Verso on the iPhone: a photo opened out of its tile, its details a swipe up" width="1320" height="2868" loading="lazy" decoding="async"></picture></div>
+          <div class="about">
+            <h3><picture><img src="icon-ios.png" alt="" width="40" height="40"></picture>iPhone<span class="status out">App Store</span></h3>
+            <p>SwiftUI and UIKit, with Liquid Glass. It looks and moves as Photos does: a photo opens out of its tile
+              and pinches back into it.</p>
+          </div>
+        </article>
+        <article class="print platform" id="on-ipad">
+          <div class="shot wide"><picture><source srcset="screenshots/ipad-library-dark.webp" media="(prefers-color-scheme: dark)"><img src="screenshots/ipad-library.webp" alt="Verso on the iPad: the Library, with the tabs in the floating bar at the top" width="2752" height="2064" loading="lazy" decoding="async"></picture></div>
+          <div class="about">
+            <h3><picture><img src="icon-ios.png" alt="" width="40" height="40"></picture>iPad<span class="status out">App Store</span></h3>
+            <p>Laid out as Photos is on the iPad, with the keyboard's commands in the menu bar, the pointer's effects,
+              and drag and drop between apps.</p>
+          </div>
+        </article>
+        <article class="print platform" id="on-tv">
+          <div class="shot wide"><picture><img src="screenshots/tv-places.webp" alt="Verso on the Apple TV: Places, a card for each country with its cities" width="1920" height="1080" loading="lazy" decoding="async"></picture></div>
+          <div class="about">
+            <h3><picture><img src="icon-ios.png" alt="" width="40" height="40"></picture>Apple TV<span class="status out">App Store</span></h3>
+            <p>Your library from the sofa: memories as stories, albums, people and places, and the newest photos on the
+              Top Shelf. Set up from your iPhone, with a key that may only look.</p>
+          </div>
+        </article>
+        <article class="print platform" id="on-mac">
+          <div class="shot wide"><picture><source srcset="screenshots/mac-library-dark.webp" media="(prefers-color-scheme: dark)"><img src="screenshots/mac-library.webp" alt="Verso on the Mac: the Library beside its sidebar" width="1600" height="1192" loading="lazy" decoding="async"></picture></div>
+          <div class="about">
+            <h3><picture><img src="icon-mac.png" alt="" width="40" height="40"></picture>Mac<span class="status out">Released</span></h3>
+            <p>SwiftUI and AppKit, from Immich Gallery. Widgets with your photos, Shortcuts actions, and an icon in the
+              menu bar.</p>
+          </div>
+        </article>
+        <article class="print platform" id="on-linux">
+          <div class="shot wide"><picture><source srcset="screenshots/linux-albums-dark.webp" media="(prefers-color-scheme: dark)"><img src="screenshots/linux-albums.webp" alt="Verso on Linux: Albums, each with its cover" width="1280" height="768" loading="lazy" decoding="async"></picture></div>
+          <div class="about">
+            <h3><picture><img src="icon-linux.svg" alt="" width="40" height="40"></picture>Linux<span class="status out">Released</span></h3>
+            <p>GTK 4 and libadwaita, made for GNOME. An icon in the top bar keeps Verso Drive working with the window
+              closed, and Verso has a menu of its own in Files.</p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section id="tour" class="wrap">
+      <header class="heading">
+        <p class="eyebrow"><span class="ring" aria-hidden="true"></span>A closer look</p>
+        <h2>Your whole library, and a viewer that feels at home</h2>
+      </header>
+      <div class="sheet">
+        <figure class="print snapshot large">
+          <picture><source srcset="screenshots/linux-viewer-dark.webp" media="(prefers-color-scheme: dark)"><img src="screenshots/linux-viewer.webp" alt="A photo in Verso&#x27;s viewer on Linux, with its place on a map below it: the torii at Fushimi Inari, in Kyoto" width="1280" height="768" loading="lazy" decoding="async"></picture>
+          <figcaption>A photo, with its place, camera and file a scroll down</figcaption>
+        </figure>
+        <figure class="print snapshot">
+          <picture><source srcset="screenshots/linux-map-dark.webp" media="(prefers-color-scheme: dark)"><img src="screenshots/linux-map.webp" alt="The map in Verso on Linux, with photos where they were taken" width="1280" height="768" loading="lazy" decoding="async"></picture>
+          <figcaption>The map, in your Immich server's own map style</figcaption>
+        </figure>
+        <figure class="print snapshot">
+          <picture><source srcset="screenshots/linux-all-dark.webp" media="(prefers-color-scheme: dark)"><img src="screenshots/linux-all.webp" alt="Every photo in Verso&#x27;s Library on Linux, by month, with the date scroller along the edge" width="1280" height="768" loading="lazy" decoding="async"></picture>
+          <figcaption>Every photo, with a date scroller along its edge</figcaption>
+        </figure>
+      </div>
+
+      <div class="features">
+        <div class="print feature">
+          <h3>Your whole library</h3>
+          <p>The timeline by year, by month or every photo, with a date scroller along its edge; albums, people, places
+            and the map, memories, tags, folders, shared links, partners, duplicates, the archive, the trash and the
+            Locked Folder.</p>
+        </div>
+        <div class="print feature">
+          <h3>A viewer that feels at home</h3>
+          <p>Photos follow a swipe, the arrow keys or the touchpad; videos and Live Photos play; the photo's people,
+            place, camera and file are a scroll down.</p>
+        </div>
+        <div class="print feature">
+          <h3>Search</h3>
+          <p>By what photos show, by text in them, by file name or description, narrowed by people, places, dates and
+            cameras.</p>
+        </div>
+        <div class="print feature">
+          <h3>Organise and share</h3>
+          <p>Favorites, albums, stacks, dates and locations, the archive, the trash and the Locked Folder; albums shared
+            with people and by link; photos and folders imported from the device.</p>
+        </div>
+        <div class="print feature">
+          <h3>Sign in your way</h3>
+          <p>With your server's single sign-on, with email and password, or with an API key. The sign-in stays in the
+            system's keyring or Keychain.</p>
+        </div>
+        <div class="print feature">
+          <h3>Your account and server</h3>
+          <p>Your profile, password, devices and API keys, and for an admin, the server's administration.</p>
+        </div>
+      </div>
+      <p class="aside-line">With other Immich apps on the Mac and Linux, Verso takes part in
+        <a href="https://jakob.hviid.phd/immich-crosslink/">Immich Crosslink</a>: <strong>Show in</strong> opens the same
+        photo, album, person or place in another app that takes part, and those apps can show theirs in Verso.</p>
+    </section>
+
+    <section id="drive" class="drive">
+      <div class="wrap drive-grid">
+        <div class="drive-text">
+          <p class="eyebrow"><span class="ring" aria-hidden="true"></span>Verso Drive</p>
+          <h2>Your library as folders, for every other app</h2>
+          <p>Switch on Verso Drive, and your library is a drive in Files on Linux, the iPhone and the iPad, and in
+            Finder on the Mac. Attach a photo to an email, open a video in your editor, or drop new pictures into
+            Upload to send them to Immich, without downloading the library first.</p>
+          <ul class="ticks">
+            <li><strong>Thumbnails from the server:</strong> browsing a folder never downloads the photos in it.</li>
+            <li><strong>Originals on demand:</strong> a file is fetched only when something opens it.</li>
+            <li><strong>Off until you want it:</strong> Verso Drive is a switch in Verso's settings.</li>
+          </ul>
+        </div>
+        <div class="drive-pictures">
+          <figure class="print snapshot files">
+            <picture><source srcset="screenshots/linux-files-dark.webp" media="(prefers-color-scheme: dark)"><img src="screenshots/linux-files.webp" alt="An album in GNOME Files, through Verso Drive, with thumbnails from the server" width="1040" height="546" loading="lazy" decoding="async"></picture>
+            <figcaption>An album in Files, through Verso Drive</figcaption>
+          </figure>
+          <div class="print tree" aria-label="Verso Drive's folders">
+            <p class="tree-title"><img src="mark.svg" alt="" width="20" height="20">Verso</p>
+            <ul>
+              <li>Photos<span>2019 / 04 April</span></li>
+              <li>Albums<span>2019 - Japan 2019</span></li>
+              <li>People<span>Hans Christian Andersen</span></li>
+              <li>Places<span>Japan / Kyoto</span></li>
+              <li class="upload">Upload<span>drop photos here</span></li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="backup" class="backup">
+      <div class="wrap backup-grid">
+        <div class="backup-text">
+          <p class="eyebrow"><span class="ring" aria-hidden="true"></span>On the iPhone and the iPad</p>
+          <h2>Back up your photos, then free up space</h2>
+          <p>Verso backs your photos up to Immich in the background, with their Live Photos, edits and favorites, and
+            hidden photos into the Locked Folder. Once they are safely in Immich and old enough, <strong>Free Up
+            Space</strong> offers to remove them from the phone: never without asking, and keeping your favorites, the
+            albums you choose and anything recent.</p>
+          <ul class="ticks">
+            <li><strong>Checked before anything goes:</strong> only photos Immich holds whole leave the phone, and they
+              wait in Recently Deleted for 30 days.</li>
+            <li><strong>Verso in Messages:</strong> pick a photo from your library straight into a message.</li>
+          </ul>
+        </div>
+        <div class="backup-pictures">
+          <div class="device phone"><picture><source srcset="screenshots/iphone-backup-dark.webp" media="(prefers-color-scheme: dark)"><img src="screenshots/iphone-backup.webp" alt="Verso&#x27;s Backup page on the iPhone: the library&#x27;s status in one bar, In Immich, To upload and the rest" width="1320" height="2868" loading="lazy" decoding="async"></picture></div>
+          <div class="device phone"><picture><source srcset="screenshots/iphone-free-up-dark.webp" media="(prefers-color-scheme: dark)"><img src="screenshots/iphone-free-up.webp" alt="Free Up Space on the iPhone: the photos to remove, by month, each ticked" width="1320" height="2868" loading="lazy" decoding="async"></picture></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="get" class="wrap">
+      <header class="heading">
+        <p class="eyebrow"><span class="ring" aria-hidden="true"></span>Get Verso</p>
+        <h2>Free, on every platform</h2>
+        <p class="intro">You need an Immich server, version 3.2 or later: your own, or one a hosting provider runs for
+          you.</p>
+      </header>
+      <div class="gets">
+        <article class="print get" id="get-linux">
+          <h3><picture><img src="icon-linux.svg" alt="" width="48" height="48"></picture>
+            <span>Linux<small>x86_64, made for GNOME</small></span><span class="yours">Your system</span></h3>
+          <div class="channel stable"><h4><span class="status out">Stable</span> 1.3.0 <span class="when">20 December 2026</span></h4><p>With <a href="https://brew.sh">Homebrew</a>, which keeps it up to date:</p><pre class="command"><code>brew install jakobhviid/tap/verso</code></pre><p>Then open <strong>Verso</strong> from the app grid and sign in. Or download it:</p><ul class="downloads"><li><a href="https://github.com/jakobhviid/verso/releases/download/v1.3.0/verso-1.3.0.x86_64.rpm">The rpm, verso-1.3.0.x86_64.rpm</a><span>For Fedora 43 and newer: <code>sudo dnf install ./verso-1.3.0.x86_64.rpm</code>. Verso tells you when a new version is out.</span></li>
+            <li><a href="https://github.com/jakobhviid/verso/releases/download/v1.3.0/verso_1.3.0_amd64.deb">The deb, verso_1.3.0_amd64.deb</a><span>For Ubuntu 26.04 and newer, and Debian 14: <code>sudo apt install ./verso_1.3.0_amd64.deb</code>. Verso tells you when a new version is out.</span></li>
+            <li><a href="https://github.com/jakobhviid/verso/releases/download/v1.3.0/verso-x86_64.tar.gz">The tarball, verso-x86_64.tar.gz</a><span>Verso with Verso Drive, the top bar icon and its menu in Files</span></li><li><a href="https://github.com/jakobhviid/verso/releases/download/v1.3.0/verso-x86_64.flatpak">The Flatpak, verso-x86_64.flatpak</a><span>A test build without Verso Drive, which needs access outside the sandbox</span></li><li><a href="https://github.com/jakobhviid/verso/releases/download/v1.3.0/verso-x86_64.AppImage">The AppImage, verso-x86_64.AppImage</a><span>The same, as one file with its libraries inside, for older systems such as Ubuntu 24.04</span></li></ul><pre class="command"><code>flatpak install --user verso-x86_64.flatpak</code></pre><pre class="command"><code>chmod +x verso-x86_64.AppImage &amp;&amp; ./verso-x86_64.AppImage</code></pre></div><div class="channel beta"><h4><span class="status beta">Beta</span> 1.3.1-beta.1 <span class="when">27 December 2026</span></h4><p>A step ahead of stable, with what comes next. It may have rough edges.</p><pre class="command"><code>brew install --cask jakobhviid/tap/verso@beta</code></pre><p>Or its files from <a href="https://github.com/jakobhviid/verso/releases/tag/v1.3.1-beta.1">the beta's release</a>.</p><p class="small">It takes every beta and every stable release. Back to stable: <code>brew uninstall --cask verso@beta</code>, then <code>brew install jakobhviid/tap/verso</code>.</p></div>
+        </article>
+        <article class="print get" id="get-mac">
+          <h3><picture><img src="icon-mac.png" alt="" width="48" height="48"></picture>
+            <span>Mac<small>macOS 15 or later</small></span><span class="yours">Your system</span></h3>
+          <div class="channel stable"><h4><span class="status out">Stable</span> 1.3.0 <span class="when">20 December 2026</span></h4><p>One app for the Mac, signed and notarized by Apple. Verso Drive appears in Finder's sidebar once you switch it on.</p><p><a class="button" href="https://github.com/jakobhviid/verso/releases/download/v1.3.0/verso-1.3.0.dmg">Download for the Mac</a></p><p>Or with <a href="https://brew.sh">Homebrew</a>:</p><pre class="command"><code>brew install --cask jakobhviid/tap/verso</code></pre><p class="small">Open the disk image and drag Verso into Applications. It updates itself.</p></div><div class="channel beta"><h4><span class="status beta">Beta</span> 1.3.1-beta.1 <span class="when">27 December 2026</span></h4><p>A step ahead of stable, with what comes next. It may have rough edges.</p><pre class="command"><code>brew install --cask jakobhviid/tap/verso@beta</code></pre><p>Or <a href="https://github.com/jakobhviid/verso/releases/download/v1.3.1-beta.1/verso-1.3.1-beta.1.dmg">the beta's disk image</a>; a beta's Verso updates itself to the next beta or release.</p><p class="small">It takes every beta and every stable release. Back to stable: <code>brew uninstall --cask verso@beta</code>, then <code>brew install --cask jakobhviid/tap/verso</code>.</p></div>
+        </article>
+        <article class="print get" id="get-ios">
+          <h3><picture><img src="icon-ios.png" alt="" width="48" height="48"></picture>
+            <span>iPhone, iPad and Apple TV<small>iOS and iPadOS 26.1, tvOS 26 or later</small></span><span class="yours">Your system</span></h3>
+          <div class="channel stable"><h4><span class="status out">Stable</span></h4><p><a class="button" href="https://apps.apple.com/app/verso-for-immich/id6839208206">Download on the App Store</a></p><p class="small">One app for the iPhone, the iPad and the Apple TV.</p></div><div class="channel beta"><h4><span class="status beta">Beta</span></h4><p>A step ahead of the App Store, with what comes next. It may have rough edges.</p><p><a class="button" href="https://testflight.apple.com/join/7z1ppMM8">Join the beta in TestFlight</a></p><p class="small">Install Apple's TestFlight app, open the link on the iPhone or the iPad, and accept. On an Apple TV signed in to the same Apple Account, Verso is then in its TestFlight app too. It takes each new build as it comes.</p></div>
+        </article>
+      </div>
+
+      <div class="print requirements" id="requirements">
+        <h3>What Verso needs on Linux</h3>
+        <dl>
+          <dt>New enough</dt>
+          <dd>GNOME 49's libraries or newer (libadwaita 1.8 and GTK 4.18): Fedora 43 and newer, Ubuntu 25.10 and 26.04
+            LTS, Debian 14, Arch and other rolling distributions.</dd>
+          <dt>Too old</dt>
+          <dd>Ubuntu 24.04 LTS and what is built on it (Linux Mint 22, Pop!_OS 24.04, Zorin OS 18), Debian 13, Fedora 42
+            and anything older. There Verso says so when it starts, and the Flatpak or the AppImage, which bring
+            their own libraries, run instead, without Verso Drive.</dd>
+          <dt>Verso Drive</dt>
+          <dd>FUSE 3. Verso's menu in Files needs nautilus-python, and the top bar icon a tray: on GNOME, the
+            AppIndicator extension.</dd>
+        </dl>
+      </div>
+    </section>
+
+    <section id="privacy" class="wrap">
+      <header class="heading">
+        <p class="eyebrow"><span class="ring" aria-hidden="true"></span>Privacy</p>
+        <h2>What Verso sends, and to whom</h2>
+        <p class="intro">Verso talks to the Immich server you sign in to. There is no account with us, no analytics, no
+          trackers and no advertising, and Verso looks for no updates of its own.</p>
+      </header>
+      <div class="privacy">
+        <div>
+          <h3>Your sign-in stays on the device</h3>
+          <p>A session token or an API key, never your password: in the keyring on Linux (or a file only you can
+            read), and in the Keychain on the Mac, the iPhone and the iPad, on that device only.</p>
+        </div>
+        <div>
+          <h3>Encrypted unless you choose otherwise</h3>
+          <p>Verso tries https first, and never falls back to plain http for a server beyond your own network, so
+            nobody on the way can take the encryption off. A certificate your system does not trust is never accepted
+            by itself.</p>
+        </div>
+        <div>
+          <h3>Maps</h3>
+          <p>On Linux the map comes from where your Immich server's map setting points, as in Immich's web app, and
+            those hosts learn the areas you look at; nothing is fetched until a map shows. On the Mac, the iPhone and
+            the iPad the map is Apple's, and looking up place names with Apple Maps is off until you switch it on.</p>
+        </div>
+        <div>
+          <h3>Your library changes only when you ask</h3>
+          <p>A favorite, an album, a date or a place change when you change them. Backing up never deletes on the
+            server, and Free Up Space removes photos from the phone only after you review them and iOS asks.</p>
+        </div>
+      </div>
+      <p class="aside-line">Everything Verso keeps, where it connects and what it changes on the server:
+        <a href="https://github.com/jakobhviid/verso/blob/main/SECURITY.md">SECURITY.md</a>. This page sets no cookies, loads nothing from
+        elsewhere, and counts no one.</p>
+    </section>
+  </main>
+
+  <footer>
+   <div class="wrap footer-grid">
+    <div class="footer-brand">
+      <img src="icon.svg" alt="" width="44" height="44">
+      <svg class="written" role="img" aria-label="Verso"><use href="#written"/></svg>
+    </div>
+    <div class="footer-text">
+      <p><strong>Credits.</strong> Verso's Mac app is built from
+        <a href="https://github.com/IGOLz/ImmichGallery">Immich Gallery</a> for the Mac, by Alessandro Craciun, with
+        contributions by Jakob Hviid, and its interface follows it on every platform. Verso Drive, the service and the
+        Immich API layer are <a href="https://jakob.hviid.phd/immich-mount/">Immich Mount</a>'s, which is inspired by
+        <a href="https://github.com/Kartax/immich-desktop-app">Immich Desktop</a> by Kartax, and whose API layer started
+        from <a href="https://github.com/boul2gom/immich-rs">immich-rs</a>. And
+        <a href="https://github.com/immich-app/immich">Immich</a>, the server all of this talks to. More in
+        <a href="https://github.com/jakobhviid/verso/blob/main/CREDITS.md">CREDITS.md</a>.</p>
+      <p><strong>The photos</strong> in the pictures are CC0 and public domain works from Wikimedia Commons, each
+        credited on <a href="photos.html">the photos' page</a>. Map data © OpenStreetMap contributors, as credited on
+        the map.</p>
+      <p><strong>Privacy.</strong> Verso collects nothing about you; your photos and sign-in stay between your devices
+        and your server. <a href="privacy.html">Verso's privacy policy</a>.</p>
+      <p><strong>AI disclosure.</strong> Parts of this project were written with the assistance of AI coding agents.
+        All changes are reviewed by the maintainer.</p>
+      <p><strong>MIT license.</strong> Take what you like: Immich's own apps, and anyone else, are welcome to any idea,
+        design or code from Verso. By <a href="https://jakob.hviid.phd/">Jakob Hviid</a>, whose other software is at
+        <a href="https://jakob.hviid.phd/software/">jakob.hviid.phd/software</a>.
+        <a href="https://github.com/jakobhviid/verso">Source</a> · <a href="https://github.com/jakobhviid/verso/releases">Releases</a> ·
+        For LLMs: <a href="llms.txt">llms.txt</a>.</p>
+    </div>
+   </div>
+  </footer>
+
+  <script>
+    // The visitor's platform first among the downloads, marked: the Mac, an iPhone or iPad, or Linux.
+    const agent = navigator.userAgent || "";
+    const platform = (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || "";
+    if (/iPhone|iPad|iPod/.test(agent) || (/Mac/.test(platform) && navigator.maxTouchPoints > 1)) document.body.dataset.os = "ios";
+    else if (/mac/i.test(platform)) document.body.dataset.os = "macos";
+    else if (/linux/i.test(platform) && !/android/i.test(agent)) document.body.dataset.os = "linux";
+    // The bar's switch between light and dark, kept for the next visit. Pictures with a dark version follow it: their
+    // dark source is chosen always, never, or as the system says.
+    const root = document.documentElement;
+    const system = matchMedia("(prefers-color-scheme: dark)");
+    const darkSources = [...document.querySelectorAll('source[media="(prefers-color-scheme: dark)"]')];
+    const switcher = document.querySelector("button.appearance");
+    const isDark = () => root.dataset.theme ? root.dataset.theme === "dark" : system.matches;
+    const show = () => {
+      for (const source of darkSources) source.media = root.dataset.theme ? (root.dataset.theme === "dark" ? "all" : "not all") : "(prefers-color-scheme: dark)";
+      switcher.textContent = isDark() ? "\u2600\ufe0e" : "\u263e\ufe0e";
+      switcher.title = isDark() ? "Light" : "Dark";
+    };
+    switcher.addEventListener("click", () => {
+      root.dataset.theme = isDark() ? "light" : "dark";
+      try { localStorage.setItem("appearance", root.dataset.theme); } catch {}
+      show();
+    });
+    system.addEventListener("change", show);
+    show();
+    // A copy button on every command.
+    for (const block of document.querySelectorAll("pre.command")) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.textContent = "Copy";
+      button.addEventListener("click", async () => {
+        await navigator.clipboard.writeText(block.querySelector("code").textContent.trim());
+        button.textContent = "Copied";
+        setTimeout(() => (button.textContent = "Copy"), 1500);
+      });
+      block.append(button);
+    }
+  </script>
+</body>
+</html>
