@@ -236,7 +236,8 @@ struct BackupReply: Sendable, Equatable {
     var limits: String?
 }
 
-/// Recording an upload's answer in the store: the facts first, then the step's result, then the body's removal.
+/// Recording an upload's answer in the store: its facts and the step's result in one transaction, so a crash keeps all
+/// of them or none (none leaves the step open, for recovery to ask Immich by its fingerprint), then the files' removal.
 enum BackupAnswers {
     /// What the request was, by its method and address.
     static func sent(_ request: URLRequest?) -> BackupSent {
@@ -256,65 +257,72 @@ enum BackupAnswers {
             return went ? BackupAnswer(step: id, account: step.account, localID: step.localID, outcome: .wentOn) : nil
         }
         var outcome = outcome(status: status, body: body, error: error)
+        // An upload in parts' source, removed once the answer is kept.
+        var source: String?
         do {
-            switch outcome {
-            case .uploaded(let assetID, let created):
-                if sent != .whole, let role = step.role { try endParts(store: store, step.localID, role) }
-                if let checksum = step.checksum {
-                    try store.recordUploaded(account: step.account, checksum: checksum, assetID: assetID, trashed: false, now: now)
+            let answered = try store.database.transaction { () throws -> Bool in
+                switch outcome {
+                case .uploaded(let assetID, let created):
+                    if sent != .whole, let role = step.role { source = try endParts(store: store, step.localID, role) }
+                    if let checksum = step.checksum {
+                        try store.recordUploaded(account: step.account, checksum: checksum, assetID: assetID, trashed: false, now: now)
+                    }
+                    // Recovery may have closed the step first, asking Immich by its fingerprint, which cannot tell Verso's
+                    // own upload from one Immich had already: Immich's answer, coming after, says which.
+                    guard try store.finishStep(id, result: created ? "created" : "duplicate", assetID: assetID, now: now)
+                            || (created && store.recordCreatedAfterRecovery(id, assetID: assetID, now: now)) else { return false }
+                    try store.setMeta("fullSaid.\(step.account)", nil)
+                    try BackupOutage.landed(store: store, account: step.account)
+                    if created { try store.database.run("UPDATE backup SET uploaded = 1 WHERE account = ? AND local_id = ?", [step.account, step.localID]) }
+                    try store.refreshState(account: step.account, step.localID, now: now)
+                case .refused(let reason):
+                    guard try store.finishStep(id, result: "refused", now: now) else { return false }
+                    // Refused for good: a try after the person's look starts a new upload.
+                    if sent != .whole, let role = step.role { try store.setInParts(step.localID, role, upload: nil, offset: 0) }
+                    try store.setUploadFailure(account: step.account, step.localID,
+                                               tr("Immich did not take it: {reason}", ["reason": reason],
+                                                  comment: "Why a photo needs a look, on the Backup page: the Immich server refused its upload. {reason} is the server's own message, in English as it gives it, or Verso's words for it."))
+                case .retryLater(let reason):
+                    guard try store.finishStep(id, result: "retry: \(reason)", now: now) else { return false }
+                    if let role = step.role {
+                        let earlier = try store.database.first("""
+                        SELECT count(*) FROM journal WHERE account = ? AND local_id = ? AND role = ? AND result LIKE 'retry%'
+                          AND finished > ?
+                        """, [step.account, step.localID, role.rawValue, now.addingTimeInterval(-3 * 24 * 3600)]) { $0.int(0) } ?? 1
+                        try store.postpone(step.localID, role, until: now.addingTimeInterval(BackupBackoff.delay(attempt: earlier)),
+                                           reason: tr("Immich didn't take it this time ({reason})", ["reason": reason],
+                                                      comment: "Why a photo waits to be backed up, in its details on the Backup page: an upload failed and is tried again. {reason} is the server's or system's message, as it gives it, or Verso's words for it."))
+                    }
+                    if try BackupOutage.failed(store: store, account: step.account, reason: reason, now: now) { outcome = .paused(reason) }
+                case .paused:
+                    break
+                case .unauthorized:
+                    guard try store.finishStep(id, result: "unauthorized", now: now) else { return false }
+                    // Said once: the other uploads' same answers add nothing.
+                    guard try store.meta("stop.\(step.account)") != "unauthorized" else { return false }
+                    try store.setMeta("stop.\(step.account)", "unauthorized")
+                case .notAllowed(let reason):
+                    guard try store.finishStep(id, result: "not allowed", now: now) else { return false }
+                    guard try store.meta("stop.\(step.account)") != "notAllowed" else { return false }
+                    try store.setMeta("stop.\(step.account)", "notAllowed")
+                    try store.setMeta("stopReason.\(step.account)", reason)
+                case .serverFull:
+                    guard try store.finishStep(id, result: "full", now: now) else { return false }
+                    guard try store.meta("stop.\(step.account)") != "full" else { return false }
+                    try store.setMeta("stop.\(step.account)", "full")
+                    try store.setMetaDate("stopSince.\(step.account)", now)
+                    // One notice for a full server, not one for each day it is tried again and still full.
+                    guard try store.meta("fullSaid.\(step.account)") == nil else { return false }
+                    try store.setMeta("fullSaid.\(step.account)", "yes")
+                case .cancelled:
+                    guard try store.finishStep(id, result: "cancelled", now: now) else { return false }
+                case .wentOn:
+                    break
                 }
-                // Recovery may have closed the step first, asking Immich by its fingerprint, which cannot tell Verso's
-                // own upload from one Immich had already: Immich's answer, coming after, says which.
-                guard try store.finishStep(id, result: created ? "created" : "duplicate", assetID: assetID, now: now)
-                        || (created && store.recordCreatedAfterRecovery(id, assetID: assetID, now: now)) else { return nil }
-                try store.setMeta("fullSaid.\(step.account)", nil)
-                try BackupOutage.landed(store: store, account: step.account)
-                if created { try store.database.run("UPDATE backup SET uploaded = 1 WHERE account = ? AND local_id = ?", [step.account, step.localID]) }
-                try store.refreshState(account: step.account, step.localID, now: now)
-            case .refused(let reason):
-                guard try store.finishStep(id, result: "refused", now: now) else { return nil }
-                // Refused for good: a try after the person's look starts a new upload.
-                if sent != .whole, let role = step.role { try store.setInParts(step.localID, role, upload: nil, offset: 0) }
-                try store.setUploadFailure(account: step.account, step.localID,
-                                           tr("Immich did not take it: {reason}", ["reason": reason],
-                                              comment: "Why a photo needs a look, on the Backup page: the Immich server refused its upload. {reason} is the server's own message, in English as it gives it, or Verso's words for it."))
-            case .retryLater(let reason):
-                guard try store.finishStep(id, result: "retry: \(reason)", now: now) else { return nil }
-                if let role = step.role {
-                    let earlier = try store.database.first("""
-                    SELECT count(*) FROM journal WHERE account = ? AND local_id = ? AND role = ? AND result LIKE 'retry%'
-                      AND finished > ?
-                    """, [step.account, step.localID, role.rawValue, now.addingTimeInterval(-3 * 24 * 3600)]) { $0.int(0) } ?? 1
-                    try store.postpone(step.localID, role, until: now.addingTimeInterval(BackupBackoff.delay(attempt: earlier)),
-                                       reason: tr("Immich didn't take it this time ({reason})", ["reason": reason],
-                                                  comment: "Why a photo waits to be backed up, in its details on the Backup page: an upload failed and is tried again. {reason} is the server's or system's message, as it gives it, or Verso's words for it."))
-                }
-                if try BackupOutage.failed(store: store, account: step.account, reason: reason, now: now) { outcome = .paused(reason) }
-            case .paused:
-                break
-            case .unauthorized:
-                guard try store.finishStep(id, result: "unauthorized", now: now) else { return nil }
-                // Said once: the other uploads' same answers add nothing.
-                guard try store.meta("stop.\(step.account)") != "unauthorized" else { return nil }
-                try store.setMeta("stop.\(step.account)", "unauthorized")
-            case .notAllowed(let reason):
-                guard try store.finishStep(id, result: "not allowed", now: now) else { return nil }
-                guard try store.meta("stop.\(step.account)") != "notAllowed" else { return nil }
-                try store.setMeta("stop.\(step.account)", "notAllowed")
-                try store.setMeta("stopReason.\(step.account)", reason)
-            case .serverFull:
-                guard try store.finishStep(id, result: "full", now: now) else { return nil }
-                guard try store.meta("stop.\(step.account)") != "full" else { return nil }
-                try store.setMeta("stop.\(step.account)", "full")
-                try store.setMetaDate("stopSince.\(step.account)", now)
-                // One notice for a full server, not one for each day it is tried again and still full.
-                guard try store.meta("fullSaid.\(step.account)") == nil else { return nil }
-                try store.setMeta("fullSaid.\(step.account)", "yes")
-            case .cancelled:
-                guard try store.finishStep(id, result: "cancelled", now: now) else { return nil }
-            case .wentOn:
-                break
+                return true
             }
+            if let source { try? FileManager.default.removeItem(atPath: source) }
+            guard answered else { return nil }
         } catch {
             return nil
         }
@@ -322,47 +330,50 @@ enum BackupAnswers {
     }
 
     /// An upload in parts that went on rather than ended: true when recorded, false when its step had its result
-    /// already, nil for an answer that is the upload's own (its asset, a refusal, a failure to try again).
+    /// already, nil for an answer that is the upload's own (its asset, a refusal, a failure to try again). Its writes
+    /// are one transaction, as the answer's are.
     private static func wentOn(store: BackupStore, step: BackupStep, role: BackupPartRole, sent: BackupSent, status: Int?,
                                reply: BackupReply, now: Date) -> Bool? {
         do {
-            let result: String
-            switch (sent, status) {
-            case (.opening, 201):
-                guard let upload = reply.location?.split(separator: "/").last.map(String.init), !upload.isEmpty else { return nil }
-                try store.setInParts(step.localID, role, upload: upload, offset: 0)
-                if let limits = reply.limits { try store.setMeta("partLimits.\(step.account)", limits) }
-                result = "opened"
-            case (.opening, 404):
-                // A server without uploads in parts, whatever its version said: the file goes whole.
-                try store.setMeta("noParts.\(step.account)", "yes")
-                result = "no parts"
-            case (.part, 204), (.part, 409):
-                guard let offset = reply.offset else { return nil }
-                let upload = try store.inParts(step.localID, role).upload
-                try store.setInParts(step.localID, role, upload: upload, offset: offset)
-                result = status == 204 ? "part" : "offset \(offset)"
-            case (.part, 404), (.part, 410):
-                try store.setInParts(step.localID, role, upload: nil, offset: 0)
-                result = "upload gone"
-            default:
-                return nil
+            return try store.database.transaction { () throws -> Bool? in
+                let result: String
+                switch (sent, status) {
+                case (.opening, 201):
+                    guard let upload = reply.location?.split(separator: "/").last.map(String.init), !upload.isEmpty else { return nil }
+                    try store.setInParts(step.localID, role, upload: upload, offset: 0)
+                    if let limits = reply.limits { try store.setMeta("partLimits.\(step.account)", limits) }
+                    result = "opened"
+                case (.opening, 404):
+                    // A server without uploads in parts, whatever its version said: the file goes whole.
+                    try store.setMeta("noParts.\(step.account)", "yes")
+                    result = "no parts"
+                case (.part, 204), (.part, 409):
+                    guard let offset = reply.offset else { return nil }
+                    let upload = try store.inParts(step.localID, role).upload
+                    try store.setInParts(step.localID, role, upload: upload, offset: offset)
+                    result = status == 204 ? "part" : "offset \(offset)"
+                case (.part, 404), (.part, 410):
+                    try store.setInParts(step.localID, role, upload: nil, offset: 0)
+                    result = "upload gone"
+                default:
+                    return nil
+                }
+                guard try store.finishStep(step.id, result: result, now: now) else { return false }
+                if status == 204 { try BackupOutage.landed(store: store, account: step.account) }
+                return true
             }
-            guard try store.finishStep(step.id, result: result, now: now) else { return false }
-            if status == 204 { try BackupOutage.landed(store: store, account: step.account) }
-            return true
         } catch {
             return false
         }
     }
 
-    /// An upload in parts ended with its asset: the upload forgotten, and its source, the original kept for it, removed.
-    private static func endParts(store: BackupStore, _ identifier: String, _ role: BackupPartRole) throws {
+    /// An upload in parts ended with its asset: the upload forgotten, and its source, the original kept for it, let go;
+    /// the source's path, for the caller to remove once the answer is kept.
+    private static func endParts(store: BackupStore, _ identifier: String, _ role: BackupPartRole) throws -> String? {
         try store.setInParts(identifier, role, upload: nil, offset: 0)
-        if let staged = try store.parts(identifier).first(where: { $0.role == role })?.staged {
-            try? FileManager.default.removeItem(atPath: staged)
-            try store.setStaged(identifier, role, nil)
-        }
+        guard let staged = try store.parts(identifier).first(where: { $0.role == role })?.staged else { return nil }
+        try store.setStaged(identifier, role, nil)
+        return staged
     }
 
     static func outcome(status: Int?, body: Data, error: Error?) -> BackupAnswer.Outcome {

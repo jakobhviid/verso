@@ -1,11 +1,12 @@
 // Logic tests of how an upload's answer is recorded (ios/Verso/Backup/BackupTransport.swift, BackupAnswers), on a fresh
-// store: created and duplicate both put the part in Immich, a duplicate being the photo's own earlier upload whose
-// answer was lost; a step's result is written once, but for a created answer after recovery closed its step; a full
-// server stops backing up and is said once, as does a sign-in Immich does not let upload; a refusal needs a look, also a
-// file too large for the server; anything else is tried again later, and five such in a row pause backing up until an
-// upload lands; an upload that arrived otherwise than it was sent needs a look. An upload in parts (Immich 4) keeps the
-// upload's id and the server's offset from each answer and goes on, its last part's answer the upload's; a server without
-// them has the file whole, and an upload gone from the server starts again.
+// store: an answer kept whole or not at all; created and duplicate both put the part in Immich, a duplicate being the
+// photo's own earlier upload whose answer was lost; a step's result is written once, but for a created answer after
+// recovery closed its step; a full server stops backing up and is said once, as does a sign-in Immich does not let
+// upload; a refusal needs a look, also a file too large for the server; anything else is tried again later, and five
+// such in a row pause backing up until an upload lands; an upload that arrived otherwise than it was sent needs a look.
+// An upload in parts (Immich 4) keeps the upload's id and the server's offset from each answer and goes on, its last
+// part's answer the upload's; a server without them has the file whole, and an upload gone from the server starts
+// again.
 
 import XCTest
 
@@ -51,6 +52,26 @@ final class BackupAnswersTests: XCTestCase {
         XCTAssertFalse(FileManager.default.fileExists(atPath: file.path), "the body goes once its answer is recorded")
         XCTAssertNil(BackupAnswers.record(store: store, step: id, status: 200, body: body(#"{"id":"asset","status":"duplicate"}"#), error: nil),
                      "a step's answer is recorded once")
+    }
+
+    /// A crash while an answer is kept leaves none of it, never part: the step stays open, for recovery to ask Immich
+    /// by the fingerprint, rather than closed as created with the photo not marked as Verso's upload, which nothing
+    /// would ever look at again.
+    func testAnAnswerIsKeptWholeOrNotAtAll() throws {
+        let id = try step()
+        try store.database.execute("CREATE TEMP TRIGGER crash BEFORE UPDATE OF uploaded ON backup BEGIN SELECT RAISE(ABORT, 'crash'); END")
+        let created = body(#"{"id":"asset","status":"created"}"#)
+        XCTAssertNil(BackupAnswers.record(store: store, step: id, status: 201, body: created, error: nil))
+        XCTAssertEqual(try store.openSteps().map(\.id), [id], "the step stays open")
+        XCTAssertEqual(BackupRecovery.plan(try store.openSteps(), tasksOnTheirWay: []).ask, [id], "recovery asks Immich")
+        XCTAssertEqual(try store.remoteState(account: account, checksum: "sum"), .absent, "none of the answer is kept")
+        XCTAssertNil(try store.remoteAssetID(account: account, checksum: "sum"))
+        XCTAssertNotEqual(try store.state(account: account, "one"), .backedUp)
+
+        try store.database.execute("DROP TRIGGER crash")
+        XCTAssertEqual(BackupAnswers.record(store: store, step: id, status: 201, body: created, error: nil)?.outcome,
+                       .uploaded(assetID: "asset", created: true), "the store takes the next write as before")
+        XCTAssertEqual(try store.photosToFinish(account: account, limit: 10), ["one"], "kept whole, it is finished")
     }
 
     func testADuplicateAnswerCountsAsBackedUp() throws {

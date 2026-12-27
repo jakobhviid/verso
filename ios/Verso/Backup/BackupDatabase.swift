@@ -148,6 +148,13 @@ final class BackupDatabase: @unchecked Sendable {
         try query(sql, values, read).first
     }
 
+    /// The rows changed since the database was opened, which shows what a write costs.
+    var totalChanges: Int {
+        lock.lock()
+        defer { lock.unlock() }
+        return Int(sqlite3_total_changes(connection))
+    }
+
     /// The last row inserted.
     var lastInsertedRow: Int64 {
         lock.lock()

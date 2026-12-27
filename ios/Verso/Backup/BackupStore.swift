@@ -14,7 +14,9 @@
 // - `meta`: the library's change token, saved in the same transaction as the rows it covers, and the run's marks:
 //   when backing up was switched on for each account (`onSince.<account>`), from which a photo that came to the phone
 //   counts as new (BackupOnItsWay), and when its first run started.
-// Every write is its own short transaction, so none is open when Verso is suspended.
+// Every write is a short transaction that waits on nothing, so none is open when Verso is suspended. Work over many
+// photos is one transaction a batch, and a row that would not change is not written: each commit writes whole pages
+// twice (the log, then the database), and iOS reports an app that writes too much to disk.
 
 import Foundation
 
@@ -228,7 +230,8 @@ final class BackupStore: @unchecked Sendable {
 
     // MARK: Photos
 
-    /// Writes the phone's facts of these photos; a photo whose modification date changed has its parts read again.
+    /// Writes the phone's facts of these photos; a photo whose modification date changed has its parts read again. A
+    /// photo whose facts are the same is not written, so the weekly reconcile writes only what changed.
     func upsertPhotos(_ photos: [BackupPhotoRow]) throws {
         try database.transaction {
             for photo in photos {
@@ -244,6 +247,14 @@ final class BackupStore: @unchecked Sendable {
                     name = coalesce(excluded.name, photo.name), gone = 0,
                     parts_read = CASE WHEN photo.modified IS excluded.modified THEN photo.parts_read ELSE 0 END,
                     modified = excluded.modified
+                WHERE photo.gone != 0 OR photo.modified IS NOT excluded.modified
+                    OR photo.cloud_id IS NOT coalesce(excluded.cloud_id, photo.cloud_id)
+                    OR photo.created IS NOT excluded.created OR photo.added IS NOT excluded.added
+                    OR photo.kind IS NOT excluded.kind OR photo.subtypes IS NOT excluded.subtypes
+                    OR photo.favorite IS NOT excluded.favorite OR photo.hidden IS NOT excluded.hidden
+                    OR photo.burst IS NOT excluded.burst OR photo.burst_pick IS NOT excluded.burst_pick
+                    OR photo.latitude IS NOT excluded.latitude OR photo.longitude IS NOT excluded.longitude
+                    OR photo.name IS NOT coalesce(excluded.name, photo.name)
                 """, [photo.localID, photo.cloudID, photo.created, photo.added, photo.modified, photo.kind, photo.subtypes,
                       photo.favorite, photo.hidden, photo.burst, photo.burstPick, photo.latitude, photo.longitude, photo.name])
             }
@@ -262,7 +273,7 @@ final class BackupStore: @unchecked Sendable {
     func markGone(_ identifiers: [String]) throws {
         try database.transaction {
             for identifier in identifiers {
-                try database.run("UPDATE photo SET gone = 1 WHERE local_id = ?", [identifier])
+                try database.run("UPDATE photo SET gone = 1 WHERE local_id = ? AND gone = 0", [identifier])
             }
         }
     }
@@ -359,38 +370,51 @@ final class BackupStore: @unchecked Sendable {
     /// and, for an edit's rendering, its adjustment data); a rendering whose adjustment changed is fingerprinted again.
     /// Nothing on the server goes when a photo is edited again: the rendering it had stays in the photo's stack.
     func setParts(_ identifier: String, _ parts: [BackupPartRow], account: String?) throws {
+        try setParts([(identifier, parts)], gone: [], account: account)
+    }
+
+    /// Several photos' parts as read now, and the photos found gone, in one transaction; the downloads they no longer
+    /// use are removed once it is kept, so a rollback leaves none of its rows pointing at a removed file.
+    func setParts(_ photos: [(identifier: String, parts: [BackupPartRow])], gone: [String], account: String?) throws {
+        var stale: [String] = []
         try database.transaction {
-            let existing = try self.parts(identifier)
-            for part in parts {
-                if let old = existing.first(where: { $0.role == part.role }) {
-                    let same = old.name == part.name && old.adjustment == part.adjustment
-                    if same { continue }
-                    if let account, part.role == .render, let oldChecksum = old.checksum,
-                       let oldAsset = try remoteAssetID(account: account, checksum: oldChecksum) {
-                        try keepPreviousTop(account: account, identifier: identifier, assetID: oldAsset)
-                    }
-                    try database.run("""
-                    UPDATE part SET name = ?, uti = ?, size = NULL, checksum = NULL, adjustment = ?, failure = NULL,
-                        failures = 0, first_failure = NULL, retry_after = NULL, staged = NULL, borrowed = 0, wait_reason = NULL
-                    WHERE local_id = ? AND role = ?
-                    """, [part.name, part.uti, part.adjustment, identifier, part.role.rawValue])
-                    if let staged = old.staged { try? FileManager.default.removeItem(atPath: staged) }
-                    try factsChanged(identifier)
-                } else {
-                    try database.run("""
-                    INSERT INTO part(local_id, role, name, uti, adjustment) VALUES (?, ?, ?, ?, ?)
-                    """, [identifier, part.role.rawValue, part.name, part.uti, part.adjustment])
-                    try factsChanged(identifier)
+            try markGone(gone)
+            for photo in photos { try writeParts(photo.identifier, photo.parts, account: account, stale: &stale) }
+        }
+        for path in stale { try? FileManager.default.removeItem(atPath: path) }
+    }
+
+    private func writeParts(_ identifier: String, _ parts: [BackupPartRow], account: String?, stale: inout [String]) throws {
+        let existing = try self.parts(identifier)
+        for part in parts {
+            if let old = existing.first(where: { $0.role == part.role }) {
+                let same = old.name == part.name && old.adjustment == part.adjustment
+                if same { continue }
+                if let account, part.role == .render, let oldChecksum = old.checksum,
+                   let oldAsset = try remoteAssetID(account: account, checksum: oldChecksum) {
+                    try keepPreviousTop(account: account, identifier: identifier, assetID: oldAsset)
                 }
-            }
-            for old in existing where !parts.contains(where: { $0.role == old.role }) {
-                try database.run("DELETE FROM part WHERE local_id = ? AND role = ?", [identifier, old.role.rawValue])
-                if let staged = old.staged { try? FileManager.default.removeItem(atPath: staged) }
+                try database.run("""
+                UPDATE part SET name = ?, uti = ?, size = NULL, checksum = NULL, adjustment = ?, failure = NULL,
+                    failures = 0, first_failure = NULL, retry_after = NULL, staged = NULL, borrowed = 0, wait_reason = NULL
+                WHERE local_id = ? AND role = ?
+                """, [part.name, part.uti, part.adjustment, identifier, part.role.rawValue])
+                if let staged = old.staged { stale.append(staged) }
+                try factsChanged(identifier)
+            } else {
+                try database.run("""
+                INSERT INTO part(local_id, role, name, uti, adjustment) VALUES (?, ?, ?, ?, ?)
+                """, [identifier, part.role.rawValue, part.name, part.uti, part.adjustment])
                 try factsChanged(identifier)
             }
-            let name = parts.first { $0.role == .original }?.name
-            try database.run("UPDATE photo SET parts_read = 1, name = coalesce(?, name) WHERE local_id = ?", [name, identifier])
         }
+        for old in existing where !parts.contains(where: { $0.role == old.role }) {
+            try database.run("DELETE FROM part WHERE local_id = ? AND role = ?", [identifier, old.role.rawValue])
+            if let staged = old.staged { stale.append(staged) }
+            try factsChanged(identifier)
+        }
+        let name = parts.first { $0.role == .original }?.name
+        try database.run("UPDATE photo SET parts_read = 1, name = coalesce(?, name) WHERE local_id = ?", [name, identifier])
     }
 
     /// A photo's parts changed: every account works its state out again, and finishes it again.
@@ -599,7 +623,8 @@ final class BackupStore: @unchecked Sendable {
                                 anotherForm: row.2.map { !$0.isEmpty }, uploadFailure: row.3)
     }
 
-    /// Works a photo's state out again from its facts and keeps it; the new state.
+    /// Works a photo's state out again from its facts and keeps it; the new state. A state, reason and decision that
+    /// stay the same are not written again.
     @discardableResult
     func refreshState(account: String, _ identifier: String, now: Date = Date()) throws -> BackupPhotoState? {
         try database.transaction { () throws -> BackupPhotoState? in
@@ -611,9 +636,23 @@ final class BackupStore: @unchecked Sendable {
             let clearsDecision = state == .backedUp && (facts.decision == .sendAgain || facts.decision == .letGo)
             try database.run("""
             UPDATE backup SET state = ?, reason = ?, updated = ?, decision = CASE WHEN ? THEN NULL ELSE decision END
-            WHERE account = ? AND local_id = ?
-            """, [state.rawValue, reason, now, clearsDecision, account, identifier])
+            WHERE account = ? AND local_id = ? AND (state IS NOT ? OR reason IS NOT ? OR (? AND decision IS NOT NULL))
+            """, [state.rawValue, reason, now, clearsDecision, account, identifier, state.rawValue, reason, clearsDecision])
             return state
+        }
+    }
+
+    /// Works these photos' states out again, 500 to a transaction; a cancelled task stops between them, so the system's
+    /// end of background time is not kept waiting.
+    func refreshStates(account: String, _ identifiers: [String], now: Date = Date()) throws {
+        var start = 0
+        while start < identifiers.count {
+            if start > 0 { try Task.checkCancellation() }
+            let end = min(start + 500, identifiers.count)
+            try database.transaction {
+                for identifier in identifiers[start..<end] { try refreshState(account: account, identifier, now: now) }
+            }
+            start = end
         }
     }
 

@@ -4162,15 +4162,20 @@ it is iOS's alone.
   100,000 photos, read in pages; every write is a short transaction, closed before Verso is suspended: a pass under
   way as Verso leaves the front, outside the system's background runs, goes on under UIKit's background time and stops
   when it runs out, as iOS ends an app suspended while it holds a lock on a file in the App Group's container
-  (0xdead10cc). Not chosen:
-  redb (one process, where an extension may need the store), Core Data and SwiftData (slow batch writes at this size).
+  (0xdead10cc). Work over many photos that waits on nothing between them is one transaction a batch (50 photos'
+  parts once read, 500 states, in a round and in the weekly check), and a row whose facts stay the same is not written again: each commit writes whole pages
+  twice, to the log and then to the database, and iOS reports an app that writes too much (Xcode's Disk Writes). An
+  upload's own steps stay one at a time: its intent is written before it goes, and Immich's answer as it comes. Not
+  chosen: redb (one process, where an extension may need the store), Core Data and SwiftData (slow batch writes at
+  this size).
 - **Recovery:** the first pass after a launch works every journal step without a result out again from facts: an
   upload the background session still carries is left to it; any other is checked with the server by its fingerprint,
-  and sent again if Immich lacks it, as a resend is only a duplicate; stacking and metadata steps are idempotent and
-  done again; a sweep then removes the bodies and downloads nothing uses. A relaunch for the background session's
-  events races recovery: a finished task's answer may not be delivered yet, so recovery closes the step as a
-  duplicate, and Immich's created answer, coming after, corrects it, or the photo would never be finished (its stack,
-  its date and place) as one Verso made.
+  and sent again if Immich lacks it, as a resend is only a duplicate. Immich's answer is kept in one transaction, its
+  facts with the step's result, so a crash leaves all of it or none, and none leaves the step open for this. Stacking
+  and metadata steps are idempotent and done again; a sweep then removes the bodies and downloads nothing uses. A
+  relaunch for the background session's events races recovery: a finished task's answer may not be delivered yet, so
+  recovery closes the step as a duplicate, and Immich's created answer, coming after, corrects it, or the photo would
+  never be finished (its stack, its date and place) as one Verso made.
 - **Files on disk:** upload bodies and downloads are kept by paths relative to `Application Support/Backup`, as iOS
   does not promise to keep an app's container in one place across an update or a restore; a download gone by the time
   its upload is written is read from Photos again. The folder is excluded from the device's own backup, as it holds

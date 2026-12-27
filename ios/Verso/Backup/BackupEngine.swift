@@ -514,16 +514,22 @@ actor BackupEngine {
     private func readParts(only: [String]? = nil) async throws -> Bool {
         let photos = try store.photosNeedingParts(limit: 50, only: only)
         guard !photos.isEmpty else { return false }
+        // Read from Photos first, then written in one transaction, which waits on nothing: what was read whole before a
+        // cancellation is kept too, but not a read the cancellation cut short (its edit's adjustment unread).
+        var read: [(identifier: String, parts: [BackupPartRow])] = []
+        var gone: [String] = []
         for photo in photos {
-            try Task.checkCancellation()
-            if only == nil, libraryChanged { break }
+            if Task.isCancelled || (only == nil && libraryChanged) { break }
             guard let asset = BackupLibrary.asset(photo.localID) else {
-                try store.markGone([photo.localID])
+                gone.append(photo.localID)
                 continue
             }
             let parts = await BackupParts.parts(of: asset)
-            try store.setParts(photo.localID, parts, account: server?.account)
+            if Task.isCancelled { break }
+            read.append((photo.localID, parts))
         }
+        try store.setParts(read, gone: gone, account: server?.account)
+        try Task.checkCancellation()
         return true
     }
 
@@ -738,7 +744,7 @@ actor BackupEngine {
 
     private func refreshReady(account: String) throws -> Bool {
         let ready = try store.photosReadyForState(account: account, limit: 500)
-        for identifier in ready { try store.refreshState(account: account, identifier) }
+        try store.refreshStates(account: account, ready)
         return !ready.isEmpty
     }
 
@@ -1303,7 +1309,7 @@ actor BackupEngine {
         case .sendAgain?: try store.setDecision(account: account, gone, .sendAgain)
         case .checkAgain?, nil: break
         }
-        for identifier in verification.states.keys { try store.refreshState(account: account, identifier) }
+        try store.refreshStates(account: account, Array(verification.states.keys))
         let missing = answer == nil ? verification.newlyMissing : []
         if !missing.isEmpty {
             try store.markAnnounced(account: account, missing)
@@ -1592,7 +1598,7 @@ actor BackupEngine {
     func retry(_ identifiers: [String]) {
         guard let account else { return }
         try? store.clearFailures(account: account, identifiers)
-        for identifier in identifiers { _ = try? store.refreshState(account: account, identifier) }
+        try? store.refreshStates(account: account, identifiers)
         kick()
     }
 

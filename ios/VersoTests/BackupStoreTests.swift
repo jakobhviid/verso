@@ -1,8 +1,8 @@
-// Logic tests of backing up's store (ios/Verso/Backup/BackupStore.swift) on a fresh SQLite file: the change token kept
-// with its rows, a photo found again under a new identifier, fingerprints kept across accounts, a photo's state worked
-// out from its parts and the server's facts (also a photo to upload whose twin landed), the journal's intent and result
-// with recovery's facts, and the uploads planned: nothing unchecked, a Live Photo's still only after its video; and
-// Immich's photos found on the phone by their asset, for Save to Photos.
+// Logic tests of backing up's store (ios/Verso/Backup/BackupStore.swift) on a fresh SQLite file: rows that stay the
+// same not written again, the change token kept with its rows, a photo found again under a new identifier, fingerprints
+// kept across accounts, a photo's state worked out from its parts and the server's facts (also a photo to upload whose
+// twin landed), the journal's intent and result with recovery's facts, and the uploads planned: nothing unchecked, a
+// Live Photo's still only after its video; and Immich's photos found on the phone by their asset, for Save to Photos.
 
 import XCTest
 
@@ -71,6 +71,71 @@ final class BackupStoreTests: XCTestCase {
     func testTheDatabaseIsInWALMode() throws {
         let mode = try store.database.first("PRAGMA journal_mode", []) { $0.text(0) }
         XCTAssertEqual(mode, "wal")
+    }
+
+    /// A row whose facts stay the same is not written again, as iOS counts an app's writes to disk: the weekly
+    /// reconcile's photos, a photo marked gone twice, and states worked out again in a batch, which come out as one at
+    /// a time does.
+    func testUnchangedRowsAreNotWrittenAgain() throws {
+        try store.upsertPhotos([photo("one"), photo("two")])
+        var written = store.database.totalChanges
+        try store.upsertPhotos([photo("one"), photo("two")])
+        XCTAssertEqual(store.database.totalChanges, written, "photos that stayed the same are not written")
+        var favorite = photo("one")
+        favorite.favorite = true
+        try store.upsertPhotos([favorite, photo("two")])
+        XCTAssertEqual(store.database.totalChanges, written + 1, "a photo that changed is written")
+        XCTAssertEqual(try store.photo("one")?.favorite, true)
+
+        try store.markGone(["two"])
+        written = store.database.totalChanges
+        try store.markGone(["two"])
+        XCTAssertEqual(store.database.totalChanges, written, "a photo already gone is not written again")
+        try store.upsertPhotos([photo("two")])
+        XCTAssertEqual(try store.photo("two")?.gone, false, "a photo back on the phone is written")
+
+        for identifier in ["one", "two"] {
+            try store.setParts(identifier, [part(identifier)], account: account)
+            try store.setFingerprint(identifier, .original, checksum: "sum-\(identifier)", size: 10)
+        }
+        try store.ensureBackupRows(account: account)
+        try store.recordChecks(account: account, ["sum-one": (.present, "asset-one"), "sum-two": (.absent, nil)])
+        try store.setAnotherForm(account: account, "two", assetID: nil)
+        try store.refreshStates(account: account, ["one", "two"])
+        XCTAssertEqual(try store.state(account: account, "one"), .backedUp)
+        XCTAssertEqual(try store.state(account: account, "two"), .toUpload)
+        written = store.database.totalChanges
+        try store.refreshStates(account: account, ["one", "two"])
+        try store.refreshState(account: account, "one")
+        XCTAssertEqual(store.database.totalChanges, written, "a state that stays is not written again")
+        try store.recordChecks(account: account, ["sum-two": (.present, "asset-two")])
+        written = store.database.totalChanges
+        try store.refreshStates(account: account, ["one", "two"])
+        XCTAssertEqual(store.database.totalChanges, written + 1, "only the state that changed is written")
+        XCTAssertEqual(try store.state(account: account, "two"), .backedUp)
+    }
+
+    /// Photos' parts are written in one transaction, and a download a part no longer uses is removed only once it is
+    /// kept: a batch that fails leaves its rows and their files as they were.
+    func testABatchOfPartsKeepsItsDownloadsUntilItIsKept() throws {
+        try store.upsertPhotos([photo("one"), photo("two")])
+        try store.setParts("one", [part("one")], account: account)
+        let download = directory.appendingPathComponent("download")
+        try Data("original".utf8).write(to: download)
+        try store.setStaged("one", .original, download.path)
+
+        try store.database.execute("CREATE TEMP TRIGGER crash BEFORE INSERT ON part WHEN NEW.local_id = 'two' BEGIN SELECT RAISE(ABORT, 'crash'); END")
+        let batch = [("one", [part("one", name: "IMG_0001 (edited).HEIC")]), ("two", [part("two")])]
+        XCTAssertThrowsError(try store.setParts(batch, gone: [], account: account))
+        XCTAssertEqual(try store.parts("one").first?.name, "IMG_0001.HEIC", "the whole batch is rolled back")
+        XCTAssertEqual(try store.parts("one").first?.staged, download.path)
+        XCTAssertTrue(FileManager.default.fileExists(atPath: download.path), "the file its row points at stays")
+
+        try store.database.execute("DROP TRIGGER crash")
+        try store.setParts(batch, gone: [], account: account)
+        XCTAssertNil(try store.parts("one").first?.staged)
+        XCTAssertFalse(FileManager.default.fileExists(atPath: download.path), "kept, the download it no longer uses goes")
+        XCTAssertEqual(try store.parts("two").count, 1)
     }
 
     func testTheTokenIsKeptWithTheRowsItCovers() throws {
