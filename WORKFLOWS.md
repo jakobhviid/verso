@@ -365,8 +365,9 @@ Flatpak, a test build that no repository stands behind, is updated by installing
 way. Verso's rpm and deb,
 which nothing else updates, look for a new version once a day and tell you in a notification and, while Verso Drive
 is on, on the top bar menu (**Get Verso *version*…**, which opens Verso's page); with the drive off, Verso's window
-looks while it is open. **Check for Updates** in Preferences, General, switches that off (`updates.check`). The other
-installs do not look.
+looks while it is open. **Check for Updates** in Preferences, General, switches that off (`updates.check`), and
+**Get Beta Versions** beside it tells of the betas too (`updates.beta`; on where a beta was installed, else off). The
+other installs do not look. On the Mac, **Get Beta Versions** in Settings, General does the same for Sparkle's updates.
 
 **Language.** Verso follows the desktop's language (`LANGUAGE`, then `LC_ALL`, `LC_MESSAGES` and `LANG`, as every
 gettext program does): its window, the top bar icon's menu and the notifications, with dates in that language's

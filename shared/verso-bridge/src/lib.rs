@@ -2443,7 +2443,7 @@ mod tests {
     /// place and name), the cache (the system's), thumbnails (Finder asks the extension) and updates (the app's own).
     #[test]
     fn the_settings_window_shows_the_shared_layout_less_what_a_mac_has_no_use_for() {
-        const LINUX_ONLY: &[&str] = &["mount.path", "mount.name", "mount.at_login", "mount.unmount_button", "cache.limit", "thumbnails.sharp", "updates.check"];
+        const LINUX_ONLY: &[&str] = &["mount.path", "mount.name", "mount.at_login", "mount.unmount_button", "cache.limit", "thumbnails.sharp", "updates.check", "updates.beta"];
         let panes = settings_panes(String::new()).unwrap();
         let mut shown: Vec<String> = panes.sections.iter().flat_map(|section| std::iter::once(section.shown.key.clone()).chain(section.date_folders.as_ref().map(|folders| folders.key.clone()))).collect();
         shown.extend([&panes.album_layout, &panes.file_naming, &panes.upload_folders, &panes.crosslink, &panes.web_links].map(|preference| preference.key.clone()));

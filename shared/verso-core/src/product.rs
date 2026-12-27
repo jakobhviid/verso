@@ -9,12 +9,36 @@
 
 use std::sync::OnceLock;
 
-/// This build's version: the one its release was built as (`VERSO_VERSION`, from `ci/version.sh`, which
-/// `linux/packaging/verso-tarball.sh` and the Flatpak's build set), else Cargo's, 0.0.0 for a build without one.
+/// This build's version: the release it is a candidate for (`VERSO_VERSION`, from `ci/version.sh`, which
+/// `linux/packaging/verso-tarball.sh` and the Flatpak's build set), with no channel in it, as the same files go to beta
+/// and to stable; else Cargo's, 0.0.0 for a build of one's own.
 pub const VERSION: &str = match option_env!("VERSO_VERSION") {
     Some(version) if !version.is_empty() => version,
     _ => env!("CARGO_PKG_VERSION"),
 };
+
+/// This build's number (`VERSO_BUILD`): the build's UTC time to the minute (`202612271530`), which the release gives
+/// every platform's build alike; none for a build of one's own.
+pub const BUILD: Option<&str> = match option_env!("VERSO_BUILD") {
+    Some(build) if !build.is_empty() => Some(build),
+    _ => None,
+};
+
+/// The version and the build number as `--version` prints them, untranslated: `1.3.1 (build 202612271530)`, the
+/// version alone where there is no build number.
+pub fn version_line() -> &'static str {
+    static LINE: OnceLock<String> = OnceLock::new();
+    LINE.get_or_init(|| with_build(VERSION, BUILD, "{version} (build {build})"))
+}
+
+/// A version with its build number beside it, as `pattern` places them (`{version} (build {build})`, or its
+/// translation): the version alone where the build number is unknown.
+pub fn with_build(version: &str, build: Option<&str>, pattern: &str) -> String {
+    match build {
+        Some(build) => pattern.replace("{version}", version).replace("{build}", build),
+        None => version.to_owned(),
+    }
+}
 
 /// A command of the product's program as its messages name it (`verso-service login`): the program that is running,
 /// which is the one the person can run.
@@ -86,7 +110,7 @@ pub const VERSO: Product = Product {
     drive_icon: "dev.hviid.Verso.Drive",
     drive_names: &["verso", "verso-drive", "immich"],
     defaults: &[],
-    hidden_settings: &["mount.at_login", "updates.check"],
+    hidden_settings: &["mount.at_login", "updates.check", "updates.beta"],
     drive: true,
     sandboxed: false,
     appimage: false,
@@ -94,8 +118,9 @@ pub const VERSO: Product = Product {
 
 /// Verso from its own rpm or deb (its programs in /usr; ARCHITECTURE.md, "Updates on Linux"): the same
 /// app, names and folders, which tells of a newer release, as nothing else updates a package downloaded from a release
-/// page. The look is on until switched off in Preferences (`updates.check`). Homebrew's tarball and the Flatpak are
-/// updated by their own channels, and keep it off and hidden.
+/// page. The look is on until switched off in Preferences (`updates.check`), and takes the betas too where Get Beta
+/// Versions is on (`updates.beta`). Homebrew's tarball and the Flatpak are updated by their own channels, and keep both
+/// off and hidden.
 pub const VERSO_PACKAGE: Product = Product {
     defaults: &[("updates.check", "true")],
     hidden_settings: &["mount.at_login"],
@@ -117,6 +142,7 @@ const WITHOUT_DRIVE: &[&str] = &[
     "cache.limit",
     "thumbnails.sharp",
     "updates.check",
+    "updates.beta",
     "tray.show",
     "tray.double_click",
     "tray.colour",
@@ -215,10 +241,20 @@ mod tests {
     }
 
     #[test]
+    fn the_build_number_stands_beside_the_version_where_there_is_one() {
+        assert_eq!(with_build("1.3.1", Some("202612271530"), "{version} (build {build})"), "1.3.1 (build 202612271530)");
+        assert_eq!(with_build("1.3.1", None, "{version} (build {build})"), "1.3.1");
+        assert!(version_line().starts_with(VERSION));
+        assert_eq!(version_line().len() > VERSION.len(), BUILD.is_some());
+    }
+
+    #[test]
     fn only_the_packages_look_for_a_newer_release() {
         assert_eq!((VERSO_PACKAGE.folder, VERSO_PACKAGE.bus_name(), VERSO_PACKAGE.sandboxed), (VERSO.folder, VERSO.bus_name(), false));
-        assert!(VERSO_PACKAGE.shows("updates.check") && !VERSO_PACKAGE.shows("mount.at_login"));
+        assert!(VERSO_PACKAGE.shows("updates.check") && VERSO_PACKAGE.shows("updates.beta") && !VERSO_PACKAGE.shows("mount.at_login"));
         assert_eq!(VERSO_PACKAGE.default_for("updates.check"), Some("true"));
-        assert!(!VERSO.shows("updates.check") && !VERSO_FLATPAK.shows("updates.check") && !VERSO_APPIMAGE.shows("updates.check"));
+        for key in ["updates.check", "updates.beta"] {
+            assert!(!VERSO.shows(key) && !VERSO_FLATPAK.shows(key) && !VERSO_APPIMAGE.shows(key), "{key}");
+        }
     }
 }

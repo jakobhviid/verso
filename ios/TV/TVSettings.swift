@@ -32,7 +32,7 @@ struct TVSettings: View {
                     .clipShape(.rect(cornerRadius: 32, style: .continuous))
                     .shadow(color: .black.opacity(0.35), radius: 24, y: 12)
                 Text(verbatim: "Verso").font(.title2.bold())
-                Text(Self.version).font(.callout).foregroundStyle(.secondary)
+                Text(AppVersion.shown).font(.callout).foregroundStyle(.secondary)
             }
             .frame(width: 620)
             .padding(.top, 140)
@@ -111,14 +111,6 @@ struct TVSettings: View {
         }
     }
 
-    /// The release line's version and the build, as the iPhone's About says it.
-    static var version: String {
-        let info = Bundle.main.infoDictionary ?? [:]
-        let version = info["CFBundleShortVersionString"] as? String ?? "0.0.0"
-        guard let build = info["CFBundleVersion"] as? String, build != version else { return version }
-        return "\(version) (\(build))"
-    }
-
     /// The non-affiliation notice the app's Info.plist carries, which SPEC.md words.
     static var notice: String {
         Bundle.main.object(forInfoDictionaryKey: "NSHumanReadableCopyright") as? String
@@ -179,7 +171,7 @@ private struct TVAppIconPage: View {
 private struct TVAboutPage: View {
     var body: some View {
         VStack(alignment: .leading, spacing: 24) {
-            Text(verbatim: "Verso \(TVSettings.version)").font(.title3.bold())
+            Text(verbatim: "Verso \(AppVersion.shown)").font(.title3.bold())
             Text(tr("By Jakob Hviid, under the MIT license. Built from Immich Gallery for the Mac, by Alessandro Craciun, with contributions by Jakob Hviid.",
                     comment: "The credit in About Verso. Keep the names of the people and of Immich Gallery as they are."))
             Text(TVSettings.notice).foregroundStyle(.secondary)

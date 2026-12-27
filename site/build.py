@@ -39,14 +39,22 @@ SITE = ROOT / "site"
 PAGE = "https://jakob.hviid.phd/verso/"
 REPOSITORY = "https://github.com/jakobhviid/verso"
 RELEASES = REPOSITORY
-TARBALL = "verso-x86_64.tar.gz"
-FLATPAK = "verso-x86_64.flatpak"
+# A build's files carry its version and build number (verso-1.4.0-202612281530-x86_64.tar.gz; ARCHITECTURE.md, "Verso's
+# releases"); releases from before builds had them without (verso-x86_64.tar.gz, verso-1.3.0.dmg).
+BUILT = r"(?:[0-9]+\.[0-9]+\.[0-9]+-[0-9]{12}-)?"
+TARBALL = rf"verso-{BUILT}x86_64\.tar\.gz"
+FLATPAK = rf"verso-{BUILT}x86_64\.flatpak"
 # The same Verso as one file with its libraries inside, for the systems the Flatpak is for (linux/packaging/verso-appimage.sh).
-APPIMAGE = "verso-x86_64.AppImage"
-# The rpm and the deb of a release (linux/packaging/verso-packages.sh), named by its version.
-RPM = "verso-{version}.x86_64.rpm"
-DEB = "verso_{version}_amd64.deb"
+APPIMAGE = rf"verso-{BUILT}x86_64\.AppImage"
+# The rpm and the deb of a release (linux/packaging/verso-packages.sh), named by its version and build number.
+RPM = r"verso-{version}(?:-[0-9]{{12}})?\.x86_64\.rpm"
+DEB = r"verso_{version}(?:-[0-9]{{12}})?_amd64\.deb"
 DISK_IMAGE = r"(?i)verso[-_ ].*\.dmg"
+# A build's tarball and disk image: its version, with no channel, and its build number.
+BUILD_TARBALL = re.compile(r"verso-([0-9]+\.[0-9]+\.[0-9]+)-([0-9]{12})-x86_64\.tar\.gz")
+BUILD_IMAGE = re.compile(r"verso-([0-9]+\.[0-9]+\.[0-9]+)-([0-9]{12})\.dmg")
+# A beta's tag: the version as a pre-release with the build number (v1.4.0-build.202612281530).
+BUILD_TAG = re.compile(r"v([0-9]+\.[0-9]+\.[0-9]+)-build\.([0-9]+)")
 # Verso's public TestFlight link, the beta channel of the iPhone, the iPad and the Apple TV.
 TESTFLIGHT = "https://testflight.apple.com/join/7z1ppMM8"
 # Verso's page in the App Store, their stable channel.
@@ -78,11 +86,32 @@ def newest_with(releases, pattern):
     return None, None
 
 
-def asset_url(release, name):
-    for asset in (release or {}).get("assets", []):
-        if asset["name"] == name:
-            return asset["browser_download_url"]
-    return None
+def asset(release, pattern):
+    """The release's asset whose name matches `pattern`, or None."""
+    return next((item for item in (release or {}).get("assets", []) if re.fullmatch(pattern, item["name"])), None)
+
+
+def asset_url(release, pattern):
+    found = asset(release, pattern)
+    return found["browser_download_url"] if found else None
+
+
+def shown(release):
+    """A release's version as a person reads it: 1.4.0 (build 202612281530) for a beta, 1.4.0 for a release."""
+    tag = release["tag_name"]
+    beta = BUILD_TAG.fullmatch(tag)
+    return f"{beta.group(1)} (build {beta.group(2)})" if beta else tag.lstrip("v")
+
+
+def version_and_build(release):
+    """What a Linux package's update check compares (ARCHITECTURE.md, "Updates on Linux"): the release's version and its
+    build number, from its tarball's name; the tag's version and no build number for a release from before builds."""
+    tarball = asset(release, TARBALL)
+    named = BUILD_TARBALL.fullmatch(tarball["name"]) if tarball else None
+    if named:
+        return named.group(1), named.group(2)
+    beta = BUILD_TAG.fullmatch(release["tag_name"])
+    return (beta.group(1), beta.group(2)) if beta else (release["tag_name"].lstrip("v"), None)
 
 
 # How many Mac releases the update window's notes reach back over: a person further behind sees these.
@@ -93,7 +122,7 @@ def mac_update(release):
     """A release's disk image (its asset) and its update file's fields (ci/sign-mac-update.sh: the build number and the
     signature), or (None, None) when it carries no disk image with an update file."""
     image = next((a for a in release.get("assets", []) if re.fullmatch(DISK_IMAGE, a["name"])), None)
-    update_url = asset_url(release, image["name"] + ".update") if image else None
+    update_url = asset_url(release, re.escape(image["name"] + ".update")) if image else None
     if update_url is None:
         return None, None
     return image, update_fields(update_url)
@@ -108,46 +137,88 @@ def update_fields(url):
 
 def mac_notes(releases):
     """The update window's notes: the macOS sections of the newest Mac releases in `releases` (newest first, the
-    latest NOTES_RELEASES), as one small page in the system's font, for Sparkle to show as it is. Each section holds the
-    Mac's changes since the last stable release before it (ci/release.sh mac), less its first paragraph, the disk
-    image and how to install it, which is for the release's page; a release with no Mac changes shows none. A beta's
-    hold its betas' before it, so a line shows once, in the newest section that has it. Each is marked with its build
-    number, and Sparkle marks the one installed (`sparkle-installed-version`, Sparkle 2.5 and later), so the style hides
-    it and every older one: a person sees what came since their version. Empty when none has notes."""
-    inline = lambda text: re.sub(r"`([^`]+)`", r"<code>\1</code>", html.escape(text))
-    sections, shown, seen = [], 0, set()
+    latest NOTES_RELEASES), as one small page in the system's font, for Sparkle to show as it is. A beta's section holds
+    the Mac's changes since the Mac release before it (ci/release.sh, `release_text`), less its first paragraph, the
+    disk image and how to install it, which is for the release's page; a stable release's notes are the maintainer's,
+    for every platform, before its "Installing". A line shows once, in the newest section that has it, and a stable
+    release and its beta, the same build, once, the stable release's. Each is marked with its build number, and Sparkle
+    marks the one installed (`sparkle-installed-version`, Sparkle 2.5 and later), so the style hides it and every older
+    one: a person sees what came since their version. Empty when none has notes."""
+    def inline(text):
+        text = re.sub(r"`([^`]+)`", r"<code>\1</code>", html.escape(text))
+        return re.sub(r"\[([^\]]+)\]\(([^)\s]+)\)", r'<a href="\2">\1</a>', text)
+    sections, count, seen, builds = [], 0, set(), set()
     for release in releases:
-        if shown == NOTES_RELEASES:
+        if count == NOTES_RELEASES:
             break
         _, update = mac_update(release)
-        found = re.search(r"^## macOS\s*\n(.*?)(?=^## |\Z)", release.get("body") or "", re.M | re.S)
-        if update is None or not found:
+        body = release.get("body") or ""
+        found = re.search(r"^## macOS\s*\n(.*?)(?=^## |\Z)", body, re.M | re.S)
+        blocks = re.split(r"\n\s*\n", found.group(1).strip())[1:] if found else []
+        if not found and re.search(r"^## Installing\s*$", body, re.M):
+            blocks = re.split(r"\n\s*\n", re.split(r"^## Installing\s*$", body, flags=re.M)[0].strip())
+        if update is None or not blocks or update["build"] in builds:
             continue
+        builds.add(update["build"])
         parts = []
-        for block in re.split(r"\n\s*\n", found.group(1).strip())[1:]:
-            lines = [line for line in block.splitlines() if line.strip()]
-            if len(lines) == 1 and lines[0].startswith("### "):
-                parts.append(f"<h4>{inline(lines[0][4:])}</h4>")
-            elif lines and all(line.lstrip().startswith("- ") for line in lines):
-                items = [line.lstrip()[2:] for line in lines if line.lstrip()[2:] not in seen]
-                seen.update(items)
-                if items:
-                    parts.append("<ul>" + "".join(f"<li>{inline(item)}</li>" for item in items) + "</ul>")
-                elif parts and parts[-1].startswith("<h4>"):
-                    # Every line of its heading's is in a newer section already.
-                    parts.pop()
-            elif lines:
-                parts.append(f"<p>{inline(' '.join(lines))}</p>")
+        for block in blocks:
+            if re.match(r"^Verso [0-9.]+ \(build [0-9]+\), from [0-9a-f]+\.$", block.strip()):
+                continue
+            # A block is read line by line: a heading (`##` or `###`, the stable notes' sections and a beta's parts),
+            # list items whose text wraps onto indented lines, and paragraphs; a `#` title is the release's own name,
+            # which the section's heading already says.
+            kind, text = None, []
+
+            def flush():
+                if kind == "li":
+                    item = " ".join(text)
+                    if item not in seen:
+                        seen.add(item)
+                        if parts and parts[-1].startswith("<ul>") and parts[-1].endswith("</ul>") and continuing[0]:
+                            parts[-1] = parts[-1][:-5] + f"<li>{inline(item)}</li></ul>"
+                        else:
+                            parts.append(f"<ul><li>{inline(item)}</li></ul>")
+                        continuing[0] = True
+                elif kind == "p":
+                    parts.append(f"<p>{inline(' '.join(text))}</p>")
+                    continuing[0] = False
+
+            continuing = [False]
+            for line in block.splitlines():
+                stripped = line.strip()
+                if not stripped:
+                    continue
+                heading = re.match(r"^(#{1,4}) (.*)$", stripped)
+                if heading:
+                    flush()
+                    kind, text = None, []
+                    continuing[0] = False
+                    if parts and parts[-1].startswith("<h4>"):
+                        parts.pop()
+                    if len(heading.group(1)) > 1:
+                        parts.append(f"<h4>{inline(heading.group(2))}</h4>")
+                elif stripped.startswith("- "):
+                    flush()
+                    kind, text = "li", [stripped[2:]]
+                elif kind and line[:1].isspace():
+                    text.append(stripped)
+                elif kind == "p":
+                    text.append(stripped)
+                else:
+                    flush()
+                    kind, text = "p", [stripped]
+            flush()
+        if parts and parts[-1].startswith("<h4>"):
+            parts.pop()
         marker = f'<section data-sparkle-version="{html.escape(update["build"])}"'
-        if any(part.startswith("<ul>") for part in parts):
-            shown += 1
-            sections.append(f'{marker}><h3>Verso {html.escape(release["tag_name"].lstrip("v"))}</h3>'
-                            + "".join(parts) + "</section>")
+        if any(part.startswith(("<ul>", "<p>")) for part in parts):
+            count += 1
+            sections.append(f'{marker}><h3>Verso {html.escape(shown(release))}</h3>' + "".join(parts) + "</section>")
         else:
             # Nothing changed on the Mac: no notes to show, but its build stays, so a person on it sees only what came
             # after.
             sections.append(f"{marker} hidden></section>")
-    if not shown:
+    if not count:
         return ""
     style = ("<style>:root{color-scheme:light dark}body{font:13px -apple-system,sans-serif;margin:8px 10px}"
              "section{margin-bottom:14px}h3{font-size:13px;margin:0 0 4px}"
@@ -160,19 +231,22 @@ def mac_notes(releases):
 def appcast_item(mac, disk_image, notes="", channel=None):
     """One update in Sparkle's feed, from the disk image's update file (ci/sign-mac-update.sh): the version Sparkle
     compares is the build number, and the disk image's size and signature are what the app checks before installing
-    it; a beta's carries Sparkle's `beta` channel, which only a beta's build takes (mac/Verso/Verso/App/Updates.swift).
-    None when the release carries no update file."""
+    it; a beta's carries Sparkle's `beta` channel, which an app takes where Get Beta Versions is on
+    (mac/Verso/Verso/App/UpdateChannel.swift). None when the release carries no update file."""
     image, update = mac_update(mac)
     if update is None:
         return None
     size = image["size"]
-    version = mac["tag_name"].lstrip("v")
+    # Sparkle's short version is the build's version, with no channel (the disk image's name has it); before builds,
+    # the tag's.
+    named = BUILD_IMAGE.fullmatch(image["name"])
+    version = named.group(1) if named else mac["tag_name"].lstrip("v")
     published = datetime.fromisoformat(mac["published_at"].replace("Z", "+00:00"))
     # CDATA keeps the notes' HTML as it is; their text is escaped, so "]]>" cannot occur in it.
     description = f"      <description><![CDATA[{notes}]]></description>\n" if notes else ""
     beta = f"      <sparkle:channel>{html.escape(channel)}</sparkle:channel>\n" if channel else ""
     return f"""    <item>
-      <title>Verso {html.escape(version)}</title>
+      <title>Verso {html.escape(shown(mac))}</title>
       <pubDate>{email.utils.format_datetime(published)}</pubDate>
       <sparkle:version>{html.escape(update["build"])}</sparkle:version>
       <sparkle:shortVersionString>{html.escape(version)}</sparkle:shortVersionString>
@@ -218,11 +292,11 @@ def packages(release, version):
     """The release's rpm and deb, each with the command that installs it, where the release carries them: a release
     from before them offers none, so the page never offers a file that is not there."""
     items = []
-    for kind, name, system, command in (("rpm", RPM, "Fedora 43 and newer", "sudo dnf install ./"),
-                                        ("deb", DEB, "Ubuntu 26.04 and newer, and Debian 14", "sudo apt install ./")):
-        file = name.format(version=version)
-        url = asset_url(release, file)
-        if url:
+    for kind, pattern, system, command in (("rpm", RPM, "Fedora 43 and newer", "sudo dnf install ./"),
+                                           ("deb", DEB, "Ubuntu 26.04 and newer, and Debian 14", "sudo apt install ./")):
+        found = asset(release, pattern.format(version=re.escape(version)))
+        if found:
+            file, url = found["name"], found["browser_download_url"]
             items.append(f'<li>{link(url, f"The {kind}, {file}")}<span>For {system}: '
                          f'<code>{html.escape(command + file)}</code>. Verso tells you when a new version is out.'
                          '</span></li>\n            ')
@@ -237,7 +311,7 @@ def channel(kind, body, release=None, only=False, coming=None):
         status = "soon"
         detail = f' <span class="when">{html.escape(coming)}</span>'
     elif release:
-        detail = (f' {html.escape(release["tag_name"].lstrip("v"))}'
+        detail = (f' {html.escape(shown(release))}'
                   f' <span class="when">{html.escape(day(release["published_at"]))}</span>')
     else:
         detail = ""
@@ -416,12 +490,13 @@ def privacy_page():
 def main(releases_file, output, app_store=APP_STORE, testflight=TESTFLIGHT):
     every = json.loads(Path(releases_file).read_text())
     releases = published(every)
-    linux, tarball = newest_with(releases, re.escape(TARBALL))
+    linux, tarball = newest_with(releases, TARBALL)
     if linux is None:
         sys.exit(f"no published release in {releases_file} carries {TARBALL}")
     mac, disk_image = newest_with(releases, DISK_IMAGE)
     version = linux["tag_name"].lstrip("v")
-    linux_beta, _ = newest_beta(every, linux, re.escape(TARBALL))
+    linux_beta, _ = newest_beta(every, linux, TARBALL)
+    names = {pattern: (asset(linux, pattern) or {}).get("name", "") for pattern in (TARBALL, FLATPAK, APPIMAGE)}
     mac_beta, beta_disk_image = newest_beta(every, mac)
 
     linux_card = channel("stable", (
@@ -429,14 +504,15 @@ def main(releases_file, output, app_store=APP_STORE, testflight=TESTFLIGHT):
         '<pre class="command"><code>brew install jakobhviid/tap/verso</code></pre>'
         '<p>Then open <strong>Verso</strong> from the app grid and sign in. Or download it:</p>'
         f'<ul class="downloads">{packages(linux, version)}'
-        f'<li>{link(tarball, f"The tarball, {TARBALL}")}<span>Verso with Verso Drive, the top bar icon and its menu in '
-        'Files</span></li>'
-        f'<li>{link(asset_url(linux, FLATPAK), f"The Flatpak, {FLATPAK}")}<span>A test build without Verso Drive, which '
-        'needs access outside the sandbox</span></li>'
-        f'<li>{link(asset_url(linux, APPIMAGE), f"The AppImage, {APPIMAGE}")}<span>The same, as one file with its '
-        'libraries inside, for older systems such as Ubuntu 24.04</span></li></ul>'
-        '<pre class="command"><code>flatpak install --user verso-x86_64.flatpak</code></pre>'
-        '<pre class="command"><code>chmod +x verso-x86_64.AppImage &amp;&amp; ./verso-x86_64.AppImage</code></pre>'
+        f'<li>{link(tarball, f"The tarball, {names[TARBALL]}")}<span>Verso with Verso Drive, the top bar icon and its '
+        'menu in Files</span></li>'
+        f'<li>{link(asset_url(linux, FLATPAK), f"The Flatpak, {names[FLATPAK]}")}<span>A test build without Verso '
+        'Drive, which needs access outside the sandbox</span></li>'
+        f'<li>{link(asset_url(linux, APPIMAGE), f"The AppImage, {names[APPIMAGE]}")}<span>The same, as one file with '
+        'its libraries inside, for older systems such as Ubuntu 24.04</span></li></ul>'
+        f'<pre class="command"><code>flatpak install --user {html.escape(names[FLATPAK])}</code></pre>'
+        f'<pre class="command"><code>chmod +x {html.escape(names[APPIMAGE])} &amp;&amp; '
+        f'./{html.escape(names[APPIMAGE])}</code></pre>'
     ), release=linux) + channel("beta", beta_ahead(
         linux_beta, version, "brew install --cask jakobhviid/tap/verso@beta",
         "<code>brew uninstall --cask verso@beta</code>, then <code>brew install jakobhviid/tap/verso</code>",
@@ -445,7 +521,7 @@ def main(releases_file, output, app_store=APP_STORE, testflight=TESTFLIGHT):
     ), release=linux_beta)
 
     if disk_image:
-        mac_version = mac["tag_name"].lstrip("v")
+        mac_version = shown(mac)
         macos = channel("stable", (
             '<p>One app for the Mac, signed and notarized by Apple. Verso Drive appears in Finder\'s sidebar once you '
             'switch it on.</p>'
@@ -484,7 +560,7 @@ def main(releases_file, output, app_store=APP_STORE, testflight=TESTFLIGHT):
 
     beta_line = ""
     if linux_beta:
-        beta_line = (f' Beta {html.escape(linux_beta["tag_name"].lstrip("v"))}, '
+        beta_line = (f' Beta {html.escape(shown(linux_beta))}, '
                      f'{html.escape(day(linux_beta["published_at"]))}: '
                      f'<a href="{html.escape(linux_beta["html_url"])}">what is coming</a>.')
 
@@ -522,11 +598,12 @@ def main(releases_file, output, app_store=APP_STORE, testflight=TESTFLIGHT):
     (output / "index.html").write_text(page)
     (output / "photos.html").write_text(photo_credits())
     (output / "privacy.html").write_text(privacy_page())
-    # What a Linux package from this page looks at to tell of a newer release (ARCHITECTURE.md, "Updates on Linux").
-    (output / "latest.json").write_text(json.dumps({"version": version, "page": PAGE}) + "\n")
-    # What a beta's package looks at: the newest beta where one is ahead, else the release, as the beta channel takes both.
-    beta_version = linux_beta["tag_name"].lstrip("v") if linux_beta else version
-    (output / "beta.json").write_text(json.dumps({"version": beta_version, "page": PAGE}) + "\n")
+    # What a Linux package from this page looks at to tell of a newer release (ARCHITECTURE.md, "Updates on Linux"): the
+    # release's version and build number, and with Get Beta Versions on, the newest beta's where one is ahead, else the
+    # release's, as the beta channel takes both. A release from before builds has no build number (null).
+    for name, release in (("latest.json", linux), ("beta.json", linux_beta or linux)):
+        shown_version, build = version_and_build(release)
+        (output / name).write_text(json.dumps({"version": shown_version, "build": build, "page": PAGE}) + "\n")
     items = [appcast_item(mac, disk_image, mac_notes(releases))] if disk_image else []
     if mac_beta:
         # The beta channel's notes reach back over the betas and the releases alike, as a beta's build takes both.
@@ -551,7 +628,7 @@ def main(releases_file, output, app_store=APP_STORE, testflight=TESTFLIGHT):
     broken = [path for path in local if not (output / path).is_file() and not (output / path).is_dir()]
     if broken:
         sys.exit(f"index.html links files the page does not have: {', '.join(sorted(set(broken)))}")
-    print(f"built the page for Verso {version} (Linux) in {output}")
+    print(f"built the page for Verso {shown(linux)} (Linux) in {output}")
     if shots.missing:
         print(f"pictures to come ({len(shots.missing)}): {', '.join(shots.missing)}")
 

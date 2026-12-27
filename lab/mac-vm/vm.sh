@@ -169,8 +169,10 @@ case $command in
       pgrep -fl "Verso[^/]*\.app/Contents/MacOS" || echo "none running"' ;;
   install-release)
     tag=${1:-$(gh release view --repo jakobhviid/verso --json tagName -q .tagName)}
-    version=${tag#v}
-    remote "curl -fsSL -o /tmp/verso.dmg https://github.com/jakobhviid/verso/releases/download/$tag/verso-$version.dmg"
+    # The release's disk image, by its name there (verso-VERSION-BUILD.dmg; verso-VERSION.dmg before builds).
+    dmg=$(gh release view "$tag" --repo jakobhviid/verso --json assets -q '.assets[].name | select(endswith(".dmg"))' | head -n 1)
+    [ -n "$dmg" ] || { echo "lab/mac-vm/vm.sh: $tag has no disk image" >&2; exit 1; }
+    remote "curl -fsSL -o /tmp/verso.dmg https://github.com/jakobhviid/verso/releases/download/$tag/$dmg"
     install_bundle /tmp/verso.dmg ;;
   install-mac)
     : "${MAC_HOST:?MAC_HOST (user@address of the Mac that builds) is not set}"

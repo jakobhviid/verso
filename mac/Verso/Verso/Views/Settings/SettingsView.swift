@@ -1,6 +1,7 @@
 import SwiftUI
 
-/// Settings, General: Verso's own settings on this Mac, a few to a box. Its looks are under Appearance.
+/// Settings, General: Verso's own settings on this Mac, a few to a box, and in a release how it updates. Its looks are
+/// under Appearance.
 struct SettingsView: View {
     @Environment(AppModel.self) private var app
     @State private var cacheSize: Int64 = 0
@@ -9,6 +10,8 @@ struct SettingsView: View {
     @AppStorage(GridSpaceKey.opensPhotoKey) private var spaceOpensPhoto = true
     @AppStorage(TaggedPhotos.shownKey) private var showsTags = false
     @AppStorage(SmartAlbums.enabledKey) private var smartAlbumsOn = false
+    /// Get Beta Versions: nil until the feed has been read once (`UpdateChannel`).
+    @AppStorage(UpdateChannel.key) private var getBetaVersions: Bool?
 
     var body: some View {
         Form {
@@ -56,6 +59,18 @@ struct SettingsView: View {
                         Text(cacheSize.formatted(.byteCount(style: .file)))
                     }
                 }
+            }
+            // Sparkle's channel (Updates): the releases, and the betas before each where it is on. Its default waits for
+            // the feed, read as the tab opens where it has not been yet.
+            if Updates.enabled {
+                Section(tr("Updates", comment: "In Settings, General: the heading of the box about how Verso updates itself.")) {
+                    Toggle(isOn: Binding(get: { getBetaVersions ?? false }, set: { getBetaVersions = $0 })) {
+                        Text(tr("Get Beta Versions", comment: "A switch in Settings, General, Updates: whether Verso updates to betas too, as macOS apps name it."))
+                        Text(tr("Betas come before each release, to try what is coming. Turned off, the next release replaces a beta.", comment: "The line under Get Beta Versions in Settings, General."))
+                    }
+                    .disabled(getBetaVersions == nil)
+                }
+                .onAppear { Updates.readFeedForDefault() }
             }
         }
         .formStyle(.grouped)

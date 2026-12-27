@@ -1,6 +1,9 @@
 import AppKit
+import os
 import Sparkle
 import SwiftUI
+
+private let updatesLog = Logger(subsystem: "dev.hviid.Verso", category: "updates")
 
 /// Updates on the Mac (ARCHITECTURE.md, "Verso on the Mac"): Sparkle reads the appcast on
 /// Verso's page and replaces the app in place, checking the disk image against Verso's own key (`SUPublicEDKey`).
@@ -17,20 +20,49 @@ enum Updates {
         #endif
     }
 
-    static let controller = SPUStandardUpdaterController(startingUpdater: enabled, updaterDelegate: channel,
+    static let controller = SPUStandardUpdaterController(startingUpdater: enabled, updaterDelegate: delegate,
                                                          userDriverDelegate: nil)
     /// Kept here: the controller holds its delegate weakly.
-    private static let channel = UpdateChannel()
+    private static let delegate = UpdateDelegate()
 
-    /// Starts the updater at launch, which then checks on Sparkle's schedule once the person has agreed to.
-    static func start() { _ = controller }
+    /// Starts the updater at launch, which then checks on Sparkle's schedule once the person has agreed to. Where Get
+    /// Beta Versions has no value yet and the person has agreed to checks, the feed is read at once, so its default is
+    /// decided while the build just installed is what the feed has (`UpdateChannel`).
+    static func start() {
+        _ = controller
+        guard enabled, controller.updater.automaticallyChecksForUpdates else { return }
+        readFeedForDefault()
+    }
+
+    /// Reads the feed without a window, where Get Beta Versions has no value yet, so Settings shows its default; the
+    /// delegate decides it as the feed is read.
+    static func readFeedForDefault() {
+        guard enabled, UpdateChannel.chosen == nil, !controller.updater.sessionInProgress else { return }
+        controller.updater.checkForUpdateInformation()
+    }
+
+    /// Sparkle's order of two build numbers: whether `build` comes after `other`.
+    nonisolated static func newer(_ build: String, than other: String) -> Bool {
+        SUStandardVersionComparator.default.compareVersion(build, toVersion: other) == .orderedDescending
+    }
 }
 
-/// The channel a build updates on (AGENTS.md, "Versioning"; PRINCIPLES.md, 15): a beta's build, from `develop`, takes the
-/// feed's beta items as well as its releases; a release's takes releases alone, Sparkle's default channel.
-final class UpdateChannel: NSObject, SPUUpdaterDelegate {
+/// The channels a build updates on: the releases, and the betas where Get Beta Versions is on (`UpdateChannel`).
+final class UpdateDelegate: NSObject, SPUUpdaterDelegate {
+    /// Sparkle calls this with the whole feed before it filters the items by channel (`allowedChannels`), so the
+    /// default is decided in time for the check that read it.
+    func updater(_ updater: SPUUpdater, didFinishLoading appcast: SUAppcast) {
+        guard UpdateChannel.chosen == nil else { return }
+        let running = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String ?? "0"
+        let newest = UpdateChannel.newestRelease(appcast.items.map { (build: $0.versionString, channel: $0.channel) },
+                                                 newer: Updates.newer)
+        let on = UpdateChannel.defaultOn(running: running, newestRelease: newest, newer: Updates.newer)
+        UpdateChannel.choose(on)
+        updatesLog.info("Get Beta Versions \(on ? "on" : "off", privacy: .public) by default: build \(running, privacy: .public), newest release \(newest ?? "none", privacy: .public)")
+    }
+
     func allowedChannels(for updater: SPUUpdater) -> Set<String> {
-        Bundle.main.object(forInfoDictionaryKey: "VersoUpdateChannel") as? String == "beta" ? ["beta"] : []
+        UpdateChannel.chosen == true ? ["beta"] : []
     }
 }
 

@@ -112,6 +112,11 @@ pub const UPDATES_GROUP: Group = Group {
         row("updates.check", "Check for Updates",
             // Translators: The line under the switch Check for Updates in Preferences.
             Some("Tell me when a new version is out.")),
+        // Translators: Get Beta Versions: a switch in Preferences, under Updates, that has the app also tell of beta
+        // versions, the test versions that come before each release.
+        row("updates.beta", "Get Beta Versions",
+            // Translators: The line under the switch Get Beta Versions in Preferences.
+            Some("Also tell me of the betas, which come before each release to be tried out.")),
     ],
     apps: false,
 };

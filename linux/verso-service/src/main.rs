@@ -25,7 +25,7 @@ const UPGRADED_EXIT_STATUS: u8 = 75;
 #[derive(Parser)]
 #[command(
     name = "verso-service",
-    version = verso_core::product::VERSION,
+    version = verso_core::product::version_line(),
     about = "Verso's service: Verso Drive, the top bar icon and the account, for its window",
     after_help = "Docs: https://github.com/jakobhviid/verso\nThe full guide, for people and LLMs: verso-service --llm"
 )]

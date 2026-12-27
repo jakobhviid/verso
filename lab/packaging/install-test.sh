@@ -4,7 +4,7 @@
 # package must be refused, and its launcher, unpacked, must say why. The last line is the verdict; the exit code is the
 # result.
 #
-#   Checked where it installs: `verso-service --version` says the package's version, and `updates.check` is on, as only
+#   Checked where it installs: `verso-service --version` says the package's version and build number, and `updates.check` is on, as only
 #   the packages have it; every file is in its place; the window and the service find every library, and the launcher
 #   hands on to the window (`verso --probe`); the window starts and keeps running under a headless Wayland compositor;
 #   `doctor --json` answers; it removes cleanly.
@@ -65,7 +65,12 @@ fi
 
 install_package || fail "install: $(tail -3 /tmp/install.log | tr '\n' ' ')"
 installed || fail "installed, but the package database does not list it"
-version=$(verso-service --version | awk '{print $2}')
+# The package's VERSION-BUILD (its file's name) is `VERSION (build BUILD)` in --version; a build of one's own has no
+# build number.
+case $expected in
+  *-[0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9][0-9]) expected="${expected%-*} (build ${expected##*-})" ;;
+esac
+version=$(verso-service --version | cut -d' ' -f2-)
 [ "$version" = "$expected" ] || fail "--version says $version, the package $expected"
 # Built as the packages' Verso, which tells of a newer release (ARCHITECTURE.md, "Updates on Linux").
 [ "$(verso-service configure get updates.check 2>/dev/null)" = true ] || fail "updates.check is not on"

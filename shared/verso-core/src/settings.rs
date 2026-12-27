@@ -254,6 +254,9 @@ pub const SETTINGS: &[Setting] = &[
     // Translators: A setting's description in the list of settings, also its title where a window has none: check for
     // and tell of a new version of the app.
     Setting { key: "updates.check", kind: Kind::Bool, description: "Tell me when a new version is out", default: "false" },
+    // Translators: A setting's description in the list of settings, also its title where a window has none: whether
+    // the check for a new version also tells of beta versions, the test versions that come before each release.
+    Setting { key: "updates.beta", kind: Kind::Bool, description: "Also tell me of beta versions", default: "false" },
     // Translators: A setting's description in the list of settings, also its title where a window has none, for
     // machines without a desktop: a file, readable by its owner alone (0600), that holds the sign-in credential.
     Setting { key: "credential.file", kind: Kind::Path, description: "Headless only: a 0600 file holding the credential", default: "" },
@@ -332,6 +335,7 @@ pub const PANES: &[(&str, Pane)] = &[
     ("ai.pictures", Pane::CommandLine),
     ("ai.settings", Pane::CommandLine),
     ("updates.check", Pane::General),
+    ("updates.beta", Pane::General),
     ("credential.file", Pane::CommandLine),
 ];
 
@@ -540,6 +544,9 @@ pub struct Config {
     pub thumbnail_safety_net: bool,
     /// The rpm and the deb from a release page: tell of a newer release (ARCHITECTURE.md, "Updates on Linux").
     pub update_check: bool,
+    /// The look takes the beta channel too (`updates.beta`): `None` until the first look decides it, on where this
+    /// build is newer than the latest release (ARCHITECTURE.md, "Updates on Linux"), and kept from then on.
+    pub update_beta: Option<bool>,
     /// Immich Crosslink: show in the file manager what another app links to, and offer the other apps (ROADMAP.md,
     /// "Open in Immich, and links between apps").
     pub crosslink_enabled: bool,
@@ -622,6 +629,13 @@ impl Config {
             sharp_thumbnails: flag("thumbnails.sharp")?,
             thumbnail_safety_net: flag("thumbnails.safety_net")?,
             update_check: flag("updates.check")?,
+            update_beta: match read_value(&document, "updates.beta").filter(|_| product.shows("updates.beta")) {
+                Some(given) => {
+                    validate("updates.beta", &given)?;
+                    Some(given == "true")
+                }
+                None => None,
+            },
             crosslink_enabled: flag("crosslink.enabled")?,
             web_links: flag("web.links")?,
             grid_tags: flag("grid.tags")?,
@@ -716,6 +730,11 @@ mod tests {
         assert!(Config::from_toml_for("", &VERSO_PACKAGE).unwrap().update_check);
         assert!(!Config::from_toml_for("[updates]\ncheck = false\n", &VERSO_PACKAGE).unwrap().update_check);
         assert!(!Config::from_toml_for("[updates]\ncheck = true\n", &VERSO).unwrap().update_check);
+        // The beta channel is undecided until the first look decides it, then kept; elsewhere never read.
+        assert_eq!(Config::from_toml_for("", &VERSO_PACKAGE).unwrap().update_beta, None);
+        assert_eq!(Config::from_toml_for("[updates]\nbeta = true\n", &VERSO_PACKAGE).unwrap().update_beta, Some(true));
+        assert_eq!(Config::from_toml_for("[updates]\nbeta = false\n", &VERSO_PACKAGE).unwrap().update_beta, Some(false));
+        assert_eq!(Config::from_toml_for("[updates]\nbeta = true\n", &VERSO).unwrap().update_beta, None);
         let mount = Config::from_toml_for("", &IMMICH_MOUNT).unwrap();
         assert_eq!((mount.mount_enabled, mount.mount_path.as_str(), mount.mount_name), (true, "~/Immich", "Immich Mount"));
         assert!(Config::from_toml_for("[mount]\nenabled = true\n", &VERSO).unwrap().mount_enabled);

@@ -438,6 +438,7 @@ fn state(window: &Window) -> Value {
         .collect();
     json!({
         "version": verso_core::product::VERSION,
+        "build": verso_core::product::BUILD,
         "platform": "linux",
         "signedIn": session.is_some(),
         "server": session.as_ref().map(|session| session.connection.server.clone()),

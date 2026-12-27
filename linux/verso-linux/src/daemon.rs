@@ -376,7 +376,7 @@ where
     let mut tasks = vec![runtime.spawn(follow_changes(source.clone(), tree.clone(), state, connection.clone())), runtime.spawn(follow_network())];
     tasks.extend(tray);
     if let Some((check, told)) = updates {
-        tasks.push(runtime.spawn(crate::updates::follow(check, verso_core::product::VERSION, connection.clone(), told)));
+        tasks.push(runtime.spawn(crate::updates::follow(check, crate::updates::Build::running(), connection.clone(), told)));
     }
 
     let reason = runtime.block_on(wait_for_stop(Some(mount_point), idle));
@@ -453,7 +453,7 @@ where
     };
     let mut tasks = [Some(runtime.spawn(follow)), Some(runtime.spawn(follow_network())), tray].into_iter().flatten().collect::<Vec<_>>();
     if let Some((check, told)) = updates {
-        tasks.push(runtime.spawn(crate::updates::follow(check, verso_core::product::VERSION, connection.clone(), told)));
+        tasks.push(runtime.spawn(crate::updates::follow(check, crate::updates::Build::running(), connection.clone(), told)));
     }
     let reason = runtime.block_on(wait_for_stop(None, || true));
     log::info!("stopping ({reason:?})");

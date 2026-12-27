@@ -30,7 +30,7 @@ trap 'rm -rf "$packages" ${server_env:+"$server_env"}' EXIT
 if [ "${1:-}" = --packages ]; then
   source_dir=${2:?usage: lab/packaging/matrix.sh --packages DIR [DISTRO ...]}
   shift 2
-  cp "$source_dir"/verso-*.x86_64.rpm "$source_dir"/verso_*_amd64.deb "$source_dir"/verso-x86_64.AppImage "$packages/" 2>/dev/null || true
+  cp "$source_dir"/verso-*.x86_64.rpm "$source_dir"/verso_*_amd64.deb "$source_dir"/verso-*x86_64.AppImage "$packages/" 2>/dev/null || true
   what="the packages in $source_dir"
 else
   tag=${1:-$(gh release view -R jakobhviid/verso --json tagName -q .tagName </dev/null)}
@@ -38,7 +38,7 @@ else
   step "downloading $tag"
   # gh can hang after the last asset; the files are complete by then, so a timeout is safe.
   (cd "$packages" && timeout 120 gh release download "$tag" -R jakobhviid/verso --pattern 'verso-*.x86_64.rpm' \
-    --pattern 'verso_*_amd64.deb' --pattern 'verso-x86_64.AppImage' </dev/null) || true
+    --pattern 'verso_*_amd64.deb' --pattern 'verso-*x86_64.AppImage' </dev/null) || true
   what=$tag
 fi
 # A system without its package makes a failed row; the others are checked all the same.
@@ -76,7 +76,7 @@ run_one() {
       if wait_for "$P" "$name" "network" sh -c 'getent hosts github.com >/dev/null' >/dev/null 2>&1; then
         for package in "$packages"/*; do
           # The AppImage goes only to its own row, the packages to the others.
-          case $package in */verso-x86_64.AppImage) [ "$test" = appimage-test.sh ] || continue ;; *) [ "$test" = install-test.sh ] || continue ;; esac
+          case $package in */verso-*x86_64.AppImage) [ "$test" = appimage-test.sh ] || continue ;; *) [ "$test" = install-test.sh ] || continue ;; esac
           inc file push --project "$P" --create-dirs "$package" "$name/root/packages/$(basename "$package")" </dev/null
         done
         inc file push --project "$P" "$here/$test" "$name/root/$test" --mode 0755 </dev/null

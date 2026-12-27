@@ -15,8 +15,9 @@
 #   ASC_KEY_ID, ASC_ISSUER_ID   the API key (App Manager), whose AuthKey_<ASC_KEY_ID>.p8 is in
 #                               ~/.appstoreconnect/private_keys/
 #
-# The version is the release line's (ci/version.sh, which build-rust.sh hands to Xcode); the build number is the
-# build's UTC time, so every upload has a new one.
+# The version and the build number are the run's (mac/apple.sh, which build-rust.sh hands to Xcode): those of
+# ci/release.sh's build, which its Linux files and disk image carry too, else ci/version.sh's and the build's UTC time,
+# so every upload has a new one.
 set -euo pipefail
 cd "$(dirname "$0")"
 upload=yes
@@ -91,7 +92,7 @@ fi
 xcodebuild -exportArchive -archivePath "$archive" -exportPath "$out/export" -exportOptionsPlist "$out/export.plist" \
   ${authentication[@]+"${authentication[@]}"}
 if [ "$upload" = yes ]; then
-  echo "uploaded Verso $(../ci/version.sh) to App Store Connect: TestFlight has it once Apple has processed it"
+  echo "uploaded Verso ${VERSO_VERSION:-$(../ci/version.sh)}${VERSO_BUILD:+ (build $VERSO_BUILD)} to App Store Connect: TestFlight has it once Apple has processed it"
 else
   echo "exported $out/export"
 fi

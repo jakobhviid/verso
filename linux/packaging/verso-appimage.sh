@@ -7,8 +7,9 @@
 #
 #   linux/packaging/verso-appimage.sh OUT_DIR
 #
-# Makes OUT_DIR/verso-x86_64.AppImage, and beside it verso-x86_64.AppImage.zsync for AppImage updaters (AppImageUpdate)
-# where `zsyncmake` is installed (Fedora's `zsync`). The two tools it packs with are downloaded once into a cache
+# Makes OUT_DIR/verso-VERSION-BUILD-x86_64.AppImage (verso-x86_64.AppImage for a build of one's own, without
+# VERSO_BUILD), and beside it its .zsync file for AppImage updaters (AppImageUpdate) where `zsyncmake` is installed
+# (Fedora's `zsync`). The two tools it packs with are downloaded once into a cache
 # outside the repository (VERSO_TOOLS, else ~/.cache/verso-appimage), at the versions and checksums pinned below.
 set -euo pipefail
 out=${1:?usage: linux/packaging/verso-appimage.sh OUT_DIR}
@@ -56,17 +57,16 @@ fetch "https://github.com/AppImage/appimagetool/releases/download/$tool_version/
 fetch "https://github.com/AppImage/type2-runtime/releases/download/$runtime_version/runtime-x86_64" \
     "$runtime_sha256" "runtime-$runtime_version-x86_64"
 
-# The version it is released as, built in (`verso_core::product::VERSION`).
-VERSO_VERSION=$(ci/version.sh)
-export VERSO_VERSION
-# Where an updater finds the next one, by its zsync file: a release follows GitHub's latest release, and a beta (a
-# version with a pre-release part, 1.0.0-beta.1) the newest of either kind (AppImageUpdate's `latest-all`), as the beta
-# channel does, so it takes the next beta or the release that follows, never an older release.
-case $VERSO_VERSION in
-    *-*) update_channel=latest-all ;;
-    *) update_channel=latest ;;
-esac
-update_information="gh-releases-zsync|jakobhviid|verso|$update_channel|verso-x86_64.AppImage.zsync"
+# The version it is released as, and the build number beside it where `ci/release.sh build` gives one, built in
+# (`verso_core::product::VERSION`, `BUILD`), and naming the file.
+VERSO_VERSION=${VERSO_VERSION:-$(ci/version.sh)}
+export VERSO_VERSION ${VERSO_BUILD:+VERSO_BUILD}
+image_name=verso-x86_64.AppImage
+[ -z "${VERSO_BUILD:-}" ] || image_name=verso-$VERSO_VERSION-$VERSO_BUILD-x86_64.AppImage
+# Where an updater finds the next one, by its zsync file: GitHub's latest release, the stable channel's, whose
+# AppImage has its own version and build in its name (ARCHITECTURE.md, "Verso as an AppImage"). The same file goes to
+# beta and to stable, so it cannot follow the beta channel.
+update_information="gh-releases-zsync|jakobhviid|verso|latest|verso-*-x86_64.AppImage.zsync"
 # The programs a release built once for Fedora's files (VERSO_BINARIES, a folder with verso and verso-service;
 # ARCHITECTURE.md, "One build for Fedora's files"), which tell they are the AppImage's from where they run; else built here.
 if [ -n "${VERSO_BINARIES:-}" ]; then
@@ -152,7 +152,7 @@ cp linux/packaging/icons/hicolor/256/dev.hviid.Verso.png "$stage/dev.hviid.Verso
 ln -s dev.hviid.Verso.png "$stage/.DirIcon"
 
 # Pack it, with the update information and its zsync file where `zsyncmake` is here.
-image=$out/verso-x86_64.AppImage
+image=$out/$image_name
 rm -f "$image" "$image.zsync"
 packing=(--runtime-file "$tools/runtime-$runtime_version-x86_64" --no-appstream)
 if command -v zsyncmake >/dev/null; then
@@ -171,4 +171,4 @@ else
 fi
 test -x "$image"
 echo "Verso $VERSO_VERSION"
-(cd "$out" && sha256sum verso-x86_64.AppImage*)
+(cd "$out" && sha256sum "$image_name"*)

@@ -92,7 +92,7 @@ msgstr "Name"
 #: linux/verso/src/admin.rs:117
 #: mac/Verso/Verso/Views/Account/AccountSettingsView.swift:41
 #: mac/Verso/Verso/Views/Admin/AdminWindow.swift:32
-#: mac/Verso/Verso/Views/Settings/SettingsView.swift:46
+#: mac/Verso/Verso/Views/Settings/SettingsView.swift:49
 #: ios/Verso/Account/AccountSheet.swift:175
 #: ios/Verso/Account/AccountSheet.swift:183
 #: ios/Verso/Account/AccountVersoSettingsPage.swift:47
@@ -301,7 +301,7 @@ msgstr "Mindestens 8 Zeichen verwenden."
 #: ios/Verso/Grid/PhotoActionSheets.swift:590
 #: ios/Verso/Grid/PhotoActionSheets.swift:684
 #: ios/Verso/Grid/ShareLinkActivities.swift:153
-#: ios/Verso/Grid/TimelineCollection.swift:522
+#: ios/Verso/Grid/TimelineCollection.swift:525
 #: ios/Verso/People/PeopleView.swift:78
 #: ios/Verso/People/PersonEditing.swift:43
 #: ios/Verso/People/PersonEditing.swift:97
@@ -538,9 +538,9 @@ msgstr "Er wird für alle gelöscht, die das Album sehen."
 #: ios/Verso/Grid/GridActions.swift:163
 #: ios/Verso/Grid/GridActions.swift:550
 #: ios/Verso/Grid/GridActions.swift:592
-#: ios/Verso/Grid/TimelineGrid.swift:434
+#: ios/Verso/Grid/TimelineGrid.swift:442
 #: ios/Verso/Viewer/PhotoViewer.swift:393
-#: ios/Verso/Viewer/ViewerKeys.swift:81
+#: ios/Verso/Viewer/ViewerKeys.swift:84
 msgid "Delete"
 msgstr "Löschen"
 
@@ -1139,7 +1139,7 @@ msgstr "Du hast das Album verlassen"
 #: linux/verso/src/albums_page.rs:57
 #: linux/verso/src/albums_page.rs:66
 #: linux/verso/src/dialogs.rs:98
-#: linux/verso/src/main.rs:197
+#: linux/verso/src/main.rs:203
 #: linux/verso/src/window.rs:2195
 #: mac/Verso/Verso/Views/Albums/AlbumActionsView.swift:91
 #: mac/Verso/Verso/Views/Albums/AlbumsView.swift:112
@@ -1279,9 +1279,9 @@ msgstr "Keine Alben"
 #: linux/verso/src/albums_page.rs:87
 #: linux/verso/src/albums_page.rs:303
 #: linux/verso/src/welcome.rs:465
-#: linux/verso-desktop/src/preferences.rs:364
+#: linux/verso-desktop/src/preferences.rs:369
 #: mac/Verso/Verso/Views/Albums/AlbumsView.swift:129
-#: mac/Verso/Verso/Views/Settings/SettingsView.swift:40
+#: mac/Verso/Verso/Views/Settings/SettingsView.swift:43
 #: mac/Verso/Verso/Views/Welcome/WelcomePages.swift:247
 #: ios/Verso/Account/AccountVersoSettingsPage.swift:33
 #: ios/Verso/Albums/AlbumsView.swift:322
@@ -1692,7 +1692,7 @@ msgstr "{list} und {last}"
 #. The Search tab, or a search field's name, where the library is searched.
 #: linux/verso/src/collections.rs:191
 #: linux/verso/src/collections.rs:202
-#: linux/verso/src/main.rs:186
+#: linux/verso/src/main.rs:192
 #: linux/verso/src/search_page.rs:169
 #: linux/verso/src/search_page.rs:169
 #: linux/verso/src/search_page.rs:248
@@ -2041,7 +2041,7 @@ msgstr "{picture}, {paper}, {lens}"
 #. The name of the Apple TV's dark app icon, among the icons to choose in Settings.
 #: linux/verso/src/drive_preferences.rs:208
 #: mac/Verso/Verso/App/AppIconDesign.swift:42
-#: ios/TV/TVSettings.swift:237
+#: ios/TV/TVSettings.swift:229
 #: linux/verso/src/drive_preferences.rs:243
 msgid "Night"
 msgstr "Nacht"
@@ -2050,7 +2050,7 @@ msgstr "Nacht"
 #. The name of the Apple TV's light app icon, among the icons to choose in Settings.
 #: linux/verso/src/drive_preferences.rs:208
 #: mac/Verso/Verso/App/AppIconDesign.swift:41
-#: ios/TV/TVSettings.swift:236
+#: ios/TV/TVSettings.swift:228
 #: linux/verso/src/drive_preferences.rs:240
 msgid "Day"
 msgstr "Tag"
@@ -2065,7 +2065,7 @@ msgstr "Graphit"
 #. Colour: a switch on the Appearance page of Preferences that draws Verso's top bar icon in colour; one of two toggles for the lens drawn on the app icon, Colour or Graphite; and the title of a tag's colour where a tag is edited.
 #: linux/verso/src/drive_preferences.rs:209
 #: linux/verso/src/utility_pages.rs:269
-#: linux/verso-desktop/src/preferences.rs:357
+#: linux/verso-desktop/src/preferences.rs:362
 #: linux/verso/src/drive_preferences.rs:249
 msgid "Colour"
 msgstr "Farbe"
@@ -2074,7 +2074,7 @@ msgstr "Farbe"
 #. Paper: the name of one of the app icon's seven designs (the picture on its photo print, a gradient named after its colour, here an off-white like paper), and the title of the row that chooses the print's paper, Day or Night.
 #: linux/verso/src/drive_preferences.rs:246
 #: mac/Verso/Verso/Views/Settings/AppIconChoice.swift:103
-#: shared/verso-core/src/settings.rs:400
+#: shared/verso-core/src/settings.rs:404
 msgid "Paper"
 msgstr "Papier"
 
@@ -2683,7 +2683,7 @@ msgstr "Fotos in diesem Ordner"
 #: ios/Verso/Collections/CollectionsFolders.swift:223
 #: ios/Verso/Collections/CollectionsLinks.swift:71
 #: ios/Verso/Search/SearchSuggestionsView.swift:192
-#: linux/verso-desktop/src/preferences.rs:150
+#: linux/verso-desktop/src/preferences.rs:155
 msgid "Folders"
 msgstr "Ordner"
 
@@ -2762,7 +2762,7 @@ msgstr "Kein GPS"
 #. Import: an action in the Keyboard Shortcuts dialog that imports files from this computer into Immich, and the heading of the import panel. Title case, short.
 #. The button of Import's file chooser, which uploads the files chosen to Immich; also the heading of the import's progress at the foot of the window's sidebar. A verb.
 #: linux/verso/src/imports.rs:78
-#: linux/verso/src/main.rs:190
+#: linux/verso/src/main.rs:196
 #: linux/verso/src/window.rs:2579
 msgid "Import"
 msgstr "Importieren"
@@ -3097,7 +3097,7 @@ msgstr "Befehl kopieren"
 #. The first choice of Verso's language on the Apple TV: the Apple TV's own language. {language} is that language, in its own name, as Dansk.
 #: linux/verso/src/language.rs:69
 #: mac/Verso/Verso/Views/Settings/LanguagePreference.swift:17
-#: ios/TV/TVSettings.swift:278
+#: ios/TV/TVSettings.swift:270
 msgid "System ({language})"
 msgstr "System ({language})"
 
@@ -3113,7 +3113,7 @@ msgstr "System"
 #: linux/verso/src/language.rs:85
 #: mac/Verso/Verso/Views/Settings/LanguagePreference.swift:15
 #: mac/Verso/Verso/Views/Settings/LanguagePreference.swift:25
-#: ios/TV/TVSettings.swift:273
+#: ios/TV/TVSettings.swift:265
 #: ios/Verso/Account/AccountVersoSettingsPage.swift:120
 msgid "Language"
 msgstr "Sprache"
@@ -3255,7 +3255,7 @@ msgstr "Abgelaufene Links ausblenden"
 #. In the server's administration window: a toolbar button that reads the page again from the server.
 #. On the Shared Links page (links that share photos and albums on the web): a toolbar button that reads the links again from the server.
 #: linux/verso/src/links_page.rs:88
-#: linux/verso/src/main.rs:187
+#: linux/verso/src/main.rs:193
 #: linux/verso/src/pages.rs:690
 #: mac/Verso/Verso/App/VersoApp.swift:385
 #: mac/Verso/Verso/Views/Admin/AdminWindow.swift:80
@@ -3658,81 +3658,81 @@ msgstr "Verso ist ein unabhängiges, inoffizielles Projekt. Es ist nicht mit dem
 
 #. An action in the Keyboard Shortcuts dialog, beside its keys: opens another window.
 #. A File menu item that opens another Verso window.
-#: linux/verso/src/main.rs:183
+#: linux/verso/src/main.rs:189
 #: mac/Verso/Verso/App/MacIntegrationWindows.swift:77
 msgid "New Window"
 msgstr "Neues Fenster"
 
 #. An action in the Keyboard Shortcuts dialog, beside its keys: shows or hides the side panel with a photo's details.
-#: linux/verso/src/main.rs:192
+#: linux/verso/src/main.rs:198
 msgid "Show or Hide Info"
 msgstr "Infos ein- oder ausblenden"
 
 #. The tooltip of the plus button in a photo grid's header, which makes the thumbnails bigger.
-#: linux/verso/src/main.rs:193
+#: linux/verso/src/main.rs:199
 #: linux/verso/src/pages.rs:754
 msgid "Bigger Thumbnails"
 msgstr "Größere Miniaturen"
 
 #. The tooltip of the minus button in a photo grid's header, which makes the thumbnails smaller.
-#: linux/verso/src/main.rs:194
+#: linux/verso/src/main.rs:200
 #: linux/verso/src/pages.rs:748
 msgid "Smaller Thumbnails"
 msgstr "Kleinere Miniaturen"
 
 #. Preferences: the window with the app's settings, its title and sidebar heading, the menu item that opens it, and a choice for what a double click on Verso's top bar icon opens.
-#: linux/verso/src/main.rs:198
+#: linux/verso/src/main.rs:204
 #: linux/verso/src/preferences.rs:278
 #: linux/verso/src/preferences.rs:289
-#: shared/verso-core/src/settings.rs:387
+#: shared/verso-core/src/settings.rs:391
 msgid "Preferences"
 msgstr "Einstellungen"
 
 #. An action in the Keyboard Shortcuts dialog, beside its keys: opens this dialog, which has the same title.
-#: linux/verso/src/main.rs:200
+#: linux/verso/src/main.rs:206
 msgid "Keyboard Shortcuts"
 msgstr "Tastenkürzel"
 
 #. An action in the Keyboard Shortcuts dialog, beside its keys: quits the app. Title case, short.
-#: linux/verso/src/main.rs:202
+#: linux/verso/src/main.rs:208
 msgid "Quit"
 msgstr "Beenden"
 
 #. An item in the More menu of a photo grid's header that selects every photo on the page.
 #. A button or menu item that chooses every photo or item on the page.
-#: linux/verso/src/main.rs:207
+#: linux/verso/src/main.rs:213
 #: linux/verso/src/pages.rs:687
 #: ios/Verso/Grid/AssetGridPage.swift:267
 msgid "Select All"
 msgstr "Alle auswählen"
 
 #. An action in the Keyboard Shortcuts dialog, beside its keys: the arrow keys move between photos in the grid.
-#: linux/verso/src/main.rs:209
+#: linux/verso/src/main.rs:215
 msgid "Move Between Photos"
 msgstr "Zwischen Fotos wechseln"
 
 #. An action in the Keyboard Shortcuts dialog, beside its keys: Shift with an arrow key selects more photos.
-#: linux/verso/src/main.rs:211
+#: linux/verso/src/main.rs:217
 msgid "Extend the Selection"
 msgstr "Auswahl erweitern"
 
 #. An action in the Keyboard Shortcuts dialog, beside its keys: opens the photo in the grid that has the keyboard's ring around it.
-#: linux/verso/src/main.rs:213
+#: linux/verso/src/main.rs:219
 msgid "Open the Photo"
 msgstr "Foto öffnen"
 
 #. An action in the Keyboard Shortcuts dialog, beside its keys: the Delete key moves photos to the trash; on the Recently Deleted page it deletes them for good, after asking. "Recently Deleted" and "Delete Forever" name a page and a button.
-#: linux/verso/src/main.rs:217
+#: linux/verso/src/main.rs:223
 msgid "Move to Trash (in Recently Deleted's grid: Delete Forever, after asking)"
 msgstr "In den Papierkorb legen (in „Zuletzt gelöscht“: „Für immer löschen“, nach Rückfrage)"
 
 #. An action in the Keyboard Shortcuts dialog, beside its keys: the space bar opens the photo with the keyboard's ring around it, or, while photos are being selected, selects it too.
-#: linux/verso/src/main.rs:220
+#: linux/verso/src/main.rs:226
 msgid "Open the Ringed Photo, or Add It to the Selection While Selecting"
 msgstr "Markiertes Foto öffnen oder beim Auswählen zur Auswahl hinzufügen"
 
 #. The tooltip of the heart button in the bar at the foot of a photo grid while photos are selected, and the item in their right-click menu, which makes them favorites (or not, when ticked).
-#: linux/verso/src/main.rs:221
+#: linux/verso/src/main.rs:227
 #: linux/verso/src/pages.rs:179
 #: linux/verso/src/pages.rs:190
 #: linux/verso/src/pages.rs:200
@@ -3747,7 +3747,7 @@ msgid "Favorite"
 msgstr "Favorit"
 
 #. An action in the Keyboard Shortcuts dialog, beside its keys: Ctrl+L moves the photos to the Archive, or out of it when every one of them is archived already.
-#: linux/verso/src/main.rs:224
+#: linux/verso/src/main.rs:230
 msgid "Archive or Unarchive"
 msgstr "Archivieren oder aus Archiv entfernen"
 
@@ -3755,7 +3755,7 @@ msgstr "Archivieren oder aus Archiv entfernen"
 #. In a photo grid's toolbar: shows the selected photo's details. Keep it short.
 #. A button in the photo viewer's bar that shows or hides the photo's details: date, camera, place, people, albums.
 #. The title of the panel beside the photo on an iPad with the photo's details: date, camera, place, people, albums.
-#: linux/verso/src/main.rs:225
+#: linux/verso/src/main.rs:231
 #: linux/verso/src/pages.rs:794
 #: linux/verso/src/viewer.rs:190
 #: mac/Verso/Verso/Views/Grid/AssetGridView.swift:685
@@ -3766,22 +3766,22 @@ msgid "Info"
 msgstr "Infos"
 
 #. An action in the Keyboard Shortcuts dialog, beside its keys: Ctrl+V imports what the clipboard holds (files copied in Files, or a picture), as the main menu's Paste does.
-#: linux/verso/src/main.rs:228
+#: linux/verso/src/main.rs:234
 msgid "Paste Into Immich"
 msgstr "In Immich einfügen"
 
 #. An action in the Keyboard Shortcuts dialog, beside its keys: the left and right arrows go to the photo before or after while one photo fills the window.
-#: linux/verso/src/main.rs:231
+#: linux/verso/src/main.rs:237
 msgid "Previous or Next Photo in the Viewer"
 msgstr "Vorheriges oder nächstes Foto in der Ansicht"
 
 #. An action in the Keyboard Shortcuts dialog, beside its keys: the down arrow shows the photo's details under it, and the up arrow goes back to the photo, while one photo fills the window.
-#: linux/verso/src/main.rs:234
+#: linux/verso/src/main.rs:240
 msgid "The Photo's Details, or Back to the Photo, in the Viewer"
 msgstr "Fotodetails oder zurück zum Foto, in der Ansicht"
 
 #. An action in the Keyboard Shortcuts dialog, beside its keys: plus, minus and 0 zoom the photo in, out and back.
-#: linux/verso/src/main.rs:236
+#: linux/verso/src/main.rs:242
 msgid "Zoom the Photo"
 msgstr "Foto zoomen"
 
@@ -3789,7 +3789,7 @@ msgstr "Foto zoomen"
 #. A button that goes back to the previous page.
 #. A button that goes back to the previous page, here of Welcome to Verso.
 #. The button at the top left of the photo viewer that closes it and goes back to the grid; read by VoiceOver.
-#: linux/verso/src/main.rs:238
+#: linux/verso/src/main.rs:244
 #: mac/Verso/Verso/Views/Grid/AssetGridView.swift:611
 #: mac/Verso/Verso/Views/Welcome/WelcomeView.swift:165
 #: mac/Verso/Verso/Views/Welcome/WelcomeView.swift:172
@@ -3800,23 +3800,23 @@ msgid "Back"
 msgstr "Zurück"
 
 #. An action in the Keyboard Shortcuts dialog, beside its keys: the space bar goes back from a photo to the grid, or plays and pauses a video, while one fills the window.
-#: linux/verso/src/main.rs:241
+#: linux/verso/src/main.rs:247
 msgid "Back From a Photo, or Play and Pause a Video, in the Viewer"
 msgstr "Zurück vom Foto, oder ein Video abspielen und pausieren, in der Ansicht"
 
 #. The name of the General tab of Verso's Settings window.
 #. General: the title of a page of Preferences with the general settings, its entry in the window's sidebar, and the heading of the general keyboard shortcuts.
-#: linux/verso/src/main.rs:245
+#: linux/verso/src/main.rs:251
 #: linux/verso/src/preferences.rs:34
 #: mac/Verso/Verso/Views/Account/AccountSettingsView.swift:123
-#: linux/verso-desktop/src/preferences.rs:141
+#: linux/verso-desktop/src/preferences.rs:146
 msgid "General"
 msgstr "Allgemein"
 
 #. A heading in the Keyboard Shortcuts window, over the shortcuts for photos (zoom, select, open).
 #. In the Library widget, under the number of photos in the library.
 #. A row on Administration's Server page, beside how many photos the server holds.
-#: linux/verso/src/main.rs:250
+#: linux/verso/src/main.rs:256
 #: mac/Verso/Widget/LibraryWidget.swift:65
 #: mac/Verso/Widget/LibraryWidget.swift:75
 #: ios/Verso/Account/AccountAdministrationPage.swift:138
@@ -3825,33 +3825,33 @@ msgid "Photos"
 msgstr "Fotos"
 
 #. The app's one-line description in its About window, under its name.
-#: linux/verso/src/main.rs:273
+#: linux/verso/src/main.rs:279
 msgid "Your Immich photos and videos, on your desktop."
 msgstr "Deine Fotos und Videos aus Immich, auf deinem Desktop."
 
 #. The heading of a credits section in the About window, over the people who made Immich Gallery, the Mac app Verso on the Mac starts from. "Immich Gallery" is a name and stays as it is.
-#: linux/verso/src/main.rs:281
+#: linux/verso/src/main.rs:287
 msgid "Immich Gallery for the Mac"
 msgstr "Immich Gallery für den Mac"
 
 #. The heading of a credits section in the About window, over the app Verso Drive comes from.
-#: linux/verso/src/main.rs:285
+#: linux/verso/src/main.rs:291
 msgid "The Drive"
 msgstr "Das Laufwerk"
 
 #. The heading of a credits section in the About window, over the project Verso's code that talks to the Immich server comes from.
-#: linux/verso/src/main.rs:288
+#: linux/verso/src/main.rs:294
 msgid "The Immich API Layer"
 msgstr "Die Immich-API-Schicht"
 
 #. The heading of a credits section in the About window, over the method that draws the blurred pictures shown while photos load.
-#: linux/verso/src/main.rs:291
+#: linux/verso/src/main.rs:297
 msgid "Placeholders"
 msgstr "Platzhalter"
 
 #. The heading of a section of the About window's Legal page that says how AI was used to make the app.
 #. A group's title on the About page, over the sentence on how AI was used in writing Verso.
-#: linux/verso/src/main.rs:295
+#: linux/verso/src/main.rs:301
 #: ios/Verso/Account/AccountAboutPage.swift:50
 msgid "AI Disclosure"
 msgstr "KI-Offenlegung"
@@ -3860,9 +3860,9 @@ msgstr "KI-Offenlegung"
 #. In Verso's About window: the note that AI coding agents helped write Verso.
 #. The disclosure of AI use in About Verso.
 #. The AI disclosure on the About page.
-#: linux/verso/src/main.rs:299
+#: linux/verso/src/main.rs:305
 #: mac/Verso/Verso/App/VersoAbout.swift:62
-#: ios/TV/TVSettings.swift:186
+#: ios/TV/TVSettings.swift:178
 #: ios/Verso/Account/AccountAboutPage.swift:51
 msgid "Parts of this project were written with the assistance of AI coding agents. All changes are reviewed by the maintainer."
 msgstr "Teile dieses Projekts wurden mithilfe von KI-Programmieragenten geschrieben. Alle Änderungen werden vom Maintainer geprüft."
@@ -4295,8 +4295,8 @@ msgstr[1] "{count} ungelesene Benachrichtigungen"
 #: linux/verso/src/window.blp:45
 #: linux/verso/src/window.blp:250
 #: linux/verso/src/window.blp:260
-#: shared/verso-core/src/settings.rs:381
-#: shared/verso-core/src/settings.rs:422
+#: shared/verso-core/src/settings.rs:385
+#: shared/verso-core/src/settings.rs:426
 msgid "Verso"
 msgstr "Verso"
 
@@ -4367,6 +4367,8 @@ msgstr "In den Papierkorb legen"
 #: mac/Verso/Verso/App/VersoApp.swift:436
 #: mac/Verso/Verso/Views/Grid/AssetGridView.swift:1275
 #: ios/Verso/Grid/PhotoActionsMenu.swift:249
+#: ios/Verso/Grid/TimelineGrid.swift:432
+#: ios/Verso/Viewer/PhotoViewer.swift:457
 msgid "Unarchive"
 msgstr "Aus Archiv entfernen"
 
@@ -4405,6 +4407,8 @@ msgstr "Aus Link entfernen"
 #: mac/Verso/Verso/Views/Grid/AssetGridView.swift:1272
 #: ios/TV/TVPhotoActions.swift:121
 #: ios/Verso/Grid/PhotoActionsMenu.swift:250
+#: ios/Verso/Grid/TimelineGrid.swift:434
+#: ios/Verso/Viewer/PhotoViewer.swift:459
 msgctxt "verb"
 msgid "Archive"
 msgstr "Archivieren"
@@ -5238,7 +5242,7 @@ msgstr "Noch keine Fotos"
 #. A heading on the General page of Preferences, over the settings for how photos show.
 #. In Settings, General: the heading of the box of settings for how photos show and open.
 #: linux/verso/src/preferences.rs:46
-#: mac/Verso/Verso/Views/Settings/SettingsView.swift:16
+#: mac/Verso/Verso/Views/Settings/SettingsView.swift:19
 msgctxt "settings"
 msgid "Photos"
 msgstr "Fotos"
@@ -5256,7 +5260,7 @@ msgstr "Halte die Umschalttaste gedrückt und zieh Fotos heraus: HEIC- und AVIF-
 #. A heading on the General page of Preferences, over the settings for albums.
 #. In Settings, General: the heading of the box of settings for albums.
 #: linux/verso/src/preferences.rs:61
-#: mac/Verso/Verso/Views/Settings/SettingsView.swift:38
+#: mac/Verso/Verso/Views/Settings/SettingsView.swift:41
 msgctxt "settings"
 msgid "Albums"
 msgstr "Alben"
@@ -5298,7 +5302,7 @@ msgstr "Das Objektiv in seinen fünf Farben, grau, solange der Server nicht erre
 #: linux/verso/src/preferences.rs:131
 #: linux/verso/src/preferences.rs:152
 #: mac/Verso/Verso/Views/Account/AccountSettingsView.swift:132
-#: linux/verso-desktop/src/preferences.rs:206
+#: linux/verso-desktop/src/preferences.rs:211
 msgid "Other Apps"
 msgstr "Andere Apps"
 
@@ -5358,7 +5362,7 @@ msgstr "KI"
 #: ios/Verso/Account/AccountDrivePage.swift:24
 #: ios/Verso/Account/AccountDrivePage.swift:67
 #: ios/Verso/Account/AccountVersoSettingsPage.swift:57
-#: shared/verso-core/src/settings.rs:421
+#: shared/verso-core/src/settings.rs:425
 msgid "Verso Drive"
 msgstr "Verso Drive"
 
@@ -7126,7 +7130,7 @@ msgstr "Gesichtsnamen"
 #: ios/Verso/Albums/AlbumsPhotoPicker.swift:131
 #: ios/Verso/Backup/BackupOnItsWayViews.swift:130
 #: ios/Verso/Backup/PhoneViewer.swift:267
-#: ios/Verso/Grid/TimelineGrid.swift:785
+#: ios/Verso/Grid/TimelineGrid.swift:793
 #: ios/Verso/Viewer/ViewerDetails.swift:631
 #: ios/Verso/Viewer/ViewerDetails.swift:653
 #: ios/Verso/Viewer/ViewerFilmstrip.swift:36
@@ -8507,72 +8511,72 @@ msgid "its tiles are numbered from the south (TMS), which libshumate does not re
 msgstr "seine Kacheln sind von Süden her nummeriert (TMS), was libshumate nicht liest"
 
 #. A cache size set by hand in the settings file to one that Preferences does not offer, as the Cache Size row shows it. {size} is the size, as "12 GB".
-#: linux/verso-desktop/src/preferences.rs:262
+#: linux/verso-desktop/src/preferences.rs:267
 msgid "Custom ({size})"
 msgstr "Eigene ({size})"
 
 #. The line under the list of other apps in Preferences, Other Apps. Show in is the name of a menu (Show in…) that offers these apps; Forget is a button beside an app not found.
 #. Under Apps That Take Part in Settings, Other Apps. Show in is the name of a submenu; Forget of a button.
-#: linux/verso-desktop/src/preferences.rs:277
+#: linux/verso-desktop/src/preferences.rs:282
 #: mac/Verso/Verso/Views/MacIntegration/CrosslinkIntegration.swift:481
 msgid "Apps that take part are found by themselves. Turn one off to leave it out of Show in. One not found stays listed for 30 days, so it stays off if it comes back; Forget removes it now."
 msgstr "Teilnehmende Apps werden von selbst gefunden. Schalte eine aus, um sie aus „Zeigen in“ herauszulassen. Eine nicht gefundene App bleibt 30 Tage in der Liste, damit sie aus bleibt, falls sie zurückkommt; „Vergessen“ entfernt sie sofort."
 
 #. The heading of the list of other installed apps that show photos from the same Immich library (they take part in Immich Crosslink), on the Other Apps page of Preferences.
 #. In Settings, Other Apps: the heading of the list of apps on this Mac that take part in Immich Crosslink, the way Immich apps on one computer show each other's photos, albums, people and places.
-#: linux/verso-desktop/src/preferences.rs:284
+#: linux/verso-desktop/src/preferences.rs:289
 #: mac/Verso/Verso/Views/MacIntegration/CrosslinkIntegration.swift:479
 msgid "Apps That Take Part"
 msgstr "Teilnehmende Apps"
 
 #. The line under the switch Open in Immich and Copy Immich Link, on the Other Apps page of Preferences.
 #. The line under Open in Immich and Copy Immich Link in Settings, Other Apps.
-#: linux/verso-desktop/src/preferences.rs:296
+#: linux/verso-desktop/src/preferences.rs:301
 #: mac/Verso/Verso/Views/MacIntegration/CrosslinkIntegration.swift:487
 msgid "Open photos, albums, people and places in Immich's web app in your browser, or copy their address."
 msgstr "Fotos, Alben, Personen und Orte in der Web-App von Immich im Browser öffnen oder ihre Adresse kopieren."
 
 #. The line under the switch Smart Albums on Verso's General page of Preferences.
-#: linux/verso-desktop/src/preferences.rs:298
+#: linux/verso-desktop/src/preferences.rs:303
 msgid "Searches saved under a name, shown among the albums and filled again each time one opens. They are kept on this computer, not on your Immich server, so Immich's own apps don't show them."
 msgstr "Unter einem Namen gespeicherte Suchen, die bei den Alben erscheinen und sich bei jedem Öffnen neu füllen. Sie liegen auf diesem Computer, nicht auf deinem Immich-Server, daher zeigen Immichs eigene Apps sie nicht."
 
 #. The line under the switch Immich Crosslink (a name, kept in English) on the Other Apps page of Preferences: other apps that take part show items from Verso, and Verso shows what they send.
-#: linux/verso-desktop/src/preferences.rs:301
+#: linux/verso-desktop/src/preferences.rs:306
 msgid "Show photos, albums, people and places in other apps that take part, and show what they send in Verso."
 msgstr "Fotos, Alben, Personen und Orte in anderen teilnehmenden Apps zeigen, und was sie senden, in Verso zeigen."
 
 #. The line under the switch Verso Gallery (Verso's name among the other apps) on the Other Apps page of Preferences.
-#: linux/verso-desktop/src/preferences.rs:305
+#: linux/verso-desktop/src/preferences.rs:310
 msgid "Other apps can show photos, albums, people and places in the gallery."
 msgstr "Andere Apps können Fotos, Alben, Personen und Orte in der Galerie zeigen."
 
 #. The line under the switch Verso Drive on the Other Apps page of Preferences: other apps can show photos, albums, people and places in Files (GNOME's file manager).
-#: linux/verso-desktop/src/preferences.rs:308
+#: linux/verso-desktop/src/preferences.rs:313
 msgid "Other apps can show them in Files, while the drive is on."
 msgstr "Andere Apps können sie in Dateien zeigen, solange das Laufwerk an ist."
 
 #. A switch on Verso's General page of Preferences, under Photos: a small mark on each photo in the grids that has tags.
 #. A switch in Settings, General: show a tag mark on each photo in the grid that has tags.
 #. A switch in Verso Settings, Photos: shows the tags Immich has on a photo with its details.
-#: linux/verso-desktop/src/preferences.rs:346
-#: mac/Verso/Verso/Views/Settings/SettingsView.swift:18
+#: linux/verso-desktop/src/preferences.rs:351
+#: mac/Verso/Verso/Views/Settings/SettingsView.swift:21
 #: ios/Verso/Account/AccountVersoSettingsPage.swift:22
 msgid "Show Tags on Photos"
 msgstr "Tags auf Fotos zeigen"
 
 #. A switch on the Appearance page of Preferences, under Top Bar Icon: whether Verso's icon shows in the desktop's top bar.
-#: linux/verso-desktop/src/preferences.rs:350
+#: linux/verso-desktop/src/preferences.rs:355
 msgid "Show in Top Bar"
 msgstr "In der oberen Leiste zeigen"
 
 #. A row on the Appearance page of Preferences, under Top Bar Icon (Verso's icon in the desktop's top bar), choosing what a double click on the icon opens.
-#: linux/verso-desktop/src/preferences.rs:353
+#: linux/verso-desktop/src/preferences.rs:358
 msgid "Double-Click Opens"
 msgstr "Doppelklick öffnet"
 
 #. A row under App Icon in Preferences: the icon used while the desktop is in its light style.
-#: linux/verso-desktop/src/preferences.rs:359
+#: linux/verso-desktop/src/preferences.rs:364
 #: linux/verso-desktop/src/preferences.rs:54
 #: linux/verso-desktop/src/preferences.rs:54
 #: linux/verso-desktop/src/preferences.rs:54
@@ -8580,14 +8584,14 @@ msgid "Light Style"
 msgstr "Heller Stil"
 
 #. A row under App Icon in Preferences: the icon used while the desktop is in its dark style.
-#: linux/verso-desktop/src/preferences.rs:360
+#: linux/verso-desktop/src/preferences.rs:365
 #: linux/verso-desktop/src/preferences.rs:56
 #: linux/verso-desktop/src/preferences.rs:56
 msgid "Dark Style"
 msgstr "Dunkler Stil"
 
 #. A switch on Verso's General page of Preferences, under Photos: whether photos dragged out of Verso with the Shift key held go as JPEG files (HEIC, HEIF and AVIF photos made JPEG). JPEG is a name.
-#: linux/verso-desktop/src/preferences.rs:368
+#: linux/verso-desktop/src/preferences.rs:373
 msgid "Shift-Drag as JPEG"
 msgstr "Mit Umschalttaste als JPEG ziehen"
 
@@ -9261,13 +9265,13 @@ msgstr "Nicht hochgeladene Dateien: {count}"
 
 #. A choice for what happens to folders copied into the drive's Upload folder: make an album of each folder.
 #: linux/verso-linux/src/folders.rs:221
-#: shared/verso-core/src/settings.rs:377
+#: shared/verso-core/src/settings.rs:381
 msgid "Make Albums"
 msgstr "Alben erstellen"
 
 #. A choice for what happens to folders copied into the drive's Upload folder: upload their photos to the timeline only, without making albums.
 #: linux/verso-linux/src/folders.rs:221
-#: shared/verso-core/src/settings.rs:374
+#: shared/verso-core/src/settings.rs:378
 msgid "Timeline Only"
 msgstr "Nur Zeitleiste"
 
@@ -9474,23 +9478,31 @@ msgstr "Verso Drive wurde nicht deaktiviert: {error}"
 msgid "Verso Drive was not unmounted: {error}"
 msgstr "Verso Drive wurde nicht ausgehängt: {error}"
 
+#. A version, then the build's number, the time it was built: 1.3.1 (build 202612271530). In About, and where the app tells of a newer build of the version that runs.
+#. The app's version with its build number, as About shows it: 1.3.1 (build 202612271530). {version} is the version and {build} the build number; keep both as they are.
+#: linux/verso-linux/src/updates.rs:30
+#: linux/verso-linux/src/updates.rs:41
+#: mac/Verso/Verso/App/AppVersion.swift:18
+msgid "{version} (build {build})"
+msgstr "{version} (Build {build})"
+
 #. The heading of a desktop notification after Check for Updates in the top bar icon's menu found nothing newer. {app} is the app's name, Verso.
-#: linux/verso-linux/src/updates.rs:118
+#: linux/verso-linux/src/updates.rs:174
 msgid "{app} is up to date"
 msgstr "{app} ist auf dem neuesten Stand"
 
 #. The body under "{app} is up to date". {version} is the version running, as 0.78.0.
-#: linux/verso-linux/src/updates.rs:120
+#: linux/verso-linux/src/updates.rs:176
 msgid "{version} is the newest version."
 msgstr "{version} ist die neueste Version."
 
 #. The heading of a desktop notification when a newer version of the app is out. {app} is the app's name, Verso; {version} the new version, as 0.78.0.
-#: linux/verso-linux/src/updates.rs:133
+#: linux/verso-linux/src/updates.rs:189
 msgid "{app} {version} is available"
 msgstr "{app} {version} ist verfügbar"
 
 #. The body under "{app} {version} is available": where to download it. The web address stays as it is.
-#: linux/verso-linux/src/updates.rs:138
+#: linux/verso-linux/src/updates.rs:194
 msgid "Get it from jakob.hviid.phd/verso."
 msgstr "Lade es von jakob.hviid.phd/verso herunter."
 
@@ -10182,7 +10194,7 @@ msgstr[1] "Vor {count} Jahren"
 #: ios/Verso/Search/SearchChips.swift:87
 #: ios/Verso/Search/SearchFiltersSheet.swift:228
 #: ios/Verso/Search/SearchFiltersSheet.swift:270
-#: ios/Verso/Viewer/PhotoViewer.swift:612
+#: ios/Verso/Viewer/PhotoViewer.swift:624
 msgid "Unnamed Person"
 msgstr "Person ohne Namen"
 
@@ -10295,19 +10307,19 @@ msgstr "Der Pfad des Sockets ist zu lang."
 
 #. The name of one of the app icon's seven designs: the picture on its photo print, a gradient named after its colour. Mist: a pale blue-grey, the default.
 #: mac/Verso/Verso/App/AppIconDesign.swift:13
-#: shared/verso-core/src/settings.rs:390
+#: shared/verso-core/src/settings.rs:394
 msgid "Mist"
 msgstr "Nebel"
 
 #. The name of one of the app icon's seven designs: the picture on its photo print, a gradient named after its colour. Sand: a pale beige.
 #: mac/Verso/Verso/App/AppIconDesign.swift:14
-#: shared/verso-core/src/settings.rs:393
+#: shared/verso-core/src/settings.rs:397
 msgid "Sand"
 msgstr "Sand"
 
 #. The name of one of the app icon's seven designs: the picture on its photo print, a gradient named after its colour. Dark: a dark blue-grey.
 #: mac/Verso/Verso/App/AppIconDesign.swift:15
-#: shared/verso-core/src/settings.rs:396
+#: shared/verso-core/src/settings.rs:400
 msgid "Dark"
 msgstr "Dunkel"
 
@@ -10319,19 +10331,19 @@ msgstr "Papier"
 
 #. The name of one of the app icon's seven designs: the picture on its photo print, a gradient named after its colour. Frame: near white, with a grey line inside its edge like a frame.
 #: mac/Verso/Verso/App/AppIconDesign.swift:17
-#: shared/verso-core/src/settings.rs:403
+#: shared/verso-core/src/settings.rs:407
 msgid "Frame"
 msgstr "Rahmen"
 
 #. The name of one of the app icon's seven designs: the picture on its photo print, a gradient named after its colour. Slate: a darker blue-grey.
 #: mac/Verso/Verso/App/AppIconDesign.swift:18
-#: shared/verso-core/src/settings.rs:406
+#: shared/verso-core/src/settings.rs:410
 msgid "Slate"
 msgstr "Schiefer"
 
 #. The name of one of the app icon's seven designs: the picture on its photo print, a gradient named after its colour. Sky: a light blue.
 #: mac/Verso/Verso/App/AppIconDesign.swift:19
-#: shared/verso-core/src/settings.rs:409
+#: shared/verso-core/src/settings.rs:413
 msgid "Sky"
 msgstr "Himmel"
 
@@ -10544,18 +10556,18 @@ msgid "Smart albums are kept in your iCloud, on your Apple devices, not on your 
 msgstr "Intelligente Alben liegen in deiner iCloud, auf deinen Apple-Geräten, nicht auf deinem Immich-Server, daher zeigen Immichs eigene Apps sie nicht."
 
 #. The Verso menu's Quit item (Command-Q): closes Verso's windows but leaves the menu bar icon and Verso Drive running.
-#: mac/Verso/Verso/App/Updates.swift:47
+#: mac/Verso/Verso/App/Updates.swift:79
 msgid "Quit Verso Gallery"
 msgstr "Verso Gallery beenden"
 
 #. An item of the menu bar icon's menu: quits Verso, its menu bar icon and Verso Drive's connection with it.
-#: mac/Verso/Verso/App/Updates.swift:54
+#: mac/Verso/Verso/App/Updates.swift:86
 #: mac/Verso/Verso/App/VersoMenuBar.swift:82
 msgid "Quit Verso"
 msgstr "Verso beenden"
 
 #. A menu item that looks for a newer Verso.
-#: mac/Verso/Verso/App/Updates.swift:64
+#: mac/Verso/Verso/App/Updates.swift:96
 #: mac/Verso/Verso/App/VersoMenuBar.swift:79
 msgid "Check for Updates…"
 msgstr "Nach Updates suchen…"
@@ -10615,7 +10627,7 @@ msgstr "Warte, bis der aktuelle Ordnerscan fertig ist, und versuch es dann noch 
 #. The title of the About page in the account's sheet. Keep Verso's name.
 #: mac/Verso/Verso/App/VersoAbout.swift:9
 #: ios/TV/TVSettings.swift:95
-#: ios/TV/TVSettings.swift:193
+#: ios/TV/TVSettings.swift:185
 #: ios/Verso/Account/AccountAboutPage.swift:60
 #: ios/Verso/Account/AccountSheet.swift:128
 msgid "About Verso"
@@ -10855,14 +10867,14 @@ msgstr "Gesichtsnamen einblenden"
 #. A View menu item that hides the panel of the photo's details.
 #. A key command in the photo viewer that hides the photo's details.
 #: mac/Verso/Verso/App/VersoApp.swift:398
-#: ios/Verso/Viewer/ViewerKeys.swift:75
+#: ios/Verso/Viewer/ViewerKeys.swift:78
 msgid "Hide Info"
 msgstr "Infos ausblenden"
 
 #. A View menu item that shows the panel of the photo's details.
 #. A key command in the photo viewer that shows the photo's details.
 #: mac/Verso/Verso/App/VersoApp.swift:398
-#: ios/Verso/Viewer/ViewerKeys.swift:76
+#: ios/Verso/Viewer/ViewerKeys.swift:79
 msgid "Show Info"
 msgstr "Infos einblenden"
 
@@ -12108,10 +12120,10 @@ msgstr "Nicht ausgewählte Objekte endgültig löschen?"
 #: ios/Verso/Grid/GridActions.swift:122
 #: ios/Verso/Grid/GridActions.swift:162
 #: ios/Verso/Grid/TimelineGrid.swift:415
-#: ios/Verso/Grid/TimelineGrid.swift:432
+#: ios/Verso/Grid/TimelineGrid.swift:440
 #: ios/Verso/Viewer/PhotoViewer.swift:392
-#: ios/Verso/Viewer/PhotoViewer.swift:506
-#: ios/Verso/Viewer/ViewerKeys.swift:80
+#: ios/Verso/Viewer/PhotoViewer.swift:518
+#: ios/Verso/Viewer/ViewerKeys.swift:83
 msgid "Delete Permanently"
 msgstr "Endgültig löschen"
 
@@ -13097,7 +13109,7 @@ msgstr "Teilnehmende Apps ansehen…"
 #. The heading of a group on the Other Apps page of Preferences, about Immich's own app in the web browser.
 #: mac/Verso/Verso/Views/MacIntegration/CrosslinkIntegration.swift:485
 #: ios/Verso/Account/AccountPreferencesPage.swift:223
-#: linux/verso-desktop/src/preferences.rs:122
+#: linux/verso-desktop/src/preferences.rs:127
 msgid "Immich Web App"
 msgstr "Immich-Web-App"
 
@@ -13105,9 +13117,9 @@ msgstr "Immich-Web-App"
 #. A switch in Preferences, under Immich Web App, and a setting's description: whether the menus offer Open in Immich (opens an item in Immich's web app) and Copy Immich Link (copies its address).
 #. A setting's description in the list of settings, also its title where a window has none: whether the menus offer Open in Immich (Immich's web app) and Copy Immich Link (its address).
 #: mac/Verso/Verso/Views/MacIntegration/CrosslinkIntegration.swift:486
-#: linux/verso-desktop/src/preferences.rs:127
-#: linux/verso-desktop/src/preferences.rs:127
-#: linux/verso-desktop/src/preferences.rs:127
+#: linux/verso-desktop/src/preferences.rs:132
+#: linux/verso-desktop/src/preferences.rs:132
+#: linux/verso-desktop/src/preferences.rs:132
 #: shared/verso-core/src/settings.rs:196
 msgid "Open in Immich and Copy Immich Link"
 msgstr "In Immich öffnen und Immich-Link kopieren"
@@ -13634,7 +13646,7 @@ msgstr "Dunkler Modus"
 #. The heading of a group on the Appearance page of Preferences, where the app's icon is chosen.
 #: mac/Verso/Verso/Views/Settings/AppIconChoice.swift:74
 #: ios/TV/TVSettings.swift:58
-#: ios/TV/TVSettings.swift:167
+#: ios/TV/TVSettings.swift:159
 #: ios/Verso/Account/AccountAppIconPage.swift:22
 #: ios/Verso/Account/AccountAppIconPage.swift:66
 #: linux/verso-desktop/src/preferences.rs:49
@@ -13662,79 +13674,100 @@ msgid "Verso changes its language when it starts again."
 msgstr "Verso wechselt die Sprache beim nächsten Start."
 
 #. The line under Show Tags on Photos in Settings, General.
-#: mac/Verso/Verso/Views/Settings/SettingsView.swift:19
+#: mac/Verso/Verso/Views/Settings/SettingsView.swift:22
 msgid "A tag at the foot of each photo that has one or more tags, after a favorite's heart."
 msgstr "Ein Tag am unteren Rand jedes Fotos mit Tags, nach dem Herz eines Favoriten."
 
 #. A switch in Settings, General: show HDR photos at full brightness on a display that can.
-#: mac/Verso/Verso/Views/Settings/SettingsView.swift:22
+#: mac/Verso/Verso/Views/Settings/SettingsView.swift:25
 msgid "Show Photos in High Dynamic Range"
 msgstr "Fotos in High Dynamic Range zeigen"
 
 #. The line under Show Photos in High Dynamic Range in Settings, General.
-#: mac/Verso/Verso/Views/Settings/SettingsView.swift:23
+#: mac/Verso/Verso/Views/Settings/SettingsView.swift:26
 msgid "Full brightness on an HDR display. The viewer downloads the original of each photo you open."
 msgstr "Volle Helligkeit auf einem HDR-Display. Die Ansicht lädt das Original jedes geöffneten Fotos herunter."
 
 #. A switch in Settings, General: whether the Space bar opens the selected photo in Verso's viewer.
-#: mac/Verso/Verso/Views/Settings/SettingsView.swift:26
+#: mac/Verso/Verso/Views/Settings/SettingsView.swift:29
 msgid "Space Opens the Photo"
 msgstr "Leertaste öffnet das Foto"
 
 #. The line under Space Opens the Photo in Settings, General. Photos is Apple's Photos app; Quick Look and Finder are the Mac's.
-#: mac/Verso/Verso/Views/Settings/SettingsView.swift:27
+#: mac/Verso/Verso/Views/Settings/SettingsView.swift:30
 msgid "As in Photos. Turned off, Space shows Quick Look, as in Finder; ⌘Y shows it either way."
 msgstr "Wie in Fotos. Deaktiviert zeigt die Leertaste die Übersicht wie im Finder; ⌘Y zeigt sie in jedem Fall."
 
 #. A slider in Settings, General: how far one notch of a mouse wheel scrolls the photo grid.
-#: mac/Verso/Verso/Views/Settings/SettingsView.swift:30
+#: mac/Verso/Verso/Views/Settings/SettingsView.swift:33
 msgid "Mouse Wheel Speed"
 msgstr "Mausradgeschwindigkeit"
 
 #. The line under Mouse Wheel Speed in Settings, General.
-#: mac/Verso/Verso/Views/Settings/SettingsView.swift:31
+#: mac/Verso/Verso/Views/Settings/SettingsView.swift:34
 msgid "How far a notch scrolls the grid. Trackpads are not affected."
 msgstr "Wie weit eine Raste das Raster scrollt. Trackpads sind nicht betroffen."
 
 #. The line under the Smart Albums switch in Settings, General.
-#: mac/Verso/Verso/Views/Settings/SettingsView.swift:41
+#: mac/Verso/Verso/Views/Settings/SettingsView.swift:44
 msgid "Searches kept under a name among the albums. They are kept in your iCloud, not on your Immich server, so Immich's own apps don't show them."
 msgstr "Unter einem Namen gespeicherte Suchen bei den Alben. Sie liegen in deiner iCloud, nicht auf deinem Immich-Server, daher zeigen Immichs eigene Apps sie nicht."
 
 #. A button in Settings, General, Storage: deletes the photos Verso keeps on this Mac to show them faster.
-#: mac/Verso/Verso/Views/Settings/SettingsView.swift:48
+#: mac/Verso/Verso/Views/Settings/SettingsView.swift:51
 msgid "Clear Cache"
 msgstr "Cache leeren"
 
 #. In Settings, General, Storage: the label of the space taken by the photos Verso keeps on this Mac to show them faster; the size shows under it.
 #. A row in Verso Settings, Storage, beside how much room the thumbnails and photos kept on the device take.
-#: mac/Verso/Verso/Views/Settings/SettingsView.swift:55
+#: mac/Verso/Verso/Views/Settings/SettingsView.swift:58
 #: ios/Verso/Account/AccountVersoSettingsPage.swift:41
 msgid "Image Cache"
 msgstr "Bildcache"
 
+#. In Settings, General: the heading of the box about how Verso updates itself.
+#. The heading of the update check's switch on Verso's General page in Preferences.
+#: mac/Verso/Verso/Views/Settings/SettingsView.swift:66
+#: linux/verso-desktop/src/preferences.rs:107
+msgid "Updates"
+msgstr "Updates"
+
+#. A switch in Settings, General, Updates: whether Verso updates to betas too, as macOS apps name it.
+#. Get Beta Versions: a switch in Preferences, under Updates, that has the app also tell of beta versions, the test versions that come before each release.
+#: mac/Verso/Verso/Views/Settings/SettingsView.swift:68
+#: linux/verso-desktop/src/preferences.rs:117
+#: linux/verso-desktop/src/preferences.rs:117
+#: linux/verso-desktop/src/preferences.rs:117
+msgid "Get Beta Versions"
+msgstr "Betaversionen laden"
+
+#. The line under Get Beta Versions in Settings, General.
+#: mac/Verso/Verso/Views/Settings/SettingsView.swift:69
+msgid "Betas come before each release, to try what is coming. Turned off, the next release replaces a beta."
+msgstr "Betas erscheinen vor jeder Version, damit du ausprobieren kannst, was kommt. Ausgeschaltet ersetzt die nächste Version eine Beta."
+
 #. In Settings, Appearance: the heading of the box about Verso's icon in the Mac's menu bar.
-#: mac/Verso/Verso/Views/Settings/SettingsView.swift:77
+#: mac/Verso/Verso/Views/Settings/SettingsView.swift:92
 msgid "Menu Bar Icon"
 msgstr "Symbol in der Menüleiste"
 
 #. A switch in Settings, Appearance: whether Verso's icon shows in the Mac's menu bar while Verso Drive is on.
-#: mac/Verso/Verso/Views/Settings/SettingsView.swift:79
+#: mac/Verso/Verso/Views/Settings/SettingsView.swift:94
 msgid "Show the Menu Bar Icon"
 msgstr "Symbol in der Menüleiste zeigen"
 
 #. The line under Show the Menu Bar Icon in Settings, Appearance. ⌘Q is the keyboard shortcut Command-Q.
-#: mac/Verso/Verso/Views/Settings/SettingsView.swift:80
+#: mac/Verso/Verso/Views/Settings/SettingsView.swift:95
 msgid "While Verso Drive is on. Hidden, ⌘Q quits Verso as other apps quit, and Verso Drive's status and switch are in Settings, Verso Drive."
 msgstr "Solange Verso Drive aktiviert ist. Ausgeblendet beendet ⌘Q Verso wie andere Apps, und Status und Schalter von Verso Drive sind in den Einstellungen unter Verso Drive."
 
 #. A switch in Settings, Appearance: draw Verso's menu bar icon in its colors rather than in one.
-#: mac/Verso/Verso/Views/Settings/SettingsView.swift:83
+#: mac/Verso/Verso/Views/Settings/SettingsView.swift:98
 msgid "Show the Menu Bar Icon in Color"
 msgstr "Symbol in der Menüleiste farbig zeigen"
 
 #. The line under Show the Menu Bar Icon in Color in Settings, Appearance. The lens is Verso's icon, a camera lens in five colors.
-#: mac/Verso/Verso/Views/Settings/SettingsView.swift:84
+#: mac/Verso/Verso/Views/Settings/SettingsView.swift:99
 msgid "The lens in its five colors, gray while the server cannot be reached or you are signed out."
 msgstr "Das Objektiv in seinen fünf Farben, grau, solange der Server nicht erreichbar ist oder du abgemeldet bist."
 
@@ -14630,7 +14663,7 @@ msgstr "Filter"
 #: ios/Verso/Albums/AlbumsPhotoPicker.swift:129
 #: ios/Verso/Backup/BackupOnItsWayViews.swift:130
 #: ios/Verso/Backup/PhoneViewer.swift:266
-#: ios/Verso/Grid/TimelineGrid.swift:784
+#: ios/Verso/Grid/TimelineGrid.swift:792
 #: ios/Verso/Viewer/ViewerVideoPage.swift:21
 msgid "Video"
 msgstr "Video"
@@ -14853,7 +14886,7 @@ msgstr "Das iPhone hat die Anmeldung nicht gesendet."
 
 #. The Apple TV's Top Shelf: the row of pictures above Verso when it is in the top row of the Home Screen, as a settings row and a page's title.
 #: ios/TV/TVSettings.swift:41
-#: ios/TV/TVSettings.swift:149
+#: ios/TV/TVSettings.swift:141
 msgid "Top Shelf"
 msgstr "Top Shelf"
 
@@ -14916,23 +14949,23 @@ msgstr "Richte es erneut mit deinem iPhone ein, um zurückzukommen."
 
 #. The non-affiliation notice in About Verso. Keep the names Verso, Immich and FUTO.
 #. The copyright notice in the app's About window and the system's information about it.
-#: ios/TV/TVSettings.swift:125
+#: ios/TV/TVSettings.swift:117
 #: ios/Config/TV-Info.plist (NSHumanReadableCopyright)
 msgid "Verso is an independent, unofficial project. It is not affiliated with, endorsed by, or sponsored by the Immich project or FUTO."
 msgstr "Verso ist ein unabhängiges, inoffizielles Projekt. Es ist nicht mit dem Immich-Projekt oder FUTO verbunden und wird von ihnen weder unterstützt noch gesponsert."
 
 #. The footer under the Top Shelf's row switches in the Apple TV's Settings. Albums and People name the app's pages.
-#: ios/TV/TVSettings.swift:141
+#: ios/TV/TVSettings.swift:133
 msgid "Above Verso when it is in the top row of the Home Screen, in this order. Albums come with the newest photos first, as Albums shows them; people as People does."
 msgstr "Über Verso, wenn es in der obersten Reihe des Home-Bildschirms ist, in dieser Reihenfolge. Alben erscheinen mit den neuesten Fotos zuerst, wie „Alben“ sie zeigt; Personen wie in „Personen“."
 
 #. The credit in About Verso. Keep the names of the people and of Immich Gallery as they are.
-#: ios/TV/TVSettings.swift:183
+#: ios/TV/TVSettings.swift:175
 msgid "By Jakob Hviid, under the MIT license. Built from Immich Gallery for the Mac, by Alessandro Craciun, with contributions by Jakob Hviid."
 msgstr "Von Jakob Hviid, unter der MIT-Lizenz. Auf Basis von Immich Gallery für den Mac, von Alessandro Craciun, mit Beiträgen von Jakob Hviid."
 
 #. The footer of the Apple TV's Language page: a new choice takes effect when Verso is opened again.
-#: ios/TV/TVSettings.swift:299
+#: ios/TV/TVSettings.swift:291
 msgid "Verso shows the language chosen the next time it opens."
 msgstr "Verso zeigt die gewählte Sprache beim nächsten Öffnen."
 
@@ -15018,7 +15051,7 @@ msgstr "Dieses Apple TV wurde auf deinem iPhone vergessen, oder sein Schlüssel 
 msgid "Recent"
 msgstr "Neueste"
 
-#. The line under Verso's name on the About page. {version} is the version and build, as 0.78.0 (123).
+#. The line under Verso's name on the About page. {version} is the version and its build number, as 1.3.1 (build 202612271530).
 #: ios/Verso/Account/AccountAboutPage.swift:22
 msgid "Version {version}"
 msgstr "Version {version}"
@@ -15040,12 +15073,12 @@ msgstr "[Immich Mount](https://jakob.hviid.phd/immich-mount/), dessen API-Schich
 
 #. A row on the About page, and the title of the page it opens, with the licenses of the code Verso is built from.
 #: ios/Verso/Account/AccountAboutPage.swift:55
-#: ios/Verso/Account/AccountAboutPage.swift:99
+#: ios/Verso/Account/AccountAboutPage.swift:91
 msgid "Third-Party Notices"
 msgstr "Hinweise zu Drittanbietern"
 
 #. Shown on the Third-Party Notices page when the licenses' file the app carries cannot be read.
-#: ios/Verso/Account/AccountAboutPage.swift:90
+#: ios/Verso/Account/AccountAboutPage.swift:82
 msgid "The notices could not be read."
 msgstr "Die Hinweise konnten nicht gelesen werden."
 
@@ -15982,7 +16015,7 @@ msgstr "Alben, die du erstellst, erscheinen hier."
 #. The heading of the drive's top folders (Photos, Albums, People...) on the Folders page of Preferences, each with a switch.
 #: ios/Verso/Albums/AlbumsView.swift:404
 #: ios/Verso/Collections/CollectionsCustomizeSheet.swift:51
-#: linux/verso-desktop/src/preferences.rs:156
+#: linux/verso-desktop/src/preferences.rs:161
 msgid "Sections"
 msgstr "Bereiche"
 
@@ -16406,122 +16439,122 @@ msgid "The backup's database failed ({error}) on: {statement}"
 msgstr "Die Datenbank des Backups ist fehlgeschlagen ({error}) bei: {statement}"
 
 #. Why a photo waits to be backed up, in its details on the Backup page: its original is only in iCloud and the device has no network.
-#: ios/Verso/Backup/BackupEngine.swift:533
+#: ios/Verso/Backup/BackupEngine.swift:549
 msgid "Only in iCloud, waiting for a connection to download it"
 msgstr "Nur in iCloud, wartet auf eine Verbindung zum Herunterladen"
 
 #. Why a photo waits to be backed up, in its details on the Backup page: its original is only in iCloud and the system's Low Data Mode is on.
-#: ios/Verso/Backup/BackupEngine.swift:537
+#: ios/Verso/Backup/BackupEngine.swift:553
 msgid "Only in iCloud, waiting while Low Data Mode is on"
 msgstr "Nur in iCloud, wartet, solange der Modus für geringe Datennutzung an ist"
 
 #. Why a photo waits to be backed up, in its details on the Backup page: its original is only in iCloud and the settings keep downloads to Wi-Fi.
-#: ios/Verso/Backup/BackupEngine.swift:540
+#: ios/Verso/Backup/BackupEngine.swift:556
 msgid "Only in iCloud, waiting for Wi-Fi to download it"
 msgstr "Nur in iCloud, wartet auf WLAN zum Herunterladen"
 
 #. Why a photo waits to be backed up, in its details on the Backup page: its original is only in iCloud and is downloaded after other downloads.
-#: ios/Verso/Backup/BackupEngine.swift:644
+#: ios/Verso/Backup/BackupEngine.swift:660
 msgid "Only in iCloud, downloaded after the ones before it"
 msgstr "Nur in iCloud, wird nach den vorherigen heruntergeladen"
 
 #. Why a photo waits to be backed up, in its details on the Backup page: its original is only in iCloud and too large to download now. {device} is iPhone or iPad.
-#: ios/Verso/Backup/BackupEngine.swift:679
+#: ios/Verso/Backup/BackupEngine.swift:695
 msgid "Only in iCloud, and larger than the free space on this {device} allows"
 msgstr "Nur in iCloud und größer, als der freie Speicher auf diesem {device} erlaubt"
 
 #. Why a photo waits to be backed up, in its details on the Backup page: its original is only in iCloud and the room for downloads is taken by others.
-#: ios/Verso/Backup/BackupEngine.swift:685
+#: ios/Verso/Backup/BackupEngine.swift:701
 msgid "Only in iCloud, waiting for room while other downloads wait for their uploads"
 msgstr "Nur in iCloud, wartet auf Platz, während andere Downloads auf ihren Upload warten"
 
 #. Why a photo needs a look, on the Backup page. Photos is Apple's Photos app. {error} is the system's error message, as it gives it.
-#: ios/Verso/Backup/BackupEngine.swift:702
+#: ios/Verso/Backup/BackupEngine.swift:718
 msgid "Verso couldn't read it from Photos for three days ({error}). Open it in Photos, or check iCloud."
 msgstr "Verso konnte es drei Tage lang nicht aus Fotos lesen ({error}). Öffne es in Fotos oder prüf iCloud."
 
 #. Why a photo waits to be backed up, in its details on the Backup page: reading it failed and it is tried again. {error} is the system's error message, as it gives it.
-#: ios/Verso/Backup/BackupEngine.swift:708
+#: ios/Verso/Backup/BackupEngine.swift:724
 msgid "Couldn't be read ({error})"
 msgstr "Konnte nicht gelesen werden ({error})"
 
 #. Why a photo waits to be backed up, in its details on the Backup page: reading it to upload failed and it is tried again. {error} is the system's error message, as it gives it.
-#: ios/Verso/Backup/BackupEngine.swift:1064
+#: ios/Verso/Backup/BackupEngine.swift:1080
 msgid "Couldn't be read for its upload ({error})"
 msgstr "Konnte für den Upload nicht gelesen werden ({error})"
 
 #. Why a photo needs a look, on the Backup page: the server's copy differs from what Verso sent. Retry is a button there.
-#: ios/Verso/Backup/BackupEngine.swift:1137
+#: ios/Verso/Backup/BackupEngine.swift:1153
 msgid "Immich doesn't hold it as it was sent: it arrived otherwise, which a proxy in front of Immich may cause, or it was deleted there. Retry sends it again."
 msgstr "Immich hat es nicht so, wie es gesendet wurde: Es kam anders an, was ein Proxy vor Immich verursachen kann, oder es wurde dort gelöscht. „Wiederholen“ sendet es erneut."
 
 #. Why a photo stays on the device in Free Up Space's review: Verso has no account to check it with.
-#: ios/Verso/Backup/BackupEngine.swift:1427
+#: ios/Verso/Backup/BackupEngine.swift:1443
 msgid "Verso is not signed in"
 msgstr "Verso ist nicht angemeldet"
 
 #. Why a photo stays on the device in Free Up Space's review: the Immich server could not be reached to check it.
-#: ios/Verso/Backup/BackupEngine.swift:1436
+#: ios/Verso/Backup/BackupEngine.swift:1452
 msgid "Immich couldn't be asked"
 msgstr "Immich konnte nicht gefragt werden"
 
 #. Why a photo stays on the device in Free Up Space's review: Immich has no copy matching the device's. {device} is iPhone or iPad.
-#: ios/Verso/Backup/BackupEngine.swift:1471
+#: ios/Verso/Backup/BackupEngine.swift:1487
 msgid "Immich doesn't have it as it is on this {device}"
 msgstr "Immich hat es nicht so, wie es auf diesem {device} ist"
 
 #. Why a photo stays in Free Up Space's review: it was deleted from the device meanwhile. {device} is iPhone or iPad.
-#: ios/Verso/Backup/BackupEngine.swift:1474
+#: ios/Verso/Backup/BackupEngine.swift:1490
 msgid "It is no longer on this {device}"
 msgstr "Es ist nicht mehr auf diesem {device}"
 
 #. Why a photo stays on the device in Free Up Space's review: it was edited after its backup. {device} is iPhone or iPad.
-#: ios/Verso/Backup/BackupEngine.swift:1478
+#: ios/Verso/Backup/BackupEngine.swift:1494
 msgid "It changed on this {device} since it was backed up"
 msgstr "Es wurde auf diesem {device} seit dem Sichern geändert"
 
 #. Why a photo stays on the device in Free Up Space's review: asking the Immich server about it failed.
-#: ios/Verso/Backup/BackupEngine.swift:1490
+#: ios/Verso/Backup/BackupEngine.swift:1506
 msgid "Immich couldn't be asked about it"
 msgstr "Immich konnte nicht danach gefragt werden"
 
 #. Why a photo stays on the device in Free Up Space's review: Immich's copy belongs to another account.
-#: ios/Verso/Backup/BackupEngine.swift:1495
+#: ios/Verso/Backup/BackupEngine.swift:1511
 msgid "It is in Immich under another account"
 msgstr "Es ist in Immich unter einem anderen Konto"
 
 #. Why a photo stays on the device in Free Up Space's review: Immich's copy is in its trash.
-#: ios/Verso/Backup/BackupEngine.swift:1499
+#: ios/Verso/Backup/BackupEngine.swift:1515
 msgid "It is in Immich's trash"
 msgstr "Es ist in Immichs Papierkorb"
 
 #. Why a photo stays on the device in Free Up Space's review: Immich's copy is in an external library, which Immich does not keep itself.
-#: ios/Verso/Backup/BackupEngine.swift:1503
+#: ios/Verso/Backup/BackupEngine.swift:1519
 msgid "It is in one of Immich's external libraries"
 msgstr "Es ist in einer externen Bibliothek von Immich"
 
 #. Why a photo stays on the device in Free Up Space's review: Immich's file differs from the device's. {device} is iPhone or iPad.
-#: ios/Verso/Backup/BackupEngine.swift:1507
+#: ios/Verso/Backup/BackupEngine.swift:1523
 msgid "Immich holds other bytes than this {device}"
 msgstr "Immich hat andere Bytes als dieses {device}"
 
 #. Why a photo stays on the device in Free Up Space's review: Immich's file is not the size of the device's.
-#: ios/Verso/Backup/BackupEngine.swift:1511
+#: ios/Verso/Backup/BackupEngine.swift:1527
 msgid "Immich holds a file of another size"
 msgstr "Immich hat eine Datei anderer Größe"
 
 #. Why a photo stays on the device in Free Up Space's review: the Immich server could not read its original file from its disk.
-#: ios/Verso/Backup/BackupEngine.swift:1515
+#: ios/Verso/Backup/BackupEngine.swift:1531
 msgid "Immich couldn't read its original"
 msgstr "Immich konnte sein Original nicht lesen"
 
 #. Why a photo stays on the device in Free Up Space's review: reading it on the device failed. {device} is iPhone or iPad.
-#: ios/Verso/Backup/BackupEngine.swift:1524
+#: ios/Verso/Backup/BackupEngine.swift:1540
 msgid "It couldn't be read on this {device} to compare with Immich"
 msgstr "Es konnte auf diesem {device} nicht zum Vergleich mit Immich gelesen werden"
 
 #. Why a photo stays on the device in Free Up Space's review: the device's file differs from Immich's. {device} is iPhone or iPad.
-#: ios/Verso/Backup/BackupEngine.swift:1528
+#: ios/Verso/Backup/BackupEngine.swift:1544
 msgid "On this {device} it is not what Immich holds"
 msgstr "Auf diesem {device} ist es nicht das, was Immich hat"
 
@@ -17324,27 +17357,27 @@ msgstr[0] "{count} muss angesehen werden"
 msgstr[1] "{count} müssen angesehen werden"
 
 #. Why a photo needs a look, on the Backup page: the Immich server refused its upload. {reason} is the server's own message, in English as it gives it, or Verso's words for it.
-#: ios/Verso/Backup/BackupTransport.swift:279
+#: ios/Verso/Backup/BackupTransport.swift:283
 msgid "Immich did not take it: {reason}"
 msgstr "Immich hat es nicht angenommen: {reason}"
 
 #. Why a photo waits to be backed up, in its details on the Backup page: an upload failed and is tried again. {reason} is the server's or system's message, as it gives it, or Verso's words for it.
-#: ios/Verso/Backup/BackupTransport.swift:289
+#: ios/Verso/Backup/BackupTransport.swift:293
 msgid "Immich didn't take it this time ({reason})"
 msgstr "Immich hat es diesmal nicht angenommen ({reason})"
 
 #. Filled into a sentence on the Backup page as why an upload failed: the Immich server gave no answer, as in Immich didn't take it this time (no answer).
-#: ios/Verso/Backup/BackupTransport.swift:374
+#: ios/Verso/Backup/BackupTransport.swift:385
 msgid "no answer"
 msgstr "keine Antwort"
 
 #. Filled into a sentence on the Backup page as why an upload failed: the Immich server answered without naming the photo it made, as in Immich didn't take it this time (an answer without an asset).
-#: ios/Verso/Backup/BackupTransport.swift:390
+#: ios/Verso/Backup/BackupTransport.swift:401
 msgid "an answer without an asset"
 msgstr "eine Antwort ohne Objekt"
 
 #. Filled into a sentence on the Backup page as why the Immich server refused a photo, as in Immich did not take it: it is larger than the server takes.
-#: ios/Verso/Backup/BackupTransport.swift:398
+#: ios/Verso/Backup/BackupTransport.swift:409
 msgid "it is larger than the server takes; a proxy in front of Immich may limit the size of uploads"
 msgstr "es ist größer, als der Server annimmt; ein Proxy vor Immich kann die Größe von Uploads begrenzen"
 
@@ -18299,7 +18332,7 @@ msgstr "Links zu gewählten Fotos erscheinen hier. Erstelle einen mit „Link er
 
 #. VoiceOver: said of a photo marked as a favorite, after its kind and date.
 #. Says that a person or photo is a favorite: VoiceOver's word for the heart on it, or a status on a person's page.
-#: ios/Verso/Grid/TimelineGrid.swift:788
+#: ios/Verso/Grid/TimelineGrid.swift:796
 #: ios/Verso/People/PersonFace.swift:106
 #: ios/Verso/People/PersonPage.swift:116
 msgctxt "state"
@@ -18716,32 +18749,32 @@ msgid "Can't Change the Album"
 msgstr "Album kann nicht geändert werden"
 
 #. The button in the question before deleting the video shown in the viewer that deletes it.
-#: ios/Verso/Viewer/PhotoViewer.swift:509
+#: ios/Verso/Viewer/PhotoViewer.swift:521
 msgid "Delete Video"
 msgstr "Video löschen"
 
 #. The button in the question before deleting the photo shown in the viewer that deletes it.
-#: ios/Verso/Viewer/PhotoViewer.swift:510
+#: ios/Verso/Viewer/PhotoViewer.swift:522
 msgid "Delete Photo"
 msgstr "Foto löschen"
 
 #. The message of the question before deleting the video shown for good.
-#: ios/Verso/Viewer/PhotoViewer.swift:517
+#: ios/Verso/Viewer/PhotoViewer.swift:529
 msgid "This video will be deleted permanently. This can't be undone."
 msgstr "Dieses Video wird endgültig gelöscht. Dies kann nicht widerrufen werden."
 
 #. The message of the question before deleting the photo shown for good.
-#: ios/Verso/Viewer/PhotoViewer.swift:519
+#: ios/Verso/Viewer/PhotoViewer.swift:531
 msgid "This photo will be deleted permanently. This can't be undone."
 msgstr "Dieses Foto wird endgültig gelöscht. Dies kann nicht widerrufen werden."
 
 #. The message of the question before deleting the video shown. Recently Deleted is the page deleted photos stay on for a while.
-#: ios/Verso/Viewer/PhotoViewer.swift:523
+#: ios/Verso/Viewer/PhotoViewer.swift:535
 msgid "This video will be moved to Recently Deleted."
 msgstr "Dieses Video wird in „Zuletzt gelöscht“ gelegt."
 
 #. The message of the question before deleting the photo shown. Recently Deleted is the page deleted photos stay on for a while.
-#: ios/Verso/Viewer/PhotoViewer.swift:525
+#: ios/Verso/Viewer/PhotoViewer.swift:537
 msgid "This photo will be moved to Recently Deleted."
 msgstr "Dieses Foto wird in „Zuletzt gelöscht“ gelegt."
 
@@ -18854,7 +18887,7 @@ msgid "No place named “{words}”."
 msgstr "Kein Ort namens „{words}“."
 
 #. A key command in the photo viewer that closes it and goes back to the grid.
-#: ios/Verso/Viewer/ViewerKeys.swift:85
+#: ios/Verso/Viewer/ViewerKeys.swift:88
 msgid "Close Photo"
 msgstr "Foto schließen"
 
@@ -18964,42 +18997,42 @@ msgid "Sharp Thumbnails"
 msgstr "Scharfe Miniaturen"
 
 #. A row inside the drive's Photos folder in Preferences: whether the month folders hold a folder for each day, with a choice of Never, From 500 Items or Always.
-#: linux/verso-desktop/src/preferences.rs:166
-#: linux/verso-desktop/src/preferences.rs:166
+#: linux/verso-desktop/src/preferences.rs:171
+#: linux/verso-desktop/src/preferences.rs:171
 msgid "Day Folders"
 msgstr "Tagesordner"
 
 #. A row inside each of the drive's folders (Albums, People, Places...) in Preferences: whether each album's, person's or place's folder splits its photos into year and month folders, with a choice of Never, From 500 Items or Always.
-#: linux/verso-desktop/src/preferences.rs:170
-#: linux/verso-desktop/src/preferences.rs:171
-#: linux/verso-desktop/src/preferences.rs:172
-#: linux/verso-desktop/src/preferences.rs:173
-#: linux/verso-desktop/src/preferences.rs:174
-#: linux/verso-desktop/src/preferences.rs:170
-#: linux/verso-desktop/src/preferences.rs:171
-#: linux/verso-desktop/src/preferences.rs:172
-#: linux/verso-desktop/src/preferences.rs:173
-#: linux/verso-desktop/src/preferences.rs:174
+#: linux/verso-desktop/src/preferences.rs:175
+#: linux/verso-desktop/src/preferences.rs:176
+#: linux/verso-desktop/src/preferences.rs:177
+#: linux/verso-desktop/src/preferences.rs:178
+#: linux/verso-desktop/src/preferences.rs:179
+#: linux/verso-desktop/src/preferences.rs:175
+#: linux/verso-desktop/src/preferences.rs:176
+#: linux/verso-desktop/src/preferences.rs:177
+#: linux/verso-desktop/src/preferences.rs:178
+#: linux/verso-desktop/src/preferences.rs:179
 msgid "Year and Month Folders"
 msgstr "Jahres- und Monatsordner"
 
 #. A row inside the drive's Upload folder in Preferences (keep Upload in English): what to do with folders copied into it, with a choice of Ask Each Time, Timeline Only or Make Albums.
-#: linux/verso-desktop/src/preferences.rs:182
-#: linux/verso-desktop/src/preferences.rs:182
+#: linux/verso-desktop/src/preferences.rs:187
+#: linux/verso-desktop/src/preferences.rs:187
 msgid "Folders Copied Into Upload"
 msgstr "In „Upload“ kopierte Ordner"
 
 #. A row under Names in Preferences: how the drive names its album folders.
-#: linux/verso-desktop/src/preferences.rs:193
-#: linux/verso-desktop/src/preferences.rs:193
-#: linux/verso-desktop/src/preferences.rs:193
+#: linux/verso-desktop/src/preferences.rs:198
+#: linux/verso-desktop/src/preferences.rs:198
+#: linux/verso-desktop/src/preferences.rs:198
 msgid "Album Folders"
 msgstr "Albumordner"
 
 #. A row under Names in Preferences: how the drive names its photo files.
-#: linux/verso-desktop/src/preferences.rs:195
-#: linux/verso-desktop/src/preferences.rs:195
-#: linux/verso-desktop/src/preferences.rs:195
+#: linux/verso-desktop/src/preferences.rs:200
+#: linux/verso-desktop/src/preferences.rs:200
+#: linux/verso-desktop/src/preferences.rs:200
 msgid "File Names"
 msgstr "Dateinamen"
 
@@ -19023,33 +19056,33 @@ msgstr "Geöffnete Originale werden bis zu dieser Größe auf diesem Computer au
 msgid "Also download larger previews, for big icon sizes. Uses more data."
 msgstr "Auch größere Vorschauen herunterladen, für große Symbole. Braucht mehr Daten."
 
-#. The heading of the update check's switch on Verso's General page in Preferences.
-#: linux/verso-desktop/src/preferences.rs:107
-msgid "Updates"
-msgstr "Updates"
-
 #. The line under the switch Check for Updates in Preferences.
 #: linux/verso-desktop/src/preferences.rs:114
 msgid "Tell me when a new version is out."
 msgstr "Sag mir, wenn eine neue Version erscheint."
 
+#. The line under the switch Get Beta Versions in Preferences.
+#: linux/verso-desktop/src/preferences.rs:119
+msgid "Also tell me of the betas, which come before each release to be tried out."
+msgstr "Sag mir auch bei den Betas Bescheid, die vor jeder Version zum Ausprobieren erscheinen."
+
 #. The line under the heading Sections on the Folders page of Preferences.
-#: linux/verso-desktop/src/preferences.rs:158
+#: linux/verso-desktop/src/preferences.rs:163
 msgid "The folders the drive shows, and how each splits its photos by date."
 msgstr "Die Ordner, die das Laufwerk zeigt, und wie jeder seine Fotos nach Datum aufteilt."
 
 #. The line under the drive's Photos folder (its name stays in English) on the Folders page of Preferences: it holds the timeline, in a folder for each year and month.
-#: linux/verso-desktop/src/preferences.rs:163
+#: linux/verso-desktop/src/preferences.rs:168
 msgid "The timeline, by year and month"
 msgstr "Die Zeitleiste, nach Jahr und Monat"
 
 #. The line under the drive's Upload folder (its name stays in English) on the Folders page of Preferences: what is copied into the folder is uploaded to Immich.
-#: linux/verso-desktop/src/preferences.rs:178
+#: linux/verso-desktop/src/preferences.rs:183
 msgid "What is copied into it is uploaded"
 msgstr "Was hineinkopiert wird, wird hochgeladen"
 
 #. The heading of the settings for how the drive names its folders and files, on the Folders page of Preferences.
-#: linux/verso-desktop/src/preferences.rs:189
+#: linux/verso-desktop/src/preferences.rs:194
 msgid "Names"
 msgstr "Namen"
 
@@ -19280,58 +19313,63 @@ msgstr "Versos MCP-Server: Agenten dürfen Versos eigene Einstellungen ändern, 
 msgid "Tell me when a new version is out"
 msgstr "Sag mir, wenn eine neue Version erscheint"
 
-#. A setting's description in the list of settings, also its title where a window has none, for machines without a desktop: a file, readable by its owner alone (0600), that holds the sign-in credential.
+#. A setting's description in the list of settings, also its title where a window has none: whether the check for a new version also tells of beta versions, the test versions that come before each release.
 #: shared/verso-core/src/settings.rs:259
+msgid "Also tell me of beta versions"
+msgstr "Sag mir auch bei Betaversionen Bescheid"
+
+#. A setting's description in the list of settings, also its title where a window has none, for machines without a desktop: a file, readable by its owner alone (0600), that holds the sign-in credential.
+#: shared/verso-core/src/settings.rs:262
 msgid "Headless only: a 0600 file holding the credential"
 msgstr "Nur ohne Desktop: eine 0600-Datei mit den Zugangsdaten"
 
 #. A choice for when a folder is split into year and month folders (or a month into day folders): never.
-#: shared/verso-core/src/settings.rs:348
+#: shared/verso-core/src/settings.rs:352
 msgid "Never"
 msgstr "Nie"
 
 #. A choice for when a folder is split into year and month folders (or a month into day folders): once the folder holds 500 items or more.
-#: shared/verso-core/src/settings.rs:351
+#: shared/verso-core/src/settings.rs:355
 msgid "From 500 Items"
 msgstr "Ab 500 Objekten"
 
 #. A choice for when a folder is split into year and month folders (or a month into day folders): always.
-#: shared/verso-core/src/settings.rs:354
+#: shared/verso-core/src/settings.rs:358
 msgid "Always"
 msgstr "Immer"
 
 #. A choice for how album folders are named: the album's year before its name. The example in parentheses is an album named Trip from 2023; translate Trip, keep the form.
-#: shared/verso-core/src/settings.rs:357
+#: shared/verso-core/src/settings.rs:361
 msgid "Year in the Name (2023 - Trip)"
 msgstr "Jahr im Namen (2023 - Reise)"
 
 #. A choice for how album folders are named: each album's folder inside a folder for its year. The example in parentheses is an album named Trip from 2023; translate Trip, keep the form.
-#: shared/verso-core/src/settings.rs:360
+#: shared/verso-core/src/settings.rs:364
 msgid "Year Folders (2023/Trip)"
 msgstr "Jahresordner (2023/Reise)"
 
 #. A choice for how album folders are named: the album's name alone. The example in parentheses is an album named Trip; translate Trip.
-#: shared/verso-core/src/settings.rs:363
+#: shared/verso-core/src/settings.rs:367
 msgid "Name Only (Trip)"
 msgstr "Nur Name (Reise)"
 
 #. A choice for how the drive names photo files: by the date and time each was taken.
-#: shared/verso-core/src/settings.rs:365
+#: shared/verso-core/src/settings.rs:369
 msgid "Date and Time Taken"
 msgstr "Aufnahmedatum und -uhrzeit"
 
 #. A choice for how the drive names photo files: by the names the files had when they were uploaded.
-#: shared/verso-core/src/settings.rs:368
+#: shared/verso-core/src/settings.rs:372
 msgid "Original File Names"
 msgstr "Ursprüngliche Dateinamen"
 
 #. A choice for what happens to folders copied into the drive's Upload folder: ask each time what to do.
-#: shared/verso-core/src/settings.rs:371
+#: shared/verso-core/src/settings.rs:375
 msgid "Ask Each Time"
 msgstr "Jedes Mal fragen"
 
 #. A choice for what a double click on Verso's top bar icon opens: Verso Drive, the photo library as a drive, in Files (GNOME's file manager). Keep Verso Drive in English.
-#: shared/verso-core/src/settings.rs:384
+#: shared/verso-core/src/settings.rs:388
 msgid "Verso Drive in Files"
 msgstr "Verso Drive in Dateien"
 

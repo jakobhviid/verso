@@ -219,7 +219,7 @@ impl View {
             lines.push(Line::Separator);
             // Translators: An item in the top bar icon's menu when a newer version is out: opens its download page.
             // {app} is the app's name, Verso; {version} the new version, as 0.78.0.
-            let get = tr("Get {app} {version}…").replace("{app}", self.product.name).replace("{version}", &release.version);
+            let get = tr("Get {app} {version}…").replace("{app}", self.product.name).replace("{version}", &release.named(verso_core::product::VERSION));
             lines.push(Line::Action(get, Action::OpenUpdate));
         }
         lines.push(Line::Separator);
@@ -770,7 +770,7 @@ mod tests {
         let refused = View { certificate: true, ..view(State::Offline) }.lines();
         assert_eq!(refused[0], Line::Text("The certificate of photos.example.org is not trusted".to_owned()));
         assert!(!refused.iter().any(|line| matches!(line, Line::Action(_, Action::TryAgain))), "it waits on the person, not on time");
-        let release = crate::updates::Release { version: "2.21.0".to_owned(), page: "https://example.org/".to_owned() };
+        let release = crate::updates::Release { version: "2.21.0".to_owned(), build: Some("202612271530".to_owned()), page: "https://example.org/".to_owned() };
         let behind = View { update: Some(release), ..view(State::Online) };
         let behind = behind.lines();
         assert_eq!(behind[behind.len() - 4], Line::Action("Get Verso 2.21.0…".to_owned(), Action::OpenUpdate));

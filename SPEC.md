@@ -748,6 +748,7 @@ a newer release and the app icon's two looks, and read none of them.
 | `crosslink.drive` | bool | `true` | Take part as Verso Drive while the drive is on, so other apps show items in Files |
 | `crosslink.hidden` | ids separated by `;` | none | The apps left out of Show in *app*, by desktop entry id (`org.example.Photos.desktop`) or bundle id; Preferences show a switch per app found instead |
 | `updates.check` | bool | `true` in the rpm and the deb, else `false` | Whether the service, or the window while Verso Drive is off, looks for a newer release on Verso's page and tells of it, once in a notification and, while the drive is on, on the top bar menu (ARCHITECTURE.md, "Updates on Linux"). "Check for Updates" in Preferences, General, in the rpm and the deb alone; elsewhere hidden and read as off, whatever is stored, and never under Homebrew, which updates its own, or in the Flatpak, a test build installed again for a newer one. Linux only |
+| `updates.beta` | bool | unset, until the first look decides it | Get Beta Versions: whether the look reads the beta channel (`beta.json`: the newest beta where one is ahead of the latest release, else the release) rather than the latest release alone. The same rpm and deb go to beta and then, unchanged, to stable, so the channel is this setting, not the build: while unset, the first look reads the latest release and sets it, on where the running build is newer than that release (a beta's install), off otherwise, and it is kept from then on, so a beta tester stays on betas once their build is released. "Get Beta Versions" under Updates in Preferences, General, in the rpm and the deb alone; elsewhere hidden and never read. Linux only |
 | `ai.mcp` | bool | `false` | Let AI Agents Use Verso (Preferences, AI): Verso's window serves AI agents ("Verso for AI agents"). Off, `verso --mcp` says how to switch it on. On the Mac an app setting of the same name |
 | `ai.pictures` | bool | `true` | Allow Pictures of Verso's Windows: while `ai.mcp` is on, an agent may take a picture of Verso's windows, the person's photos in them |
 | `ai.settings` | bool | `false` | Allow Changing Verso's Settings: while `ai.mcp` is on, an agent may change Verso's own settings, never these three |
@@ -778,7 +779,9 @@ Global flags:
 - `--json` makes every command write one JSON document to stdout.
 - `--llm` (root only) prints the command reference plus this repository's docs.
 - `--man` prints the man page.
-- `--version` prints Verso's version.
+- `--version` prints Verso's version and its build number, untranslated: `verso-service 1.3.1 (build 202612271530)`,
+  the build number left out of a build of one's own (`verso-service 0.0.0`). `verso --version` prints the same for
+  the window, without starting it.
 
 Streams and exit codes:
 - Results go to stdout. Progress, warnings and errors go to stderr.
@@ -843,7 +846,7 @@ first, then the server out of reach, then the drive on and unmounted (`dev.hviid
 | "Turn Off Verso Drive" | switches the drive off, as Preferences' switch: refused while a file is uploading, with a notification saying which; else the setting is written, the service kept from starting at login, and the service stops, which unmounts, and the icon goes |
 | "Preferences…" | the window on Preferences (`verso verso:settings`) |
 | "Check for Updates" | where the install looks for releases (the rpm and the deb, `updates.check`) and none newer is known: looks now, and says so in a notification when Verso is up to date |
-| "Get Verso *version*…" | after a separator, once a newer release is known: its page |
+| "Get Verso *version*…" | after a separator, once a newer release is known: its page. A newer build of the version that runs is named with its build number ("Get Verso 1.3.1 (build 202612281000)…") |
 | "Sign Out…" | after a separator: the window on its Account page, asking whether to sign out (`verso verso:sign-out`); nothing is signed out without the answer. While signed out, "Sign In…" instead, which opens Verso |
 | "Quit Verso" | closes Verso's window, where it is open, and stops the service, which unmounts the drive; the service comes back at the next login, or when Verso is opened |
 
@@ -1396,7 +1399,9 @@ app (ARCHITECTURE.md, "Verso on the Mac"). Where Finder's way differs:
   the item's menu quits it all. Without the item (the drive off, or the icon hidden) it is **Quit Verso**, and quits
   Verso as other apps quit; the drive then follows **Disconnect When Verso Quits** in Settings, Verso Drive.
 - **Updates:** Sparkle, from Verso's page's signed feed, on its own schedule and from **Check for Updates…**, for the
-  release run from Applications; a beta's build takes the feed's beta channel too (AGENTS.md, "Versioning").
+  release run from Applications. **Get Beta Versions** in Settings, General (release builds only) has it take the
+  feed's beta channel too; until it is turned either way, it is decided the first time the feed is read: on where the
+  running build is newer than the feed's newest release (a beta's install), off otherwise, and kept from then on.
 - **Files on disk:**
 
   | What | Where |

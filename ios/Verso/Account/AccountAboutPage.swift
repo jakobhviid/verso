@@ -19,8 +19,8 @@ struct AccountAboutPage: View {
                     }
                     Text(verbatim: "Verso")
                         .font(.title2.weight(.semibold))
-                    Text(tr("Version {version}", ["version": Self.version],
-                            comment: "The line under Verso's name on the About page. {version} is the version and build, as 0.78.0 (123)."))
+                    Text(tr("Version {version}", ["version": AppVersion.shown],
+                            comment: "The line under Verso's name on the About page. {version} is the version and its build number, as 1.3.1 (build 202612271530)."))
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                         .textSelection(.enabled)
@@ -59,14 +59,6 @@ struct AccountAboutPage: View {
         }
         .navigationTitle(tr("About Verso", comment: "The title of the About page in the account's sheet. Keep Verso's name."))
         .navigationBarTitleDisplayMode(.inline)
-    }
-
-    /// The release line's version and the build, as `--version` and the user agent say it.
-    private static var version: String {
-        let info = Bundle.main.infoDictionary ?? [:]
-        let version = info["CFBundleShortVersionString"] as? String ?? "0.0.0"
-        guard let build = info["CFBundleVersion"] as? String, build != version else { return version }
-        return "\(version) (\(build))"
     }
 
     /// The non-affiliation notice the app's Info.plist carries, which SPEC.md words.

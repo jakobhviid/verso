@@ -70,10 +70,10 @@ first, and ARCHITECTURE.md is updated with the reason.
     phone is where photos are taken; the Apple TV has no Verso Drive, as tvOS has no Files. Every `feat:` commit says
     which apps it reached (the maintainer's choice, 2026-11).
 
-15. **Stable is what beta tested.** Three stages, one version line: internal testing, untagged and a platform at a
-    time, to TestFlight's internal group, Verso Dev on the maintainer's Mac and a Linux build; the beta, a tag on
-    `develop` with every platform, to TestFlight's external groups, the `verso@beta` cask and Sparkle's beta channel;
-    stable, from `main`, to the App Store, the `verso` cask, Sparkle's default channel and GitHub's Latest. A stable
-    release promotes what its beta tested, the same commit and, where a store allows it, the same build: the App Store
-    gets the TestFlight build that testers had. A version number says nothing about a channel; 1.0 is a version like
-    any other (the maintainer's choice, 2026-11; AGENTS.md, "Versioning").
+15. **Stable is what beta tested.** One version line, and a build made once and published twice: internal testing,
+    a platform at a time, to TestFlight's internal group, Verso Dev on the maintainer's Mac and a Linux build; a build
+    of every platform, checked; the build on beta, to TestFlight's external groups, the `verso@beta` cask and the
+    feeds' beta channel; the same build on stable, to the App Store, the `verso` cask, the feeds and GitHub's Latest.
+    Stable is the same files the beta had, byte for byte, and the App Store gets the TestFlight build that testers had.
+    Neither a version number nor a file says anything about a channel; 1.0 is a version like any other (the
+    maintainer's choice, 2026-11; AGENTS.md, "Versioning").

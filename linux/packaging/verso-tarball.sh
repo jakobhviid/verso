@@ -10,10 +10,11 @@
 # stand-ins, and nothing is stripped, checked for its libraries or packed (ci/release.sh layout, the packaging check).
 set -euo pipefail
 out=${1:?usage: linux/packaging/verso-tarball.sh OUT_DIR}
-# The version it is released as, built in (`verso_core::product::VERSION`).
-VERSO_VERSION=$(ci/version.sh)
-export VERSO_VERSION
-# A fixed place for the build where one is given (VERSO_TARGET_ROOT, the release workflow's cache), else the tree's.
+# The version it is released as, and the build number beside it where `ci/release.sh build` gives one, built in
+# (`verso_core::product::VERSION`, `BUILD`); a build of one's own takes ci/version.sh's version and no number.
+VERSO_VERSION=${VERSO_VERSION:-$(ci/version.sh)}
+export VERSO_VERSION ${VERSO_BUILD:+VERSO_BUILD}
+# A fixed place for the build where one is given (VERSO_TARGET_ROOT, ci/release.sh's cache), else the tree's.
 target=${VERSO_TARGET_ROOT:-$PWD/target}/package
 layout_only=${VERSO_LAYOUT_ONLY:-}
 if [ -n "$layout_only" ]; then

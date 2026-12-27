@@ -2,15 +2,16 @@
 # Build Verso on the Mac as it is released (ARCHITECTURE.md, "Verso on the Mac", "Signing for release"): the bridge for
 # both Mac architectures, the app archived and signed with Developer ID, notarized and stapled, in a disk image that
 # is signed, notarized and stapled in turn. On the maintainer's Mac it runs in a Terminal window, where the login
-# keychain is open (the mac-dev skill); the release workflow, the backup, runs it on GitHub's macOS runner.
+# keychain is open (the mac-dev skill), started by mac/apple.sh.
 #
 #   mac/release.sh [--unsigned | --not-notarized]
 #
 # The bridge is built for the Mac first, unless VERSO_BRIDGE_BUILT says it is built already (mac/apple.sh builds it once
 # for the disk image and the iPhone's and the Apple TV's uploads).
 #
-# The version is the release line's (ci/version.sh, which build-rust.sh hands to Xcode), the same as the Linux
-# packages'. --unsigned builds the same disk image without signing or notarizing it, as CI does on every branch.
+# The version and the build number are VERSO_VERSION and VERSO_BUILD where the release gives them (mac/apple.sh), the
+# same as the Linux files', which build-rust.sh hands to Xcode; else ci/version.sh's and none in the name. --unsigned
+# builds the same disk image without signing or notarizing it, as CI does on every branch.
 # --not-notarized signs it but skips the notary service, to check the signing on the Mac that built it.
 #
 # Signed, it reads from the environment:
@@ -21,13 +22,13 @@
 #   NOTARY_PROFILE                  a notarytool keychain profile (`xcrun notarytool store-credentials`), or
 #   NOTARY_KEY, NOTARY_KEY_ID, NOTARY_ISSUER   an App Store Connect API key (.p8 path) and its IDs
 #
-# The result: mac/build/release/verso-VERSION.dmg
+# The result: mac/build/release/verso-VERSION-BUILD.dmg (verso-VERSION.dmg without VERSO_BUILD)
 set -euo pipefail
 cd "$(dirname "$0")"
 
 usage() { echo "usage: mac/release.sh [--unsigned | --not-notarized]" >&2; exit 2; }
 [ $# -le 1 ] || usage
-version=$(../ci/version.sh)
+version=${VERSO_VERSION:-$(../ci/version.sh)}
 signed=yes
 notarized=yes
 case "${1:-}" in
@@ -40,7 +41,7 @@ esac
 out=build/release
 archive="$out/Verso.xcarchive"
 app_name="Verso.app"
-dmg="$out/verso-$version.dmg"
+dmg="$out/verso-$version${VERSO_BUILD:+-$VERSO_BUILD}.dmg"
 rm -rf "$out"
 mkdir -p "$out"
 

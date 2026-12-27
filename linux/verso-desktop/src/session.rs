@@ -478,7 +478,7 @@ pub async fn follow_without_drive() {
         return;
     }
     let told = paths.state_directory.join("update-told");
-    verso_linux::updates::follow(verso_linux::feed::check(), verso_core::product::VERSION, None, told).await;
+    verso_linux::updates::follow(verso_linux::feed::check(), verso_linux::updates::Build::running(), None, told).await;
 }
 
 /// Whether the drive is on (`mount.enabled`): Verso's is off until switched on in its preferences.
@@ -584,7 +584,7 @@ pub async fn take_over_immich_mount(url: String) -> Result<String, String> {
 fn taken_over_settings(theirs: &str, ours: &str) -> Result<String, String> {
     let mut ours = ours.to_owned();
     for (key, value) in settings::stored_values(theirs).map_err(|error| errors::setting(&error))? {
-        if !matches!(key, "server.url" | settings::CERTIFICATE_KEY | "mount.enabled" | "mount.path" | "mount.name" | "credential.file" | "mount.at_login" | "updates.check") {
+        if !matches!(key, "server.url" | settings::CERTIFICATE_KEY | "mount.enabled" | "mount.path" | "mount.name" | "credential.file" | "mount.at_login" | "updates.check" | "updates.beta") {
             ours = settings::set_value(&ours, key, &value).map_err(|error| errors::setting(&error))?;
         }
     }

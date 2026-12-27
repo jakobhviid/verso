@@ -98,7 +98,7 @@ $V install-release [v0.80.0]               # a release's disk image (default: th
 $V install-mac ["/Applications/Verso Dev.app"]   # an app from the Mac that builds (MAC_HOST, MAC_SSH_OPTIONS)
 $V install-mac "Developer/Private/verso/mac/Verso/build/DevData/Build/Products/Debug/Verso Dev.app"   # a --build-only one
 $V install target/Verso.dmg                # a local .dmg, .zip of an app, or .app
-$V smoke target/dist/v1.2.0-beta.7/verso-1.2.0-beta.7.dmg   # a release's disk image checked end to end (below)
+$V smoke target/builds/1.4.0-202612281530/verso-1.4.0-202612281530.dmg   # a build's disk image checked end to end (below)
 $V start [Verso | "Verso Dev"] [-- -signInServer ... -signInAPIKey ...]   # quits a running one first
 $V shot [name]                             # prints the picture's path (~/.cache/verso-vmshot/<name>.jpg); read it
 $V ui                                      # role "label" @x,y for each element of Verso's windows (about 30 s)
@@ -148,7 +148,7 @@ build: `navigate`, `get_state` and `screenshot`. What the tools cannot do (a pin
 - **A Developer ID build of the checkout:** `ci/mac.sh sync && ci/mac.sh run test -- --dmg-not-notarized` (the
   `release` skill) signs a disk image on the laptop with Developer ID without the notary service; `ci/mac.sh get
   mac/build/release/verso-<version>.dmg target/` copies it back, and `$V install <dmg>` installs it, and it runs.
-- **The smoke test** (`$V smoke <dmg>`, which `ci/release.sh beta` and `stable` run): a VM leased (as `VM_HOLDER`,
+- **The smoke test** (`$V smoke <dmg>`, which `ci/release.sh build` runs): a VM leased (as `VM_HOLDER`,
   else `verso-smoke-<pid>`; while both are held it waits up to `SMOKE_WAIT` minutes, 30 by default) and released at
   the end, so `MAC_VM` needs no setting; reset; the image marked as a browser marks a download and judged by
   Gatekeeper (`spctl`, "Notarized Developer ID"), installed, the app judged; the quarantine taken off the app, as a person's Open does; started with `-ai.mcp YES`; Try the Demo pressed (it has

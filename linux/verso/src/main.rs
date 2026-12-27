@@ -80,6 +80,12 @@ fn main() -> glib::ExitCode {
     if std::env::args().nth(1).as_deref() == Some("--probe") {
         return glib::ExitCode::SUCCESS;
     }
+    // Before GTK starts, so it needs no display: the version and the build number, as `verso-service --version` prints
+    // them.
+    if std::env::args().nth(1).as_deref() == Some("--version") {
+        println!("{} {}", verso_core::product::WINDOW, verso_core::product::version_line());
+        return glib::ExitCode::SUCCESS;
+    }
     // Verso's folders, keyring items and service, apart from Immich Mount's (`verso_core::product`), as it was
     // installed: a Flatpak, without what its sandbox cannot reach; an AppImage; the rpm or the deb, with the look for a
     // newer release in Preferences; or the tarball (verso_linux::installed).
@@ -266,7 +272,7 @@ fn show_about(application: &adw::Application) {
         .application_name("Verso")
         .application_icon(app_icon_name())
         .developer_name("Jakob Hviid")
-        .version(verso_core::product::VERSION)
+        .version(verso_linux::updates::version_shown())
         .comments(format!(
             "{}\n\n{}",
             // Translators: The app's one-line description in its About window, under its name.

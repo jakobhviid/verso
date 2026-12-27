@@ -1,27 +1,28 @@
 ---
 name: release
-description: Use to cut or check a release of Verso, or when the maintainer asks to "release to TestFlight", "make a beta" or "make a stable release" - the three stages (internal, untagged and per platform; the external beta; stable), each one command of ci/release.sh (internal, beta, stable) that ends in a line a step, what each builds and checks and where it goes, the Mac's part (ci/mac.sh, mac/apple.sh), the smoke test of a disk image, and the release's traps. AGENTS.md, "Versioning", has the rules; this is the procedure.
+description: Use to build, publish or check a release of Verso, or when the maintainer asks to "release to TestFlight", "make a build", "make a beta" or "make a stable release" - internal testing (untagged, per platform), a build made once of every platform and checked (ci/release.sh build), and the same build published to beta, then to stable (ci/release.sh publish BUILD beta|stable), each command ending in a line a step; what each builds, checks and where it goes, the Mac's part (ci/mac.sh, mac/apple.sh), the smoke test of a disk image, and the traps. AGENTS.md, "Versioning", has the rules; this is the procedure.
 ---
 
 # Releasing Verso
 
-AGENTS.md, "Versioning", has the rules: the three stages, what passes before each, when, who decides, what may come
-between a beta and its release. Each stage is one command, run from the main checkout on the workstation; `--dry-run`
-prints its steps and runs none. Each ends in a summary, a line a step (ok, failed or skipped, its time and its log in
-`target/release-logs/STAGE-WHEN/`), with a failed step's error lines quoted and the Mac's own steps listed. A failed
-step skips the steps after it.
+AGENTS.md, "Versioning", has the rules: a build made once and published twice, what passes before each step, when, who
+decides; ARCHITECTURE.md, "Verso's releases", the model and its reasons. Each step is one command, run from the main
+checkout on the workstation; `--dry-run` prints what it would do and changes nothing outside the checkout. `internal`
+and `build` end in a summary, a line a step (ok, failed or skipped, its time and its log), with a failed step's error
+lines quoted and the Mac's own steps listed; a failed step skips the steps after it.
 
 ## The commands
 
 | The maintainer asks | Command | What it does |
 |---|---|---|
-| "release to TestFlight", or any time | `ci/release.sh internal [--ios] [--tvos] [--mac] [--linux] [--all] [--vm]` | Internal testing, no tag |
-| "make a beta" | `ci/release.sh beta [--no-publish]` | An external beta: every platform, every check, published |
-| "make a stable release" | `ci/release.sh stable [--no-publish]` | The release, from the last published beta |
+| "release to TestFlight", or any time | `ci/release.sh internal [--ios] [--tvos] [--mac] [--linux] [--all] [--vm]` | Internal testing, no build kept |
+| any time, and before a beta | `ci/release.sh build [REF] [--version X.Y.Z] [--vm]` | A build of every platform, checked, kept in `target/builds/` |
+| "make a beta" | `ci/release.sh publish BUILD beta` | The build on the beta channel |
+| "make a stable release" | `ci/release.sh publish BUILD stable` | The same build on the stable channel and the App Store |
 
 **`internal`** builds, from a clean HEAD on `develop`, the platforms a change reaches since each one's last internal
-build (`target/release-state/internal-PLATFORM`, else the last tag), or those named; it says which and why. It runs
-the translations' check, clippy and the tests where Rust changed, then at once:
+build (`target/release-state/internal-PLATFORM`, else the last tag), or those named; it says which and why. It runs the
+translations' check, clippy and the tests where Rust changed, then at once:
 - on the Mac (`ci/mac.sh`), in a Terminal window of the maintainer's session: `check.py` and Verso Dev, built signed
   and installed as `/Applications/Verso Dev.app` (`--mac`); the iPhone's and the iPad's build and the Apple TV's,
   uploaded, then given What to Test, drafted from the `feat` and `fix` subjects for the platform since its last
@@ -31,40 +32,43 @@ the translations' check, clippy and the tests where Rust changed, then at once:
 
 A platform's state is written only when the whole run passed.
 
-**`beta`** numbers the next beta from `ci/version.sh` (`v1.2.0-beta.7`) and runs: `check` (the gate, the portable
-crates, the contract tests on Erebus), `layout` (below), `ci/mac.sh sh true` where the Mac has work (so a beta stops
-before its tag when the Mac is away and needed), `git push origin develop`, `tag`; then at once `build` (Linux's files
-and the draft) and on the Mac the bridge once, the disk image, signed and notarized, and the iPhone's and the Apple
-TV's uploads, each only for a platform whose program changed: an unchanged Mac carries the disk image of the version's
-last published beta instead (`mac-carry`, from GitHub, without the Mac), an unchanged iPhone or Apple TV keeps the
-TestFlight build of that beta or of its last internal build; then the disk image attached to the draft (`mac`); then
-at once the packaging matrix on the packages (`lab/packaging/matrix.sh --packages`, signing in to the lab server of
-the newest Immich the contract tests meet, brought up first) and, for a disk image built in the run, the smoke test on
-the test VM (`vm.sh smoke`); then
-`publish` (the pre-release, the `verso@beta` cask, the page and Sparkle's feed) and TestFlight's external groups, for
-the platforms the version's last beta did not give them already, with What to Test since the last stable release, not the last beta, as a beta is a step towards its release (`ios/appstore.py
-beta --external`): whole lines within TestFlight's 4,000 characters, the last saying how many more did not fit, with a
-link to the pre-release. `--no-publish` stops before the last two. It names the platforms with no internal build
-since their last change.
+**`build`** makes a clean worktree of REF (default `develop`), numbers it (`ci/version.sh` there, or `--version`; the
+build number is the UTC minute) and builds into `target/builds/VERSION-BUILD/`, its logs in `logs/`:
+- first it says, for the iPhone and the Apple TV, whether the build uploads (`apple.txt`): nothing where the platform's
+  program did not change since the last stable release; an earlier build's TestFlight number where an earlier build of
+  the same version uploaded the same program; else an upload, with What to Test since the last stable release
+  (`what-to-test-PLATFORM.txt`, which the external groups get too);
+- `mac`, beside the rest: the worktree to the builds' checkout on the Mac, then `mac/apple.sh` there with `--dmg`, the
+  uploads, `--version` and `--build`; the disk image copied back and held to the Mac's sha256;
+- `check` (the gate, the portable crates, the contract tests on Erebus, from a worktree of its own), `layout` (below),
+  `linux` (three lanes: Fedora's for the tarball, the AppImage and the rpm, the deb in Ubuntu, the Flatpak; the files
+  named by version and build, and `SHA256SUMS`);
+- then at once the packaging matrix on the packages (`lab/packaging/matrix.sh --packages`, signed in to the contract
+  tests' newest lab server) and the disk image's smoke test on a test VM (`vm.sh smoke`);
+- then `manifest.json`, only where every step passed. `--no-mac` and `--no-gate` (no check, layout, matrix or smoke)
+  make a build for the lab alone, which `publish` refuses. `--vm` puts the tarball into `/opt/verso` in the GNOME lab
+  VM after (also `ci/release.sh vm [BUILD]`). `ci/release.sh builds` lists the builds and where each was published.
 
-**`stable`** takes the last published beta's commit, or `develop`'s head where only what does not ship changed since
-it, checks it unless that commit passed already, pushes it to `main`, tags it (`tag VERSION COMMIT`; a release stopped
-after its tag goes on from it), then builds as the beta does with the disk image alone (the App Store takes the
-TestFlight builds the beta had), the Mac's copy checked out at the tag for the build, as develop may have moved past
-it, and synced back after for the App Store's steps, which take develop's `ios/appstore.py` and texts, the matrix and the
-smoke test, `publish` (both casks, GitHub's Latest, the page) and on the Mac `ios/appstore.py push --version` and
-`submit --version`, which sends the App Store versions to review, a platform at a time, for the iPhone and iPad and the
-Apple TV where their program changed since the last stable release; the run names an unchanged one, which keeps its App
-Store version (as the first beta of a version builds nothing for it). A version goes live once approved, unless pushed with
-`--manual-release`, which waits for the maintainer in App Store Connect (a platform's version that must not reach
-people before another's). A platform's first version takes no What's New. After a rejection, `submit` sends the
-version again through the submission Apple turned down. The reviewers sign in to Immich's demo
+**`publish BUILD beta|stable`** (BUILD: the build number, `VERSION-BUILD`, a folder, or `latest`) holds the files to
+the manifest, signs the disk image for Sparkle, tags the commit (`vX.Y.Z-build.N` for beta, `vX.Y.Z` for stable, which
+must be on `origin/develop`), makes the release a draft, holds its files to the build's and publishes it, moves the
+casks (beta: `verso@beta`; stable: both), pushes the feeds (beta) or the page with them (stable) to `gh-pages`, then on
+the Mac, through the everyday checkout synced first (develop's `ios/appstore.py` and texts): beta gives each platform's
+TestFlight build to TestFlight's external groups with its What to Test (`appstore.py beta --external --build`); stable
+fills in each App Store version and sends it to App Review with the same build (`push --version`, `submit --version
+--build`), for the platforms with a TestFlight build in the build, an unchanged one keeping its App Store version.
+Stable also moves `main` (to the build's commit, or to develop's head where only what does not ship changed since) and
+takes the notes from `docs/releases/VERSION.md` (or `--notes FILE`); it refuses a build that was never on beta unless
+`--straight`. A version goes live on the App Store once approved, unless pushed with `--manual-release`, which waits
+for the maintainer in App Store Connect. A platform's first version takes no What's New. After a rejection, `submit`
+sends the version again through the submission Apple turned down. The reviewers sign in to Immich's demo
 (`ios/AppStore/review_notes.txt`), so `submit`, and `beta --external` where a build needs TestFlight's beta review,
-first sign in there with the same account and send nothing while the demo refuses it, which would only come back
-turned down: then wait for the demo, or give the reviewers another account.
+first sign in there with the same account and send nothing while the demo refuses it: then wait for the demo, or give
+the reviewers another account. A failed TestFlight or App Store step is named at the end, after the rest is published;
+`ios/appstore.py` on the Mac takes it again.
 
-The steps run alone too: `ci/release.sh` (the next version and its notes), `check [REF]`, `layout`, `tag [VERSION
-[COMMIT]]`, `build TAG`, `mac TAG DMG BUILD`, `publish TAG` (`ci/release.sh --help`).
+The steps run alone too: `ci/release.sh` (the next version and its notes), `check [REF]`, `layout`, `page` (the page
+and the feeds built again from GitHub's releases and pushed, `ci/release.sh --help`).
 
 ## The pieces
 
@@ -74,11 +78,14 @@ The steps run alone too: `ci/release.sh` (the next version and its notes), `chec
   the others, the spec's `%files`, or the script's `TARBALL_PLACES`, `TARBALL_ONLY` or `PACKAGES_ONLY`.
 - **`ci/mac.sh`:** the Mac from the workstation, with `MAC_HOST` and `MAC_SSH_OPTIONS` from the git-ignored
   `ci/.env.local`. `sync` copies the checkout (rsync without `--delete`, `.git` and work not committed included), then
-  removes on the Mac what git deleted here; `run RUN [--put FILE]... -- ARGS` writes `mac/build/runs/RUN/run.command`
+  removes on the Mac what git deleted here; a build gives it its worktree (`MAC_SYNC_SOURCE`) and a checkout of the
+  builds' own on the Mac (`MAC_CHECKOUT`, `Developer/Private/verso-release`), whose team and key IDs are copied there
+  from the everyday checkout's; `run RUN [--put FILE]... -- ARGS` writes `mac/build/runs/RUN/run.command`
   from `mac/apple.command.in`, opens it in Terminal (`open -g`), prints each of its steps as it ends and its summary;
   `get`, `put` and `sh` copy files and run a command in the Mac's checkout.
 - **`mac/apple.sh`**, on the Mac: `--check`, `--dev-app`, `--dmg` (or `--dmg-not-notarized`, for the test VM), `--ios`,
-  `--tvos`, `--ios-notes FILE`, `--tvos-notes FILE`, a log a step in `mac/build/runs/RUN/`. It reads `ASC_KEY_ID` and
+  `--tvos`, `--ios-notes FILE`, `--tvos-notes FILE`, `--version` and `--build` (a build's; else ci/version.sh's and one
+  number for the run), a log a step in `mac/build/runs/RUN/`. It reads `ASC_KEY_ID` and
   `ASC_ISSUER_ID` from the git-ignored `mac/.env.local` there (the key file is
   `~/.appstoreconnect/private_keys/AuthKey_<id>.p8`; the IDs are in the maintainer's notes, never in this repository),
   the team from `mac/Config/Local.xcconfig`, and gives the Developer ID profiles ("Verso Provisioning Profile", "Verso
@@ -92,43 +99,51 @@ The steps run alone too: `ci/release.sh` (the next version and its notes), `chec
   and it signs in to the lab server instead (`ind-immich-srv`, or `SMOKE_LAB`), which must be up: it opens the tunnel
   to the VM itself and closes what it opened.
 
-The Apple builds carry the bare version (`1.2.0`) with the build's UTC time as their build number, so TestFlight and
-Sparkle see each build as newer; TestFlight and Sparkle's beta channel, not the number, make them betas. Every release
-is kept.
-
 ## What each channel gets
 
-| Channel | Internal | External beta | Stable |
-|---|---|---|---|
-| GitHub release (tarball, rpm, deb, AppImage, Flatpak, the Mac's disk image) | | a pre-release, never Latest | Latest |
-| The rpm's and the deb's update check | | `beta.json` | `latest.json`, and `beta.json` too |
-| The AppImage's update (AppImageUpdate) | | `latest-all`, the newest of either kind | `latest` |
-| Homebrew `jakobhviid/tap/verso@beta` (Linux and the Mac) | | the beta | the release |
-| Homebrew `jakobhviid/tap/verso` | | | the release |
-| The Mac's updates (Sparkle) | | the beta channel | the default channel, and the beta channel too |
-| The maintainer's Mac | Verso Dev | | |
-| The GNOME lab VM | the tarball, with `--vm` | | |
-| TestFlight (iPhone, iPad, Apple TV) | the internal group | the external groups, after Apple's beta review | |
-| App Store | | | the TestFlight build, sent to review; releasing it is the maintainer's |
-| Verso's page | | the beta channel | the release |
+| Channel | Internal | A build | Beta | Stable |
+|---|---|---|---|---|
+| GitHub release (tarball, rpm, deb, AppImage, Flatpak, the Mac's disk image, `SHA256SUMS`) | | kept in `target/builds/` | a pre-release, never Latest | Latest, the same files |
+| The rpm's and the deb's update check | | | `beta.json`, where Get Beta Versions is on | `latest.json`, and `beta.json` |
+| The AppImage's update (AppImageUpdate) | | | | `latest` |
+| Homebrew `jakobhviid/tap/verso@beta` (Linux and the Mac) | | | the build | the build |
+| Homebrew `jakobhviid/tap/verso` | | | | the build |
+| The Mac's updates (Sparkle) | | | the beta channel, where Get Beta Versions is on | the default channel |
+| The maintainer's Mac | Verso Dev | | | |
+| The GNOME lab VM | the tarball, with `--vm` | the tarball, with `--vm` | | |
+| TestFlight (iPhone, iPad, Apple TV) | the internal group | the internal group | the external groups, after Apple's beta review | |
+| App Store | | | | the same TestFlight build, sent to review; releasing it is the maintainer's |
+| Verso's page | | | the feeds | the page and the feeds |
+
+The Apple builds carry the version with the build number of the build they are in, so TestFlight and Sparkle see each
+build as newer; TestFlight's groups and Get Beta Versions, not the number, make a build a beta. Every release is kept.
 
 ## Traps
 
-- **A clean checkout:** every stage starts from a clean HEAD, and another session's uncommitted work may be in it:
-  never commit it; ask before setting it aside (`git stash push -u -- <its paths>`, then `git stash pop` after).
-- **A tag left a draft is passed over** when the next release's notes are made, and when `stable` looks for its beta:
+- **A build is of a commit, not of the checkout:** `build` makes a clean worktree of REF, so work not committed is not
+  in it, and another session's uncommitted work in the checkout does not matter. `internal` builds from a clean HEAD:
+  never commit another session's work; ask before setting it aside (`git stash push -u -- <its paths>`, then `git
+  stash pop` after). `publish` needs the build's commit on `origin/develop`: push develop first.
+- **A tag left a draft is passed over** when the next build's notes are made, and when stable looks for its beta:
   only a published release counts.
+- **Stable needs its notes:** `docs/releases/VERSION.md`, written for the people who use Verso and approved by the
+  maintainer, committed on develop; `publish` refuses without it (or `--notes FILE`). Draft it from `ci/release.sh`
+  (the notes since the last stable release) and the betas' notes, and show it to the maintainer before committing.
+- **Tags from before builds** (`v1.3.1-beta.1`) stay as they are: `ci/version.sh` reads them as the least the next
+  version takes, and the page reads their files by their old names.
+- **GitHub Pages serves the `gh-pages` branch** (Settings, Pages, from a branch): `publish` and `page` push there, and
+  the first push makes the branch.
 - **The bridge in `mac/build/` is one at a time:** Verso Dev builds it debug, the disk image and the uploads release,
   so `apple.sh` runs them one after another; a walk or a build by hand after a run builds it again
   (`mac/build-rust.sh debug --ios`).
 - **A build just uploaded is listed by App Store Connect some minutes later:** `appstore.py beta --build` waits up to
-  45 minutes for it; adding a build to the external groups needs it processed. `beta`'s TestFlight step gives each
-  platform it uploaded that run's build number, so the newest listed, still the one before, is not taken instead.
+  45 minutes for it; adding a build to the external groups needs it processed. `publish` gives each platform the
+  TestFlight build the manifest names, never the newest listed, and `submit --build` sends that one to App Review.
 - **A build of a version that passed beta review before goes to the external testers at once:** App Store Connect
   answers its review submission with 422 ("not in a valid processing state"), so `appstore.py` reads the build's
   external state first and submits only one that needs it.
-- **A build in TestFlight's beta review holds the next of its version back** until Apple is done: an external beta at
-  the end of a day's work at most.
+- **A build in TestFlight's beta review holds the next of its version back** until Apple is done: a beta at the end
+  of a day's work at most.
 - **The first signed build after a new key or certificate stops at a keychain dialog** in the Terminal window, which
   waits for the maintainer; `ci/mac.sh run` waits up to `MAC_RUN_MINUTES` (150).
 - **A Debug build (Verso Dev) starts on a test VM only where its development profile lists the VM** (the
@@ -137,7 +152,5 @@ is kept.
   same app; `vm.sh smoke` ends it (`killall -9 CoreServicesUIAgent`).
 - **`/tmp` on the workstation fills:** `ci/release.sh` keeps its temporary files in `target/release-tmp` (`TMPDIR`), and
   `check` and `build` stop before a step that has no room.
-- **With the workstation or the Mac away,** the release workflow is the backup: `gh workflow run release.yml -f
-  tag=TAG` builds Linux's files, the disk image and the uploads on GitHub's runners (the uploads only from Xcode 27).
-  A beta whose Apple programs did not change since the version's last beta needs no Mac at all: `beta --dry-run`
-  says which platforms it carries, and runs no `mac-reachable` step where none is needed.
+- **With the Mac away,** there is no build to publish: every build carries the Mac, and nothing builds a release on
+  GitHub. `build --no-mac` makes Linux's files for the lab alone.

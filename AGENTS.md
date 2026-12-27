@@ -74,85 +74,95 @@ would propose again. A date stays only where the date is itself the fact.
 ## Branches
 
 - **`develop` is where work goes:** every commit lands there, and it is pushed there. CI checks it as it checks main.
-- **`main` holds what is released.** `ci/release.sh stable` moves it forward to the commit the last beta tested (or a
-  later one of develop's that changes nothing that ships) and tags it there. Main only ever moves forward to develop's
-  commits, so both have every tag and `ci/version.sh` numbers develop as the next release.
-- **A fix that cannot wait** goes on develop and through the three stages in a day (Versioning).
-- **Verso's page** (`pages.yml`) is built from main: it describes what can be downloaded.
+- **`main` holds what is released.** Publishing a build to stable moves it forward to the build's commit (or a later
+  one of develop's that changes nothing that ships). Main only ever moves forward to develop's commits, so both have
+  every tag and `ci/version.sh` numbers develop as the next release.
+- **A fix that cannot wait** goes on develop, into a build, and through beta to stable in a day (Versioning).
+- **Verso's page** is on the `gh-pages` branch, which publishing pushes: it describes what can be downloaded.
 - **GitHub's default branch is main,** so a visitor reads the released code and README.
 
 ## Versioning
 
-A release is cut by a signed tag (`v0.72.0`), one version line for every platform, and its version is the tag's.
-`ci/version.sh` numbers any tree from the tags: at a tag, the tag's version; after one, the last tag with one bump,
-by the largest kind among the commit subjects since it, which is what the next release would be. Nobody edits
-`version` by hand: Cargo.toml stays at 0.0.0, which a build of one's own shows.
+**A release is a build published to a channel; nothing is built for a channel** (ARCHITECTURE.md, "Verso's
+releases", on Vox Nubis's pattern). A **build** is made once, on the maintainer's machines, from a clean worktree of a
+commit: `ci/release.sh build` (Linux's files here, the Mac's signed and notarized disk image and the iPhone's and the
+Apple TV's TestFlight uploads on the Mac), checked, with a manifest of the commit, the version, the build number, the
+TestFlight builds and every file's sha256. Most builds are never published; they are what the lab, the test VMs and
+TestFlight's internal group run. **Publishing** puts one build's files, byte for byte, on beta (`ci/release.sh publish
+BUILD beta`: a GitHub pre-release, the `verso@beta` cask, the feeds' beta channel and TestFlight's external groups)
+and later, usually the same build, on stable (`publish BUILD stable`: GitHub's Latest, both casks, the page and its
+feeds, and the App Store, sent to App Review with the same TestFlight builds), so stable is exactly what beta tested
+(PRINCIPLES.md, 15). A beta's notes are made from the commit subjects; a stable release's are the story the maintainer
+approved, committed as `docs/releases/VERSION.md` on develop before it is published.
 
-| Subjects since the last tag | Bump |
+**A build has a version and a build number, nothing else:** "1.4.0 (build 202612281530)" in About on every platform,
+`--version`, Sparkle's window and the files' names (`verso-1.4.0-202612281530-x86_64.tar.gz`). No channel, no "beta.N"
+anywhere: Get Beta Versions in each app's settings (the Mac's and the rpm's and deb's), TestFlight's groups and the
+casks choose the betas. The build number is the build's UTC time to the minute, so it always rises, for TestFlight,
+the App Store and Sparkle too. A beta's tag is `v1.4.0-build.202612281530` (a pre-release, "Verso 1.4.0 (build
+202612281530)"), stable's `v1.4.0` on the same commit ("Verso 1.4.0"); the casks carry `version "1.4.0,202612281530"`.
+
+`ci/version.sh` numbers any tree from the tags: the last stable tag (`v1.3.0`) with one bump, by the largest kind among
+the commit subjects since it; at a stable tag, its version. A pre-release tag since that release (a beta's) is the
+least it gives, so a version chosen by hand for a beta (`build --version 2.0.0`) holds for the builds after it. Nobody
+edits `version` by hand: Cargo.toml stays at 0.0.0, which a build of one's own shows. A checkout without the tags has
+no version: `ci/version.sh` stops and asks for them.
+
+| Subjects since the last stable tag | Bump |
 |---|---|
 | any `type!: ...` (breaking) | major; the minor while the major is 0 |
 | else any `feat: ...` | minor |
 | else anything (`fix:`, `docs:`, `chore:`, ...) | patch |
 | none | none: the tag's own version |
 
-The bump is a suggestion: the maintainer tags it, or another number after the last. A `BREAKING CHANGE` footer is
-not scanned; mark breaking changes with `!` in the subject. Subjects stay Conventional Commits, because they make the
-release notes (`ci/release-notes.sh`: `feat` under New, `fix` under Fixed), so a `feat` or `fix` is something a person
-using Verso notices; building, releasing and the lab are `ci:` or `chore:`. A `feat` or `fix` names the platforms it is
-for in its scope, `linux`, `mac`, `ios` (the iPhone and the iPad) and `tvos` (`fix(linux): ...`, `feat(mac,ios): ...`),
-and has none when it is for every platform: the Mac's update window shows only what is for the Mac. A checkout without
-the tags has no version: `ci/version.sh` stops and asks for them. A version number says nothing about maturity: 1.0
-is a version like any other.
+A `BREAKING CHANGE` footer is not scanned; mark breaking changes with `!` in the subject. Subjects stay Conventional
+Commits, because they make the release notes (`ci/release-notes.sh`: `feat` under New, `fix` under Fixed), so a
+`feat` or `fix` is something a person using Verso notices; building, releasing and the lab are `ci:` or `chore:`. A
+`feat` or `fix` names the platforms it is for in its scope, `linux`, `mac`, `ios` (the iPhone and the iPad) and `tvos`
+(`fix(linux): ...`, `feat(mac,ios): ...`), and has none when it is for every platform: the Mac's update window shows
+only what is for the Mac. A version number says nothing about maturity: 1.0 is a version like any other. Tags before
+builds keep their old form (`v1.3.1-beta.1`, `v1.3.0`).
 
-**Three stages** take a change to the people who use Verso, each one command of `ci/release.sh` that ends in a line a
-step, ok or failed, with its log; two channels come out of them (PRINCIPLES.md, 15): the beta, from `develop`, and the
-stable release, from `main`. Before them, development: any commit, on any branch, built from the checkout.
-1. **Internal testing** (`ci/release.sh internal`): no tag, a platform at a time, from a commit on `develop`. It builds
-   each platform a change reaches since that platform's last internal build (or those named: `--ios`, `--tvos`,
-   `--mac`, `--linux`, `--all`): the iPhone's and the iPad's build and the Apple TV's to TestFlight's internal group,
-   with What to Test drafted from the commit subjects since; Verso Dev on the maintainer's Mac; Linux's tarball, and
-   with `--vm` in the GNOME lab VM. What reaches what: `shared/` every platform; `linux/` Linux; `mac/` the Mac, and
-   the iPhone and the Apple TV where `ios/project.yml` compiles the file; `ios/` the targets that compile it; the
-   catalogs, the platforms of the texts that changed; the docs, `ci/`, `lab/` and the checks none.
-2. **External testing** (`ci/release.sh beta`): a beta tag on `develop` (`v1.2.0-beta.7`, numbered by
-   `ci/version.sh`), every platform, every check, published: the pre-release on GitHub, the `verso@beta` cask,
-   Sparkle's beta channel, the page and TestFlight's external groups. It builds only the platforms whose program
-   changed since the version's last beta: an unchanged Mac carries that beta's disk image, an unchanged iPhone or
-   Apple TV its TestFlight build; Linux always builds, as its version is in its programs (ARCHITECTURE.md, "A beta
-   builds only the platforms whose program changed"). The tree after the tag numbers itself as the release it leads
-   to.
-3. **Release** (`ci/release.sh stable`): `main` moved forward to the last published beta's commit, or one after it
-   that changes nothing that ships, tagged (`v1.2.0`), published to every channel, and the App Store versions sent to
-   review with the TestFlight builds the beta had, for the iPhone and iPad and the Apple TV where their program changed
-   since the last release; an unchanged one keeps its App Store version (ARCHITECTURE.md, "A stable release ships
-   every platform but an unchanged App Store one").
+**The way to the people who use Verso,** each step one command of `ci/release.sh` that ends in a line a step, ok or
+failed, with its log; two channels come out of it (PRINCIPLES.md, 15). Before it, development: any commit, on any
+branch, built from the checkout.
+1. **Internal testing** (`ci/release.sh internal`): no build kept, a platform at a time, from a commit on `develop`. It
+   builds each platform a change reaches since that platform's last internal build (or those named: `--ios`,
+   `--tvos`, `--mac`, `--linux`, `--all`): the iPhone's and the iPad's build and the Apple TV's to TestFlight's
+   internal group, with What to Test drafted from the commit subjects since; Verso Dev on the maintainer's Mac;
+   Linux's tarball, and with `--vm` in the GNOME lab VM. What reaches what: `shared/` every platform; `linux/` Linux;
+   `mac/` the Mac, and the iPhone and the Apple TV where `ios/project.yml` compiles the file; `ios/` the targets that
+   compile it; the catalogs, the platforms of the texts that changed; the docs, `ci/`, `lab/` and the checks none.
+2. **A build** (`ci/release.sh build`): every platform, every check (`check`: the gate, the portable crates and the
+   contract tests; `layout`; the packaging matrix on the packages; the disk image's smoke test on a test VM), into
+   `target/builds/VERSION-BUILD/`. The iPhone's and the Apple TV's programs are uploaded only where they changed since
+   the last stable release and no earlier build of the version uploaded the same program; an unchanged one keeps its
+   App Store version (ARCHITECTURE.md, "A stable release ships every platform but an unchanged App Store one").
+3. **Beta** (`ci/release.sh publish BUILD beta`): the build, published as above.
+4. **Stable** (`ci/release.sh publish BUILD stable`): the same build, after its time on beta.
 
-The rules of the stages (the `release` skill has the procedure, what each command does and the traps):
+The rules (the `release` skill has the procedure, what each command does and the traps):
 - **What passes before each.** Into internal: the checks of the platforms it builds, which it runs (the translations;
   clippy and the tests where Rust changed; the Mac's `check.py`), and the walks a change touches, run as it is
-  developed. Into external: `ci/release.sh check` (the gate, the portable crates, the contract tests), the packaging
-  check (`ci/release.sh layout`), the packaging matrix on the packages, the disk image's smoke test on the test VM, and
-  before a milestone or a stable release with new features the independent review (The green gate); `beta` runs all
-  but the review, and a failed step stops it before anything is published. Into stable: the maintainer's yes, on a
-  published beta.
-- **When:** internal at any time; an external beta at the end of a day's work at most, after internal; stable when
-  the maintainer says so, then the App Store. A fix that cannot wait goes through all three the same day: internal,
-  an external beta, stable.
-- **A release ships its last beta's program.** Between a published beta and its release only what does not ship may
-  change: AGENTS.md, the skills, `ci/`, `lab/`, the tests and walks, the site, DESIGN, CREDITS and SECURITY. The code
-  and the docs built into `verso-service --llm` (SPEC, ARCHITECTURE, WORKFLOWS, README, ROADMAP, PRINCIPLES) need
-  another beta. `ci/release.sh tag` checks it for a stable tag.
-- **Who decides:** internal is the agent's; an external beta waits for the maintainer to ask for one ("make a beta"),
-  their asking the yes for TestFlight's external groups too; stable waits for the maintainer's yes; releasing an
-  approved version on the App Store stays the maintainer's.
-- **A stage is done when every channel in it is,** on every platform built: every release carries Linux, and the
-  Apple editions are built and checked on the Mac, never on the Linux workstation. iOS ships through TestFlight and
-  the App Store, never on GitHub.
-- **No stage is skipped on the way up:** no TestFlight external without a beta tag, no App Store version that was not
-  in TestFlight, no stable release of a program no beta held.
-- **A push releases nothing:** the maintainer's requests ("release to TestFlight" is internal, "make a beta", "make a
-  stable release") start a stage, built on the maintainer's machines; the release workflow
-  (`.github/workflows/release.yml`) is the backup when they are away. Every release is kept.
+  developed. A build runs its checks itself, and a failed step leaves no manifest, so `publish` refuses it (as it
+  refuses one built with `--no-mac` or `--no-gate`). Into beta: a build that passed, and before a milestone or a stable
+  release with new features the independent review (The green gate). Into stable: the maintainer's yes and the notes
+  they approved, on a build that was on beta.
+- **When:** internal and builds at any time; a beta at the end of a day's work at most; stable when the maintainer
+  says so, then the App Store. A fix that cannot wait goes through all of it the same day.
+- **Stable ships the build beta had.** Nothing is built for stable; main moves to the build's commit, or to a later
+  one of develop's where only what does not ship changed since it: AGENTS.md, the skills, `ci/`, `lab/`, `docs/`, the
+  tests and walks, the site, DESIGN, CREDITS and SECURITY.
+- **Who decides:** internal and builds are the agent's; a beta waits for the maintainer to ask for one ("make a
+  beta"), their asking the yes for TestFlight's external groups too; stable waits for the maintainer's yes; releasing
+  an approved version on the App Store stays the maintainer's.
+- **Every platform in every build:** every build carries Linux, the Mac and, where they changed, the iPhone and the
+  Apple TV; the Apple editions are built and checked on the Mac, never on the Linux workstation. iOS ships through
+  TestFlight and the App Store, never on GitHub.
+- **Nothing is skipped on the way up:** no TestFlight external without a beta, no App Store version that was not in
+  TestFlight, no stable release of a build that was not on beta (unless `--straight` says so, for what cannot wait).
+- **A push releases nothing,** and no CI builds a release: the maintainer's requests ("release to TestFlight" is
+  internal, "make a beta", "make a stable release") start a step, on the maintainer's machines. Every release is kept.
 
 ## The green gate
 

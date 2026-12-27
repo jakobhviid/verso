@@ -204,11 +204,10 @@ app, its location added with the gallery's account. Next:
   switch their panes from the toolbar.) Its look is the maintainer's to settle. Verso Drive's switch then shows two more
   entries, its Status and its settings, as Verso's Preferences do on Linux
 
-**Building and releasing:** on the Mac (`mac/release.sh`, signed with Developer ID and notarized), or by the release
-workflow's Mac job, the backup; never on the Linux workstation, which cannot. Built: the disk image and
-its update file put on the tag's release (`ci/release.sh mac`, which writes the macOS section of the notes), its title
-naming macOS, and the tap's `verso` cask with a part and a version per system, which Homebrew's audit takes. Left
-(ARCHITECTURE, "Verso's releases"):
+**Building and releasing:** on the Mac (`mac/release.sh`, signed with Developer ID and notarized), as part of each
+build; never on the Linux workstation, which cannot. Built: the disk image and its update file in each build, put on
+the release when it is published (with the macOS section of the notes), and the tap's `verso` cask with a part and a
+version per system, which Homebrew's audit takes. Left (ARCHITECTURE, "Verso's releases"):
 - a release's notes split by platform, as the Mac's section is (`ci/release-notes.sh --platform`): the main notes
   take every platform's commits
 
@@ -517,8 +516,7 @@ takes its tables from `po/` the same way. Flatpak impact: none; the catalogs tra
 ## Next, in order
 
 Agreed with the maintainer; each item's detail is where it points.
-1. Releases: build once, publish the same files (below, "A release in one command"), first: approved by the
-   maintainer on 2026-12-25 for Vox Nubis, Verso and Cera.
+1. Releases: the first beta and stable release of a build (below, "A release in one command").
 2. The Swift twins into the Rust core (M9, step 8), an area at a time.
 3. The iPad on a real iPad (M10, "What only a real iPad shows").
 4. Verso's page in its place at the top of `jakob.hviid.phd/software` (M9, step 7).
@@ -531,43 +529,17 @@ Agreed with the maintainer; each item's detail is where it points.
 
 ## A release in one command
 
-Done: each stage one command, `ci/release.sh internal`, `beta` and `stable`, the packaging checked before a tag
-(AGENTS.md, "Versioning"; the `release` skill).
-
-**Approved, to build: build once, publish the same files to beta or stable** (the maintainer, 2026-12-25, for Vox
-Nubis, Verso and Cera; built and proved first in Vox Nubis, whose 2.0.0 went out this way on 2026-12-25). The worked
-example is `~/developer/Private/vox-nubis`: `ci/release.sh` (`build`, `builds`, `publish BUILD beta|stable`, `vm`),
-ARCHITECTURE.md "Releases", AGENTS.md "Versioning", its `release` skill, `ci/cask.py`, `mac/release-profile.py` and
-`docs/releases/`. The pattern:
-- **A build is made once,** locally, from a clean worktree of a commit: Linux's packages here, the Mac's signed and
-  notarized disk image on the Mac, in parallel (Vox Nubis: under 10 minutes, against 27 on GitHub). It lands in
-  `target/builds/<version>-<build>/` with a manifest (commit, version, build number) and every file's sha256. Most
-  builds are never published; they are what the lab and the test VMs run.
-- **Publishing puts one build's files, byte for byte,** on beta and later on stable, with `gh`: nothing is built for a
-  channel, so stable is exactly what beta tested. Sparkle's signature is made at publishing, from the build's update
-  file.
-- **A version and a build number, nothing else:** "2.0.0 (build 202612252007)" in About, `--version`, Sparkle's window
-  and the files' names. No "beta.N", no channel in the app. The build number is the build's UTC time to the minute.
-  A beta is tag `vX.Y.Z-build.<build>` as a pre-release; stable is tag `vX.Y.Z` on the same commit, the same files,
-  marked Latest. Casks carry `version "X.Y.Z,BUILD"`; the appcast has the build as `sparkle:version` and the version as
-  `shortVersionString`, with the beta channel on beta items only.
-- **A stable release's notes** are the story the maintainer approved, committed as `docs/releases/X.Y.Z.md` on develop
-  before publishing; a beta's come from the commit subjects. The build's commit must be on `origin/develop`.
-- **The page and the feed** are pushed to a `gh-pages` branch by the publish (GitHub Pages from that branch, builds on
-  each push); no Pages workflow.
-- **GitHub keeps `ci.yml` alone** (pull requests from others, the weekly contract run); the release and Pages workflows
-  and CI's `macos` job go once a real beta and stable have gone out through the script.
+Done: a build made once, of every platform, checked, and the same files published to beta and then to stable
+(`ci/release.sh build` and `publish BUILD beta|stable`; AGENTS.md, "Versioning"; ARCHITECTURE.md, "Verso's
+releases"). Left:
+- GitHub Pages served from the `gh-pages` branch, which publishing pushes, before the first publish; then the first
+  beta and the first stable release through it.
 - **On an update,** a running app restarts as the new version in the same mode (window or background), after a call
   or upload in progress where there is one; one that was not running is not started (the casks' `uninstall quit:` and
-  the Linux restart step; Sparkle's install on quit).
-- **Provisioning profiles** are copied into `~/Library/Developer/Xcode/UserData/Provisioning Profiles` on the Mac and
-  named by UUID (`mac/release-profile.py fetch`), never installed by opening them.
+  the Linux restart step; Sparkle's install on quit), as Vox Nubis's do.
+- **Provisioning profiles** copied into `~/Library/Developer/Xcode/UserData/Provisioning Profiles` on the Mac and
+  named by UUID (Vox Nubis's `mac/release-profile.py fetch`), never installed by opening them.
 - No Linux aarch64 builds unless a need shows.
-
-For Verso this replaces the stage-per-command flow above (internal, beta, stable each building), keeps TestFlight and
-the App Store as channels of their own for the iPhone, iPad and Apple TV, and drops what was left of it: the contract
-tests skipped where `immich-api` has not changed, and the matrix started per package as its lane finishes, both
-replaced by a build that is checked once and then published as it is.
 
 ## The iPhone's and the iPad's grid levels, as Photos'
 

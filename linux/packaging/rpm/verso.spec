@@ -1,6 +1,6 @@
 # Verso's rpm (ARCHITECTURE.md, "The rpm and the deb"): the files linux/packaging/verso-packages.sh built and laid out
 # in Fedora 44's container, in their places under /usr; nothing is compiled here.
-# rpmbuild -bb --define "pkg_version <version>" --define "payload <directory>" verso.spec
+# rpmbuild -bb --define "pkg_version <version>" [--define "pkg_release <build number>"] --define "payload <directory>" verso.spec
 %global debug_package %{nil}
 # The files go in as they were laid out and stripped: none of the steps that would change them after %install (strip,
 # add-determinism rewriting the PNGs in place and leaving their folder with the time of the build, and the rest).
@@ -17,7 +17,7 @@
 
 Name:           verso
 Version:        %{pkg_version}
-Release:        1
+Release:        %{?pkg_release}%{!?pkg_release:1}
 Summary:        Browse, search and organise your Immich photos and videos, with your library as a drive in Files
 License:        MIT
 URL:            https://github.com/jakobhviid/verso

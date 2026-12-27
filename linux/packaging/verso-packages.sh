@@ -1,7 +1,9 @@
 #!/bin/bash
 # Build Verso's rpm and deb packages for x86_64 into OUT_DIR (ARCHITECTURE.md, "Packaging"):
-#   verso-VERSION.x86_64.rpm   built in Fedora 44, for Fedora 43 and newer
-#   verso_VERSION_amd64.deb    built in Ubuntu 26.04 LTS, the older of the two it is for, for it and Debian 14
+#   verso-VERSION-BUILD.x86_64.rpm   built in Fedora 44, for Fedora 43 and newer
+#   verso_VERSION-BUILD_amd64.deb    built in Ubuntu 26.04 LTS, the older of the two it is for, for it and Debian 14
+# BUILD, the build number, is VERSO_BUILD's (ci/release.sh build); a build of one's own has none in its names (and is
+# release 1 of its version).
 # Each is built in a fresh container of its distribution's builder image (podman, else docker; the distribution with
 # its build packages, made once, builder_image), from this tree, with that
 # distribution's Rust, libraries and Nautilus, so the Files extension in C is built against the Nautilus it loads in and
@@ -9,7 +11,7 @@
 #
 #   linux/packaging/verso-packages.sh OUT_DIR [rpm] [deb]     (both when neither is named)
 #
-# The version (ci/version.sh) and the time every file in the packages is given (SOURCE_DATE_EPOCH, the commit's) come
+# The version (VERSO_VERSION, else ci/version.sh) and the time every file in the packages is given (SOURCE_DATE_EPOCH, the commit's) come
 # from this checkout's history, which the container does not see. The crates come from this account's cargo cache
 # (the registry and the checkouts in CARGO_HOME, else ~/.cargo, without its configuration), fetched into it where
 # missing; the build output stays in target/package-rpm and target/package-deb. In the container the script runs
@@ -60,10 +62,10 @@ outside() {
         case $format in rpm | deb) ;; *) die "no package format $format (rpm, deb)" ;; esac
     done
     engine=$(command -v podman || command -v docker) || die "podman or docker builds the packages; neither is here"
-    version=$(ci/version.sh)
+    version=${VERSO_VERSION:-$(ci/version.sh)}
     epoch=$(git log -1 --format=%ct HEAD)
     cargo_home=${CARGO_HOME:-$HOME/.cargo}
-    # The builds' place: the tree's, or a fixed one where it is given (VERSO_TARGET_ROOT, the release workflow's cache).
+    # The builds' place: the tree's, or a fixed one where it is given (VERSO_TARGET_ROOT, ci/release.sh's cache).
     target_root=${VERSO_TARGET_ROOT:-$PWD/target}
     mkdir -p "$out" "$cargo_home/registry" "$cargo_home/git" "$target_root"
     out=$(cd "$out" && pwd)
@@ -83,7 +85,7 @@ outside() {
             -v "$target_root:/target" \
             ${binaries[@]+"${binaries[@]}"} \
             -w /src \
-            -e VERSO_VERSION="$version" -e SOURCE_DATE_EPOCH="$epoch" -e CARGO_HOME=/cargo \
+            -e VERSO_VERSION="$version" -e VERSO_BUILD="${VERSO_BUILD:-}" -e SOURCE_DATE_EPOCH="$epoch" -e CARGO_HOME=/cargo \
             "$image" linux/packaging/verso-packages.sh --inside "$format" /out
     done
 }
@@ -192,13 +194,16 @@ inside() {
     extensions=$root$(pkg-config --variable=extensiondir libnautilus-extension-4)
     find "$root" -exec touch -h -d "@$SOURCE_DATE_EPOCH" {} +
 
-    # A pre-release's version sorts before its release's with a tilde, in rpm and dpkg alike (1.0.0~beta.1).
-    local package_version=${version/-/\~}
+    # The build number is the package's release (rpm) and revision (dpkg), so two builds of one version upgrade in
+    # order; a build of one's own, without one, is release 1. The tilde keeps a version with a pre-release part (a
+    # build of one's own of a tree that has one) before its release, in rpm and dpkg alike.
+    local package_version=${version/-/\~} file_version=$version
+    [ -z "${VERSO_BUILD:-}" ] || file_version=$version-$VERSO_BUILD
     if [ "$format" = rpm ]; then
         rpmbuild -bb --quiet --define "_topdir $work/rpmbuild" --define "pkg_version $package_version" \
-            --define "payload $root" linux/packaging/rpm/verso.spec
-        cp "$work"/rpmbuild/RPMS/x86_64/verso-*.x86_64.rpm "$out/verso-$version.x86_64.rpm"
-        rpm -qp --requires "$out/verso-$version.x86_64.rpm" | grep -v '^rpmlib('
+            --define "pkg_release ${VERSO_BUILD:-1}" --define "payload $root" linux/packaging/rpm/verso.spec
+        cp "$work"/rpmbuild/RPMS/x86_64/verso-*.x86_64.rpm "$out/verso-$file_version.x86_64.rpm"
+        rpm -qp --requires "$out/verso-$file_version.x86_64.rpm" | grep -v '^rpmlib('
     else
         local shlibs entry name control size entries=() depends=()
         # GNOME 49's libraries or newer (SPEC.md, "Supported versions"), which keep the package off an older system,
@@ -228,14 +233,14 @@ inside() {
         depends+=(fuse3)
         size=$(du -sk --apparent-size "$root/usr" | cut -f1)
         control=$(< linux/packaging/deb/control.in)
-        control=${control//@VERSION@/$package_version}
+        control=${control//@VERSION@/$package_version${VERSO_BUILD:+-$VERSO_BUILD}}
         control=${control//@SIZE@/$size}
         control=${control//@DEPENDS@/$(printf '%s, ' "${depends[@]}" | sed 's/, $//')}
         mkdir -p "$root/DEBIAN"
         printf '%s\n' "$control" > "$root/DEBIAN/control"
         touch -h -d "@$SOURCE_DATE_EPOCH" "$root/DEBIAN" "$root/DEBIAN/control"
-        dpkg-deb --root-owner-group -Zxz --build "$root" "$out/verso_${version}_amd64.deb" >/dev/null
-        dpkg-deb --field "$out/verso_${version}_amd64.deb" Depends
+        dpkg-deb --root-owner-group -Zxz --build "$root" "$out/verso_${file_version}_amd64.deb" >/dev/null
+        dpkg-deb --field "$out/verso_${file_version}_amd64.deb" Depends
     fi
     rm -rf "$work"
 }

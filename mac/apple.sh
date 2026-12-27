@@ -6,7 +6,7 @@
 # with a failed step's error lines quoted.
 #
 #   mac/apple.sh RUN [--check] [--dev-app] [--dmg | --dmg-not-notarized] [--ios [--ios-notes FILE]]
-#                    [--tvos [--tvos-notes FILE]]
+#                    [--tvos [--tvos-notes FILE]] [--version X.Y.Z] [--build NUMBER]
 #
 #   RUN                  the run's name: its logs go into mac/build/runs/RUN
 #   --check              the Mac app's offline checks (mac/Verso/check.py), with the bridge they link
@@ -20,6 +20,9 @@
 #   --ios-notes FILE, --tvos-notes FILE
 #                        then the uploaded build's What to Test, the text in FILE, for TestFlight's internal group,
 #                        once App Store Connect lists the build (ios/appstore.py beta)
+#   --version, --build   the version and the build number the disk image and the uploads are built as (ci/release.sh
+#                        build gives its own, which its Linux files carry too); else ci/version.sh's version, and one
+#                        number for the run, its UTC time to the minute, which the disk image and the uploads share
 #
 # A failed step skips the steps after it. The bridge is built once, release, for every platform the disk image and the
 # uploads need (mac/build-rust.sh), before them; Verso Dev builds its own, debug, before that.
@@ -33,7 +36,7 @@ cd "$(dirname "$0")/.." || exit 1
 
 usage() {
   echo "usage: mac/apple.sh RUN [--check] [--dev-app] [--dmg | --dmg-not-notarized] [--ios [--ios-notes FILE]]" \
-    "[--tvos [--tvos-notes FILE]]" >&2
+    "[--tvos [--tvos-notes FILE]] [--version X.Y.Z] [--build NUMBER]" >&2
   exit 2
 }
 [ $# -ge 1 ] || usage
@@ -51,6 +54,8 @@ while [ $# -gt 0 ]; do
     --tvos) tvos=yes ;;
     --ios-notes) ios_notes=${2:?--ios-notes FILE}; shift ;;
     --tvos-notes) tvos_notes=${2:?--tvos-notes FILE}; shift ;;
+    --version) export VERSO_VERSION=${2:?--version X.Y.Z}; shift ;;
+    --build) export VERSO_BUILD=${2:?--build NUMBER}; shift ;;
     *) usage ;;
   esac
   shift
@@ -58,6 +63,12 @@ done
 
 folder=mac/build/runs/$run
 mkdir -p "$folder"
+# One version and build number for the release builds of the run: the disk image and the uploads are the same build.
+# Verso Dev, before them, takes none, so its core is not built again each minute.
+if [ "$dmg" != no ] || [ "$ios" = yes ] || [ "$tvos" = yes ]; then
+  export VERSO_VERSION=${VERSO_VERSION:-$(ci/version.sh)}
+  export VERSO_BUILD=${VERSO_BUILD:-$(date -u +%Y%m%d%H%M)}
+fi
 export DEVELOPER_DIR=${DEVELOPER_DIR:-/Applications/Xcode.app/Contents/Developer}
 if [ -f mac/.env.local ]; then
   set -a
@@ -139,7 +150,7 @@ testflight() {
   python3 ios/appstore.py beta --platform "$1" --build "$build" --what-to-test "$2"
 }
 
-echo "mac/apple.sh $run: $(git log -1 --format='%h %s' 2>/dev/null), Verso $(ci/version.sh 2>/dev/null)"
+echo "mac/apple.sh $run: $(git log -1 --format='%h %s' 2>/dev/null), Verso ${VERSO_VERSION:-$(ci/version.sh 2>/dev/null)}${VERSO_BUILD:+ (build $VERSO_BUILD)}"
 [ -n "$TEAM_ID" ] || { echo "no DEVELOPMENT_TEAM in mac/Config/Local.xcconfig"; failed=yes; results+=("failed   the team: no DEVELOPMENT_TEAM in mac/Config/Local.xcconfig"); }
 # The checks link the bridge: built first, as Verso Dev's is (debug, with the iPhone's slices where this Mac builds
 # them), so Verso Dev's own build of it after finds it built.
@@ -151,15 +162,14 @@ mac_checks() {
 }
 
 [ "$check" = no ] || step check mac_checks
-[ "$dev_app" = no ] || step dev-app mac/Verso/dev-app.sh
+[ "$dev_app" = no ] || step dev-app env -u VERSO_VERSION -u VERSO_BUILD mac/Verso/dev-app.sh
 if [ "$dmg" != no ] || [ "$ios" = yes ] || [ "$tvos" = yes ]; then
   step bridge bridge
 fi
 dmg_line=""
 if [ "$dmg" != no ] && step dmg disk_image; then
-  version=$(ci/version.sh)
   build=$(/usr/libexec/PlistBuddy -c 'Print CFBundleVersion' mac/build/release/export/Verso.app/Contents/Info.plist)
-  dmg_line="dmg mac/build/release/verso-$version.dmg $build"
+  dmg_line="dmg mac/build/release/verso-$VERSO_VERSION-$VERSO_BUILD.dmg $build"
 fi
 [ "$ios" = no ] || step ios upload
 [ "$tvos" = no ] || step tvos upload --tvos

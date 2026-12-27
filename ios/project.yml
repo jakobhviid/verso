@@ -87,6 +87,8 @@ targets:
       - ../mac/Verso/Verso/App/AlbumOrders.swift
       - ../mac/Verso/Verso/App/AlbumsOptions.swift
       - ../mac/Verso/Verso/App/AppIconDesign.swift
+      # The version with its build number, as About shows it.
+      - ../mac/Verso/Verso/App/AppVersion.swift
       - ../mac/Verso/Verso/App/AssetInspectorState.swift
       - ../mac/Verso/Verso/App/AssetsStackMutation.swift
       - ../mac/Verso/Verso/App/DuplicatesSortBy.swift
@@ -375,6 +377,8 @@ targets:
       - ../mac/Verso/Verso/Support/ThumbHash.swift
       - ../mac/Verso/Verso/Support/VideoStream.swift
       - ../mac/Verso/Verso/App/CoreTimeline.swift
+      # The version with its build number, as Settings' About shows it.
+      - ../mac/Verso/Verso/App/AppVersion.swift
       # What the iPhone's pages are made of that compiles on tvOS as it is, so the TV draws them as the iPhone does:
       # its Library modes, tile metrics, albums' sections and previews, places' sort, the people it shows, its
       # photo, person, place and memory cards, the card ladders and the search chips.

@@ -2160,12 +2160,18 @@ a Flatpak").
 An rpm or a deb downloaded from a release page is never updated: no repository stands behind it. **The service tells of
 a new release** (`updates.check`), and so does Verso's window while Verso Drive is off, and the service with it
 (`session::follow_without_drive`): five minutes after it starts and then every 24 hours, it reads Verso's page's
-`latest.json` (`https://jakob.hviid.phd/verso/latest.json`, the latest release's version and the page's address, which
-`site/build.py` writes), or, where it is a beta's (`0.78.0-beta.1`), `beta.json` beside it (the newest beta where one is
-ahead of the release, else the release, as the beta channel takes both), compares the versions as semantic versioning
-orders them (a beta before the release it leads to), and tells of a newer version once, in a notification (the version
-told of is kept in `~/.local/state/verso/update-told`), and on the tray's menu ("Get Verso *version*…", which opens the
-page) for as long as the service runs. It sends nothing but the request and its User-Agent.
+`latest.json` (`https://jakob.hviid.phd/verso/latest.json`, the latest release's version and build number and the
+page's address, which `site/build.py` writes), or, where Get Beta Versions is on (`updates.beta`), `beta.json` beside
+it (the newest beta where one is ahead of the release, else the release, as the beta channel takes both). It compares
+the versions, and for the same version the build numbers where both are known, and tells of a newer build once, in a
+notification (the version and build told of are kept in `~/.local/state/verso/update-told`), and on the tray's menu
+("Get Verso *version*…", which opens the page) for as long as the service runs. It sends nothing but the request and
+its User-Agent.
+- **Get Beta Versions decides itself the first time:** the same package goes to beta and to stable ("Verso's
+  releases"), so it cannot say which channel it came from. Until `updates.beta` is set, the first look reads
+  `latest.json` and sets it on where the running build is newer than the latest release (a beta tester's), off
+  otherwise, and keeps it, so a beta that becomes the release leaves its testers on the beta channel; Preferences
+  (General, Updates) shows it beside `updates.check`. A development build (0.0.0) decides nothing.
 - **On for the rpm and the deb alone:** they carry a channel file beside the programs, `/usr/share/verso/channel`
   reading `package` (`linux/packaging/verso-packages.sh`), which the programs read as they start
   (`verso_linux::installed`, from their own place: `libexec/` and `bin/` both find it under their prefix), and which
@@ -2175,8 +2181,7 @@ page) for as long as the service runs. It sends nothing but the request and its 
 - **Who looks, besides:** never Homebrew's installs (in its Cellar or a cask's folder, which `brew upgrade` keeps
   current) nor the Flatpak (a test build, a release's bundle with no repository behind it, installed again for a newer
   one) or an AppImage (its updater replaces the file), whatever the setting, and not a development build (version
-  0.0.0), which has no release to compare (`linux/verso-service/src/updates.rs`, `verso_linux::updates`). A
-  pre-release is never told of: the page names the latest release.
+  0.0.0), which has no release to compare (`linux/verso-service/src/updates.rs`, `verso_linux::updates`).
 - **Not chosen: deciding by where the program is** (`/usr/bin`): a build of one's own installed there would look, and
   packages from a repository, which update themselves, would too. The release's packages say what they are, in their
   channel file; a repository's leave it out (ROADMAP.md, "Package repositories"). Nor a build feature for it, which
@@ -2411,8 +2416,9 @@ the license with the third-party licenses.
   (`SOURCE_DATE_EPOCH`), the tree is built at one path in the container, the rpm names no build host, and rpm changes
   nothing it is given after `%install` (Fedora's add-determinism would rewrite the PNGs and leave their folder with
   the build's time), so packaging the same programs again makes the same package, byte for byte.
-- **A pre-release's version** takes a tilde (`1.0.0~beta.1`), which rpm and dpkg sort before the release; its files
-  keep the tag's (`verso-1.0.0-beta.1.x86_64.rpm`).
+- **The build number is the package's release** (rpm) **and revision** (dpkg): `verso-1.4.0-202612281530.x86_64.rpm`
+  and `verso_1.4.0-202612281530_amd64.deb`, so two builds of one version upgrade in order, and the same package goes
+  to beta and to stable ("Verso's releases"). A build of one's own is release 1 of its version.
 - **No maintainer scripts:** the distributions' own triggers refresh the icon cache, the desktop database and the
   MIME cache, and an upgrade or an uninstall reaches the running programs through their watch of their own files
   ("The daemon's lifecycle", step 6).
@@ -2575,11 +2581,12 @@ Preferences says so on Crosslink's page.
 **Tools, pinned:** appimagetool 1.9.1 and the type 2 runtime (20251108), each by URL and SHA-256 in
 `verso-appimage.sh`, downloaded into `~/.cache/verso-appimage` (`VERSO_TOOLS`) once; a changed file fails the build.
 The runtime mounts the image through FUSE 3 (`fusermount3`, on Ubuntu 24.04 by default); without FUSE, `--appimage-extract-and-run`
-runs it unpacked, which is how the matrix runs it. The update information names a release's zsync file
-(`gh-releases-zsync|jakobhviid|verso|latest|verso-x86_64.AppImage.zsync`): a release's AppImage follows GitHub's latest
-release, and a beta's (a version with a pre-release part) `latest-all`, the newest release of either kind, as the beta
-channel does, so a beta's AppImage takes the next beta or the release that follows, never an older release, which
-`latest` would give it, a beta never being GitHub's latest. appimagetool unpacks itself into `/tmp` and zsyncmake writes
+runs it unpacked, which is how the matrix runs it. The update information names the latest release's zsync file
+(`gh-releases-zsync|jakobhviid|verso|latest|verso-*-x86_64.AppImage.zsync`, the file's name carrying the version and
+build number): the AppImage follows GitHub's latest release, the stable channel. The same file goes to beta and to
+stable, so it cannot follow the beta channel (`latest-all` would take a stable install to every beta); a beta's
+AppImage updated by AppImageUpdate goes to the latest stable release, even where that is older, and a tester takes the
+next beta from the release page. appimagetool unpacks itself into `/tmp` and zsyncmake writes
 its temporary file there whatever `TMPDIR` says (glibc's `tmpfile`), so where `TMPDIR` is elsewhere the packing sees it
 at `/tmp`, in a mount namespace of its own (`unshare`): a full `/tmp` fails nothing.
 
@@ -2915,7 +2922,12 @@ to come.
   Verso's own Ed25519 key (`ci/sign-mac-update.sh`; the key stays on the maintainer's workstation, outside the
   repository), never Immich Gallery's or Immich Mount's, so no other app's feed can install over Verso. Verso Dev
   never updates itself, so no release replaces it. A copy Homebrew installed updates itself too: the cask says so
-  (`auto_updates`), and `brew upgrade` leaves it to Sparkle.
+  (`auto_updates`), and `brew upgrade` leaves it to Sparkle. **Get Beta Versions** (Settings, General, Updates;
+  `UpdateChannel`) asks Sparkle for the feed's `beta` channel too: the same disk image goes to beta and to stable
+  ("Verso's releases"), so the app cannot know its channel. Its default is decided the first time the feed is read, on
+  where the running build is newer than the feed's newest stable item (a beta tester's), off otherwise, and kept; the
+  feed is read at launch where automatic checks are on and nothing is decided yet, so a tester's build decides while
+  it is still the feed's beta. The switch waits until the feed has been read.
 - **The map goes under the toolbar as content that does not scroll** (`ExploreMapView`): laid out in the window's
   safe area, its edges carried on under the toolbar and the sidebar as a mirrored, blurred copy
   (`backgroundExtensionEffect`), so its top has the light blur with no edge the scrolling pages have. Under the
@@ -4791,143 +4803,154 @@ are the next candidates.
 
 ### Verso's releases
 
-Verso on every platform (Linux, and the Apple editions to come: macOS and iOS) carries one name, Verso, and lives in
-this one repository, on the same crates, with one version line. A version names a tag (`v0.72.0`), not a release of
-every platform at once: each platform ships the versions it gets to, and a version in a bug report names the code
-whatever the platform. The platforms cannot ship together because the Apple editions need the maintainer at the Mac
-(no macOS VMs on Erebus, and the Mac is a laptop used in sessions): building can run on GitHub's Mac runner, but the
-check before a release needs a person.
+Verso on every platform (Linux, the Mac, the iPhone and the iPad, the Apple TV) carries one name, Verso, and lives in
+this one repository, on the same crates, with one version line. **A release is a build published to a channel;
+nothing is built for a channel** (the maintainer's choice, on Vox Nubis's pattern, which this follows; AGENTS.md,
+"Versioning", has the rules and the `release` skill the procedure). A **build** is made once, on the maintainer's
+machines, from a clean worktree of a commit, checked, signed and notarized where its platform needs it, numbered, and
+kept with a manifest; most builds are never published, and are what the lab, the test VMs and TestFlight's internal
+group run. **Publishing** puts one build's files, byte for byte and under the same names, on a channel: first beta,
+then, normally the same build after its time there, stable. Nothing is built again for stable and nothing is
+notarized again, so the stable release is exactly what beta tested, and publishing takes minutes. A push releases
+nothing, and the maintainer decides when a build goes out and what its version is.
 
-**Releases are cut by a tag** (the maintainer's choice), so the maintainer decides when a release happens and what it
-is numbered, and a push releases nothing. `ci/release.sh` suggests the next version from the commit subjects since the
-last tag (`ci/version.sh`), tags the number the maintainer agrees to, builds Linux's files from the tag into a
-**draft** release, and publishes it after the maintainer's check; AGENTS.md, "Versioning", has the steps and the
-version rules. Each release is published here, which Homebrew's `verso` cask and Verso's page download from. The Mac's
-disk image is built on the Mac (`mac/release.sh`), signed for Sparkle (`ci/sign-mac-update.sh`) and attached to the
-tag's drafts by hand; the cask has a part for each system, and its Mac part moves only with a release that carries
-the disk image.
+**The naming:** a version and a build number, and nothing else; no channel anywhere, not in the files, the apps, the
+tags or the release names.
+- **The version** (`1.4.0`) is the release a build is a candidate for: `ci/version.sh`, counted from the last stable
+  tag with one bump for the commits since it; a beta tag since that release is the least it takes, so a version chosen
+  by hand for a beta (`build --version`) holds for the builds after it.
+- **The build number** is the build's UTC time to the minute, `202612281530`, the same for every platform's programs
+  in the build: it rises with every build, as TestFlight, the App Store and Sparkle need, also between two builds of
+  one version, and compares above the dotted numbers builds carried before (`20261227.0937`). A count of the commits
+  would give two builds of one commit the same number, and a branch a lower one than main's. The apps show both:
+  "1.4.0 (build 202612281530)" in About on every platform, in `--version` and Sparkle's window. Linux has them as
+  `VERSO_VERSION` and `VERSO_BUILD` built into the core (`verso_core::product::version_line`); the Apple editions as
+  `CFBundleShortVersionString` and `CFBundleVersion` (`mac/build-rust.sh` writes them; `AppVersion.shown`). A build of
+  one's own takes no build number into the core, so the core is not built again each minute.
+- **The files** carry both, so two builds of one version never share a name and the stable release reuses its beta's
+  files as they are: `verso-1.4.0-202612281530-x86_64.tar.gz`, `.flatpak` and `.AppImage` (with its `.zsync`),
+  `verso-1.4.0-202612281530.x86_64.rpm` and `verso_1.4.0-202612281530_amd64.deb` (the build number is the rpm's
+  release and the deb's revision, so two builds of a version upgrade in order), `verso-1.4.0-202612281530.dmg` and its
+  Sparkle file `.dmg.update`, beside `SHA256SUMS` of Linux's files.
+- **The tags:** a beta is `v1.4.0-build.202612281530`, a semver pre-release, so it sorts before `v1.4.0`, and
+  `ci/version.sh` reads it as leading to 1.4.0; stable is `v1.4.0` on the same commit. Both are signed. Tags from
+  before builds keep their form (`v1.3.1-beta.1`).
+- **The releases:** a beta is a GitHub pre-release, "Verso 1.4.0 (build 202612281530)", never Latest, with notes from
+  the commit subjects: a macOS section (the Mac's changes since the last Mac release, which the Mac's update window
+  shows) and a Linux section (since the last stable release). Stable is a release of its own, "Verso 1.4.0", GitHub's
+  Latest, with the same files and the notes the maintainer approved, `docs/releases/VERSION.md`, committed on develop
+  before the stable release (`publish` reads it here, else from `origin/develop`, as it may come after the build's
+  commit), followed by how to install it under "Installing".
+- **The casks** (Homebrew, `jakobhviid/homebrew-tap`): `version "1.4.0,202612281530"`, Homebrew's comma form, each URL
+  made from it (`version.csv.first`, `.second`): the tag (`v#{version.csv.first}-build.#{version.csv.second}` in the
+  beta cask, `v#{version.csv.first}` in the stable one) and the file's name (`ci/cask.py`). A beta moves `verso@beta`;
+  stable moves both, so the beta channel takes every release.
+- **The feeds,** on Verso's page (`site/build.py`): Sparkle's appcast, each item's `sparkle:version` the build number
+  and its `sparkle:shortVersionString` the version, a beta's item on Sparkle's `beta` channel and a stable release's
+  on none, the newest stable item and, where a beta came after it, the newest beta's; and `latest.json` and
+  `beta.json`, the version and build number of the newest stable release and of the newest beta ahead of it (else the
+  release's), which the rpm's and the deb's update check reads ("Updates on Linux").
+- **The channel is a choice in the app, not in the build:** the same disk image and the same packages serve both
+  channels, so they cannot know theirs. Get Beta Versions chooses, in the Mac's Settings, General (`UpdateChannel`) and
+  in the packages' Preferences (`updates.beta`): its default is decided the first time the feed is read, on where the
+  running build is newer than the newest stable release (a beta tester), off otherwise, and kept from then on, so a
+  beta that becomes the release leaves its testers on the beta channel. Homebrew's channel is its cask, TestFlight's
+  its groups. The AppImage, which updates itself from GitHub with AppImageUpdate, follows the stable releases alone.
 
-- **Every release carries Linux,** also one whose commits touch only the Apple editions. The newest release then
-  always has the Linux files, so GitHub's Latest is right for Linux, and the Mac's version is never ahead of Linux's.
-- **An Apple build ships once the maintainer has checked it on the Mac,** and goes on the GitHub release of the tag
-  it was built from, normally the newest. A fix made during that session is a new commit, so a new tag and release,
-  which Linux goes out with too. Between sessions the Mac stays on its last version while Linux moves on (Mac 3.5.2,
-  Linux 3.8.7), and the gap says how far behind the Mac is.
-- **The release list says which platforms each release carries:** its title names them ("Verso 3.9.0 (Linux and
-  macOS)", "Verso 3.9.1 (Linux)"). A release's notes hold what changed since the last stable release, for a beta as
-  for a release, and so does a beta's What to Test in TestFlight: a beta is a step towards its release, not a change
-  of its own, so each tells its testers all the release will hold, as the betas before it did. A release with a Mac
-  build has a macOS section in its notes, the Mac's changes since the last stable Mac release
-  (`ci/release-notes.sh --platform mac` from its tag): Mac users skip the Linux-only versions in between. The Mac's
-  update window shows the sections of the latest five Mac releases on its channel, without their first paragraph on
-  the disk image, each line once, in the newest section that has it, as a beta's hold its betas' before it, and each
-  section marked with its build number; Sparkle marks the installed one (`sparkle-installed-version`), and the notes'
-  style hides it and every older one, so a person sees what came since their version, however far behind. A release with
-  no Mac changes keeps only its mark. A beta's build leaving for the stable channel matches no stable release, and
-  sees all five.
-- **Each platform's newest comes from its own place,** not from the top of the release list: Linux from GitHub's
-  Latest; the Mac from the newest release that carries a disk image, which a download page and Sparkle's feed are to
-  be made from; iOS from the App Store and TestFlight, never from GitHub.
-- **iOS shares the line:** the App Store asks only that each version be higher than the one before, which each tag's
-  is, as `ci/release.sh tag` takes only a number after the last. A platform may skip numbers: one whose program did
-  not change keeps its App Store version (below), and its next is whatever version next changes it. The Mac and iOS apps share their Swift code and live
-  together.
-- **The Mac's and iOS's build number is the build's UTC time** to the minute (`CURRENT_PROJECT_VERSION =
-  20261122.1435`, written by `mac/build-rust.sh`): TestFlight and Sparkle need it to rise with every build, also
-  between two builds of one version. A count of the commits would give two builds of one commit the same number, and
-  a branch a lower one than main's.
+**What a build is** (`ci/release.sh build [REF]`, default `develop`), into `target/builds/VERSION-BUILD/`:
+- On the Mac, at once with the rest, in a checkout of the builds' own there (`Developer/Private/verso-release`, never
+  the everyday one, which `ci/mac.sh sync` fills from the build's worktree): `mac/apple.sh` in a Terminal window of the
+  maintainer's session, where signing reaches the login keychain, with the build's version and number: the bridge once,
+  the disk image signed with Developer ID, notarized and stapled (`mac/release.sh`, which runs `check.py` first), and
+  the iPhone's and the Apple TV's uploads to TestFlight's internal group, with What to Test since the last stable
+  release. The disk image comes back, its sha256 held to the Mac's.
+- Here: `check` (below) and `layout`, then Linux's files in three lanes: Fedora's, whose one build of the programs the
+  tarball, the AppImage and the rpm carry (ARCHITECTURE.md, "One build for Fedora's files"); the deb's, in Ubuntu
+  against its libraries; the Flatpak's, in its SDK. Two optimised builds run at once (an optimised build holds 3 to 4.5
+  GB in each of its links, and three at once ran the workstation out of memory).
+- Then the packaging matrix on the packages and the disk image's smoke test on a macOS test VM, then the manifest:
+  the commit, the version, the build number, the toolchains here and on the Mac, the notarization's lines, the
+  TestFlight builds, and every file's sha256 and size. A failed step leaves no manifest, so it is no build; `--no-mac`
+  and `--no-gate` make one for the lab alone, which `publish` refuses.
+
+**Publishing** (`ci/release.sh publish BUILD beta|stable`) holds each file to the manifest's sha256, signs the disk
+image for Sparkle here (`ci/sign-mac-update.sh`, an Ed25519 signature over the file and the build number, the same each
+time, with Verso's own key, which stays on the workstation), tags the commit (which must be on `origin/develop`), makes
+the release as a draft, holds its uploaded files' sha256s to the build's, publishes it, moves the casks in a clone of
+the tap, pushes the feeds (a beta) or the page with them (stable) to the `gh-pages` branch, which GitHub Pages serves,
+and gives the build's TestFlight builds to TestFlight's external groups (a beta) or fills in the App Store versions and
+sends them to App Review with the same builds (stable; `ios/appstore.py submit --build`). Stable also moves `main`
+forward to the commit, or to develop's head where only what does not ship changed since it, and refuses a build that
+was never on beta unless `--straight` says so. A build goes to beta once.
+
+- **The iPhone's and the Apple TV's programs are uploaded only where they changed,** and every build still carries
+  them: App Store Connect takes a build of the version, not of a tag, so a build whose iPhone or Apple TV program is
+  the same as an earlier build's of the same version names that build's TestFlight number instead of uploading again.
+  One unchanged since the last stable release has no TestFlight build in the version at all, and its App Store version
+  stays.
+- **A stable release ships every platform but an unchanged App Store one** (the maintainer's choice): Linux and the
+  Mac go out with every release, with no review to pass, and the iPhone and iPad and the Apple TV only where their
+  program changed since the last stable release. Every App Store version is a fresh review, a judgement against the
+  guidelines of the day that may turn down what an earlier reviewer took, made through Immich's demo server, which may
+  be down that day, and taking days; and it gives every device an update of nothing. So an unchanged platform keeps
+  its App Store version (the Apple TV at 1.2.0 while the iPhone takes 1.4.0), and no App Store version is ever without
+  its TestFlight build. Each platform's version is in its About window and asked for in a bug report. Not chosen:
+  every platform at every version for one number everywhere, which bought nothing but the number.
+- **Internal testing comes before builds** (`ci/release.sh internal`; AGENTS.md, "Versioning"): it goes out many times
+  a day, each time for the platforms a change reaches since that platform's last internal build (kept in
+  `target/release-state/`), so a change to the iPhone's grid costs an iPhone upload, not every platform's build and a
+  notarized disk image. Which platforms a change reaches comes from the paths (`ios/project.yml` says which of the
+  Mac's files the iPhone and the Apple TV compile) and, for the catalogs, from where each changed text is used
+  (`po/i18n.py touched`), so a catalog whose line numbers moved reaches none.
+- **The packaging laid out first** (`ci/release.sh layout`): rpmbuild stops at a file the build installs and `%files`
+  does not name, or the other way round, only at the end of a build. The tarball's and the packages' layouts, with
+  empty stand-ins for the programs, take seconds in the toolbox, and `linux/packaging/layout-check.py` holds them
+  against the spec and each other.
+- **Checked where they are built:** `ci/release.sh check` runs the gate, the portable crates for macOS and the contract
+  tests against each supported Immich version (on lab servers on Erebus) from a clean worktree of the commit; the Mac
+  checks its side as it builds it. CI runs on pull requests, weekly (with Immich's newest release) and by hand, for
+  what needs none of the maintainer's machines. Not chosen: CI as the release gate, which would make a release wait
+  on GitHub's runners, the thing local builds avoid; CI builds of the releases (a release workflow started by a tag),
+  which built a stable release again from its beta's commit, so the files stable shipped were never the ones tested,
+  took most of an hour, needed the Mac's certificates and profiles as repository secrets, and could upload to
+  TestFlight only from an Xcode GitHub did not have.
 - **The App Store listing lives in the repository** (`ios/AppStore/`; DESIGN.md, "The App Store listing") and
   `ios/appstore.py push` sends it through App Store Connect's API with the release's API key: the texts of each
   platform's version, the app's name, category and age rating, App Review's notes and demo account, the screenshots,
   and TestFlight's description and each newest build's What to Test. So the listing is reviewed as text, changes
   with the code it describes, and a new version starts from the last one's words. It uses Python's standard
-  library and `openssl` for the token, so it runs on the Mac and a CI runner without installing anything. What the
-  API does not reach stays the maintainer's, in App Store Connect: App Privacy's answers, the price and
-  availability, and sending a version to review. Not chosen: fastlane's `deliver`, which does the same through a
-  Ruby toolchain and a folder layout of its own, for one command's worth of calls.
-- **Releases are built on the maintainer's machines, GitHub's runners the backup:** the workstation builds Linux's
-  files (`ci/release.sh build`, its containers with podman, the Flatpak's among them) in minutes from warm caches,
-  where the release workflow took most of an hour, and the Mac builds the Apple editions with the newest Xcode (27.2,
-  where GitHub's newest was 26.6, whose iOS 26 SDK the App Store refuses from April 2027 and whose builds run on iOS 27
-  in its compatibility mode), and is where the maintainer checks them before they ship. The release workflow does
-  the same with the same scripts, started by hand when the machines are away; its TestFlight uploads wait for Xcode 27
-  on the runner.
-- **Checked where they are built:** `ci/release.sh check` runs the gate, the portable crates for macOS and the
-  contract tests against each supported Immich version (on lab servers on Erebus) from a clean worktree of the
-  commit, and `tag` takes only a commit that passed; the Mac checks its side as it builds it. CI runs on pull requests,
-  weekly (with Immich's newest release) and by hand, for what needs none of the maintainer's machines: on every push
-  it would repeat the local gate and the Mac's builds, ten minutes a push, for a result nobody waits on. Not chosen:
-  CI as the release gate, which would make a release wait on GitHub's runners, the thing local builds avoid.
-- **Two channels, stable and beta** (AGENTS.md, "Versioning"; PRINCIPLES.md, 15): betas from `develop`, tagged as
-  pre-releases, go to TestFlight, the `verso@beta` cask and Sparkle's beta channel; stable releases from `main` to the
-  App Store, the `verso` cask, Sparkle's default channel, GitHub's Latest and Verso's page. A stable release promotes
-  what its beta tested: the same commit, and on Apple's stores the same build, as App Store Connect sends a TestFlight
-  build to review as it is. The channel is where a build goes, never what its number says: Apple's version strings
-  take numbers alone, so a beta's Apple builds carry the version it leads to with a rising build number, and 1.0
-  marks nothing. Not chosen: a beta app of its own (another bundle identifier, App Group and Keychain group, and
-  testers' libraries and sign-ins starting over at every release); `verso-beta` for the cask's name, as Homebrew
-  names a channel with `@` (`firefox@beta`), which its users know.
-- **Three stages, the first untagged** (AGENTS.md, "Versioning"): internal builds go out many times a day, each for the
-  platforms a change reaches since that platform's last one (`ci/release.sh internal`, which keeps each platform's
-  last commit in `target/release-state/`), so a change to the iPhone's grid costs an iPhone build, not a Linux release
-  and a notarized disk image; a tag marks what the public gets, the external beta, which carries and checks every
-  platform. Which platforms a change reaches comes from the paths (`ios/project.yml` says which of the Mac's files the
-  iPhone and the Apple TV compile) and, for the catalogs, from where each changed text is used (`po/i18n.py touched`),
-  so a catalog whose line numbers moved reaches none. Not chosen: a beta tag for internal testing, which spent a
-  version number and every platform's build on each.
-- **A beta builds only the platforms whose program changed,** and every beta still carries every platform. An
-  unchanged iPhone or Apple TV keeps TestFlight's build of the version's last beta, or of the last internal build, as
-  App Store Connect takes the version, not the tag; its external groups have the last beta's build already, and are
-  given nothing again. One unchanged since the last stable release builds nothing in the version at all. An unchanged Mac carries the disk image of the version's last published beta
-  (`carry_disk_image`): the same bytes under the new tag's name, its notarization stapled to them, signed for Sparkle
-  with the same build number, so a Mac on that beta is offered nothing and one on an earlier version gets what it
-  tested; it was smoke-tested as it came out, and is not again. Only a beta of the same version lends its image: the
-  app carries its version and its update channel (`VERSO_CHANNEL`, from `mac/build-rust.sh`). So a stable release
-  builds its own disk image, whose app follows the stable channel, while its iPhone and Apple TV builds are the
-  beta's TestFlight builds.
-- **A stable release ships every platform but an unchanged App Store one** (the maintainer's choice): Linux and the
-  Mac go out with every release, with no review to pass, and the iPhone and iPad and the Apple TV only where their
-  program changed since the last stable release (`store_platforms`). Every App Store version is a fresh review, a
-  judgement against the guidelines of the day that may turn down what an earlier reviewer took, made through Immich's
-  demo server, which may be down that day, and taking days; and it gives every device an update of nothing. So an
-  unchanged platform keeps its App Store version (the Apple TV at 1.2.0 while the iPhone takes 1.4.0), and the first
-  beta of a version builds nothing for it either, so no App Store version is ever without its TestFlight build. Each
-  platform's version is in its About window and asked for in a bug report, platform by platform. Not chosen: every
-  platform at every version for one number everywhere, which bought nothing but the number. Linux always builds: its version, which names its packages, orders them in rpm and dpkg
-  (`1.3.0~beta.3`) and chooses its update channel, is compiled into its programs, so every version is a changed
-  program there. A platform that changed needs its machine: where the Mac has work and cannot be reached, `beta`
-  stops before its tag, so no beta comes out without a platform. Not chosen: Apple's bare version on Linux too, so its
-  builds could be carried as well, which would move its channel into a setting, its package order into a build number
-  and every installed beta's update path, to spare a Linux build of minutes on the machine that runs the release.
-- **The packaging laid out before a tag** (`ci/release.sh layout`): rpmbuild stops at a file the build installs and
-  `%files` does not name, or the other way round, only at the end of a tagged build, which then needs another tag.
-  The tarball's and the packages' layouts, with empty stand-ins for the programs, take seconds in the toolbox, and
-  `linux/packaging/layout-check.py` holds them against the spec and each other.
-- **The Mac's part is scripted** (`ci/mac.sh`, `mac/apple.sh`): signing reaches the login keychain only in the
-  maintainer's session, so a command file made from `mac/apple.command.in` runs in a Terminal window there and the
-  workstation waits on its log over SSH. The bridge is built once for the disk image and the uploads, as it holds
-  every Apple platform's slices.
-- **Work on develop, releases on main** (AGENTS.md, "Branches"): main moves only when a release is cut, by a
-  fast-forward to the commit its beta tested, one of develop's, so it reads as the history of releases, and the page and a visitor's checkout show what can
-  be downloaded, while develop takes every commit as it comes. A fast-forward keeps one line of commits for both, so
-  every tag is on develop as well, and the version develop's builds carry is the next release's. Not chosen: git
-  flow's release and feature branches and merge commits, which a project of one maintainer would carry for nothing.
-- **Majors stay in step by themselves:** there is one line of tags.
-- **Flatpak impact:** none. The Flatpak is a Linux build and goes out with every beta and release (internal testing
-  builds the tarball alone), its version in its source archive's `VERSION`; the AppImage goes out with it, built by `ci/release.sh build` from the same tag.
+  library and `openssl` for the token, so it runs on the Mac without installing anything. What the API does not reach
+  stays the maintainer's, in App Store Connect: App Privacy's answers, the price and availability, and releasing an
+  approved version. Not chosen: fastlane's `deliver`, which does the same through a Ruby toolchain and a folder layout
+  of its own, for one command's worth of calls.
+- **The page is on the `gh-pages` branch,** which `publish` pushes, a commit of its own each time, and GitHub Pages
+  serves (`https://jakob.hviid.phd/verso/`). A beta changes the feeds alone, as the page shows what a stable release
+  is and `site/` may hold a page meant for the next one; `ci/release.sh page` builds it again from the releases on
+  GitHub for a change to `site/` that should not wait. Not chosen: a workflow that built the page on every push to
+  main, which deployed whatever main held and named a deployment by its commit, so a stable release made from its
+  beta's commit kept the beta's page.
+- **Work on develop, releases on main** (AGENTS.md, "Branches"): main moves only when a build goes to stable, forward
+  to its commit, one of develop's, so it reads as the history of releases and a visitor's checkout shows what can be
+  downloaded, while develop takes every commit as it comes. A fast-forward keeps one line of commits for both, so every
+  tag is on develop as well, and the version develop's builds carry is the next release's. Not chosen: git flow's
+  release and feature branches and merge commits, which a project of one maintainer would carry for nothing.
+- **Flatpak impact:** none. The Flatpak is a Linux file of every build, its version and build number in its source
+  archive's `VERSION` and `BUILD`.
 - **Not chosen:**
+  - **A build for each channel** (Verso's releases before builds: a beta tag, then a stable tag built again from the
+    beta's commit): stable's files were never the ones the beta had, a stable release took a build and a notarization
+    of its own, and the apps carried their channel (`1.3.0~beta.3` in the packages, a beta channel in the Mac's app),
+    so a beta could not become the release as it was.
   - **A release for every push to main, numbered by its commits** (the house guidelines' way): the history would
-    decide when a release happens, not the maintainer, the number would say little about what changed, and no release
-    would be a draft checked before it goes out.
-  - **Releasing every platform together:** Linux would wait for the Mac sessions.
+    decide when a release happens, not the maintainer, and the number would say little about what changed.
   - **A version line per platform** (`linux-v3.8.7`, `mac-v3.5.2`): a commit to the shared crates would raise every
     platform's version with its subject's bump, also for what one platform's users never get, and a version would name
     the code only together with its platform.
   - **A repository per platform:** the shared crates would become a pinned dependency, a change to them would land in
-    several repositories, and CI could not check it against the Mac build before it lands. Worth it only if the halves
-    had different owners or visibility.
-  - **Leaving Linux out of a release that touches only the Apple editions:** it would put a release without Linux files
-    at the top of the list, marked Latest.
+    several repositories, and CI could not check it against the Mac build before it lands.
+  - **A beta app of its own** (another bundle identifier, App Group and Keychain group): testers' libraries and
+    sign-ins would start over at every release. **`verso-beta`** for the cask's name: Homebrew names a channel with `@`
+    (`firefox@beta`), which its users know.
   - **A rolling release named "latest,"** its files replaced each time: its tag would not name one build, so a link or
     a bug report could not say which it meant.
 
@@ -4983,10 +5006,11 @@ run-and-exit command-line tools. These are the deviations, and what they suggest
 - **The Mac edition is mostly Swift and Xcode,** outside Cargo: a SwiftUI app, a File Provider extension, a widget and
   an XcodeGen project. Its Rust is a library the Swift code calls, so the guidelines' CLI rules apply to it only as
   far as Rust style goes.
-- **The release pipeline** is not the house one: Verso's releases are cut by a tag the maintainer makes, built into a
-  draft, and published after a check ("Verso's releases"), where the guidelines release every push to main; so the
-  version is the tag's, and the commits since it only suggest the next one. Its channels, a tarball for Homebrew's
-  cask and a Flatpak, with rpm and deb packages to come, go beyond the guidelines' CLI binaries.
+- **The release pipeline** is not the house one: a build is made on the maintainer's machines and published to beta,
+  then the same build to stable, when the maintainer says so ("Verso's releases"), where the guidelines release every
+  push to main; so the version is the maintainer's, and the commits since the last release only suggest it. Its files,
+  a tarball for Homebrew's cask, the rpm and the deb, a Flatpak, an AppImage and the Mac's disk image, go beyond the
+  guidelines' CLI binaries.
 - **Every release is kept** (the maintainer's choice), where the guidelines prune to the last ten. A busy day cuts more
   than ten releases, so pruning would leave users no version to roll back to, and would break any cask or package
   still pointing at an older version's files. GitHub sets no limit on a repository's release storage (only 2 GiB per

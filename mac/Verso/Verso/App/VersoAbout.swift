@@ -1,8 +1,8 @@
 import AppKit
 import SwiftUI
 
-/// About Verso: the standard About panel with what Verso is, the credits and the AI disclosure. The non-affiliation
-/// notice is its copyright line (Info.plist), which the panel always shows.
+/// About Verso: the standard About panel with the version and build number, what Verso is, the credits and the AI
+/// disclosure. The non-affiliation notice is its copyright line (Info.plist), which the panel always shows.
 struct AboutCommands: Commands {
     var body: some Commands {
         CommandGroup(replacing: .appInfo) {
@@ -61,5 +61,8 @@ private func showAbout() {
     add("\n\n" + tr("AI disclosure", comment: "In Verso's About window: the heading of the note that AI coding agents helped write Verso.") + "\n", heading)
     add(tr("Parts of this project were written with the assistance of AI coding agents. All changes are reviewed by the maintainer.", comment: "In Verso's About window: the note that AI coding agents helped write Verso."), body)
     NSApplication.shared.activate()
-    NSApplication.shared.orderFrontStandardAboutPanel(options: [.credits: credits])
+    // The version with its build number beside it (AppVersion.shown); the empty `.version` keeps the panel from adding
+    // the build number in brackets a second time.
+    NSApplication.shared.orderFrontStandardAboutPanel(options: [.credits: credits, .applicationVersion: AppVersion.shown,
+                                                                .version: ""])
 }

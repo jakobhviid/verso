@@ -17,7 +17,9 @@
 #
 # Reads from the environment, else from the git-ignored ci/.env.local (KEY=value lines): MAC_HOST, user@address of the
 # Mac; MAC_SSH_OPTIONS, the ssh options that reach it (-i KEY -o IdentitiesOnly=yes); MAC_CHECKOUT, the checkout there
-# (default Developer/Private/verso, under the home folder); MAC_RUN_MINUTES, how long a run may take (default 150).
+# (default Developer/Private/verso, under the home folder); MAC_RUN_MINUTES, how long a run may take (default 150);
+# MAC_SYNC_SOURCE, the tree `sync` copies (default this checkout; ci/release.sh build gives its worktree of the commit,
+# with MAC_CHECKOUT a checkout of the builds' own there, never the everyday one).
 # --dry-run, anywhere on the line, prints what would change on the Mac instead.
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -65,10 +67,26 @@ sync_checkout() {
     --exclude '/mac/Verso/*.xcodeproj/' --exclude /ios/build/ --exclude '/ios/*.xcodeproj/' --exclude '.env*.local'
     --exclude __pycache__ --exclude /.claude/worktrees/ --exclude /press/)
   if [ "$dry_run" = yes ]; then
-    echo "dry run, would copy this checkout to $MAC_HOST:$checkout/ with rsync, then remove what git deleted here"
+    echo "dry run, would copy ${MAC_SYNC_SOURCE:-this checkout} to $MAC_HOST:$checkout/ with rsync, then remove what git deleted here"
     return
   fi
-  "${rsync_command[@]}" -e "ssh ${ssh_options[*]}" ./ "$MAC_HOST:$checkout/"
+  if [ -n "${MAC_SYNC_SOURCE:-}" ]; then
+    cd "$MAC_SYNC_SOURCE" || die "no tree $MAC_SYNC_SOURCE to copy"
+    ssh "${ssh_options[@]}" "$MAC_HOST" "mkdir -p $checkout" </dev/null
+    "${rsync_command[@]}" --exclude /.git -e "ssh ${ssh_options[*]}" ./ "$MAC_HOST:$checkout/"
+    # The history with its tags (ci/version.sh reads them), as a repository of its own on the Mac: a worktree's .git
+    # is a file naming the main checkout's, so its shared part goes, with this worktree's index and HEAD.
+    local git_dir common_dir head
+    git_dir=$(git rev-parse --absolute-git-dir)
+    common_dir=$(cd "$(git rev-parse --git-common-dir)" && pwd)
+    rsync -a --delete --exclude /worktrees/ --exclude /index --exclude /HEAD -e "ssh ${ssh_options[*]}" \
+      "$common_dir/" "$MAC_HOST:$checkout/.git/"
+    rsync -a -e "ssh ${ssh_options[*]}" "$git_dir/index" "$MAC_HOST:$checkout/.git/index"
+    if head=$(git symbolic-ref -q HEAD); then head="ref: $head"; else head=$(git rev-parse HEAD); fi
+    printf '%s\n' "$head" | ssh "${ssh_options[@]}" "$MAC_HOST" "cat > $checkout/.git/HEAD"
+  else
+    "${rsync_command[@]}" -e "ssh ${ssh_options[*]}" ./ "$MAC_HOST:$checkout/"
+  fi
   # A file deleted here stays on the Mac after a copy without --delete: there it is neither tracked nor ignored, and
   # here it is not at all. Untracked work copied from here is in both lists, and stays.
   stale=$(comm -13 <(git ls-files --others --exclude-standard | sort) \

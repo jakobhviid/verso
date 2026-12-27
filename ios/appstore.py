@@ -15,8 +15,10 @@ Store Connect. Python's standard library and openssl only, so it runs on the Mac
                                                               --build waits for that build (an upload takes App Store
                                                               Connect some minutes to list), --what-to-test takes the
                                                               text from FILE rather than what_to_test.txt
-    ios/appstore.py submit [--version X.Y.Z] [--platform ...] the stable channel: the version's newest build, the one
-                                                              TestFlight tested, attached and sent to App Review, where
+    ios/appstore.py submit [--version X.Y.Z] [--platform ...] [--build NUMBER]
+                                                              the stable channel: the build TestFlight tested (NUMBER,
+                                                              the one ci/release.sh's build uploaded; else the
+                                                              version's newest), attached and sent to App Review, where
                                                               Immich's demo takes the sign-in the reviewers are given
 
 push reads the API key as ios/release.sh does: ASC_KEY_ID, ASC_ISSUER_ID, and the key file (ASC_KEY_FILE, else
@@ -519,9 +521,10 @@ DEMO_REFUSED = (f"Immich's demo ({DEMO_SERVER}) does not take the sign-in review
                 "reviewers another account.")
 
 
-def submit(version, platforms):
-    """The stable channel (PRINCIPLES.md, 15): the version's newest build, the one TestFlight tested, attached to the
-    App Store version and sent to App Review; releasing it once approved stays the maintainer's, in App Store Connect."""
+def submit(version, platforms, number=None):
+    """The stable channel (PRINCIPLES.md, 15): the build TestFlight tested (`number`, the one the published build
+    carries; else the version's newest), attached to the App Store version and sent to App Review; releasing it once
+    approved stays the maintainer's, in App Store Connect."""
     if not demo_signs_in():
         print(DEMO_REFUSED)
         return False
@@ -537,9 +540,14 @@ def submit(version, platforms):
             print(f"{api}: no version {version} being prepared (ios/appstore.py push --version {version} makes it)")
             ok = False
             continue
-        build = newest_build(connect, app, api, version)
+        if number:
+            build = awaited_build(connect, app, api, number, True, minutes=0)
+            if build is not None and build["attributes"].get("version") != number:
+                build = None
+        else:
+            build = newest_build(connect, app, api, version)
         if build is None or build["attributes"].get("processingState") != "VALID":
-            print(f"{api}: no processed build of {version} in TestFlight")
+            print(f"{api}: no processed build {number or 'of ' + version} in TestFlight")
             ok = False
             continue
         print(f"{api} {version}, build {build['attributes'].get('version')}:")
@@ -611,6 +619,7 @@ def main():
             channel.add_argument("--what-to-test", help="a file with the builds' What to Test")
         if name == "submit":
             channel.add_argument("--version")
+            channel.add_argument("--build", help="the build number to send, the one TestFlight tested")
     pushing = commands.add_parser("push")
     pushing.add_argument("--version")
     pushing.add_argument("--platform", choices=["ios", "tvos", "all"], default="all")
@@ -630,7 +639,7 @@ def main():
         chosen = list(PLATFORMS) if arguments.platform == "all" else [arguments.platform]
         version = arguments.version or subprocess.run([str(ROOT / "ci/version.sh")], capture_output=True, text=True,
                                                       check=True).stdout.strip()
-        sys.exit(0 if submit(version.split("-")[0], chosen) else 1)
+        sys.exit(0 if submit(version.split("-")[0], chosen, arguments.build) else 1)
     if not check():
         sys.exit("the listing has problems: nothing was sent")
     version = arguments.version or subprocess.run([str(ROOT / "ci/version.sh")], capture_output=True, text=True,

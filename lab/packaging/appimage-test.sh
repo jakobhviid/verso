@@ -15,8 +15,8 @@ set -u
 . /etc/os-release
 fail() { echo "FAIL: $*"; exit 1; }
 cd /root/packages || fail "no /root/packages"
-image=/root/packages/verso-x86_64.AppImage
-[ -f "$image" ] || fail "no verso-x86_64.AppImage in /root/packages"
+image=$(ls /root/packages/verso-*x86_64.AppImage 2>/dev/null | head -n 1)
+[ -f "$image" ] || fail "no Verso AppImage in /root/packages"
 chmod +x "$image"
 export APPIMAGE_EXTRACT_AND_RUN=1 HOME=/root
 verso() { "$image" "$@"; }
@@ -68,7 +68,7 @@ if [ -f /root/server.env ]; then
   # through the service, and goes with the sign-out.
   cat >/tmp/signed-in.sh <<'INNER'
 . /root/server.env
-image=/root/packages/verso-x86_64.AppImage
+image=$(ls /root/packages/verso-*x86_64.AppImage | head -n 1)
 eval "$(printf '\n' | gnome-keyring-daemon --unlock --components=secrets 2>/dev/null)"
 printf '%s' "$IMMICH_KEY" | "$image" verso-service login --server "$IMMICH_URL" --api-key >/tmp/login.log 2>&1 || { echo "login: $(tail -1 /tmp/login.log)"; exit 1; }
 "$image" verso-service status --json >/tmp/status.json 2>&1 || { echo "status: $(tail -1 /tmp/status.json)"; exit 1; }
