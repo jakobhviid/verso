@@ -4264,6 +4264,10 @@ it is iOS's alone.
   second file under the first; a burst under the picked frame once every frame is in Immich (`POST /stacks` takes in
   the stacks of the ids it is given). The date and place Photos has are set (`PATCH /assets`) only on assets Verso made,
   once Immich has read the file; an asset Immich had already, its date perhaps put right there, is left as it is.
+  Immich reads the file after the upload and puts the date inside it over the one sent, so until then its date says
+  nothing. It has read the file once the asset's `exifInfo.dateTimeOriginal` is set: `exifInfo` alone is there from
+  the upload on, holding the file's size. A file still unread an hour after the upload gets Photos' date regardless,
+  as a date set before Immich reads the file stays over the file's own.
 - **One page, and every way to it:** everything about backing up happens on the Backup page, never a trip into settings.
   Its card in the Library sits above the tab bar, by the newest photos where the Library opens, as the title has room
   for one line only. Start is there all along, so the person may start mid-check, as photos found in Immich are never

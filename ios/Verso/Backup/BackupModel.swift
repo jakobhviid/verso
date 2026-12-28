@@ -170,6 +170,26 @@ enum BackupRules {
         failures >= 5 && now.timeIntervalSince(since) >= 3 * 24 * 3600
     }
 
+    /// What becomes of Photos' date on an asset Verso made.
+    enum TakenDate: Sendable, Equatable {
+        /// Immich has not read the file yet: asked again later.
+        case wait
+        /// Immich has Photos' date, or Photos has none.
+        case keep
+        /// Photos' date goes onto the asset.
+        case set
+    }
+
+    /// Immich reads the date inside a file after the upload and puts it over the one sent, so Photos' date is compared
+    /// with Immich's only once Immich has read the file (`read`). Still unread an hour after the upload, Photos' date
+    /// is set anyway, as Immich keeps a date set so over the one it reads later.
+    static func takenDate(photo: Date?, server: Date?, read: Bool, uploadedAt: Date, now: Date = Date()) -> TakenDate {
+        guard let photo else { return .keep }
+        guard read else { return now.timeIntervalSince(uploadedAt) < 3600 ? .wait : .set }
+        guard let server else { return .keep }
+        return abs(photo.timeIntervalSince(server)) >= 1 ? .set : .keep
+    }
+
     /// The photo was in Immich once: Verso sent or counted a part of it, or saw one in Immich's trash.
     static func wasInImmich(_ photo: BackupPhotoFacts) -> Bool {
         photo.parts.contains { $0.sent || $0.seenTrashed }

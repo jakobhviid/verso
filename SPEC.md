@@ -1487,7 +1487,8 @@ Its words name the device as Apple's do: "This iPhone" here reads "This iPad" on
   (`mobile-app`: its iCloud identifier, when it was taken and where), so that app knows the asset. Afterwards, Immich is
   asked whether it holds each asset Verso made under Verso's fingerprint (a part it does not arrived otherwise than it
   was sent, and its photo needs a look), then stacks (an edit with its original, RAW+JPEG, a burst) and, on the assets
-  Verso made, the date and place Photos has where the file says otherwise.
+  Verso made, the date and place Photos has where the file says otherwise, once Immich has read the file (an hour after
+  the upload with the file still unread, Photos' date regardless).
 - **The Backup page,** each section one subject, what needs the person first:
   - **Its top:** a symbol, what goes on ("Checking with Immich", "Ready to back up", "Backing up", "Backed up") and
     one line on it ("1,205 of 3,523 checked", "69 items · 403 MB to go", "3,454 of 3,523 in Immich", or what it waits

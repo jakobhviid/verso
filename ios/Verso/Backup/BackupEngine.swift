@@ -1222,16 +1222,17 @@ actor BackupEngine {
     }
 
     /// Photos' date and place set on the assets where Immich read others from the file (a date or place changed in
-    /// Photos stays out of the file). Waits while Immich has not read the file yet, for up to an hour after the upload.
-    /// The favourite too, where the person changed it on the phone after the upload's body was written.
+    /// Photos stays out of the file). Waits while Immich has not read the file yet, for up to an hour after the upload,
+    /// then sets Photos' date anyway (`BackupRules.takenDate`). The favourite too, where the person changed it on the phone after the upload's body was written.
     private func setMetadata(_ photo: BackupPhotoRow, assets: [String], account: String, server: any BackupServer) async throws -> Bool {
         let uploadedAt = try store.lastUpload(account: account, photo.localID) ?? .distantPast
         for assetID in assets {
             guard let facts = try await server.asset(assetID) else { continue }
             if facts.isFavorite != photo.favorite { try await server.setFavorite([assetID], photo.favorite) }
-            if !facts.extracted && Date().timeIntervalSince(uploadedAt) < 3600 { return false }
+            let date = BackupRules.takenDate(photo: photo.created, server: facts.takenAt, read: facts.extracted, uploadedAt: uploadedAt)
+            if date == .wait { return false }
             var takenAt: String?
-            if let created = photo.created, let serverTaken = facts.takenAt, abs(created.timeIntervalSince(serverTaken)) >= 1 {
+            if date == .set, let created = photo.created {
                 takenAt = BackupServerDates.format(created, timeZone: facts.timeZone ?? TimeZone.current.identifier)
             }
             var latitude: Double?

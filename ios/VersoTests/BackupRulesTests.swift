@@ -279,6 +279,24 @@ final class BackupRulesTests: XCTestCase {
         XCTAssertEqual(BackupDiskBudget.freeNeeded(for: video), 4 * gigabyte)
     }
 
+    /// Right after an upload Immich answers with the date Verso sent, and replaces it with the file's own once it has
+    /// read the file: Photos' date is compared only after that, or set anyway an hour on.
+    func testPhotosDateIsComparedOnlyOnceImmichHasReadTheFile() {
+        let uploaded = Date()
+        let photos = Date(timeIntervalSince1970: 1_766_660_400) // Christmas Day, as Photos has it
+        let insideTheFile = photos.addingTimeInterval(3 * 24 * 3600)
+        XCTAssertEqual(BackupRules.takenDate(photo: photos, server: photos, read: false, uploadedAt: uploaded, now: uploaded + 2),
+                       .wait, "Immich's date is still the one Verso sent, which says nothing")
+        XCTAssertEqual(BackupRules.takenDate(photo: photos, server: insideTheFile, read: true, uploadedAt: uploaded, now: uploaded + 3),
+                       .set, "Immich took the file's own date")
+        XCTAssertEqual(BackupRules.takenDate(photo: photos, server: photos.addingTimeInterval(0.4), read: true, uploadedAt: uploaded),
+                       .keep, "the same second")
+        XCTAssertEqual(BackupRules.takenDate(photo: photos, server: photos, read: false, uploadedAt: uploaded, now: uploaded + 3601),
+                       .set, "unread after an hour: Photos' date is set, which Immich keeps when it reads the file later")
+        XCTAssertEqual(BackupRules.takenDate(photo: nil, server: insideTheFile, read: true, uploadedAt: uploaded), .keep,
+                       "Photos has no date to give")
+    }
+
     func testRecoveryLeavesTasksOnTheirWayAndAsksForTheRest() {
         let started = Date()
         let steps = [

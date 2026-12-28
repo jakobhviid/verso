@@ -17,7 +17,8 @@ import Foundation
 struct BackupAssetFacts: Sendable, Equatable {
     var name: String
     var takenAt: Date?
-    /// Whether Immich has read the file's metadata yet.
+    /// Whether Immich has read the file's metadata yet: its `dateTimeOriginal` is set, which reading always does. Its
+    /// `exifInfo` alone says nothing, as the upload records the file's size there at once.
     var extracted: Bool
     var timeZone: String?
     var latitude: Double?
@@ -114,7 +115,7 @@ struct ImmichBackupServer: BackupServer {
     func asset(_ id: String) async throws -> BackupAssetFacts? {
         let asset = try await client.asset(id)
         return BackupAssetFacts(name: asset.originalFileName, takenAt: BackupServerDates.parse(asset.fileCreatedAt),
-                                extracted: asset.exifInfo != nil, timeZone: asset.exifInfo?.timeZone,
+                                extracted: asset.exifInfo?.dateTimeOriginal != nil, timeZone: asset.exifInfo?.timeZone,
                                 latitude: asset.exifInfo?.latitude, longitude: asset.exifInfo?.longitude,
                                 stackPrimary: asset.stack?.primaryAssetId, isFavorite: asset.isFavorite,
                                 arrived: asset.createdAt.flatMap(BackupServerDates.parse))
