@@ -26,7 +26,7 @@ struct VersoApp: App {
         MacTransferCache.prune() // MacIntegration
         SharingTemporaryFiles.sweep() // Sharing
         Task.detached { UploadMultipart.sweepStale() } // Upload
-        ViewerState.pruneClipboard() // Viewer
+        OriginalClipboard.prune() // MacIntegration
         LockedFolderMedia.sweep() // Explore
         AgentServer.shared.watch() // AI
     }

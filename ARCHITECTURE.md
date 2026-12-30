@@ -2837,6 +2837,13 @@ to come.
     photos' IDs from the drag pasteboard itself: AppKit lowercases the IDs' type there (`dev.hviid.verso.asset-ids`),
     so SwiftUI's `dropDestination` for it never matches the grid's drag, and only a view's innermost drop target gets
     a drop, so a second target around the upload's is never asked (both seen on macOS 15 and 27).
+  - **Apps that take files and no promises** (Telegram) are given the address of each photo's file, which comes after the
+    promise on the pasteboard and is made only when an app asks (`OriginalDragItem`, `OriginalDragFiles`; for the open
+    photo, `OriginalTransfer`'s last file representation). The originals start to download as the drag leaves Verso's
+    window, four at a time, so a drag onto an album downloads nothing, and stop when it is let go over nothing. Such an
+    app reads the addresses as the drag comes over it, standing still with Verso until they are answered, and AppKit
+    keeps an answer for the rest of the drag: so all the files are given or none, after 5 s at most, and files that come
+    later are there when the same photos are dragged again. More than 200 photos go as promises only.
   - The timeline has no names, so a drag reads its photos' details as it starts (`OriginalDrag`: 16 at a time, waited
     for at most a second), and one whose details have not arrived is named after its asset. A name an earlier photo
     in the drag already has, whatever its case, gets a number before its extension, as Finder numbers a copy
@@ -2950,6 +2957,13 @@ to come.
     account may only view, the pointer refuses the drop, as Finder's does over a folder it cannot write. A row of the
     Albums page's list (`dropDestination` on its `TableRow`) cannot refuse one as it comes, so the import at the
     sidebar's foot says why nothing was imported.
+  - **Copy (⌘C, Edit > Copy) copies originals as files,** as Finder does (`OriginalClipboard`): the grid's selection, up
+    to 200 photos so a library selected by mistake is not downloaded, or the open photo, with its picture beside the file
+    for an app that takes no files. The pasteboard is emptied as the copy starts and filled when every original is there,
+    so a paste too early gives nothing rather than what was copied before. The files stay until the next copy or launch
+    (Copy as File is the same copy). Copy Image and Copy Original Image copy the picture alone. Share > Copy leaves the
+    addresses of the share's files on the pasteboard, so they stay until the next such copy; the share knows Copy by the
+    pasteboard's change count, as the system gives the service no name.
   - **Paste imports as a drop does,** as on Linux (`PasteImport`): ⌘V or Edit > Paste on a page of photos or the open
     photo takes the files Finder copied as they are, and a picture with no file (a screenshot to the clipboard, Copy
     Image in Safari) as "Pasted Image 2026-12-13 at 15.04.22", in the format it came in (PNG, JPEG, HEIC or GIF; TIFF,
@@ -2958,7 +2972,7 @@ to come.
     the photo, without its date taken or its place (macOS 27), which comes in as a pasted picture rather than under
     the internal name of the file in Photos' library it also offers. A pasted picture waits a day in a
     folder of its own in the temporary directory, so Retry Failed still finds it, and goes at a later paste. What Verso
-    copied itself (Copy Image, Copy Original Image, Copy as File) is in Immich already and is never pasted back: Edit >
+    copied itself (⌘C, Copy Image, Copy Original Image, Copy as File) is in Immich already and is never pasted back: Edit >
     Paste stays off while the pasteboard's change count is the one Verso's own copy left. The grid answers Paste through
     the responder chain and the open photo through `onPasteCommand`, so a text field with the keys keeps its own.
   - **An import shows at the foot of the sidebar** (`ImportSidebarStatus` over `ImportStatusRow`, which takes a plain

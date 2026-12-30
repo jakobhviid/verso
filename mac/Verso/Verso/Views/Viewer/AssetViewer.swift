@@ -88,7 +88,7 @@ struct AssetViewer: View {
                     Button(tr("Copy Image", comment: "A menu item that copies the photo, as shown, to the clipboard.")) { viewer.copy() }
                     Button(tr("Copy Original Image", comment: "A menu item that copies the photo's original file's picture to the clipboard.")) { viewer.copy(original: true) }
                 }
-                Button(tr("Copy as File", comment: "A menu item that copies the photo's original file to the clipboard, to paste in Finder.")) { viewer.copy(asFile: true) }
+                Button(tr("Copy as File", comment: "A menu item that copies the photo's original file to the clipboard, to paste in Finder.")) { viewer.copyFile() }
                 Divider()
             }
             if isPresentation {
@@ -124,6 +124,8 @@ struct AssetViewer: View {
         .onKeyPress(action: handleKey)
         // ⌫ is the key of the Edit menu's Delete, which takes it before the viewer sees it.
         .onDeleteCommand { delete(command: false) }
+        // The Edit menu's Copy (⌘C): the original as a file, and a photo's picture beside it.
+        .onCommand(#selector(NSText.copy(_:)), perform: viewer.map { viewer in { viewer.copyFile(withPicture: true) } })
         // The Edit menu's Paste (⌘V) imports what the pasteboard holds, as on the page behind (`PasteImport`).
         .onPasteCommand(of: [.fileURL, .image], validator: { _ in PasteImport.canPaste() ? true : nil }) { (_: Bool) in
             model.pasteImport(session: session)

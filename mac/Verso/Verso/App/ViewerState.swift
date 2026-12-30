@@ -160,48 +160,38 @@ final class ViewerState: NSObject, NSWindowDelegate {
     }
     func windowDidExitFullScreen(_ notification: Notification) { close() }
 
-    func copy(original: Bool = false, asFile: Bool = false) {
+    /// ⌘C and Copy as File: the original as a file, and for ⌘C on a photo its picture beside it (`OriginalClipboard`).
+    func copyFile(withPicture: Bool = false) {
+        guard let id = currentID else { return }
+        let picture = withPicture && model.item(id)?.isVideo == false
+        OriginalClipboard.copy([id], model: model, session: session, picture: picture ? id : nil)
+    }
+
+    /// Copy Image and Copy Original Image: the picture, with no file.
+    func copy(original: Bool = false) {
         guard let id = currentID, !Self.copying else { return }
         Self.copying = true
-        Self.pruneClipboard()
+        OriginalClipboard.replaced()
         Task {
             defer { Self.copying = false }
             do {
-                if asFile {
-                    let asset = try await session.client.asset(id)
-                    let (temporaryFile, response) = try await session.client.session.download(for: session.client.originalRequest(id))
-                    defer { try? FileManager.default.removeItem(at: temporaryFile) }
-                    guard (response as? HTTPURLResponse)?.statusCode == 200 else { throw CocoaError(.fileReadUnknown) }
-                    guard session.lockedFolder?.isDiscarded != true else { return }
-                    // Locked Folder copies stay in its own folder, which is removed on lock.
-                    let directory = (session.client.transferRoot?.appendingPathComponent("Clipboard")
-                        ?? FileManager.default.temporaryDirectory.appendingPathComponent("ViewerClipboard")).appendingPathComponent(UUID().uuidString)
-                    try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
-                    let file = directory.appendingPathComponent((asset.originalFileName as NSString).lastPathComponent)
-                    try FileManager.default.copyItem(at: temporaryFile, to: file)
-                    NSPasteboard.general.clearContents()
-                    NSPasteboard.general.writeObjects([file as NSURL])
-                    session.lockedFolder?.pasteboardChangeCount = NSPasteboard.general.changeCount
-                    PasteImport.noteOwnWrite() // in Immich already: never pasted back
+                let image: NSImage
+                if original {
+                    let (file, response) = try await session.client.session.download(for: session.client.originalRequest(id))
+                    defer { try? FileManager.default.removeItem(at: file) }
+                    guard (response as? HTTPURLResponse)?.statusCode == 200,
+                          let source = CGImageSourceCreateWithURL(file as CFURL, nil),
+                          let decoded = CGImageSourceCreateImageAtIndex(source, 0, [kCGImageSourceShouldCacheImmediately: true] as CFDictionary) else { throw CocoaError(.fileReadCorruptFile) }
+                    image = NSImage(cgImage: decoded, size: .zero)
                 } else {
-                    let image: NSImage
-                    if original {
-                        let (file, response) = try await session.client.session.download(for: session.client.originalRequest(id))
-                        defer { try? FileManager.default.removeItem(at: file) }
-                        guard (response as? HTTPURLResponse)?.statusCode == 200,
-                              let source = CGImageSourceCreateWithURL(file as CFURL, nil),
-                              let decoded = CGImageSourceCreateImageAtIndex(source, 0, [kCGImageSourceShouldCacheImmediately: true] as CFDictionary) else { throw CocoaError(.fileReadCorruptFile) }
-                        image = NSImage(cgImage: decoded, size: .zero)
-                    } else {
-                        guard let preview = await session.pipeline.thumbnail(id, size: .preview) else { throw CocoaError(.fileReadCorruptFile) }
-                        image = NSImage(cgImage: preview, size: .zero)
-                    }
-                    guard session.lockedFolder?.isDiscarded != true else { return }
-                    NSPasteboard.general.clearContents()
-                    NSPasteboard.general.writeObjects([image])
-                    session.lockedFolder?.pasteboardChangeCount = NSPasteboard.general.changeCount
-                    PasteImport.noteOwnWrite() // in Immich already: never pasted back
+                    guard let preview = await session.pipeline.thumbnail(id, size: .preview) else { throw CocoaError(.fileReadCorruptFile) }
+                    image = NSImage(cgImage: preview, size: .zero)
                 }
+                guard session.lockedFolder?.isDiscarded != true else { return }
+                NSPasteboard.general.clearContents()
+                NSPasteboard.general.writeObjects([image])
+                session.lockedFolder?.pasteboardChangeCount = NSPasteboard.general.changeCount
+                PasteImport.noteOwnWrite() // in Immich already: never pasted back
             } catch { model.lastError = error.localizedDescription; session.handle(error) }
         }
     }
@@ -210,11 +200,6 @@ final class ViewerState: NSObject, NSWindowDelegate {
     func showAtHome() {
         guard let id = currentID, let home else { return }
         Self.show(id: id, in: home, model: model, session: session, close: { self.close() })
-    }
-
-    static func pruneClipboard() {
-        let directory = FileManager.default.temporaryDirectory.appendingPathComponent("ViewerClipboard")
-        try? FileManager.default.removeItem(at: directory)
     }
 
     /// Show in All Photos (`home` the library) or Show in Archive (the Archive): the page there, scrolled to the photo

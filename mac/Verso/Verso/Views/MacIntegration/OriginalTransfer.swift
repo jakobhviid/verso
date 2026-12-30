@@ -35,6 +35,12 @@ struct OriginalTransfer: Transferable, Identifiable, Sendable {
         original(.image)
         original(.movie)
         original(.data)
+        #if os(macOS)
+        // For an app that takes files and no promises (Telegram), which asks for the address as it needs the file.
+        DataRepresentation(exportedContentType: .fileURL) { item in
+            try await item.file.download(item.id, client: item.client).dataRepresentation
+        }
+        #endif
         ProxyRepresentation(exporting: { _ in OriginalDragMarker() })
         ProxyRepresentation(exporting: { item in AlbumAssetTransfer(ids: item.albumIDs ?? []) })
             .exportingCondition { $0.albumIDs != nil }

@@ -25,6 +25,8 @@ struct PhotoGridActions {
     /// The Edit menu's Paste: whether the pasteboard holds something the page imports, and importing it (`PasteImport`).
     var canPaste: () -> Bool = { false }
     var paste: () -> Void = {}
+    /// The Edit menu's Copy (⌘C): these photos' originals, as files (`OriginalClipboard`).
+    var copy: ([String]) -> Void = { _ in }
 }
 
 /// The grid's handle for its page: where the grid is and how it lays its rows out, for the date scroller and the
@@ -1006,6 +1008,18 @@ final class PhotoGridScrollView: NSScrollView {
         parent?.actions.paste()
     }
 
+    // MARK: Copy
+
+    fileprivate func canCopy() -> Bool {
+        guard let model, !isCovered else { return false }
+        return (1...OriginalClipboard.limit).contains(model.selection.count)
+    }
+
+    fileprivate func copySelection() {
+        guard canCopy(), let model else { return }
+        parent?.actions.copy(model.macDragSelection)
+    }
+
     // MARK: Dragging out
 
     /// The photos dragged out as their originals, promised (OriginalFilePromise): the selection in the grid's order when
@@ -1014,8 +1028,17 @@ final class PhotoGridScrollView: NSScrollView {
     private func beginDrag(from place: PhotoGridGeometry.Place, event: NSEvent) {
         guard let model, let parent, let dragged = asset(at: place) else { return }
         let ids = model.selection.contains(dragged.id) ? model.macDragSelection : [dragged.id]
-        let drag = OriginalDrag(ids: ids, client: parent.client, asJPEG: event.modifierFlags.contains(.option))
+        let asJPEG = event.modifierFlags.contains(.option)
+        let drag = OriginalDrag(ids: ids, client: parent.client, asJPEG: asJPEG)
         drag.start()
+        // The same photos dragged again, as after files that came too late: those files.
+        var files: OriginalDragFiles?
+        if let last = dragSource.files, last.serves(ids, asJPEG: asJPEG) {
+            last.dragAgain()
+            files = last
+        } else if ids.count <= OriginalDragFiles.limit {
+            files = OriginalDragFiles(ids: ids, drag: drag, client: parent.client, asJPEG: asJPEG)
+        }
         // The tiles in view, each at its place with its picture; the others gather at the dragged one.
         var shown: [String: (frame: NSRect, image: NSImage?)] = [:]
         for item in collectionView.visibleItems() {
@@ -1024,18 +1047,21 @@ final class PhotoGridScrollView: NSScrollView {
         }
         let start: (frame: NSRect, image: NSImage?) = shown[dragged.id] ?? (geometry.tileFrame(place), nil)
         let lockedFolder = model.source == .locked
-        var promises: [OriginalFilePromise] = []
+        var writers: [OriginalDragItem] = []
         let items = ids.enumerated().map { position, id in
             let promise = OriginalFilePromise(id: id, file: drag.file(at: position), client: parent.client,
-                                              albumIDs: lockedFolder ? nil : [id])
-            promises.append(promise)
-            let item = NSDraggingItem(pasteboardWriter: promise)
+                                              albumIDs: lockedFolder ? nil : [id], files: files)
+            let writer = OriginalDragItem(promise: promise, files: files)
+            writers.append(writer)
+            let item = NSDraggingItem(pasteboardWriter: writer)
             let place: (frame: NSRect, image: NSImage?) = shown[id] ?? (start.frame, nil)
             item.setDraggingFrame(place.frame, contents: place.image ?? (id == dragged.id ? start.image : nil))
             return item
         }
         // Kept until the next drag: a receiver may ask for the files after the drag has ended.
-        dragSource.promises = promises
+        dragSource.items = writers
+        dragSource.files = files
+        dragSource.window = collectionView.window
         _ = collectionView.beginDraggingSession(with: items, event: event, source: dragSource)
     }
 
@@ -1266,13 +1292,19 @@ final class PhotoGridCollectionView: NSCollectionView {
         controller?.deleteSelection()
     }
 
+    /// The Edit menu's Copy (⌘C): the selection's originals, as files.
+    @objc func copy(_ sender: Any?) {
+        controller?.copySelection()
+    }
+
     /// The Edit menu's Paste (⌘V): what the pasteboard holds is imported, as a drop on the page is.
     @objc func paste(_ sender: Any?) {
         controller?.paste()
     }
 
-    /// Paste only while the pasteboard holds something to import; the grid's other items as AppKit has them.
+    /// Copy only with photos selected, and Paste only while the pasteboard holds something to import; the grid's other items as AppKit has them.
     @objc func validateMenuItem(_ menuItem: NSMenuItem) -> Bool {
+        if menuItem.action == #selector(copy(_:)) { return controller?.canCopy() == true }
         if menuItem.action == #selector(paste(_:)) { return controller?.canPaste() == true }
         return true
     }
@@ -1284,7 +1316,20 @@ final class PhotoGridCollectionView: NSCollectionView {
 
 /// What the grid's drags out are: copies of the originals.
 @MainActor private final class PhotoGridDragSource: NSObject, NSDraggingSource {
-    var promises: [OriginalFilePromise] = []
+    var items: [OriginalDragItem] = []
+    var files: OriginalDragFiles?
+    weak var window: NSWindow?
+
+    /// Out of Verso's window the files start to come, so an app that takes no promises waits less for them; a drag onto an
+    /// album in the sidebar downloads nothing.
+    func draggingSession(_ session: NSDraggingSession, movedTo screenPoint: NSPoint) {
+        if let window, !window.frame.contains(screenPoint) { files?.start() }
+    }
+
+    func draggingSession(_ session: NSDraggingSession, endedAt screenPoint: NSPoint, operation: NSDragOperation) {
+        // Let go over nothing. An app that waited in vain may be given the same photos again: theirs still come.
+        if operation.isEmpty, let files, !files.wasAsked { files.cancel() }
+    }
 
     func draggingSession(_ session: NSDraggingSession, sourceOperationMaskFor context: NSDraggingContext) -> NSDragOperation {
         .copy
