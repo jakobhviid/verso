@@ -62,6 +62,14 @@ extension View {
                 }
                 return nil
             }
+            // For an app that takes files and no promises, as in `OriginalTransfer`.
+            provider.registerDataRepresentation(forTypeIdentifier: UTType.fileURL.identifier, visibility: .all) { completion in
+                Task {
+                    do { completion(try await original.file.download(original.id, client: original.client).dataRepresentation, nil) }
+                    catch { completion(nil, error) }
+                }
+                return nil
+            }
             provider.registerDataRepresentation(forTypeIdentifier: UTType.immichOriginalDrag.identifier, visibility: .all) { completion in
                 completion(try? JSONEncoder().encode(OriginalDragMarker()), nil)
                 return nil

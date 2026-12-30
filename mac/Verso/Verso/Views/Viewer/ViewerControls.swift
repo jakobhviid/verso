@@ -12,13 +12,14 @@ final class ViewerCommandContext {
     var presentation: ViewerState?
 }
 
+/// ⌘C where the Edit menu's Copy does not reach the photo (`AssetViewer`'s `onCommand`).
 @MainActor
-private func copyViewerImage(_ press: KeyPress, state: ViewerState?) -> KeyPress.Result {
+private func copyViewerFile(_ press: KeyPress, state: ViewerState?) -> KeyPress.Result {
     guard press.modifiers == .command, press.characters == "c",
           !(NSApp.keyWindow?.firstResponder is NSText),
           !(NSApp.keyWindow?.firstResponder is NSTextField),
-          let state, let id = state.currentID, state.model.item(id)?.isVideo == false else { return .ignored }
-    state.copy()
+          let state, state.currentID != nil else { return .ignored }
+    state.copyFile(withPicture: true)
     return .handled
 }
 
@@ -48,7 +49,7 @@ struct ViewerIntegration: ViewModifier {
                     }
                 }
             }
-            .onKeyPress(keys: ["c"]) { copyViewerImage($0, state: state) }
+            .onKeyPress(keys: ["c"]) { copyViewerFile($0, state: state) }
             .onAppear {
                 if state == nil { state = ViewerState(model: model, session: session) }
                 let current = state
@@ -74,7 +75,7 @@ struct ViewerCommands: Commands {
                 .disabled(state?.currentID == nil || state?.model.item(state?.currentID ?? "")?.isVideo == true)
             Button(tr("Copy Original Image", comment: "A menu item that copies the photo's original file's picture to the clipboard.")) { state?.copy(original: true) }
                 .disabled(state?.currentID == nil || state?.model.item(state?.currentID ?? "")?.isVideo == true)
-            Button(tr("Copy as File", comment: "A menu item that copies the photo's original file to the clipboard, to paste in Finder.")) { state?.copy(asFile: true) }.disabled(state?.currentID == nil)
+            Button(tr("Copy as File", comment: "A menu item that copies the photo's original file to the clipboard, to paste in Finder.")) { state?.copyFile() }.disabled(state?.currentID == nil)
         }
         CommandGroup(after: .toolbar) {
             Button(tr("Start Slideshow", comment: "A menu item that starts a slideshow of the photos shown.")) { state?.present(slideshow: true) }.disabled(state == nil || state?.model.totalCount == 0)
@@ -157,7 +158,7 @@ struct ViewerPresentation: View {
             Button(tr("OK", comment: "A button that closes a message once it is read.")) {}
         } message: { Text(state.model.lastError ?? "") }
         .modifier(LockedFolderQuestionAlert(model: state.model, fullScreen: true))
-        .onKeyPress(keys: ["c"]) { copyViewerImage($0, state: state) }
+        .onKeyPress(keys: ["c"]) { copyViewerFile($0, state: state) }
         .onContinuousHover { phase in
             guard case .active = phase else { return }
             if !state.controlsVisible { state.controlsVisible = true }

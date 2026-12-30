@@ -146,6 +146,7 @@ final class OriginalFixtureProtocol: URLProtocol, @unchecked Sendable {
         let lockedClient = ImmichClient(serverURL: server, apiURL: server, credential: nil, session: session, transferRoot: lockedRoot)
         let image = UTType.image.identifier, movie = UTType.movie.identifier, data = UTType.data.identifier
         let marker = UTType.immichOriginalDrag.identifier, ids = UTType.albumAssetIDs.identifier
+        let fileURL = UTType.fileURL.identifier
 
         // Cells and the viewer build items all the time; only a drag reads the details.
         _ = (0..<100).map { _ in OriginalTransfer(id: "a", client: client, albumIDs: ["a"]) }
@@ -155,7 +156,7 @@ final class OriginalFixtureProtocol: URLProtocol, @unchecked Sendable {
         // Finder name the file from it before the download), then the in-app marker and album IDs. Never JSON alone.
         let heic = UTType.heic.identifier
         let grid = provider(OriginalTransfer(id: "a", client: client, albumIDs: ["a"]))
-        precondition(grid.registeredTypeIdentifiers == [heic, marker, ids], "\(grid.registeredTypeIdentifiers)")
+        precondition(grid.registeredTypeIdentifiers == [heic, fileURL, marker, ids], "\(grid.registeredTypeIdentifiers)")
         precondition(grid.suggestedName == "IMG_0001.HEIC", "\(grid.suggestedName ?? "nil")")
         precondition(grid.hasItemConformingToTypeIdentifier(image) && grid.hasItemConformingToTypeIdentifier(data))
         precondition(!grid.hasItemConformingToTypeIdentifier(movie) && !grid.hasItemConformingToTypeIdentifier(UTType.jpeg.identifier),
@@ -174,7 +175,7 @@ final class OriginalFixtureProtocol: URLProtocol, @unchecked Sendable {
         for (id, type, expected) in [("v", UTType.quickTimeMovie.identifier, "MOV_0002.MOV"), ("raw", image, "DSC_0003.NEF"), ("audio", data, "voice.m4a"),
                                      ("path", UTType.jpeg.identifier, "Escape.JPG")] {
             let item = provider(OriginalTransfer(id: id, client: client, albumIDs: [id]))
-            precondition(item.registeredTypeIdentifiers == [type, marker, ids], "\(id): \(item.registeredTypeIdentifiers)")
+            precondition(item.registeredTypeIdentifiers == [type, fileURL, marker, ids], "\(id): \(item.registeredTypeIdentifiers)")
             precondition(item.suggestedName == expected, "\(id): \(item.suggestedName ?? "nil")")
             guard case .success(let (_, bytes)) = await file(item) else { preconditionFailure("\(id) must export") }
             precondition(bytes == Data("original-\(id)".utf8))
@@ -187,7 +188,7 @@ final class OriginalFixtureProtocol: URLProtocol, @unchecked Sendable {
         precondition(Set(formats.map(\.1)) == Set(OriginalFile.formats), "Every advertised format is checked")
         for (id, type) in formats {
             let item = provider(OriginalTransfer(id: id, client: client, albumIDs: [id]))
-            precondition(item.registeredTypeIdentifiers == [type.identifier, marker, ids], "\(id): \(item.registeredTypeIdentifiers)")
+            precondition(item.registeredTypeIdentifiers == [type.identifier, fileURL, marker, ids], "\(id): \(item.registeredTypeIdentifiers)")
             guard case .success(let (name, bytes)) = await file(item) else { preconditionFailure("\(id) must export") }
             precondition(name == "A.\(id)" && bytes == Data("original-\(id)".utf8), "\(id): \(name)")
             // A receiver in another app (WhatsApp) gets the type's bytes without the name: the original, untouched,
@@ -198,7 +199,7 @@ final class OriginalFixtureProtocol: URLProtocol, @unchecked Sendable {
         }
         for (id, type) in [("mismatch", image), ("other", data)] {
             let item = provider(OriginalTransfer(id: id, client: client))
-            precondition(item.registeredTypeIdentifiers == [type, marker], "\(id): \(item.registeredTypeIdentifiers)")
+            precondition(item.registeredTypeIdentifiers == [type, fileURL, marker], "\(id): \(item.registeredTypeIdentifiers)")
         }
         // Known limit: a kind has no extension, so a data receiver's file has none either (RAW, other video formats).
         let rawReceived = await received(provider(OriginalTransfer(id: "raw", client: client)))
@@ -206,7 +207,7 @@ final class OriginalFixtureProtocol: URLProtocol, @unchecked Sendable {
 
         // Details unavailable: generic data named after the asset, never a guessed type; the file still arrives.
         let unknown = provider(OriginalTransfer(id: "nodetails", client: client, albumIDs: ["nodetails"]))
-        precondition(unknown.registeredTypeIdentifiers == [data, marker, ids] && unknown.suggestedName == "nodetails")
+        precondition(unknown.registeredTypeIdentifiers == [data, fileURL, marker, ids] && unknown.suggestedName == "nodetails")
         guard case .success = await file(unknown) else { preconditionFailure("The original must still export") }
 
         // Details too slow: the drag starts after the timeout, with the fallback.
@@ -214,7 +215,7 @@ final class OriginalFixtureProtocol: URLProtocol, @unchecked Sendable {
         let slowItem = OriginalTransfer(id: "slow", client: client)
         let slow = provider(slowItem)
         let waited = Date().timeIntervalSince(slowStart)
-        precondition(slow.registeredTypeIdentifiers == [data, marker] && slow.suggestedName == "slow")
+        precondition(slow.registeredTypeIdentifiers == [data, fileURL, marker] && slow.suggestedName == "slow")
         precondition(waited >= OriginalFile.timeout * 0.9 && waited < OriginalFile.timeout + 0.5, "Waited \(waited)s")
 
         // A response after the deadline cannot change the type/name between representation conditions.
@@ -226,7 +227,7 @@ final class OriginalFixtureProtocol: URLProtocol, @unchecked Sendable {
         try await Task.sleep(for: .milliseconds(100))
         precondition(slowItem.file.resolved == .init(name: "slow", type: .data))
         let late = provider(slowItem)
-        precondition(late.registeredTypeIdentifiers == [data, marker] && late.suggestedName == "slow")
+        precondition(late.registeredTypeIdentifiers == [data, fileURL, marker] && late.suggestedName == "slow")
 
         // A multi-item drag reads every item's details at once (one 0.4 s round trip, not four).
         let batchStart = Date()
@@ -297,7 +298,7 @@ final class OriginalFixtureProtocol: URLProtocol, @unchecked Sendable {
 
         // Viewer and Locked Folder items: file and marker only, no album IDs.
         let locked = provider(OriginalTransfer(id: "a", client: lockedClient))
-        precondition(locked.registeredTypeIdentifiers == [heic, marker], "\(locked.registeredTypeIdentifiers)")
+        precondition(locked.registeredTypeIdentifiers == [heic, fileURL, marker], "\(locked.registeredTypeIdentifiers)")
         let lockedIDs = await albumIDs(locked)
         precondition(lockedIDs == nil)
         precondition(UploadDropPolicy.isInternal([locked], pasteboard: .withUniqueName()))
@@ -356,6 +357,55 @@ final class OriginalFixtureProtocol: URLProtocol, @unchecked Sendable {
         }
         precondition(missingError != nil, "A failed download fails the promise")
 
+        // An app that takes no promises asks for the files' addresses: all of the drag's, once every one is there, or none.
+        func written(_ ids: [String], timeout: TimeInterval = 5) -> (pasteboard: NSPasteboard, items: [OriginalDragItem], files: OriginalDragFiles) {
+            let drag = OriginalDrag(ids: ids, client: client)
+            let files = OriginalDragFiles(ids: ids, drag: drag, client: client, asJPEG: false, timeout: timeout)
+            let items = ids.enumerated().map { position, id in
+                OriginalDragItem(promise: OriginalFilePromise(id: id, file: drag.file(at: position), client: client, albumIDs: [id], files: files),
+                                 files: files)
+            }
+            let pasteboard = NSPasteboard.withUniqueName()
+            precondition(pasteboard.writeObjects(items))
+            return (pasteboard, items, files)
+        }
+        func addresses(_ pasteboard: NSPasteboard) -> [URL] {
+            (pasteboard.pasteboardItems ?? []).compactMap { $0.string(forType: .fileURL).flatMap(URL.init(string:)) }
+        }
+        let whole = written(["b", "a"])
+        precondition(whole.items[0].writableTypes(for: whole.pasteboard).last == .fileURL, "The address comes after the promise")
+        precondition(!whole.files.wasAsked && !whole.files.serves(["b", "a"], asJPEG: false), "Nothing is downloaded before an app asks")
+        let wholeFiles = addresses(whole.pasteboard)
+        precondition(wholeFiles.map(\.lastPathComponent) == ["IMG_0001.HEIC", "IMG_0001 2.HEIC"], "\(wholeFiles)")
+        let wholeBytes = try wholeFiles.map { try Data(contentsOf: $0) }
+        precondition(wholeBytes == [Data("original-b".utf8), Data("original-a".utf8)], "The files are the originals")
+        precondition(whole.files.wasAsked && whole.files.serves(["b", "a"], asJPEG: false), "The same photos dragged again have their files")
+        precondition(!whole.files.serves(["a", "b"], asJPEG: false) && !whole.files.serves(["b", "a"], asJPEG: true))
+        let shared = dropped.appendingPathComponent("shared")
+        let sharedError: Error? = await withCheckedContinuation { continuation in
+            whole.items[1].promise.filePromiseProvider(whole.items[1].promise, writePromiseTo: shared) { continuation.resume(returning: $0) }
+        }
+        precondition(sharedError == nil && (try? Data(contentsOf: shared)) == Data("original-a".utf8), "The promise takes the file already there")
+        let partial = written(["a", "missing"])
+        precondition(addresses(partial.pasteboard).isEmpty, "One original missing: no address, rather than part of the drag")
+        let tooLate = written(["a", "held"], timeout: 0.5)
+        let asked = Date()
+        precondition(addresses(tooLate.pasteboard).isEmpty && Date().timeIntervalSince(asked) < 2, "The wait has a limit, for the whole drag")
+        precondition(tooLate.files.serves(["a", "held"], asJPEG: false), "What came too late still comes, for the next drag")
+        tooLate.files.cancel()
+        precondition(!tooLate.files.serves(["a", "held"], asJPEG: false), "Nothing comes from a drag that was cancelled")
+
+        // ⌘C: the originals in the selection's order, under their own names, those of one name numbered; all or none.
+        let clipboard = root.appendingPathComponent("Clipboard", isDirectory: true)
+        let copied = try await OriginalFiles.download(["b", "v", "a", "p1", "p2", "p3"], client: client, to: clipboard)
+        precondition(copied.map(\.lastPathComponent) == ["IMG_0001.HEIC", "MOV_0002.MOV", "IMG_0001 2.HEIC", "P1.JPG", "P2.JPG", "P3.JPG"], "\(copied)")
+        let copiedBytes = try copied.map { try Data(contentsOf: $0) }
+        precondition(copiedBytes == ["b", "v", "a", "p1", "p2", "p3"].map { Data("original-\($0)".utf8) } && copied.allSatisfy { $0.path.hasPrefix(clipboard.path) })
+        do {
+            _ = try await OriginalFiles.download(["a", "missing"], client: client, to: clipboard.appendingPathComponent("failed"))
+            preconditionFailure("A copy with an original missing must fail")
+        } catch {}
+
         // A drag started with Option held (`asJPEG`): a HEIC, HEIF, HIF or AVIF original is named, advertised and
         // written as its JPEG, its metadata and colour profile kept, and the HEIC beside it goes; every other original
         // goes as it is; the names are numbered after the conversion.
@@ -363,7 +413,7 @@ final class OriginalFixtureProtocol: URLProtocol, @unchecked Sendable {
         precondition(!["a.jpg", "a.png", "a.NEF", "a.mov", "a"].contains(where: JPEGConversion.converts), "Nothing else converts")
         OriginalFixtureProtocol.realHEIC.withLock { $0 = heicFixture() }
         let jpegItem = provider(OriginalTransfer(id: "real", client: client, albumIDs: ["real"], asJPEG: true))
-        precondition(jpegItem.registeredTypeIdentifiers == [UTType.jpeg.identifier, marker, ids], "\(jpegItem.registeredTypeIdentifiers)")
+        precondition(jpegItem.registeredTypeIdentifiers == [UTType.jpeg.identifier, fileURL, marker, ids], "\(jpegItem.registeredTypeIdentifiers)")
         precondition(jpegItem.suggestedName == "IMG_0005.jpg", "\(jpegItem.suggestedName ?? "nil")")
         guard case .success(let (jpegName, jpegBytes)) = await file(jpegItem) else { preconditionFailure("The JPEG must export") }
         precondition(jpegName == "IMG_0005.jpg" && isFixtureJPEG(jpegBytes), "A JPEG with the HEIC's metadata: \(jpegName)")

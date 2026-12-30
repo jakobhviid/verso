@@ -930,7 +930,8 @@ struct AssetGridView: View {
                 menu: { asset in AnyView(contextMenu(for: asset)) },
                 setLevel: { level in gridLevel = level },
                 canPaste: { PasteImport.canPaste() },
-                paste: { pasteImport() }))
+                paste: { pasteImport() },
+                copy: { OriginalClipboard.copy($0, model: model, session: session) }))
         // The photos run on under the bars, which the scroll view's insets keep them clear of at rest.
         .ignoresSafeArea(.container, edges: .top)
         .onGeometryChange(for: EdgeInsets.self) { $0.safeAreaInsets } action: { gridInsets = $0 }

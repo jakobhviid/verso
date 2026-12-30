@@ -81,6 +81,10 @@ struct SharingMenuItems: View {
     private let downloads: ShareDownloads
     /// Verso's own link actions, so choosing one ends the share at once: it takes nothing from the picker.
     private var linkServices: [NSSharingService] = []
+    /// The pasteboard's change count as a service was chosen: Copy, which has no name of its own, changes it.
+    private var pasteboardCount = NSPasteboard.general.changeCount
+    /// The files the last Copy put on the pasteboard, there to be pasted until the next (`SharingTemporaryFiles`).
+    fileprivate static var copied: ShareDownloads?
 
     private init(session: LibrarySession, assetIDs: [String], offersLinks: Bool) {
         self.session = session
@@ -151,11 +155,27 @@ struct SharingMenuItems: View {
     func sharingServicePicker(_ sharingServicePicker: NSSharingServicePicker, didChoose service: NSSharingService?) {
         ShareDownloads.log.info("share picker: \(service?.title ?? "nothing", privacy: .public) chosen")
         // Closed without a choice, or a link action, which downloads nothing: the share is over.
-        if let service, !linkServices.contains(service) { return }
+        if let service, !linkServices.contains(service) {
+            pasteboardCount = NSPasteboard.general.changeCount
+            return
+        }
         finish()
     }
 
-    func sharingService(_ sharingService: NSSharingService, didShareItems items: [Any]) { finish() }
+    /// Copy leaves the files' addresses on the pasteboard, to be read when they are pasted, so its files stay; every other
+    /// service is done with them. The pasteboard may change just after Copy says it is done.
+    func sharingService(_ sharingService: NSSharingService, didShareItems items: [Any]) {
+        Task {
+            try? await Task.sleep(for: .seconds(1))
+            guard NSPasteboard.general.changeCount != pasteboardCount else { return finish() }
+            ShareDownloads.log.info("share picker: the files stay for the pasteboard")
+            PasteImport.noteOwnWrite() // in Immich already: never pasted back
+            session.lockedFolder?.pasteboardChangeCount = NSPasteboard.general.changeCount
+            Self.copied?.close()
+            Self.copied = downloads
+            Self.open.remove(self)
+        }
+    }
 
     func sharingService(_ sharingService: NSSharingService, didFailToShareItems items: [Any], error: any Error) {
         finish()
@@ -268,6 +288,9 @@ private final class ShareDownloads: Sendable {
         }
     }
 
+    /// The name of the folder the files are in, once there is one.
+    var folderName: String? { state.withLock { $0.folder?.lastPathComponent } }
+
     /// The share is over: downloads still going stop, and the folder goes.
     func close() {
         state.withLock { current in
@@ -346,12 +369,13 @@ private struct AddToSharedLinkView: View {
 }
 
 /// Folders an earlier share left behind, when the app ended or a service never said it was done; an hour old, so
-/// another window's share in progress keeps its own.
+/// another window's share in progress keeps its own. The last Copy's, which may still be pasted, stays too.
 enum SharingTemporaryFiles {
-    static func sweep() {
+    @MainActor static func sweep() {
+        let copied = SharePicker.copied?.folderName
         let manager = FileManager.default
         let folders = (try? manager.contentsOfDirectory(at: manager.temporaryDirectory, includingPropertiesForKeys: [.creationDateKey, .isDirectoryKey])) ?? []
-        for folder in folders where folder.lastPathComponent.hasPrefix("ImmichShare-") {
+        for folder in folders where folder.lastPathComponent.hasPrefix("ImmichShare-") && folder.lastPathComponent != copied {
             guard let values = try? folder.resourceValues(forKeys: [.creationDateKey, .isDirectoryKey]),
                   values.isDirectory == true, let created = values.creationDate,
                   created < Date().addingTimeInterval(-3600) else { continue }

@@ -6,8 +6,8 @@ import UniformTypeIdentifiers
 /// does (`UploadDropModifier`): files copied in Finder as they are; a picture with no file (a screenshot to the
 /// clipboard, Copy Image in Safari) saved under "Pasted Image <date> at <time>" in the format it came in, PNG, JPEG,
 /// HEIC or GIF, and TIFF as PNG. Into the library, and into the album whose page it is pasted on; an album the account
-/// may only view takes nothing, and the import at the sidebar's foot says why. What Verso copied itself (Copy Image,
-/// Copy Original Image, Copy as File) is in Immich already, so it is never pasted back. Text fields keep their own
+/// may only view takes nothing, and the import at the sidebar's foot says why. What Verso copied itself (⌘C, Copy Image,
+/// Copy Original Image, Copy as File, Share > Copy) is in Immich already, so it is never pasted back. Text fields keep their own
 /// paste: the grid's view and the open photo answer the Edit menu's Paste only while they have the keys. As on Linux
 /// (SPEC.md, "Verso's window on Linux").
 @MainActor enum PasteImport {
