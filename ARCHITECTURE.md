@@ -3330,6 +3330,27 @@ to any photo lands on it in a library of any size.
 - **The tiles are drawn in layers** (`PhotoGridTileView`) and show the picture already in memory for their photo from
   their first frame, as the iPhone's do (`GridTile.thumbnailAtHand`): the thumbnail asked for, the other size, or the
   ThumbHash, so no grey square flashes on a fast scroll or a zoom. Nothing fades in as it loads.
+- **What a scroll leaves the main thread:** a tile takes the frame the layout gives it
+  (`PhotoGridTileItem.preferredLayoutAttributesFitting`), as AppKit would otherwise size each one through Auto Layout as
+  it comes into view; and a thumbnail is drawn in the main screen's colour space and pixel format as it is decoded
+  (`ImagePipeline.drawnForScreen`), as Core Animation would otherwise convert it on the main thread when it first shows.
+  On a second screen with other colours it shows right, converted there.
+- **Photos rather than ThumbHashes on a fast scroll and after a jump:**
+  - **Read ahead:** the thumbnails of the five screens above and below are decoded, the way the grid scrolls first, four
+    at a time and apart from the tiles in view (`PhotoGridCollection.readAhead`).
+  - **A thumbnail on disk shows at once, however old** (`ImagePipeline.keptRequest`). Immich lets one be used for a day
+    without asking, and stale for thirty days while it is checked (`stale-while-revalidate`), which URLSession does not
+    do; Verso checks it behind the scroll, at most once a day each (`checkThumbnails`), so one changed elsewhere may show
+    as it was until its photo is next loaded.
+  - **The library's thumbnails come to the disk in the background,** about 13 KB each, once as Verso runs and daily
+    after, two at a time, never over a phone's hotspot or in Low Data Mode (`AssetGridModel.keepThumbnails`). They share
+    the account's 4 GB cache; a library of more than 100,000 loads as it is seen, which leaves the rest room. They are
+    thumbnails only, never previews or originals.
+  - **Small copies in memory** (128 pixels, about 50 KB each, at most a sixty-fourth of the Mac's memory) are made as the
+    thumbnails are checked, and stand in for a photo with nothing better at hand (`ImagePipeline.standIn`), so a jump
+    lands on photos.
+  - **The months' photos** are kept from the same reading in a library of up to 30,000, so a jump into a month not seen
+    yet does not wait for the server.
 - **A click** selects a photo as it goes down, as Finder does, except on a photo already selected with nothing held,
   which is selected alone as the click comes up, so the selection can be dragged. A click between photos clears it.
 - **Dragging originals out** is AppKit's (`OriginalFilePromise`, "Verso on the Mac"), the same on macOS 15 and 26;

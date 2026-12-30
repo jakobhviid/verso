@@ -474,6 +474,7 @@ final class AssetGridModel {
                 // Load the first screenful right away.
                 for i in sections.indices.prefix(2) { ensureLoaded(i) }
                 if arrangement?.hidesLocated == true { loadAllSections() }
+                keepThumbnails()
             } else {
                 sections = []
                 nextPage = .init(page: 1)
@@ -508,6 +509,40 @@ final class AssetGridModel {
             ensureLoaded(section)
             if item > sections[section].count - 30 { ensureLoaded(section + 1) }
         }
+    }
+
+    /// On the Mac, the whole library's thumbnails brought to the disk in the background, so a fast scroll through months
+    /// not seen before shows photos (`ImagePipeline.checkThumbnails`): some 13 KB each. A library larger than
+    /// 100,000 loads as it is seen, as before, leaving the cache room for the rest.
+    private func keepThumbnails() {
+        #if os(macOS)
+        guard source == .library, (1...100_000).contains(totalCount), let pipeline = session?.pipeline,
+              pipeline.startsLibraryCheck() else { return }
+        let months = sections.map { (id: $0.id, assets: $0.assets) }
+        let generation = loadGeneration
+        Task(priority: .utility) { [weak self] in
+            var read: [String: [AssetItem]] = [:]
+            for month in months {
+                do {
+                    guard let self else { return pipeline.libraryCheckFailed() }
+                    let assets = if let assets = month.assets { assets } else { try await readSection(month.id) }
+                    read[month.id] = assets
+                    pipeline.checkThumbnails((assets ?? []).map(\.id))
+                } catch { return pipeline.libraryCheckFailed() }
+            }
+            // Kept for the grid too, all at once as each change lays it out: a jump into a month not seen yet then
+            // waits for nothing. A larger library's months load as they are seen.
+            guard let self, generation == loadGeneration, totalCount <= 30_000 else { return }
+            var filled = sections
+            for i in filled.indices where filled[i].assets == nil {
+                guard let assets = read[filled[i].id] else { continue }
+                filled[i].assets = assets
+                filled[i].count = assets.count
+            }
+            sections = filled
+            rebuildIndex()
+        }
+        #endif
     }
 
     func ensureLoaded(_ section: Int) {

@@ -38,6 +38,13 @@ final class PhotoGridTileItem: NSCollectionViewItem {
         view.translatesAutoresizingMaskIntoConstraints = false
     }
 
+    /// The grid's layout knows every tile's place, as on the iPhone (`TimelineCollection`): without this, AppKit sizes
+    /// each tile through Auto Layout as it comes into view, about a fifth of the main thread's time in a scroll.
+    override func preferredLayoutAttributesFitting(_ attributes: NSCollectionViewLayoutAttributes)
+        -> NSCollectionViewLayoutAttributes {
+        attributes
+    }
+
     override func prepareForReuse() {
         super.prepareForReuse()
         tile.prepareForReuse()
@@ -183,6 +190,7 @@ final class PhotoGridTileView: NSView {
         let other: ImmichClient.ThumbnailSize = look.size == .preview ? .thumbnail : .preview
         let standIn = pipeline.cachedThumbnail(asset.id, size: other)
             ?? (sameAsset ? image : nil)
+            ?? pipeline.standIn(asset.id)
             ?? asset.thumbhash.flatMap { ThumbHash.cachedImage(base64: $0) }
         setImage(standIn, final: false)
         let hash = standIn == nil ? asset.thumbhash : nil
@@ -191,6 +199,12 @@ final class PhotoGridTileView: NSView {
                 let decoded = await ThumbHash.placeholder(base64: hash)
                 guard !Task.isCancelled, let self, self.loadKey == key else { return }
                 if self.image == nil { self.setImage(decoded, final: false) }
+            }
+            // A preview is slower to come and to decode: the thumbnail, mostly on disk, stands in for it meanwhile.
+            if key.size == .preview, pipeline.cachedThumbnail(key.id, size: .thumbnail) == nil {
+                let small = await pipeline.gridThumbnail(key.id, size: .thumbnail)
+                guard !Task.isCancelled, let self, self.loadKey == key else { return }
+                if let small { self.setImage(small, final: false) }
             }
             let loaded = if let pixels = key.pixels {
                 await pipeline.tileThumbnail(key.id, size: key.size, pixels: pixels)

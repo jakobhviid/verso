@@ -213,6 +213,10 @@ final class PhotoGridScrollView: NSScrollView {
 
     private var model: AssetGridModel? { parent?.model }
     private var geometry: PhotoGridGeometry { layout.geometry }
+    /// Where the grid last read ahead from, the thumbnails waiting to be, and how many loads run (`readAhead`).
+    private var aheadFrom: CGFloat = 0
+    private var aheadWaiting: [String] = []
+    private var aheadLoading = 0
     private var clip: NSRect { scrollView.contentView.bounds }
     private var isAtTop: Bool { clip.minY <= -layout.topInset + 0.5 }
     /// At the bottom of a grid that opens there, where it stays as photos arrive; a grid that fits in view is at its top.
@@ -795,8 +799,41 @@ final class PhotoGridScrollView: NSScrollView {
 
     @objc private func clipScrolled(_ notification: Notification) {
         showDenseTiles()
+        readAhead()
         scheduleReport()
     }
+
+    /// Decodes the thumbnails of the five screens on either side, the way the grid is scrolling first, so its tiles come
+    /// into view with their photos rather than their ThumbHashes. A load under way is let finish; what waits follows the
+    /// scroll.
+    private func readAhead() {
+        guard layout.inputs.marks, !pinch.isActive, geometry.width > 0, geometry.pitch > 0, let model, let parent else { return }
+        let y = clip.minY
+        guard abs(y - aheadFrom) >= clip.height / 2 else { return }
+        let down = y > aheadFrom
+        aheadFrom = y
+        let height = clip.height * 5
+        let below = geometry.places(touching: CGRect(x: 0, y: clip.maxY, width: geometry.width, height: height))
+        let above = Array(geometry.places(touching: CGRect(x: 0, y: clip.minY - height, width: geometry.width, height: height)).reversed())
+        let places = down ? below + above : above + below
+        aheadWaiting = places.compactMap { place in
+            guard let asset = asset(at: place) else {
+                model.ensureLoaded(place.section)
+                return nil
+            }
+            return parent.pipeline.cachedThumbnail(asset.id, size: .thumbnail) == nil ? asset.id : nil
+        }
+        let pipeline = parent.pipeline
+        while aheadLoading < min(4, aheadWaiting.count) {
+            aheadLoading += 1
+            Task(priority: .utility) { [weak self] in
+                while let id = self?.nextAhead() { await pipeline.readAhead(id) }
+                self?.aheadLoading -= 1
+            }
+        }
+    }
+
+    private func nextAhead() -> String? { aheadWaiting.isEmpty ? nil : aheadWaiting.removeFirst() }
 
     /// Reports once the layout pass at hand is over: what the reports change is observed, and changing it while
     /// SwiftUI or AppKit lays the page out made AppKit's layout loop before (`startMotion` in AssetGridView).
