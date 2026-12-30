@@ -1,6 +1,9 @@
 import CoreGraphics
 import Foundation
 import ImageIO
+#if os(macOS)
+import AppKit
+#endif
 
 /// Loads and decodes Immich media off the main thread with a memory cache in front of the
 /// cached URLSession. Cancelling the calling task cancels the network request, which keeps
@@ -73,7 +76,8 @@ final class ImagePipeline: Sendable {
     }
 
     func thumbnail(_ id: String, size: ImmichClient.ThumbnailSize, edited: Bool = true) async -> CGImage? {
-        await load(client.thumbnailRequest(id, size: size, edited: edited), key: "\(id)-\(size.rawValue)-\(edited)", maxPixelSize: nil)
+        await load(client.thumbnailRequest(id, size: size, edited: edited), key: "\(id)-\(size.rawValue)-\(edited)", maxPixelSize: nil,
+                   forScreen: true)
     }
 
     /// Grid work must not queue viewer or editor requests behind hundreds of cells.
@@ -92,7 +96,8 @@ final class ImagePipeline: Sendable {
         guard !Task.isCancelled else { return nil }
         if let cached = cachedTile(id, size: size, pixels: pixels) { return cached }
         guard await thumbnailSlots.acquire() else { return nil }
-        let image = await load(client.thumbnailRequest(id, size: size), key: Self.tileKey(id, size, pixels), maxPixelSize: pixels)
+        let image = await load(client.thumbnailRequest(id, size: size), key: Self.tileKey(id, size, pixels), maxPixelSize: pixels,
+                               forScreen: true)
         await thumbnailSlots.release()
         return image
     }
@@ -294,13 +299,15 @@ final class ImagePipeline: Sendable {
         client.session.configuration.urlCache?.removeCachedResponse(for: request)
     }
 
-    @concurrent private func load(_ request: URLRequest, key: String, maxPixelSize: Int?) async -> CGImage? {
+    /// `forScreen` draws the picture as the Mac's screen takes it (`drawnForScreen`), for the grids' thumbnails.
+    @concurrent private func load(_ request: URLRequest, key: String, maxPixelSize: Int?, forScreen: Bool = false) async -> CGImage? {
         guard !Task.isCancelled else { return nil }
         let started = evictionLock.withLock { (revision, revisions[key, default: 0]) }
         if let cached = cache.object(forKey: key as NSString) { return cached }
         let data = try? await client.data(for: request)
         guard !Task.isCancelled else { return nil }
-        let image = data.flatMap { Self.decode($0, maxPixelSize: maxPixelSize) }
+        let decoded = data.flatMap { Self.decode($0, maxPixelSize: maxPixelSize) }
+        let image = forScreen ? decoded.map(Self.drawnForScreen) : decoded
         return evictionLock.withLock {
             // A request started before eviction may finish after the delayed purge.
             guard started == (revision, revisions[key, default: 0]) else {
@@ -311,6 +318,26 @@ final class ImagePipeline: Sendable {
             cache.setObject(image, forKey: key as NSString, cost: image.bytesPerRow * image.height)
             return image
         }
+    }
+
+    /// On the Mac, the picture drawn in the main screen's colour space and Core Animation's own pixel format, here off
+    /// the main thread: one in another is converted by Core Animation on the main thread as its tile first shows. On
+    /// a second screen with other colours it still shows right, and is converted there. Elsewhere, the picture as it is.
+    static func drawnForScreen(_ image: CGImage) -> CGImage {
+        #if os(macOS)
+        let space = CGDisplayCopyColorSpace(CGMainDisplayID())
+        let opaque = [.none, .noneSkipFirst, .noneSkipLast].contains(image.alphaInfo)
+        let format = (opaque ? CGImageAlphaInfo.noneSkipFirst : .premultipliedFirst).rawValue | CGBitmapInfo.byteOrder32Little.rawValue
+        guard space.model == .rgb,
+              let context = CGContext(data: nil, width: image.width, height: image.height, bitsPerComponent: 8,
+                                      bytesPerRow: 0, space: space, bitmapInfo: format) else { return image }
+        context.setBlendMode(.copy)
+        context.interpolationQuality = .none
+        context.draw(image, in: CGRect(x: 0, y: 0, width: image.width, height: image.height))
+        return context.makeImage() ?? image
+        #else
+        return image
+        #endif
     }
 
     /// `hdr` applies gain maps and keeps HLG/PQ highlights (extended range, 16 bits per channel).

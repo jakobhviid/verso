@@ -3330,6 +3330,11 @@ to any photo lands on it in a library of any size.
 - **The tiles are drawn in layers** (`PhotoGridTileView`) and show the picture already in memory for their photo from
   their first frame, as the iPhone's do (`GridTile.thumbnailAtHand`): the thumbnail asked for, the other size, or the
   ThumbHash, so no grey square flashes on a fast scroll or a zoom. Nothing fades in as it loads.
+- **What a scroll leaves the main thread:** a tile takes the frame the layout gives it
+  (`PhotoGridTileItem.preferredLayoutAttributesFitting`), as AppKit would otherwise size each one through Auto Layout as
+  it comes into view; and a thumbnail is drawn in the main screen's colour space and pixel format as it is decoded
+  (`ImagePipeline.drawnForScreen`), as Core Animation would otherwise convert it on the main thread when it first shows.
+  On a second screen with other colours it shows right, converted there.
 - **A click** selects a photo as it goes down, as Finder does, except on a photo already selected with nothing held,
   which is selected alone as the click comes up, so the selection can be dragged. A click between photos clears it.
 - **Dragging originals out** is AppKit's (`OriginalFilePromise`, "Verso on the Mac"), the same on macOS 15 and 26;

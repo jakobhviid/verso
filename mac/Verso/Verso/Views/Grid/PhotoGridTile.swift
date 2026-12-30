@@ -38,6 +38,13 @@ final class PhotoGridTileItem: NSCollectionViewItem {
         view.translatesAutoresizingMaskIntoConstraints = false
     }
 
+    /// The grid's layout knows every tile's place, as on the iPhone (`TimelineCollection`): without this, AppKit sizes
+    /// each tile through Auto Layout as it comes into view, about a fifth of the main thread's time in a scroll.
+    override func preferredLayoutAttributesFitting(_ attributes: NSCollectionViewLayoutAttributes)
+        -> NSCollectionViewLayoutAttributes {
+        attributes
+    }
+
     override func prepareForReuse() {
         super.prepareForReuse()
         tile.prepareForReuse()
