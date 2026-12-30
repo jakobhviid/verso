@@ -46,7 +46,8 @@ Problems in the Immich server itself belong to the Immich project:
 - **Copies of your photos:** server thumbnails, the gallery's pictures and the parts of originals that were read, in
   your cache directory (`~/.cache/verso`), and thumbnails in the desktop's thumbnail cache; there too, for an hour, the
   JPEG files a drag with Shift held made, and for a day the pictures pasted into Verso to import (on the Mac, in its
-  temporary folder). Signing out (**Sign Out…** in Verso, or `verso-service logout`) removes them. On the Mac, the iPhone and the iPad the viewer keeps the original
+  temporary folder). Signing out (**Sign Out…** in Verso, or `verso-service logout`) removes them. On the Mac, the thumbnails of the whole library (up to 100,000 photos)
+  are kept in the app's caches folder, fetched in the background. On the Mac, the iPhone and the iPad the viewer keeps the original
   movies of the last 40 Live Photos it played or fetched ahead, in the app's caches folder, and signing out removes
   them. The Apple TV keeps, for its Top Shelf, the previews of the rows its Settings chooses (today's memories' first
   photos and the newest photos until changed; the albums' covers, the newest favorites and people's faces once turned

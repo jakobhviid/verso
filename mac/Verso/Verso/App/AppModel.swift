@@ -309,7 +309,12 @@ final class AccountServices {
         self.folderCovers = covers
         self.folderPreviews = previews
         self.sharing = SharingModel(client: client)
+        #if os(macOS)
+        // A screenful after a jump along the date scroller comes from the disk: more at once shows it sooner.
+        self.pipeline = ImagePipeline(client: client, loadsAtOnce: 12)
+        #else
         self.pipeline = ImagePipeline(client: client)
+        #endif
         self.taggedPhotos = TaggedPhotos(client: client)
         self.upload = UploadQueue(client: client)
         self.upload.onFinished = { [weak self] albums in // Upload

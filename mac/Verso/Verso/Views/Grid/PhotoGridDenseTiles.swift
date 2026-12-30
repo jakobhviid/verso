@@ -134,6 +134,7 @@ import QuartzCore
         }
         tile.final = false
         let standIn = pipeline.cachedThumbnail(asset.id, size: look.size)
+            ?? pipeline.standIn(asset.id)
             ?? asset.thumbhash.flatMap { ThumbHash.cachedImage(base64: $0) }
         tile.layer.contents = standIn
         let hash = standIn == nil ? asset.thumbhash : nil

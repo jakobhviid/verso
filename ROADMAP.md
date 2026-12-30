@@ -443,6 +443,7 @@ none, not there; *by design*, with the reason, where a group goes without it for
 |---|---|---|---|---|
 | Timeline (years, months, all) | ✓ | ✓ | ✓ | ✓ |
 | Date scroller, viewer's zoom | ✓ | *by design: the remote has no drag or pinch* | ✓ | ✓ |
+| The library's thumbnails fetched ahead, for fast scrolls and jumps | none | none | ✓ | none |
 | Live Photos, videos | ✓ | ✓ | ✓ | ✓ (the AppImage plays no H.264 or H.265) |
 | A photo's details | ✓ | partial: place and date | ✓ | ✓ |
 | Memories, as stories | ✓ | ✓ | as a gallery, *by design* (ARCHITECTURE.md) | ✓ |
@@ -477,9 +478,10 @@ none, not there; *by design*, with the reason, where a group goes without it for
 
 The gaps within a group, not on purpose:
 - **Mobile:** tag editing, adding a partner, Find Similar Photos and Assign Location, which the desktop has; the share
-  extension and Home Screen widgets (above, "Verso in the system's places").
+  extension and Home Screen widgets (above, "Verso in the system's places"). The library's thumbnails fetched ahead,
+  which the Mac has, wait on the phone's connection and memory being weighed.
 - **Desktop, Linux behind the Mac:** widgets and Shortcuts, Administration's editors, a system share picker, Places'
-  sort by last visit and window tabs ("Linux, to match the Mac").
+  sort by last visit, the library's thumbnails fetched ahead and window tabs ("Linux, to match the Mac").
 - **Desktop, the Mac behind Linux:** Verso Drive's unmount without switching it off and its
   start at login ("Verso on the Mac").
 

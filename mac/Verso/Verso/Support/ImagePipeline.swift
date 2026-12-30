@@ -76,8 +76,13 @@ final class ImagePipeline: Sendable {
     }
 
     func thumbnail(_ id: String, size: ImmichClient.ThumbnailSize, edited: Bool = true) async -> CGImage? {
-        await load(client.thumbnailRequest(id, size: size, edited: edited), key: "\(id)-\(size.rawValue)-\(edited)", maxPixelSize: nil,
-                   forScreen: true)
+        let image = await load(keptRequest(id, size: size, edited: edited), key: "\(id)-\(size.rawValue)-\(edited)", maxPixelSize: nil,
+                               forScreen: true)
+        #if os(macOS)
+        // After it came, so one not on disk yet is not downloaded twice.
+        if image != nil, edited, size == .thumbnail { checkThumbnails([id]) }
+        #endif
+        return image
     }
 
     /// Grid work must not queue viewer or editor requests behind hundreds of cells.
@@ -96,9 +101,12 @@ final class ImagePipeline: Sendable {
         guard !Task.isCancelled else { return nil }
         if let cached = cachedTile(id, size: size, pixels: pixels) { return cached }
         guard await thumbnailSlots.acquire() else { return nil }
-        let image = await load(client.thumbnailRequest(id, size: size), key: Self.tileKey(id, size, pixels), maxPixelSize: pixels,
+        let image = await load(keptRequest(id, size: size), key: Self.tileKey(id, size, pixels), maxPixelSize: pixels,
                                forScreen: true)
         await thumbnailSlots.release()
+        #if os(macOS)
+        if image != nil, size == .thumbnail { checkThumbnails([id]) }
+        #endif
         return image
     }
 
@@ -257,8 +265,121 @@ final class ImagePipeline: Sendable {
         }
     }
 
+    /// A thumbnail's request. On the Mac one on disk shows at once, however old: Immich lets it be used unasked for a
+    /// day, and stale for thirty while it is checked (`stale-while-revalidate`), which URLSession does not do itself, so a
+    /// library not seen for a day would wait on the server for every tile. It is checked behind (`checkThumbnails`).
+    private func keptRequest(_ id: String, size: ImmichClient.ThumbnailSize, edited: Bool = true) -> URLRequest {
+        var request = client.thumbnailRequest(id, size: size, edited: edited)
+        #if os(macOS)
+        if size == .thumbnail {
+            request.cachePolicy = .returnCacheDataElseLoad
+        }
+        #endif
+        return request
+    }
+
+    #if os(macOS)
+    /// Thumbnails waiting to be brought or checked in the background, when each was last, and how many loads run.
+    nonisolated(unsafe) private var checksWaiting: [String] = []
+    nonisolated(unsafe) private var checked: [String: Date] = [:]
+    nonisolated(unsafe) private var checking = 0
+    nonisolated(unsafe) private var libraryChecked: Date?
+    private static let checkAge: TimeInterval = 86_400
+
+    /// Whether the library's thumbnails are due to be brought to the disk: once as Verso runs, and daily after.
+    func startsLibraryCheck() -> Bool {
+        evictionLock.withLock {
+            if let libraryChecked, Date().timeIntervalSince(libraryChecked) < Self.checkAge { return false }
+            libraryChecked = Date()
+            return true
+        }
+    }
+
+    /// Lets the library's check start again, after one that could not read every month.
+    func libraryCheckFailed() { evictionLock.withLock { libraryChecked = nil } }
+
+    /// Brings thumbnails to the disk, or asks the server whether those there are still right, two at a time and behind
+    /// everything shown; each at most once a day.
+    func checkThumbnails(_ ids: [String]) {
+        let started = evictionLock.withLock { () -> Int in
+            let now = Date()
+            for id in ids where checked[id].map({ now.timeIntervalSince($0) >= Self.checkAge }) ?? true {
+                checked[id] = now
+                checksWaiting.append(id)
+            }
+            let more = max(0, min(2, checksWaiting.count) - checking)
+            checking += more
+            return more
+        }
+        for _ in 0..<started { Task.detached(priority: .utility) { [weak self] in await self?.runChecks() } }
+    }
+
+    private func runChecks() async {
+        var failures = 0
+        while let (id, started) = evictionLock.withLock({ () -> (String, (Int, Int))? in
+            guard let id = checksWaiting.popLast() else { checking -= 1; return nil }
+            return (id, (revision, revisions["\(id)-thumbnail-true", default: 0]))
+        }) {
+            var request = client.thumbnailRequest(id, size: .thumbnail)
+            // Not over a phone's hotspot or in Low Data Mode, where only what is shown is loaded.
+            request.allowsExpensiveNetworkAccess = false
+            request.allowsConstrainedNetworkAccess = false
+            do {
+                let data = try await client.data(for: request)
+                failures = 0
+                let small = Self.decode(data, maxPixelSize: 128).map(Self.drawnForScreen)
+                evictionLock.withLock {
+                    // As in `load`: a download that outlived an eviction mustn't leave the old thumbnail cached.
+                    if started != (revision, revisions["\(id)-thumbnail-true", default: 0]) {
+                        client.session.configuration.urlCache?.removeCachedResponse(for: request)
+                    } else if let small {
+                        standIns.setObject(small, forKey: id as NSString, cost: small.bytesPerRow * small.height)
+                    }
+                }
+            } catch {
+                failures += 1
+                evictionLock.withLock {
+                    checked[id] = nil
+                    // The server is away, or the account signed out: the rest waits for the next time it is shown.
+                    if failures >= 5 || error is CancellationError {
+                        for waiting in checksWaiting { checked[waiting] = nil }
+                        checksWaiting.removeAll()
+                        libraryChecked = nil
+                    }
+                }
+            }
+        }
+    }
+
+    /// Small copies (128 pixels) of the library's thumbnails, made as they are checked: a tile with nothing better at
+    /// hand shows one rather than its ThumbHash, as after a jump along the date scroller. Some 50 KB each; at most a
+    /// sixty-fourth of the Mac's memory.
+    nonisolated(unsafe) private let standIns: NSCache<NSString, CGImage> = {
+        let cache = NSCache<NSString, CGImage>()
+        cache.totalCostLimit = Int(ProcessInfo.processInfo.physicalMemory / 64)
+        return cache
+    }()
+
+    func standIn(_ id: String) -> CGImage? { standIns.object(forKey: id as NSString) }
+
+    private let aheadSlots = ThumbnailLoadSlots(limit: 4)
+
+    /// A thumbnail decoded before its tile comes into view, apart from the slots of the tiles in view.
+    func readAhead(_ id: String) async {
+        guard cachedThumbnail(id, size: .thumbnail) == nil, await aheadSlots.acquire() else { return }
+        _ = await thumbnail(id, size: .thumbnail)
+        await aheadSlots.release()
+    }
+    #endif
+
     func removeAll() {
         evictionLock.withLock {
+            #if os(macOS)
+            checksWaiting.removeAll()
+            checked.removeAll()
+            libraryChecked = nil
+            standIns.removeAllObjects()
+            #endif
             revision += 1
             sdrOriginals.removeAll()
             sdrPreviews.removeAll()
@@ -274,6 +395,10 @@ final class ImagePipeline: Sendable {
         evictionLock.withLock {
             // Metadata adds edited/unedited variants, so evict both.
             for id in ids {
+                #if os(macOS)
+                standIns.removeObject(forKey: id as NSString)
+                checked[id] = nil
+                #endif
                 sdrOriginals.remove(id)
                 sdrPreviews.remove(id)
                 sdrScreenPhotos.remove(id)
